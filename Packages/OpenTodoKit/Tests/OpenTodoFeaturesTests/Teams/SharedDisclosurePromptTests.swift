@@ -111,6 +111,127 @@ struct SharedDisclosurePromptTests {
         #expect(await !answer.value)
     }
 
+    private func write(_ field: String, _ json: String) -> FieldWrite {
+        FieldWrite(.task, "own", field, .json(Data(json.utf8)), previous: nil)
+    }
+
+    /// What the sheet shows for `request`, which is then declined.
+    private func shown(_ request: SharedDisclosureRequest) async throws -> SharedDisclosurePrompt.Presentation {
+        let prompt = SharedDisclosurePrompt()
+        let window = UUID()
+        prompt.attach(window)
+        let answer = Task { await prompt.confirm(request) }
+        _ = try #require(await pending(prompt))
+        let shown = try #require(prompt.presentation(in: window))
+        prompt.answer(shown, confirmed: false)
+        #expect(await !answer.value)
+        return shown
+    }
+
+    @Test("The sheet shows the plan, labels, location and assignee being sent")
+    func fields() async throws {
+        var edit = request()
+        edit.operation = .editTaskText(notes: nil)
+        edit.names = .init(labels: ["Home", "Urgent"], assignee: "Alex")
+        edit.contentRevision = [
+            write("start", #""2026-12-01""#), write("deadline", #""2026-12-24""#),
+            write("labels", #"["home","urgent"]"#),
+            write("location", #"{"address":"Main Street 1","lat":1.5,"lon":2.25,"name":"Shop"}"#),
+            write("evening", "false"), write("day_part", #""morning""#), write("assignee_id", #""u-alex""#),
+        ]
+        var sheet = try await shown(edit)
+        #expect(
+            sheet.details == [
+                .init(field: .when, value: .starts(CalendarDay(year: 2026, month: 12, day: 1))),
+                .init(field: .deadline, value: .day(CalendarDay(year: 2026, month: 12, day: 24))),
+                .init(field: .labels, value: .text("Home, Urgent")),
+                .init(field: .location, value: .text("Shop\nMain Street 1\n1.5, 2.25")),
+                .init(field: .partOfDay, value: .morning),
+            ])
+        #expect(sheet.assignee == .member(ProjectMember(id: "u-alex", name: "Alex")))
+        #expect(sheet.comment == nil && sheet.parent == nil && !sheet.changesDate)
+
+        edit.names = .init()
+        edit.contentRevision = [
+            write("start", "null"), write("deadline", "null"), write("labels", "[]"), write("location", "null"),
+            write("evening", "false"), write("day_part", "null"), write("sector", #""""#), write("assignee_id", "null"),
+        ]
+        sheet = try await shown(edit)
+        #expect(sheet.details.map(\.field) == [.when, .deadline, .labels, .location, .partOfDay, .sector])
+        #expect(sheet.details.map(\.value) == [.none, .none, .none, .none, .none, .none])
+        #expect(sheet.assignee == .nobody)
+
+        edit.contentRevision = [write("assignee_id", #""u-me""#)]
+        #expect(try await shown(edit).assignee == .you)
+    }
+
+    @Test("The sheet shows a new duration, a removed one, and none when it isn't sent", arguments: [false, true])
+    func duration(creating: Bool) async throws {
+        var change = request()
+        change.operation = creating ? .createSharedTask(notes: nil) : .editTaskText(notes: nil)
+        change.contentRevision = [write("estimate_minutes", "90")]
+        var sheet = try await shown(change)
+        #expect(sheet.changesEstimate && sheet.estimate == 90)
+        #expect(!sheet.changesDate && sheet.details.isEmpty)
+
+        change.contentRevision = [write("estimate_minutes", "null")]
+        sheet = try await shown(change)
+        #expect(sheet.changesEstimate && sheet.estimate == nil)
+
+        change.contentRevision = [write("priority", "2")]
+        sheet = try await shown(change)
+        #expect(!sheet.changesEstimate && sheet.estimate == nil)
+    }
+
+    @Test("What a new plan clears gets no row of its own")
+    func replacedPlan() async throws {
+        var edit = request()
+        edit.operation = .editTaskText(notes: nil)
+        edit.contentRevision = [
+            write("due", #"{"date":"2026-12-01"}"#), write("start", "null"), write("sector", #""""#),
+        ]
+        var sheet = try await shown(edit)
+        #expect(sheet.changesDate && sheet.details.isEmpty)
+
+        edit.contentRevision = [
+            write("due", "null"), write("start", "null"), write("evening", "false"), write("day_part", "null"),
+            write("sector", #""2026-W50""#),
+        ]
+        sheet = try await shown(edit)
+        #expect(sheet.changesDate && sheet.due == nil)
+        #expect(sheet.details == [.init(field: .sector, value: .text("2026-W50"))])
+    }
+
+    @Test("A new subtask names its parent and leaves out what it doesn't have")
+    func subtask() async throws {
+        var creation = request()
+        creation.operation = .createSharedTask(notes: nil)
+        creation.names = .init(parent: "Paint")
+        creation.contentRevision = [write("labels", "[]"), write("due", "null"), write("parent_id", #""theirs""#)]
+        let sheet = try await shown(creation)
+        #expect(sheet.isCreation && sheet.parent == "Paint")
+        #expect(sheet.details.isEmpty && sheet.assignee == nil && !sheet.changesDate)
+    }
+
+    @Test("The sheet shows a comment with its action, text and mentions")
+    func comments() async throws {
+        var change = request()
+        change.operation = .addComment(body: "Blue, @Alex?")
+        change.names = .init(mentions: ["Alex"])
+        var sheet = try await shown(change)
+        #expect(sheet.comment == SharedDisclosurePrompt.Comment(action: .add, body: "Blue, @Alex?", mentions: ["Alex"]))
+        #expect(sheet.isTextEdit && !sheet.isCreation && !sheet.isRestoration && !sheet.clearsNotes)
+
+        change.names = .init()
+        change.operation = .deleteComment(body: "Typo")
+        sheet = try await shown(change)
+        #expect(sheet.comment == SharedDisclosurePrompt.Comment(action: .delete, body: "Typo", mentions: []))
+        change.operation = .restoreComment(body: "Typo")
+        sheet = try await shown(change)
+        #expect(sheet.comment == SharedDisclosurePrompt.Comment(action: .restore, body: "Typo", mentions: []))
+        #expect(sheet.completion == nil && sheet.details.isEmpty)
+    }
+
     @Test("Closing the presenting window revokes only its own prompt, even on an identical retry")
     func staleWindow() async throws {
         let prompt = SharedDisclosurePrompt()

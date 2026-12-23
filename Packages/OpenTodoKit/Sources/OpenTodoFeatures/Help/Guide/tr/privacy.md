@@ -25,8 +25,8 @@ Hesabınız uçtan uca şifreleme kullanıyorsa Dayline görevlerinizi yalnızca
 - Dayline giriş yaptığınızda şifreli bir hesabı tanır. Her yeni oturumda kilidini bu aygıtta OpenTodo web uygulamasındaki parola ifadesi veya kurtarma anahtarıyla açarsınız.
 - Kişisel başlıklar, notlar ve adlar eşzamanlanmadan önce aygıtta şifrelenir.
 - Paylaşılan projeler düz metin olarak kalır. Dayline, kişisel içerik paylaşılan bir projeye geçmeden önce sorar ve güvenle gönderemediği değişiklikleri bekletir.
-- Widget’lar, Paylaş, Spotlight, Siri, Apple Watch ve bildirimler, kilidi açılmış olsa bile şifreli bir hesabın içeriğini göstermez. Hızlı Ekle’nin sunucuda tanıması ve adres arama kapalıdır. Hatırlatıcılar da gelmez ve Mac’te Hızlı Giriş kullanılamaz.
-- Hesabın kilidi açıldıktan sonra Dayline’daki arama, şifreli başlıkları ve notları da bulur. Hızlı Ekle’nin yeni taslakları yalnızca bellekte tutulur ve oturum sona erdiğinde kaybolur.
+- Dayline, widget’lara ve Spotlight’a görev metni vermez. Bu yüzden orada bu metinden hiçbir şey kaydedilmez, dizine eklenmez veya önizlenmez. **Bugün** widget’ı, hesabın kilidi açıldıktan sonra yalnızca Bugün listesindeki görev sayısını alır. Bu sayı, Dayline kapansa bile gününüz bitene kadar orada kalabilir. Paylaşırken hiçbir şey kaydedilmez. Bildirimler hiçbir zaman bir görevin adını belirtmez. Hızlı Ekle’nin sunucuda tanıması ve adres arama kapalıdır, bir yerdeki hatırlatıcılar da gelmez.
+- Hesabın kilidi açıldıktan sonra Dayline’daki arama, şifreli başlıkları ve notları da bulur. O zaman Siri, Kestirmeler, Mac’teki Hızlı Giriş ve Apple Watch da çalışır, ancak her görevle değil. Saat, gösterdiği görevleri kaydetmez. Dikte ettikleriniz, Siri’ye söyledikleriniz veya bir kestirmeye yazdıklarınız, Dayline bunları şifreleyebilmeden önce sistemden geçer. Paylaşırken **Metni Kopyala**, metni şifrelenmemiş olarak panoya koyar. Siz başka bir şey kopyalayana kadar diğer uygulamalar onu orada okuyabilir. Hızlı Ekle’nin yeni taslakları yalnızca bellekte tutulur ve oturum sona erdiğinde kaybolur.
 - Şifrelemeyi açmak, mevcut görevleri ona taşımak ve parola ifadesini veya kurtarma anahtarını değiştirmek web uygulamasında kalır.
 
 ## Hızlı Ekle metnini aygıtta tutun
@@ -38,5 +38,7 @@ Dayline tarihleri, öncelikleri ve projeleri varsayılan olarak bu aygıtta tan�
 - **Harita’da Aç**, o tek yeri Apple Harita’ya verir.
 - **Sorun Bildir**, uygulama sürümü, aygıt türü ve sistem sürümü doldurulmuş olarak tarayıcınızda GitHub’ı açar.
 - **Tanılamayı Kopyala**, yapıştırmanız için teknik ayrıntıları kopyalar. Bunlarda görev metni, belirteç ya da sunucu adresi yoktur.
+
+Notlarda, yorumlarda ve görev kaynaklarında diğer uygulamalara giden bağlantılar yalnızca uygulamaya izin verdiyseniz açılır. **Ayarlar** › **Gizlilik** altındaki **Diğer Uygulamalara Bağlantılar** listesi başlangıçta boştur ve hesabınızla eşzamanlanır. Dayline bir bağlantıyı açmadan önce tam adresini gösterir ve size sorar. Bu soruyu bir uygulama için bu aygıtta kapatabilirsiniz. Dayline’ın yeniden sorması için **Bu aygıtta açmadan önce sor** seçeneğini açın. Bir uygulamayı listeden kaldırırsanız bağlantıları tüm aygıtlarınızda yeniden metne dönüşür.
 
 Aynı genel bakışı **Ayarlar** › **Gizlilik** altında, [gizlilik politikasına](https://dayline-todo.app/privacy) bir bağlantıyla birlikte bulursunuz. Bu yardım uygulamanın bir parçasıdır ve bağlantı olmadan çalışır.

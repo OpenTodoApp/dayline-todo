@@ -1,4 +1,4 @@
-<!-- keywords: pianificare, data, data di scadenza, scadenza, un giorno, stasera, fine settimana, ripianificare, in ritardo, eventi del calendario, periodi, rimandare -->
+<!-- keywords: pianificare, data, data di scadenza, scadenza, un giorno, stasera, fine settimana, ripianificare, in ritardo, eventi del calendario, periodi, rimandare, timeline, durata, tempo libero -->
 
 # Pianifica con date e scadenze
 
@@ -33,3 +33,20 @@ Ogni giorno ha il suo spazio per aggiungere un’attività, e puoi trascinare un
 Attiva **Mostra eventi del calendario** in **Impostazioni** › **Oggi e In programma**. Gli eventi dei calendari di questo dispositivo compaiono sopra le tue attività. Dayline li legge soltanto e non li invia mai al tuo server.
 
 In Oggi, scegli **Pianifica oggi…** per trovare del tempo libero. Conferma un’attività per programmarla. Anche senza accesso al calendario puoi vedere il carico di lavoro.
+
+## Vedi Oggi come timeline
+
+Su iPhone e iPad, apri **Oggi** e scegli **Timeline** dal menu **Altro** in alto. Su Mac, fai clic su **Timeline** nella barra degli strumenti. Vedi così attività, eventi del calendario e tempo libero ora per ora. Le attività senza orario sono in alto.
+
+- Per dare un orario a un’attività, seleziona uno spazio libero e scegli l’attività. Puoi anche trascinare l’attività su un’ora.
+- Per spostare un’attività, trascinala su un altro orario. Su iPhone e iPad, prima toccala e tienila premuta.
+- Per cambiare quanto dura, trascina la maniglia sul bordo inferiore.
+- Per farlo senza trascinare, apri il menu dell’attività e scegli **Modifica orario e durata…**. Il menu ha anche passi rapidi, come **Posticipa** e **Allunga**. VoiceOver li offre come azioni.
+- Su Mac, premi `⌥↑` o `⌥↓` per spostare l’attività selezionata. Premi `⌥⇧↑` o `⌥⇧↓` per accorciarla o allungarla.
+
+Puoi annullare ogni modifica. La scadenza non cambia. Solo se dai un orario a un’attività ripetuta in ritardo, la sua scadenza si sposta insieme alla data.
+
+Per tornare indietro, scegli **Elenco** dallo stesso menu. Su Mac, fai di nuovo clic su **Timeline**.
+
+> [!NOTE]
+> Se il tuo account usa la crittografia end-to-end, Dayline chiede conferma prima di condividere una modifica dell’orario o della durata di un’attività in un progetto condiviso.

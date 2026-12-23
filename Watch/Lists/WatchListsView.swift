@@ -36,20 +36,25 @@ struct WatchListsView: View {
                         .privacySensitive()
                 }
             }
-            Section {
-                ForEach(projects) { link($0, isCurrent: content.isCurrent) }
-                if projects.isEmpty {
-                    WatchText(
-                        LocalizedStringResource(
-                            "Choose projects in Dayline's settings on your iPhone, under Apple Watch.",
-                            table: "WatchLists")
-                    )
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            // An encrypted account has no favorites to choose.
+            if !projects.isEmpty || !model.protected.isActive {
+                Section {
+                    ForEach(projects) { link($0, isCurrent: content.isCurrent) }
+                    if projects.isEmpty {
+                        WatchText(
+                            LocalizedStringResource(
+                                "Choose projects in Dayline's settings on your iPhone, under Apple Watch.",
+                                table: "WatchLists")
+                        )
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    WatchText(LocalizedStringResource("Projects", table: "WatchLists"))
                 }
-            } header: {
-                WatchText(LocalizedStringResource("Projects", table: "WatchLists"))
             }
+        } else if model.protected.hidesTasks {
+            WatchProtectedStatusView(model.protected)
         }
     }
 
@@ -183,7 +188,7 @@ struct WatchListView: View {
                     ForEach(section.rows) { link($0) }
                 } header: {
                     if let day = section.day {
-                        WatchDayHeader(day: day, dayStartMinutes: model.snapshot.dayStartMinutes ?? 0)
+                        WatchDayHeader(day: day, dayStartMinutes: model.dayStartMinutes)
                     }
                 }
             }
@@ -197,6 +202,8 @@ struct WatchListView: View {
                     updatedAt: content.updatedAt, hiddenCount: list.hiddenCount,
                     isPhoneReachable: model.isPhoneReachable)
             }
+        } else if model.protected.hidesTasks {
+            WatchProtectedStatusView(model.protected)
         }
     }
 

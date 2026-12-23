@@ -72,6 +72,10 @@ struct TrashScreen: View {
                 MacLocalDataBanner(status: lists.status)
                     .padding(.horizontal)
             }
+            if let notice = lists.status.restoreAccessNotice {
+                MacRestoreAccessNoticeBanner { await lists.status.dismissRestoreAccessNotice(notice) }
+                    .padding(.horizontal)
+            }
             if let notice = lists.status.purgeNotice {
                 MacPurgeNoticeBanner(notice: notice) { await lists.status.dismissPurgeNotice() }
                     .padding(.horizontal)

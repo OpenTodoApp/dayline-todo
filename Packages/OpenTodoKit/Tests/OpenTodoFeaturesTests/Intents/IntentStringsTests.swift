@@ -77,7 +77,11 @@ struct IntentStringsTests {
         #expect(keys.contains("Complete Task"))
         #expect(keys.contains("Completed “%@”."))
         // Issue #420: the result's texts and its Reopen button.
-        for key in ["Task completed.", "Reopen", "Reopened “%@”.", "Task reopened.", "Reopen Task"] {
+        // Issue #81: the question in an encrypted account.
+        for key in [
+            "Task completed.", "Reopen", "Reopened “%@”.", "Task reopened.", "Reopen Task", "More",
+            "No task was completed.",
+        ] {
             #expect(keys.contains(key), "\(key) is used by the intents")
         }
         for key in keys {
@@ -96,6 +100,8 @@ struct IntentStringsTests {
         for key in [
             "Added “%@” to %@ in the “%@” account.", "Added “%@” to %@ in the “%@” account for %@.",
             "Added “%@” to the Inbox in the “%@” account.", "Added “%@” to the Inbox in the “%@” account for %@.",
+            // Issue #81: an encrypted account's answer.
+            "Task added.",
         ] {
             #expect(keys.contains(key), "\(key) is used by the intent")
         }
@@ -116,12 +122,25 @@ struct IntentStringsTests {
         #expect(connected.upperBound < named.lowerBound && named.upperBound < body.lowerBound)
     }
 
-    /// Issue #60: account and project names never reach the log from the intents.
-    @Test("The intents of Add Task log nothing")
-    func addTaskLogsNothing() {
+    /// Issue #81: without it every intent refuses an encrypted account, also an unlocked one.
+    @Test("The app connects the encrypted session to the intents at launch")
+    func encryptedSessionIsConnected() throws {
+        let app = Self.code(Self.source("App/Shared/OpenTodoApp.swift"))
+        let connected = try #require(app.range(of: "accounts.connect()"))
+        let followed = try #require(app.range(of: "QuickAddIntentBridge.shared.followEncryption(of: session)"))
+        let body = try #require(app.range(of: "var body: some Scene"))
+        #expect(connected.upperBound < followed.lowerBound && followed.upperBound < body.lowerBound)
+    }
+
+    /// Issues #60 and #81: account, project and task names never reach the log from the intents.
+    @Test("The intents of Add Task and Complete Task log nothing")
+    func intentsLogNothing() {
         for path in [
             "App/Shared/QuickAdd/Intents/QuickAddIntents.swift",
             "App/Shared/QuickAdd/Intents/QuickAddIntentBridge.swift",
+            "App/Shared/Intents/TaskIntents.swift",
+            "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/EncryptedIntentSession.swift",
+            "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/TaskChoicePage.swift",
             "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/IntentAccountName.swift",
         ] {
             let code = Self.code(Self.source(path))

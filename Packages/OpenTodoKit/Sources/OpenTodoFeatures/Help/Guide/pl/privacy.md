@@ -25,8 +25,8 @@ Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pokazuje zadania dopie
 - Dayline rozpoznaje zaszyfrowane konto podczas logowania. W każdej nowej sesji odblokowujesz je na tym urządzeniu frazą hasła lub kluczem odzyskiwania z aplikacji internetowej OpenTodo.
 - Osobiste tytuły, notatki i nazwy są szyfrowane na urządzeniu przed synchronizacją.
 - Wspólne projekty pozostają zwykłym tekstem. Dayline pyta, zanim osobiste treści trafią do wspólnego projektu, i wstrzymuje zmiany, których nie może bezpiecznie wysłać.
-- Widżety, udostępnianie, Spotlight, Siri, Apple Watch i powiadomienia nie pokazują treści z zaszyfrowanego konta, nawet po odblokowaniu. Rozpoznawanie szybkiego dodawania na serwerze i wyszukiwanie adresów są wyłączone. Nie przychodzą też przypomnienia, a Szybki wpis na Macu jest niedostępny.
-- Po odblokowaniu konta wyszukiwanie w Dayline znajduje także zaszyfrowane tytuły i notatki. Nowe szkice szybkiego dodawania pozostają tylko w pamięci i zostają utracone po zakończeniu sesji.
+- Dayline nie przekazuje tekstu zadań do widżetów ani Spotlight, więc nic z niego nie jest tam zapisywane, indeksowane ani pokazywane w podglądzie. Po odblokowaniu konta widżet **Dzisiaj** dostaje tylko liczbę zadań na liście Dzisiaj. Ta liczba może tam pozostać do końca Twojego dnia, nawet po zamknięciu Dayline. Przy udostępnianiu nic nie jest zachowywane. Powiadomienia nigdy nie podają nazwy zadania. Rozpoznawanie szybkiego dodawania na serwerze i wyszukiwanie adresów są wyłączone, a przypomnienia w danym miejscu nie przychodzą.
+- Po odblokowaniu konta wyszukiwanie w Dayline znajduje także zaszyfrowane tytuły i notatki. Działają wtedy też Siri, Skróty, Szybki wpis na Macu i Apple Watch, ale nie ze wszystkimi zadaniami. Zegarek nie zapisuje zadań, które pokazuje. To, co dyktujesz, mówisz do Siri lub wpisujesz w skrócie, przechodzi przez system, zanim Dayline może to zaszyfrować. Przy udostępnianiu **Kopiuj tekst** umieszcza tekst w schowku bez szyfrowania. Inne aplikacje mogą go tam odczytać, dopóki nie skopiujesz czegoś innego. Nowe szkice szybkiego dodawania pozostają tylko w pamięci i zostają utracone po zakończeniu sesji.
 - Włączanie szyfrowania, przenoszenie do niego istniejących zadań oraz zmiana frazy hasła lub klucza odzyskiwania pozostają w aplikacji internetowej.
 
 ## Zatrzymaj tekst szybkiego dodawania na urządzeniu
@@ -38,5 +38,7 @@ Domyślnie Dayline rozpoznaje daty, priorytety i projekty na tym urządzeniu. Je
 - **Otwórz w Mapach** przekazuje to jedno miejsce do Map Apple.
 - **Zgłoś problem** otwiera GitHub w przeglądarce z uzupełnioną wersją aplikacji, rodzajem urządzenia i wersją systemu.
 - **Kopiuj diagnostykę** kopiuje szczegóły techniczne do wklejenia. Nie zawierają one tekstu zadań, tokenów ani adresu serwera.
+
+Linki do innych aplikacji w notatkach, komentarzach i źródłach zadań otwierają się tylko wtedy, gdy zezwolisz na daną aplikację. Lista **Linki do innych aplikacji** w sekcji **Ustawienia** › **Prywatność** jest początkowo pusta i synchronizuje się z Twoim kontem. Przed otwarciem linku Dayline pokazuje pełny adres i prosi o potwierdzenie. Możesz wyłączyć to pytanie dla danej aplikacji na tym urządzeniu. Aby Dayline znów pytał, włącz **Pytaj przed otwarciem na tym urządzeniu**. Po usunięciu aplikacji z listy jej linki znów stają się tekstem na wszystkich Twoich urządzeniach.
 
 To samo podsumowanie znajdziesz w sekcji **Ustawienia** › **Prywatność**, z łączem do [polityki prywatności](https://dayline-todo.app/privacy). Ta pomoc jest częścią aplikacji i działa bez połączenia.

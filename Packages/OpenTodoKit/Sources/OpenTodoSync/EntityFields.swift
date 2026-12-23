@@ -60,10 +60,14 @@ package enum TaskField: String, CaseIterable, Hashable, Sendable {
     /// task it must name a current member, in a personal scope the author ("Sharing
     /// scopes"); the server refuses anything else with `not_a_member`.
     case assigneeID = "assignee_id"
+    /// How long the task takes in minutes, an integer from 1 to 10,080 or null for no
+    /// estimate (issue #68; docs/server-contract.md, "Task fields"). Metadata: it stays
+    /// readable on an end-to-end encrypted account.
+    case estimateMinutes = "estimate_minutes"
 
     /// Whether a create of `task` writes this field: every modelled field, but the
     /// planning fields (`deadline`, `start`, `evening`, WP-27b; `day_part`, `sector`,
-    /// WP-27c) and `location` (WP-45) only when they are set. A
+    /// WP-27c), `location` (WP-45) and `estimate_minutes` (issue #68) only when they are set. A
     /// new task's registers start at the schema defaults ("or null"; `evening` "boolean,
     /// default false", upstream docs/sync.md v1.15.0, "Schema (v1)"; "its `day_part` is
     /// null and no operation is written for it", "its sector is empty and no operation is
@@ -84,6 +88,7 @@ package enum TaskField: String, CaseIterable, Hashable, Sendable {
         case .workspaceID: task.workspaceID != nil
         // A new task is unassigned unless the user assigned it ("or null").
         case .assigneeID: task.assigneeID != nil
+        case .estimateMinutes: task.estimateMinutes != nil
         default: true
         }
     }
@@ -115,6 +120,7 @@ package enum TaskField: String, CaseIterable, Hashable, Sendable {
         case .sector: JSONCoding.encode(task.sector?.wireValue ?? "")
         case .workspaceID: JSONCoding.encode(task.workspaceID?.rawValue)
         case .assigneeID: JSONCoding.encode(task.assigneeID?.rawValue)
+        case .estimateMinutes: JSONCoding.encode(task.estimateMinutes)
         }
     }
 
@@ -152,6 +158,7 @@ package enum TaskField: String, CaseIterable, Hashable, Sendable {
         case .sector: task.sector = try SyncedRows.sector(value)
         case .workspaceID: task.workspaceID = try SyncedRows.workspaceID(value, field: name)
         case .assigneeID: task.assigneeID = try SyncedRows.assigneeID(value, field: name)
+        case .estimateMinutes: task.estimateMinutes = try SyncedRows.estimateMinutes(value)
         }
     }
 }

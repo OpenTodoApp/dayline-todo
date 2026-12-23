@@ -308,6 +308,22 @@ public protocol Repository: Sendable {
     /// nothing (a repository without the account's settings).
     /// - Throws: ``AppError`` when the change cannot be stored locally.
     func setShowsOthersTasks(_ shows: Bool) async throws
+    /// Which links to other apps may open (issue #120, docs/app-links.md): the account's
+    /// synced `user_prefs.app_link_schemes`, empty until the person allows an app, with this
+    /// device's choices about asking first. Yields the current value right away and again
+    /// whenever it changes, without repeats. Anything that cannot be read allows nothing.
+    /// The default implementation yields ``AppLinkSettings/none`` once.
+    func appLinks() -> AsyncStream<AppLinkSettings>
+    /// The same once, as it is now. Decides whether a link opens, so that a change that has
+    /// not reached the screen yet counts already.
+    func currentAppLinks() async throws -> AppLinkSettings
+    /// Changes the list or this device's choices about it. The list syncs like
+    /// ``setShowsOthersTasks(_:)``; the choices stay on this device. The default
+    /// implementation does nothing (a repository without the account's settings).
+    /// - Throws: ``StructureError/notAllowed`` when the account's list cannot be changed here
+    ///   (``AppLinkSettings/isEditable``), ``AppLinkEntryProblem/full`` for one entry too
+    ///   many, ``AppError`` when the change cannot be stored locally.
+    func changeAppLinks(_ change: AppLinkChange) async throws
     /// Tasks (open and completed, never deleted) whose title or notes contain `text`,
     /// ignoring case and diacritics. Open tasks first. Empty for blank `text`.
     /// The server has no search endpoint; search always runs over the local copy
@@ -453,6 +469,17 @@ public protocol Repository: Sendable {
     /// Dismisses the notice of ``purgedUnsentChanges()``, which then yields 0 until the
     /// next such purge. The default implementation does nothing.
     func dismissPurgedUnsentChanges() async
+
+    /// The warning that shared projects were removed from this device because a server
+    /// restore ended the account's access to them (issue #81); `nil` for none. Kept in the
+    /// account that lost them, also over a relaunch, until it is dismissed or the projects
+    /// are back. Yields the current value right away and again whenever it changes, without
+    /// repeats. The default implementation yields none once.
+    func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?>
+
+    /// Dismisses that warning. A later one, which has another ID, is not touched. The
+    /// default implementation does nothing.
+    func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async
 
     /// The changes to projects, sections and labels that the server refused for good, with
     /// what the user entered, oldest first (issue #26). The lists show the server's version
@@ -675,6 +702,21 @@ extension Repository {
     /// Nothing to write: for a repository without the account's synced switch.
     public func setShowsOthersTasks(_ shows: Bool) async throws {}
 
+    /// No app allowed, once: for a repository without the account's synced list.
+    public func appLinks() -> AsyncStream<AppLinkSettings> {
+        AsyncStream { continuation in
+            continuation.yield(.none)
+            continuation.finish()
+        }
+    }
+
+    public func currentAppLinks() async throws -> AppLinkSettings {
+        try await Self.first(of: appLinks()) ?? AppLinkSettings.none
+    }
+
+    /// Nothing to write: for a repository without the account's synced list.
+    public func changeAppLinks(_ change: AppLinkChange) async throws {}
+
     /// The current ``showsOthersTasks()``, once.
     public func currentShowsOthersTasks() async -> Bool {
         for await value in showsOthersTasks() { return value }
@@ -718,6 +760,17 @@ extension Repository {
 
     /// No notice to dismiss.
     public func dismissPurgedUnsentChanges() async {}
+
+    /// No server to restore.
+    public func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?> {
+        AsyncStream { continuation in
+            continuation.yield(nil)
+            continuation.finish()
+        }
+    }
+
+    /// No warning to dismiss.
+    public func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async {}
 
     public func refusedStructureChanges() -> AsyncStream<[RefusedStructureChange]> {
         AsyncStream { continuation in

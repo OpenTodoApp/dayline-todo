@@ -163,6 +163,69 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         }
     }
 
+    /// Runs a request that carries no content (``OccurrenceSession``) while the session holds
+    /// the account's current key.
+    ///
+    /// - Parameters:
+    ///   - ticket: ``sessionID`` as the caller read it before `profile`: any lock or unlock
+    ///     since then expires it.
+    ///   - profile: the server's answer the caller read for this request alone.
+    /// - Throws: ``Failure`` before the request is sent, or in place of its answer when the
+    ///   session was locked or its key changed meanwhile. The server may have applied it then.
+    func whileUnlocked<Answer: Sendable>(
+        session ticket: UUID, profile: MeResponse, _ request: @Sendable (OpenTodoClient) async throws -> Answer
+    ) async throws -> Answer {
+        try check(ticket)
+        let saved = try storedKey()
+        guard try keyVersion(of: profile) == saved.version else { throw Failure.profileChanged }
+        let answer = try await request(client)
+        try check(ticket)
+        let active = try storedKey()
+        guard active.version == saved.version, active.key == saved.key else { throw Failure.locked }
+        return answer
+    }
+
+    /// The complete content of the group offered as `id`, checked against the outbox again.
+    func reviewBlockedGroup(_ id: UUID) async throws -> BlockedGroupReview? {
+        let ticket = generation
+        try check(ticket)
+        guard let offer = recovery.currentGroup, offer.id == id else { return nil }
+        let saved = try storedKey()
+        guard saved.version == offer.version else { return nil }
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: saved.key)))
+        let content = try await outbox.reviewGroup(offer.group, user: user, exchange: exchange)
+        try check(ticket)
+        guard let content, recovery.currentGroup?.id == id else { return nil }
+        return BlockedGroupReview(id: id, group: offer.group, content: content)
+    }
+
+    /// Like ``discardBlockedEdit(_:)``: only the group offered as `id`, once.
+    func discardBlockedGroup(_ id: UUID) async throws -> Bool {
+        let ticket = generation
+        try check(ticket)
+        guard let offer = recovery.currentGroup, offer.id == id else { return false }
+        let saved = try storedKey()
+        guard saved.version == offer.version else { return false }
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(data: saved.key)))
+        defer { recovery.finish(id) }
+        return try await outbox.discardGroup(offer.group, user: user, exchange: exchange) {
+            [recovery, ledger, lease] in
+            recovery.currentGroup?.id == id && ledger.isCurrent(lease)
+        }
+    }
+
+    /// Offers the first changes of a refused request that can only be discarded together.
+    /// Nothing about the request changes, and a failed check must not mask why it was refused.
+    private func offerGroup(
+        of request: SyncRequest, pausing pause: EncryptedSessionStatus.Pause, exchange: EncryptedExchange,
+        observation: MembershipObservation?, attempt: UUID, version: Int, session ticket: UUID
+    ) async throws {
+        let group = try? await outbox.prepareGroupDiscard(
+            request, user: user, exchange: exchange, observation: observation)
+        try check(ticket)
+        if let group { recovery.offer(group, pausing: pause, attempt: attempt, version: version) }
+    }
+
     func exchange(_ request: SyncRequest) async throws -> SyncResponse {
         try await exchange(request, observation: nil, session: generation)
     }
@@ -206,6 +269,9 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
             if authorization.resolution.blocked == [.unsupportedEntity],
                 authorization.refused.isSubset(of: [.scopeUnresolved])
             {
+                try await offerGroup(
+                    of: request, pausing: .unsupportedWrite, exchange: exchange, observation: observation,
+                    attempt: attempt, version: saved.version, session: ticket)
                 throw EncryptedExchange.Failure.unsupportedWrite
             }
             // A local recovery option must never make this request eligible for upload.
@@ -219,6 +285,11 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
                     recovery.offer(proposal, attempt: attempt, version: saved.version)
                 }
             }
+            if recovery.current == nil {
+                try await offerGroup(
+                    of: request, pausing: .unconfirmedScope, exchange: exchange, observation: observation,
+                    attempt: attempt, version: saved.version, session: ticket)
+            }
             throw EncryptedExchange.Failure.unresolvedScope
         }
         let current = try storedKey()
@@ -228,16 +299,34 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
             encrypted = try exchange.sending(request, scope: authorization.exchangeScope(for:))
         } catch EncryptedExchange.Failure.valueTooLarge {
             try check(ticket)
-            let replaced = try await outbox.retireOversizedText(
-                request, user: user, exchange: exchange, observation: observation)
+            let replaced: Bool
+            do {
+                replaced = try await outbox.retireOversizedText(
+                    request, user: user, exchange: exchange, observation: observation)
+            } catch EncryptedExchange.Failure.valueTooLarge {
+                // The later edit of the same field is too large as well.
+                replaced = false
+            }
             try check(ticket)
             if replaced { throw SyncPreflightError.supersededOversizedText }
             // A failed review preflight must not mask the original sync error.
             if let proposal = try? await outbox.prepareDiscard(request, user: user, exchange: exchange) {
                 try check(ticket)
                 recovery.offer(proposal, attempt: attempt, version: current.version)
+            } else {
+                try await offerGroup(
+                    of: request, pausing: .valueTooLarge, exchange: exchange, observation: observation,
+                    attempt: attempt, version: current.version, session: ticket)
             }
             throw EncryptedExchange.Failure.valueTooLarge
+        } catch let failure as EncryptedExchange.Failure
+            where failure == .unsupportedWrite || failure == .invalidContent
+        {
+            try await offerGroup(
+                of: request, pausing: failure == .invalidContent ? .invalidContent : .unsupportedWrite,
+                exchange: exchange, observation: observation, attempt: attempt, version: current.version,
+                session: ticket)
+            throw failure
         }
         try check(ticket)
         // The planner estimates growth. Check the complete envelope too, without

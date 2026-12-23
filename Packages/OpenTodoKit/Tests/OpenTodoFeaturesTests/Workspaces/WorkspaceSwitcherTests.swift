@@ -394,6 +394,20 @@ struct WorkspaceSwitcherTests {
         #expect(await first(scoped.showsOthersTasks(), where: { !$0 }) == false, "A change from another device")
     }
 
+    @Test("The apps whose links may open are the account's: the scoped repository writes and reads them (issue #120)")
+    func appLinksAreForwarded() async throws {
+        let base = makeData()
+        let choices = InMemoryWorkspaceChoiceStore(["a": "ws-work"])
+        let scoped = WorkspaceScopedRepository(base: base, selection: WorkspaceSelection(account: "a", store: choices))
+        let zotero = try #require(AppLinkEntry("zotero"))
+        #expect(await first(scoped.appLinks(), where: { _ in true }) == AppLinkSettings.none)
+        try await scoped.changeAppLinks(.allow(zotero))
+        #expect(try await base.currentAppLinks().entries == [zotero], "Written to the account's repository")
+        #expect(try await scoped.currentAppLinks().entries == [zotero])
+        await base.setAppLinks(.none)
+        #expect(await first(scoped.appLinks(), where: { $0.entries.isEmpty }) != nil, "A change from another device")
+    }
+
     @Test("Refused and purged changes reach the account's repository, whatever workspace is chosen (#299)")
     func refusedAndPurgedAreForwarded() async throws {
         let base = makeData()
@@ -423,6 +437,19 @@ struct WorkspaceSwitcherTests {
         #expect(await first(scoped.purgedUnsentChanges(), where: { $0 == 1 }) == 1)
         await scoped.dismissPurgedUnsentChanges()
         #expect(await first(base.purgedUnsentChanges(), where: { _ in true }) == 0)
+    }
+
+    @Test("The warning after a server restore is the account's, whatever workspace is chosen (#81)")
+    func restoreAccessNoticeIsForwarded() async throws {
+        let base = makeData()
+        let scoped = WorkspaceScopedRepository(
+            base: base, selection: WorkspaceSelection(account: "a", store: InMemoryWorkspaceChoiceStore(["a": "ws-work"])))
+        let notice = RestoreAccessNotice(id: UUID())
+        await base.simulateRestoreAccessLoss(notice)
+        #expect(await first(scoped.restoreAccessNotice(), where: { $0 == notice }) != nil)
+        await scoped.dismissRestoreAccessNotice(notice.id)
+        let left: RestoreAccessNotice? = await first(base.restoreAccessNotice(), where: { _ in true }) ?? notice
+        #expect(left == nil)
     }
 
     @Test("Complete subtasks with parent is the account's: the scoped repository writes and reads it unchanged")

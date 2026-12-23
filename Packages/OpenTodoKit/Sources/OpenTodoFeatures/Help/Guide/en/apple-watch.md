@@ -4,7 +4,7 @@
 
 The Watch app shows **Today** and takes new tasks by dictation. It works together with Dayline on your iPhone.
 
-If your account uses end-to-end encryption, the Watch shows none of its tasks, even after you unlock the account and open Dayline on your iPhone. Tasks you dictate stay on the Watch and aren't added to the account. Add them in Dayline on the iPhone instead.
+If your account uses end-to-end encryption, the Watch can show its tasks while the account is unlocked in Dayline on your iPhone and the iPhone is in reach, even if the iPhone itself is locked. The Watch doesn't save them or show them in complications. Changes and dictated tasks go to the iPhone right away or aren't saved. Favorite projects aren't shown, and you can't change repeating tasks or tasks in shared projects on the Watch.
 
 ## Set it up
 

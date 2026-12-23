@@ -25,7 +25,9 @@ struct CompletedHistoryIndexTests {
         try await queue.write { db in
             let tx = SQLiteTransaction(db: db, faultInjector: nil)
             try tx.upsertProject(Project(id: "p", name: "Garden"))
-            for task in tasks { try tx.upsertTask(task) }
+            try OlderSchema.write(db) { older in
+                for task in tasks { try older.upsertTask(task) }
+            }
             try db.execute(sql: "UPDATE sync_state SET cursor = 42")
             try db.execute(
                 sql: """
@@ -50,9 +52,13 @@ struct CompletedHistoryIndexTests {
         #expect(try await reopened.appliedMigrations() == SQLiteLocalStore.knownMigrations)
     }
 
+    /// Every column of the version 18 rows. `estimate_minutes` came with v21 (issue #68),
+    /// after the migrations this test is about.
     private static func rows(_ db: Database) throws -> [String] {
         try ["tasks ORDER BY id", "pending_ops ORDER BY id", "sync_state"].flatMap { table in
-            try Row.fetchAll(db, sql: "SELECT * FROM \(table)").map(\.debugDescription)
+            try Row.fetchAll(db, sql: "SELECT * FROM \(table)").map { row in
+                row.filter { $0.0 != "estimate_minutes" }.map { "\($0.0): \($0.1)" }.joined(separator: ", ")
+            }
         }
     }
 

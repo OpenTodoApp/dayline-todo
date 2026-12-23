@@ -40,6 +40,7 @@ One rule covers pending snoozes and those remembered for a closed account. Befor
 | Reminder dismissed, deleted or moved, here or on another device | Removed at the next sync the app takes in |
 | Repeating task went on to its next occurrence | Removed. The next occurrence has its own reminder |
 | Title, project, due date shown, or the right to edit changed | Written again with the new text and buttons, at the same time |
+| Time Sensitive turned on or off | Written again, at the same time |
 | Task can't be read on this device | Kept as it is. Its state is unknown, so the user's choice counts |
 
 The snooze buttons follow the same rule. If the reminder was moved, dismissed or deleted since its notification appeared, no snooze is scheduled.
@@ -52,9 +53,9 @@ A snooze whose time has come is not written again, because the system would show
 
 ## Snoozes and switching accounts
 
-Only the open account's notifications are scheduled. When you switch to another account that stays signed in on this device, the app removes the pending snoozes of the account that closes and remembers them: the task and reminder IDs, the reminder's time and the snoozed time, without the title or project. While the account is closed, its snoozes don't show.
+Only the open account's notifications are scheduled. When you switch to another account that stays signed in on this device, the app removes the pending snoozes of the account that closes and remembers them: the task and reminder IDs, the reminder's time, the snoozed time and the snooze button used, without the title or project. While the account is closed, its snoozes don't show.
 
-When the account opens again, a snooze is scheduled at its original time if that time is still ahead and the snooze is still right by the rule above. The title, project and buttons are read again from the account's data. A snooze that no longer fits is dropped without a notification.
+When the account opens again, a snooze is scheduled at its original time if that time is still ahead and the snooze is still right by the rule above. The title, project and buttons are read again from the account's data. Whether it is [Time Sensitive](#time-sensitive-notifications) follows its button and the setting as it is then. A snooze that no longer fits is dropped without a notification.
 
 ### Order of changes
 
@@ -88,7 +89,7 @@ A pending snooze of the open account goes the same way: a launch removes all rem
 | Reminders are turned off in Dayline | All accounts' are deleted, also those not opened since the restart |
 | Notifications are turned off in the system Settings | Kept until their time passes, scheduled again if allowed before |
 | The account signs out | Its file is deleted at once, then its data folder |
-| The account becomes encrypted | Deleted. Accounts that open encrypted schedule no notifications and never get a file |
+| The account becomes encrypted | Deleted. An encrypted account never gets a file, see [Encrypted accounts](#encrypted-accounts) |
 | The account list can't be read at launch | Left as they are |
 
 Fixture data has no account folder, so nothing is written for it.
@@ -127,6 +128,60 @@ Before the account's day start, tomorrow is the calendar's today. With a day sta
 
 Each question can be confirmed once. Locking an encrypted account, signing out or switching accounts drops it.
 
+## Encrypted accounts
+
+An unlocked encrypted account has reminders, snoozes, team notifications and the number on the app icon ([#81](https://github.com/OpenTodoApp/dayline-todo/issues/81)). The system stores every notification and shows it on the Lock Screen, so these hold nothing of the task, whatever **Show task titles** says:
+
+| Notification | Shows | Stored with it |
+| --- | --- | --- |
+| Reminder and snooze | "Dayline reminder" and the reminder's own time | Task, reminder and account ID, the time and the buttons. No title, project or due date |
+| Team notification | "New comment" and "A shared task", for example. No member's name | Task and account ID and the kind of change |
+| Follow-up after Complete | "Couldn't complete the task" and why | Task and account ID and the reason |
+
+The IDs are random. `NotificationPrivacy` decides what is allowed, `ProtectedReminders` takes the content out.
+
+### Before and after the unlock
+
+A key counts only for the run of the app that unlocked with it. Every start, also one in the background that nobody sees, therefore begins locked.
+
+| State | Notifications | App icon | Buttons |
+| --- | --- | --- | --- |
+| The server hasn't answered yet | Those that name nothing stay, nothing new is scheduled | Keeps its number | Wait for the answer, at most ten seconds |
+| Not unlocked since the start | The same | No number | Nothing of the account is read or written, see below |
+| Unlocked, also while a change waits for review | Scheduled and removed as for any account | Today's count | All that can finish without a question |
+| The key stopped working, or the server's answer blocks the account | All removed, snoozes too | No number | Nothing happens |
+| Signed out, or another account opens | All removed, snoozes too | The next account's | Nothing happens |
+
+So a reminder set yesterday still arrives after iOS has restarted the app overnight. Until the unlock, Dayline can't tell whether its task was completed on another device. Such a reminder can be out of date for up to seven days, the time Dayline schedules ahead. The first plan after the unlock removes it.
+
+Snoozes stay pending through a restart and are checked after the unlock. They are not remembered across a switch.
+
+### Buttons
+
+Before the unlock:
+
+- **Open**, a tap and **Move to Tomorrow** open the app. The task shows once the account is unlocked, but not in another account or after a sign-out.
+- **Complete** writes nothing and says so in a follow-up. Tapping that shows the task after the unlock.
+- The snoozes schedule the same notification again.
+
+After the unlock, a button is offered only if it can finish what it says:
+
+- A task in a shared project, or below one, has no **Complete**. Dayline asks in a window before unencrypted text goes to its members, and a button in the background can't.
+- A repeating task has no **Complete** while the encrypted sync can't complete an occurrence.
+- **Move to Tomorrow** is missing while the encrypted sync can't send a changed reminder.
+
+The last two read what the sync supports at that moment, so they appear with it. The rules are checked again when the button is used. A subtask in a shared project stays open when its parent is completed.
+
+### Location reminders
+
+They stay off. The system would keep the coordinates of each place in its own storage, readable without the key.
+
+### Tests
+
+```
+swift test --package-path Packages/OpenTodoKit --filter 'NotificationPrivacy|ProtectedReminders|EncryptedReminder|EncryptedAccountSession'
+```
+
 ## Badge and Today when the day starts
 
 The number on the app icon counts Today, Overdue included, in every workspace of the open account. Today in a window counts the chosen workspace. Both change at the account's day start, which can be later than midnight: with 04:00, Thursday's tasks don't count yet at 03:59 on Thursday.
@@ -157,22 +212,57 @@ Not covered by these tests:
 
 ## Time Sensitive notifications
 
-Dayline does not mark reminders as Time Sensitive, and 1.1 adds no entitlement or interruption level. Reminders follow the user's Focus and notification summary.
+**Settings › Notifications › Time Sensitive Notifications** is off by default on every device, also after an update. It isn't synced, and it can only be changed while Reminders is on.
 
-A Time Sensitive notification can break through a Focus and skips the scheduled summary, unless the user turns that off for the app. It fits only when the reminder is about a moment the user chose and is of little use later. This is a proposal, not a decision:
+A Time Sensitive notification can break through a Focus and skips the scheduled summary, unless the user turns that off for the app. It fits only when the reminder is about a moment the user chose and is of little use later. With the setting on:
 
 | Notification | Time Sensitive |
 | --- | --- |
-| Reminder at a fixed time, or relative to a due time | Appropriate, if the user turned it on |
-| Snooze 10 Min or Snooze 1 Hour of such a reminder | Appropriate, as the reminder itself |
-| Reminder of a task without a time, which counts as 09:00 | No. The hour is Dayline's, not the user's |
+| Reminder at a fixed time, or relative to a due time | Yes |
+| Snooze 10 Min or Snooze 1 Hour of such a reminder | Yes |
+| Reminder relative to a due date without a time, or to a deadline, which count as 09:00 | No. The hour is Dayline's, not the user's |
 | Tomorrow Morning | No. It puts the task off without an exact time |
-| Overdue tasks, the badge, team notifications | No. They can wait for the user |
-| Location reminders | Open. Arriving or leaving passes quickly, but a place can be passed several times a day |
+| Overdue tasks, the badge, team notifications, follow-ups | No. They can wait for the user |
+| Location reminders | No. Arriving or leaving passes quickly, but a place can be passed several times a day |
 
-Priority alone is no reason: a P1 task due today isn't tied to a moment.
+Priority alone is no reason: a P1 task due today isn't tied to a moment. With the setting off, every reminder follows the user's Focus and notification summary, as before.
 
-Turning it on needs a decision on which reminders qualify, a setting that is off by default, the Time Sensitive Notifications entitlement in the project, and a check with a Focus and the summary on a device.
+The web app's own snooze writes a new time into the reminder. Dayline can't tell it from a time the user set, so such a reminder qualifies by its kind.
+
+### When something changes
+
+| Change | Effect |
+| --- | --- |
+| Setting turned on or off | Pending reminders and snoozes it applies to are written again at the same time. Delivered ones stay as they are |
+| Setting changed between a notification and its snooze button | The snooze follows the setting as it is now |
+| Due time removed or added, with the reminder still at the same time | Written again with the level that fits |
+| Notifications turned off in the system Settings | Nothing is written. The next return to the app after they are allowed brings the schedule in line |
+| Time Sensitive turned off for Dayline in the system Settings | The schedule stays. The system applies its own switch when a notification shows, so nothing has to run after a change there. Dayline's settings say that it is off |
+| Account closed, or the app restarted | The snooze button is remembered with the snooze. The setting is read when the snooze returns |
+| Task can't be read on this device | Its snooze stays. It loses Time Sensitive when the setting is off |
+
+A snooze from a build before this change doesn't say which button was used. It keeps its time and isn't Time Sensitive.
+
+### Entitlement
+
+Time Sensitive needs `com.apple.developer.usernotifications.time-sensitive`. Without it the system treats the notifications like any other.
+
+| Build | File | Has it |
+| --- | --- | --- |
+| iPhone and iPad | `App/OpenTodo-iOS.entitlements` | Yes |
+| Mac, Release | `App/OpenTodo-Mac.entitlements` | Yes |
+| Any, with Keychain sharing in `Local.xcconfig` | `App/OpenTodo-KeychainSharing.entitlements` | Yes |
+| Mac, Debug | `App/OpenTodo.entitlements` | No |
+
+`Config/Base.xcconfig` picks the file. The entitlement needs a provisioning profile. macOS doesn't launch an app that has it and is signed without a team, as the Mac UI tests are, so Mac Debug builds go without. The App ID needs the Time Sensitive Notifications capability before the next signed build.
+
+### Tests
+
+```
+swift test --package-path Packages/OpenTodoKit --filter 'ReminderTimeSensitive|ReminderSnooze|ReminderCoordinatorTests|ReminderSchedulerTests|ReminderStringsTests'
+```
+
+`ReminderInterruptionLevelTests` in the app's unit tests checks the level the system gets. Whether a notification breaks through a Focus needs a [device](#check-on-devices).
 
 ## Known gaps
 
@@ -191,6 +281,9 @@ Automated tests use invented tasks and a fake notification center. These need re
 
 - iPhone: which buttons the banner, the Lock Screen and the expanded notification show, in English, German and Arabic.
 - iPhone: Move to Tomorrow from a locked device, with the app closed and with it running.
+- iPhone and Mac, with a Focus on that allows Time Sensitive notifications: a reminder at a fixed time, its 10-minute snooze, a reminder of a task without a time and Tomorrow Morning, with the setting on and off.
+- iPhone, with the scheduled summary on: the same reminders.
+- iPhone and Mac: Time Sensitive turned off for Dayline in the system Settings, then the text under the switch in Dayline.
 - iPad: the question with two windows open, and with a task in its own window.
 - Mac: the question with no window open and with the app hidden.
 - Apple Watch: Complete, a snooze and Move to Tomorrow on a mirrored notification.

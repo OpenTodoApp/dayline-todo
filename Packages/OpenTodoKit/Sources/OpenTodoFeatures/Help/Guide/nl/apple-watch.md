@@ -4,7 +4,7 @@
 
 De Watch-app toont **Vandaag** en neemt nieuwe taken aan via dicteren. Ze werkt samen met Dayline op je iPhone.
 
-Gebruikt je account end-to-end-versleuteling, dan toont de Watch geen van de taken ervan, ook niet nadat je het account hebt ontgrendeld en Dayline op je iPhone hebt geopend. Taken die je dicteert, blijven op de Watch en worden niet aan het account toegevoegd. Voeg ze in plaats daarvan toe in Dayline op de iPhone.
+Gebruikt je account end-to-end-versleuteling, dan kan de Watch de taken ervan tonen zolang het account in Dayline op je iPhone ontgrendeld is en de iPhone binnen bereik is, ook als de iPhone zelf vergrendeld is. De Watch bewaart ze niet en toont ze niet in complicaties. Wijzigingen en gedicteerde taken gaan meteen naar de iPhone of worden niet bewaard. Favoriete projecten ontbreken, en herhalende taken en taken in gedeelde projecten kun je niet op de Watch wijzigen.
 
 ## Stel het in
 

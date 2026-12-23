@@ -17,8 +17,6 @@ struct TodayScreen: View {
     @Environment(\.accountDayStartMinutes) private var dayStartMinutes
     /// The device's calendar events above the tasks, when turned on (issue #322).
     @Environment(\.calendarEvents) private var calendarEvents
-    /// The day order can't change there (``EncryptedSession``).
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     private var model: TodayModel { lists.today }
 
@@ -28,6 +26,9 @@ struct TodayScreen: View {
 
     /// Plan Today is open (issue #45).
     @State private var isPlanning = false
+    /// The list or the timeline (issue #68).
+    @AppStorage(TodayLayout.key, store: TodayLayoutPreference.store) private var layout = TodayLayout.list
+    @Environment(\.wideTaskList) private var wideTaskList
 
     /// Now on the account's day (``DayStart``): the subtitle names the day the list shows.
     private var accountNow: Date {
@@ -43,8 +44,45 @@ struct TodayScreen: View {
         // a detail and the scroll position take the same outline, worked out once per state of
         // the list and of the window's open subtasks (U6).
         let outline = lists.todayOutline
+        let phase = model.phase.showingCalendarEvents(!events.isEmpty)
+        Group {
+            // Loading, unavailable and empty look the same either way.
+            if layout == .timeline, phase == .content {
+                timeline
+            } else {
+                list(outline, events: events, phase: phase)
+            }
+        }
+        .calendarEventDays(calendarEvents, through: today)
+        .navigationTitle(Text("Today"))
+        // At the accessibility text sizes the weekday and month are abbreviated, so the
+        // one-line subtitle never cuts the month ("Samstag, 12. Dezem…", issue #409);
+        // VoiceOver reads the full date.
+        .navigationSubtitle(
+            Text(accountNow, format: HeaderDateFormat.style(isAccessibilitySize: typeSize.isAccessibilitySize))
+                .accessibilityLabel(Text(accountNow, format: HeaderDateFormat.full))
+        )
+        // Plan Today (issue #45), Select (issue #366) and, while someone else shares a
+        // project, "Show tasks assigned to others" (issue #159).
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ListMoreMenu(
+                    team: lists.team, planToday: model.buckets.isEmpty ? nil : { isPlanning = true },
+                    layout: $layout)
+            }
+        }
+        .planToday(isPresented: $isPlanning, lists: lists)
+        // When sheet (WP-37b) for Overdue › Reschedule and the rows' Schedule.
+        .whenPickerHost(lists: lists)
+        .phoneTaskSelection(lists: lists, rows: outline.tasks)
+    }
+
+    /// The day's tasks as rows, with the calendar's events above them.
+    private func list(
+        _ outline: DayOutline<TodayGroup>, events: [CalendarEventOccurrence], phase: ListPhase
+    ) -> some View {
         TaskListScaffold(
-            phase: model.phase.showingCalendarEvents(!events.isEmpty),
+            phase: phase,
             status: lists.status,
             rowIDs: outline.rowIDs,
             taskIDs: outline.taskIDs,
@@ -71,27 +109,41 @@ struct TodayScreen: View {
                 .listSectionSeparator(.hidden, edges: .top)
             }
         }
-        .calendarEventDays(calendarEvents, through: today)
-        .navigationTitle(Text("Today"))
-        // At the accessibility text sizes the weekday and month are abbreviated, so the
-        // one-line subtitle never cuts the month ("Samstag, 12. Dezem…", issue #409);
-        // VoiceOver reads the full date.
-        .navigationSubtitle(
-            Text(accountNow, format: HeaderDateFormat.style(isAccessibilitySize: typeSize.isAccessibilitySize))
-                .accessibilityLabel(Text(accountNow, format: HeaderDateFormat.full))
-        )
-        // Plan Today (issue #45), Select (issue #366) and, while someone else shares a
-        // project, "Show tasks assigned to others" (issue #159).
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                ListMoreMenu(
-                    team: lists.team, planToday: model.buckets.isEmpty ? nil : { isPlanning = true })
+    }
+
+    /// The day on its hours (issue #68), with the same banners as the list. The iPad's open
+    /// task follows it as it follows a list (``WideTaskListActions``).
+    private var timeline: some View {
+        let ids = model.tasks.map(\.id)
+        let actions = DayTimelineActions(lists: lists) { task in
+            Task { await model.toggleCompletion(of: task) }
+        } taskMenu: { task in
+            timelineMenu(task)
+        }
+        return DayTimelineView(actions: actions, calendarEvents: calendarEvents) {
+            SignInAgainBanners()
+            ListStatusBanners(status: lists.status)
+        }
+        .id(lists.owner)
+        .onAppear { wideTaskList?.listAppeared(with: ids) }
+        .onChange(of: ids) { _, ids in wideTaskList?.rowsChanged(to: ids) }
+    }
+
+    /// What a block's menu offers besides its time; the task's detail has the rest.
+    @ViewBuilder
+    private func timelineMenu(_ task: TaskItem) -> some View {
+        if !lists.team.isReadOnly(task) {
+            Button {
+                Task { await model.toggleCompletion(of: task) }
+            } label: {
+                Label {
+                    Text("Complete", tableName: "Timeline")
+                } icon: {
+                    Image(systemName: "checkmark.circle")
+                }
             }
         }
-        .planToday(isPresented: $isPlanning, lists: lists)
-        // When sheet (WP-37b) for Overdue › Reschedule and the rows' Schedule.
-        .whenPickerHost(lists: lists)
-        .phoneTaskSelection(lists: lists, rows: outline.tasks)
+        OpenTaskInWindowButton(task: task.id)
     }
 
     /// Overdue and This Evening always have a heading. The title already says Today,
@@ -125,28 +177,19 @@ struct TodayScreen: View {
                     row(task, context: entry.depth == 0 ? .overdueGroup : .standard)
                 }
             }
-        } else if isEncryptedSession {
-            orderedRows(outline)
         } else {
-            orderedRows(outline)
-                .taskInsertDestination(lists: lists) { task, index in
-                    _ = await lists.dropInDay(
-                        task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks)
+            ForEach(outline) { entry in
+                let task = entry.task
+                TaskOutlineRow(entry: entry, tree: lists.tree) {
+                    row(task, context: entry.depth == 0 ? .today : .standard)
+                        .dayOrdering(task, lists: lists)
                 }
-                .taskMove(outline.map(\.task)) { task, index in
-                    _ = await lists.dropInDay(
-                        task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks)
-                }
-        }
-    }
-
-    /// The rows of the day's tasks or This Evening.
-    private func orderedRows(_ outline: [TaskTree.Row]) -> some DynamicViewContent {
-        ForEach(outline) { entry in
-            let task = entry.task
-            TaskOutlineRow(entry: entry, tree: lists.tree) {
-                row(task, context: entry.depth == 0 ? .today : .standard)
-                    .dayOrdering(task, lists: lists)
+            }
+            .taskInsertDestination(lists: lists) { task, index in
+                _ = await lists.dropInDay(task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks)
+            }
+            .taskMove(outline.map(\.task)) { task, index in
+                _ = await lists.dropInDay(task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks)
             }
         }
     }

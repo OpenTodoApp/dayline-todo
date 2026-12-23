@@ -14,9 +14,12 @@ public enum TaskOrigin: Equatable, Sendable {
     public struct Source: Equatable, Sendable {
         public let kind: Kind
         public let title: String?
-        /// Issue reference, provider or app name, independent of the web destination.
+        /// Issue reference, provider or app name, independent of the destination.
         public let reference: String?
         public let webURL: URL?
+        /// The place in another app the task came from (docs/app-links.md). It opens only when
+        /// the account's list allows it (``AppLinkSettings``), and stays text otherwise.
+        public let appLink: AppLink?
     }
 
     private struct Wire: Decodable {
@@ -44,20 +47,25 @@ public enum TaskOrigin: Equatable, Sendable {
             return
         }
         let url = value.url.flatMap(Self.webURL)
+        let appLink = value.url.flatMap(AppLink.init)
         let provider = Self.label(value.provider, limit: 32)
         let reference: String?
         if value.kind == .issue, let id = Self.label(value.id, limit: 512) {
             reference = [provider, id].compactMap { $0 }.joined(separator: " ")
+        } else if value.kind == .url, let appLink {
+            // The app it opens in, whatever the provider says it is.
+            reference = Self.label(value.id, limit: 512) ?? appLink.appName
         } else if value.kind == .url, url == nil, let raw = value.url,
             let scheme = URLComponents(string: raw)?.scheme?.lowercased(), scheme != "http", scheme != "https"
         {
-            // No synced app allowlist or per-device consent yet. Never open app links.
             reference = provider ?? Self.label(scheme, limit: 32)
         } else {
             reference = provider
         }
         self = .source(
-            Source(kind: value.kind, title: Self.label(value.title, limit: 500), reference: reference, webURL: url))
+            Source(
+                kind: value.kind, title: Self.label(value.title, limit: 500), reference: reference, webURL: url,
+                appLink: appLink))
     }
 
     private static func label(_ value: String?, limit: Int) -> String? {

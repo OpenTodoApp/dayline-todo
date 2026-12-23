@@ -19,8 +19,8 @@ DEVELOPMENT_TEAM =
 OPENTODO_SERVER_URL =
 
 // Keychain access group for the sign-in credentials. Optional; leave both lines empty to use
-// the app's default group (no Keychain entitlement; the app then signs with
-// App/OpenTodo.entitlements, which holds only the App Group of the widgets). The extensions
+// the app's default group (the app then signs with its platform's own entitlements file, see
+// Config/Base.xcconfig). The extensions
 // need no credentials, so nothing requires a shared group. A shared group needs the Keychain
 // Sharing entitlement and therefore DEVELOPMENT_TEAM; set both lines:
 //   OPENTODO_KEYCHAIN_ACCESS_GROUP = $(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX)

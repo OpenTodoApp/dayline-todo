@@ -218,10 +218,15 @@ public final class AccountSession {
     /// Where the open account's encrypted session stands (issue #81); `nil` for
     /// ordinary sessions and while no repository is open.
     public private(set) var encryptedSessionStatus: EncryptedSessionStatus?
+    /// Whether the open encrypted session has been unlocked since it opened. Until then
+    /// ``EncryptedSessionStatus/locked`` only means that the app has just started.
+    @ObservationIgnored private(set) var encryptedSessionWasUnlocked = false
     #if canImport(CryptoKit) && canImport(CommonCrypto)
     public private(set) var disclosurePrompt: SharedDisclosurePrompt?
     /// Presentation identity only. No account data is displayed in the paused banner.
     public private(set) var blockedEditID: UUID?
+    /// The same for changes that can only be reviewed and discarded together.
+    public private(set) var blockedGroupID: UUID?
     #endif
     @ObservationIgnored private var encryptedStatusObservation: Task<Void, Never>?
     /// Set when the Keychain or the account list could not be written at sign-in: the
@@ -251,6 +256,10 @@ public final class AccountSession {
     /// re-registers what uses it. ``dataFolder``, ``quickAddDraftStore`` and
     /// ``quickEntryDraftStore`` are already set for the new state when it is called.
     @ObservationIgnored public var onRepositoryChange: (@MainActor ((any Repository)?) -> Void)?
+    /// Called when ``encryptedSessionStatus`` changes while the account stays open (unlocked,
+    /// locked, blocked), so the notifications follow at once (``notificationPrivacy``). Opening
+    /// and closing an account call ``onRepositoryChange`` instead.
+    @ObservationIgnored public var onEncryptedSessionStatusChange: (@MainActor () -> Void)?
     /// Called when the open account turned out not to be encrypted while its repository
     /// stays open (an account stored by 1.0, issue #54). ``account`` and ``enrolledAccounts``
     /// are already set. What keeps its own copy of the accounts (favorites, saved lists)
@@ -1220,12 +1229,14 @@ public final class AccountSession {
         #if canImport(CryptoKit) && canImport(CommonCrypto)
         opened?.encryptedSession?.unlocking?.recovery.invalidate()
         blockedEditID = nil
+        blockedGroupID = nil
         disclosurePrompt?.close()
         disclosurePrompt = nil
         #endif
         encryptedStatusObservation?.cancel()
         encryptedStatusObservation = nil
         if encryptedSessionStatus != nil { encryptedSessionStatus = nil }
+        encryptedSessionWasUnlocked = false
         // An account whose database was still opening counts as open: what follows it
         // outside the windows kept its data and is told now that the account is gone.
         let hadRepository = repository != nil || databaseUnavailable != nil || opening != nil
@@ -1291,9 +1302,38 @@ extension AccountSession {
         else { return false }
         let discarded = (try? await transport.discardBlockedEdit(review.id)) == true
         guard opened?.encryptedSession === gate else { return false }
-        blockedEditID = gate.reviewableEdit?.id
+        showBlockedChanges(of: gate)
         if discarded { await sync.refresh() }
         return discarded
+    }
+
+    /// Everything that would be discarded with the group `id`, read only once the user asks.
+    public func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview? {
+        guard let gate = opened?.encryptedSession, gate.owner == account?.id, gate.reviewableGroup?.id == id,
+            let transport = gate.unlocking,
+            let review = try? await transport.reviewBlockedGroup(id), !Task.isCancelled,
+            opened?.encryptedSession === gate, gate.reviewableGroup?.id == id
+        else { return nil }
+        return review
+    }
+
+    /// Discards exactly the group the user reviewed, or nothing.
+    public func discardBlockedGroup(_ review: BlockedGroupReview) async -> Bool {
+        guard let gate = opened?.encryptedSession, gate.owner == account?.id,
+            gate.reviewableGroup?.id == review.id, let transport = gate.unlocking
+        else { return false }
+        let discarded = (try? await transport.discardBlockedGroup(review.id)) == true
+        guard opened?.encryptedSession === gate else { return false }
+        showBlockedChanges(of: gate)
+        if discarded { await sync.refresh() }
+        return discarded
+    }
+
+    private func showBlockedChanges(of gate: EncryptedSessionTransport) {
+        let edit = gate.reviewableEdit?.id
+        let group = gate.reviewableGroup?.id
+        if blockedEditID != edit { blockedEditID = edit }
+        if blockedGroupID != group { blockedGroupID = group }
     }
 
     /// A model that unlocks the open account through its own encrypted session, the same
@@ -1330,24 +1370,53 @@ extension AccountSession {
     private func observeEncryptedSession(_ gate: EncryptedSessionTransport?, of session: AccountSyncSession) {
         encryptedStatusObservation?.cancel()
         encryptedStatusObservation = nil
+        encryptedSessionWasUnlocked = false
         guard let gate else {
             if encryptedSessionStatus != nil { encryptedSessionStatus = nil }
             return
         }
         encryptedSessionStatus = gate.currentStatus
-        blockedEditID = gate.reviewableEdit?.id
+        noteUnlock()
+        showBlockedChanges(of: gate)
         let statuses = gate.statuses()
         encryptedStatusObservation = Task { [weak self] in
-            for await status in statuses {
+            for await _ in statuses {
                 guard !Task.isCancelled, let self, self.running === session else { return }
-                if !self.contentExposure.showsAccountContent(at: status) { self.disclosurePrompt?.cancel() }
-                self.blockedEditID = gate.reviewableEdit?.id
-                if self.encryptedSessionStatus != status { self.encryptedSessionStatus = status }
+                // Not the one received: ``updateEncryptedSessionStatus()`` may have been ahead of it.
+                self.takeOver(gate.currentStatus, of: gate)
             }
+        }
+    }
+
+    private func takeOver(_ status: EncryptedSessionStatus, of gate: EncryptedSessionTransport) {
+        if !contentExposure.showsAccountContent(at: status) { disclosurePrompt?.cancel() }
+        showBlockedChanges(of: gate)
+        guard encryptedSessionStatus != status else { return }
+        encryptedSessionStatus = status
+        noteUnlock()
+        onEncryptedSessionStatusChange?()
+    }
+
+    /// An exchange gets as far as either status only with a key of this session.
+    private func noteUnlock() {
+        switch encryptedSessionStatus {
+        case .unlocked, .transferPaused: encryptedSessionWasUnlocked = true
+        case nil, .verifying, .ordinary, .locked, .blocked: break
         }
     }
 }
 #endif
+
+extension AccountSession {
+    /// Takes over the encrypted session's status now. After a sync run it otherwise arrives a
+    /// moment later, and a background refresh would go on with the one from before the run.
+    func updateEncryptedSessionStatus() {
+        #if canImport(CryptoKit) && canImport(CommonCrypto)
+        guard let gate = opened?.encryptedSession else { return }
+        takeOver(gate.currentStatus, of: gate)
+        #endif
+    }
+}
 
 extension AccountSession {
     public var canShowCombinedLists: Bool {

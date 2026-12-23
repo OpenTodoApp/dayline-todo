@@ -37,11 +37,15 @@ public final class ReminderCoordinator {
     private var snoozeHolders: Set<AccountID> = []
     /// How many reminders may be pending next to the snoozes.
     private var reminderBudget: Int { max(0, scheduler.limit - snoozeCount) }
-    /// Titles and project names stay out of every notification, whatever Show Task Titles
-    /// says (issue #81: an encrypted account's ``IntegrationPrivacy`` redacts them).
+    /// An encrypted account is open (issue #81, ``NotificationPrivacy``). Titles, project names
+    /// and due dates stay out of every notification, whatever Show Task Titles says, and only
+    /// buttons that need no question stay (``ProtectedReminders``).
     public private(set) var hidesTitles = false
     /// Show Task Titles as the notifications apply it now.
     private var showsTitles: Bool { settings.preferences.showsTitles && !hidesTitles }
+    /// Whether reminders at a time the user chose are Time Sensitive now (issue #44). It names
+    /// nothing, so it does not depend on ``hidesTitles``.
+    private var allowsTimeSensitive: Bool { settings.preferences.allowsTimeSensitive }
 
     public init(scheduler: ReminderScheduler, settings: ReminderSettingsModel) {
         self.scheduler = scheduler
@@ -62,9 +66,13 @@ public final class ReminderCoordinator {
     ///     account is dropped.
     ///   - files: Where they are kept across launches; `nil` changes nothing about that. Until
     ///     the first files they are held in memory only.
+    ///   - kept: The encrypted account that is open (issue #81). Its notifications that hold
+    ///     nothing of a task stay: without a `source` it is not unlocked yet, and they still
+    ///     remind. Its first plan with one brings them in line, snoozes included, which are
+    ///     never held for an encrypted account.
     public func follow(
         _ source: (any ReminderSource)?, account: AccountID? = nil, holdingSnoozesOf holders: Set<AccountID> = [],
-        heldIn files: HeldSnoozeFiles? = nil
+        heldIn files: HeldSnoozeFiles? = nil, keepingContentFreeOf kept: AccountID? = nil
     ) {
         resetSchedule()
         changes?.cancel()
@@ -77,7 +85,7 @@ public final class ReminderCoordinator {
         heldSnoozes.keepOnly(holders)
         enqueue { coordinator in
             await coordinator.holdPendingSnoozes(of: holders)
-            await coordinator.scheduler.removeAll()
+            await coordinator.scheduler.removeAll(exceptContentFreeOf: coordinator.keptAccount(kept))
         }
         guard let source else { return }
         let updates = source.reminderChanges()
@@ -90,6 +98,11 @@ public final class ReminderCoordinator {
             }
         }
         reschedule()
+    }
+
+    /// With reminders off nothing stays, whoever it belongs to.
+    private func keptAccount(_ account: AccountID?) -> AccountID? {
+        settings.preferences.isEnabled ? account : nil
     }
 
     /// Holds the pending snoozes of `holders` before their notifications are removed. Each
@@ -113,7 +126,8 @@ public final class ReminderCoordinator {
     /// notification first, snoozed ones included, so none that names a task stays in
     /// Notification Center; the account's reminders are then scheduled again without titles.
     /// Showing them writes the pending ones again.
-    public func setHidesTitles(_ hides: Bool) {
+    /// - Parameter kept: As for ``follow(_:account:holdingSnoozesOf:heldIn:keepingContentFreeOf:)``.
+    public func setHidesTitles(_ hides: Bool, keepingContentFreeOf kept: AccountID? = nil) {
         guard hides != hidesTitles else { return }
         hidesTitles = hides
         guard hides else {
@@ -124,7 +138,7 @@ public final class ReminderCoordinator {
         enqueue { coordinator in
             // Snoozes too: the account that is opening may not be the one they belong to.
             await coordinator.holdPendingSnoozes(of: coordinator.snoozeHolders)
-            await coordinator.scheduler.removeAll()
+            await coordinator.scheduler.removeAll(exceptContentFreeOf: coordinator.keptAccount(kept))
         }
         guard source != nil else { return }
         reschedule()
@@ -260,12 +274,14 @@ public final class ReminderCoordinator {
         guard let snapshot = try? await source.reminderSnapshot(), current == generation, settings.schedulesReminders
         else { return }
         let moves = await source.reminderMovePolicy()
+        let protect = await protection(of: source, in: snapshot)
         guard current == generation, settings.schedulesReminders else { return }
         let now = scheduler.now()
         let candidates = scheduler.wanted(
-            snapshot, at: now, showsTitles: showsTitles, account: account, moves: moves)
+            snapshot, at: now, showsTitles: showsTitles, account: account, moves: moves,
+            allowsTimeSensitive: allowsTimeSensitive)
         var budget = reminderBudget
-        var wanted = Array(candidates.prefix(budget))
+        var wanted = candidates.prefix(budget).map(protect)
         let needsReconcile =
             reconcileSince.map { requested in
                 lastReconcile.map { $0 < requested } ?? true
@@ -279,11 +295,12 @@ public final class ReminderCoordinator {
             // reminder was snoozed again meanwhile.
             let pendingSnoozes = Set(pending.snoozes.map(\.identifier))
             let returning = heldSnoozes.returning(
-                to: account, in: snapshot, now: now, showsTitles: self.showsTitles, moves: moves
+                to: account, in: snapshot, now: now, showsTitles: self.showsTitles,
+                allowsTimeSensitive: self.allowsTimeSensitive, moves: moves
             ).filter { !pendingSnoozes.contains($0.identifier) }
             snoozeCount = pending.snoozes.count + returning.count
             budget = reminderBudget
-            wanted = Array(candidates.prefix(budget))
+            wanted = candidates.prefix(budget).map(protect)
             let plan = await scheduler.apply(wanted, pending: pending.reminders)
             guard current == generation else { return }
             rewritesSnoozes = rewritesText
@@ -298,7 +315,7 @@ public final class ReminderCoordinator {
             }
             for snooze in returning {
                 guard current == generation else { return }
-                await scheduler.center.addSnooze(snooze)
+                await scheduler.center.addSnooze(snooze.with(protect))
             }
             guard current == generation else { return }
             // Only now: a plan that was cut short leaves them held for the next one.
@@ -314,7 +331,8 @@ public final class ReminderCoordinator {
         }
         guard current == generation else { return }
         let stale = await updateSnoozes(
-            snoozes, in: snapshot, of: source, moves: moves, rewriting: rewritesSnoozes, generation: current)
+            snoozes, in: snapshot, of: source, moves: moves, protect: protect, rewriting: rewritesSnoozes,
+            generation: current)
         guard current == generation else { return }
         if revision == source.reminderRevision, !stale.isEmpty {
             await scheduler.center.removePending(stale)
@@ -338,19 +356,31 @@ public final class ReminderCoordinator {
         }
     }
 
+    /// Changes a request as an encrypted account needs it; leaves any other's as it is.
+    private typealias Protection = (ReminderNotificationRequest) -> ReminderNotificationRequest
+
+    private func protection(of source: any ReminderSource, in snapshot: ReminderSnapshot) async -> Protection {
+        guard hidesTitles else { return { $0 } }
+        let rules = await source.protectedReminders()
+        let known = ProtectedReminders.Snapshot(snapshot)
+        return { rules.request($0, in: known) }
+    }
+
     /// Writes the pending `snoozes` again where the account's data changed what they show, and
     /// returns the identifiers of those that are over (``SnoozeCheck``). The plan does neither:
     /// a snoozed notification is none of the reminders it schedules.
     /// - Parameter rewriting: Writes all of them again, for a new text format.
     private func updateSnoozes(
         _ snoozes: [SnoozedReminderRequest], in snapshot: ReminderSnapshot, of source: any ReminderSource,
-        moves: ReminderMovePolicy?, rewriting: Bool, generation current: Int
+        moves: ReminderMovePolicy?, protect: Protection, rewriting: Bool, generation current: Int
     ) async -> [String] {
         guard !snoozes.isEmpty else { return [] }
-        let check = SnoozeCheck(snapshot, account: account, showsTitles: showsTitles, moves: moves)
+        let check = SnoozeCheck(
+            snapshot, account: account, showsTitles: showsTitles, allowsTimeSensitive: allowsTimeSensitive,
+            moves: moves)
         var over: [String] = []
         for snooze in snoozes {
-            let wanted = await wantedSnooze(snooze, by: check, of: source)
+            let wanted = await wantedSnooze(snooze, by: check, of: source)?.with(protect)
             guard current == generation else { return [] }
             guard let wanted else {
                 over.append(snooze.identifier)
@@ -370,10 +400,12 @@ public final class ReminderCoordinator {
         guard snooze.reminder.accountID == account else { return nil }
         if let stored = check.current(snooze) { return stored }
         // The snapshot also leaves out a task that cannot be read. Its snooze stays, without
-        // title and project once titles are off (finding D-2).
+        // title and project once titles are off (finding D-2), and without Time Sensitive once
+        // that is off (issue #44).
         guard !check.knows(snooze.reminder.reminderID), await source.isTaskOpenForSnooze(snooze.taskID) == nil
         else { return nil }
-        return showsTitles ? snooze : snooze.hidingTask()
+        let kept = showsTitles ? snooze : snooze.hidingTask()
+        return allowsTimeSensitive ? kept : kept.withoutTimeSensitive()
     }
 
     @discardableResult

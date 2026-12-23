@@ -117,6 +117,8 @@ enum ExchangeApplier {
         var result = ExchangeResult()
         let checkpoint = try tx.syncCheckpoint()
         var metadata = try SyncMetadata.read(tx)
+        let storedAccess = try RestoreAccessGuard.read(tx)
+        var access = storedAccess
         let answer = Classification(response, sent: sent)
         result.acknowledged = answer.acknowledged.count
         result.refused = answer.final
@@ -149,12 +151,16 @@ enum ExchangeApplier {
             try EncryptedRestoreReplay.withhold(
                 reemitted, known: metadata.sharedProjects, directory: earlierDirectory,
                 answered: response.memberships, in: tx)
+            // Which projects the pull from zero may remove because of the restore (issue #81).
+            try RestoreAccessLoss.expect(known: metadata.sharedProjects, answered: response.memberships, in: tx)
+            access.restart()
+            let touched = try access.placed(answer.touched(), purged: [], hasMore: true, in: tx)
+            try access.write(replacing: storedAccess, in: tx)
             metadata.backfillAck = 0
             metadata.firstCopyComplete = false
             try metadata.write(tx)
             try adjustClock(serverTime: response.serverTime, receivedAt: receivedAt, restamping: answer, in: tx)
-            result.diagnostics = try materialize(
-                answer.touched(), purged: [], refusedFields: answer.refusedFields, in: tx)
+            result.diagnostics = try materialize(touched, purged: [], refusedFields: answer.refusedFields, in: tx)
             try RefusedStructureChanges.changes(in: tx)
             // Judged once the pull from zero is complete.
             try ConcurrentNoteEdits.settle(noteEdits, purged: [], complete: false, in: tx)
@@ -164,18 +170,22 @@ enum ExchangeApplier {
         }
 
         // Purges: the markers, plus what the server purges with them, plus projects that
-        // left `memberships`.
+        // left `memberships`. Ops of such a project in this answer go too: after a restore
+        // they can be what a device of this account sent back, and they lack what this device
+        // wrote, so they neither prove access nor make the project whole
+        // (docs/shared-project-restore-warning.md, "When the account owns the project").
         var purged = response.purged.map { EntityRef(kind: EntityKind(rawValue: $0.entity), id: $0.entityId) }
         var purgedProjects = Set(purged.filter { $0.kind == .project }.map(\.id))
+        var left: Set<String> = []
         if let memberships = response.memberships {
             let listed = Set(memberships.compactMap(\.projectId))
-            if let known = metadata.sharedProjects {
-                for project in known.subtracting(listed) {
-                    purged.append(EntityRef(kind: .project, id: project))
-                    purgedProjects.insert(project)
-                }
+            left = (metadata.sharedProjects ?? []).subtracting(listed)
+            for project in left {
+                purged.append(EntityRef(kind: .project, id: project))
+                purgedProjects.insert(project)
             }
             metadata.sharedProjects = listed
+            access.judge(listed: listed, left: left)
         }
         if !purgedProjects.isEmpty {
             purged += try tasks(inProjects: purgedProjects, pulled: response.ops, in: tx)
@@ -186,7 +196,6 @@ enum ExchangeApplier {
         purged += try comments(
             ofTasks: Set(purged.filter { $0.kind == .task }.map(\.id)), pulled: response.ops, in: tx
         ).filter { !markedComments.contains($0) }
-        let purgedSet = Set(purged)
 
         let received = response.ops.map { op in
             ReceivedOp(
@@ -194,6 +203,12 @@ enum ExchangeApplier {
                 field: op.field, value: JSONCoding.encode(op.value), ts: op.ts, device: op.device)
         }
         result.pulled = received.count
+
+        // What this answer, a later page of the pull from zero for example, still holds of a
+        // project whose access ended in a restore (issue #81).
+        purged += try access.removals(pulled: response.ops, received: received, left: left, in: tx)
+            .subtracting(purged).sorted()
+        let purgedSet = Set(purged)
 
         // Before the purge removes them: purged tasks with changes not sent yet get a
         // one-time notice (issue #299).
@@ -209,14 +224,21 @@ enum ExchangeApplier {
 
         var touched = answer.touched()
         touched.formUnion(received.map(\.entity))
+        touched = try access.placed(touched, purged: purgedSet, hasMore: response.hasMore, in: tx)
         result.diagnostics = try materialize(touched, purged: purgedSet, refusedFields: answer.refusedFields, in: tx)
         // Issue #26: what the user entered for an item that just left the account goes too.
         try RefusedStructureChanges.changes(in: tx)
         try ConcurrentNoteEdits.settle(noteEdits, purged: purgedSet, complete: !response.hasMore, in: tx)
+        // Shared projects that a server restore took get a one-time warning (issue #81).
+        try RestoreAccessLoss.settle(response, in: tx)
 
         // Issue #159: who created which task, and what others changed. Not from a first
-        // copy or a new member's catch-up pages: those replay history, not news.
-        try TeamSignals.recordAuthors(response.ops, in: tx)
+        // copy or a new member's catch-up pages: those replay history, not news. Nothing is
+        // recorded about a task that just left.
+        try TeamSignals.recordAuthors(
+            response.ops.filter { op in
+                !purgedSet.contains(EntityRef(kind: EntityKind(rawValue: op.entity), id: op.entityId))
+            }, in: tx)
         if metadata.firstCopyComplete, response.backfillSeq == nil {
             result.signals = try TeamSignals.collect(response.ops, deviceID: checkpoint.deviceID, in: tx)
         }
@@ -225,8 +247,12 @@ enum ExchangeApplier {
         result.restamped = answer.clockSkew.count
 
         if let backfill = response.backfillSeq { metadata.backfillAck = backfill }
-        if !response.hasMore { metadata.firstCopyComplete = true }
+        if !response.hasMore {
+            metadata.firstCopyComplete = true
+            access.completePull()
+        }
         try metadata.write(tx)
+        try access.write(replacing: storedAccess, in: tx)
 
         result.hasMore = response.hasMore
         if !answer.rateLimited.isEmpty { result.temporary = .rateLimited(retryAfter: nil) }
@@ -310,7 +336,7 @@ enum ExchangeApplier {
     /// task … that references it in the same scope" (docs/sync.md, "Purge"); and "a device
     /// purges a project (and its tasks) that it knew as shared and that is no longer
     /// listed" (docs/sync.md, "Sharing scopes"). Found by their confirmed `project_id`.
-    private static func tasks(
+    static func tasks(
         inProjects projects: Set<String>, pulled: [SyncOp], in tx: any LocalStoreTransaction
     ) throws -> [EntityRef] {
         var tasks = Set<String>()
@@ -329,7 +355,7 @@ enum ExchangeApplier {
 
     /// Comment ownership is immutable. A local edit made during the exchange may have
     /// only a row or queued association, and the reply may introduce a new comment.
-    private static func comments(
+    static func comments(
         ofTasks tasks: Set<String>, pulled: [SyncOp], in tx: any LocalStoreTransaction
     ) throws -> [EntityRef] {
         guard !tasks.isEmpty else { return [] }

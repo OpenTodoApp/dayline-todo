@@ -11,12 +11,16 @@ Yinelenen bir görev, onu tamamladığınızda bir sonraki tarihine geçer. Kura
 
 Kendinize ait bir kural için **Özel…**’i seçin. Özel kurallar İngilizce yazılır; örneğin `every last friday` ya da `every 3 days after completion`.
 
+Hesabınız uçtan uca şifreleme kullanıyorsa bu, kişisel görevlerde çalışır. Paylaşılan projelerde yinelemeleri OpenTodo web uygulamasında ayarlayın, değiştirin veya durdurun.
+
 ## Tamamlayın ya da atlayın
 
 Görevi her zamanki gibi tamamlayın. Dayline bitirdiğiniz tarihi ve bir sonrakini söyler. Bir tarihi dışarıda bırakmak için görevin menüsünden **Atla**’yı seçin. Görev tamamlanmış sayılmadan ilerler.
 
 > [!IMPORTANT]
 > Yinelenen bir görevi tamamlamak ya da atlamak sunucunuza bağlantı gerektirir, çünkü bir sonraki tarihi sunucu hesaplar. Çevrimdışıysanız hiçbir şey değişmez. Yeniden çevrimiçi olduğunuzda tekrar deneyin.
+
+Hesabınız uçtan uca şifreleme kullanıyorsa yinelenen kişisel bir görevi tamamlamak ya da atlamak için sunucunuzda ayrıca OpenTodo 1.25.1 veya daha yeni bir sürüm gerekir. Daha eski bir sürümde hiçbir şey değişmez. Paylaşılan projelerdeki yinelenen görevleri OpenTodo web uygulamasında tamamlayın veya atlayın. Aynısı, **Nerede** altında bir yer veya kaynağına bir bağlantı gibi başka şifreli bilgiler içeren kişisel görevler için de geçerlidir. Bir görevi tamamladıktan sonra, Dayline metni eşzamanlayana kadar diğer aygıtlar o tarihi başlıksız gösterebilir.
 
 ## Yinelemeyi durdurun
 

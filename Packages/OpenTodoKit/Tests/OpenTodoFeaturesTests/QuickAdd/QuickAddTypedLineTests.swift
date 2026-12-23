@@ -65,6 +65,7 @@ struct QuickAddTypedLineTests {
         arguments: [
             Chip(option: .due, text: "Call Anna", words: "tomorrow"),
             Chip(option: .due, text: "Anna anrufen", words: "übermorgen"),
+            Chip(option: .due, text: "Zahnarzt", words: "morgen früh um 8"),
             Chip(option: .priority, text: "Call Anna", words: "p2"),
             Chip(option: .recurrence, text: "Blumen gießen", words: "jeden Montag"),
             Chip(option: .project, text: "Draft the page", words: "#Launch"),
@@ -131,9 +132,15 @@ struct QuickAddTypedLineTests {
     }
 
     private nonisolated static let thursday = Due.allDay(year: 2026, month: 3, day: 12)
+    private nonisolated static let thursdayAtEight = Due.floating(
+        CalendarDay(year: 2026, month: 3, day: 12), hour: 8)
     nonisolated static let typed: [Typed] = [
         Typed(line: "Call Anna tomorrow p2", title: "Call Anna", due: thursday, priority: 2),
         Typed(line: "Anna anrufen p1 morgen", title: "Anna anrufen", due: thursday, priority: 1),
+        // "morgen früh" alone is 09:00; the last key makes it 08:00.
+        Typed(line: "Zahnarzt morgen früh um 8", title: "Zahnarzt", due: thursdayAtEight),
+        Typed(line: "Dentist tomorrow morning at 8", title: "Dentist", due: thursdayAtEight),
+        Typed(line: "Zahnarzt morgen früh um 20 Uhr", title: "Zahnarzt morgen früh um 20 Uhr"),
         // The last key decides: "p1", then "p10" is no priority.
         Typed(line: "Order valve p10", title: "Order valve p10"),
         Typed(line: "Lies „Ruf morgen an“ p3", title: "Lies „Ruf morgen an“", priority: 3),

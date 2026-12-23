@@ -25,8 +25,8 @@ Se a sua conta usa criptografia de ponta a ponta, o Dayline só mostra as suas t
 - O Dayline reconhece uma conta criptografada quando você entra. Você a desbloqueia neste dispositivo a cada nova sessão com a frase-senha ou a chave de recuperação do app web do OpenTodo.
 - Títulos, notas e nomes pessoais são criptografados no dispositivo antes de sincronizar.
 - Projetos compartilhados continuam em texto simples. O Dayline pergunta antes de conteúdo pessoal ir para um projeto compartilhado e retém alterações que não consegue enviar com segurança.
-- Widgets, Compartilhar, Spotlight, Siri, Apple Watch e notificações não mostram conteúdo de uma conta criptografada, mesmo desbloqueada. O reconhecimento da Adição Rápida no servidor e a busca de endereços ficam desativados. Os lembretes também não chegam, e a Entrada Rápida no Mac não está disponível.
-- Com a conta desbloqueada, a busca no Dayline também encontra títulos e notas criptografados. Os novos rascunhos da Adição Rápida ficam só na memória e são perdidos quando a sessão termina.
+- O Dayline não passa texto das tarefas para widgets nem Spotlight, então nada dele é salvo, indexado ou exibido em prévia ali. O widget **Hoje** recebe apenas o número de tarefas em Hoje depois que você desbloqueia a conta. Esse número pode ficar ali até o seu dia terminar, mesmo com o Dayline encerrado. O compartilhamento não salva nada. As notificações nunca dizem o nome de uma tarefa. O reconhecimento da Adição Rápida no servidor e a busca de endereços ficam desativados, e os lembretes em um local não chegam.
+- Com a conta desbloqueada, a busca no Dayline também encontra títulos e notas criptografados. A Siri, o app Atalhos, a Entrada Rápida no Mac e o Apple Watch também passam a funcionar, mas não com todas as tarefas. O Watch não salva as tarefas que mostra. O que você dita, diz à Siri ou coloca em um atalho passa pelo sistema antes que o Dayline possa criptografá-lo. Ao compartilhar, **Copiar Texto** coloca o texto sem criptografia na área de transferência. Outros apps podem lê-lo ali até você copiar outra coisa. Os novos rascunhos da Adição Rápida ficam só na memória e são perdidos quando a sessão termina.
 - Ativar a criptografia, migrar tarefas existentes e alterar a frase-senha ou a chave de recuperação continuam no app web.
 
 ## Mantenha o texto da Adição Rápida no dispositivo
@@ -38,5 +38,7 @@ Por padrão, o Dayline reconhece datas, prioridades e projetos neste dispositivo
 - **Abrir no Mapas** passa aquele único local para o Apple Mapas.
 - **Relatar um Problema** abre o GitHub no navegador com a versão do app, o tipo de dispositivo e a versão do sistema já preenchidos.
 - **Copiar Diagnóstico** copia detalhes técnicos para você colar. Eles não contêm texto de tarefas, tokens nem o endereço do servidor.
+
+Links para outros apps em notas, comentários e na origem das tarefas só abrem se você tiver permitido o app. A lista **Links para Outros Apps**, em **Ajustes** › **Privacidade**, começa vazia e é sincronizada com a sua conta. Antes de abrir um link, o Dayline mostra o endereço completo e pergunta a você. Você pode desativar essa pergunta para um app neste dispositivo. Para que o Dayline volte a perguntar, ative **Perguntar antes de abrir neste dispositivo**. Se você remover um app da lista, os links dele voltam a ser texto em todos os seus dispositivos.
 
 Você encontra o mesmo resumo em **Ajustes** › **Privacidade**, com um link para a [política de privacidade](https://dayline-todo.app/privacy). Esta ajuda faz parte do app e funciona sem conexão.

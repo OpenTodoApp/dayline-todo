@@ -608,6 +608,108 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Shown by the system when Ramble (issue #11) asks for the microphone, after the user taps Start Recording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Dayline الميكروفون فقط أثناء تسجيلك ملاحظة Ramble. يتحول كلامك إلى نص على هذا الجهاز، ولا يُحتفظ بالتسجيل ولا يُرسل إلى أي مكان."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline verwendet das Mikrofon nur, während du eine Ramble-Notiz aufnimmst. Deine Sprache wird auf diesem Gerät zu Text und die Aufnahme wird weder aufbewahrt noch irgendwohin gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline uses the microphone only while you record a Ramble note. Your speech becomes text on this device, and the recording isn't kept or sent anywhere."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline usa el micrófono solo mientras grabas una nota de Ramble. Tu voz se convierte en texto en este dispositivo y la grabación no se guarda ni se envía a ningún sitio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline utilise le micro uniquement pendant que vous enregistrez une note Ramble. Vos paroles sont converties en texte sur cet appareil, et l’enregistrement n’est ni conservé ni envoyé où que ce soit."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline माइक्रोफ़ोन का उपयोग केवल तब करता है जब आप Ramble नोट रिकॉर्ड कर रहे होते हैं। आपके बोले गए शब्द इसी डिवाइस पर टेक्स्ट में बदलते हैं, और रिकॉर्डिंग न तो रखी जाती है, न कहीं भेजी जाती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline usa il microfono solo mentre registri una nota di Ramble. La tua voce diventa testo su questo dispositivo e la registrazione non viene conservata né inviata da nessuna parte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、Ramble のメモを録音している間だけマイクを使用します。話した内容はこのデバイス上でテキストになり、録音は保存されず、どこにも送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 Ramble 메모를 녹음하는 동안에만 마이크를 사용합니다. 말한 내용은 이 기기에서 텍스트로 변환되며, 녹음은 보관되지 않고 어디에도 전송되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline gebruikt de microfoon alleen terwijl je een Ramble-notitie opneemt. Je spraak wordt op dit apparaat omgezet in tekst en de opname wordt niet bewaard en nergens naartoe gestuurd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline używa mikrofonu tylko podczas nagrywania notatki Ramble. Twoja mowa jest zamieniana na tekst na tym urządzeniu, a nagranie nie jest przechowywane ani nigdzie wysyłane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline usa o microfone apenas enquanto você grava uma nota do Ramble. Sua fala vira texto neste dispositivo, e a gravação não é guardada nem enviada para lugar nenhum."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline использует микрофон, только пока вы записываете заметку Ramble. Ваша речь преобразуется в текст на этом устройстве, а аудиозапись не сохраняется и никуда не отправляется."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline mikrofonu yalnızca siz bir Ramble notu için ses kaydı yaparken kullanır. Konuşmanız bu aygıtta metne dönüştürülür; ses kaydı saklanmaz ve hiçbir yere gönderilmez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 仅在你录制 Ramble 笔记时使用麦克风。你的语音会在此设备上转换为文字，录音不会保留，也不会发送到任何地方。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 只會在你錄製 Ramble 筆記時使用麥克風。你的語音會在此裝置上轉換為文字，錄音不會保留，也不會傳送到任何地方。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -1,4 +1,4 @@
-<!-- keywords: eşzamanlanmıyor, eşzamanlama sorunu, takıldı, eksik görevler, reddedilen değişiklik, hata, yeniden dene, eski veriler, başarısız -->
+<!-- keywords: eşzamanlanmıyor, eşzamanlama sorunu, takıldı, eksik görevler, reddedilen değişiklik, hata, yeniden dene, eski veriler, başarısız, eşzamanlanmamış değişiklikler, değişikliklerden vazgeç, sunucu geri yüklendi, yedek, paylaşılan proje kayboldu -->
 
 # Eşzamanlama sorunlarını giderin
 
@@ -38,9 +38,27 @@ Bu, uçtan uca şifreleme kullanan hesaplar için geçerlidir. Dayline bir deği
 3. **Eşzamanlanmamış Düzenlemeyi İncele** hâlâ sunuluyorsa önce tam metni görevden kopyalayın. İnceleme yalnızca metnin başını gösterebilir.
 4. İncelemede, düzenlemeyi korumak için **Vazgeç**’i ya da son eşzamanlanan değeri geri getirmek için **Düzenlemeden Vazgeç**’i seçin. İkincisi geri alınamaz ve zaten paylaşılmış bir sürümü geri çekmez.
 
-Her değişiklik incelenemez. Eşzamanlama duraklatılmış kalırsa çıkış yapmadan ya da uygulamayı silmeden önce [destek alın](get-support.md).
+İletide bunun yerine **Eşzamanlanmamış Değişiklikleri İncele** sunuluyorsa sonraki bölümdeki adımları izleyin. Her değişiklik incelenemez. Eşzamanlama duraklatılmış kalırsa çıkış yapmadan ya da uygulamayı silmeden önce [destek alın](get-support.md).
 
-Bu hesaplarda bazı denetimler yoktur ya da kapalıdır, çünkü şifreli eşzamanlama bunları henüz desteklemiyor. Yorum yazmak, hatırlatıcıları değiştirmek, yineleme ayarlamak ve yinelenen görevleri tamamlamak veya atlamak için OpenTodo web uygulamasını kullanın. Dayline’da **Başkalarına atanan görevleri göster** ve **Alt görevleri üst görevle tamamla** ayarlarını, **Bugün** ve **Yaklaşan** listelerinin elle belirlenen sırasını da değiştiremezsiniz.
+Bu hesaplarda yorumlar, yinelemeler ve hatırlatıcılar da eşzamanlanır. Aynısı **Başkalarına atanan görevleri göster** ve **Alt görevleri üst görevle tamamla** ayarları ile **Bugün** ve **Yaklaşan** listelerinin elle belirlenen sırası için de geçerlidir. Bazı değişiklikler, özellikle paylaşılan projelerde, henüz desteklenmiyor. Dayline bunları kaydetmez. Bunları OpenTodo web uygulamasında yapın. [Paylaşılan projelerde çalışın](shared-projects.md) ve [Bir görevi yineleyin](repeating-tasks.md) makalelerine bakın.
+
+## Birbirine bağlı eşzamanlanmamış değişiklikler
+
+Bazı değişikliklerden yalnızca birlikte vazgeçilebilir; örneğin çevrimdışıyken oluşturduğunuz bir görev ve alt görevleri. Bu durumda iletide **Eşzamanlanmamış Değişiklikleri İncele** sunulur.
+
+1. **Eşzamanlanmamış Değişiklikleri İncele**’yi seçin. İnceleme her değişikliği eksiksiz olarak ve her alanın geri döneceği değeri gösterir. **Tam Metni Göster** uzun bir metni açar.
+2. **Tüm Değişiklikleri Kopyala**’yı seçin ve metni güvenli bir yere yapıştırın. Kopya bu aygıtta kalır ve diğer aygıtlarınıza aktarılmaz. Başka bir uygulamaya geçtiğinizde inceleme kapanırsa yeniden açın. Hiçbir şey kaybolmaz.
+3. **Tüm Değişikliklerden Vazgeç**’i seçip onaylayın. Değişiklikleri korumak için **Vazgeç**’i seçin.
+
+Dayline bu değişikliklerin ya tümünden vazgeçer ya da hiçbirinden vazgeçmez. İncelemeyi açtığınızdan beri onlarla ilgili bir şey değiştiyse hiçbirinden vazgeçilmez. İncelemede yer alan ve yalnızca bu aygıtta bulunan bir görev kaldırılır. Vazgeçme geri alınamaz ve yalnızca bu aygıtı değiştirir. Zaten paylaşılmış hiçbir şeyi kaldırmaz. Ardından Dayline yeniden eşzamanlar ve incelenecek başka değişiklikler sunabilir.
+
+İncelemede hiçbir şey gönderemez veya onaylayamazsınız; Dayline da bir değişikliği asla sizin yerinize onaylamaz. Paylaşılan bir projedeki değişiklik artık onaylı değilse onu kopyalayın, ondan vazgeçin ve yeniden girin. Dayline paylaşmadan önce size sorar.
+
+## Sunucu geri yüklendikten sonra paylaşılan projeler kayboldu
+
+Bir sunucu yedekten geri yüklendiğinde hesabınız, başkalarının sizinle paylaştığı projelere erişimini kaybedebilir. Dayline bu durumda o projeleri bu aygıttan kaldırır. Listelerinizin üstünde şu ileti görünür: **Paylaşılan projeler bu aygıttan kaldırıldı.**
+
+İleti projelerin adını vermez. Onlara hâlâ ihtiyacınız varsa projenin sahibinden veya sunucunuzun sahibinden erişim isteyin. **Kapat** yalnızca iletiyi gizler, projeleri geri getirmez. Yeniden erişiminiz olduğunda projeler sonraki eşzamanlamadan sonra görünür. Erişiminizi başka bir nedenle kaybederseniz projeler bu ileti olmadan kaybolur.
 
 ## Bir görev bir aygıtta eksik
 

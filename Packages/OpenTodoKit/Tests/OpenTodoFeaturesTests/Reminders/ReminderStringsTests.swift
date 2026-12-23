@@ -81,6 +81,7 @@ struct ReminderStringsTests {
         #expect(keys.contains("Couldn't complete the task"))
         #expect(keys.contains { $0.hasPrefix("Completing a repeating task needs a connection") })
         #expect(keys.contains { $0.hasPrefix("The occurrence this reminder was for") })
+        #expect(keys.contains { $0.hasPrefix("Unlock your account in Dayline") })
         // The snooze buttons (issue #336).
         #expect(keys.isSuperset(of: ["Snooze 10 Min", "Snooze 1 Hour", "Tomorrow Morning"]))
         // Move to Tomorrow and its question (issue #44).
@@ -88,6 +89,9 @@ struct ReminderStringsTests {
             keys.isSuperset(of: ["Move to Tomorrow", "Move “%@” to tomorrow?", "Move this task to tomorrow?"]))
         // The words of the notification's second line (issue #416).
         #expect(keys.isSuperset(of: ["Today", "Tomorrow", "Inbox"]))
+        // Time Sensitive (issue #44), by the name the system has for it.
+        #expect(keys.contains("Time Sensitive Notifications"))
+        #expect(catalog["Time Sensitive Notifications"]?["de"] == "Dringliche Mitteilungen")
         #expect(catalog["Today"]?["de"] == "Heute")
         #expect(catalog["Tomorrow"]?["de"] == "Morgen")
         #expect(catalog["Inbox"]?["de"] == "Eingang")

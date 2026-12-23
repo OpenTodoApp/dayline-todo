@@ -560,7 +560,8 @@ enum SQLiteQueries {
             t.id, t.title, \(notes), t.due_date, t.due_time, t.due_tz, t.priority, t.label_ids,
             t.completed_at, t.deleted_at, t.project_id, t.section_id, t.parent_id, t.created_at, t.position,
             t.recurrence, t.series_id, t.occurrence_date, t.skipped, t.has_note_doc,
-            t.deadline, t.start, t.evening, \(location), t.day_part, t.sector, t.workspace_id, t.assignee_id
+            t.deadline, t.start, t.evening, \(location), t.day_part, t.sector, t.workspace_id, t.assignee_id,
+            t.estimate_minutes
             """
     }
 
@@ -593,6 +594,7 @@ enum SQLiteQueries {
         let sector: String? = row[25]
         let workspaceID: String? = row[26]
         let assigneeID: String? = row[27]
+        let estimateMinutes: Int? = row[28]
         return TaskItem(
             id: TaskID(id),
             title: title,
@@ -604,6 +606,7 @@ enum SQLiteQueries {
             evening: evening,
             dayPart: dayPart,
             sector: sector.flatMap(TimeSector.init(wireValue:)),
+            estimateMinutes: TaskItem.validEstimate(estimateMinutes),
             labelIDs: labels,
             location: location,
             completedAt: completedAt.map { Date(unixMilliseconds: $0) },

@@ -33,11 +33,15 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
     /// The project the second line names, or `nil` when it names none: titles are off, or
     /// the project's name is end-to-end encrypted.
     public var project: ReminderNotificationProject?
+    /// Whether it may break through a Focus (issue #44): the user turned Time Sensitive on and
+    /// chose the time it fires at (``DueReminder/hasChosenTime``). For a snooze see
+    /// ``SnoozedReminderRequest/isTimeSensitive``.
+    public var isTimeSensitive: Bool
 
     public init(
         reminderID: ReminderID, taskID: TaskID, fireAt: Date, title: String?, accountID: AccountID? = nil,
         category: ReminderNotificationCategory = .reminder, due: Due? = nil,
-        project: ReminderNotificationProject? = nil
+        project: ReminderNotificationProject? = nil, isTimeSensitive: Bool = false
     ) {
         self.reminderID = reminderID
         self.taskID = taskID
@@ -47,18 +51,22 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
         self.category = category
         self.due = due
         self.project = project
+        self.isTimeSensitive = isTimeSensitive
     }
 
     /// The request for `reminder` of `account`, with its title and its project only when
-    /// `showsTitles` is on.
-    public init(_ reminder: DueReminder, showsTitles: Bool, account: AccountID? = nil) {
+    /// `showsTitles` is on, and Time Sensitive only when `allowsTimeSensitive` is on.
+    public init(
+        _ reminder: DueReminder, showsTitles: Bool, account: AccountID? = nil, allowsTimeSensitive: Bool = false
+    ) {
         self.init(
             reminderID: reminder.reminderID, taskID: reminder.taskID, fireAt: reminder.fireAt,
             title: showsTitles ? reminder.taskTitle : nil, accountID: account,
             category: ReminderNotificationCategory(
                 canComplete: reminder.canComplete, canMoveToTomorrow: reminder.canMoveToTomorrow),
             due: reminder.due,
-            project: showsTitles ? reminder.project : nil)
+            project: showsTitles ? reminder.project : nil,
+            isTimeSensitive: allowsTimeSensitive && reminder.hasChosenTime)
     }
 
     /// `opentodo.reminder.<reminder id>.<fire_at in Unix ms>`. Reminder IDs never contain
@@ -97,6 +105,8 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
         public static let project = "opentodo.project"
         /// The project's name, with `named`.
         public static let projectName = "opentodo.projectName"
+        /// `1` for a Time Sensitive reminder (issue #44); absent for any other.
+        public static let timeSensitive = "opentodo.timeSensitive"
     }
 
     /// What the notification carries, so a pending one can be compared with the wanted
@@ -123,6 +133,7 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
             info[UserInfoKey.project] = "named"
             info[UserInfoKey.projectName] = name
         }
+        if isTimeSensitive { info[UserInfoKey.timeSensitive] = "1" }
         return info
     }
 
@@ -155,7 +166,26 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
             accountID: (userInfo[UserInfoKey.accountID] as? String).map { AccountID(rawValue: $0) },
             category: (userInfo[UserInfoKey.category] as? String).flatMap(ReminderNotificationCategory.init(rawValue:))
                 ?? .reminder,
-            due: due, project: project)
+            due: due, project: project,
+            isTimeSensitive: userInfo[UserInfoKey.timeSensitive] as? String == "1")
+    }
+
+    // MARK: - Without content
+
+    /// The same reminder with nothing of the task in it (issue #81): the system stores the
+    /// title, the project and the due date with the notification. The second line then shows
+    /// the reminder's own time (``ReminderNotificationBody``).
+    public func withoutContent() -> ReminderNotificationRequest {
+        var request = self
+        request.title = nil
+        request.project = nil
+        request.due = nil
+        return request
+    }
+
+    /// Whether this is a notification of `account` that holds nothing of the task.
+    public func isContentFree(of account: AccountID) -> Bool {
+        accountID == account && self == withoutContent()
     }
 
     /// Older notifications without an owner must never match by task ID alone.
@@ -212,6 +242,9 @@ public protocol ReminderNotificationCenter: Sendable {
     /// Removes every pending and delivered reminder notification of this client, snoozed
     /// ones (issue #336) included.
     func removeAllReminders() async
+    /// The same, but those made from a request that `stays` accepts are left alone, pending and
+    /// delivered (issue #81). One that cannot be read goes.
+    func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async
     /// Removes the delivered reminder notifications of `task`, snoozed ones included (it
     /// was completed from one of them, issue #27).
     func removeDelivered(of task: TaskRef) async
@@ -224,6 +257,9 @@ public protocol ReminderNotificationCenter: Sendable {
     func addSnooze(_ request: SnoozedReminderRequest) async
     /// The current permission.
     func authorization() async -> ReminderAuthorization
+    /// Whether the user turned Time Sensitive notifications off for this app in the system
+    /// Settings (issue #44).
+    func isTimeSensitiveTurnedOff() async -> Bool
     /// Asks the user for permission (alerts and sounds, and the app icon's badge, issue
     /// #308); `true` when allowed.
     func requestAuthorization() async -> Bool
@@ -234,6 +270,11 @@ extension ReminderNotificationCenter {
         reminders: [PendingReminderNotification], snoozes: [SnoozedReminderRequest]
     ) {
         (await pendingReminders(), await pendingSnoozes())
+    }
+
+    /// Without its own way to tell them apart, a centre keeps none.
+    public func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async {
+        await removeAllReminders()
     }
 }
 

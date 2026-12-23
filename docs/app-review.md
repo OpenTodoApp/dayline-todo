@@ -10,6 +10,8 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 >
 > Next to everyday tasks, the demo holds a sample project, "Caschys Blog". Its tasks link to that blog (stadt-bremerhaven.de) and to its pages on social networks; a link opens in the browser only when tapped. Dayline's developer writes for Caschys Blog, and the idea for Dayline came from articles about OpenTodo there.
 >
+> To try Ramble, open Quick Add in the main window and choose Ramble. Type a short note with one task per line, review the suggestions and select Add. Recording on supported devices requires microphone permission. Speech recognition and task suggestions run on the device. Dayline keeps no recording.
+>
 > Widgets, the Share extension, Siri and Shortcuts, Spotlight, reminder notifications and the Apple Watch app follow a signed-in account only. On the demo data they show a signed-out or empty state.
 >
 > Dayline has no accounts of its own, no ads, no analytics and no tracking. People sign in to a server that they or someone they trust runs.
@@ -18,7 +20,8 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 >
 > Permissions are asked only when a feature is turned on:
 > - Calendars: Settings › Today & Upcoming › Show Calendar Events. Read only, on the device.
-> - Notifications: Settings › Notifications.
+> - Open Quick Add › Ramble and start recording to request microphone access. Typing works without it.
+> - Settings › Notifications controls reminders. Time Sensitive Notifications start off and apply only to explicitly timed reminders and their short snoozes.
 > - Location (iPhone and iPad): Settings › Notifications › Location Reminders. "Always" is needed so that a reminder can fire on arriving at or leaving a place while the app is closed. The position stays on the device.
 > - Local network: only when the server is on the local network.
 >
@@ -34,6 +37,8 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 | --- | --- |
 | Hidden features (guideline 2.3.1) | No Labs code, strings or help in any file. [Labs](labs-access.md) exists in Debug builds only. |
 | Test code | No fake sign-in and none of the UI tests' launch arguments (`--show-sign-in`, `--ramble-available`, the reset defaults) in any file. They exist in Debug builds only. |
+| Ramble | The iOS and Mac apps explain microphone use. Signed Mac apps have the audio input entitlement. Extensions have neither microphone access nor a microphone purpose string. |
+| Time Sensitive Notifications | Signed iOS and Mac apps have the entitlement. Widget, Share and complication extensions do not. |
 | Name | The app, the Watch app, the widgets, the Share extension and the Watch complication are all named Dayline. |
 | Privacy manifests | Every bundle has one and declares no tracking. |
 | Required-reason API | The app, the Watch app and the widgets declare UserDefaults with CA92.1. |

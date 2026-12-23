@@ -8,8 +8,7 @@ import Testing
 @testable import OpenTodoFeatures
 
 /// Adding subtasks in shared projects of an encrypted account (issues #46 and #81): the detail
-/// offers neither "Add subtask" nor "Suggest Subtasks…", and when the task gets there during
-/// the review, the live repository refuses the steps before they are queued.
+/// offers entry for an explicit chain in one project. A move during review needs fresh consent.
 @Suite("Subtask entry in encrypted accounts")
 @MainActor
 struct SubtaskEntryGuardTests {
@@ -31,7 +30,7 @@ struct SubtaskEntryGuardTests {
 
     // MARK: Both ways in
 
-    @Test("Shared and inherited projects offer no entry in an encrypted account; everything else does")
+    @Test("A shared task needs its own project to offer subtask approval")
     func offered() async throws {
         let repository = FixtureRepository(
             projects: Self.projects,
@@ -39,6 +38,8 @@ struct SubtaskEntryGuardTests {
                 Self.task("private", project: Self.garden), Self.task("inbox", project: nil),
                 Self.task("shared", project: Self.renovation),
                 Self.task("child", project: nil, parent: "shared"),
+                Self.task("explicit", project: Self.renovation, parent: "shared"),
+                Self.task("gap", project: Self.renovation, parent: "child"),
                 Self.task("grandchild", project: nil, parent: "child"),
                 Self.task("private-child", project: nil, parent: "private"),
             ],
@@ -48,7 +49,7 @@ struct SubtaskEntryGuardTests {
         defer { run.cancel() }
         try #require(await eventually { lists.team.isShared(Self.renovation) })
 
-        for id: TaskID in ["shared", "child", "grandchild"] {
+        for id: TaskID in ["child", "grandchild", "gap"] {
             let detail = lists.detailModel(id)
             let detailRun = Task { await detail.run() }
             defer { detailRun.cancel() }
@@ -58,11 +59,12 @@ struct SubtaskEntryGuardTests {
             #expect(detail.offersSubtaskEntry(under: .legacy), "\(id)")
             #expect(detail.offersSubtaskEntry(under: .unencrypted("me")), "\(id)")
         }
-        for id: TaskID in ["private", "inbox", "private-child"] {
+        for id: TaskID in ["private", "inbox", "private-child", "shared", "explicit"] {
             let detail = lists.detailModel(id)
             let detailRun = Task { await detail.run() }
             defer { detailRun.cancel() }
             #expect(await eventually { detail.phase == .loaded })
+            try #require(await eventually { detail.offersSubtaskEntry(under: .unknown) })
             #expect(await staysTrue { detail.offersSubtaskEntry(under: .unknown) }, "\(id)")
             #expect(detail.offersSubtaskEntry(under: .legacy), "\(id)")
         }

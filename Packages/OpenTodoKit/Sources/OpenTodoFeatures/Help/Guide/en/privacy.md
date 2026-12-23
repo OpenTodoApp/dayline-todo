@@ -25,8 +25,8 @@ If your account uses end-to-end encryption, Dayline shows your tasks only after 
 - Dayline recognises an encrypted account when you sign in. You unlock it on this device in each new session with the passphrase or recovery key from the OpenTodo web app.
 - Personal titles, notes and names are encrypted on the device before they sync.
 - Shared projects stay in plain text. Dayline asks before personal content goes into a shared project and holds back changes it can't send safely.
-- Widgets, Share, Spotlight, Siri, Apple Watch and notifications show no content from an encrypted account, even when it's unlocked. Quick Add recognition on the server and address search are off. Reminders don't arrive either, and Quick Entry on the Mac isn't available.
-- Once the account is unlocked, search in Dayline also finds encrypted titles and notes. New Quick Add drafts stay in memory only and are lost when the session ends.
+- Dayline gives no task text to widgets or Spotlight, so none of it is saved, indexed or previewed there. The **Today** widget gets only the number of tasks in Today after you unlock the account. That number can stay there until your day ends, even after Dayline quits. Sharing saves nothing. Notifications never name a task. Quick Add recognition on the server and address search are off, and reminders at a place don't arrive.
+- Once the account is unlocked, search in Dayline also finds encrypted titles and notes. Siri, Shortcuts, Quick Entry on the Mac and Apple Watch then work too, but not with every task. The Watch doesn't save the tasks it shows. What you dictate, tell Siri or put in a shortcut goes through the system before Dayline can encrypt it. **Copy Text** in the share sheet puts the text on the clipboard unencrypted. Other apps can read it there until you copy something else. New Quick Add drafts stay in memory only and are lost when the session ends.
 - Turning on encryption, moving existing tasks to it and changing the passphrase or recovery key stay in the web app.
 
 ## Keep Quick Add text on the device
@@ -38,5 +38,7 @@ By default, Dayline recognises dates, priorities and projects on this device. If
 - **Open in Maps** gives that one place to Apple Maps.
 - **Report a Problem** opens GitHub in your browser with the app version, kind of device and system version filled in.
 - **Copy Diagnostics** copies technical details for you to paste. They contain no task text, tokens or server address.
+
+Links to other apps in notes, comments and task origins open only if you have allowed the app. The list **Links to Other Apps** under **Settings** › **Privacy** is empty at first and syncs with your account. Before a link opens, Dayline shows its full address and asks you. You can turn this question off for an app on this device. To be asked again, turn on **Ask before opening on this device**. If you remove an app from the list, its links become text again on all your devices.
 
 You find the same overview under **Settings** › **Privacy**, with a link to the [privacy policy](https://dayline-todo.app/privacy). This help is part of the app and works without a connection.

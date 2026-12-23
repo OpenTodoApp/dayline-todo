@@ -101,6 +101,106 @@
         }
       }
     },
+    "Dayline asks in its window before it shares this task." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يسألك Dayline في نافذته قبل مشاركة هذه المهمة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline fragt in seinem Fenster nach, bevor es diese Aufgabe teilt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline asks in its window before it shares this task."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline te pregunta en su ventana antes de compartir esta tarea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline vous demande confirmation dans sa fenêtre avant de partager cette tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कार्य शेयर करने से पहले Dayline अपनी विंडो में आपसे पूछता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline chiede conferma nella sua finestra prima di condividere questa attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このタスクを共有する前に、Dayline のウインドウで確認が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 할 일을 공유하기 전에 Dayline 윈도우에서 확인을 요청합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline vraagt in zijn venster om bevestiging voordat deze taak wordt gedeeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline pyta w swoim oknie, zanim udostępni to zadanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline pergunta na janela dele antes de compartilhar esta tarefa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline спросит в своем окне, прежде чем поделиться этой задачей."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline bu görevi paylaşmadan önce kendi penceresinde sorar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 会先在其窗口中询问你，然后才共享此任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 會先在其視窗中詢問你，然後才分享此任務。"
+          }
+        }
+      }
+    },
     "Dayline Quick Entry" : {
       "localizations" : {
         "ar" : {

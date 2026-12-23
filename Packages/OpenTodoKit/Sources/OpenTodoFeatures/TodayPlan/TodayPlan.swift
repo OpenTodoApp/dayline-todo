@@ -12,8 +12,8 @@ public struct TodayPlanConstraints: Hashable, Sendable, Codable {
     public var from: WallTime
     /// Plan up to this time; 00:00 is midnight at the end of the day.
     public var until: WallTime
-    /// The time counted for every task, one of ``taskMinuteChoices``: this client does not
-    /// know the server's estimates.
+    /// The time counted for every task, one of ``taskMinuteChoices``. A task's own estimate
+    /// (``TaskItem/estimateMinutes``) is not used here yet.
     public var taskMinutes: Int
     /// All-day events fill the whole day. Off by default: birthdays and holidays are
     /// all-day events too.

@@ -4,7 +4,7 @@ import OpenTodoAPI
 import OpenTodoCredentials
 import OpenTodoModel
 import OpenTodoPersistence
-import OpenTodoRepository
+@testable import OpenTodoRepository
 import OpenTodoSync
 import Synchronization
 import Testing
@@ -335,7 +335,7 @@ struct EncryptedLoopbackTests {
         try await checkRetryAndConflict(
             third, network: network, other: second, fresh: fresh, raw: secondClient,
             webUI: fixture.webUI == true ? file : nil)
-        try await checkUnsupportedChanges(third, peer: fresh)
+        try await checkSchedulingChanges(third, peer: fresh)
         await third.session.close()
         await fresh.session.close()
         await first.session.close()
@@ -361,6 +361,7 @@ struct EncryptedLoopbackTests {
         let saved = try #require(try await member.database.task(recurringID))
         try #require(saved.title == recurring.title && saved.serverFacts.recurrence == "every day")
         try #require(try await member.database.task(lostTask)?.projectID == lostProject)
+        try #require(try await member.database.read { try RestoreAccessLoss.notice($0) } == nil)
         let shared = TaskID(fixture.sharedTask)
         let account = member.session.intentAccount
         try #require(try await member.database.task(personal.id)?.title == personal.title)
@@ -405,7 +406,12 @@ struct EncryptedLoopbackTests {
         // A task without access is purged. The private series must stay intact locally.
         try #require(try await member.database.task(lostTask) == nil)
         try #require(try await member.database.read { try $0.project(lostProject) } == nil)
-        try #require(try await member.database.task(recurringID) == saved)
+        let warning = try #require(try await member.database.read { try RestoreAccessLoss.notice($0) })
+        await member.repository.dismissRestoreAccessNotice(warning.id)
+        try #require(try await member.database.read { try RestoreAccessLoss.notice($0) } == nil)
+        var waitingSeries = saved
+        waitingSeries.syncState = .notSynced
+        try #require(try await member.database.task(recurringID) == waitingSeries)
         let offered = try #require(member.session.reviewableEdit)
         try #require(offered.proposal.isRevokedShared && offered.proposal.isTitle)
         try #require(offered.proposal.taskID == shared)
@@ -434,7 +440,8 @@ struct EncryptedLoopbackTests {
         try #require(replay.contains { $0.entity == .task(personal.id) && $0.field == "title" })
         let withheld = [fixture.sharedProject, fixture.sharedTask, fixture.tree, fixture.child]
         try #require(!replay.contains { withheld.contains($0.entity.id) })
-        let excluded = [lostProject.rawValue, lostTask.rawValue, recurring.task]
+        let excluded = [lostProject.rawValue, lostTask.rawValue]
+        try #require(replay.contains { $0.entity == .task(recurringID) && $0.field == "recurrence" })
         try #require(!replay.contains { excluded.contains($0.entity.id) })
 
         let resumed = await member.engine.sync()
@@ -451,8 +458,9 @@ struct EncryptedLoopbackTests {
         let replica = try #require(try await fresh.database.task(personal.id))
         try #require(replica.title == personal.title && replica.notes == personal.notes)
         try #require(try await fresh.database.task(shared)?.title == original.title)
-        try #require(try await fresh.database.task(recurringID) == nil)
+        try #require(try await fresh.database.task(recurringID) == saved)
         try #require(try await fresh.database.task(lostTask) == nil)
+        try #require(try await fresh.database.read { try RestoreAccessLoss.notice($0) } == nil)
 
         // An ordinary edit goes through again.
         let next = "Edit after the restore " + UUID().uuidString
@@ -470,7 +478,7 @@ struct EncryptedLoopbackTests {
         let note = try #require(personal.notes)
         try #require(!log.contains { excluded.contains($0.entityId) })
         try #require(try await member.database.task(recurringID) == saved)
-        for secret in [personal.title, note, next, approved, "Held shared note"] {
+        for secret in [personal.title, note, next, approved, "Held shared note", recurring.title] {
             try #require(!text.contains(secret))
         }
         for (field, count) in [("title", 2), ("description", 1)] {
@@ -488,7 +496,7 @@ struct EncryptedLoopbackTests {
         // Its old queue must not prevent a later encrypted pull or be reported as sent.
         let legacy = try await fresh.database.write { tx in
             try tx.enqueue(
-                [LocalOp(entity: UserPreferences.entity, field: "today_assignees", value: JSONCoding.encode("all"))],
+                [LocalOp(entity: UserPreferences.entity, field: "future_preference", value: JSONCoding.encode("all"))],
                 commandID: nil, now: Date())
         }
         try #require(legacy.count == 1)
@@ -509,45 +517,96 @@ struct EncryptedLoopbackTests {
 
     }
 
-    /// A rejected local change must not strand the next ordinary upload. The peer must
-    /// actually pull the following title after each refusal, including both preferences.
-    private func checkUnsupportedChanges(_ device: Device, peer: Device) async throws {
+    /// Each scheduling write and the following encrypted edit must reach a second client.
+    private func checkSchedulingChanges(_ device: Device, peer: Device) async throws {
         let task = TaskItem(
             id: TaskID(UUID().uuidString.lowercased()), title: "Test edits " + UUID().uuidString, createdAt: Date())
         try await device.repository.perform(.create(id: .generate(), task: task))
         let created = await device.engine.sync()
         try #require(created.outcome == .completed)
-        for step in 0..<4 {
+        for step in 0..<7 {
             let current = try #require(try await device.database.task(task.id))
-            let rule = try #require(RepeatRule.parse("every 2 weeks on friday"))
-            let change = try #require(
-                Command.setRepeat(current, to: rule, today: CalendarDay(year: 2026, month: 12, day: 23)))
-            do {
-                switch step {
-                case 0: try await device.repository.perform(change)
-                case 1: try await device.repository.setKeepsOpenSubtasks(true)
-                case 2: try await device.repository.setShowsOthersTasks(false)
-                default:
-                    try await device.repository.perform(.addLocationReminder(to: current, kind: .arrive, at: Date()))
-                }
-                Issue.record("An unsupported edit was accepted in step \(step)")
-            } catch let error as CommandError {
-                try #require(step == 0 || step == 3)
-                try #require(error == .unsupported(task.id, .encryptedValue))
-            } catch let error as StructureError {
-                try #require(step == 1 || step == 2)
-                try #require(error == .notAllowed)
+            switch step {
+            case 0:
+                let rule = try #require(RepeatRule.parse("every 2 weeks on friday"))
+                let change = try #require(
+                    Command.setRepeat(current, to: rule, today: CalendarDay(year: 2026, month: 12, day: 23)))
+                try await device.repository.perform(change)
+            case 1: try await device.repository.setKeepsOpenSubtasks(true)
+            case 2: try await device.repository.setShowsOthersTasks(false)
+            case 4:
+                let entry = try #require(AppLinkEntry("obsidian:open"))
+                try await device.repository.changeAppLinks(.allow(entry))
+                try await device.repository.changeAppLinks(.stopAsking(entry))
+            case 5, 6:
+                let estimate = try #require(Command.setEstimate(current, to: step == 5 ? 90 : nil))
+                try await device.repository.perform(estimate)
+            default:
+                try await device.repository.perform(.addLocationReminder(to: current, kind: .arrive, at: Date()))
             }
-            try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
-            let title = "After refusal " + UUID().uuidString
+            let title = "After change " + UUID().uuidString
             let changes = TaskChanges(title: .init(old: current.title, new: title))
             try await device.repository.perform(.update(id: .generate(), taskID: task.id, changes: changes))
             let upload = await device.engine.sync()
             try #require(upload.outcome == .completed && upload.opsAcknowledged > 0)
             let pull = await peer.engine.sync()
             try #require(pull.outcome == .completed)
-            try #require(try await peer.database.task(task.id)?.title == title)
+            let received = try #require(try await peer.database.task(task.id))
+            try #require(received.title == title)
+            let day = try #require(received.due?.date)
+            try #require(day.isoWeekday == 5)
+            try #require(received.serverFacts.recurrence == "every 2 weeks")
+            try #require(received.estimateMinutes == (step == 5 ? 90 : nil))
+            if step == 0 { try await checkOccurrence(of: task.id, device: device, peer: peer) }
+            if step == 1 || step == 2 {
+                let field = step == 1 ? "complete_subtasks" : "today_assignees"
+                let register = try await peer.database.read { try $0.fieldRegister(UserPreferences.entity, field: field) }
+                try #require(register?.value == JSONCoding.encode(step == 1 ? "keep" : "mine"))
+            }
+            if step == 4 {
+                let links = try await peer.repository.currentAppLinks()
+                #expect(links.entries.map(\.scheme) == ["obsidian"])
+                #expect(links.trusted.isEmpty)
+            }
+            if step == 3 {
+                let reminders = try await peer.database.read { try $0.reminders(ofTask: task.id) }
+                try #require(reminders.contains { $0.kind == .arrive })
+            }
+            try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
         }
+    }
+
+    /// The encrypted server handles the date. Only an unlocked client can supply the
+    /// record's title, sealed for the record rather than for the original task.
+    private func checkOccurrence(of id: TaskID, device: Device, peer: Device) async throws {
+        let series = try #require(try await device.database.task(id))
+        let date = try #require(series.due?.date)
+        let recordID = TaskID.occurrenceRecord(of: id, on: date)
+        let next = date.adding(days: 14)
+        let done = try await device.repository.perform(.complete(series, at: Date()))
+        try await checkDate(next, id: id, device: device, peer: peer)
+        let record = try #require(try await peer.database.task(recordID))
+        #expect(record.completedAt != nil)
+        #expect(record.title == series.title)
+        _ = try await device.repository.undo(done)
+        try await checkDate(date, id: id, device: device, peer: peer)
+
+        let restored = try #require(try await device.database.task(id))
+        let skip = try #require(OccurrenceAction.skip(restored, at: Date()))
+        _ = try await device.repository.actOnOccurrence(skip)
+        try await checkDate(next, id: id, device: device, peer: peer)
+        _ = try await device.repository.undo(skip.id)
+        try await checkDate(date, id: id, device: device, peer: peer)
+    }
+
+    private func checkDate(_ expected: CalendarDay, id: TaskID, device: Device, peer: Device) async throws {
+        let upload = await device.engine.sync()
+        try #require(upload.outcome == .completed)
+        let pull = await peer.engine.sync()
+        try #require(pull.outcome == .completed)
+        try #require(try await device.database.task(id)?.due?.date == expected)
+        try #require(try await peer.database.task(id)?.due?.date == expected)
+        try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
     }
 
     /// Every page of the server's raw log, without a decrypting transport.

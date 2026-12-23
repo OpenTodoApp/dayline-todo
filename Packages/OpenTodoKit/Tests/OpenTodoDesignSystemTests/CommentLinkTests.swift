@@ -1,6 +1,7 @@
 // Markdown parsing is the comment row's (SwiftUI, not on Linux or the Watch).
 #if canImport(SwiftUI) && !os(watchOS)
 import Foundation
+import OpenTodoModel
 import Testing
 @testable import OpenTodoDesignSystem
 
@@ -23,6 +24,28 @@ struct CommentLinkTests {
         #expect(CommentMarkdown.links(in: "No links, *just* text").isEmpty)
         // A bare address is a link on screen too, named by itself.
         #expect(CommentMarkdown.links(in: "see https://example.com now").map(\.text) == ["https://example.com"])
+    }
+
+    @Test("Only web and mail addresses open from a comment; other links are text")
+    func refusedLinks() {
+        let body = "[a](javascript:alert) [b](zotero://x) <bear://x> [c](tel:100) [d](/relative) [e](mailto:a@example.com)"
+        #expect(CommentMarkdown.links(in: body).map(\.url.absoluteString) == ["mailto:a@example.com"])
+        #expect(CommentMarkdown.spokenText("[a](zotero://x) b") == "a b")
+    }
+
+    @Test("A link to an allowed app opens through the app, never by its address")
+    func appLinks() throws {
+        let settings = AppLinkSettings(entries: ["zotero", "obsidian:open"].compactMap(AppLinkEntry.init))
+        let body = "[paper](zotero://select/items/ABC) [new](obsidian://new) [docs](https://example.com) <zotero://x>"
+        let links = CommentMarkdown.links(in: CommentMarkdown.text(body, appLinks: settings))
+        #expect(links.map(\.text) == ["paper", "docs"])
+        let app = try #require(links.first)
+        #expect(app.url.scheme != "zotero")
+        #expect(AppLink(inAppURL: app.url) == AppLink("zotero://select/items/ABC"))
+        #expect(app.actionName(locale: Self.english) == "Open Link: paper")
+        // The Markdown parser encodes a hidden character; the address as written decides.
+        let hidden = CommentMarkdown.text("[paper](zotero://a\u{202e}b)", appLinks: settings)
+        #expect(CommentMarkdown.links(in: hidden).isEmpty)
     }
 
     @Test("The action names the link in English and German")

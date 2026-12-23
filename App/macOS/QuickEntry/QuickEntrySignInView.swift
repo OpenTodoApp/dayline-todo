@@ -7,8 +7,8 @@ import SwiftUI
 /// in. Return opens the app, Esc closes the panel.
 ///
 /// Also what it shows while the account session keeps the account's content in the app's
-/// windows (issue #81, ``Reason/unavailable``): locked, still being verified, or a
-/// restricted session. Then nothing of the account is on the panel.
+/// windows (issue #81, ``Reason/unavailable``): an encrypted account that is locked, paused or
+/// still being verified. Then nothing of the account is on the panel.
 struct QuickEntrySignInView: View {
     /// Why the panel shows no form.
     enum Reason {

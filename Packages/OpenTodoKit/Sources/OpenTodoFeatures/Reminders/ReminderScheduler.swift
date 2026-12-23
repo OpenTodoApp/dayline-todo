@@ -28,17 +28,21 @@ public struct ReminderScheduler: Sendable {
 
     /// The notifications `snapshot` of `account` calls for now.
     public func wanted(
-        _ snapshot: ReminderSnapshot, showsTitles: Bool, account: AccountID? = nil, moves: ReminderMovePolicy? = nil
+        _ snapshot: ReminderSnapshot, showsTitles: Bool, account: AccountID? = nil, moves: ReminderMovePolicy? = nil,
+        allowsTimeSensitive: Bool = false
     ) -> [ReminderNotificationRequest] {
-        wanted(snapshot, at: now(), showsTitles: showsTitles, account: account, moves: moves)
+        wanted(
+            snapshot, at: now(), showsTitles: showsTitles, account: account, moves: moves,
+            allowsTimeSensitive: allowsTimeSensitive)
     }
 
     func wanted(
         _ snapshot: ReminderSnapshot, at date: Date, showsTitles: Bool, account: AccountID?,
-        moves: ReminderMovePolicy? = nil
+        moves: ReminderMovePolicy? = nil, allowsTimeSensitive: Bool = false
     ) -> [ReminderNotificationRequest] {
         ReminderSelection.select(snapshot, now: date, window: window, limit: limit, moves: moves).map {
-            ReminderNotificationRequest($0, showsTitles: showsTitles, account: account)
+            ReminderNotificationRequest(
+                $0, showsTitles: showsTitles, account: account, allowsTimeSensitive: allowsTimeSensitive)
         }
     }
 
@@ -68,7 +72,12 @@ public struct ReminderScheduler: Sendable {
 
     /// Removes every pending and delivered reminder notification, snoozed ones included
     /// (reminders turned off, sign-out, another account).
-    public func removeAll() async {
-        await center.removeAllReminders()
+    /// - Parameter account: Its notifications that hold nothing of a task stay.
+    public func removeAll(exceptContentFreeOf account: AccountID? = nil) async {
+        if let account {
+            await center.removeReminders(unless: { $0.isContentFree(of: account) })
+        } else {
+            await center.removeAllReminders()
+        }
     }
 }

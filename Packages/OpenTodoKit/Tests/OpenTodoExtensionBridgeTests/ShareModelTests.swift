@@ -134,6 +134,69 @@ struct ShareModelTests {
         #expect(sheet.cancellations == 1)
     }
 
+    /// Issue #81: the account's content stays in the app, so nothing shared goes into the
+    /// shared folder. Copying it leaves only the request to open Quick Add.
+    @Test("An encrypted account: the draft is there to copy, never queued, and the app opens with Quick Add")
+    func appOnly() async throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        try container.writeState(.withheld)
+        let sheet = FakeShareSheet()
+        let model = ShareModel(context: sheet, container: container)
+        await model.load()
+        #expect(model.phase == .appOnly)
+        #expect(model.draftText == "Read later")
+        #expect(!model.canSave)
+        #expect(!model.canShorten)
+
+        model.save()
+        #expect(container.queuedCommands().isEmpty)
+        #expect(sheet.completions == 0)
+        #expect(container.takeOpenRequest(now: Date()) == nil, "Nothing is asked of the app before Copy Text")
+
+        model.draftCopied()
+        for file in try #require(FileManager.default.subpaths(atPath: container.url.path)) {
+            let data = (try? Data(contentsOf: container.url.appendingPathComponent(file))) ?? Data()
+            #expect(!String(decoding: data, as: UTF8.self).contains("Read later"), "\(file)")
+        }
+        #expect(container.takeOpenRequest(now: Date())?.place == .quickAdd)
+        model.cancel()
+        #expect(sheet.cancellations == 1)
+    }
+
+    @Test("The app withheld the account while the sheet was open: nothing is queued, and the typed draft stays")
+    func withheldWhileOpen() async throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        try container.writeState(todayState(items: []))
+        let sheet = FakeShareSheet()
+        let model = ShareModel(context: sheet, container: container)
+        await model.load()
+        model.title = "Call the plumber"
+
+        try container.writeState(.withheld)
+        model.save()
+        #expect(model.phase == .appOnly)
+        #expect(model.title == "Call the plumber")
+        #expect(!model.isSaved)
+        #expect(container.queuedCommands().isEmpty)
+        #expect(sheet.completions == 0)
+    }
+
+    @Test("Copying an ordinary account's draft asks nothing of the app")
+    func copyWhileEditing() async throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        try container.writeState(todayState(items: []))
+        let model = ShareModel(context: FakeShareSheet(), container: container)
+        await model.load()
+        model.draftCopied()
+        #expect(container.takeOpenRequest(now: Date()) == nil)
+    }
+
     @Test("The text to copy is the title alone when there are no notes")
     func draftTextWithoutNotes() async throws {
         let model = ShareModel(context: nil, container: nil)

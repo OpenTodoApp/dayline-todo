@@ -17,6 +17,10 @@ struct CountStringsTests {
     static let notCounted: Set<String> = [
         // These are totals after fixed labels, including when a single step succeeded.
         "Subtasks added: %lld", "Added: %lld. Not added: %lld. The steps that are missing are still here.",
+        "Tasks added: %lld", "Added: %lld. Not added: %lld. The tasks that are missing are still here.",
+        "Left out because the note doesn’t say them: %lld",
+        // The position of a change in the review, not the number of changes.
+        "Edit %lld",
         "%@ · %lld open", "%lld Waiting", "%lld completed", "%lld in Inbox · %lld today", "%lld more",
         "%lld of %lld", "%lld of %lld done", "%lld selected", "%lld unread",
         "All day · Day %lld of %lld", "Completed, %lld",
@@ -28,6 +32,9 @@ struct CountStringsTests {
     /// Strings the code uses only for 2 or more; 1 has a string of its own ("Every week",
     /// "Tomorrow", "Completed: Buy milk", "…, 1 time").
     static let atLeastTwo: Set<String> = [
+        // Fixed upper bounds for estimates, allowed apps, proposals and note length.
+        "From 1 to %lld minutes (7 days).", "The list holds at most %lld apps.",
+        "Only the first %lld tasks are shown.", "The note is too long. Use up to %lld characters.",
         // Fixed limits on input, title length and the proposal list (SubtaskSteps).
         "The text is too long. Choose a passage of up to %lld characters.",
         "Too long. Use up to %lld characters.", "Only the first %lld steps are shown.",

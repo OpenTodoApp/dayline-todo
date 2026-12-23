@@ -32,6 +32,11 @@ public enum UndoAction: Hashable, Sendable {
     /// to Tomorrow", "Moved to Someday". ``dueChanged`` stays for due-date edits that are
     /// not a When choice (the Mac's Schedule menu, the detail's date picker).
     case scheduled(WhenChoice)
+    /// The task given another time today, or none, in the timeline (issue #68,
+    /// ``DayTimelineModel``), maybe with another estimate in the same change.
+    case timeChanged
+    /// The task's estimate set, changed or removed in the timeline (issue #68).
+    case durationChanged
     /// The deadline set, changed or removed (WP-37, ``TaskDetailModel/setDeadline(_:)``).
     case deadlineChanged
     /// A repeat rule set or changed (issue #312, ``TaskDetailModel/setRepeat(_:calendar:)``).
@@ -43,6 +48,9 @@ public enum UndoAction: Hashable, Sendable {
     /// A subtask added in the task detail's checklist (WP-37,
     /// ``TaskDetailModel/commitSubtask()``).
     case subtaskAdded(title: String)
+    /// Tasks saved from Ramble in one step (issue #11, ``RambleModel/save()``): the first
+    /// one's title and how many more ("Buy milk (+2)").
+    case tasksAdded(title: String)
     /// The task's location set or changed in the Where editor (issue #93,
     /// ``TaskDetailModel/setLocation(_:)``).
     case locationChanged
@@ -302,6 +310,36 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
 
     /// `true` when Retry is offered.
     public var canRetry: Bool { reason.isRetryable }
+
+    /// What was asked for when a completion or skip of a repeating task was refused
+    /// (``UnsupportedWrite/recurringCompletion``).
+    public enum RefusedOccurrence: Hashable, Sendable {
+        /// Completing a series without a date: it has no occurrence to complete.
+        case undated
+        /// Completing an occurrence, which has a date. An encrypted account is refused this
+        /// for a series in a shared project or with other encrypted details, such as a place
+        /// (issue #81).
+        case completion
+        /// Skipping an occurrence, refused for the same reasons.
+        case skip
+    }
+
+    /// Tells the refusals of ``UnsupportedWrite/recurringCompletion`` apart; `nil` for every
+    /// other reason. The repository has one refusal for them all, but a completion names the
+    /// occurrence it was made for (``Command/occurrence``), and only a series without a date
+    /// has none. Of several changes, ``reason`` is the first one's.
+    public var refusedOccurrence: RefusedOccurrence? {
+        guard reason == .unsupported(.recurringCompletion) else { return nil }
+        switch operation {
+        case let .occurrence(occurrence, _):
+            return occurrence.kind == .skip ? .skip : .completion
+        // Only a step that was stored before is undone or redone, so it had a date.
+        case .undo(_, .skipped), .redo(_, .skipped): return .skip
+        case .undo, .redo: return .completion
+        case .perform, .performBatch, .performAll, .subtrees:
+            return commands.first?.occurrence == nil ? .undated : .completion
+        }
+    }
 }
 
 /// Performs every user command, offers undo for the most recent one, and keeps
@@ -459,12 +497,12 @@ public final class UndoCoordinator {
         case dropped
     }
 
-    private func performOne(_ command: Command, action: UndoAction, playsCompletionFeedback: Bool) async
-        -> OneOutcome
-    {
+    private func performOne(
+        _ command: Command, action: UndoAction, playsCompletionFeedback: Bool, writer: Writer? = nil
+    ) async -> OneOutcome {
         let before = feedback.snapshot([command])
         do {
-            let id = try await store(command)
+            let id = try await store(command, with: writer)
             clearFailure(ifPerformed: command)
             if playsCompletionFeedback { completionFeedbackCount += 1 }
             feedback.stored(action, [command], before: before)
@@ -489,6 +527,15 @@ public final class UndoCoordinator {
             try await ReopenDecision.check(command.taskID, in: repository)
         }
         return try await repository.perform(command)
+    }
+
+    /// Stores a command in place of ``store(_:)``: for new tasks whose place is checked together
+    /// with the write (``performCreates(_:writing:action:)``).
+    typealias Writer = @MainActor (Command) async throws -> CommandID
+
+    private func store(_ command: Command, with writer: Writer?) async throws -> CommandID {
+        guard let writer else { return try await store(command) }
+        return try await writer(command)
     }
 
     /// Performs several commands as one undo step (one toast, one Edit › Undo entry),
@@ -587,7 +634,17 @@ public final class UndoCoordinator {
         retryAs: RetryShape = .units,
         action: ([Int]) -> UndoAction
     ) async -> UnitsOutcome {
-        await performUnits(units, unread: [], reason: nil, playsCompletionFeedback, retryAs, action)
+        await performUnits(units, unread: [], reason: nil, playsCompletionFeedback, retryAs, nil, action)
+    }
+
+    /// Creates tasks as one undo step, each stored by `writer` (Ramble, issue #11): it checks
+    /// for every task that the account and the workspace are still the ones the user saw. What
+    /// failed is in ``failure`` like any write; the caller retries it with the same checks and
+    /// dismisses that one.
+    func performCreates(
+        _ commands: [Command], writing writer: @escaping Writer, action: ([Int]) -> UndoAction
+    ) async -> UnitsOutcome {
+        await performUnits(commands.map { [$0] }, unread: [], reason: nil, false, .units, writer, action)
     }
 
     /// ``performUnits(_:playsCompletionFeedback:retryAs:action:)`` for the units of `plan`.
@@ -601,7 +658,7 @@ public final class UndoCoordinator {
     ) async -> UnitsOutcome {
         await performUnits(
             plan.units.map(\.commands), unread: plan.unread, reason: plan.unreadReason, playsCompletionFeedback,
-            retryAs, action)
+            retryAs, nil, action)
     }
 
     private func performUnits(
@@ -610,13 +667,15 @@ public final class UndoCoordinator {
         reason unreadReason: WriteFailure.Reason?,
         _ playsCompletionFeedback: Bool,
         _ retryAs: RetryShape,
+        _ writer: Writer?,
         _ action: ([Int]) -> UndoAction
     ) async -> UnitsOutcome {
         var outcome = UnitsOutcome(failed: unread.count)
         let all = units.enumerated().filter { !$0.element.isEmpty }
         if unread.isEmpty, all.count == 1, all[0].element.count == 1 {
             switch await performOne(
-                all[0].element[0], action: action([all[0].offset]), playsCompletionFeedback: playsCompletionFeedback)
+                all[0].element[0], action: action([all[0].offset]), playsCompletionFeedback: playsCompletionFeedback,
+                writer: writer)
             {
             case .stored: outcome.stored = 1
             case .failed: outcome.failed = 1
@@ -634,7 +693,7 @@ public final class UndoCoordinator {
             var unitDropped = false
             for (index, command) in unit.enumerated() {
                 do {
-                    stored.append(try await store(command))
+                    stored.append(try await store(command, with: writer))
                     successful.append(command)
                     if storedUnits.last != unitIndex { storedUnits.append(unitIndex) }
                     clearFailure(ifPerformed: command)
@@ -926,7 +985,7 @@ public final class UndoCoordinator {
     private func retry(_ changes: [SubtreeChange], units: [[Command]], action: UndoAction) async {
         let plan = await SubtreePlan.read(changes, from: repository)
         _ = await performUnits(
-            units + plan.units.map(\.commands), unread: plan.unread, reason: plan.unreadReason, false, .units
+            units + plan.units.map(\.commands), unread: plan.unread, reason: plan.unreadReason, false, .units, nil
         ) { _ in action }
     }
 

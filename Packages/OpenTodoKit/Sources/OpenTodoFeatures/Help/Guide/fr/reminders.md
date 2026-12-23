@@ -1,10 +1,8 @@
-<!-- keywords: notification, alerte, rappel, répéter plus tard, lieu, arriver, partir, endroit, pastille, push, géorepérage -->
+<!-- keywords: notification, alerte, rappel, répéter plus tard, lieu, arriver, partir, endroit, pastille, push, géorepérage, urgent, concentration, compte chiffré -->
 
 # Recevoir des rappels
 
 Dayline affiche les rappels de vos tâches sous forme de notifications. Sur l’iPhone, il peut aussi vous rappeler quelque chose à un endroit. Les deux sont désactivés tant que vous ne les activez pas.
-
-Si votre compte utilise le chiffrement de bout en bout, Dayline n’envoie aucun rappel et n’affiche aucun nombre sur l’icône de l’app, même après le déverrouillage. Il affiche les rappels enregistrés avec une tâche, mais ne peut pas en ajouter, les modifier ni les supprimer. Utilisez pour cela l’app web OpenTodo. Modifiez-y aussi la date ou l’échéance d’une tâche si cela déplace aussi un rappel, car Dayline n’enregistre pas cette modification.
 
 ## Rappels à une heure
 
@@ -18,6 +16,16 @@ Reporter le rappel ne modifie pas la tâche. Si l’option **Déplacer à demain
 
 Désactivez **Afficher les titres des tâches** si d’autres personnes peuvent voir votre écran. Les notifications indiquent alors seulement qu’il y a un rappel et quand la tâche est prévue. Les notifications sur les tâches partagées disent alors seulement « Une tâche partagée ».
 
+## Rappels pendant un mode de concentration
+
+Avec **Notifications urgentes**, les rappels à une heure que vous avez choisie peuvent arriver immédiatement, même pendant un mode de concentration. L’interrupteur se trouve dans **Réglages** › **Notifications**. Il est désactivé au départ, ne vaut que pour cet appareil et ne peut être modifié que si **Rappels** est activé.
+
+- Il concerne les rappels à une heure fixe et ceux qui dépendent d’une date prévue avec une heure.
+- Si vous choisissez **Rappeler dans 10 min** ou **Rappeler dans 1 heure** pour un tel rappel, il reste urgent.
+- **Demain matin**, les rappels des tâches sans heure, les rappels d’échéance, les rappels à un endroit et les notifications sur les tâches partagées respectent toujours votre mode de concentration.
+
+Si ces notifications sont désactivées pour Dayline dans les réglages du système, l’interrupteur n’a aucun effet.
+
 ## Rappels à un endroit
 
 1. Sur votre iPhone ou iPad, ouvrez **Réglages** › **Notifications** et activez **Sur cet appareil** sous **Rappels de lieu**.
@@ -26,6 +34,16 @@ Désactivez **Afficher les titres des tâches** si d’autres personnes peuvent 
 4. Ajoutez un **Rappel** de la même façon et choisissez **En arrivant** ou **En partant**.
 
 Vous pouvez aussi créer ces rappels sur le Mac. Ils se déclenchent sur votre iPhone.
+
+## Comptes chiffrés
+
+Si votre compte utilise le chiffrement de bout en bout, déverrouillez-le à chaque démarrage de Dayline. Vous recevez alors des rappels, vous pouvez les reporter et vous voyez le nombre sur l’icône de l’app. Quelques points diffèrent :
+
+- Les notifications n’affichent jamais de titre, de projet, de date prévue, de commentaire ni de nom, même si **Afficher les titres des tâches** est activé. Un rappel n’indique que sa propre heure.
+- Tant que le compte n’est pas déverrouillé, aucun nouveau rappel n’est programmé et l’icône de l’app n’affiche aucun nombre. Les rappels déjà programmés peuvent encore arriver, même si vous avez entre-temps terminé la tâche sur un autre appareil. **Terminer** dans une notification ne change rien avant le déverrouillage.
+- Pour les tâches des projets partagés, la notification ne propose pas **Terminer**, car Dayline vous demande votre accord avant d’envoyer quoi que ce soit aux membres. Terminez ces tâches dans l’app.
+- Vous pouvez modifier les dates et les échéances dans Dayline. Les rappels qui en dépendent sont déplacés avec elles.
+- Les rappels à un endroit ne se déclenchent pas, même si une tâche en a un. Sinon, le système conserverait les coordonnées de vos lieux.
 
 ## Le nombre sur l’icône de l’app
 

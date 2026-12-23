@@ -9,9 +9,8 @@ BUNDLE_ID_PREFIX = com.example.opentodo
 DEVELOPMENT_TEAM =
 OPENTODO_SERVER_URL =
 OPENTODO_KEYCHAIN_ACCESS_GROUP =
-// Entitlements file of the OpenTodo app; empty means App/OpenTodo.entitlements (the App
-// Group, below). Set it to App/OpenTodo-KeychainSharing.entitlements together with
-// OPENTODO_KEYCHAIN_ACCESS_GROUP.
+// Entitlements file of the OpenTodo app; empty means the platform's own file (below). Set it
+// to App/OpenTodo-KeychainSharing.entitlements together with OPENTODO_KEYCHAIN_ACCESS_GROUP.
 OPENTODO_APP_ENTITLEMENTS =
 
 #include? "Local.xcconfig"
@@ -44,8 +43,11 @@ OPENTODO_APP_GROUP[sdk=macosx*] = $(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX)
 // from their Info.plist (OpenTodoAppGroup).
 OPENTODO_WATCH_APP_GROUP = group.$(BUNDLE_ID_PREFIX).watch
 // The app's entitlements file (project.yml): the one Local.xcconfig names, else the App Group
-// only. Both files list the App Group.
+// only. Every file lists the App Group.
 OPENTODO_APP_ENTITLEMENTS_FILE = $(OPENTODO_APP_ENTITLEMENTS:default=App/OpenTodo.entitlements)
+// The iPhone and iPad app adds Time Sensitive Notifications (issue #44). The Mac has them in
+// Release only: a Debug build signed without a team would not launch with that entitlement.
+OPENTODO_APP_ENTITLEMENTS_FILE[sdk=iphone*] = $(OPENTODO_APP_ENTITLEMENTS:default=App/OpenTodo-iOS.entitlements)
 // Mac Release builds also list the app's own Keychain access group
 // (App/OpenTodo-Mac.entitlements): without it the data protection keychain of TestFlight
 // build 20261213.904 refused with -34018.

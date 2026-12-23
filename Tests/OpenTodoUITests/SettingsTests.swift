@@ -371,6 +371,12 @@ final class SettingsTests: XCTestCase {
         // decides, so their value is not checked here. Titles also apply to shared-task and
         // location notifications (December 2026 audit).
         XCTAssertTrue(titles.isEnabled, "Task titles can be changed with reminders off")
+        // Issue #44: opt-in, and only for time reminders.
+        let timeSensitive = element("settings-reminder-time-sensitive", in: app)
+        for _ in 0..<3 where !timeSensitive.exists { titles.swipeUp() }
+        XCTAssertTrue(timeSensitive.waitForExistence(timeout: 2), "The Notifications page has Time Sensitive")
+        XCTAssertEqual(timeSensitive.value as? String, "0", "Time Sensitive is off by default")
+        XCTAssertFalse(timeSensitive.isEnabled, "Time Sensitive needs reminders to be on")
     }
 
     /// Location reminders (WP-46): off by default; turning them on explains first and asks
@@ -381,7 +387,11 @@ final class SettingsTests: XCTestCase {
         let app = launch(resettingSettings: true)
         openSettings(in: app)
         open(page: "notifications", in: app)
+        let reminders = element("settings-reminders", in: app)
+        XCTAssertTrue(reminders.waitForExistence(timeout: 5), "The Notifications page is open")
+        // Below the fold on small screens, where the list may not have made the row yet.
         let location = element("settings-location-reminders", in: app)
+        for _ in 0..<3 where !location.exists || !location.isHittable { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(location.waitForExistence(timeout: 5), "The Notifications page has Location Reminders")
         XCTAssertEqual(location.value as? String, "0", "Location reminders are off by default")
         XCTAssertTrue(element("settings-location-status", in: app).exists, "The setting says what it does")
@@ -418,6 +428,38 @@ final class SettingsTests: XCTestCase {
         let policy = element("settings-privacy-policy", in: app)
         for _ in 0..<3 where !policy.exists { location.swipeUp() }
         XCTAssertTrue(policy.waitForExistence(timeout: 2), "The Privacy page links the policy")
+    }
+
+    /// The apps whose links may open (issue #120): none at first, a refused scheme says why,
+    /// an added one asks before opening and can be taken off again. No link is opened.
+    @MainActor
+    func testAppsForLinksCanBeAddedAndRemovedOnThePrivacyPage() {
+        let app = launch(resettingSettings: true)
+        openSettings(in: app)
+        open(page: "privacy", in: app)
+        let location = element("settings-privacy-location", in: app)
+        XCTAssertTrue(location.waitForExistence(timeout: 5))
+        let field = app.textFields["settings-app-links-field"].firstMatch
+        for _ in 0..<4 where !field.isHittable { app.swipeUp() }
+        guard waitForStableControl(field, "The field for an app's scheme is shown", in: app) else { return }
+        XCTAssertFalse(element("settings-app-link-zotero", in: app).exists, "No app is allowed at first")
+
+        field.tap()
+        field.typeText("javascript\n")
+        XCTAssertTrue(element("settings-app-links-problem", in: app).waitForPresence(timeout: 5))
+        XCTAssertFalse(element("settings-app-link-javascript", in: app).exists)
+
+        let refused = field.value as? String ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: refused.count))
+        field.typeText("zotero\n")
+        XCTAssertTrue(element("settings-app-link-zotero", in: app).waitForPresence(timeout: 5))
+        XCTAssertFalse(element("settings-app-links-problem", in: app).exists)
+        let asks = app.switches["settings-app-link-ask-zotero"].firstMatch
+        XCTAssertTrue(asks.waitForPresence(timeout: 5))
+        XCTAssertEqual(asks.value as? String, "1", "It asks before opening until the person says otherwise")
+
+        app.buttons["settings-app-link-remove-zotero"].firstMatch.tap()
+        XCTAssertTrue(element("settings-app-link-zotero", in: app).waitForNonExistence(timeout: 5))
     }
 
     @MainActor

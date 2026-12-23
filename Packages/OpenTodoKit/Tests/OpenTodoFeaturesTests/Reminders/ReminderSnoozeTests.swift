@@ -122,7 +122,11 @@ struct ReminderSnoozeTests {
         let request = notification()
         let outcome = await handler.handle(response(.snoozeTenMinutes, request, snoozed: fromSnoozed))
         #expect(outcome == .snoozed("t", until: reminderNow.adding(minutes: 10)))
-        #expect(center.snoozes == [SnoozedReminderRequest(reminder: request, fireAt: reminderNow.adding(minutes: 10))])
+        #expect(
+            center.snoozes == [
+                SnoozedReminderRequest(
+                    reminder: request, fireAt: reminderNow.adding(minutes: 10), choice: .tenMinutes)
+            ])
         #expect(await repository.pendingCommands().isEmpty, "Nothing goes to the server")
         #expect(await repository.task("t")?.completedAt == nil)
 

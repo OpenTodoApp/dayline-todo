@@ -206,7 +206,7 @@ public actor LiveRepository: Repository {
     /// The outbox counts of every ``status()`` observer: one query per change, not one each
     /// (issue #61). Only for readers of the counts. Equal counts are not sent again here, so
     /// what takes the outbox as a signal to read something else
-    /// (``observeSyncedValue(default:_:)``) follows its commits instead.
+    /// (``observeSyncedValue(default:also:_:)``) follows its commits instead.
     private nonisolated let outboxFeed = SharedObservation<AccountList, OutboxSummary>()
     /// The account's `user_prefs.day_start`, applied to Today, Upcoming and the counts.
     private let dayStart: AccountDayStart
@@ -243,6 +243,9 @@ public actor LiveRepository: Repository {
     /// Repairs of series that stood on a recorded date (issue #223,
     /// LiveRepository+SeriesRepair.swift).
     var seriesRepairs = SeriesRepairLog()
+    /// The occurrence records that got their series' text in this session of an encrypted
+    /// account (issue #81, LiveRepository+EncryptedOccurrences.swift).
+    var filledOccurrences: Set<TaskID> = []
     /// Sends occurrence actions; `nil` refuses them (tests of other parts).
     let occurrences: (any OccurrenceTransport)?
     /// Sends place searches (issue #93); `nil` answers ``PlaceSearchError/unavailable``.
@@ -272,9 +275,13 @@ public actor LiveRepository: Repository {
     /// The workspace directory and the memberships as last read (``workspaces()``, ``team()``).
     let workspaceDirectory = LastRead<[Workspace]>(empty: []) { try WorkspaceDirectory.read($0) }
     let teamDirectory = LastRead<[ProjectMembership]>(empty: []) { try TeamDirectory.read($0) }
-    /// Signals a dismissed purge notice to ``purgedUnsentChanges()`` (issue #299) and a
-    /// discarded refusal to ``refusedStructureChanges()`` (issue #26).
+    /// Signals a dismissed purge notice to ``purgedUnsentChanges()`` (issue #299), a
+    /// dismissed warning to ``restoreAccessNotice()`` (issue #81) and a discarded refusal to
+    /// ``refusedStructureChanges()`` (issue #26).
     private let noticeDismissals = ChangeSignal()
+    /// Signals a choice about links to other apps to ``appLinks()`` (issue #120): kept in
+    /// `sync_meta`, which no store observation reports.
+    nonisolated let appLinkChoices = ChangeSignal()
 
     /// - Parameters:
     ///   - store: the local working copy and outbox (``SQLiteLocalStore`` in the app).
@@ -372,6 +379,8 @@ public actor LiveRepository: Repository {
             // The repair below can use the network and must inherit cancellation.
             await Task { await dayStart.reload(from: store) }.value
             guard !Task.isCancelled else { return }
+            // Issue #81: records the server wrote for an encrypted account have no text yet.
+            await self?.fillOccurrencesAfterPull()
             // Issue #223: after every pull, a series that stands on a recorded date moves on.
             await self?.repairSeriesAfterPull()
         }
@@ -619,8 +628,8 @@ public actor LiveRepository: Repository {
         observeSyncedValue(default: false, read)
     }
 
-    /// What `read` returns now, after every change of the outbox and after every change of the
-    /// sync engine's activity, without repeats.
+    /// What `read` returns now, after every change of the outbox, after every change of the
+    /// sync engine's activity and after every element of `signals`, without repeats.
     ///
     /// SQLite signals the commits that change an op or store an exchange, without counting the
     /// outbox for it (``SQLiteLocalStore/outboxChanges()``, issue #61). Any other store sends
@@ -631,7 +640,8 @@ public actor LiveRepository: Repository {
     /// sends `unreadable` when there is none, and reads again after a growing delay
     /// (``readRetryDelay(afterFailures:)``) or at the next change.
     nonisolated func observeSyncedValue<Value: Equatable & Sendable>(
-        default unreadable: Value? = nil, _ read: @escaping @Sendable (any LocalStore) async throws -> Value
+        default unreadable: Value? = nil, also signals: AsyncStream<Void>? = nil,
+        _ read: @escaping @Sendable (any LocalStore) async throws -> Value
     ) -> AsyncStream<Value> {
         let store = store
         // Both are followed before the first read, which the current activity starts.
@@ -644,6 +654,9 @@ public actor LiveRepository: Repository {
             let feeders = Task {
                 await withDiscardingTaskGroup { group in
                     group.addTask { for await _ in activity { change.yield() } }
+                    if let signals {
+                        group.addTask { for await _ in signals { change.yield() } }
+                    }
                     group.addTask {
                         if let commits {
                             for await _ in commits { change.yield() }
@@ -687,7 +700,7 @@ public actor LiveRepository: Repository {
         return stream
     }
 
-    /// The wait before ``observeSyncedValue(default:_:)`` reads again after its `failures`-th
+    /// The wait before ``observeSyncedValue(default:also:_:)`` reads again after its `failures`-th
     /// failed read in a row: half a second, doubled each time, at most 30 seconds, as the
     /// store's observed lists wait (`SQLiteLocalStore.retryDelay(afterFailures:)`).
     static func readRetryDelay(afterFailures failures: Int) -> Duration {
@@ -1062,6 +1075,47 @@ public actor LiveRepository: Repository {
         noticeDismissals.signal()
     }
 
+    /// The warning about shared projects lost in a server restore (``RestoreAccessLoss``,
+    /// issue #81), read after every sync activity and every dismissal, without repeats. A
+    /// failed read changes nothing.
+    public nonisolated func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?> {
+        let store = store
+        let activity = syncEngine.activity()
+        let dismissals = noticeDismissals.stream()
+        let (events, eventSink) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
+        let (stream, continuation) = AsyncStream.makeStream(
+            of: RestoreAccessNotice?.self, bufferingPolicy: .bufferingNewest(1))
+        let forwarding = Task {
+            await withDiscardingTaskGroup { group in
+                group.addTask { for await _ in activity { eventSink.yield() } }
+                group.addTask { for await _ in dismissals { eventSink.yield() } }
+            }
+            eventSink.finish()
+        }
+        let task = Task {
+            for await _ in events {
+                do {
+                    let notice = try await store.read { tx in try RestoreAccessLoss.notice(tx) }
+                    continuation.yield(notice)
+                } catch {
+                    continue
+                }
+            }
+            continuation.finish()
+        }
+        continuation.onTermination = { _ in
+            forwarding.cancel()
+            task.cancel()
+        }
+        return stream.mapDistinct { $0 }
+    }
+
+    /// Clears the warning of ``restoreAccessNotice()``: the user has seen it.
+    public func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async {
+        _ = try? await store.write { tx in try RestoreAccessLoss.dismiss(id, in: tx) }
+        noticeDismissals.signal()
+    }
+
     /// The refused changes to projects, sections and labels of this account's store
     /// (``RefusedStructureChanges``, issue #26), read after every sync activity and every
     /// dismissal, without repeats. A failed read keeps the last list. In a write transaction:
@@ -1225,9 +1279,17 @@ public actor LiveRepository: Repository {
             // this final check in the same transaction as the outbox write.
             switch command {
             case let .create(_, task):
-                // The encrypted shared outbox cannot authorize a parent relationship.
-                // Refuse the entire write before a child can block the rest of the queue.
-                if let parentID = task.parentID, try tx.syncMetadata(AccountIdentity.encryptionMarker) != nil {
+                // Without an approval the encrypted shared outbox cannot authorize a parent
+                // relationship. Refuse the entire write before a child can block the rest of
+                // the queue. An approval checks every parent again when it is recorded below.
+                #if canImport(CryptoKit)
+                let isApproved = approval != nil
+                #else
+                let isApproved = false
+                #endif
+                if !isApproved, let parentID = task.parentID,
+                    try tx.syncMetadata(AccountIdentity.encryptionMarker) != nil
+                {
                     let memberships = try TeamDirectory.read(tx)
                     var next: TaskID? = parentID
                     var seen: Set<TaskID> = [task.id]
@@ -1274,7 +1336,11 @@ public actor LiveRepository: Repository {
             }
             let plan = try Self.plan(resolved, now: now, calendar: calendar, carry: .derive, in: tx)
             #if canImport(CryptoKit)
-            let approved: Set<EntityRef> = approval == nil ? [] : [.task(command.taskID)]
+            let change = SharedTextApproval.Change(
+                command: resolved, previous: current, updated: plan.updated,
+                previousComment: try resolved.commentID.flatMap { try tx.comment($0) },
+                updatedComment: plan.comments.first, ops: plan.ops)
+            let approved: Set<EntityRef> = approval == nil ? [] : [change.entity]
             #else
             let approved: Set<EntityRef> = []
             #endif
@@ -1284,7 +1350,7 @@ public actor LiveRepository: Repository {
                     commandID: command.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
                     comments: plan.comments, ops: plan.ops, now: now))
             #if canImport(CryptoKit)
-            try approval?.record(resolved, previous: current, updated: plan.updated, queued: queued, at: now, in: tx)
+            try approval?.record(change, queued: queued, at: now, in: tx)
             #endif
             try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: resolved.reminderID, in: tx)
             return (resolved, plan.carried)
@@ -1422,22 +1488,10 @@ public actor LiveRepository: Repository {
         try await writePreference(TodayAssigneesPreference.op(shows: shows))
     }
 
-    /// Writes one `user_prefs` field as one op without a command: it is not undoable, and a
-    /// final refusal drops it, so the server's value stands. An earlier change of the same
-    /// field that was never handed to the network is replaced rather than sent as well.
-    ///
-    /// - Throws: ``StructureError/notAllowed`` on an encrypted account, which cannot send
-    ///   preferences yet (``EncryptedWriteGuard``). An earlier change then stays as it is.
+    /// Writes one `user_prefs` field (``SyncedUserPreference/queue(_:now:in:)``) and syncs.
     private func writePreference(_ op: LocalOp) async throws {
         let now = clock.now()
-        try await store.write { tx in
-            guard try EncryptedWriteGuard.refusal(of: [op], in: tx) == nil else { throw StructureError.notAllowed }
-            let unsent = try tx.pendingOps(.entity(op.entity), limit: nil).filter {
-                $0.field == op.field && $0.attempts == 0 && !$0.status.isRejected
-            }
-            try tx.removePendingOps(unsent.map(\.id))
-            try tx.applyLocalChange(LocalChange(ops: [op], now: now))
-        }
+        try await store.write { tx in try SyncedUserPreference.queue(op, now: now, in: tx) }
         await syncEngine.trigger(.localChange)
     }
 
@@ -1499,7 +1553,9 @@ public actor LiveRepository: Repository {
                     guard original.kind != .create, original.kind != .delete else {
                         throw SharedDisclosureError.inverseUnsupported
                     }
-                    guard let confirmed = try await confirmSharedTextEdit(inverse, now: clock.now()),
+                    guard
+                        let confirmed = try await confirmSharedTextEdit(
+                            inverse, resolving: false, now: clock.now()),
                         confirmed.confirmed.destinationProjectID == destination.project,
                         confirmed.confirmed.ownerID == destination.owner
                     else { throw SharedDisclosureError.changed }
@@ -1567,9 +1623,13 @@ public actor LiveRepository: Repository {
                     if entry.textDestination != nil && approval == nil && !deletesAttemptedCreation {
                         throw SharedDisclosureError.changed
                     }
-                    let previous = approval == nil ? nil : try WriteSafety.current(inverse.taskID, in: tx)
+                    let change = SharedTextApproval.Change(
+                        command: inverse, previous: try WriteSafety.current(inverse.taskID, in: tx),
+                        updated: plan.updated,
+                        previousComment: try inverse.commentID.flatMap { try tx.comment($0) },
+                        updatedComment: plan.comments.first, ops: plan.ops)
                     let approved: Set<EntityRef> =
-                        approval == nil && !deletesAttemptedCreation ? [] : [.task(inverse.taskID)]
+                        approval == nil && !deletesAttemptedCreation ? [] : [change.entity]
                     #else
                     let approved: Set<EntityRef> = []
                     #endif
@@ -1579,8 +1639,7 @@ public actor LiveRepository: Repository {
                             commandID: inverse.id, tasks: [plan.updated] + plan.records, reminders: plan.reminders,
                             comments: plan.comments, ops: plan.ops, now: now))
                     #if canImport(CryptoKit)
-                    try approval?.record(
-                        inverse, previous: previous, updated: plan.updated, queued: queued, at: now, in: tx)
+                    try approval?.record(change, queued: queued, at: now, in: tx)
                     if deletesAttemptedCreation {
                         guard let destination = entry.textDestination, let gate = self.disclosureGate else {
                             throw SharedDisclosureError.changed

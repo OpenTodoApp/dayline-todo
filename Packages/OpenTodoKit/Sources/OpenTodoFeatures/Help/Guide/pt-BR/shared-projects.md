@@ -24,7 +24,7 @@ Abra uma tarefa, selecione o sinal de mais e escolha **Responsável**. As suas p
 
 Os comentários ficam no fim dos detalhes de uma tarefa. Todos no projeto podem escrever um, até quem só pode ver. Você pode apagar os seus próprios comentários.
 
-Se a sua conta usa criptografia de ponta a ponta, o Dayline mostra os comentários, mas não consegue enviar novos. Escreva e apague comentários no app web do OpenTodo.
+Se a sua conta usa criptografia de ponta a ponta, você também pode escrever e apagar comentários. Nas tarefas pessoais, eles são criptografados antes de sincronizar. Os projetos compartilhados não são criptografados, por isso o Dayline pergunta antes de enviar ou apagar um comentário neles.
 
 ## Fique sabendo das alterações
 
@@ -40,4 +40,6 @@ Você precisa de permissão para editar nos dois lugares. Se a sua conta usa cri
 
 Com a função **Leitor**, você pode ler as tarefas, mas não editá-las. Peça outra função ao dono do projeto.
 
-Se a sua conta usa criptografia de ponta a ponta, o Dayline pergunta antes de compartilhar uma alteração em um projeto compartilhado e só aceita algumas: adicionar uma tarefa simples, editar o título, as notas, a prioridade ou a data de vencimento de uma tarefa, concluí-la ou reabri-la, e movê-la para dentro ou para fora. Para tarefas que se repetem ou têm lembretes, e para todo o resto, como atribuir pessoas, alterar etiquetas, adicionar subtarefas ou apagar tarefas, use o app web do OpenTodo. O Dayline não salva alterações não compatíveis. Uma alteração desse tipo que já estava aguardando sincronização ainda pode pausar a sincronização da conta inteira. Veja [Resolver problemas de sincronização](fix-sync.md).
+Se a sua conta usa criptografia de ponta a ponta, o Dayline pergunta antes de compartilhar uma alteração em um projeto compartilhado. Isso vale para adicionar tarefas e subtarefas, concluí-las ou reabri-las, e alterar o título, as notas, a data, a duração, o prazo, a prioridade, as etiquetas, o local ou a pessoa responsável. Se você cancelar, nada muda. Se você desfizer uma alteração que já foi enviada, o Dayline pode perguntar de novo. Os seus lembretes são só seus e não são compartilhados.
+
+Outras alterações em projetos compartilhados precisam do app web do OpenTodo: definir ou alterar repetições, concluir, pular ou mudar a data de tarefas que se repetem, apagar, restaurar ou ordenar tarefas, movê-las para outra seção ou diretamente para outro projeto compartilhado, e editar o projeto ou as seções dele. O Dayline não salva alterações não compatíveis. Uma alteração desse tipo que já estava aguardando sincronização ainda pode pausar a sincronização da conta inteira. Veja [Resolver problemas de sincronização](fix-sync.md).

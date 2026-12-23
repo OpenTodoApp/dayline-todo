@@ -20,7 +20,7 @@ enum SQLiteSchema {
     /// Every migration, in order.
     static let migrationIdentifiers = [
         "v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12",
-        "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20-index",
+        "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20-index", "v21",
     ]
 
     /// The end of the identifier of a migration that only adds indexes (`v20-index`).
@@ -121,7 +121,49 @@ enum SQLiteSchema {
                     CREATE INDEX projects_envelope_candidates ON projects(id) WHERE \(v20ProjectCandidate);
                     """)
         }
+        migrator.registerMigration("v21") { db in
+            try db.execute(sql: v21)
+            try backfillEstimates(db)
+        }
         return migrator
+    }
+
+    /// v21 (issue #68): `tasks.estimate_minutes`, a whole number of minutes from 1 to 10,080
+    /// or NULL for no estimate, additive only (docs/server-contract.md, "Task fields").
+    /// Before v21 the sync engine already kept it as a register without a column, so existing
+    /// rows are filled in the same migration: today's timeline is right at the first launch,
+    /// without waiting for the server to send the field again.
+    static let v21 = """
+        ALTER TABLE tasks ADD COLUMN estimate_minutes INTEGER;
+        """
+
+    /// Fills the v21 column with the winner of each task's register and its unconfirmed ops,
+    /// as the sync engine's row materializer derives it (``SyncedRows/winners(registers:pending:)``,
+    /// ``SyncedRows/estimateMinutes(_:)``): earlier versions copied `estimate_minutes` with a
+    /// task moved to another sharing scope or restored from the Trash, so the outbox can hold
+    /// an op for it. A value that does not decode, or is out of range, is left out and the
+    /// column stays NULL; a task without a row changes nothing.
+    private static func backfillEstimates(_ db: Database) throws {
+        var registers: [EntityRef: [FieldRegister]] = [:]
+        let rows = try Row.fetchAll(
+            db, sql: "SELECT * FROM field_registers WHERE entity = 'task' AND field = 'estimate_minutes'")
+        for row in rows {
+            let register = SQLiteQueries.decodeRegister(row)
+            registers[register.entity, default: []].append(register)
+        }
+        var pending: [EntityRef: [PendingOp]] = [:]
+        for op in try SQLiteQueries.pendingOps(db, filter: .all, limit: nil)
+        where op.entity.kind == .task && op.field == "estimate_minutes" {
+            pending[op.entity, default: []].append(op)
+        }
+        for entity in Set(registers.keys).union(pending.keys) {
+            let winners = SyncedRows.winners(registers: registers[entity] ?? [], pending: pending[entity] ?? [])
+            guard let winner = winners["estimate_minutes"],
+                let estimate = try? SyncedRows.estimateMinutes(winner.value)
+            else { continue }
+            try db.execute(
+                sql: "UPDATE tasks SET estimate_minutes = ? WHERE id = ?", arguments: [estimate, entity.id])
+        }
     }
 
     /// v20: an inactive account must be checked even outside the search hits. Index

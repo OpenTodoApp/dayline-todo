@@ -135,13 +135,16 @@ struct FiltersScaffold<Rows: View>: View {
     @ViewBuilder
     private var banners: some View {
         if lists.undo.failure != nil || lists.status.purgeNotice != nil || lists.status.banner != nil
-            || lists.status.localDataNotice != nil
+            || lists.status.localDataNotice != nil || lists.status.restoreAccessNotice != nil
         {
             VStack(spacing: 8) {
                 if let failure = lists.undo.failure {
                     MacWriteFailureBanner(failure: failure, undo: lists.undo)
                 }
                 MacLocalDataBanner(status: lists.status)
+                if let notice = lists.status.restoreAccessNotice {
+                    MacRestoreAccessNoticeBanner { await lists.status.dismissRestoreAccessNotice(notice) }
+                }
                 if let notice = lists.status.purgeNotice {
                     MacPurgeNoticeBanner(notice: notice) { await lists.status.dismissPurgeNotice() }
                 }

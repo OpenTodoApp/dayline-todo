@@ -2617,106 +2617,6 @@
         }
       }
     },
-    "Even after you unlock this account, widgets, Share, Spotlight, Siri, Shortcuts and Apple Watch can’t show, add or change its tasks. Dayline sends no reminders or other notifications for it. Address search is unavailable. Drafts are kept in memory only and are lost when Dayline quits.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حتى بعد فك قفل هذا الحساب، لا يمكن للأدوات والمشاركة وSpotlight وSiri والاختصارات وApple Watch عرض مهامه أو تغييرها أو إضافة مهام إليه. لا يرسل Dayline أي تذكيرات أو إشعارات أخرى لهذا الحساب. البحث عن العناوين غير متاح. تبقى المسودات في الذاكرة فقط وتُفقد عند إنهاء Dayline."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auch nach dem Entsperren können Widgets, Teilen, Spotlight, Siri, Kurzbefehle und die Apple Watch keine Aufgaben dieses Kontos anzeigen, hinzufügen oder ändern. Dayline sendet für dieses Konto weder Erinnerungen noch andere Mitteilungen. Die Adresssuche ist nicht verfügbar. Entwürfe bleiben nur im Arbeitsspeicher und gehen verloren, wenn Dayline beendet wird."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Even after you unlock this account, widgets, Share, Spotlight, Siri, Shortcuts and Apple Watch can’t show, add or change its tasks. Dayline sends no reminders or other notifications for it. Address search is unavailable. Drafts are kept in memory only and are lost when Dayline quits."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aunque desbloquees esta cuenta, los widgets, Compartir, Spotlight, Siri, Atajos y el Apple Watch no pueden mostrar, añadir ni modificar sus tareas. Dayline no envía recordatorios ni otras notificaciones de esta cuenta. La búsqueda de direcciones no está disponible. Los borradores se guardan solo en la memoria y se pierden cuando se cierra Dayline."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Même après le déverrouillage de ce compte, les widgets, le partage, Spotlight, Siri, Raccourcis et l’Apple Watch ne peuvent ni afficher, ni ajouter, ni modifier ses tâches. Dayline n’envoie ni rappels ni autres notifications pour ce compte. La recherche d’adresses n’est pas disponible. Les brouillons restent uniquement en mémoire et sont perdus à la fermeture de Dayline."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "इस अकाउंट को अनलॉक करने के बाद भी विजेट, शेयर, Spotlight, Siri, शॉर्टकट्स और Apple Watch इसके कार्य दिखा, जोड़ या बदल नहीं सकते। Dayline इस अकाउंट के लिए रिमाइंडर या दूसरी सूचनाएँ नहीं भेजता। पता खोज उपलब्ध नहीं है। ड्राफ़्ट केवल मेमोरी में रहते हैं और Dayline बंद होने पर खो जाते हैं।"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anche dopo lo sblocco di questo account, widget, condivisione, Spotlight, Siri, Comandi Rapidi e Apple Watch non possono mostrare, aggiungere o modificare le sue attività. Dayline non invia promemoria né altre notifiche per questo account. La ricerca indirizzi non è disponibile. Le bozze restano solo in memoria e vanno perse quando Dayline si chiude."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ロックを解除したあとでも、ウィジェット、共有、Spotlight、Siri、ショートカット、Apple Watch ではこのアカウントのタスクを表示、追加、変更できません。Dayline はこのアカウントのリマインダーやその他の通知を送信しません。住所検索は利用できません。下書きはメモリにのみ保持され、Dayline が終了すると失われます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "잠금을 해제한 뒤에도 위젯, 공유, Spotlight, Siri, 단축어, Apple Watch에서는 이 계정의 할 일을 표시하거나 추가하거나 변경할 수 없습니다. Dayline은 이 계정의 미리 알림이나 다른 알림을 보내지 않습니다. 주소 검색은 사용할 수 없습니다. 초안은 메모리에만 보관되며 Dayline이 종료되면 사라집니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ook nadat je dit account hebt ontgrendeld, kunnen widgets, Delen, Spotlight, Siri, Opdrachten en de Apple Watch de taken ervan niet tonen, toevoegen of wijzigen. Dayline stuurt voor dit account geen herinneringen of andere meldingen. Adressen zoeken is niet beschikbaar. Concepten blijven alleen in het geheugen en gaan verloren wanneer Dayline stopt."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nawet po odblokowaniu tego konta widżety, udostępnianie, Spotlight, Siri, Skróty i Apple Watch nie mogą pokazywać, dodawać ani zmieniać jego zadań. Dayline nie wysyła przypomnień ani innych powiadomień z tego konta. Wyszukiwanie adresów jest niedostępne. Szkice pozostają tylko w pamięci i zostają utracone po zakończeniu Dayline."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mesmo depois de desbloquear esta conta, widgets, Compartilhar, Spotlight, Siri, Atalhos e o Apple Watch não podem mostrar, adicionar nem alterar as tarefas dela. O Dayline não envia lembretes nem outras notificações desta conta. A busca de endereços não está disponível. Os rascunhos ficam só na memória e são perdidos quando o Dayline é encerrado."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Даже после разблокировки этой учетной записи виджеты, меню «Поделиться», Spotlight, Siri, Быстрые команды и Apple Watch не могут показывать, добавлять или изменять ее задачи. Dayline не отправляет для нее напоминания и другие уведомления. Поиск адресов недоступен. Черновики хранятся только в памяти и теряются при завершении Dayline."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu hesabın kilidini açtıktan sonra bile widget’lar, Paylaş, Spotlight, Siri, Kestirmeler ve Apple Watch hesabın görevlerini gösteremez, değiştiremez ve hesaba görev ekleyemez. Dayline bu hesap için hatırlatıcı veya başka bildirim göndermez. Adres arama kullanılamaz. Taslaklar yalnızca bellekte tutulur ve Dayline kapandığında kaybolur."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "即使已解锁此账户，小组件、共享、聚焦搜索、Siri、快捷指令和 Apple Watch 也无法显示、添加或更改其中的任务。Dayline 不会发送此账户的提醒或其他通知。地址搜索不可用。草稿仅保留在内存中，Dayline 退出后就会丢失。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "即使已解鎖此帳號，小工具、分享、Spotlight、Siri、捷徑和 Apple Watch 也無法顯示、新增或更改其中的任務。Dayline 不會傳送此帳號的提醒或其他通知。地址搜尋無法使用。草稿只保留在記憶體中，Dayline 結束後就會遺失。"
-          }
-        }
-      }
-    },
     "End-to-end encryption is on": {
       "localizations": {
         "ar": {
@@ -6013,6 +5913,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "已登入"
+          }
+        }
+      }
+    },
+    "Siri, Shortcuts, Quick Entry on the Mac and Apple Watch work with this account while it’s unlocked, but not with every task. Widgets, Share and Spotlight get no text from its tasks. Its notifications never name a task, and location reminders stay off. Address search is unavailable. Drafts are kept in memory only and are lost when Dayline quits.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل Siri والاختصارات والإدخال السريع على Mac وApple Watch مع هذا الحساب ما دام قفله مفتوحًا، لكن ليس مع كل المهام. لا تتلقى الأدوات والمشاركة وSpotlight أي نص من مهامه. لا تذكر إشعاراته اسم أي مهمة أبدًا، وتبقى تذكيرات الموقع متوقفة. البحث عن العناوين غير متاح. تبقى المسودات في الذاكرة فقط وتُفقد عند إنهاء Dayline."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, Kurzbefehle, die Schnelleingabe über anderen Mac-Apps und die Apple Watch funktionieren mit diesem Konto, solange es entsperrt ist, aber nicht mit jeder Aufgabe. Widgets, Teilen und Spotlight bekommen keinen Text seiner Aufgaben. Seine Mitteilungen nennen nie eine Aufgabe, und Ortserinnerungen bleiben aus. Die Adresssuche ist nicht verfügbar. Entwürfe bleiben nur im Arbeitsspeicher und gehen verloren, wenn Dayline beendet wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, Shortcuts, Quick Entry on the Mac and Apple Watch work with this account while it’s unlocked, but not with every task. Widgets, Share and Spotlight get no text from its tasks. Its notifications never name a task, and location reminders stay off. Address search is unavailable. Drafts are kept in memory only and are lost when Dayline quits."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, Atajos, la Entrada rápida del Mac y el Apple Watch funcionan con esta cuenta mientras está desbloqueada, aunque no con todas las tareas. Los widgets, Compartir y Spotlight no reciben texto de sus tareas. Sus notificaciones nunca nombran una tarea y los recordatorios por ubicación quedan desactivados. La búsqueda de direcciones no está disponible. Los borradores se guardan solo en la memoria y se pierden cuando se cierra Dayline."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, Raccourcis, la saisie rapide sur le Mac et l’Apple Watch fonctionnent avec ce compte tant qu’il est déverrouillé, mais pas avec toutes les tâches. Les widgets, le partage et Spotlight ne reçoivent aucun texte de ses tâches. Ses notifications ne nomment jamais une tâche et les rappels de lieu restent désactivés. La recherche d’adresses n’est pas disponible. Les brouillons restent uniquement en mémoire et sont perdus à la fermeture de Dayline."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, शॉर्टकट्स, Mac पर क्विक एंट्री और Apple Watch इस अकाउंट के साथ तब तक काम करते हैं, जब तक यह अनलॉक हो, लेकिन हर कार्य के साथ नहीं। विजेट, शेयर और Spotlight को इसके कार्यों का कोई टेक्स्ट नहीं मिलता। इसकी सूचनाएँ कभी किसी कार्य का नाम नहीं बतातीं और लोकेशन रिमाइंडर बंद रहते हैं। पता खोज उपलब्ध नहीं है। ड्राफ़्ट केवल मेमोरी में रहते हैं और Dayline बंद होने पर खो जाते हैं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, Comandi Rapidi, l’Inserimento rapido su Mac e Apple Watch funzionano con questo account finché è sbloccato, ma non con tutte le attività. Widget, condivisione e Spotlight non ricevono testo dalle sue attività. Le sue notifiche non nominano mai un’attività e i promemoria di luogo restano disattivati. La ricerca indirizzi non è disponibile. Le bozze restano solo in memoria e vanno perse quando Dayline si chiude."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントのロックが解除されている間は、Siri、ショートカット、Mac のクイック入力、Apple Watch を使えますが、すべてのタスクが対象ではありません。ウィジェット、共有、Spotlight にはタスクのテキストが渡されません。このアカウントの通知にタスク名は表示されず、場所のリマインダーはオフのままです。住所検索は利用できません。下書きはメモリにのみ保持され、Dayline が終了すると失われます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정의 잠금이 해제되어 있는 동안 Siri, 단축어, Mac의 빠른 입력, Apple Watch를 사용할 수 있지만 모든 할 일에 쓸 수 있는 것은 아닙니다. 위젯, 공유, Spotlight에는 할 일의 텍스트가 전달되지 않습니다. 이 계정의 알림에는 할 일 이름이 표시되지 않으며, 위치 기반 미리 알림은 꺼져 있습니다. 주소 검색은 사용할 수 없습니다. 초안은 메모리에만 보관되며 Dayline이 종료되면 사라집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, Opdrachten, Snelle invoer op de Mac en de Apple Watch werken met dit account zolang het ontgrendeld is, maar niet met elke taak. Widgets, Delen en Spotlight krijgen geen tekst van de taken ervan. De meldingen ervan noemen nooit een taak en locatieherinneringen blijven uit. Adressen zoeken is niet beschikbaar. Concepten blijven alleen in het geheugen en gaan verloren wanneer Dayline stopt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, Skróty, Szybki wpis na Macu i Apple Watch działają z tym kontem, dopóki jest odblokowane, ale nie ze wszystkimi zadaniami. Widżety, udostępnianie i Spotlight nie dostają tekstu jego zadań. Jego powiadomienia nigdy nie podają nazwy zadania, a przypomnienia o miejscu są wyłączone. Wyszukiwanie adresów jest niedostępne. Szkice pozostają tylko w pamięci i zostają utracone po zakończeniu Dayline."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Siri, o app Atalhos, a Entrada Rápida no Mac e o Apple Watch funcionam com esta conta enquanto ela estiver desbloqueada, mas não com todas as tarefas. Widgets, Compartilhar e Spotlight não recebem texto das tarefas dela. As notificações dela nunca dizem o nome de uma tarefa, e os lembretes por localização ficam desativados. A busca de endereços não está disponível. Os rascunhos ficam só na memória e são perdidos quando o Dayline é encerrado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, Быстрые команды, быстрый ввод на Mac и Apple Watch работают с этой учетной записью, пока она разблокирована, но не со всеми задачами. Виджеты, меню «Поделиться» и Spotlight не получают текст ее задач. Ее уведомления никогда не называют задачу, а напоминания по месту отключены. Поиск адресов недоступен. Черновики хранятся только в памяти и теряются при завершении Dayline."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri, Kestirmeler, Mac’teki Hızlı Giriş ve Apple Watch, kilidi açık olduğu sürece bu hesapla çalışır, ancak her görevle değil. Widget’lar, Paylaş ve Spotlight, hesabın görevlerinden metin almaz. Bildirimleri hiçbir zaman bir görevin adını belirtmez ve konum hatırlatıcıları kapalı kalır. Adres arama kullanılamaz. Taslaklar yalnızca bellekte tutulur ve Dayline kapandığında kaybolur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此账户解锁期间，可以使用 Siri、快捷指令、Mac 上的快速输入和 Apple Watch，但并非适用于所有任务。小组件、共享和聚焦搜索不会获得其任务中的任何文字。其通知绝不会显示任务名称，位置提醒则保持关闭。地址搜索不可用。草稿仅保留在内存中，Dayline 退出后就会丢失。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳號解鎖期間，可以使用 Siri、捷徑、Mac 上的快速輸入和 Apple Watch，但並非適用於所有任務。小工具、分享和 Spotlight 不會取得其任務中的任何文字。其通知絕不會顯示任務名稱，位置提醒則保持關閉。地址搜尋無法使用。草稿只保留在記憶體中，Dayline 結束後就會遺失。"
           }
         }
       }

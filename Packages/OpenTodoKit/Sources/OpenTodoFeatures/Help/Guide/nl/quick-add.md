@@ -1,4 +1,4 @@
-<!-- keywords: vastleggen, nieuwe taak, ter plekke, natuurlijke taal, herkenning, concept, hashtag, p1, aanmaken -->
+<!-- keywords: vastleggen, nieuwe taak, ter plekke, natuurlijke taal, herkenning, concept, hashtag, p1, aanmaken, ramble, stem, dicteren, microfoon, meerdere taken -->
 
 # Taken toevoegen met Snel toevoegen
 
@@ -27,6 +27,8 @@ Heb je meerdere servers toegevoegd en is je huidige account niet versleuteld, da
 
 Een volledig voorbeeld is `Planten water geven every monday p3 #Tuin`. Typ datums en herhalingen in het Engels; Duitse zinnen zoals `morgen um 9` werken ook, in welke taal de app ook staat.
 
+Je kunt een dagdeel bij de tijd zetten als de twee bij elkaar passen. `tomorrow morning at 8` betekent morgen om 8:00 uur. Dayline herkent `tomorrow evening at 8` niet en laat de woorden in de titel staan, want `at 8` is 8 uur ’s ochtends. Typ in plaats daarvan `tomorrow evening at 8pm`. Dit werkt in het Engels en het Duits.
+
 ## Controleer voordat je bewaart
 
 Herkende woorden verschijnen als chips. Verwijder een chip om de woorden als gewone tekst te houden. Je kunt de **Datum**, **Prioriteit** en het project ook met de hand kiezen. Druk op Return om te bewaren.
@@ -37,3 +39,26 @@ Past een naam bij meerdere projecten, dan meldt Dayline dat en gokt het niet. Ty
 > Een onvoltooide taak wordt als concept bewaard en wordt weer geopend wanneer je de volgende keer een taak toevoegt, ook nadat je Dayline hebt gestopt. Versleutelde accounts vormen een uitzondering. Hun nieuwe concepten blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt, bijvoorbeeld wanneer je Dayline stopt.
 
 Herkenning kun je uitschakelen onder **Instellingen** › **Snel toevoegen** met **Herken datums, prioriteiten en #projecten**. [Wat je apparaat verlaat](privacy.md) legt uit wie de tekst leest. Bij serverherkenning wordt de tekst tijdens het typen naar je server gestuurd. Anders blijft de tekst op dit apparaat totdat je opslaat. Je kunt ook alleen **Serverherkenning gebruiken** uitschakelen. Dayline herkent woorden dan nog steeds op dit apparaat.
+
+## Voeg meerdere taken toe met Ramble
+
+Ramble vindt meerdere taken in één gesproken of getypte notitie. Kies **Ramble** in Snel toevoegen of op de Mac *Archief* › **Nieuwe taak met Ramble…** (`⌥⌘N`). Snel toevoegen sluit dan. Wat je daar hebt getypt, blijft als concept bewaard en gaat niet mee naar Ramble.
+
+1. Kies de taal waarin je gaat spreken en start de opname. De eerste keer vraagt het systeem of Dayline de microfoon mag gebruiken. Voordat je dat toestaat, wordt er niets opgenomen. Je kunt de notitie ook typen.
+2. Stop de opname als je alles hebt gezegd. Annuleer je de opname, dan vervallen de woorden ervan en blijft de notitie zoals ze was.
+3. Lees de notitie en verbeter haar met het toetsenbord. Laat Ramble daarna de taken zoeken.
+4. Controleer van elke taak de titel, het project, de datum en de tijd. Deselecteer taken die je niet wilt.
+5. Voeg de geselecteerde taken toe. Tot dat moment wordt er niets bewaard en kun je annuleren om Ramble te sluiten zonder iets toe te voegen.
+
+Je spraak wordt op dit apparaat omgezet in tekst. De opname wordt niet bewaard en niet verstuurd, en de microfoon staat alleen aan terwijl je opneemt. Voor de eerste opname in een taal moet soms eerst Apples spraakmodel worden gedownload. Ook Apple Intelligence zoekt de taken op dit apparaat. Is het niet beschikbaar, dan wordt elke regel of zin een taak.
+
+Elke taak in de lijst toont de woorden waar ze uit komt. Selecteer die om ze in de notitie te markeren. Ze worden ook onderstreept, zodat je niet op kleur hoeft te letten. VoiceOver gaat naar de lijst zodra die verschijnt. Bij elke taak hoor je of ze geselecteerd is, welk project en welke datum ze heeft en uit welke woorden ze komt.
+
+## Wat Ramble niet kan
+
+- Apple Intelligence kan een taak missen of er twee samenvoegen. Vergelijk de lijst met de notitie voordat je de taken toevoegt.
+- Datums en tijden worden alleen in het Engels en Duits herkend. In andere talen stel je ze in de lijst in.
+- Labels, prioriteiten, deadlines, herhalingen en aanduidingen zoals `#Tuin` worden niet herkend. Ze blijven in de titel staan.
+- Een opname duurt maximaal 5 minuten. Een notitie mag maximaal 20.000 tekens hebben en de lijst toont maximaal 30 taken.
+- De notitie gaat verloren wanneer je Ramble sluit. Er wordt geen concept bewaard.
+- Ramble is niet beschikbaar in Snelle invoer op de Mac, op de Apple Watch en in de Opdrachten-app.

@@ -117,8 +117,10 @@ extension XCTestCase {
         }
     }
 
-    /// The main window has a search field at its right edge. Prefer the title
-    /// area, reserving the narrow edge grips for the borderless Quick Entry panel.
+    /// The main window has a search field at its right edge. A central system
+    /// alert can cover every grip from 40% to 70% of the width, and the sidebar
+    /// button can consume the drag at 100 points. Try the remaining title area
+    /// on the left before the far edge beyond the search field.
     /// Check the entire drag path in both directions, including when moving back.
     @MainActor
     func dragWindow(
@@ -130,7 +132,7 @@ extension XCTestCase {
         let offsets: [CGFloat] =
             window.elementType == .dialog
             ? [100, width / 2, width - 30, 30]
-            : [100, width / 2, width * 0.6, width * 0.4, width * 0.7]
+            : [100, width / 2, width * 0.6, width * 0.4, width * 0.7, 160, width * 0.25, width * 0.3, width - 18]
         var attempted = false
         var grips = offsets.filter { $0 > 0 && $0 < width }
         var corrections = 2

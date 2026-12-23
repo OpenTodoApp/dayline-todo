@@ -15,6 +15,11 @@ public final class StatusModel {
     /// (``Repository/purgedUnsentChanges()``, issue #299): above 0, the lists show a
     /// one-time notice until ``dismissPurgeNotice()``.
     public private(set) var purgedUnsentTasks = 0
+    /// The warning that shared projects were removed from this device because a server
+    /// restore ended the account's access to them (``Repository/restoreAccessNotice()``,
+    /// issue #81): the lists show it until ``dismissRestoreAccessNotice(_:)``, also after a
+    /// relaunch, or until the projects are back.
+    public private(set) var restoreAccessNotice: RestoreAccessNotice?
     /// The changes to projects, sections and labels that the server refused, with what the
     /// user entered (``Repository/refusedStructureChanges()``, issue #26): the lists show a
     /// notice for each until ``dismissRefusedStructureChange(_:)`` or a correction.
@@ -65,6 +70,7 @@ public final class StatusModel {
         await withDiscardingTaskGroup { group in
             group.addTask { await self.observeStatus() }
             group.addTask { await self.observePurges() }
+            group.addTask { await self.observeRestoreAccess() }
             group.addTask { await self.observeRefusals() }
             group.addTask { await self.observeLocalData() }
         }
@@ -83,6 +89,12 @@ public final class StatusModel {
         await repository.dismissPurgedUnsentChanges()
     }
 
+    /// Dismisses the warning about shared projects lost in a server restore, in every window.
+    public func dismissRestoreAccessNotice(_ notice: RestoreAccessNotice) async {
+        if restoreAccessNotice == notice { restoreAccessNotice = nil }
+        await repository.dismissRestoreAccessNotice(notice.id)
+    }
+
     private func observeStatus() async {
         for await status in repository.status() {
             self.status = status
@@ -92,6 +104,12 @@ public final class StatusModel {
     private func observePurges() async {
         for await count in repository.purgedUnsentChanges() where count != purgedUnsentTasks {
             purgedUnsentTasks = count
+        }
+    }
+
+    private func observeRestoreAccess() async {
+        for await notice in repository.restoreAccessNotice() where notice != restoreAccessNotice {
+            restoreAccessNotice = notice
         }
     }
 

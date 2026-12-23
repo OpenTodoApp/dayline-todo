@@ -1,9 +1,10 @@
 import Foundation
 
 /// What the Apple integrations may do with one account's content (issue #81): the widgets
-/// and the Share extension, the Watch and its complications, Siri and the Shortcuts app,
-/// Spotlight, and local notifications. Each of them keeps or sends a copy outside the app's
-/// process, so for an encrypted account they follow this policy, not the account's data.
+/// and the Share extension, the Watch and its complications, Siri and the Shortcuts app, and
+/// Spotlight. Each of them keeps or sends a copy outside the app's process, so for an
+/// encrypted account they follow this policy, not the account's data. Local notifications and
+/// the app icon's count have their own (`NotificationPrivacy`).
 ///
 /// The account session decides; the integrations only read it. A value names the account
 /// it was determined for (``accountID``), so a policy that is late for an account switch

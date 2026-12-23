@@ -25,8 +25,8 @@ Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt Dayline deine Aufgaben ers
 - Dayline erkennt beim Anmelden ein verschlüsseltes Konto. Du entsperrst es in jeder neuen Sitzung auf diesem Gerät mit der Passphrase oder dem Wiederherstellungsschlüssel aus der OpenTodo-Web-App.
 - Persönliche Titel, Notizen und Namen werden auf dem Gerät verschlüsselt, bevor sie synchronisiert werden.
 - Geteilte Projekte bleiben im Klartext. Dayline fragt nach, bevor persönliche Inhalte in ein geteiltes Projekt gelangen, und hält Änderungen zurück, die es nicht sicher senden kann.
-- Widgets, Teilen, Spotlight, Siri, Apple Watch und Mitteilungen zeigen keine Inhalte aus einem verschlüsselten Konto, auch nicht nach dem Entsperren. Die Erkennung der Schnelleingabe auf dem Server und die Adresssuche sind aus. Auch Erinnerungen kommen nicht an, und die Schnelleingabe über anderen Mac-Apps ist nicht verfügbar.
-- Nach dem Entsperren findet die Suche in Dayline auch verschlüsselte Titel und Notizen. Neue Entwürfe der Schnelleingabe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren.
+- Widgets und Spotlight bekommen von Dayline keinen Aufgabentext. Dort wird also nichts davon gespeichert, indexiert oder als Vorschau gezeigt. Das Widget **Heute** bekommt nach dem Entsperren nur die Zahl der Aufgaben in Heute. Sie kann dort bis zum Ende deines Tages bleiben, auch wenn Dayline beendet ist. Beim Teilen wird nichts gesichert. Mitteilungen nennen nie eine Aufgabe. Die Erkennung der Schnelleingabe auf dem Server und die Adresssuche sind aus, und Ortserinnerungen kommen nicht an.
+- Nach dem Entsperren findet die Suche in Dayline auch verschlüsselte Titel und Notizen. Auch Siri, Kurzbefehle, die Schnelleingabe über anderen Mac-Apps und die Apple Watch funktionieren dann, aber nicht mit jeder Aufgabe. Die Watch speichert die angezeigten Aufgaben nicht. Was du diktierst, Siri sagst oder in einen Kurzbefehl schreibst, geht durch das System, bevor Dayline es verschlüsseln kann. **Text kopieren** beim Teilen legt den Text unverschlüsselt in die Zwischenablage. Andere Apps können ihn dort lesen, bis du etwas anderes kopierst. Neue Entwürfe der Schnelleingabe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren.
 - Verschlüsselung einschalten, bestehende Aufgaben umstellen und Passphrase oder Wiederherstellungsschlüssel ändern bleibt in der Web-App.
 
 ## Text der Schnelleingabe auf dem Gerät behalten
@@ -38,5 +38,7 @@ Dayline erkennt Daten, Prioritäten und Projekte standardmäßig auf diesem Ger�
 - **In Karten öffnen** gibt diesen einen Ort an Apple Karten.
 - **Problem melden** öffnet GitHub in deinem Browser. App-Version, Art des Geräts und Systemversion sind schon eingetragen.
 - **Diagnosedaten kopieren** kopiert technische Angaben, die du selbst einfügst. Sie enthalten keinen Aufgabentext, keine Tokens und keine Serveradresse.
+
+Links zu anderen Apps in Notizen, Kommentaren und der Herkunft einer Aufgabe öffnen sich nur, wenn du die App erlaubt hast. Die Liste **Links zu anderen Apps** unter **Einstellungen** › **Datenschutz** ist anfangs leer und wird mit deinem Konto synchronisiert. Bevor sich ein Link öffnet, zeigt Dayline die vollständige Adresse und fragt nach. Diese Nachfrage kannst du für eine App auf diesem Gerät ausschalten. Soll Dayline wieder fragen, schalte **Auf diesem Gerät vor dem Öffnen fragen** ein. Entfernst du eine App aus der Liste, werden ihre Links auf allen deinen Geräten wieder zu Text.
 
 Dieselbe Übersicht findest du unter **Einstellungen** › **Datenschutz**, mit einem Link zur [Datenschutzerklärung](https://dayline-todo.app/privacy). Diese Hilfe ist Teil der App und funktioniert ohne Verbindung.

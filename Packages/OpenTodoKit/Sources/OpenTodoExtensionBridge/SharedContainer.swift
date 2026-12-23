@@ -156,7 +156,7 @@ public struct SharedContainer: Hashable, Sendable {
         guard Self.version(of: data) == ExtensionSchema.version,
             let stored = try? ExtensionCoder.decode(SharedTodayState.self, from: data)
         else { return .missing }
-        if let account = stored.account, isRetired(account.id) { return .state(.signedOut) }
+        if let owner = stored.ownerID, isRetired(owner) { return .state(.signedOut) }
         return .state(stored)
     }
 
@@ -178,8 +178,25 @@ public struct SharedContainer: Hashable, Sendable {
     @discardableResult
     public func writeState(_ state: SharedTodayState) throws -> Bool {
         try withQueueLock {
-            if let account = state.account, isRetired(account.id) { throw SharedContainerError.accountSignedOut }
+            if let owner = state.ownerID, isRetired(owner) { throw SharedContainerError.accountSignedOut }
             return try storeState(state)
+        }
+    }
+
+    /// Takes the account's list out of the folder (``SharedTodayState/withheld``, issue #81),
+    /// but keeps a number that is already there for `account`: the app has just started, or
+    /// syncs in the background, and does not know yet whether it may count (as the app icon's
+    /// badge keeps its number meanwhile). Another account's number goes, like any list.
+    /// - Returns: `true` when the file changed.
+    @discardableResult
+    public func withholdKeepingCount(of account: String) throws -> Bool {
+        try withQueueLock {
+            if let stored = storedState(), stored.isWithheld, stored.withheldAccount?.id == account,
+                !isRetired(account)
+            {
+                return false
+            }
+            return try storeState(.withheld)
         }
     }
 
@@ -199,11 +216,15 @@ public struct SharedContainer: Hashable, Sendable {
     /// last time or not at all: once the command's account signed out on this device
     /// (``retire(_:if:)``), it is refused with ``SharedContainerError/accountSignedOut`` and
     /// nothing is written. The extension then keeps what the user typed (audit 1).
-    public func enqueue(_ command: ExtensionCommand) throws {
+    /// - Parameter refusesWithheld: refuses with ``SharedContainerError/contentWithheld`` while
+    ///   the state is withheld (issue #81), read under the same lock: a share is never written
+    ///   as plain text once the app withheld the open account.
+    public func enqueue(_ command: ExtensionCommand, refusesWithheld: Bool = false) throws {
         guard command.id.isWellFormed else { throw SharedContainerError.malformedCommandID }
         let data = try ExtensionCoder.encode(command)
         try withQueueLock {
             guard !isRetired(command.accountID) else { throw SharedContainerError.accountSignedOut }
+            if refusesWithheld, storedState()?.isWithheld == true { throw SharedContainerError.contentWithheld }
             try write(data, to: file(of: command))
         }
     }
@@ -806,6 +827,9 @@ public enum SharedContainerError: Error, Hashable, Sendable {
     /// The account signed out on this device (``SharedContainer/retire(_:if:)``): nothing is
     /// queued or published for it any more.
     case accountSignedOut
+    /// The open account's content stays in the app (issue #81): nothing is queued for it as
+    /// plain text.
+    case contentWithheld
     /// The queue's lock could not be taken.
     case lockUnavailable
 }

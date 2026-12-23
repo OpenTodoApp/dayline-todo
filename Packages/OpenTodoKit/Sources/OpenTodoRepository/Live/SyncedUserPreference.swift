@@ -1,11 +1,13 @@
 import Foundation
+import OpenTodoModel
 import OpenTodoPersistence
 import OpenTodoSync
 
 /// A string field of the account's `user_prefs` row (``UserPreferences/entity``) that this
 /// client also writes: Settings' "Complete subtasks with parent" (issue #148,
-/// ``CompleteSubtasksPreference``) and "Show tasks assigned to others" (issue #159,
-/// ``TodayAssigneesPreference``). Each is written as one ordinary op on that row, as the web
+/// ``CompleteSubtasksPreference``), "Show tasks assigned to others" (issue #159,
+/// ``TodayAssigneesPreference``) and the list of apps whose links may open (issue #120,
+/// ``AppLinksPreference``). Each is written as one ordinary op on that row, as the web
 /// app does (upstream web/src/lib/userPrefs.ts v1.15.0), and arrives from other devices
 /// through sync as a register.
 enum SyncedUserPreference {
@@ -14,19 +16,37 @@ enum SyncedUserPreference {
     /// does not count: the server's value stands. `nil` without a value and for a value
     /// that is not a string.
     static func value(of field: String, in store: any LocalStore) async throws -> String? {
-        let value = try await store.read { tx in
-            let unconfirmed = try tx.pendingOps(.entity(UserPreferences.entity), limit: nil)
-                .filter { $0.field == field && !$0.status.isRejected }
-                .max { $0.sequence < $1.sequence }
-            return try unconfirmed?.value ?? tx.fieldRegister(UserPreferences.entity, field: field)?.value
-        }
-        guard let value else { return nil }
-        return try? JSONDecoder().decode(String.self, from: value)
+        try await store.read { tx in try value(of: field, in: tx) }
+    }
+
+    /// The same inside a transaction, for a change that depends on the current value.
+    static func value(of field: String, in tx: any LocalStoreTransaction) throws -> String? {
+        let unconfirmed = try tx.pendingOps(.entity(UserPreferences.entity), limit: nil)
+            .filter { $0.field == field && !$0.status.isRejected }
+            .max { $0.sequence < $1.sequence }
+        let stored = try unconfirmed?.value ?? tx.fieldRegister(UserPreferences.entity, field: field)?.value
+        guard let stored else { return nil }
+        return try? JSONDecoder().decode(String.self, from: stored)
     }
 
     /// The op that writes `value` to `field`.
     static func op(_ field: String, _ value: String) throws -> LocalOp {
         LocalOp(entity: UserPreferences.entity, field: field, value: try JSONEncoder().encode(value))
+    }
+
+    /// Queues `op` without a command: it is not undoable, and a final refusal drops it, so the
+    /// server's value stands. An earlier change of the same field that was never handed to the
+    /// network is replaced rather than sent as well.
+    ///
+    /// - Throws: ``StructureError/notAllowed`` on an encrypted account, which cannot send
+    ///   preferences yet (``EncryptedWriteGuard``). An earlier change then stays as it is.
+    static func queue(_ op: LocalOp, now: Date, in tx: any LocalStoreTransaction) throws {
+        guard try EncryptedWriteGuard.refusal(of: [op], in: tx) == nil else { throw StructureError.notAllowed }
+        let unsent = try tx.pendingOps(.entity(op.entity), limit: nil).filter {
+            $0.field == op.field && $0.attempts == 0 && !$0.status.isRejected
+        }
+        try tx.removePendingOps(unsent.map(\.id))
+        try tx.applyLocalChange(LocalChange(ops: [op], now: now))
     }
 }
 

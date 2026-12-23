@@ -2,7 +2,8 @@ import Foundation
 import OpenTodoCredentials
 import OpenTodoModel
 
-/// One pending snooze of an account that is not open: IDs and times, nothing a person wrote.
+/// One pending snooze of an account that is not open: IDs, times and the button, nothing a person
+/// wrote.
 struct HeldSnooze: Hashable, Sendable, Codable {
     var reminderID: ReminderID
     var taskID: TaskID
@@ -10,6 +11,9 @@ struct HeldSnooze: Hashable, Sendable, Codable {
     var remindedAt: Int64
     /// When the snooze fires, in Unix milliseconds.
     var until: Int64
+    /// The button that snoozed it (issue #44). `nil`, and not in the file, for a snooze of a build
+    /// that did not record it.
+    var choice: ReminderSnoozeChoice?
 
     var untilDate: Date { Date(timeIntervalSince1970: Double(until) / 1_000) }
 }
@@ -87,7 +91,8 @@ public struct HeldSnoozeFiles: Sendable {
 }
 
 extension AccountDataFolder {
-    /// The account's snoozes that wait for its return (``HeldSnoozeFiles``): IDs and times only.
+    /// The account's snoozes that wait for its return (``HeldSnoozeFiles``): IDs, times and the
+    /// buttons used.
     public var heldSnoozes: URL {
         url.appendingPathComponent("Notifications", isDirectory: true)
             .appendingPathComponent("held-snoozes.json", isDirectory: false)

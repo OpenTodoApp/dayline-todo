@@ -1,10 +1,8 @@
-<!-- keywords: bildirim, uyarı, ertele, konum, varış, ayrılış, yer, rozet, push, coğrafi sınır -->
+<!-- keywords: bildirim, uyarı, ertele, konum, varış, ayrılış, yer, rozet, push, coğrafi sınır, zamana duyarlı, odak, şifreli hesap -->
 
 # Hatırlatıcı alın
 
 Dayline görevlerinizin hatırlatıcılarını bildirim olarak gösterir. iPhone’da sizi bir yerde de hatırlatabilir. İkisi de siz açana kadar kapalıdır.
-
-Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, hesabın kilidini açtıktan sonra bile hatırlatıcı göndermez ve uygulama simgesinde sayı göstermez. Bir görevle kaydedilmiş hatırlatıcıları gösterir ama bunları ekleyemez, değiştiremez veya kaldıramaz. Bunun için OpenTodo web uygulamasını kullanın. Bir görevin tarihini veya son tarihini değiştirmek bir hatırlatıcıyı da kaydıracaksa bunu da orada yapın, çünkü Dayline bu değişikliği kaydetmez.
 
 ## Belirli bir saatte hatırlatıcılar
 
@@ -18,6 +16,16 @@ Erteleme yalnızca uyarıyı erteler. **Yarına Taşı** seçeneği varsa onayla
 
 Ekranınızı başkaları görebiliyorsa **Görev başlıklarını göster**’i kapatın. Bildirimler o zaman yalnızca bir hatırlatıcı olduğunu ve görevin ne zaman bittiğini söyler. Paylaşılan görevlerle ilgili bildirimler de yalnızca “Paylaşılan bir görev” der.
 
+## Odak sırasında hatırlatıcılar
+
+**Zamana duyarlı bildirimler** ile belirlediğiniz bir saatteki hatırlatıcılar, Odak sırasında bile hemen gelebilir. Anahtarı **Ayarlar** › **Bildirimler** altında bulursunuz. Başlangıçta kapalıdır, yalnızca bu aygıt için geçerlidir ve yalnızca **Hatırlatıcılar** açıkken değiştirilebilir.
+
+- Bu, belirli bir saate ayarlanmış hatırlatıcılar ve saati olan bir bitiş tarihine bağlı hatırlatıcılar için geçerlidir.
+- Böyle bir hatırlatıcı için **10 Dk Ertele** veya **1 Saat Ertele** seçeneğini seçerseniz hatırlatıcı zamana duyarlı kalır.
+- **Yarın Sabah**, saati olmayan görevlerin hatırlatıcıları, son tarih hatırlatıcıları, bir yerdeki hatırlatıcılar ve paylaşılan görevlerle ilgili bildirimler her zaman Odak ayarınıza uyar.
+
+Bu bildirimler sistem ayarlarında Dayline için kapalıysa anahtarın etkisi olmaz.
+
 ## Bir yerde hatırlatıcılar
 
 1. iPhone’unuzda ya da iPad’inizde **Ayarlar** › **Bildirimler**’i açın ve **Konum Hatırlatıcıları** altında **Bu aygıtta**’yı açın.
@@ -26,6 +34,16 @@ Ekranınızı başkaları görebiliyorsa **Görev başlıklarını göster**’i
 4. Aynı şekilde bir **Hatırlatıcı** ekleyin ve **Vardığımda** ya da **Ayrıldığımda**’yı seçin.
 
 Bu hatırlatıcıları Mac’te de ayarlayabilirsiniz. iPhone’unuzda çalarlar.
+
+## Şifreli hesaplar
+
+Hesabınız uçtan uca şifreleme kullanıyorsa Dayline’ı her başlattığınızda hesabın kilidini açın. Ardından hatırlatıcılar gelir, bunları erteleyebilirsiniz ve uygulama simgesindeki sayıyı görürsünüz. Bazı şeyler farklıdır:
+
+- **Görev başlıklarını göster** açık olsa bile bildirimler hiçbir zaman başlık, proje, bitiş tarihi, yorum veya ad göstermez. Bir hatırlatıcı yalnızca kendi saatini gösterir.
+- Hesabın kilidini açana kadar yeni hatırlatıcı planlanmaz ve uygulama simgesinde sayı görünmez. Görevi bu arada başka bir aygıtta tamamlamış olsanız bile daha önce planlanan hatırlatıcılar yine de gelebilir. Kilidi açana kadar bir bildirimdeki **Tamamla** hiçbir şeyi değiştirmez.
+- Paylaşılan projelerdeki görevlerin bildirimlerinde **Tamamla** bulunmaz, çünkü Dayline üyelere bir şey göndermeden önce size sorar. Bu görevleri uygulamada tamamlayın.
+- Tarihleri ve son tarihleri Dayline’da değiştirebilirsiniz. Bunlara bağlı hatırlatıcılar da birlikte kayar.
+- Bir görevde olsa bile bir yerdeki hatırlatıcılar çalmaz. Aksi halde sistem, yerlerinizin koordinatlarını saklardı.
 
 ## Uygulama simgesindeki sayı
 

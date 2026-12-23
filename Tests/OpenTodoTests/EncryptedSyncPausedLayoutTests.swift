@@ -91,6 +91,34 @@ struct EncryptedSyncPausedLayoutTests {
         #expect(session.discarded == 0)
     }
 
+    @Test(
+        "Changes that can only be reviewed together have the same two actions, and a failed review stays",
+        arguments: [UIContentSizeCategory.large, .accessibilityExtraExtraExtraLarge], ["en", "de"])
+    func groupActions(textSize: UIContentSizeCategory, language: String) async throws {
+        let group = UUID()
+        let session = PausedSession(group: group)
+        let screen = try BannerScreen(
+            size: CGSize(width: 375, height: 667), language: language, textSize: textSize, reason: .unsupportedWrite,
+            session: session)
+        defer { screen.close() }
+        let initialHeight = try await screen.settledBanner().scrollView.contentSize.height
+        for button in [BannerScreen.Item.review, BannerScreen.Item.retry] {
+            let frame = try await screen.expectReachable(button)
+            #expect(frame.width >= 43.5 && frame.height >= 43.5, "\(button) is \(frame.size), too small to tap")
+        }
+
+        try await screen.expectReachable(BannerScreen.Item.review)
+        try screen.activate(BannerScreen.Item.review)
+        try await screen.wait("The failed review shows no message") { screen.contentHeight > initialHeight }
+        #expect(session.reviewed == [group])
+        for item in [BannerScreen.Item.review, BannerScreen.Item.retry] {
+            try await screen.expectReachable(item)
+        }
+        try screen.activate(BannerScreen.Item.retry)
+        try await screen.wait("Try Again does nothing") { session.retries == 1 }
+        #expect(session.discarded == 0)
+    }
+
     @Test("An answer for an edit that is no longer blocked shows nothing")
     func lateAnswer() async throws {
         let session = PausedSession(edit: UUID())
@@ -114,11 +142,12 @@ struct EncryptedSyncPausedLayoutTests {
     }
 }
 
-/// A session with one blocked edit that can't be loaded.
+/// A session with one blocked edit, or one group of blocked changes, that can't be loaded.
 @MainActor
 @Observable
 private final class PausedSession: PausedSyncSession {
     var blockedEditID: UUID?
+    var blockedGroupID: UUID?
     var holdsReviews = false
     private(set) var reviewed: [UUID] = []
     private(set) var discarded = 0
@@ -127,6 +156,10 @@ private final class PausedSession: PausedSyncSession {
 
     init(edit: UUID) {
         blockedEditID = edit
+    }
+
+    init(group: UUID) {
+        blockedGroupID = group
     }
 
     func reviewBlockedEdit(_ id: UUID) async -> BlockedEditReview? {
@@ -141,6 +174,16 @@ private final class PausedSession: PausedSyncSession {
     }
 
     func discardBlockedEdit(_ review: BlockedEditReview) async -> Bool {
+        discarded += 1
+        return false
+    }
+
+    func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview? {
+        reviewed.append(id)
+        return nil
+    }
+
+    func discardBlockedGroup(_ review: BlockedGroupReview) async -> Bool {
         discarded += 1
         return false
     }

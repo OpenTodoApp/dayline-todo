@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoAPI
 import OpenTodoModel
 import Synchronization
+@testable import OpenTodoRepository
 
 #if canImport(FoundationNetworking)
 import FoundationNetworking
@@ -86,6 +87,13 @@ final class FakeServer: HTTPTransport {
         var refuseOccurrences: (status: Int, code: String)?
         /// The task the last occurrence action answered.
         var occurrenceAnswer = ""
+        /// The body of every occurrence action, in order.
+        var occurrenceBodies: [String] = []
+        /// The series that are habits: a skip of one writes a record, too.
+        var habits: Set<String> = []
+        /// The account encrypts its content (issue #81): the records the server writes "carry
+        /// no title or notes" (upstream docs/e2ee.md v1.25.1) and have their derived ID.
+        var encryptsContent = false
         /// The query parameters of every read of a series' dates (issue #223), in order.
         var occurrenceReads: [[String: String]] = []
         /// `GET /api/v1/maps/search` (issue #93): the raw `results` array it answers with.
@@ -349,11 +357,12 @@ final class FakeServer: HTTPTransport {
 
     /// `POST /api/v1/tasks/{id}/occurrences/{date}/complete|skip` (issue #221), as upstream
     /// internal/httpapi/occurrence_actions.go v1.15.0 answers it for a plain series (no
-    /// habit, no rotation, no reminders), with the dates of ``State/occurrenceDates`` in
+    /// rotation, no reminders), with the dates of ``State/occurrenceDates`` in
     /// place of the rule: the current occurrence is the series' due date; a completion
     /// writes the record `occ-<series>-<date>` (upstream derives its ID from the series and
-    /// the date) and moves the series' due, deadline and start date to the next date, or
-    /// completes the series at its end; a skip only moves the series. A rule
+    /// the date, as this server does with ``State/encryptsContent``) and moves the series' due,
+    /// deadline and start date to the next date, or completes the series at its end; a skip
+    /// only moves the series, unless it is one of ``State/habits``. A rule
     /// `every N days after completion` moves it to ``State/serverToday`` plus N instead. The
     /// ops are stamped with the device `server:boot` and a clock after every stored op, and
     /// logged like a sync write. Answers the record, or the series.
@@ -373,6 +382,7 @@ final class FakeServer: HTTPTransport {
         guard let day = CalendarDay(date), kind == "complete" || kind == "skip" else {
             return refuse(400, "invalid_input")
         }
+        state.withLock { $0.occurrenceBodies.append(String(decoding: request.body ?? Data(), as: UTF8.self)) }
         let at = try request.body.map { try JSONDecoder().decode(Body.self, from: $0) }?.completedAt
         let outcome: (status: Int, code: String)? = state.withLock { state -> (Int, String)? in
             if let refusal = state.refuseOccurrences { return refusal }
@@ -409,11 +419,14 @@ final class FakeServer: HTTPTransport {
                     writes.append((id, "start", .string(old.adding(days: days).description)))
                 }
             }
-            if kind == "complete" {
+            if kind == "complete" || state.habits.contains(id) {
                 if next != nil {
-                    let record = "occ-\(id)-\(date)"
+                    let record =
+                        state.encryptsContent
+                        ? TaskID.occurrenceRecord(of: TaskID(id), on: day).rawValue : "occ-\(id)-\(date)"
                     answer = record
-                    for field in ["title", "description", "project_id", "priority", "labels", "position"] {
+                    let text = state.encryptsContent ? [] : ["title", "description"]
+                    for field in text + ["project_id", "priority", "labels", "position"] {
                         if let value = series[field]?.value { writes.append((record, field, value)) }
                     }
                     writes += [
@@ -421,7 +434,7 @@ final class FakeServer: HTTPTransport {
                         (record, "recurrence", .null), (record, "series_id", .string(id)),
                         (record, "occurrence_date", .string(date)), (record, "due", .object(due)),
                         (record, "completed_at", completedAt), (record, "completed_by", .string("user-1")),
-                        (record, "skipped", .bool(false)),
+                        (record, "skipped", .bool(kind == "skip")),
                     ]
                 } else {
                     writes += [(id, "completed_at", completedAt), (id, "completed_by", .string("user-1"))]

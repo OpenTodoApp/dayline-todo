@@ -8,6 +8,8 @@ Open een taak om er alles over te zien. Wijzigingen worden bewaard terwijl je ze
 
 Onder de notities zie je wat al is ingesteld. Selecteer het plusteken om meer toe te voegen: een datum, **Deadline**, **Herhaal**, **Prioriteit**, **Labels**, een locatie onder **Waar** of een **Herinnering**. In gedeelde projecten kun je ook iemand toewijzen.
 
+Gebruikt je account end-to-end-versleuteling, dan kun je dit allemaal aan persoonlijke taken toevoegen, maar herinneringen op een locatie gaan niet af. In gedeelde projecten kun je geen herhaling instellen en **Voeg toe aan notitie…** niet gebruiken, en Dayline vraagt het voordat het een wijziging deelt. Zie [Werken in gedeelde projecten](shared-projects.md).
+
 ## Schrijf notities
 
 Selecteer de notities om ze te wijzigen. Koppen, lijsten, links en vetgedrukte tekst worden opgemaakt getoond wanneer je klaar bent. Notities die in de OpenTodo-webapp tot een document zijn gemaakt, zijn hier alleen-lezen. Gebruik **Voeg toe aan notitie…** om tekst aan het einde toe te voegen.
@@ -20,7 +22,7 @@ Kies **Stel subtaken voor…** om op dit apparaat stappen te maken uit de notiti
 
 ## Voeg een locatie toe
 
-Selecteer het plusteken, kies **Waar** en typ een naam, adres of coördinaten. Het zoeken naar een adres gaat via je eigen server. **Open in Kaarten** geeft de locatie door aan Apple Kaarten, en alleen wanneer je dat kiest.
+Selecteer het plusteken, kies **Waar** en typ een naam, adres of coördinaten. Het zoeken naar een adres gaat via je eigen server. Het staat uit als je account end-to-end-versleuteling gebruikt. **Open in Kaarten** geeft de locatie door aan Apple Kaarten, en alleen wanneer je dat kiest.
 
 ## Datums in de titel
 

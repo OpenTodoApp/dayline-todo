@@ -31,6 +31,10 @@ struct UITestPermissionReminderCenter: ReminderNotificationCenter {
 
     func removeAllReminders() async { await wrapped.removeAllReminders() }
 
+    func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async {
+        await wrapped.removeReminders(unless: stays)
+    }
+
     func removeDelivered(of task: TaskRef) async { await wrapped.removeDelivered(of: task) }
 
     func pendingSnoozes() async -> [SnoozedReminderRequest] { await wrapped.pendingSnoozes() }
@@ -39,6 +43,8 @@ struct UITestPermissionReminderCenter: ReminderNotificationCenter {
 
     /// Not asked yet: turning a switch on shows what it would ask.
     func authorization() async -> ReminderAuthorization { .notDetermined }
+
+    func isTimeSensitiveTurnedOff() async -> Bool { false }
 
     /// The test does not answer the system's question: as if the user said no.
     func requestAuthorization() async -> Bool { false }

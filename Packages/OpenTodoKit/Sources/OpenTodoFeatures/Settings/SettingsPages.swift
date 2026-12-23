@@ -125,8 +125,6 @@ public enum UnavailableSetting: String, CaseIterable, Hashable, Sendable {
     /// in; choosing the Inbox instead needs a hook in Quick Add (reported in WP-42).
     /// Shown as that fact, not as a control.
     case quickAddDestination
-    /// Ramble (WP-52, #30): hidden until it is available (owner direction).
-    case ramble
     /// Alternative app icons: the app icon (WP-39, #69) shipped none.
     case alternateAppIcons
     /// "Day starts at" from the account's preferences: whether the server sends it over
@@ -150,7 +148,7 @@ public enum UnavailableSetting: String, CaseIterable, Hashable, Sendable {
         // Since WP-46 the setting is on the Notifications page (iPhone only); no longer
         // "Coming later".
         case (.locationReminders, _): .hidden
-        case (.ramble, _), (.alternateAppIcons, _), (.dayStart, _), (.removeLocalCopy, _):
+        case (.alternateAppIcons, _), (.dayStart, _), (.removeLocalCopy, _):
             .hidden
         }
     }
@@ -160,7 +158,7 @@ public enum UnavailableSetting: String, CaseIterable, Hashable, Sendable {
     public var page: SettingsPage? {
         switch self {
         case .locationReminders: nil
-        case .quickAddDestination, .ramble: .quickAdd
+        case .quickAddDestination: .quickAdd
         case .alternateAppIcons: .appearance
         case .dayStart: .planning
         case .removeLocalCopy: .privacy
@@ -171,7 +169,6 @@ public enum UnavailableSetting: String, CaseIterable, Hashable, Sendable {
     public var issue: Int? {
         switch self {
         case .locationReminders: 93
-        case .ramble: 30
         case .quickAddDestination, .alternateAppIcons, .dayStart, .removeLocalCopy: nil
         }
     }
@@ -181,7 +178,6 @@ public enum UnavailableSetting: String, CaseIterable, Hashable, Sendable {
         switch self {
         case .locationReminders: "Location Reminders"
         case .quickAddDestination: "New tasks go to"
-        case .ramble: "Ramble"
         case .alternateAppIcons: "App Icon"
         case .dayStart: "Day starts at"
         case .removeLocalCopy: "Remove Local Copy…"
@@ -195,7 +191,6 @@ public enum UnavailableSetting: String, CaseIterable, Hashable, Sendable {
         case .locationReminders: "Reminders when you arrive or leave a place aren't built yet."
         case .quickAddDestination:
             "Quick Add starts in the list you're in: a project adds to it, Today and Upcoming set the day, everything else goes to the Inbox."
-        case .ramble: "Ramble isn't available yet."
         case .alternateAppIcons: "The app has one icon."
         case .dayStart: "Your day starts at midnight until the server's day start can be read."
         case .removeLocalCopy: "Sign Out removes this device's copy."

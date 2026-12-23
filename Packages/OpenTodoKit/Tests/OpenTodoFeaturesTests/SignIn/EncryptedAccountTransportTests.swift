@@ -583,7 +583,7 @@ struct EncryptedAccountTransportTests {
             Answer.json(
                 200, #"{"applied":0,"cursor":1,"serverTime":100,"ops":[],"memberships":[],"generation":"new"}"#),
             Answer.json(
-                200, #"{"applied":2,"cursor":2,"serverTime":100,"ops":[],"memberships":[],"generation":"new"}"#))
+                200, #"{"applied":3,"cursor":2,"serverTime":100,"ops":[],"memberships":[],"generation":"new"}"#))
         let engine = SyncEngine(store: database, transport: transport, configuration: .init(automaticSync: false))
         let report = await engine.sync()
         #expect(report.outcome == .completed)
@@ -598,8 +598,11 @@ struct EncryptedAccountTransportTests {
         let retry = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
         #expect(retry["cursor"] as? Int == 0)
         let ops = try #require(retry["ops"] as? [[String: Any]])
-        #expect(ops.count == 2)
-        #expect(ops.allSatisfy { $0["entity"] as? String == "task" })
+        #expect(ops.count == 3)
+        #expect(ops.filter { $0["entity"] as? String == "task" }.count == 2)
+        let sentReminder = try #require(ops.first { $0["entity"] as? String == "reminder" })
+        #expect(sentReminder["field"] as? String == "task_id")
+        #expect(sentReminder["value"] as? String == "t1")
         let sentTitle = try #require(ops.first { $0["field"] as? String == "title" })
         #expect((sentTitle["value"] as? String)?.hasPrefix("enc:v1:") == true)
         #expect(!String(decoding: body, as: UTF8.self).contains(title))

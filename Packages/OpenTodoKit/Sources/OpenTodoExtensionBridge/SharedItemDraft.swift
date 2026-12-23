@@ -269,10 +269,12 @@ public enum ShareDestination: Hashable, Sendable {
     /// installed): nothing is queued for nobody. The extension says to open OpenTodo and sign in.
     case signedOut
     /// The app's state file is of another version or damaged (the app and the extension come
-    /// from different builds during an update), or the signed-in account's content stays in
-    /// the app (``SharedTodayState/withheld``, issue #81): the extension says to open OpenTodo
-    /// first.
+    /// from different builds during an update): the extension says to open OpenTodo first.
     case openAppFirst
+    /// The signed-in account's content stays in the app (``SharedTodayState/withheld``, issue
+    /// #81), so nothing shared is written to the shared folder. The extension shows the text to
+    /// copy into a new task in the app.
+    case appOnly
 }
 
 /// The outcome of saving a shared task.
@@ -282,6 +284,7 @@ public enum ShareSaveResult: Hashable, Sendable {
     /// Nothing was queued: see ``ShareDestination``.
     case notSignedIn
     case openAppFirst
+    case appOnly
     /// Nothing was queued: the title is blank.
     case titleMissing
     /// Nothing was queued: these fields are too long to sync (audit 7,
@@ -299,8 +302,8 @@ extension SharedContainer {
     public func shareDestination() -> ShareDestination {
         if let state = readState() {
             // An account is signed in whose content stays in the app (issue #81): nothing is
-            // queued for it from here; the app decides once it is open.
-            if state.isWithheld { return .openAppFirst }
+            // queued for it from here.
+            if state.isWithheld { return .appOnly }
             guard let account = state.account, !isRetired(account.id) else { return .signedOut }
             return .inbox(account)
         }
@@ -327,6 +330,7 @@ extension SharedContainer {
         case let .inbox(signedIn): account = signedIn
         case .signedOut: return .notSignedIn
         case .openAppFirst: return .openAppFirst
+        case .appOnly: return .appOnly
         }
         if let shownFor, shownFor != account { return .accountChanged }
         let task = draft.taskDraft
@@ -339,9 +343,11 @@ extension SharedContainer {
             action: .create(taskID: taskID, title: task.trimmedTitle, notes: task.notes), issuedAt: date,
             source: .share)
         do {
-            try enqueue(command)
+            try enqueue(command, refusesWithheld: true)
         } catch SharedContainerError.accountSignedOut {
             return .notSignedIn
+        } catch SharedContainerError.contentWithheld {
+            return .appOnly
         }
         return .queued(command)
     }

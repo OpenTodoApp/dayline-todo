@@ -16,7 +16,7 @@ import UIKit
 /// snapshots draw it) at every text size from the smallest to AX5, in the test run's
 /// language (CI runs this bundle in English and in German), with 0, 1, 12 and 112 tasks in
 /// a list of today, of an earlier day ("As of …") and one too old ("Open the app …"),
-/// signed out and before the app wrote anything. Its text keeps its lines and is never
+/// signed out, before the app wrote anything and withheld (issue #81). Its text keeps its lines and is never
 /// shrunk (``TodayWidgetContentView``), so a layout that does not fit measures taller or
 /// wider than the widget instead of being quietly cut short.
 @MainActor
@@ -57,12 +57,17 @@ struct TodayWidgetScenario {
     let name: String
     let content: WidgetTodayContent
 
-    /// Not ready and signed out, then 0, 1, 12 and 112 open tasks (the twelve `rows`
+    /// Not ready, signed out and withheld with and without a number, then 0, 1, 12 and 112 open tasks (the twelve `rows`
     /// listed) in a list of today, of the day before and one too old.
     static func all(rows: [WidgetTodayContent.Row]) -> [TodayWidgetScenario] {
         var scenarios = [
             TodayWidgetScenario(name: "not ready", content: WidgetTodayContent(status: .notReady)),
             TodayWidgetScenario(name: "signed out", content: WidgetTodayContent(status: .signedOut)),
+            TodayWidgetScenario(name: "withheld", content: WidgetTodayContent(status: .withheld)),
+            TodayWidgetScenario(
+                name: "withheld, 12 tasks", content: WidgetTodayContent(status: .withheld, withheldCount: 12)),
+            TodayWidgetScenario(
+                name: "withheld, 112 tasks", content: WidgetTodayContent(status: .withheld, withheldCount: 112)),
         ]
         let yesterday = Fixtures.referenceDate.addingTimeInterval(-86_400)
         let ages: [(String, TodaySnapshot.Freshness, Date)] = [

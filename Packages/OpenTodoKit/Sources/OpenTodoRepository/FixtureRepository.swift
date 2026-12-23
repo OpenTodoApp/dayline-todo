@@ -84,8 +84,10 @@ public actor FixtureRepository: Repository {
         case ownAvatarVersion(AsyncStream<Int?>.Continuation)
         case assigned(AsyncStream<[TaskItem]>.Continuation)
         case showsOthersTasks(AsyncStream<Bool>.Continuation)
+        case appLinks(AsyncStream<AppLinkSettings>.Continuation)
         case dayOrder(AsyncStream<DayOrderSettings>.Continuation)
         case purgedUnsentChanges(AsyncStream<Int>.Continuation)
+        case restoreAccessNotice(AsyncStream<RestoreAccessNotice?>.Continuation)
         case refusedStructureChanges(AsyncStream<[RefusedStructureChange]>.Continuation)
     }
 
@@ -129,6 +131,8 @@ public actor FixtureRepository: Repository {
     /// Tasks with unsent changes deleted by ``simulatePurge(of:)`` since the notice was
     /// last dismissed (``purgedUnsentChanges()``).
     private var purgedUnsentCount = 0
+    /// What ``simulateRestoreAccessLoss(_:)`` scripted (``restoreAccessNotice()``, issue #81).
+    private var restoreAccess: RestoreAccessNotice?
     /// What ``simulateRefusal(_:)`` scripted (``refusedStructureChanges()``, issue #26).
     private var refusedStructure: [RefusedStructureChange] = []
     /// Final states of commands that left the outbox, or never entered it (issue #75).
@@ -159,6 +163,9 @@ public actor FixtureRepository: Repository {
     /// The account's `user_prefs.today_assignees` is `"all"` (``setShowsOthersTasks(_:)``,
     /// issue #159).
     private var accountShowsOthersTasks = false
+    /// The account's list of apps whose links may open, and this device's choices about it
+    /// (``setAppLinks(_:)``, issue #120).
+    private var accountAppLinks = AppLinkSettings.none
 
     /// The account's `user_prefs.maps` is not `"off"` (``setShowsMaps(_:)``).
     private var accountShowsMaps = true
@@ -343,7 +350,7 @@ public actor FixtureRepository: Repository {
             case .project: projectList.contains { $0.id.rawValue == id } || deletedProjects[ProjectID(id)] != nil
             case .section: sectionList.contains { $0.id.rawValue == id }
             case .label: labelList.contains { $0.id.rawValue == id }
-            case .task, .note, .userPreferences: false
+            case .task, .note, .userPreferences, .comment: false
             }
         guard known else { return }
         apply([FieldWrite(entity, id, "name", .string(name), previous: nil)])
@@ -406,6 +413,25 @@ public actor FixtureRepository: Repository {
     public func setShowsOthersTasks(_ shows: Bool) async throws {
         accountShowsOthersTasks = shows
         notify()
+    }
+
+    /// Sets which links to other apps may open, as if another device had (issue #120).
+    /// Nothing is allowed until then.
+    public func setAppLinks(_ settings: AppLinkSettings) {
+        accountAppLinks = settings
+        notify()
+    }
+
+    public func changeAppLinks(_ change: AppLinkChange) async throws {
+        let next = accountAppLinks.applying(change)
+        switch change {
+        case .allow, .remove:
+            guard accountAppLinks.isEditable else { throw StructureError.notAllowed }
+            if case let .allow(entry) = change, !next.entries.contains(entry) { throw AppLinkEntryProblem.full }
+        case .stopAsking, .askAgain, .forgetRemoved:
+            break
+        }
+        setAppLinks(next)
     }
 
     /// Sets the account's maps switch (`user_prefs.maps` is not `"off"`) as if another
@@ -594,7 +620,7 @@ public actor FixtureRepository: Repository {
         case .project: (projectList.first { $0.id.rawValue == write.id } ?? deletedProjects[ProjectID(write.id)])?.name
         case .section: sectionList.first { $0.id.rawValue == write.id }?.name
         case .label: labelList.first { $0.id.rawValue == write.id }?.name
-        case .task, .note, .userPreferences: nil
+        case .task, .note, .userPreferences, .comment: nil
         }
     }
 
@@ -606,7 +632,7 @@ public actor FixtureRepository: Repository {
             case .section: applySection(write)
             case .label: applyLabel(write)
             case .task: applyTask(write)
-            case .note: break
+            case .note, .comment: break
             case .userPreferences: applyPreference(write)
             }
         }
@@ -814,6 +840,22 @@ public actor FixtureRepository: Repository {
 
     public func dismissPurgedUnsentChanges() async {
         purgedUnsentCount = 0
+        notify()
+    }
+
+    public nonisolated func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?> {
+        observe { .restoreAccessNotice($0) }.mapDistinct { $0 }
+    }
+
+    public func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async {
+        if restoreAccess?.id == id { restoreAccess = nil }
+        notify()
+    }
+
+    /// Warns as if the "server" had been restored without the account's access to shared
+    /// projects (issue #81); `nil` as if they were back. The rows are not touched.
+    public func simulateRestoreAccessLoss(_ notice: RestoreAccessNotice?) {
+        restoreAccess = notice
         notify()
     }
 
@@ -1140,6 +1182,11 @@ public actor FixtureRepository: Repository {
     /// The value of ``setShowsOthersTasks(_:)`` (`false` until set), without repeats.
     public nonisolated func showsOthersTasks() -> AsyncStream<Bool> {
         observe { .showsOthersTasks($0) }.mapDistinct { $0 }
+    }
+
+    /// The value of ``setAppLinks(_:)``, without repeats.
+    public nonisolated func appLinks() -> AsyncStream<AppLinkSettings> {
+        observe { .appLinks($0) }.mapDistinct { $0 }
     }
 
     /// The value of ``setShowsMaps(_:)`` (`true` until set), without repeats.
@@ -1619,8 +1666,10 @@ public actor FixtureRepository: Repository {
             result = c.yield(version).isLive
         case let .assigned(c): result = c.yield(assignedSnapshot()).isLive
         case let .showsOthersTasks(c): result = c.yield(accountShowsOthersTasks).isLive
+        case let .appLinks(c): result = c.yield(accountAppLinks).isLive
         case let .dayOrder(c): result = c.yield(accountDayOrder).isLive
         case let .purgedUnsentChanges(c): result = c.yield(purgedUnsentCount).isLive
+        case let .restoreAccessNotice(c): result = c.yield(restoreAccess).isLive
         case let .refusedStructureChanges(c): result = c.yield(refusedStructure).isLive
         }
         return result

@@ -63,38 +63,56 @@ struct EncryptedSessionControlsTests {
         for isShared in [false, true] {
             #expect(EncryptedSession.addable(all, isEncrypted: false, isShared: isShared) == all)
         }
-        #expect(
-            EncryptedSession.addable(all, isEncrypted: true, isShared: false)
-                == all.filter { $0 != .repeat && $0 != .reminder })
-        #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: true) == [.when, .priority])
-        #expect(EncryptedSession.addable([.deadline], isEncrypted: true, isShared: true).isEmpty)
+        #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: false) == all)
+        #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: true) == all.filter { $0 != .repeat })
+        #expect(EncryptedSession.addable([.repeat], isEncrypted: true, isShared: true).isEmpty)
     }
 
-    @Test("Only personal repeat rules can be removed in encrypted accounts")
+    @Test("Personal scheduling controls match ordinary accounts")
     func existingChips() {
         for property in TaskDetailProperty.allCases {
             #expect(EncryptedSession.canChange(property, isEncrypted: false, isShared: true))
             #expect(
                 EncryptedSession.canChange(property, isEncrypted: true, isShared: true)
-                    == (property == .when || property == .priority))
-            #expect(EncryptedSession.canChange(property, isEncrypted: true, isShared: false) == (property != .reminder))
+                    == (property != .repeat))
+            #expect(EncryptedSession.canChange(property, isEncrypted: true, isShared: false))
         }
     }
 
-    @Test("A row leaves out Skip only")
+    @Test("Skip follows the task occurrence")
     func rowActions() {
-        for task in [Self.repeating, Self.single] {
-            let all = TaskRowAction.contextMenu
-            let ordinary = all.filter { EncryptedSession.offers($0, for: task, isEncrypted: false) }
-            #expect(ordinary == all.filter { $0.applies(to: task) })
-            let encrypted = all.filter { EncryptedSession.offers($0, for: task, isEncrypted: true) }
-            #expect(encrypted == ordinary.filter { $0 != .skip })
+        #expect(TaskRowAction.skip.applies(to: Self.repeating))
+        #expect(!TaskRowAction.skip.applies(to: Self.single))
+    }
+
+    @Test("A refused occurrence is explained by the encrypted account, never by a missing date")
+    func refusedOccurrence() throws {
+        func text(_ operation: WriteFailure.Operation, isEncrypted: Bool = true) -> Text? {
+            let failure = WriteFailure(reason: .unsupported(.recurringCompletion), operation: operation)
+            return EncryptedSession.refusedOccurrence(in: failure, isEncrypted: isEncrypted)
         }
-        #expect(EncryptedSession.offers(.skip, for: Self.repeating, isEncrypted: false))
+        let title = Self.repeating.title
+        let complete = WriteFailure.Operation.perform(
+            .complete(Self.repeating, at: Self.now), .completed(title: title))
+        let skip = WriteFailure.Operation.occurrence(
+            try #require(OccurrenceAction.skip(Self.repeating, at: Self.now)), .skipped(title: title))
+
+        #expect(text(complete) != nil)
+        #expect(text(skip) != nil)
+        #expect(text(complete) != text(skip))
+        #expect(text(complete, isEncrypted: false) == nil)
+
+        // These keep their own texts: no date, and a server that is too old.
+        var undated = Self.repeating
+        undated.due = nil
+        #expect(text(.perform(.complete(undated, at: Self.now), .completed(title: title))) == nil)
+        let old = WriteFailure(
+            reason: .error(.contract(serverVersion: "1.24.9", minimumVersion: "1.25.1")), operation: complete)
+        #expect(EncryptedSession.refusedOccurrence(in: old, isEncrypted: true) == nil)
     }
 
     #if os(iOS)
-    @Test("The iPad's Task menu dims Skip and keeps the other commands")
+    @Test("The iPad task menu allows skipping a dated occurrence")
     func padTaskMenu() async throws {
         let repository = FixtureRepository(tasks: [Self.repeating], calendar: Self.calendar, now: { Self.now })
         let detail = TaskLists(repository: repository).detailModel(Self.repeating.id)
@@ -105,11 +123,8 @@ struct EncryptedSessionControlsTests {
         continuity.opened(Self.repeating.id, model: detail)
         let actions = OpenTaskActions(continuity: continuity)
 
-        var expected = try #require(actions.state)
-        #expect(expected.canSkip)
-        actions.isEncryptedSession = true
-        expected.canSkip = false
-        #expect(actions.state == expected)
+        let state = try #require(actions.state)
+        #expect(state.canSkip)
     }
     #endif
 
@@ -142,16 +157,16 @@ struct EncryptedSessionControlsTests {
         lists.upcoming.days.first { $0.day == Self.tomorrow }?.tasks ?? []
     }
 
-    @Test("A drop from another day sets the date, keeps the time and writes no order")
+    @Test("A drop from another day keeps the time and writes the new order")
     func dropFromAnotherDay() async throws {
         let (repository, lists, run) = try await upcoming()
         defer { run.cancel() }
         let timed = try #require(await repository.task("timed"))
 
-        #expect(await lists.dropWithoutOrder([timed], among: rows(in: lists), onDay: Self.tomorrow))
+        #expect(await lists.dropInUpcoming([timed], at: 0, in: rows(in: lists), day: Self.tomorrow))
 
         #expect(await repository.task("timed")?.due == .floating(Self.tomorrow, hour: 7))
-        #expect(await repository.dayOrderSnapshot() == Self.order)
+        #expect(await repository.dayOrderSnapshot().order.first == "timed")
     }
 
     @Test("A drop within the day changes nothing, also for a task listed for its deadline")
@@ -160,7 +175,7 @@ struct EncryptedSessionControlsTests {
         defer { run.cancel() }
         let listed = rows(in: lists)
 
-        #expect(await lists.dropWithoutOrder(listed, among: listed, onDay: Self.tomorrow))
+        #expect(await lists.dropInUpcoming(listed, at: 0, in: listed, day: Self.tomorrow))
 
         for task in listed { #expect(await repository.task(task.id)?.due == task.due) }
         #expect(await repository.task("deadline")?.due == nil)
@@ -169,20 +184,15 @@ struct EncryptedSessionControlsTests {
     }
 
     #if os(macOS)
-    @Test("The Mac's Move Up and Move Down stay in the Inbox and projects, not in Today and Upcoming")
+    @Test("The Mac offers manual ordering in Upcoming and projects")
     func macReorder() async throws {
         let (_, lists, run) = try await upcoming()
         defer { run.cancel() }
         let first = try #require(rows(in: lists).first)
         #expect(TaskReorderActions.mac(first, in: .upcoming, projectRows: [], lists: lists) != nil)
-        for item in [SidebarItem.today, .upcoming] {
-            #expect(TaskReorderActions.mac(first, in: item, projectRows: [], lists: lists, ordersDays: false) == nil)
-        }
         let project = SidebarItem.project("garden")
         let siblings = [Self.repeating, Self.single]
-        #expect(
-            TaskReorderActions.mac(siblings[0], in: project, projectRows: siblings, lists: lists, ordersDays: false)
-                == TaskReorderActions.mac(siblings[0], in: project, projectRows: siblings, lists: lists))
+        #expect(TaskReorderActions.mac(siblings[0], in: project, projectRows: siblings, lists: lists) != nil)
     }
     #endif
 

@@ -16,6 +16,8 @@ import Foundation
 ///   a date without a year is the next valid one on or after today.
 /// - A time alone is the next occurrence of that wall-clock minute. A timed due is
 ///   floating, as on the server's parse route.
+/// - A part of the day that agrees with a clock time beside it describes that time: "tomorrow
+///   morning at 8" is 08:00.
 /// - Nothing is found when the line names two dates or two different times, or holds
 ///   repeat words ("every Monday"): a rule is more than a date, and neither surface sets
 ///   one. A slash date that could be read both ways (3/4) is not a date.
@@ -60,8 +62,8 @@ public struct LocalDuePhrase: Hashable, Sendable {
         namesDay = date != nil
 
         // "in 2 hours" is the day and the time in the same words.
-        let ranges = date?.range == time?.range ? [date?.range] : [date?.range, time?.range]
-        let found = ranges.compactMap { $0 }.sorted { $0.lowerBound < $1.lowerBound }
+        let ranges = (date?.range == time?.range ? [date?.range] : [date?.range, time?.range]).compactMap { $0 }
+        let found = (ranges + phrases.partsBesideTime).sorted { $0.lowerBound < $1.lowerBound }
         words = found.map { String(line[$0]) }
 
         var removed = found

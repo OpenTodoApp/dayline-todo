@@ -22,6 +22,10 @@ import Synchronization
 ///   Watch keeps the changes it holds for the account and shows no Today; the iPhone takes
 ///   none of them in meanwhile and answers with the withheld snapshot again. Opening the
 ///   account again (``open(_:feeds:)``) publishes its Today and takes them in.
+/// - **Encrypted (issue #81).** The account stays withheld, unlocked or not. With a
+///   ``ProtectedWatchAccess/Port`` the withheld snapshot says so (``TodaySnapshot/isProtected``),
+///   and a Watch app in front may ask for the tasks (``answer(_:with:)``) while the account is
+///   unlocked. Nothing of them goes through the application context or a queued transfer.
 ///
 /// **Several accounts (issue #60).** ``accountsChanged(enrolled:selected:)`` says which accounts
 /// are signed in and which one the app shows. Every snapshot then names them
@@ -88,6 +92,9 @@ public final class PhoneWatchAccountLink {
     public private(set) var state: State = .idle
     /// The open account's bridge; `nil` while signed out.
     public private(set) var bridge: PhoneWatchBridge?
+    /// The withheld account's answers to a Watch that asks; `nil` unless it is encrypted
+    /// (``withhold(accountKey:protected:)``).
+    public private(set) var protectedAccess: ProtectedWatchAccess?
 
     private let transport: any WatchTransport
     private let calendar: Calendar
@@ -211,12 +218,59 @@ public final class PhoneWatchAccountLink {
     /// Watch now (issue #81): its bridge (or another account's) is closed, so nothing more
     /// is published or taken in, and the withheld snapshot replaces its Today on the Watch.
     /// Withholding the same account again changes nothing (``republish()`` sends it again).
-    public func withhold(accountKey: String) {
-        if case let .withheld(key, _) = state, key == accountKey { return }
+    ///
+    /// - Parameter port: for an open encrypted account, what a Watch app in front may ask for
+    ///   (``answer(_:with:)``). A new one, or none, ends what the Watch got through the last.
+    public func withhold(accountKey: String, protected port: ProtectedWatchAccess.Port? = nil) {
+        if port == nil, protectedAccess == nil, case let .withheld(key, _) = state, key == accountKey { return }
         closeBridge()
         let date = now()
         state = .withheld(accountKey: accountKey, since: date)
+        protectedAccess = port.map {
+            ProtectedWatchAccess(accountKey: accountKey, port: $0, transport: transport, calendar: calendar, now: now)
+        }
         publishWithheld(accountKey: accountKey, at: date)
+    }
+
+    /// Answers a Watch that asks for the tasks of an encrypted account (issue #81), as the reply
+    /// to its message. `send` is called once, on the main actor; not at all for a message that
+    /// is no such question.
+    ///
+    /// A message can start the app: while the account it names is still opening, this waits a
+    /// few seconds for it. For any other account the answer is
+    /// ``ProtectedWatchReply/Refusal/otherAccount``, and the current state goes out again, since
+    /// the Watch does not have it.
+    public func answer(_ envelope: WatchEnvelope, with send: @escaping @MainActor (WatchEnvelope) -> Void) async {
+        guard case let .request(request) = envelope.protectedMessage else { return }
+        let reply: @MainActor (ProtectedWatchReply) -> Void = { reply in
+            // Without its content the reply still says what became of the change.
+            let withoutContent = ProtectedWatchReply(request, refusal: .unavailable, outcome: reply.outcome)
+            let answer =
+                (try? WatchEnvelope.protected(.reply(reply)))
+                ?? (try? WatchEnvelope.protected(.reply(withoutContent)))
+            if let answer { send(answer) }
+        }
+        for _ in 0..<50 where protectedAccess == nil && mayOpen(request.accountKey) {
+            do { try await timing.sleep(0.1) } catch { break }
+        }
+        if let protectedAccess, protectedAccess.accountKey == request.accountKey {
+            await protectedAccess.answer(request, send: reply)
+        } else if protectedAccess == nil, mayOpen(request.accountKey) {
+            reply(ProtectedWatchReply(request, refusal: .checking))
+        } else {
+            reply(ProtectedWatchReply(request, refusal: .otherAccount))
+            await republish()
+        }
+    }
+
+    /// Whether the account with `key` can still open: nothing is known yet, or it is the one that
+    /// is withheld until its data is there.
+    private func mayOpen(_ key: String) -> Bool {
+        switch state {
+        case .idle: true
+        case let .withheld(current, _): current == key
+        case .open, .signedOut: false
+        }
     }
 
     /// A message from the Watch. While signed out, commands are not taken in (the Watch
@@ -275,6 +329,7 @@ public final class PhoneWatchAccountLink {
     @discardableResult
     private func publishWithheld(accountKey: String, at date: Date, isRequested: Bool = false) -> WatchHandoff? {
         var snapshot = TodaySnapshot.withheld(at: date, accountKey: accountKey)
+        snapshot.setProtected(protectedAccess != nil)
         snapshot.setEnrolledAccounts(enrolled.keys)
         snapshot.order = sequence.next()
         guard let envelope = try? WatchEnvelope.snapshot(snapshot) else { return nil }
@@ -283,7 +338,10 @@ public final class PhoneWatchAccountLink {
         return handoff
     }
 
+    /// Ends what the Watch gets of the account served so far, encrypted or not.
     private func closeBridge() {
+        protectedAccess?.close()
+        protectedAccess = nil
         running?.cancel()
         running = nil
         bridge?.close()

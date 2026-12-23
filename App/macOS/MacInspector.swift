@@ -178,6 +178,7 @@ struct MacTaskDetail: View {
             model.leave()
             shownTasks?.inspectorClosed(model.taskID)
         }
+        .opensAppLinks(lists.appLinks)
     }
 
     /// The notes (issues #391 and #401): formatted when reading, the raw text in the

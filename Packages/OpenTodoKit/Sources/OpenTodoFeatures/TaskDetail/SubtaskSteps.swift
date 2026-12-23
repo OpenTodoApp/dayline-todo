@@ -1,9 +1,11 @@
 import Foundation
 import OpenTodoModel
 
-/// The words of the chosen text that a suggested step comes from (issue #46).
+/// The words of a text that a suggested step (issue #46) or a Ramble task (issue #11) comes
+/// from.
 public struct SourcePhrase: Hashable, Sendable {
-    /// Where the words are in ``SubtaskSuggestionsModel/reviewedText``. Valid only for it.
+    /// Where the words are in ``SubtaskSuggestionsModel/reviewedText`` or
+    /// ``RambleModel/reviewedText``. Valid only for it.
     public let range: Range<String.Index>
     /// The words as they are written there.
     public let text: String
@@ -165,6 +167,16 @@ public enum SubtaskSteps {
     /// else is there.
     /// - Returns: At most ``limit`` steps, and whether the text has more.
     static func lineProposals(in text: String) -> (list: [SubtaskProposal], isShortened: Bool) {
+        proposals(lineSteps(in: text))
+    }
+
+    /// Every step ``lineProposals(in:)`` chooses from, repeated ones too, in the order of the
+    /// text: its title and the words it comes from.
+    /// - Parameter everySentence: Splits every line into its sentences, for a text that was
+    ///   spoken: a line there is everything one recording holds.
+    static func lineSteps(
+        in text: String, everySentence: Bool = false
+    ) -> [(title: String, source: SourcePhrase)] {
         var lines: [Line] = []
         text.enumerateSubstrings(in: text.startIndex..., options: [.byLines, .substringNotRequired]) {
             _, range, _, _ in
@@ -179,16 +191,15 @@ public enum SubtaskSteps {
         var ranges: [Range<String.Index>] = []
         for line in lines {
             let range = line.number != nil && !isNumberedList ? line.whole : line.content
-            if lines.count == 1 || text[range].count > maximumTitleLength {
+            if everySentence || lines.count == 1 || text[range].count > maximumTitleLength {
                 ranges += sentences(in: range, of: text)
             } else {
                 ranges.append(range)
             }
         }
-        return proposals(
-            ranges.map { range in
-                (withoutClosingMark(normalizedTitle(String(text[range]))), SourcePhrase(range, in: text))
-            })
+        return ranges.map { range in
+            (withoutClosingMark(normalizedTitle(String(text[range]))), SourcePhrase(range, in: text))
+        }
     }
 
     /// The first ``limit`` different steps, each a proposal.
@@ -302,7 +313,7 @@ public enum SubtaskSteps {
     }
 
     /// `title` without the full stop, comma or semicolon that closed it in the text.
-    private static func withoutClosingMark(_ title: String) -> String {
+    static func withoutClosingMark(_ title: String) -> String {
         guard let last = title.last, ".,;。；؛।".contains(last), !title.hasSuffix("..") else { return title }
         let rest = String(title.dropLast())
         let word = rest.split(separator: " ").last.map { $0.lowercased() } ?? ""

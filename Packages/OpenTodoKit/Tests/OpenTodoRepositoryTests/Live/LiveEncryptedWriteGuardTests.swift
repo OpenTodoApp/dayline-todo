@@ -211,16 +211,22 @@ struct LiveEncryptedWriteGuardTests {
 
     // MARK: - Task commands
 
-    /// Commands of the lists, menus and editors that the encrypted transport cannot send.
+    /// Commands checked on both ordinary and encrypted accounts.
     enum Blocked: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case addReminder, changeReminder, dismissReminder, removeReminder
         case dueWithReminder, deadlineWithReminder
         case createRepeating, startRepeating, changeRepeat
         case addComment, reservedTitle
-        case sharedDelete, sharedLabels, sharedDeadline, sharedEvening, sharedDayPart, sharedAssignee, sharedLocation
-        case sharedPosition, sharedSection, sharedMixed, sharedRepeat, sharedSomedayCreation
-        case sharedComment, sharedCommentDeletion
+        case sharedDelete, sharedPosition, sharedSection, sharedMixed, sharedRepeat
         case intoSharedParent
+
+        var personal: Bool {
+            switch self {
+            case .addReminder, .changeReminder, .dismissReminder, .removeReminder, .dueWithReminder,
+                .deadlineWithReminder, .createRepeating, .startRepeating, .changeRepeat, .addComment: true
+            default: false
+            }
+        }
 
         var testDescription: String { rawValue }
     }
@@ -266,18 +272,6 @@ struct LiveEncryptedWriteGuardTests {
             return (update("own", TaskChanges(title: .init(old: own.title, new: "enc: cables"))), .encryptedValue)
         case .sharedDelete:
             return (.delete(theirs), .readOnlyProject)
-        case .sharedLabels:
-            return (update("theirs", TaskChanges(labelIDs: .init(old: theirs.labelIDs, new: []))), .readOnlyProject)
-        case .sharedDeadline:
-            return (try #require(Command.setDeadline(theirs, to: Self.day)), .readOnlyProject)
-        case .sharedEvening:
-            return (try #require(Command.setEvening(theirs, to: true)), .readOnlyProject)
-        case .sharedDayPart:
-            return (try #require(Command.setPartOfDay(theirs, to: .morning)), .readOnlyProject)
-        case .sharedAssignee:
-            return (try #require(Command.assign(theirs, to: Self.me)), .readOnlyProject)
-        case .sharedLocation:
-            return (try #require(Command.setLocation(theirs, to: TaskLocation(name: "Shop"))), .readOnlyProject)
         case .sharedPosition:
             return (update("theirs", TaskChanges(position: .init(old: theirs.position, new: 5))), .readOnlyProject)
         case .sharedSection:
@@ -289,15 +283,6 @@ struct LiveEncryptedWriteGuardTests {
         case .sharedRepeat:
             let rule = try RepeatRule(parsing: "every week")
             return (try #require(Command.setRepeat(theirs, to: rule, today: Self.day)), .readOnlyProject)
-        case .sharedSomedayCreation:
-            let task = TaskItem(id: "new", title: "Later", start: .someday, projectID: "renovation", createdAt: now)
-            return (.create(id: .generate(), task: task), .readOnlyProject)
-        case .sharedComment:
-            let add = Command.addComment(to: theirs, text: "Blue?", authorID: Self.me.rawValue, at: now)
-            return (try #require(add), .readOnlyProject)
-        case .sharedCommentDeletion:
-            let comment = try #require(try await h.store.commentsSnapshot(of: "theirs").first)
-            return (.deleteComment(comment), .readOnlyProject)
         case .intoSharedParent:
             // The parent alone leads into the shared project.
             let move = Command.move(own, to: TaskPlacement(projectID: own.projectID, parentID: "theirs"))
@@ -307,7 +292,7 @@ struct LiveEncryptedWriteGuardTests {
 
     @Test(
         "A command that cannot be sent is refused whole, and the next title edit goes out",
-        arguments: Blocked.allCases, StoreKind.allCases)
+        arguments: Blocked.allCases.filter { !$0.personal }, StoreKind.allCases)
     func refusedCommand(_ blocked: Blocked, kind: StoreKind) async throws {
         let (h, repository, asked) = try await session(kind)
         let (command, reason) = try await make(blocked, h)
@@ -334,17 +319,42 @@ struct LiveEncryptedWriteGuardTests {
         #expect(await asked.requests.isEmpty)
     }
 
-    @Test("A shared due date whose reminder would have to move is refused before anyone is asked")
+    @Test(
+        "A personal change and the title after it both pass encrypted sending",
+        arguments: Blocked.allCases.filter(\.personal), StoreKind.allCases)
+    func personalCommand(_ item: Blocked, kind: StoreKind) async throws {
+        let (h, repository, asked) = try await session(kind)
+        let (command, _) = try await make(item, h)
+        try await repository.perform(command)
+        let ops = try await sent(h)
+        #expect(!ops.isEmpty)
+        #expect(await asked.requests.isEmpty)
+        if item == .addComment {
+            let body = try #require(ops.first { $0.field == "body" })
+            guard case .string(let value) = body.value else {
+                Issue.record("Missing body")
+                return
+            }
+            #expect(value.hasPrefix("enc:v1:"))
+        }
+        if item == .dueWithReminder || item == .deadlineWithReminder {
+            #expect(ops.contains { $0.entity == "reminder" && $0.field == "fire_at" })
+            #expect(ops.contains { $0.entity == "task" })
+        }
+        try await expectSafeTitle(h, repository)
+    }
+
+    @Test("A shared date and its personal reminder travel together with approval only for the task")
     func sharedDueWithReminder() async throws {
         let (h, repository, asked) = try await session()
         let call = try #require(try await h.task("call"))
         let command = update("call", TaskChanges(due: .init(old: call.due, new: .allDay(Self.day))))
-        let before = try await stored(h)
-        await #expect(throws: CommandError.unsupported("call", .reminderNotRecomputable)) {
-            try await repository.perform(command)
-        }
-        #expect(await asked.requests.isEmpty)
-        #expect(try await stored(h) == before)
+        try await repository.perform(command)
+        #expect(await asked.requests.count == 1)
+        let ops = try await sent(h)
+        #expect(ops.contains { $0.entity == "reminder" && $0.field == "fire_at" })
+        #expect(ops.contains { $0.entity == "task" && $0.field == "due" })
+        #expect(try await stored(h).intents.allSatisfy { $0.entity.kind == "task" && $0.entity.id == "call" })
     }
 
     // MARK: - Structure, day order, preferences, appends and Trash
@@ -372,7 +382,7 @@ struct LiveEncryptedWriteGuardTests {
     }
 
     @Test(
-        "A structure change that cannot be sent is refused whole", arguments: BlockedStructure.allCases,
+        "A structure change that cannot be sent is refused whole", arguments: BlockedStructure.allCases.filter { $0 != .dayOrder },
         StoreKind.allCases)
     func refusedStructure(_ blocked: BlockedStructure, kind: StoreKind) async throws {
         let (h, repository, _) = try await session(kind)
@@ -391,7 +401,7 @@ struct LiveEncryptedWriteGuardTests {
         #expect(try await !h.outbox().isEmpty)
     }
 
-    @Test("A preference is refused and leaves one queued earlier as it was", arguments: StoreKind.allCases)
+    @Test("Unsent preferences coalesce across the upgrade and keep the latest values", arguments: StoreKind.allCases)
     func preferences(kind: StoreKind) async throws {
         let (h, repository, _) = try await session(kind, encrypted: false)
         try await repository.setKeepsOpenSubtasks(true)
@@ -400,9 +410,14 @@ struct LiveEncryptedWriteGuardTests {
         try #require(queued.ops.count == 2)
 
         try await encrypt(h)
-        await #expect(throws: StructureError.notAllowed) { try await repository.setKeepsOpenSubtasks(false) }
-        await #expect(throws: StructureError.notAllowed) { try await repository.setShowsOthersTasks(false) }
-        #expect(try await stored(h) == queued)
+        try await repository.setKeepsOpenSubtasks(false)
+        try await repository.setShowsOthersTasks(false)
+        let latest = try await sent(h)
+        #expect(latest.count == 2)
+        #expect(latest.contains { $0.field == "complete_subtasks" && $0.value == .string("") })
+        #expect(latest.contains { $0.field == "today_assignees" && $0.value == .string("mine") })
+        try await repository.perform(StructureCommand(BlockedStructure.dayOrder.intent))
+        #expect(try await sent(h).contains { $0.field == "today_manual_order" })
     }
 
     @Test("A note append and a restore from the Trash are refused in a shared project only")
@@ -440,14 +455,14 @@ struct LiveEncryptedWriteGuardTests {
         #expect(await repository.replacement(of: "theirs") == nil)
     }
 
-    @Test("A repeating task stays in its shared project; a plain one moves out")
+    @Test("Repeating and plain tasks can both move out of a shared project")
     func outOfSharedProject() async throws {
         let (h, repository, asked) = try await session()
         let weekly = try #require(try await h.task("weekly"))
         let move = try #require(Command.move(weekly, toProject: "garden"))
-        let before = try await stored(h)
-        await #expect(throws: StructureError.cannotMoveTask) { try await repository.perform(move) }
-        #expect(try await stored(h) == before)
+        try await repository.perform(move)
+        #expect(try await h.task("weekly")?.isDeleted == true)
+        #expect(try await sent(h).contains { $0.field == "recurrence" && $0.value == .string("every week") })
 
         let theirs = try #require(try await h.task("theirs"))
         try await repository.perform(try #require(Command.move(theirs, toProject: "garden")))
@@ -458,22 +473,17 @@ struct LiveEncryptedWriteGuardTests {
 
     // MARK: - Undo
 
-    @Test("Undo of a sent stop of a series is refused and stays available", arguments: StoreKind.allCases)
+    @Test("Undo of a sent stop uploads the original rule", arguments: StoreKind.allCases)
     func undoStoppedRepeat(kind: StoreKind) async throws {
         let (h, repository, _) = try await session(kind)
         let series = try #require(try await h.task("series"))
-        // Stopping is sendable; giving the rule back is not.
         let stop = try await repository.perform(
             try #require(Command.setRepeat(series, to: nil, today: Self.day)))
         #expect(try await sent(h).map(\.field) == ["recurrence"])
         try await attempt(h)
-        let before = try await stored(h)
-        for _ in 0..<2 {
-            await #expect(throws: CommandError.unsupported("series", .encryptedValue)) {
-                try await repository.undo(stop)
-            }
-        }
-        #expect(try await stored(h) == before)
+        try await repository.undo(stop)
+        #expect(try await h.task("series")?.serverFacts.recurrence == "every week")
+        #expect(try await sent(h).contains { $0.field == "recurrence" && $0.value == .string("every week") })
         try await expectSafeTitle(h, repository)
     }
 
@@ -561,6 +571,8 @@ struct LiveEncryptedWriteGuardTests {
         }
     }
 
+    /// The planning fields, labels, location, assignee, subtasks and comments are in
+    /// ``LiveSharedEditApprovalTests``.
     @Test("A confirmed shared edit, completion and creation and their undo can still be sent")
     func confirmedSharedEdits() async throws {
         let (h, repository, asked) = try await session()
@@ -614,7 +626,7 @@ struct LiveEncryptedWriteGuardTests {
         try await sent(h)
     }
 
-    @Test("The repair of stored dates leaves a date whose reminder it could not send", arguments: [true, false])
+    @Test("A stored date is repaired together with its reminder", arguments: [true, false])
     func dateRepair(encrypted: Bool) async throws {
         let (h, repository, _) = try await session(encrypted: encrypted)
         // Today, 16 December 2026, as a device set to the Buddhist calendar stored it.
@@ -623,15 +635,9 @@ struct LiveEncryptedWriteGuardTests {
         await h.repository.refresh()
         try #require(try await h.task("timed")?.due == wrong)
         let report = try #require(try await repository.repairStoredDatesOnce())
-        if encrypted {
-            #expect(report.repaired.isEmpty)
-            #expect(report.left.map(\.taskID) == ["timed"])
-            #expect(try await h.outbox().isEmpty)
-            #expect(try await h.task("timed")?.due == wrong)
-        } else {
-            #expect(report.repaired.map(\.taskID) == ["timed"])
-            #expect(try await h.outbox().contains { $0.entity == .reminder("relative") })
-        }
+        #expect(report.repaired.map(\.taskID) == ["timed"])
+        #expect(try await h.outbox().contains { $0.entity == .reminder("relative") })
+        if encrypted { try await sent(h) }
     }
 }
 #endif

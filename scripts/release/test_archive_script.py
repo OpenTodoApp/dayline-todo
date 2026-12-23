@@ -157,8 +157,16 @@ info = plistlib.loads((bundle / "Contents" / "Info.plist" if is_mac else bundle 
 entitlements = {}
 if "OpenTodoAppGroup" in info:
     entitlements["com.apple.security.application-groups"] = [info["OpenTodoAppGroup"]]
+# Time Sensitive Notifications (issue #44): the iPhone and Mac app have them, the Watch app and the
+# extensions don't. FAKE_TIME_SENSITIVE names the bundles that get them instead.
+if bundle.name in os.environ.get("FAKE_TIME_SENSITIVE", "Dayline.app").split():
+    entitlements["com.apple.developer.usernotifications.time-sensitive"] = True
 if is_mac:
     entitlements["com.apple.security.app-sandbox"] = True
+    # The microphone (issue #11): only the app has it. FAKE_AUDIO_INPUT names the bundles that get it
+    # instead.
+    if bundle.name in os.environ.get("FAKE_AUDIO_INPUT", "Dayline.app").split():
+        entitlements["com.apple.security.device.audio-input"] = True
     if bundle.suffix == ".app":
         entitlements["com.apple.security.network.client"] = True
         # No application identifier: like a real archive made with automatic signing, the app is
@@ -271,6 +279,25 @@ fi
         # Every check runs before the first upload.
         self.assertLess(result.stdout.index("[macos] Checking the archive"), result.stdout.index("Uploading"))
 
+    def test_local_archives_use_only_installed_profiles_and_never_export(self) -> None:
+        result = self.run_script("--local-archives-only", "--build-number", BUILD,
+                                 OPENTODO_ASC_ISSUER_ID_FILE="/does/not/exist")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(self.xcodebuild_calls("archive")), 2)
+        self.assertTrue((self.out() / "revision").is_file())
+        for platform in ("ios", "macos"):
+            self.assertTrue((self.out() / f"{platform}-checks.txt").is_file())
+        for flag in ("-allowProvisioningUpdates", "-authenticationKeyPath", "-exportArchive"):
+            self.assertFalse(self.xcodebuild_calls(flag))
+        self.assertIn("Distribution signing remains unverified", result.stdout)
+
+    def test_local_archives_refuse_upload_in_either_argument_order(self) -> None:
+        for arguments in (("--local-archives-only", "--upload-only"), ("--upload-only", "--local-archives-only")):
+            result = self.run_script(*arguments, "--build-number", BUILD)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("exclude each other", result.stderr)
+        self.assertFalse(self.calls.exists())
+
     def test_missing_mac_framework_prevents_upload(self) -> None:
         result = self.run_script("--build-number", BUILD, FAKE_MISSING_SQLCIPHER="1")
         self.assertNotEqual(result.returncode, 0)
@@ -313,6 +340,46 @@ fi
         self.assertIn("FAIL  macos: app declares a Keychain access group", result.stdout)
         self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
         self.assert_signing_values_hidden(result)
+
+    def test_archives_without_time_sensitive_notifications_upload_nothing(self) -> None:
+        # Issue #44: the export keeps the archive's entitlements, so nothing adds them later.
+        for build, platform in ((BUILD, "ios"), ("43", "macos")):
+            with self.subTest(platform=platform):
+                result = self.run_script("--build-number", build, "--platform", platform, FAKE_TIME_SENSITIVE="")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+                self.assertIn(f"FAIL  {platform}: app has Time Sensitive Notifications", result.stdout)
+                self.assertIn("nothing was uploaded", result.stderr)
+                self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+                self.assert_signing_values_hidden(result)
+
+    def test_an_extension_with_time_sensitive_notifications_uploads_nothing(self) -> None:
+        for build, platform, bundle, label in (
+            (BUILD, "ios", "OpenTodoWidgets.appex", "widget extension"),
+            ("43", "ios", "OpenTodoWatchComplication.appex", "Watch complication"),
+            ("44", "macos", "OpenTodoShare.appex", "Share extension"),
+        ):
+            with self.subTest(platform=platform, bundle=bundle):
+                result = self.run_script(
+                    "--build-number", build, "--platform", platform, FAKE_TIME_SENSITIVE=f"Dayline.app {bundle}")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+                self.assertIn(f"FAIL  {platform}: {label} has no Time Sensitive Notifications", result.stdout)
+                self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+
+    def test_a_mac_archive_with_the_wrong_microphone_entitlements_uploads_nothing(self) -> None:
+        # Issue #11: the app needs audio input for Ramble, and no extension may have it.
+        for build, bundles, line in (
+            (BUILD, "", "app may use the microphone"),
+            ("43", "Dayline.app OpenTodoShare.appex", "Share extension has no microphone entitlement"),
+        ):
+            with self.subTest(bundles=bundles):
+                result = self.run_script("--build-number", build, "--platform", "macos", FAKE_AUDIO_INPUT=bundles)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+                self.assertIn(f"FAIL  macos: {line}", result.stdout)
+                self.assertIn("nothing was uploaded", result.stderr)
+                self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
 
     def test_without_an_expected_bundle_id_the_comparison_is_reported_as_skipped(self) -> None:
         result = self.run_script("--build-number", BUILD, "--platform", "macos")

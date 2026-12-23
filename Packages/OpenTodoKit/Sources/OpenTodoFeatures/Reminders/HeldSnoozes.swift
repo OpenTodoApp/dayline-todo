@@ -11,8 +11,9 @@ import OpenTodoModel
 /// dropped when their time has passed, when the account signs out or becomes restricted, and
 /// when reminders are turned off.
 ///
-/// **Content:** IDs and times. The title, project, due date and buttons are read again from
-/// the account's own data when the snooze comes back.
+/// **Content:** IDs, times and the snooze button. The title, project, due date and buttons are
+/// read again from the account's own data when the snooze comes back, and so is whether it is
+/// Time Sensitive (issue #44): the setting may have changed meanwhile.
 struct HeldSnoozes {
     private var entries: [AccountID: [ReminderID: HeldSnooze]] = [:]
     private var files: HeldSnoozeFiles?
@@ -48,7 +49,7 @@ struct HeldSnoozes {
             entries[account, default: [:]][snooze.reminder.reminderID] = HeldSnooze(
                 reminderID: snooze.reminder.reminderID, taskID: snooze.taskID,
                 remindedAt: snooze.reminder.fireAtMilliseconds,
-                until: Int64((snooze.fireAt.timeIntervalSince1970 * 1_000).rounded()))
+                until: Int64((snooze.fireAt.timeIntervalSince1970 * 1_000).rounded()), choice: snooze.choice)
         }
         save(account)
     }
@@ -89,12 +90,16 @@ struct HeldSnoozes {
     /// what `snapshot` holds (``SnoozeCheck``).
     func returning(
         to account: AccountID?, in snapshot: ReminderSnapshot, now: Date, showsTitles: Bool,
-        moves: ReminderMovePolicy?
+        allowsTimeSensitive: Bool, moves: ReminderMovePolicy?
     ) -> [SnoozedReminderRequest] {
         guard let account, let held = entries[account] else { return [] }
-        let check = SnoozeCheck(snapshot, account: account, showsTitles: showsTitles, moves: moves)
+        let check = SnoozeCheck(
+            snapshot, account: account, showsTitles: showsTitles, allowsTimeSensitive: allowsTimeSensitive,
+            moves: moves)
         return held.values.filter { $0.untilDate > now }.sorted { $0.reminderID < $1.reminderID }.compactMap {
-            check.snooze(of: $0.reminderID, taskID: $0.taskID, remindedAt: $0.remindedAt, until: $0.untilDate)
+            check.snooze(
+                of: $0.reminderID, taskID: $0.taskID, remindedAt: $0.remindedAt, until: $0.untilDate,
+                choice: $0.choice)
         }
     }
 }

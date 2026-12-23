@@ -1,4 +1,4 @@
-<!-- keywords: non sincronizza, problema di sincronizzazione, bloccato, attività mancanti, modifica rifiutata, errore, riprova, dati vecchi, non riuscito -->
+<!-- keywords: non sincronizza, problema di sincronizzazione, bloccato, attività mancanti, modifica rifiutata, errore, riprova, dati vecchi, non riuscito, modifiche non sincronizzate, scartare modifiche, server ripristinato, backup, progetto condiviso scomparso -->
 
 # Risolvi i problemi di sincronizzazione
 
@@ -38,9 +38,27 @@ Riguarda gli account con crittografia end-to-end. Se Dayline non può inviare un
 3. Se viene ancora proposto **Rivedi modifica non sincronizzata**, copia prima il testo completo dall’attività. La revisione potrebbe mostrarne solo l’inizio.
 4. Nella revisione, scegli **Annulla** per conservare la modifica o **Scarta modifica** per ripristinare l’ultimo valore sincronizzato. Una modifica scartata non si può recuperare, e una versione già condivisa resta condivisa.
 
-Non tutte le modifiche si possono rivedere. Se la sincronizzazione resta in pausa, [ottieni assistenza](get-support.md) prima di uscire dall’account o eliminare l’app.
+Se invece il messaggio propone **Rivedi modifiche non sincronizzate**, segui i passaggi della sezione successiva. Non tutte le modifiche si possono rivedere. Se la sincronizzazione resta in pausa, [ottieni assistenza](get-support.md) prima di uscire dall’account o eliminare l’app.
 
-In questi account alcuni controlli mancano o sono disattivati perché la sincronizzazione crittografata non li supporta ancora. Usa l’app web di OpenTodo per scrivere commenti, cambiare promemoria, impostare ripetizioni e completare o saltare attività ripetute. In Dayline non puoi cambiare nemmeno **Mostra attività assegnate ad altri**, **Completa le sottoattività con l’attività principale** e l’ordine manuale di **Oggi** e **In programma**.
+In questi account si sincronizzano anche i commenti, le ripetizioni e i promemoria. Lo stesso vale per **Mostra attività assegnate ad altri**, **Completa le sottoattività con l’attività principale** e l’ordine manuale di **Oggi** e **In programma**. Alcune modifiche non sono ancora supportate, soprattutto nei progetti condivisi. Dayline non le salva. Falle nell’app web di OpenTodo. Consulta [Lavora nei progetti condivisi](shared-projects.md) e [Ripeti un’attività](repeating-tasks.md).
+
+## Modifiche non sincronizzate collegate tra loro
+
+Alcune modifiche si possono scartare solo insieme, per esempio un’attività creata offline e le sue sottoattività. In questo caso il messaggio propone **Rivedi modifiche non sincronizzate**.
+
+1. Scegli **Rivedi modifiche non sincronizzate**. La revisione mostra ogni modifica per intero e il valore che ogni campo riavrà. **Mostra testo completo** apre un testo lungo.
+2. Scegli **Copia tutte le modifiche** e incolla il testo in un posto sicuro. La copia resta su questo dispositivo e non passa agli altri tuoi dispositivi. Se la revisione si chiude quando cambi app, riaprila. Non si perde nulla.
+3. Scegli **Scarta tutte le modifiche** e conferma. Per conservare le modifiche, scegli **Annulla**.
+
+Dayline scarta tutte queste modifiche o nessuna. Se qualcosa è cambiato da quando hai aperto la revisione, non viene scartato nulla. Un’attività della revisione che esiste solo su questo dispositivo viene rimossa. Le modifiche scartate non si possono recuperare, e cambia solo questo dispositivo. Ciò che è già condiviso non viene rimosso. Poi Dayline sincronizza di nuovo e può proporre altre modifiche da rivedere.
+
+Dalla revisione non puoi inviare né approvare nulla, e Dayline non approva mai una modifica al posto tuo. Se una modifica in un progetto condiviso non è più approvata, copiala, scartala e inseriscila di nuovo. Dayline ti chiede conferma prima di condividerla.
+
+## Progetti condivisi scomparsi dopo il ripristino del server
+
+Quando un server viene ripristinato da un backup, il tuo account può perdere l’accesso a progetti che altri hanno condiviso con te. In questo caso Dayline rimuove quei progetti da questo dispositivo. Sopra i tuoi elenchi compare il messaggio: **Alcuni progetti condivisi sono stati rimossi da questo dispositivo.**
+
+Il messaggio non indica quali progetti sono. Se ti servono ancora, chiedi l’accesso al proprietario del progetto o a quello del tuo server. **Ignora** nasconde solo il messaggio e non ripristina i progetti. Quando avrai di nuovo accesso, compariranno dopo la sincronizzazione successiva. Se perdi l’accesso per un altro motivo, i progetti scompaiono senza questo messaggio.
 
 ## Un’attività manca su un dispositivo
 

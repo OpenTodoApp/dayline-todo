@@ -13,6 +13,10 @@ import WatchConnectivity
 /// | Watch → iPhone | `transferUserInfo`, plus `sendMessage` if reachable | commands, oldest first |
 /// | iPhone → Watch | `transferUserInfo`, plus `sendMessage` if reachable | ``Ack``              |
 /// | Watch → iPhone | `sendMessage` if reachable                       | ``WatchSnapshotRequest`` |
+/// | Watch → iPhone | `sendMessage` and the reply to it                | ``ProtectedWatchRequest``, ``ProtectedWatchReply`` |
+/// | iPhone → Watch | `sendMessage` if reachable                       | ``ProtectedWatchNotice`` |
+///
+/// The last two are for an encrypted account (issue #81): only messages the system does not keep.
 ///
 /// Every message is a versioned ``WatchEnvelope``, decoded here and handed to the model
 /// as a ``WatchInbound``; the model's ``WatchTodayStore`` ignores messages of another
@@ -29,6 +33,11 @@ final class WatchConnectivityLink: WatchPhoneLink {
 
     @ObservationIgnored var inboundHandler: (@MainActor (WatchInbound) -> Void)?
     @ObservationIgnored var reachabilityHandler: (@MainActor (Bool) -> Void)?
+    @ObservationIgnored var noticeHandler: (@MainActor (ProtectedWatchNotice) -> Void)?
+
+    /// How long ``ask(_:)`` waits. A message can start the iPhone app, which then opens the
+    /// account and checks it first.
+    private static let answerLimit: Duration = .seconds(15)
 
     @ObservationIgnored private var queuedCommandIDs: Set<CommandID> = []
     @ObservationIgnored private let session: WCSession
@@ -74,11 +83,8 @@ final class WatchConnectivityLink: WatchPhoneLink {
         if delivery.needsGuaranteedDelivery {
             // The new batch starts with the oldest unconfirmed command. Only this head
             // needs a queued transfer. Later commands wait for acknowledgements.
+            cancelQueuedCommands()
             queuedCommandIDs = Set(delivery.unconfirmedCommandIDs)
-            for transfer in session.outstandingUserInfoTransfers
-            where WatchEnvelope(dictionary: transfer.userInfo)?.knownKind == .commands {
-                transfer.cancel()
-            }
             session.transferUserInfo(message)
         }
         if session.isReachable {
@@ -96,6 +102,39 @@ final class WatchConnectivityLink: WatchPhoneLink {
         session.sendMessage(envelope.dictionary, replyHandler: nil, errorHandler: nil)
     }
 
+    func cancelQueuedCommands() {
+        queuedCommandIDs = []
+        guard session.activationState == .activated else { return }
+        for transfer in session.outstandingUserInfoTransfers
+        where WatchEnvelope(dictionary: transfer.userInfo)?.knownKind == .commands {
+            transfer.cancel()
+        }
+    }
+
+    func ask(_ request: ProtectedWatchRequest) async -> ProtectedWatchReply? {
+        guard session.activationState == .activated, session.isReachable,
+            let envelope = try? WatchEnvelope.protected(.request(request))
+        else { return nil }
+        return await withCheckedContinuation { continuation in
+            let answer = PendingAnswer(continuation)
+            // Called on a queue of WatchConnectivity's, so not on the main actor.
+            session.sendMessage(
+                envelope.dictionary,
+                replyHandler: { @Sendable message in
+                    if case let .reply(reply)? = WatchEnvelope(dictionary: message)?.protectedMessage {
+                        answer.finish(reply)
+                    } else {
+                        answer.finish(nil)
+                    }
+                },
+                errorHandler: { @Sendable _ in answer.finish(nil) })
+            Task {
+                try? await Task.sleep(for: Self.answerLimit)
+                answer.finish(nil)
+            }
+        }
+    }
+
     // MARK: Events from the session delegate
 
     fileprivate func activated(lastContext: WatchInbound?, isReachable: Bool) {
@@ -111,12 +150,34 @@ final class WatchConnectivityLink: WatchPhoneLink {
         reachabilityHandler?(reachable)
     }
 
+    fileprivate func handle(_ notice: ProtectedWatchNotice) {
+        noticeHandler?(notice)
+    }
+
     fileprivate func handle(_ inbound: WatchInbound) {
         inboundHandler?(inbound)
         if case let .ack(ack) = inbound, queuedCommandIDs.remove(ack.id) != nil, queuedCommandIDs.isEmpty {
             // Receiving the whole head of the queue makes another batch eligible, also in the background.
             reachabilityHandler?(isPhoneReachable)
         }
+    }
+}
+
+/// Whoever waits for the reply to one message: the reply, an error or the time limit, whichever
+/// comes first.
+private final class PendingAnswer: Sendable {
+    private let continuation: Mutex<CheckedContinuation<ProtectedWatchReply?, Never>?>
+
+    init(_ continuation: CheckedContinuation<ProtectedWatchReply?, Never>) {
+        self.continuation = Mutex(continuation)
+    }
+
+    func finish(_ reply: ProtectedWatchReply?) {
+        let waiting = continuation.withLock { continuation in
+            defer { continuation = nil }
+            return continuation
+        }
+        waiting?.resume(returning: reply)
     }
 }
 
@@ -160,6 +221,11 @@ private final class SessionDelegate: NSObject, WCSessionDelegate, Sendable {
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        if case let .notice(notice)? = WatchEnvelope(dictionary: message)?.protectedMessage {
+            let link = link
+            onMainActor { link.handle(notice) }
+            return
+        }
         forward(WatchEnvelope.decode(message))
     }
 

@@ -51,6 +51,26 @@ Dayline doesn't split a series. It acts on one piece at a time: the last occurre
 
 A later piece can end up on a date that an earlier piece has already used, for example when two devices change them at the same time. After the next pull it moves to its own next free date. This also applies to the last date of an earlier piece, which ends without a record. The earlier piece stays as it is.
 
+## Encrypted accounts
+
+Refs [#81](https://github.com/OpenTodoApp/dayline-todo/issues/81). An unlocked encrypted account completes, skips, undoes and repairs its personal repeating tasks as described above. The differences come from what the server can't read.
+
+**What is sent.** A completion or skip names the task ID, the date and the completion time, and reading dates for a repair names the task ID and two dates. Neither carries a title, note or other content. Undo and repair are ordinary changes that go through the encrypted transport.
+
+**Which session.** These requests use the account's open session. Before each one Dayline reads the profile again and checks the user, the encryption setting, the key and its version. For a completion or skip it also checks the server version. A locked or closed session sends nothing. If the account is locked while a request is under way, the answer is thrown away, and Retry looks for the result first.
+
+**Text of the record.** A ciphertext belongs to one task ID, so the server leaves title and notes out of the record it writes ([upstream, version 1.25.1](https://github.com/OpenTodoApp/OpenTodo/blob/v1.25.1/docs/e2ee.md)). After the pull Dayline copies both from the series and encrypts them for the record. Until that change is sent, other devices show the record without a title. A note document arrives as its plain text. A note that would be too large once encrypted is left out.
+
+| Case | Result |
+| --- | --- |
+| Series in a shared project | Complete, Skip and repair are refused. Writes to shared projects need an approval that doesn't cover repeating tasks |
+| Series with a location, an app link (`origin`), a requester, calendar extras or text in a custom field or appended note | Complete and Skip are refused. Upstream documents only title and notes as left out. If the server copied another ciphertext, no device could open it, and Dayline's sync would stop |
+| Server older than 1.25.1, or of unknown version | Complete and Skip are refused with the version needed. Older servers were not checked |
+| Undo of a series or record with relative or deadline reminders | Refused as a whole. The encrypted transport doesn't write reminders yet |
+| Repair of a series with such reminders | Writes nothing and tries again after the next pull |
+| Undo while the encrypted transport doesn't write `skipped` | The record goes to the Trash and stays listed there. Upstream's marker would hide it |
+| Undo that has to restore or clear `skipped` on a record that existed before | Refused |
+
 ## Known limitations
 
 - **Watch compatibility.** The [current Watch and iPhone apps](watch-lists.md) check the occurrence date shown before completing a repeating task. A queued change from an older Watch, an older iPhone receiver or a row without a due date can still rely on the tap time alone. That check can miss a series that advanced shortly before delivery.
@@ -86,5 +106,7 @@ python3 scripts/qa/multi_server_loopback.py "$OPENTODO_1251" --recurrence
 ```
 
 The same run sets server A to Pacific/Kiritimati and the phone repository to Pacific/Honolulu, exactly one calendar day apart. For a second series due in the future, Skip and Complete each move to two days after the server’s date. The test checks the date and Undo on a second replica. The server process and repository use explicit time zones and leave the Mac settings alone.
+
+For encrypted accounts, `LiveEncryptedOccurrenceTests` covers completed and skipped occurrences, a skipped habit, the end of a series, undo and redo, lost answers, a lock before and during a request, repair, the Watch path and each refusal in the table above. `EncryptedAccountSessionTests` covers the checks of the session around a request. The simulated server leaves title and notes out as upstream documents. These tests have not been run yet, and no encrypted account on a real 1.25.1 server was used. Before release, check there which fields a record carries, that a record of an Inbox task has a `project_id` (without one Dayline can't tell that it is personal, so it refuses Undo and leaves the text out), and that a series with a location is safe to allow.
 
 The widget marks repeating series as unavailable for completion. The intake refuses an old widget command even if the series has advanced to another day. See `ExtensionIntakeTests` and the shared Today publisher tests. A paired Watch remains to be tested.

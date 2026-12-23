@@ -40,15 +40,29 @@ package struct BlockedTextDiscard: Sendable, Equatable {
     }
 }
 
+/// A keyed digest of everything a discard ticket was found with. The key lives only as long
+/// as the process, so a ticket never outlives it and reveals nothing about the content.
+struct DiscardSeal {
+    private static let key = SymmetricKey(size: .bits256)
+    private var mac = HMAC<SHA256>(key: Self.key)
+
+    /// Every part carries its length, so that no two lists of parts read the same.
+    mutating func add(_ tag: String, _ parts: [Data]) {
+        for part in [Data(tag.utf8)] + parts {
+            withUnsafeBytes(of: UInt64(part.count).bigEndian) { mac.update(data: Data($0)) }
+            mac.update(data: part)
+        }
+    }
+
+    func finalize() -> Data { Data(mac.finalize()) }
+}
+
 /// The checks both steps of a discard run, always in one transaction of the account's store.
 enum BlockedTextDiscardCheck {
     /// `sync_meta` key of the encrypted-account marker (`AccountBoundDatabase.encryptionMarker`
     /// in OpenTodoRepository), and the only value it is ever written with.
     static let encryptionMarkerKey = "requires_encrypted_sync"
     static let encryptionMarkerValue = Data([1])
-
-    /// Lives only as long as the process: a ticket never outlives it.
-    private static let sealKey = SymmetricKey(size: .bits256)
 
     /// Which edit a ticket is for. The two never share a check that decides the scope.
     enum Purpose {
@@ -160,13 +174,8 @@ enum BlockedTextDiscardCheck {
             observation = seen
         }
 
-        var mac = HMAC<SHA256>(key: sealKey)
-        func add(_ tag: String, _ parts: [Data]) {
-            for part in [Data(tag.utf8)] + parts {
-                withUnsafeBytes(of: UInt64(part.count).bigEndian) { mac.update(data: Data($0)) }
-                mac.update(data: part)
-            }
-        }
+        var seal = DiscardSeal()
+        func add(_ tag: String, _ parts: [Data]) { seal.add(tag, parts) }
         func utf8(_ text: String) -> Data { Data(text.utf8) }
         func number(_ value: Int64) -> Data { utf8(String(value)) }
         add(observation == nil ? "dayline.discard-oversized-text.v1" : "dayline.discard-revoked-shared-text.v1", [])
@@ -206,7 +215,7 @@ enum BlockedTextDiscardCheck {
             }
         }
         return BlockedTextDiscard(
-            isTitle: field == .title, taskID: taskID, opID: op.id, observation: observation, seal: Data(mac.finalize()))
+            isTitle: field == .title, taskID: taskID, opID: op.id, observation: observation, seal: seal.finalize())
     }
 
     /// Personal on every relationship, alone and reaching no shared project, with no sharing

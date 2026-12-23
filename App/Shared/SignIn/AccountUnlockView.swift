@@ -374,6 +374,9 @@ protocol PausedSyncSession: AnyObject {
     var blockedEditID: UUID? { get }
     func reviewBlockedEdit(_ id: UUID) async -> BlockedEditReview?
     func discardBlockedEdit(_ review: BlockedEditReview) async -> Bool
+    var blockedGroupID: UUID? { get }
+    func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview?
+    func discardBlockedGroup(_ review: BlockedGroupReview) async -> Bool
     func retryPausedSync() async
 }
 
@@ -467,6 +470,7 @@ struct EncryptedSyncPausedBanner: View {
                 Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
                 BlockedEditButton(session: session)
             }
+            BlockedGroupButton(session: session)
             Button {
                 Task { await session.retryPausedSync() }
             } label: {
@@ -496,7 +500,7 @@ private struct BannerLayout: Layout {
 extension View {
     /// Two text buttons sit one above the other in the banner: each is 44 points tall on
     /// iPhone and iPad. The Mac keeps its push buttons.
-    @ViewBuilder fileprivate func pausedBannerHitArea() -> some View {
+    @ViewBuilder func pausedBannerHitArea() -> some View {
         #if os(iOS)
         frame(minWidth: 44, minHeight: 44)
             .contentShape(.rect)
@@ -644,6 +648,16 @@ private struct BlockedEditButton: View {
     }
 }
 
+extension View {
+    /// Asks over this view whether a task may go to the members of a shared project. For a sheet
+    /// that saves tasks while it is open: its window can't ask under it, and the save would wait
+    /// for an answer nobody can give.
+    @ViewBuilder
+    func asksBeforeSharingTasks(_ prompt: SharedDisclosurePrompt?) -> some View {
+        if let prompt { modifier(DisclosureHost(prompt: prompt)) } else { self }
+    }
+}
+
 /// Register only visible, unlocked windows. A dismissed sheet never grants permission.
 private struct DisclosureHost: ViewModifier {
     let prompt: SharedDisclosurePrompt
@@ -679,6 +693,7 @@ private struct DisclosureHost: ViewModifier {
                                 Text("Shared project", tableName: "AccountUnlock")
                             }
                             if request.isTextEdit || request.isCreation {
+                                DisclosureDetails(request: request)
                                 if let notes = request.editedNotes, !notes.isEmpty {
                                     Text(verbatim: notes).privacySensitive()
                                 } else if request.clearsNotes {
@@ -723,9 +738,18 @@ private struct DisclosureHost: ViewModifier {
                             }
                         }
                         Section {
-                            Text(
-                                "Project members and the server can read these tasks and their notes without end-to-end encryption.",
-                                tableName: "AccountUnlock")
+                            switch request.comment?.action {
+                            case .add?, .restore?:
+                                Text(
+                                    "Project members and the server can read this comment without end-to-end encryption.",
+                                    tableName: "AccountUnlock")
+                            case .delete?:
+                                Text("The comment is deleted for every project member.", tableName: "AccountUnlock")
+                            case nil:
+                                Text(
+                                    "Project members and the server can read these tasks and their notes without end-to-end encryption.",
+                                    tableName: "AccountUnlock")
+                            }
                             if request.trashesPrivateCopy && request.count > 1 {
                                 Text(
                                     "Restoring the shared task and its subtasks moves all their private copies to Trash.",
@@ -738,7 +762,13 @@ private struct DisclosureHost: ViewModifier {
                             Button(role: .destructive) {
                                 prompt.answer(request, confirmed: true)
                             } label: {
-                                if request.isRestoration {
+                                if let comment = request.comment {
+                                    switch comment.action {
+                                    case .add: Text("Add Comment", tableName: "TaskDetail")
+                                    case .delete: Text("Delete Comment", tableName: "TaskDetail")
+                                    case .restore: Text("Restore", tableName: "Trash")
+                                    }
+                                } else if request.isRestoration {
                                     Text("Restore", tableName: "Trash")
                                 } else if request.isCreation {
                                     Text("Create and Share", tableName: "AccountUnlock")
@@ -772,6 +802,65 @@ private struct DisclosureHost: ViewModifier {
                 #endif
                 .onDisappear { prompt.answer(request, confirmed: false) }
             }
+    }
+}
+
+/// What a shared change sends besides the task's title, notes, date and priority: the parent of
+/// a new subtask, the planning fields, labels, location, duration and assignee, or a comment.
+private struct DisclosureDetails: View {
+    let request: SharedDisclosurePrompt.Presentation
+
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+
+    var body: some View {
+        if let parent = request.parent {
+            LabeledContent {
+                Text(verbatim: parent).privacySensitive()
+            } label: {
+                Text("Parent task", tableName: "AccountUnlock")
+            }
+        }
+        if let comment = request.comment {
+            Text(verbatim: comment.body).privacySensitive()
+            if !comment.mentions.isEmpty {
+                LabeledContent {
+                    Text(verbatim: comment.mentions.joined(separator: ", ")).privacySensitive()
+                } label: {
+                    Text("Mentions", tableName: "AccountUnlock")
+                }
+            }
+        }
+        ForEach(request.details, id: \.self) { item in
+            LabeledContent {
+                Text(
+                    verbatim: RefusedChangePresentation.text(
+                        of: item.value, now: Date(), calendar: calendar, locale: locale)
+                )
+                .privacySensitive()
+            } label: {
+                Text(verbatim: RefusedChangePresentation.title(of: item.field, locale: locale))
+            }
+        }
+        if request.changesEstimate {
+            LabeledContent {
+                if let minutes = request.estimate {
+                    Text(verbatim: DayTimelineText(locale: locale, calendar: calendar).length(minutes: minutes))
+                        .privacySensitive()
+                } else {
+                    Text("None", tableName: "Timeline")
+                }
+            } label: {
+                Text("Duration", tableName: "Timeline")
+            }
+        }
+        if let assignee = request.assignee {
+            LabeledContent {
+                TeamText.name(of: assignee).privacySensitive()
+            } label: {
+                TeamText.assignee
+            }
+        }
     }
 }
 

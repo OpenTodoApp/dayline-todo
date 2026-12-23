@@ -24,7 +24,7 @@ Open een taak, selecteer het plusteken en kies **Toegewezen aan**. Je eigen take
 
 Opmerkingen staan aan het einde van de taakgegevens. Iedereen in het project kan er een schrijven, ook wie het alleen mag bekijken. Je kunt je eigen opmerkingen verwijderen.
 
-Gebruikt je account end-to-end-versleuteling, dan toont Dayline opmerkingen, maar kan het geen nieuwe versturen. Schrijf en verwijder opmerkingen in de OpenTodo-webapp.
+Gebruikt je account end-to-end-versleuteling, dan kun je ook opmerkingen schrijven en verwijderen. Bij persoonlijke taken worden ze versleuteld voordat ze synchroniseren. Gedeelde projecten zijn niet versleuteld. Daarom vraagt Dayline het voordat het daar een opmerking verstuurt of verwijdert.
 
 ## Blijf op de hoogte van wijzigingen
 
@@ -40,4 +40,6 @@ Je hebt op beide plekken toestemming nodig om te bewerken. Gebruikt je account e
 
 Met de rol **Kijker** kun je taken lezen, maar niet wijzigen. Vraag de eigenaar van het project om een andere rol.
 
-Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline het voordat het een wijziging in een gedeeld project deelt, en ondersteunt het maar een paar wijzigingen: een eenvoudige taak toevoegen, de titel, notities, prioriteit of vervaldatum van een taak wijzigen, een taak voltooien of heropenen, en een taak erin of eruit verplaatsen. Gebruik de OpenTodo-webapp voor taken met een herhaling of herinnering en voor al het andere, zoals mensen toewijzen, labels wijzigen, subtaken toevoegen of taken verwijderen. Dayline bewaart niet-ondersteunde wijzigingen niet. Een niet-ondersteunde wijziging die al op synchronisatie wachtte, kan de synchronisatie van je hele account nog steeds pauzeren. Zie [Los synchronisatieproblemen op](fix-sync.md).
+Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline het voordat het een wijziging in een gedeeld project deelt. Dat geldt als je taken en subtaken toevoegt, voltooit of heropent, en als je de titel, notities, datum, duur, deadline, prioriteit, labels, locatie of toegewezen persoon wijzigt. Annuleer je, dan verandert er niets. Maak je een wijziging ongedaan die al is verstuurd, dan kan Dayline het opnieuw vragen. Je herinneringen zijn alleen van jou en worden niet gedeeld.
+
+Voor andere wijzigingen in gedeelde projecten heb je de OpenTodo-webapp nodig: herhalingen instellen of wijzigen, herhalende taken voltooien, overslaan of op een andere datum zetten, taken verwijderen, terugzetten of sorteren, ze naar een andere sectie of rechtstreeks naar een ander gedeeld project verplaatsen, en het project of de secties ervan bewerken. Dayline bewaart niet-ondersteunde wijzigingen niet. Een niet-ondersteunde wijziging die al op synchronisatie wachtte, kan de synchronisatie van je hele account nog steeds pauzeren. Zie [Los synchronisatieproblemen op](fix-sync.md).

@@ -850,8 +850,8 @@ final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
                 INSERT INTO tasks (id, title, notes, due_date, due_time, due_tz, priority, label_ids,
                     completed_at, deleted_at, project_id, section_id, parent_id, created_at, position,
                     recurrence, series_id, occurrence_date, skipped, has_note_doc, deadline, start, evening,
-                    location, day_part, sector, workspace_id, assignee_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    location, day_part, sector, workspace_id, assignee_id, estimate_minutes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET
                     title = excluded.title, notes = excluded.notes, due_date = excluded.due_date,
                     due_time = excluded.due_time, due_tz = excluded.due_tz,
@@ -864,7 +864,8 @@ final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
                     skipped = excluded.skipped, has_note_doc = excluded.has_note_doc,
                     deadline = excluded.deadline, start = excluded.start, evening = excluded.evening,
                     location = excluded.location, day_part = excluded.day_part, sector = excluded.sector,
-                    workspace_id = excluded.workspace_id, assignee_id = excluded.assignee_id
+                    workspace_id = excluded.workspace_id, assignee_id = excluded.assignee_id,
+                    estimate_minutes = excluded.estimate_minutes
                 """
         ).execute(
             arguments: [
@@ -879,7 +880,7 @@ final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
                 task.serverFacts.hasNoteDocument,
                 task.deadline?.description, task.start?.wireValue, task.evening,
                 task.location?.storageText, task.dayPart?.wireValue, task.sector?.wireValue,
-                task.workspaceID?.rawValue, task.assigneeID?.rawValue,
+                task.workspaceID?.rawValue, task.assigneeID?.rawValue, task.estimateMinutes,
             ]
         )
     }

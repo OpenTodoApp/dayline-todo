@@ -75,6 +75,15 @@ public struct WatchEnvelope: Hashable, Sendable {
         self.commandIDs = commandIDs
     }
 
+    /// A message that is not one of ``Kind``: the live ones of an encrypted account
+    /// (``protected(_:)``), which ``decode()`` never reads.
+    init(rawKind: String, body: Data) {
+        schemaVersion = WatchSchema.version
+        kind = rawKind
+        self.body = body
+        commandIDs = []
+    }
+
     /// A snapshot within the sender's byte budget (``WatchSchema/maximumSnapshotBodyBytes``,
     /// issue #405), so the Watch never gets one it would reject as too large. Titles longer
     /// than ``WatchSchema/maximumTitleBytes`` are shortened; if the body is still too

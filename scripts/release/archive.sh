@@ -5,7 +5,7 @@
 #
 # Usage (on a Mac with Xcode, from anywhere):
 #   scripts/release/archive.sh [--build-number <n>] [--platform ios|macos|all]
-#                              [--expect-bundle-id <id>] [--no-upload | --upload-only]
+#                              [--expect-bundle-id <id>] [--no-upload | --upload-only | --local-archives-only]
 #
 #   --build-number      CFBundleVersion of this build, for iPhone, iPad, Watch and Mac alike.
 #                       Default: the UTC time, <yyyymmdd>.<hhmm without leading zeros>, which
@@ -15,6 +15,8 @@
 #                       variable OPENTODO_EXPECT_BUNDLE_ID). The iOS and Mac apps must have
 #                       <id>, the Watch app <id>.watchkitapp: checked before archiving and
 #                       in the archives. A mismatch stops the script before any upload.
+#   --local-archives-only  Sign and check archives with installed profiles. No provisioning
+#                          updates, export or upload. No App Store Connect key is read.
 #   --no-upload         Export the signed builds into the output folder instead of uploading.
 #   --upload-only       Archive nothing: check the archives of an earlier run in
 #                       build/release/<n>/ again, then export and upload them. Needs
@@ -44,6 +46,7 @@ build_number=""
 platform="all"
 upload=1
 upload_only=0
+local_only=0
 expected_bundle_id="${OPENTODO_EXPECT_BUNDLE_ID:-}"
 
 usage() { awk 'NR == 1 { next } /^# Signing:/ { exit } { sub(/^# ?/, ""); print }' "$0"; }
@@ -69,6 +72,7 @@ while [[ $# -gt 0 ]]; do
         --build-number) [[ $# -ge 2 ]] || fail "--build-number needs a value"; build_number="$2"; shift 2 ;;
         --platform) [[ $# -ge 2 ]] || fail "--platform needs a value"; platform="$2"; shift 2 ;;
         --expect-bundle-id) [[ $# -ge 2 ]] || fail "--expect-bundle-id needs a value"; expected_bundle_id="$2"; shift 2 ;;
+        --local-archives-only) local_only=1; upload=0; shift ;;
         --no-upload) upload=0; shift ;;
         --upload-only) upload_only=1; shift ;;
         -h | --help) usage; exit 0 ;;
@@ -86,6 +90,7 @@ has_ios=0
 [[ "$platform" == macos ]] || has_ios=1
 
 if [[ $upload_only -eq 1 ]]; then
+    [[ $local_only -eq 0 ]] || fail "--upload-only and --local-archives-only exclude each other"
     [[ $upload -eq 1 ]] || fail "--upload-only and --no-upload exclude each other"
     [[ -n "$build_number" ]] || fail "--upload-only needs the --build-number of the archives in build/release/"
 fi
@@ -110,40 +115,45 @@ command -v xcodebuild >/dev/null 2>&1 || fail "xcodebuild not found"
 
 # App Store Connect API key: never printed, only its file's permissions are checked.
 auth=()
-issuer_id="${OPENTODO_ASC_ISSUER_ID:-}"
-if [[ -n "${OPENTODO_ASC_ISSUER_ID_FILE:-}" ]]; then
-    [[ -z "$issuer_id" ]] || fail "set OPENTODO_ASC_ISSUER_ID or OPENTODO_ASC_ISSUER_ID_FILE, not both"
-    issuer_file="$(absolute "$OPENTODO_ASC_ISSUER_ID_FILE")"
-    [[ -f "$issuer_file" ]] || fail "OPENTODO_ASC_ISSUER_ID_FILE is not a file"
-    if inside_repository "$issuer_file"; then
-        fail "keep the issuer ID file outside the repository"
-    fi
-    issuer_id="$(tr -d '[:space:]' <"$issuer_file")"
-    [[ -n "$issuer_id" ]] || fail "the file in OPENTODO_ASC_ISSUER_ID_FILE is empty"
-fi
-if [[ -n "${OPENTODO_ASC_KEY_PATH:-}${OPENTODO_ASC_KEY_ID:-}$issuer_id" ]]; then
-    [[ -n "${OPENTODO_ASC_KEY_PATH:-}" && -n "${OPENTODO_ASC_KEY_ID:-}" && -n "$issuer_id" ]] \
-        || fail "set all three of OPENTODO_ASC_KEY_PATH, OPENTODO_ASC_KEY_ID, OPENTODO_ASC_ISSUER_ID (or OPENTODO_ASC_ISSUER_ID_FILE), or none"
-    key_path="$(absolute "$OPENTODO_ASC_KEY_PATH")"
-    [[ -f "$key_path" ]] || fail "OPENTODO_ASC_KEY_PATH is not a file"
-    if inside_repository "$key_path"; then
-        fail "keep the App Store Connect key outside the repository"
-    fi
-    # Group and others must have no access: -rw------- (mode 600) or stricter. ls, because
-    # stat's options differ between macOS and Linux (the script's tests run on Linux).
-    # shellcheck disable=SC2012
-    key_permissions="$(ls -ld "$key_path" | cut -c 1-10)"
-    if [[ "${key_permissions:4:6}" != "------" ]]; then
-        warn "the API key file has permissions $key_permissions; restrict it with: chmod 600 \"$key_path\""
-    fi
-    [[ "$issuer_id" =~ ^[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$ ]] \
-        || warn "the issuer ID does not look like one (a UUID, shown above the Team Keys in App Store Connect)"
-    auth=(-authenticationKeyPath "$key_path"
-        -authenticationKeyID "$OPENTODO_ASC_KEY_ID"
-        -authenticationKeyIssuerID "$issuer_id")
-    echo "Signing in to App Store Connect with the API key from the environment (it needs role Admin)."
+if [[ $local_only -eq 1 ]]; then
+    echo "Local archive checks only. Using installed signing profiles."
 else
-    echo "Signing in to App Store Connect with the Apple ID in Xcode › Settings › Accounts."
+    issuer_id="${OPENTODO_ASC_ISSUER_ID:-}"
+    if [[ -n "${OPENTODO_ASC_ISSUER_ID_FILE:-}" ]]; then
+        [[ -z "$issuer_id" ]] || fail "set OPENTODO_ASC_ISSUER_ID or OPENTODO_ASC_ISSUER_ID_FILE, not both"
+        issuer_file="$(absolute "$OPENTODO_ASC_ISSUER_ID_FILE")"
+        [[ -f "$issuer_file" ]] || fail "OPENTODO_ASC_ISSUER_ID_FILE is not a file"
+        if inside_repository "$issuer_file"; then
+            fail "keep the issuer ID file outside the repository"
+        fi
+        issuer_id="$(tr -d '[:space:]' <"$issuer_file")"
+        [[ -n "$issuer_id" ]] || fail "the file in OPENTODO_ASC_ISSUER_ID_FILE is empty"
+    fi
+    if [[ -n "${OPENTODO_ASC_KEY_PATH:-}${OPENTODO_ASC_KEY_ID:-}$issuer_id" ]]; then
+        [[ -n "${OPENTODO_ASC_KEY_PATH:-}" && -n "${OPENTODO_ASC_KEY_ID:-}" && -n "$issuer_id" ]] \
+            || fail "set all three of OPENTODO_ASC_KEY_PATH, OPENTODO_ASC_KEY_ID, OPENTODO_ASC_ISSUER_ID (or OPENTODO_ASC_ISSUER_ID_FILE), or none"
+        key_path="$(absolute "$OPENTODO_ASC_KEY_PATH")"
+        [[ -f "$key_path" ]] || fail "OPENTODO_ASC_KEY_PATH is not a file"
+        if inside_repository "$key_path"; then
+            fail "keep the App Store Connect key outside the repository"
+        fi
+        # Group and others must have no access: -rw------- (mode 600) or stricter. ls, because
+        # stat's options differ between macOS and Linux (the script's tests run on Linux).
+        # shellcheck disable=SC2012
+        key_permissions="$(ls -ld "$key_path" | cut -c 1-10)"
+        if [[ "${key_permissions:4:6}" != "------" ]]; then
+            warn "the API key file has permissions $key_permissions; restrict it with: chmod 600 \"$key_path\""
+        fi
+        [[ "$issuer_id" =~ ^[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}$ ]] \
+            || warn "the issuer ID does not look like one (a UUID, shown above the Team Keys in App Store Connect)"
+        auth=(-authenticationKeyPath "$key_path"
+            -authenticationKeyID "$OPENTODO_ASC_KEY_ID"
+            -authenticationKeyIssuerID "$issuer_id")
+        echo "Signing in to App Store Connect with the API key from the environment (it needs role Admin)."
+    else
+        echo "Signing in to App Store Connect with the Apple ID in Xcode › Settings › Accounts."
+    fi
+    auth=(-allowProvisioningUpdates ${auth[@]+"${auth[@]}"})
 fi
 
 out="build/release/$build_number"
@@ -271,7 +281,7 @@ for p in "${platforms[@]}"; do
         echo "[$p] Archiving build $build_number..."
         run_logged "$work/$p-archive.log" archive "${project[@]}" -configuration Release \
             -destination "$destination" -archivePath "$archive" -derivedDataPath "$derived_data" \
-            -allowProvisioningUpdates ${auth[@]+"${auth[@]}"} CURRENT_PROJECT_VERSION="$build_number"
+            ${auth[@]+"${auth[@]}"} CURRENT_PROJECT_VERSION="$build_number"
         echo "[$p] Archive: $archive"
     fi
 
@@ -321,6 +331,11 @@ if [[ $upload -eq 1 ]]; then
     python3 scripts/release/release_gate.py || fail "Release CI must pass before upload"
 fi
 
+if [[ $local_only -eq 1 ]]; then
+    echo "Local archives checked in $out. Distribution signing remains unverified. No export or upload."
+    exit 0
+fi
+
 declare -a results=()
 for p in "${platforms[@]}"; do
     archive="$out/OpenTodo-$p.xcarchive"
@@ -331,7 +346,7 @@ for p in "${platforms[@]}"; do
     fi
     if ! run_logged "$work/$p-export.log" -exportArchive -archivePath "$archive" \
         -exportOptionsPlist "$export_options" -exportPath "$work/export-$p" \
-        -allowProvisioningUpdates ${auth[@]+"${auth[@]}"}; then
+        ${auth[@]+"${auth[@]}"}; then
         if [[ -n "${results[*]+set}" ]]; then
             printf '%s\n' "${results[@]}" >&2
         fi

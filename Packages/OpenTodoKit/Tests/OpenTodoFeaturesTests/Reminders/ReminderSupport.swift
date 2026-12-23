@@ -42,10 +42,14 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         var snoozes: [String: SnoozedReminderRequest] = [:]
         /// Delivered notifications by identifier, with their task when known.
         var delivered: [String: TaskRef?] = [:]
+        /// What the delivered ones were made from, when known.
+        var deliveredRequests: [String: ReminderNotificationRequest] = [:]
         var calls: [String] = []
         var authorization: ReminderAuthorization = .authorized
         var answer = true
         var requests = 0
+        /// Time Sensitive is off for the app in the system Settings (issue #44).
+        var timeSensitiveTurnedOff = false
     }
 
     let state = Mutex(State())
@@ -83,6 +87,7 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         state.withLock { state in
             state.pending[request.identifier] = nil
             state.delivered[request.identifier] = .some(request.taskRef)
+            state.deliveredRequests[request.identifier] = request
         }
     }
 
@@ -98,11 +103,16 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         state.withLock { state in
             state.snoozes[snooze.identifier] = nil
             state.delivered[snooze.identifier] = .some(snooze.reminder.taskRef)
+            state.deliveredRequests[snooze.identifier] = snooze.reminder
         }
     }
 
     func setAuthorization(_ value: ReminderAuthorization) {
         state.withLock { $0.authorization = value }
+    }
+
+    func setTimeSensitiveTurnedOff(_ value: Bool) {
+        state.withLock { $0.timeSensitiveTurnedOff = value }
     }
 
     func pendingReminders() async -> [PendingReminderNotification] {
@@ -140,6 +150,18 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         }
     }
 
+    func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async {
+        let hold = beforeRemoveAll.withLock { $0 }
+        await hold?()
+        state.withLock { state in
+            state.calls.append("removeOthers")
+            state.pending = state.pending.filter { $0.value.request.map(stays) ?? false }
+            state.snoozes = state.snoozes.filter { stays($0.value.reminder) }
+            let requests = state.deliveredRequests
+            state.delivered = state.delivered.filter { requests[$0.key].map(stays) ?? false }
+        }
+    }
+
     func pendingSnoozes() async -> [SnoozedReminderRequest] {
         state.withLock { $0.snoozes.values.sorted { $0.identifier < $1.identifier } }
     }
@@ -164,6 +186,10 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         state.withLock { $0.authorization }
     }
 
+    func isTimeSensitiveTurnedOff() async -> Bool {
+        state.withLock { $0.timeSensitiveTurnedOff }
+    }
+
     func requestAuthorization() async -> Bool {
         state.withLock { state in
             state.requests += 1
@@ -180,18 +206,22 @@ final class FakeReminderSource: ReminderSource {
 
     private let firstReadGate: AsyncStream<Void>?
     private let moves: ReminderMovePolicy?
+    private let protected: ProtectedReminders
     private let changes = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
 
     init(
         _ snapshot: ReminderSnapshot = ReminderSnapshot(), firstReadGate: AsyncStream<Void>? = nil,
-        moves: ReminderMovePolicy? = nil
+        moves: ReminderMovePolicy? = nil, protected: ProtectedReminders = .readOnly
     ) {
         state = Mutex((snapshot, 0, 0))
+        self.protected = protected
         self.firstReadGate = firstReadGate
         self.moves = moves
     }
 
     func reminderMovePolicy() async -> ReminderMovePolicy? { moves }
+
+    func protectedReminders() async -> ProtectedReminders { protected }
 
     var reads: Int { state.withLock { $0.reads } }
 

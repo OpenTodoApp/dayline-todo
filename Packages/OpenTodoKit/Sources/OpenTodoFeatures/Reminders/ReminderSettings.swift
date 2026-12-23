@@ -10,16 +10,30 @@ import Synchronization
 ///
 /// Upstream's iPhone app has the same two switches on the device: "**Settings →
 /// Notifications** in the app turns them off, and turns the task names off" (docs/ios-app.md
-/// v1.16.0). They are not synced.
+/// v1.16.0). They are not synced. Time Sensitive (issue #44) is this client's own switch and
+/// starts off on every device.
 public struct ReminderPreferences: Hashable, Sendable, Codable {
     /// Reminders arrive as notifications on this device.
     public var isEnabled: Bool
     /// Notifications show the task's title (never for an encrypted title).
     public var showsTitles: Bool
+    /// Reminders at a time the user chose, and their short snoozes, are Time Sensitive
+    /// (``ReminderNotificationRequest/isTimeSensitive``).
+    public var allowsTimeSensitive: Bool
 
-    public init(isEnabled: Bool = false, showsTitles: Bool = false) {
+    public init(isEnabled: Bool = false, showsTitles: Bool = false, allowsTimeSensitive: Bool = false) {
         self.isEnabled = isEnabled
         self.showsTitles = showsTitles
+        self.allowsTimeSensitive = allowsTimeSensitive
+    }
+
+    /// Preferences saved before issue #44 have no Time Sensitive value. They keep the rest: a
+    /// failed read would turn the user's reminders off.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        isEnabled = try container.decode(Bool.self, forKey: .isEnabled)
+        showsTitles = try container.decode(Bool.self, forKey: .showsTitles)
+        allowsTimeSensitive = try container.decodeIfPresent(Bool.self, forKey: .allowsTimeSensitive) ?? false
     }
 }
 
@@ -75,8 +89,8 @@ public final class InMemoryReminderPreferencesStore: ReminderPreferencesStore {
     public func save(_ preferences: ReminderPreferences) { stored.withLock { $0 = preferences } }
 }
 
-/// The Notifications settings: reminders on or off and whether they show titles, with the
-/// system permission behind them. A Settings screen binds to it (the screen itself is
+/// The Notifications settings: reminders on or off, whether they show titles and whether they may
+/// be Time Sensitive, with the system permission behind them. A Settings screen binds to it (the screen itself is
 /// issue #131).
 ///
 /// - Turning reminders **on** asks for permission the first time
@@ -84,6 +98,10 @@ public final class InMemoryReminderPreferencesStore: ReminderPreferencesStore {
 ///   refused before, reminders stay off and ``authorization`` is ``ReminderAuthorization/denied``,
 ///   so the screen can say that notifications are off in the system Settings.
 /// - Turning them **off** never asks.
+/// - **Time Sensitive** (issue #44) asks nothing either: it comes with the app's entitlement. The
+///   user can turn it off for the app in the system Settings. The system checks that when a
+///   notification shows, so the schedule stays as it is, and only the screen says so
+///   (``isTimeSensitiveTurnedOff``).
 /// - ``onChange`` reports every change of the preferences; the coordinator reschedules or
 ///   removes the notifications.
 @Observable
@@ -93,6 +111,9 @@ public final class ReminderSettingsModel {
     public private(set) var preferences: ReminderPreferences
     /// The system permission as last read (``refreshAuthorization()``).
     public private(set) var authorization: ReminderAuthorization = .notDetermined
+    /// Time Sensitive is on here but off for this app in the system Settings, as last read
+    /// (``refreshAuthorization()``): the reminders then arrive like any other.
+    public private(set) var isTimeSensitiveTurnedOff = false
     /// `true` while the system's permission question is shown.
     public private(set) var isRequestingPermission = false
 
@@ -117,6 +138,11 @@ public final class ReminderSettingsModel {
     /// user may have changed it in the system Settings).
     public func refreshAuthorization() async {
         authorization = await center.authorization()
+        guard preferences.allowsTimeSensitive else {
+            isTimeSensitiveTurnedOff = false
+            return
+        }
+        isTimeSensitiveTurnedOff = await center.isTimeSensitiveTurnedOff()
     }
 
     /// Turns reminders on (asking for permission when it was never asked) or off.
@@ -144,6 +170,12 @@ public final class ReminderSettingsModel {
     /// Shows or hides task titles in reminder notifications.
     public func setShowsTitles(_ showsTitles: Bool) {
         update { $0.showsTitles = showsTitles }
+    }
+
+    /// Lets reminders at a time the user chose, and their short snoozes, be Time Sensitive (issue
+    /// #44), or not. Pending notifications are written again (``onChange``).
+    public func setAllowsTimeSensitive(_ allowsTimeSensitive: Bool) {
+        update { $0.allowsTimeSensitive = allowsTimeSensitive }
     }
 
     private func update(_ change: (inout ReminderPreferences) -> Void) {

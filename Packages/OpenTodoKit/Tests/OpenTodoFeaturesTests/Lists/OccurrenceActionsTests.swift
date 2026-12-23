@@ -123,6 +123,43 @@ struct OccurrenceActionsTests {
         #expect(await lists.toggleCompletionFromRow(undated) == false)
         #expect(lists.undo.failure?.reason == .unsupported(.recurringCompletion))
         #expect(lists.undo.failure?.canRetry == false)
+        #expect(lists.undo.failure?.refusedOccurrence == .undated)
+    }
+
+    /// The repository refuses a series without a date and one an encrypted account can't act on
+    /// with the same error (``UnsupportedWrite/recurringCompletion``).
+    @Test("A refused completion or skip of a dated occurrence is never one without a date (issue #81)")
+    func refusedOccurrence() throws {
+        let refusal = WriteFailure.Reason(CommandError.unsupported(series.id, .recurringCompletion))
+        func refused(_ operation: WriteFailure.Operation) -> WriteFailure.RefusedOccurrence? {
+            WriteFailure(reason: refusal, operation: operation).refusedOccurrence
+        }
+        var undated = series
+        undated.due = nil
+        let date = Fixtures.referenceDate
+        let (completed, skipped) = (UndoAction.completed(title: "a"), UndoAction.skipped(title: "a"))
+        let complete = Command.complete(series, at: date)
+        let completeUndated = Command.complete(undated, at: date)
+        let completion = try #require(OccurrenceAction.complete(series, at: date))
+        let skip = try #require(OccurrenceAction.skip(series, at: date))
+
+        #expect(refused(.perform(complete, completed)) == .completion)
+        #expect(refused(.perform(completeUndated, completed)) == .undated)
+        #expect(refused(.occurrence(completion, completed)) == .completion)
+        #expect(refused(.occurrence(skip, skipped)) == .skip)
+        #expect(refused(.redo(skip.id, skipped)) == .skip)
+        #expect(refused(.redo(complete.id, completed)) == .completion)
+        // Of several changes the first one's reason is shown.
+        #expect(refused(.performBatch([[complete], [completeUndated]], completed)) == .completion)
+        #expect(refused(.performAll([completeUndated, complete], completed, dependsOnFirst: false)) == .undated)
+
+        // Every other failure has its own text, also a server too old for an encrypted account.
+        let old = AppError.contract(serverVersion: "1.24.9", minimumVersion: "1.25.1")
+        #expect(WriteFailure.Reason(old) == .error(old))
+        let others: [WriteFailure.Reason] = [.error(old), .needsConnection(.offline), .unsupported(.encryptedValue)]
+        for reason in others {
+            #expect(WriteFailure(reason: reason, operation: .occurrence(skip, skipped)).refusedOccurrence == nil)
+        }
     }
 
     @Test("A viewer's refusal and a missing connection have their own reasons, not a conflict (issue #223)")

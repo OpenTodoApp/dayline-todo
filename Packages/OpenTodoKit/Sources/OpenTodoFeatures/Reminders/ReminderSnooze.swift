@@ -13,7 +13,7 @@ import OpenTodoModel
 /// stay as they are on every device. Opening or completing the task removes the snoozed
 /// notification (``ReminderResponseHandler``), and so does a change after which its reminder
 /// no longer fires at the time it was snoozed from (``SnoozeCheck``).
-public enum ReminderSnoozeChoice: String, CaseIterable, Hashable, Sendable {
+public enum ReminderSnoozeChoice: String, CaseIterable, Hashable, Sendable, Codable {
     case tenMinutes
     case oneHour
     case tomorrowMorning
@@ -41,6 +41,15 @@ public enum ReminderSnoozeChoice: String, CaseIterable, Hashable, Sendable {
         }
     }
 
+    /// Whether the user picked an exact time: in ten minutes or in an hour, but not at some point
+    /// tomorrow morning (issue #44).
+    public var isExact: Bool {
+        switch self {
+        case .tenMinutes, .oneHour: true
+        case .tomorrowMorning: false
+        }
+    }
+
     /// The notification button that snoozes this way.
     public var action: ReminderNotificationAction {
         switch self {
@@ -59,22 +68,32 @@ public enum ReminderSnoozeChoice: String, CaseIterable, Hashable, Sendable {
 /// take it away; one per reminder, so snoozing it again replaces it. Its user info is the
 /// reminder notification's, the reminder's own `fire_at` included (so Complete on a
 /// repeating task still checks the occurrence it was about, issue #221), plus the time it
-/// was snoozed to.
+/// was snoozed to and the button that did it.
 public struct SnoozedReminderRequest: Hashable, Sendable {
     /// Every snoozed notification's identifier starts with it.
     public static let identifierPrefix = "opentodo.snooze."
     /// The user-info key of ``fireAt`` (Unix milliseconds).
     public static let snoozedUntilKey = "opentodo.snoozedUntil"
+    /// The user-info key of ``choice``.
+    public static let choiceKey = "opentodo.snoozeChoice"
 
     /// The notification that was snoozed, as it was scheduled.
     public var reminder: ReminderNotificationRequest
     /// When it fires again.
     public var fireAt: Date
+    /// The button that snoozed it; `nil` for a snooze of a build before issue #44.
+    public var choice: ReminderSnoozeChoice?
 
-    public init(reminder: ReminderNotificationRequest, fireAt: Date) {
+    public init(reminder: ReminderNotificationRequest, fireAt: Date, choice: ReminderSnoozeChoice? = nil) {
         self.reminder = reminder
         self.fireAt = fireAt
+        self.choice = choice
     }
+
+    /// Whether the snoozed notification may break through a Focus (issue #44): its reminder may,
+    /// and the user picked an exact time for the snooze. Tomorrow Morning puts the task off
+    /// without one, and without a known button nothing says that there was one.
+    public var isTimeSensitive: Bool { reminder.isTimeSensitive && choice?.isExact == true }
 
     /// `opentodo.snooze.<reminder id>`.
     public var identifier: String { Self.identifierPrefix + reminder.reminderID.rawValue }
@@ -90,6 +109,7 @@ public struct SnoozedReminderRequest: Hashable, Sendable {
     public var userInfo: [String: String] {
         var info = reminder.userInfo
         info[Self.snoozedUntilKey] = String(Int64((fireAt.timeIntervalSince1970 * 1_000).rounded()))
+        if let choice { info[Self.choiceKey] = choice.rawValue }
         return info
     }
 
@@ -99,7 +119,18 @@ public struct SnoozedReminderRequest: Hashable, Sendable {
         guard let reminder = ReminderNotificationRequest(userInfo: userInfo),
             let until = (userInfo[Self.snoozedUntilKey] as? String).flatMap(Int64.init)
         else { return nil }
-        self.init(reminder: reminder, fireAt: Date(timeIntervalSince1970: Double(until) / 1_000))
+        self.init(
+            reminder: reminder, fireAt: Date(timeIntervalSince1970: Double(until) / 1_000),
+            choice: (userInfo[Self.choiceKey] as? String).flatMap(ReminderSnoozeChoice.init(rawValue:)))
+    }
+}
+
+extension SnoozedReminderRequest {
+    /// The same snooze of the changed reminder notification.
+    func with(_ change: (ReminderNotificationRequest) -> ReminderNotificationRequest) -> SnoozedReminderRequest {
+        var changed = self
+        changed.reminder = change(reminder)
+        return changed
     }
 }
 
@@ -113,14 +144,19 @@ public struct SnoozedReminderRequest: Hashable, Sendable {
 struct SnoozeCheck {
     private let account: AccountID?
     private let showsTitles: Bool
+    private let allowsTimeSensitive: Bool
     private let moves: ReminderMovePolicy?
     private let reminders: [ReminderID: Reminder]
     private let tasks: [TaskID: TaskItem]
     private let projects: [ProjectID: Project]
 
-    init(_ snapshot: ReminderSnapshot, account: AccountID?, showsTitles: Bool, moves: ReminderMovePolicy?) {
+    init(
+        _ snapshot: ReminderSnapshot, account: AccountID?, showsTitles: Bool, allowsTimeSensitive: Bool,
+        moves: ReminderMovePolicy?
+    ) {
         self.account = account
         self.showsTitles = showsTitles
+        self.allowsTimeSensitive = allowsTimeSensitive
         self.moves = moves
         reminders = Dictionary(snapshot.reminders.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         tasks = Dictionary(snapshot.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -134,22 +170,24 @@ struct SnoozeCheck {
     /// The snooze until `until` of the firing at `remindedAt` (Unix milliseconds), with the
     /// title, project, due date and buttons as they are now; `nil` when it is over. The buttons
     /// are those of the moment it shows: a task due tomorrow can move once tomorrow has come.
+    /// Whether it is Time Sensitive also follows the setting and the reminder as they are now.
     func snooze(
-        of reminderID: ReminderID, taskID: TaskID, remindedAt: Int64, until: Date
+        of reminderID: ReminderID, taskID: TaskID, remindedAt: Int64, until: Date, choice: ReminderSnoozeChoice?
     ) -> SnoozedReminderRequest? {
         guard let reminder = reminders[reminderID], reminder.taskID == taskID,
             let due = ReminderSelection.dueReminder(
                 reminder, task: tasks[taskID], projects: projects, moves: moves, shownAt: until)
         else { return nil }
-        let request = ReminderNotificationRequest(due, showsTitles: showsTitles, account: account)
+        let request = ReminderNotificationRequest(
+            due, showsTitles: showsTitles, account: account, allowsTimeSensitive: allowsTimeSensitive)
         guard request.fireAtMilliseconds == remindedAt else { return nil }
-        return SnoozedReminderRequest(reminder: request, fireAt: until)
+        return SnoozedReminderRequest(reminder: request, fireAt: until, choice: choice)
     }
 
     /// `snooze` as the data has it now; `nil` when it is over or the data does not have it.
     func current(_ snooze: SnoozedReminderRequest) -> SnoozedReminderRequest? {
         self.snooze(
             of: snooze.reminder.reminderID, taskID: snooze.taskID, remindedAt: snooze.reminder.fireAtMilliseconds,
-            until: snooze.fireAt)
+            until: snooze.fireAt, choice: snooze.choice)
     }
 }

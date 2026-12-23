@@ -96,11 +96,6 @@ struct QuickAddView: View {
         serverNavigation?.isOpeningServer == true || serverAccounts?.session?.isChangingServer == true
     }
 
-    private var allowsRepeatRule: Bool { !isEncryptedSession }
-
-    /// Keep a typed or previously chosen rule until the user removes it.
-    private var hasRefusedRepeat: Bool { hasRepeat && !allowsRepeatRule }
-
     var body: some View {
         layout
             .disabled(changingServer)
@@ -234,6 +229,12 @@ struct QuickAddView: View {
                     DraftWorkspaceActions(model: model)
                 }
             }
+            if hasRepeat && !canStartSeries {
+                Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
+                    .font(.footnote)
+                Button { model.clear(.recurrence) } label: { clearLabel(.recurrence) }
+                    .accessibilityIdentifier("quick-add-clear-recurrence")
+            }
             if let problem = model.draftProblem {
                 draftProblemMessage(problem)
             }
@@ -242,9 +243,6 @@ struct QuickAddView: View {
             }
             if let hint = model.labelHint {
                 projectHintMessage(hint)
-            }
-            if hasRefusedRepeat {
-                refusedRepeatMessage
             }
             chips
         }
@@ -559,14 +557,22 @@ struct QuickAddView: View {
         return text.characters.distance(from: text.startIndex, to: index)
     }
 
+    /// Consent for one shared task cannot authorize a whole series.
+    private var canStartSeries: Bool {
+        guard isEncryptedSession, let project = model.projectID, let team = model.team?.team else { return true }
+        return !team.sharesTasks(of: project, in: model.projects.rows.map(\.project))
+    }
+
+    private var canSubmit: Bool { model.canSave && (!hasRepeat || canStartSeries) }
+
     private func submit() {
         guard !changingServer else { return }
-        guard model.canSave, !hasRefusedRepeat else {
+        guard canSubmit else {
             isTitleFocused = true
             return
         }
         Task {
-            guard !changingServer, !hasRefusedRepeat else { return }
+            guard !changingServer else { return }
             // The model moves the new row in its own window only (`QuickAddModel.arrival`).
             if await model.save(), model.lastSaved != nil {
                 TaskSounds.shared.play(.plus)
@@ -668,7 +674,7 @@ struct QuickAddView: View {
             .onAccentLabel()
         }
         .keyboardShortcut(.defaultAction)
-        .disabled(!model.canSave || hasRefusedRepeat)
+        .disabled(!canSubmit)
         .accessibilityIdentifier("quick-add-save")
         #if os(macOS)
         .background { commandReturn }
@@ -961,27 +967,6 @@ struct QuickAddView: View {
         .accessibilityIdentifier(hint.reason.isAboutLabel ? "quick-add-label-hint" : "quick-add-project-hint")
     }
 
-    /// Why the task can't be added with its rule, and what to do (``hasRefusedRepeat``).
-    private var refusedRepeatMessage: some View {
-        let message = EncryptedSession.refusedRepeatText(locale: locale)
-        return Label {
-            Text(verbatim: message)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "repeat")
-        }
-        .font(.footnote)
-        .foregroundStyle(.secondaryText)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("quick-add-repeat-unavailable")
-        .onAppear {
-            // After whatever is being read: it never interrupts typing.
-            var announcement = AttributedString(message)
-            announcement.accessibilitySpeechAnnouncementPriority = .low
-            AccessibilityNotification.Announcement(announcement).post()
-        }
-    }
-
     private func projectHintText(_ hint: QuickAddHint) -> String {
         switch hint.reason {
         case .noProject:
@@ -1045,20 +1030,16 @@ struct QuickAddView: View {
         return layout {
             dateChip
             priorityChip
-            if allowsRepeatRule || hasRepeat {
-                repeatChip
-            }
+            if canStartSeries { repeatChip }
             if model.isRecognised(.project) {
                 recognisedProjectChip
             }
             if !model.labels.isEmpty {
                 labelsChip
             }
-            #if DEBUG
             if model.showsRambleButton {
                 rambleChip
             }
-            #endif
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1247,8 +1228,7 @@ struct QuickAddView: View {
         return chip(clearing: hasRepeat ? .recurrence : nil, tint: hasRepeat ? accent.dynamicColor : nil) {
             Menu {
                 RepeatMenuItems(
-                    choices: choices, allowsRules: allowsRepeatRule, onChoose: { model.setRepeat($0) },
-                    onCustom: { isEditingCustomRepeat = true })
+                    choices: choices, onChoose: { model.setRepeat($0) }, onCustom: { isEditingCustomRepeat = true })
             } label: {
                 chipLabel(
                     hasRepeat ? choices.valueText(locale: locale) : Text("Repeat", tableName: "Repeat"),
@@ -1303,9 +1283,7 @@ struct QuickAddView: View {
         }
     }
 
-    #if DEBUG
-    /// Opens the Ramble placeholder (`--ramble-available`). Debug builds only, like the
-    /// placeholder (U7): Ramble itself (WP-52) brings the chip to Release builds.
+    /// Switches to Ramble: several tasks from one spoken or typed note (issue #11).
     private var rambleChip: some View {
         chip {
             Button {
@@ -1314,10 +1292,10 @@ struct QuickAddView: View {
                 chipLabel(Text("Ramble", tableName: "QuickAdd"), symbol: "waveform", symbolStyle: .secondary)
             }
             .buttonStyle(.plain)
+            .accessibilityHint(Text("Finds several tasks in one spoken or typed note", tableName: "Ramble"))
             .accessibilityIdentifier("quick-add-ramble")
         }
     }
-    #endif
 }
 
 /// The height of the target menu (docs/design.md, "Quick Add"; the chips' own sizes are

@@ -154,7 +154,7 @@ struct EncryptedScopeResolverTests {
         #expect(resolution.decision(for: ScopeEntity(kind: "view", id: "v")) == .blocked(.ownershipNotProven))
     }
 
-    @Test("Kinds without a scope rule block", arguments: ["reminder", "user_prefs", "time_entry", "note"])
+    @Test("Kinds without a scope rule block", arguments: ["user_prefs", "time_entry", "note"])
     func unsupportedKinds(kind: String) throws {
         let resolution = try resolve([create(kind, "x")], known)
         #expect(resolution.decision(for: ScopeEntity(kind: kind, id: "x")) == .blocked(.unsupportedEntity))
@@ -421,6 +421,67 @@ struct EncryptedScopeResolverTests {
     // MARK: - Encrypted exchange
 
     #if canImport(CryptoKit)
+    @Test("Only known personal metadata is visible on the wire, including after an upgrade")
+    func personalMetadata() throws {
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
+        let plain = [
+            op("user_prefs", "me", "complete_subtasks", .string("keep")),
+            op("user_prefs", "me", "today_assignees", .string("mine")),
+            op("user_prefs", "me", "today_manual_order", .array([.string("x")])),
+            create("task", "t"), op("task", "t", "project_id", .null), op("task", "t", "skipped", .bool(true)),
+            op("reminder", "r", "task_id", .string("shared-task")),
+            op("reminder", "r", "kind", .string("absolute")),
+            op("reminder", "r", "fire_at", .number(1000)),
+        ]
+        let name = op("user_prefs", "me", "priority_name_2", .string("Private priority"))
+        let list = op("user_prefs", "me", "app_link_schemes", .string(#"["obsidian:open"]"#))
+        let request = SyncRequest(device: "test", cursor: 0, ops: plain + [name, list])
+        let resolution = try resolve(request.ops, known)
+        #expect(request.ops.allSatisfy { resolution.decision(for: $0) == .personal })
+        let sent = try exchange.sending(request) { _ in .personal }
+        #expect(Array(sent.ops.dropLast(2)) == plain)
+        for (sealed, original) in zip(sent.ops.suffix(2), [name, list]) {
+            #expect(sealed.value != original.value)
+            #expect(try exchange.openValue(sealed) == original)
+        }
+        #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
+            try exchange.sending(request) { _ in .shared }
+        }
+        for bad in [
+            op("user_prefs", "me", "future_field", .string("Secret")),
+            op("user_prefs", "me", "today_assignees", .string("Secret")),
+            op("task", "t", "skipped", .string("Secret")),
+            op("reminder", "r", "kind", .string("unrecognized")),
+            op("reminder", "r", "fire_at", .string("Secret")),
+            op("comment", "c", "mentions", .array([.string("enc:v1:data")])),
+            op("task", "x", "estimate_minutes", .number(10081)),
+            op("task", "x", "recurrence", .string("Secret")),
+        ] {
+            #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
+                try exchange.sending(SyncRequest(device: "test", cursor: 0, ops: plain + [bad])) { _ in .personal }
+            }
+        }
+    }
+
+    @Test("A duration travels unsealed in both scopes, only as 1 to 10,080 whole minutes or null")
+    func estimates() throws {
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
+        for scope in [EncryptedExchange.Scope.personal, .shared] {
+            for value in [JSONValue.number(1), .number(10_080), .null] {
+                let request = SyncRequest(
+                    device: "test", cursor: 0, ops: [op("task", "t", "estimate_minutes", value)])
+                #expect(try exchange.sending(request) { _ in scope }.ops == request.ops)
+            }
+            for value in [JSONValue.number(0), .number(-1), .number(10_081), .number(1.5), .string("30"), .bool(true)] {
+                let request = SyncRequest(
+                    device: "test", cursor: 0, ops: [op("task", "t", "estimate_minutes", value)])
+                #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
+                    try exchange.sending(request) { _ in scope }
+                }
+            }
+        }
+    }
+
     @Test("Only typed scheduling defaults can cross back into a personal copy")
     func copyMetadata() throws {
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
@@ -432,11 +493,11 @@ struct EncryptedScopeResolverTests {
         let request = SyncRequest(device: "test", cursor: 0, ops: metadata)
         #expect(try exchange.sending(request) { _ in .shared }.ops == metadata)
         let defaults =
-            metadata.filter { !["recurrence", "energy"].contains($0.field) }
+            metadata.filter { $0.field != "recurrence" }
             + [op("task", "copy", "recurrence", .null)]
         let personal = SyncRequest(device: "test", cursor: 0, ops: defaults)
         #expect(try exchange.sending(personal) { _ in .personal }.ops == defaults)
-        for field in metadata where ["recurrence", "energy"].contains(field.field) {
+        for field in metadata where field.field == "recurrence" {
             let single = SyncRequest(device: "test", cursor: 0, ops: [field])
             #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
                 try exchange.sending(single) { _ in .personal }

@@ -210,9 +210,11 @@ final class AppAccounts {
                 Set(session?.enrolledAccounts.map { $0.id.rawValue } ?? [])
             }
         }
-        // The encrypted account database may contain decrypted registers, even before its first
-        // exchange. Withhold all integration reads and writes for the whole session.
-        AppIntegrationPrivacy.apply(session?.contentExposure == .restricted ? .unknown : .legacy)
+        AppIntegrationPrivacy.apply(for: session)
+        // Unlocked or locked while it stays open: its reminders and the badge follow (issue #81).
+        session?.onEncryptedSessionStatusChange = { [weak session] in
+            AppIntegrationPrivacy.apply(for: session)
+        }
         // Reminder notifications and the background refresh (issue #156). The signposts in
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
@@ -223,9 +225,7 @@ final class AppAccounts {
             NotesPreview.forgetCached()
             // The profile can change on sign-in or reauthentication. Publish the policy
             // before any integration follows a newly opened repository.
-            if let session = self?.session {
-                AppIntegrationPrivacy.apply(session.contentExposure == .restricted ? .unknown : .legacy)
-            }
+            if let session = self?.session { AppIntegrationPrivacy.apply(for: session) }
             self?.undoScope.invalidate()
             self?.undoScope = RepositoryUndoScope()
             self?.onboarding.accountChanged(isSignedIn: repository != nil)

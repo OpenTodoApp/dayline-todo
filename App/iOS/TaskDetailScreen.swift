@@ -71,8 +71,6 @@ struct TaskDetailScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     /// The author of new comments (issue #159).
     @Environment(\.commentAccountID) private var commentAccountID
-    /// Skip Occurrence isn't offered there (``EncryptedSession``).
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
 
@@ -168,6 +166,7 @@ struct TaskDetailScreen: View {
         }
         // The menu bar's commands are dimmed under it (audit E-1).
         .coversWindow(while: ownSheet != nil)
+        .opensAppLinks(lists.appLinks)
     }
 
     /// Opens `sheet` (``TaskDetailSheetContent``), or closes the open one with `nil`.
@@ -339,7 +338,7 @@ struct TaskDetailScreen: View {
                 // A copy that took the task's place (issue #334) has its own comments.
                 .id(task.id)
 
-            if task.canActOnOccurrence, !model.isReadOnly, !isEncryptedSession {
+            if task.canActOnOccurrence, !model.isReadOnly {
                 // A repeating task: skip today's occurrence without completing it (#221).
                 Section {
                     Button {

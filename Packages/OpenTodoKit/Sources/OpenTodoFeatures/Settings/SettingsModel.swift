@@ -5,8 +5,8 @@ import OpenTodoRepository
 import OpenTodoSync
 
 /// The behaviour behind Settings on iPhone and Mac (WP-42): Sync Now, Copy Diagnostics,
-/// the unsent-change count Sign Out warns about, and the account's "Complete subtasks with
-/// parent" switch (issue #148). The rows themselves are
+/// the unsent-change count Sign Out warns about, the account's "Complete subtasks with
+/// parent" switch (issue #148) and its list of apps whose links may open (issue #120). The rows themselves are
 /// ``SettingsPage`` and ``UnavailableSetting``; the sync status is the shared
 /// ``StatusModel``.
 @Observable
@@ -21,6 +21,9 @@ public final class SettingsModel {
     /// the default, until ``followCompleteSubtasks()`` has read the account's choice.
     public private(set) var completesSubtasksWithParent = true
 
+    /// The apps whose links may open (issue #120), on the Privacy page.
+    public let appLinks: AppLinksModel
+
     @ObservationIgnored private let repository: any Repository
     /// Writes of the switch (``setCompletesSubtasksWithParent(_:)``) still running.
     @ObservationIgnored private var switchWritesInFlight = 0
@@ -32,6 +35,7 @@ public final class SettingsModel {
     public init(repository: any Repository, platform: SettingsPlatform) {
         self.repository = repository
         self.platform = platform
+        appLinks = AppLinksModel(repository: repository)
     }
 
     /// The account's live repository, `nil` on fixture data. A window's repository filters

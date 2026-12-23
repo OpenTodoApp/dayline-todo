@@ -129,6 +129,114 @@ struct LocalDuePhraseTests {
         #expect(chapter.due == .allDay(monday) && chapter.title == "Kapitel 3")
     }
 
+    // MARK: - A part of the day beside a clock time (issue #42)
+
+    struct Described: Sendable, CustomTestStringConvertible {
+        var line: String
+        var words: [String]
+        var title: String
+        var day = 11
+        var hour: Int
+        var minute = 0
+        var testDescription: String { line }
+    }
+
+    /// Tomorrow is Friday 11 December, today the 10th at 10:00.
+    static let described: [Described] = [
+        Described(
+            line: "Call Anna tomorrow morning at 8", words: ["tomorrow", " morning", "at 8"], title: "Call Anna",
+            hour: 8),
+        Described(
+            line: "Zahnarzt morgen früh um 8", words: ["morgen", " früh", "um 8"], title: "Zahnarzt", hour: 8),
+        Described(
+            line: "Zahnarzt morgen früh um 8:30 Uhr", words: ["morgen", " früh", "um 8:30 Uhr"], title: "Zahnarzt",
+            hour: 8, minute: 30),
+        Described(
+            line: "Zahnarzt am Freitag Vormittag um 10:30", words: ["Freitag", " Vormittag", "um 10:30"],
+            title: "Zahnarzt", hour: 10, minute: 30),
+        Described(
+            line: "Essen morgen Mittag um 12:30", words: ["morgen", " Mittag", "um 12:30"], title: "Essen", hour: 12,
+            minute: 30),
+        Described(
+            line: "Call Anna tomorrow afternoon at 3pm", words: ["tomorrow", " afternoon", "at 3pm"],
+            title: "Call Anna", hour: 15),
+        Described(
+            line: "Abendessen heute Abend um 19:00 mit Anna", words: ["heute", " Abend", "um 19:00"],
+            title: "Abendessen mit Anna", day: 10, hour: 19),
+        Described(
+            line: "Concert Friday night at 9:30pm", words: ["Friday", " night", "at 9:30pm"], title: "Concert",
+            hour: 21, minute: 30),
+        // In any order, also with words between them.
+        Described(
+            line: "Dentist at 8 tomorrow morning", words: ["at 8", "tomorrow", " morning"], title: "Dentist", hour: 8),
+        Described(
+            line: "Dentist tomorrow at 8 in the morning", words: ["tomorrow", "at 8", "in the morning"],
+            title: "Dentist", hour: 8),
+        Described(
+            line: "Morgen früh Zahnarzt um 8", words: ["Morgen", " früh", "um 8"], title: "Zahnarzt", hour: 8),
+        // The hour the part of the day means by itself: none of its words is left over.
+        Described(
+            line: "Call Anna tomorrow morning at 9", words: ["tomorrow", " morning", "at 9"], title: "Call Anna",
+            hour: 9),
+        Described(
+            line: "Essen heute Abend um 18 Uhr", words: ["heute", " Abend", "um 18 Uhr"], title: "Essen", day: 10,
+            hour: 18),
+        // Without a day: the next occurrence of the clock time.
+        Described(line: "Wake up at 8 in the morning", words: ["at 8", "in the morning"], title: "Wake up", hour: 8),
+        Described(
+            line: "Tabletten um 11 Uhr morgens", words: ["um 11 Uhr", "morgens"], title: "Tabletten", day: 10, hour: 11),
+        Described(line: "Ofen prüfen nachts um 2", words: ["nachts", "um 2"], title: "Ofen prüfen", hour: 2),
+    ]
+
+    @Test("A part of the day that agrees with a clock time describes it: the clock time counts", arguments: described)
+    func partOfDayWithClockTime(described: Described) throws {
+        let found = try #require(phrase(described.line))
+        let day = CalendarDay(year: 2026, month: 12, day: described.day)
+        #expect(found.due == .floating(day, hour: described.hour, minute: described.minute))
+        #expect(found.words == described.words)
+        #expect(found.title == described.title)
+    }
+
+    @Test(
+        "A part of the day that contradicts the clock time, or stands beside it as another time: nothing is read",
+        arguments: [
+            "Call Anna tomorrow morning at 8pm", "Anna anrufen morgen früh um 20 Uhr",
+            "Call Anna tomorrow morning at noon", "Call Anna tomorrow afternoon at 9:00",
+            "Anna anrufen morgen Vormittag um 15 Uhr", "Tabletten morgens und abends um 19 Uhr",
+            // "At 8" is 08:00, here as everywhere: never guessed to be 20:00.
+            "Dinner tomorrow evening at 8", "Essen heute Abend um 8",
+            // Two clock times, or two times joined by "and" or "or".
+            "Meet tomorrow morning at 8 or 9am", "Treffen morgen früh um 8 oder um 9",
+            "Tabletten morgens und um 11 Uhr", "Meet tomorrow morning or at 10", "Meet at 10 or tomorrow morning",
+            "Anna treffen morgens oder morgen um 10",
+            // After midnight, "Friday night" can be Friday or Saturday.
+            "Party Friday night at 1am", "Wecker morgen Nacht um 1 Uhr",
+            // Two days stay two days.
+            "Meet tomorrow morning or Friday at 8",
+        ])
+    func contradictingPartOfDay(line: String) {
+        #expect(phrase(line) == nil)
+    }
+
+    @Test("Quoted words and words that only look like a part of the day stay in the title")
+    func partOfDayInOtherText() throws {
+        #expect(phrase("Read “tomorrow morning at 8”") == nil)
+        #expect(phrase("Lies „morgen früh um 8“") == nil)
+
+        let german = try #require(phrase("Lies „morgen früh um 8“ heute Abend um 19:00"))
+        #expect(german.due == .floating(CalendarDay(year: 2026, month: 12, day: 10), hour: 19))
+        #expect(german.title == "Lies „morgen früh um 8“")
+        // The quoted time contradicts nothing.
+        let english = try #require(phrase("Print \"in the evening\" tomorrow morning at 8"))
+        #expect(english.due == .floating(CalendarDay(year: 2026, month: 12, day: 11), hour: 8))
+        #expect(english.title == "Print \"in the evening\"")
+
+        let routine = try #require(phrase("Good morning routine tomorrow at 8pm"))
+        #expect(routine.words == ["tomorrow", "at 8pm"] && routine.title == "Good morning routine")
+        let breakfast = try #require(phrase("Frühstück und Abendbrot planen morgen früh um 8"))
+        #expect(breakfast.words == ["morgen", " früh", "um 8"] && breakfast.title == "Frühstück und Abendbrot planen")
+    }
+
     @Test(
         "Nothing is found in plain, ambiguous, repeating or shielded lines",
         arguments: [

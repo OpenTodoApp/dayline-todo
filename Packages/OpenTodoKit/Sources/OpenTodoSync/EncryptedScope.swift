@@ -185,7 +185,7 @@ package enum EncryptedScopeResolver {
     /// The write guard checks the entity kind before queuing. Actual scope still
     /// requires the resolver's full relationship and membership evidence on every send.
     package static func supportsEntity(_ kind: String) -> Bool {
-        kind == "project" || placedKinds.contains(kind)
+        kind == "project" || kind == "user_prefs" || kind == "reminder" || placedKinds.contains(kind)
     }
 
     /// - Parameter owner: the server user ID of the account whose request this is, as its
@@ -288,6 +288,13 @@ package enum EncryptedScopeResolver {
             guard EncryptedScopeResolver.supportsEntity(entity.kind) else {
                 return .blocked(.unsupportedEntity)
             }
+            // The account owns its singleton preferences and all reminders, including
+            // reminders attached to tasks in shared projects (OpenTodo sync, Reminders).
+            // Neither inherits task scope. Preferences have no created_at register.
+            if entity.kind == "user_prefs" {
+                return entity.id == "me" ? .personal : .blocked(.unsupportedEntity)
+            }
+            if entity.kind == "reminder" { return .personal }
             if entity.kind == "project" { return try project(entity) }
             // One read of the entity's registers proves it and names its confirmed
             // relationships. It is passed on, never kept: each entity is computed once per run.
@@ -512,7 +519,7 @@ extension ScopeResolution {
 package struct EncryptedOutbox: Sendable {
     package let accountID: String
     package let server: URL
-    private let store: any LocalStore
+    let store: any LocalStore
 
     package init(accountID: String, server: URL, store: any LocalStore) {
         self.accountID = accountID
@@ -665,6 +672,11 @@ package struct EncryptedOutbox: Sendable {
 
     package func wasDiscarded(_ id: CommandID) -> Bool {
         discards.ids.withLock { $0.contains(id) }
+    }
+
+    /// The commands of a discarded ``BlockedUploadGroup``.
+    func recordDiscarded(_ commands: Set<CommandID>) {
+        discards.ids.withLock { $0.formUnion(commands) }
     }
 
     /// Offers to drop the single private title or description edit of `request` that the
@@ -831,9 +843,9 @@ package struct EncryptedOutbox: Sendable {
         return true
     }
 
-    private typealias Verified = (resolution: ScopeResolution, pending: [PendingOp], evidence: StoreScopeEvidence)
+    typealias Verified = (resolution: ScopeResolution, pending: [PendingOp], evidence: StoreScopeEvidence)
 
-    private static func verify(
+    static func verify(
         _ request: SyncRequest, user: String, in tx: any LocalStoreTransaction
     ) throws -> Verified {
         let checkpoint = try tx.syncCheckpoint()

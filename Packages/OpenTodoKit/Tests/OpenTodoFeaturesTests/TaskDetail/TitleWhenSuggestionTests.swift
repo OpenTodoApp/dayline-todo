@@ -47,6 +47,27 @@ struct TitleWhenSuggestionTests {
         #expect(time.due == .floating(today, hour: 15))
     }
 
+    @Test("A part of the day beside a clock time: the clock time counts, a contradiction suggests nothing (issue #42)")
+    func partOfDayWithClockTime() throws {
+        var task = TaskItem(id: "t", title: "Call Anna", createdAt: .distantPast)
+        let tomorrow = Due.floating(today.adding(days: 1), hour: 8)
+        for (title, words) in [
+            ("Dentist tomorrow morning at 8", ["tomorrow", " morning", "at 8"]),
+            ("Zahnarzt morgen früh um 8", ["morgen", " früh", "um 8"]),
+        ] {
+            let found = try #require(TitleWhenSuggestion(title: title, task: task, planner: planner), "\(title)")
+            #expect(found.due == tomorrow && found.words == words)
+        }
+        for title in ["Dentist tomorrow morning at 8pm", "Zahnarzt morgen früh um 20 Uhr"] {
+            #expect(TitleWhenSuggestion(title: title, task: task, planner: planner) == nil, "\(title)")
+        }
+
+        // No day is named: the task keeps its coming day.
+        task.due = .allDay(today.adding(days: 5))
+        let time = try #require(TitleWhenSuggestion(title: "Zahnarzt um 8 Uhr morgens", task: task, planner: planner))
+        #expect(time.due == .floating(today.adding(days: 5), hour: 8))
+    }
+
     @Test("A day keeps the task's time; a time alone keeps the task's coming day")
     func existingDue() throws {
         var timed = TaskItem(id: "t", title: "Call Anna", createdAt: .distantPast)

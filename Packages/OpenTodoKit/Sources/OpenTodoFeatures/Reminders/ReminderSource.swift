@@ -11,6 +11,9 @@ public protocol ReminderSource: Sendable {
     func isTaskOpenForSnooze(_ id: TaskID) async -> Bool?
     /// Which tasks a notification may offer to move to tomorrow (issue #44); `nil` for none.
     func reminderMovePolicy() async -> ReminderMovePolicy?
+    /// What the notifications of an encrypted account may offer (issue #81). Asked only while
+    /// the coordinator keeps content out of them (``ReminderCoordinator/hidesTitles``).
+    func protectedReminders() async -> ProtectedReminders
 }
 
 extension ReminderSource {
@@ -18,6 +21,7 @@ extension ReminderSource {
     public func reminderChanges() -> AsyncStream<Void> { AsyncStream { $0.finish() } }
     public func isTaskOpenForSnooze(_ id: TaskID) async -> Bool? { nil }
     public func reminderMovePolicy() async -> ReminderMovePolicy? { nil }
+    public func protectedReminders() async -> ProtectedReminders { .readOnly }
 }
 
 /// Reads the reminders from a ``Repository``'s store query.
@@ -48,6 +52,8 @@ public struct RepositoryReminderSource: ReminderSource {
             team: await repository.currentTeam(), dayStartMinutes: repository.dayStartMinutes,
             calendar: calendars.current)
     }
+
+    public func protectedReminders() async -> ProtectedReminders { await .current(of: repository) }
 
     public func isTaskOpenForSnooze(_ id: TaskID) async -> Bool? {
         do {

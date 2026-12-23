@@ -95,8 +95,10 @@ struct SharedCreationRedo: Sendable {
             try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
             try tx.syncMetadata(AccountIdentity.key) == Data(gate.user.utf8),
             let current = try WriteSafety.current(id, in: tx),
-            current.isDeleted, current.parentID == nil, TaskField.deletedAt.value(of: current) == deletedAt,
-            current.projectID == project, created.projectID == project, created.parentID == nil,
+            current.isDeleted, TaskField.deletedAt.value(of: current) == deletedAt,
+            current.projectID == project, created.projectID == project,
+            // A subtask only comes back under live tasks of the same project.
+            try SharedTextApproval.hasSharedParents(current, in: project, tx: tx),
             current.serverFacts == created.serverFacts,
             TaskField.allCases.allSatisfy({ $0 == .deletedAt || $0.value(of: current) == $0.value(of: created) }),
             chain.contains(creation), chain.contains(deletion),
@@ -122,7 +124,11 @@ struct SharedCreationRedo: Sendable {
             plan.records.isEmpty, plan.carried.isEmpty, !plan.ops.isEmpty,
             plan.ops.allSatisfy({ $0.entity == .task(id) && allowed.contains($0.field) }),
             Set(plan.ops.map(\.field)).count == plan.ops.count,
-            TaskField.allCases.allSatisfy({ $0 == .deletedAt || $0.value(of: plan.updated) == $0.value(of: created) })
+            TaskField.allCases.allSatisfy({ $0 == .deletedAt || $0.value(of: plan.updated) == $0.value(of: created) }),
+            let names = try SharedTextApproval.names(
+                of: SharedTextApproval.Change(
+                    command: redo, previous: current, updated: plan.updated, ops: plan.ops),
+                in: membership, user: gate.user, tx: tx)
         else { throw SharedDisclosureError.changed }
         let writes = plan.ops.map { op in
             FieldWrite(
@@ -133,7 +139,7 @@ struct SharedCreationRedo: Sendable {
             operation: .createSharedTask(notes: plan.updated.notes), accountID: gate.accountID, server: gate.server,
             user: gate.user, commandID: redo.id, taskID: id, sourceProjectID: project, destinationProjectID: project,
             ownerID: owner, title: plan.updated.title, taskCount: 1, destinationName: row.name,
-            contentRevision: writes)
+            contentRevision: writes, names: names)
         return (request, plan.updated, plan.ops)
     }
 

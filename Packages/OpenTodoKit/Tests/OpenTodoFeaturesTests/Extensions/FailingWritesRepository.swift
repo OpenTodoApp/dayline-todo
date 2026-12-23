@@ -18,17 +18,21 @@ struct FailingWritesRepository: Repository {
     let beforeWrite: @Sendable (Command) async -> Void
     /// Awaited after a task was read, before the reader gets it.
     let afterRead: @Sendable (TaskID) async -> Void
+    /// Whether reading a task fails, with `error`.
+    let failsRead: @Sendable (TaskID) -> Bool
 
     init(
         base: FixtureRepository, error: any Error & Sendable = AppError.offline,
         beforeWrite: @escaping @Sendable (Command) async -> Void = { _ in },
         afterRead: @escaping @Sendable (TaskID) async -> Void = { _ in },
+        failsRead: @escaping @Sendable (TaskID) -> Bool = { _ in false },
         fails: @escaping @Sendable (Command) -> Bool
     ) {
         self.base = base
         self.error = error
         self.beforeWrite = beforeWrite
         self.afterRead = afterRead
+        self.failsRead = failsRead
         self.fails = fails
     }
 
@@ -43,6 +47,7 @@ struct FailingWritesRepository: Repository {
     }
 
     func currentTask(_ id: TaskID) async throws -> TaskItem? {
+        if failsRead(id) { throw error }
         let task = try await base.currentTask(id)
         await afterRead(id)
         return task

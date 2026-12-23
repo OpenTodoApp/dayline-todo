@@ -164,6 +164,8 @@ public final class AppBadgeModel {
     @ObservationIgnored private let store: any AppBadgePreferencesStore
     @ObservationIgnored private let system: any AppBadgeSystem
     @ObservationIgnored private var repository: (any Repository)?
+    /// Nothing is known yet (``pause()``).
+    @ObservationIgnored private var isPaused = false
     @ObservationIgnored private var observation: Task<Void, Never>?
     /// The repository's latest count, while one is followed and the switch is on.
     @ObservationIgnored private var latestCount: Int?
@@ -184,10 +186,20 @@ public final class AppBadgeModel {
 
     /// Follows another account's repository, or none (`nil`: no badge).
     public func follow(_ repository: (any Repository)?) {
+        isPaused = false
         self.repository = repository
         latestCount = nil
         restartObservation()
         apply(force: shownCount == nil)
+    }
+
+    /// The open account is encrypted and the server has not said yet whether it is unlocked
+    /// (issue #81). The icon keeps the number it has, since a background refresh would
+    /// otherwise clear it at every start, until the next ``follow(_:)``.
+    public func pause() {
+        isPaused = true
+        repository = nil
+        restartObservation()
     }
 
     /// Turns the count on (asking for the permission when it was never asked) or off.
@@ -265,6 +277,8 @@ public final class AppBadgeModel {
     /// Gives the system the wanted count when it differs from the one it has (always with
     /// `force`).
     private func apply(force: Bool = false) {
+        // Turned off, it goes at once also while nothing is known.
+        guard !isPaused || !preferences.showsCount else { return }
         let count = wantedCount
         guard force || count != shownCount else { return }
         shownCount = count

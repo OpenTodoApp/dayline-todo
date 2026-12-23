@@ -41,12 +41,12 @@ struct ReminderSnapshotStoreTests {
                     sql: "INSERT INTO projects (id, name, position, parent_id) VALUES (?, ?, 0, ?)",
                     arguments: [id, name, parent])
             }
-            for task in tasks { try transaction.upsertTask(task) }
+            try OlderSchema.write(db) { older in
+                for task in tasks + [parked, linked] { try older.upsertTask(task) }
+            }
             for index in 0..<200 {
                 try insertProject("project-\(index)", "Synthetic project")
             }
-            try transaction.upsertTask(parked)
-            try transaction.upsertTask(linked)
             try insertProject("child", "Child", parent: "root")
             try insertProject("root", "Root")
             try transaction.upsertPlace(

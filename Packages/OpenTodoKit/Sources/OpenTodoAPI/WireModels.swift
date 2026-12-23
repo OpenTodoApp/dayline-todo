@@ -37,10 +37,14 @@ public struct WireTask: Sendable, Hashable, Codable {
     /// `sector`: `"YYYY-Www"`, `"YYYY-MM"`, `"YYYY-Qn"` or null (server-contract.md §3;
     /// WP-27c). `""` reads as no sector.
     public var sector: TimeSector?
+    /// `estimate_minutes`: an integer from 1 to 10,080 or null (server-contract.md §3;
+    /// issue #68).
+    public var estimateMinutes: Int?
 
     enum CodingKeys: String, CodingKey {
         case id, title, description, due, priority, labels, position, deadline, start, evening, location, sector
         case dayPart = "day_part"
+        case estimateMinutes = "estimate_minutes"
         case completedAt = "completed_at"
         case deletedAt = "deleted_at"
         case projectID = "project_id"
@@ -80,6 +84,9 @@ public struct WireTask: Sendable, Hashable, Codable {
         dayPart = dayPartText.flatMap { DayPart(wireValue: $0) }
         let sectorText: String? = try? c.decodeIfPresent(String.self, forKey: .sector)
         sector = sectorText.flatMap { TimeSector(wireValue: $0) }
+        // Issue #68: a value that is not a whole number in the server's range reads as none.
+        let estimate: Int? = try? c.decodeIfPresent(Int.self, forKey: .estimateMinutes)
+        estimateMinutes = TaskItem.validEstimate(estimate)
     }
 
     /// The wire form of a model task. `syncState` is client-only and not sent.
@@ -103,6 +110,7 @@ public struct WireTask: Sendable, Hashable, Codable {
         location = task.location
         dayPart = task.dayPart
         sector = task.sector
+        estimateMinutes = task.estimateMinutes
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -126,6 +134,7 @@ public struct WireTask: Sendable, Hashable, Codable {
         try c.encodeIfPresent(location, forKey: .location)
         try c.encode(dayPart, forKey: .dayPart)
         try c.encode(sector, forKey: .sector)
+        try c.encode(estimateMinutes, forKey: .estimateMinutes)
     }
 
     /// The model task. Missing values get the server's defaults: empty title, priority 4,
@@ -144,6 +153,7 @@ public struct WireTask: Sendable, Hashable, Codable {
             evening: evening ?? false,
             dayPart: dayPart,
             sector: sector,
+            estimateMinutes: TaskItem.validEstimate(estimateMinutes),
             labelIDs: (labels ?? []).map { LabelID($0) },
             location: location,
             completedAt: completedAt.map(UnixMilliseconds.date),
@@ -377,13 +387,15 @@ public struct NewTask: Sendable, Hashable, Encodable {
     public var dayPart: DayPart?
     /// `sector`, sent only when set (WP-27c), exactly as stored.
     public var sector: TimeSector?
+    /// `estimate_minutes`, sent only when set (issue #68).
+    public var estimateMinutes: Int?
 
     public init(
         title: String, notes: String? = nil, due: Due? = nil, priority: Int = TaskItem.defaultPriority,
         labelIDs: [LabelID] = [], projectID: ProjectID? = nil, sectionID: SectionID? = nil,
         parentID: TaskID? = nil, position: Double? = nil, deadline: CalendarDay? = nil,
         start: StartValue? = nil, evening: Bool = false, location: TaskLocation? = nil,
-        dayPart: DayPart? = nil, sector: TimeSector? = nil
+        dayPart: DayPart? = nil, sector: TimeSector? = nil, estimateMinutes: Int? = nil
     ) {
         self.title = title
         self.notes = notes
@@ -400,6 +412,7 @@ public struct NewTask: Sendable, Hashable, Encodable {
         self.location = location
         self.dayPart = dayPart
         self.sector = sector
+        self.estimateMinutes = estimateMinutes
     }
 
     public init(_ draft: TaskDraft) {
@@ -413,12 +426,14 @@ public struct NewTask: Sendable, Hashable, Encodable {
             title: task.title, notes: task.notes, due: task.due, priority: task.priority,
             labelIDs: task.labelIDs, projectID: task.projectID, sectionID: task.sectionID,
             parentID: task.parentID, position: task.position, deadline: task.deadline, start: task.start,
-            evening: task.evening, location: task.location, dayPart: task.dayPart, sector: task.sector)
+            evening: task.evening, location: task.location, dayPart: task.dayPart, sector: task.sector,
+            estimateMinutes: task.estimateMinutes)
     }
 
     enum CodingKeys: String, CodingKey {
         case title, description, due, priority, labels, position, deadline, start, evening, location, sector
         case dayPart = "day_part"
+        case estimateMinutes = "estimate_minutes"
         case projectID = "project_id"
         case sectionID = "section_id"
         case parentID = "parent_id"
@@ -441,6 +456,7 @@ public struct NewTask: Sendable, Hashable, Encodable {
         try c.encodeIfPresent(location, forKey: .location)
         try c.encodeIfPresent(dayPart, forKey: .dayPart)
         try c.encodeIfPresent(sector, forKey: .sector)
+        try c.encodeIfPresent(estimateMinutes, forKey: .estimateMinutes)
     }
 }
 
@@ -488,6 +504,8 @@ public struct TaskPatch: Sendable, Hashable, Encodable {
     /// `sector` (issue #166): a period, or `null` to clear ("`null` or `""` to clear",
     /// docs/api.md v1.15.0). "Written exactly as sent: setting a sector does not clear `due`".
     public var sector: PatchField<TimeSector> = .unchanged
+    /// `estimate_minutes` (issue #68): minutes, or `null` for no estimate.
+    public var estimateMinutes: PatchField<Int> = .unchanged
 
     public init(
         title: String? = nil, notes: String? = nil, due: PatchField<Due> = .unchanged, priority: Int? = nil,
@@ -496,7 +514,8 @@ public struct TaskPatch: Sendable, Hashable, Encodable {
         parentID: PatchField<TaskID> = .unchanged, position: Double? = nil,
         deadline: PatchField<CalendarDay> = .unchanged, start: PatchField<StartValue> = .unchanged,
         evening: Bool? = nil, location: PatchField<TaskLocation> = .unchanged,
-        dayPart: PatchField<DayPart> = .unchanged, sector: PatchField<TimeSector> = .unchanged
+        dayPart: PatchField<DayPart> = .unchanged, sector: PatchField<TimeSector> = .unchanged,
+        estimateMinutes: PatchField<Int> = .unchanged
     ) {
         self.title = title
         self.notes = notes
@@ -514,6 +533,7 @@ public struct TaskPatch: Sendable, Hashable, Encodable {
         self.location = location
         self.dayPart = dayPart
         self.sector = sector
+        self.estimateMinutes = estimateMinutes
     }
 
     /// The new values of a model change set.
@@ -530,7 +550,8 @@ public struct TaskPatch: Sendable, Hashable, Encodable {
             evening: changes.evening?.new,
             location: changes.location.map { PatchField($0.new) } ?? .unchanged,
             dayPart: changes.dayPart.map { PatchField($0.new) } ?? .unchanged,
-            sector: changes.sector.map { PatchField($0.new) } ?? .unchanged
+            sector: changes.sector.map { PatchField($0.new) } ?? .unchanged,
+            estimateMinutes: changes.estimateMinutes.map { PatchField($0.new) } ?? .unchanged
         )
     }
 
@@ -539,6 +560,7 @@ public struct TaskPatch: Sendable, Hashable, Encodable {
     enum CodingKeys: String, CodingKey {
         case title, description, due, priority, labels, position, deadline, start, evening, location, sector
         case dayPart = "day_part"
+        case estimateMinutes = "estimate_minutes"
         case completedAt = "completed_at"
         case projectID = "project_id"
         case sectionID = "section_id"
@@ -563,6 +585,7 @@ public struct TaskPatch: Sendable, Hashable, Encodable {
         try Self.encode(location, forKey: .location, in: &c) { $0 }
         try Self.encode(dayPart, forKey: .dayPart, in: &c, \.wireValue)
         try Self.encode(sector, forKey: .sector, in: &c, \.wireValue)
+        try Self.encode(estimateMinutes, forKey: .estimateMinutes, in: &c) { $0 }
     }
 
     private static func encode<V, W: Encodable>(

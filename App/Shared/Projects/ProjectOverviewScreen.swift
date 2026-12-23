@@ -98,6 +98,10 @@ struct ProjectOverviewScreen: View {
             MacLocalDataBanner(status: lists.status)
                 .padding([.horizontal, .top])
         }
+        if let notice = lists.status.restoreAccessNotice {
+            MacRestoreAccessNoticeBanner { await lists.status.dismissRestoreAccessNotice(notice) }
+                .padding([.horizontal, .top])
+        }
         if let notice = lists.status.purgeNotice {
             MacPurgeNoticeBanner(notice: notice) { await lists.status.dismissPurgeNotice() }
                 .padding([.horizontal, .top])

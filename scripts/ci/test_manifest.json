@@ -1,16 +1,17 @@
 {
   "navigation": [
     "AccessibilityAuditTests", "FocusRestorationTests", "LaunchTests",
-    "ManualOrderTests", "OnboardingTests", "PerformanceTests", "RowActionsTests",
-    "SettingsTests", "HelpUITests", "StatusSurfacesUITests"
+    "ManualOrderTests", "OnboardingTests", "PerformanceTests", "QuickAddRecoveryUITests",
+    "RowActionsTests", "SettingsTests", "HelpUITests", "SignInErrorTests",
+    "StatusSurfacesUITests", "TaskTreesTests"
   ],
   "editing": [
     "CompletedTests", "PhoneShellUITests", "ProjectsTests", "ProjectOverviewUITests", "ProjectSectionCaptureUITests", "QuickAddTests", "RepeatingTaskTests", "SignInFlowTests"
   ],
   "wide": ["WideSidebarUITests", "WideAccessibilityAuditTests"],
   "release": ["ReleaseBuildTests"],
-  "remaining": ["AccessibilityVisualAuditTests", "LabsAccessUITests", "LabSidebarUITests", "NotificationBellUITests", "QuickActionTests", "QuickAddRecoveryUITests",
+  "remaining": ["AccessibilityVisualAuditTests", "LabsAccessUITests", "LabSidebarUITests", "NotificationBellUITests", "QuickActionTests",
                 "QuickAddRevokedProjectUITests", "RevokedAccessUITests", "RevokedTaskDefaultUITests",
-                "SearchTests", "SignInErrorTests", "StructureEditorUITests", "TaskDetailTests",
-                "TaskTreesTests", "UpcomingTests", "WhenPickerTests"]
+                "SearchTests", "StructureEditorUITests", "TaskDetailTests", "TimelineUITests",
+                "UpcomingTests", "WhenPickerTests"]
 }

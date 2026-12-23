@@ -41,6 +41,32 @@ struct TaskOriginTests {
         #expect(value.title == "Original")
     }
 
+    @Test("A place in another app is kept apart from web links and named after the app")
+    func appLinks() throws {
+        // The provider says how the task arrived, not where the link leads.
+        let value = try source(["kind": "url", "provider": "caldav", "url": "zotero://select/items/ABC", "title": "Paper"])
+        #expect(value.appLink?.address == "zotero://select/items/ABC")
+        #expect(value.reference == "Zotero")
+        #expect(value.title == "Paper")
+        #expect(value.webURL == nil)
+        let named = try source(["kind": "url", "id": "Chapter 2", "url": "things:///show?id=2"])
+        #expect(named.reference == "Chapter 2")
+        // Every kind can carry one; an issue keeps its own reference.
+        let issue = try source(["kind": "issue", "provider": "jira", "id": "ABC-1", "url": "jira-app://ABC-1"])
+        #expect(issue.appLink?.scheme == "jira-app")
+        #expect(issue.reference == "jira ABC-1")
+        let mail = try source(["kind": "email", "title": "Hello", "url": "mid:42@example.org"])
+        #expect(mail.appLink?.scheme == "mid")
+    }
+
+    @Test("Refused, web and malformed addresses are no app links", arguments: [
+        "https://example.com/", "mailto:a@example.com", "javascript:alert(1)", "file:///tmp/x", "opentodo://task/t",
+        "zotero:", "zotero://a b", "zotero://a\u{202e}b", "no address",
+    ])
+    func noAppLink(url: String) throws {
+        #expect(try source(["kind": "url", "url": url]).appLink == nil)
+    }
+
     @Test("Sources without a web link remain readable", arguments: ["email", "import", "note", "form", "obsidian"])
     func text(kind: String) throws {
         let value = try source(["kind": kind, "title": "Original", "id": "opaque"])

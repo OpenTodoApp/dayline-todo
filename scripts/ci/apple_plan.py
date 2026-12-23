@@ -134,7 +134,7 @@ REQUIRED_FLOWS = {
         "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",
     ),
     "QuickAddTests": (
-        "testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox",
+        "testRambleReviewsAndAddsTasksFromTypedNote", "testOfflineQuickAddAndCompleteInInbox",
         "testKeepingQuotedWordsAndClearedChipsOffline",
     ),
     "QuickAddRevokedProjectUITests": (
@@ -149,7 +149,14 @@ REQUIRED_FLOWS = {
         "testEncryptedAccountExplainsLimitsBeforeStartingSync",
         "testEncryptedAccountCanReadTheNoticeAndReachStartAtLargestTextSize",
     ),
+    "TimelineUITests": (
+        "testMoveLaterStaysAcrossTabsAndTheListAndCanBeUndone",
+        "testDurationFromTheMenuAndTheEditorCanBeUndone",
+        "testMenuMovesAndResizesAtLargestTextSize",
+    ),
     "SettingsTests": (
+        "testAppsForLinksCanBeAddedAndRemovedOnThePrivacyPage",
+        "testNotificationsAreOffByDefault",
         "testCancellingAddServerKeepsTheRenamedAccount",
         "testExpiredTokenThenRenewalAndLastSignOut",
     ),

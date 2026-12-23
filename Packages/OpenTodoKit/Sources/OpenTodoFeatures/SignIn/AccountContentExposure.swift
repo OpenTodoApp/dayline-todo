@@ -1,6 +1,7 @@
 /// Whether what runs outside the app's windows may read and show the open account's
-/// content (issue #81): the widgets, the Share extension, Spotlight, notifications, the
-/// Watch, Siri and App Intents, and exports. ``AccountSession/contentExposure`` says which.
+/// content (issue #81): the widgets, the Share extension, Spotlight, the Watch, Siri and App
+/// Intents, and exports. ``AccountSession/contentExposure`` says which. Notifications show no
+/// content either, but may still remind (``NotificationPrivacy``).
 public enum AccountContentExposure: Hashable, Sendable {
     /// As before issue #81: everything outside the windows follows the account.
     case allowed

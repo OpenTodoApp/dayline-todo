@@ -7,10 +7,10 @@ import SwiftUI
 // How the app presents Quick Add. One `QuickAddModel` per window:
 //
 //   iPhone (PhoneShell):
-//     content.quickAddSheet(quickAdd)                       // sheet + everything below
+//     content.quickAddSheet(quickAdd, ramble: ramble)       // sheet + everything below
 //     tabView.quickAddAccessory(context: …)                 // the "Add Task" accessory
 //   Mac (window root and toolbar):
-//     content.quickAddHost(quickAdd)                        // restore, undo, Ramble, Shortcuts
+//     content.quickAddHost(quickAdd, ramble: ramble)        // restore, undo, Ramble, Shortcuts
 //     addButton.quickAddPopover(quickAdd)                   // popover from the Add button
 //     quickAdd.present(in: context)                         // ⌘N and the Add button
 //
@@ -18,19 +18,10 @@ import SwiftUI
 
 /// Launch arguments for Quick Add.
 ///
-/// - `--ramble-available`: shows the Ramble chip, which opens a placeholder until
-///   Ramble exists (WP-52), so its placement can be judged. Debug builds only: a Release
-///   build never shows the placeholder, whatever its launch arguments (audit I-5), and
-///   contains neither the chip, the placeholder nor its presentation (U7;
-///   scripts/release/verify_archive.py checks that).
-/// - `-OpenTodoResetQuickAddDraft YES` (and `-OpenTodoResetNavigation YES`, which UI
-///   tests pass for a clean start): forget a stored draft at launch. Debug builds only,
-///   like the Ramble chip: in Release both are always off (audit I-14).
+/// `-OpenTodoResetQuickAddDraft YES` (and `-OpenTodoResetNavigation YES`, which UI tests pass
+/// for a clean start): forget a stored draft at launch. Debug builds only: in Release both are
+/// always off (audit I-14).
 enum QuickAddLaunchOptions {
-    #if DEBUG
-    static let isRambleAvailable = ProcessInfo.processInfo.arguments.contains("--ramble-available")
-    #endif
-
     #if DEBUG
     static let resetsDraft =
         UserDefaults.standard.bool(forKey: "OpenTodoResetQuickAddDraft")
@@ -139,7 +130,7 @@ extension QuickAddModel {
 }
 
 extension EnvironmentValues {
-    /// The window's Quick Add, set by `quickAddHost(_:)`. `nil` outside it.
+    /// The window's Quick Add, set by `quickAddHost(_:ramble:)`. `nil` outside it.
     var quickAdd: QuickAddModel? {
         get { self[QuickAddKey.self] }
         set { self[QuickAddKey.self] = newValue }
@@ -163,19 +154,19 @@ private struct QuickAddNamespaceKey: EnvironmentKey {
 extension View {
     /// The window-level parts of Quick Add, on both platforms: the model in the
     /// environment, a draft left when the app was terminated opens again, the Ramble
-    /// chip (behind `--ramble-available`, Debug builds only), Shortcuts' Open Quick Add, and on
+    /// chip and sheet (issue #11), Shortcuts' Open Quick Add, and on
     /// the Mac Edit ▸ Undo Add Task, also for tasks saved from the Quick Entry panel
     /// (issue #106). Presenting is separate: `quickAddSheet(_:)` on
     /// iPhone, `quickAddPopover(_:)` on the Mac's Add button.
-    func quickAddHost(_ model: QuickAddModel) -> some View {
-        modifier(QuickAddHostModifier(model: model))
+    func quickAddHost(_ model: QuickAddModel, ramble: RamblePresenter) -> some View {
+        modifier(QuickAddHostModifier(model: model, ramble: ramble))
     }
 
-    /// iPhone: ``quickAddHost(_:)`` plus the Quick Add sheet, as tall as its content and
+    /// iPhone: ``quickAddHost(_:ramble:)`` plus the Quick Add sheet, as tall as its content and
     /// sitting on the keyboard (``QuickAddView`` sets the detent), growing from the Add
     /// task accessory.
-    func quickAddSheet(_ model: QuickAddModel) -> some View {
-        modifier(QuickAddSheetModifier(model: model)).quickAddHost(model)
+    func quickAddSheet(_ model: QuickAddModel, ramble: RamblePresenter) -> some View {
+        modifier(QuickAddSheetModifier(model: model)).quickAddHost(model, ramble: ramble)
     }
 
     /// Mac: Quick Add as a popover from this view, the toolbar's Add button. Return
@@ -185,16 +176,12 @@ extension View {
     }
 }
 
-/// Implements `View.quickAddHost(_:)`.
+/// Implements `View.quickAddHost(_:ramble:)`.
 private struct QuickAddHostModifier: ViewModifier {
     let model: QuickAddModel
+    let ramble: RamblePresenter
 
     @Namespace private var namespace
-    #if DEBUG
-    // The Ramble placeholder, Debug builds only (`QuickAddLaunchOptions`).
-    @State private var isShowingRamble = false
-    @State private var opensRamble = false
-    #endif
     @State private var bridge = QuickAddIntentBridge.shared
     @Environment(\.takesRequests) private var takesRequests
     @Environment(\.repository) private var repository
@@ -212,14 +199,7 @@ private struct QuickAddHostModifier: ViewModifier {
         content
             .environment(\.quickAdd, model)
             .environment(\.quickAddNamespace, namespace)
-            #if DEBUG
-            .background {
-                Color.clear
-                    .sheet(isPresented: $isShowingRamble) {
-                        RamblePlaceholderView()
-                    }
-            }
-            #endif
+            .rambleSheet(ramble)
             .onAppear(perform: setUp)
             .onChange(of: bridge.openRequestCount) { _, _ in openForShortcut() }
             // The request can arrive before its window is in front.
@@ -231,27 +211,13 @@ private struct QuickAddHostModifier: ViewModifier {
             }
             .onChange(of: appearsActive) { takeQuickEntrySaves(asSaved: false) }
             #endif
-            #if DEBUG
-            .onChange(of: model.isPresented) { _, isPresented in
-                guard !isPresented, opensRamble else { return }
-                opensRamble = false
-                Task {
-                    // Let Quick Add finish closing before the next presentation.
-                    try? await Task.sleep(for: .milliseconds(400))
-                    isShowingRamble = true
-                }
-            }
-            #endif
     }
 
     private func setUp() {
         QuickAddIntentBridge.shared.register(repository)
-        #if DEBUG
-        if QuickAddLaunchOptions.isRambleAvailable, model.rambleAction == nil {
-            let opensRamble = $opensRamble
-            model.rambleAction = { opensRamble.wrappedValue = true }
+        if model.rambleAction == nil {
+            model.rambleAction = { [weak ramble] in ramble?.openAfterQuickAdd() }
         }
-        #endif
         if !Self.didRestore {
             Self.didRestore = true
             model.presentRestoredDraft()
@@ -300,7 +266,7 @@ private struct QuickAddHostModifier: ViewModifier {
     #endif
 }
 
-/// Implements `View.quickAddSheet(_:)`. Reads the namespace that `quickAddHost(_:)`,
+/// Implements `View.quickAddSheet(_:ramble:)`. Reads the namespace that `quickAddHost(_:ramble:)`,
 /// applied outside it, provides.
 private struct QuickAddSheetModifier: ViewModifier {
     @Bindable var model: QuickAddModel

@@ -160,7 +160,7 @@ struct ReminderSnoozeLookupTests {
     private func held(until: Date) -> HeldSnooze {
         HeldSnooze(
             reminderID: "r", taskID: "t", remindedAt: Int64(firedAt.timeIntervalSince1970) * 1_000,
-            until: Int64(until.timeIntervalSince1970) * 1_000)
+            until: Int64(until.timeIntervalSince1970) * 1_000, choice: .oneHour)
     }
 
     // MARK: - The account closes

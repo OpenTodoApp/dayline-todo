@@ -149,6 +149,45 @@ struct MacLocalLoadingList: View {
     }
 }
 
+/// Shared projects were removed from this device because the account no longer has access to
+/// them after a server restore (issue #81). Names no project; shows until Dismiss, also
+/// after a relaunch.
+struct MacRestoreAccessNoticeBanner: View {
+    let dismiss: @MainActor () async -> Void
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let presentation = RestoreAccessNoticePresentation(locale: locale)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: presentation.title).font(.headline)
+                    Text(verbatim: presentation.detail).foregroundStyle(.secondaryText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "person.2.slash")
+                    .foregroundStyle(StatusTint(.attention))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                Task { await dismiss() }
+            } label: {
+                Text(verbatim: presentation.dismissTitle)
+            }
+            .accessibilityIdentifier("restore-access-notice-dismiss")
+        }
+        .statusBannerSurface()
+        .typesettingLanguage(locale.language)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("restore-access-notice-banner")
+    }
+}
+
 /// Tasks with changes that weren't sent yet were deleted on the server: it purged them,
 /// or their shared project left the account (issue #299). Their changes are gone, so
 /// there is nothing to retry; the notice shows once, until Dismiss.
@@ -309,7 +348,8 @@ struct MacWriteFailureBanner: View {
         case .conflict:
             Text("The task changed in the meantime.", tableName: "Mac")
         case let .unsupported(write):
-            unsupportedDetail(write)
+            EncryptedSession.refusedOccurrence(in: failure, isEncrypted: isEncryptedSession)
+                ?? unsupportedDetail(write)
         case let .needsConnection(error):
             if failure.changeCount > 1 {
                 // Several changes, some of them stored: the line below names the repeating tasks.
@@ -335,10 +375,7 @@ struct MacWriteFailureBanner: View {
             Text(
                 "This repeating task still has open occurrences. Change it in the OpenTodo web app.",
                 tableName: "Mac")
-        // No repeating task can be completed there, with a date or without.
-        case .recurringCompletion where isEncryptedSession:
-            EncryptedSession.refusedCompletion
-        case .recurringCompletion:
+        case .recurringCompletion where failure.refusedOccurrence == .undated:
             Text("This repeating task has no date. Complete it in the OpenTodo web app.", tableName: "Mac")
         case .recurringDueChange:
             Text("Remove the date of this repeating task in the OpenTodo web app.", tableName: "Mac")

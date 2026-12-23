@@ -147,6 +147,12 @@ public struct DuePresentation: Hashable, Sendable {
         return shortText.map { [$0, timeZoneHint].compactMap { $0 }.joined(separator: " · ") }
     }
 
+    /// The place an IANA time zone is named after, in `locale`'s language, as in
+    /// ``timeZoneHint``: "Asia/Tokyo" → "Tokyo", "Tokio" in German.
+    public static func placeName(ofTimeZone identifier: String, locale: Locale, at date: Date) -> String {
+        DueFormatting.place(ofZone: identifier, locale: locale, at: date)
+    }
+
     private static func timeZoneHint(
         for due: Due,
         local: (date: CalendarDay, time: WallTime?),

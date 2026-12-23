@@ -35,6 +35,10 @@ package struct EncryptedExchange: Sendable {
                 ("section", "name"), ("comment", "body"), ("comment", "guest_name"), ("comment", "anchor"),
                 ("place", "name"), ("place", "address"), ("time_entry", "note"), ("view", "name"), ("view", "query"):
                 self = .text
+            case ("user_prefs", "priority_name_1"), ("user_prefs", "priority_name_2"),
+                ("user_prefs", "priority_name_3"), ("user_prefs", "priority_name_4"),
+                ("user_prefs", "app_link_schemes"):
+                self = .text
             case ("task", let field) where field.hasPrefix("fields.") && field.count > 7:
                 self = .custom
             case ("task", let field) where field.hasPrefix("appends.") && field.count > 8:
@@ -88,10 +92,11 @@ package struct EncryptedExchange: Sendable {
     package static func outboundText(_ op: SyncOp, destination: Scope) throws -> String? {
         let field = Field(op)
         guard destination != .unresolved else { throw Failure.unresolvedScope }
+        if op.entity == "user_prefs" && (op.entityId != "me" || destination != .personal)
+            || op.entity == "reminder" && destination != .personal
+        { throw Failure.unresolvedScope }
         if field == .unsupported {
-            // Copies into the Inbox also contain scheduling defaults. Only typed
-            // scalar metadata may pass here. Arbitrary strings stay unsupported.
-            guard Self.isCopyMetadata(op, shared: destination == .shared) else {
+            guard isSupportedMetadata(op, shared: destination == .shared) else {
                 throw Failure.unsupportedWrite
             }
             return nil
@@ -113,18 +118,74 @@ package struct EncryptedExchange: Sendable {
         return text
     }
 
-    private static func isCopyMetadata(_ op: SyncOp, shared: Bool) -> Bool {
-        guard op.entity == "task" else { return false }
-        switch (op.field, op.value) {
-        case ("estimate_minutes", .number), ("estimate_minutes", .null), ("span", .bool):
+    /// Scheduling and account metadata travel unsealed. Check each known value shape,
+    /// including when replaying an older queue. Never pass an entire entity through.
+    private static func isSupportedMetadata(_ op: SyncOp, shared: Bool) -> Bool {
+        switch op.entity {
+        case "user_prefs": return preference(op.field, op.value)
+        case "reminder": return reminder(op.field, op.value)
+        case "comment":
+            switch (op.field, op.value) {
+            case ("mentions", .array(let ids)): return ids.allSatisfy(identifier)
+            case ("author_id", _): return identifier(op.value)
+            case ("edited_at", .null), ("edited_at", .number): return true
+            default: return false
+            }
+        case "task":
+            switch (op.field, op.value) {
+            case ("estimate_minutes", .number(let n)): return integer(n, in: 1...10080)
+            case ("skipped", .bool), ("skipped", .null), ("estimate_minutes", .null), ("span", .bool),
+                ("recurrence", .null),
+                ("series_id", .null), ("completed_by", .null), ("energy", .null):
+                return true
+            case ("recurrence", .string(let rule)):
+                return !rule.hasPrefix("enc:") && (shared || RepeatRule.parse(rule) != nil)
+            case ("series_id", _), ("completed_by", _): return identifier(op.value)
+            case ("energy", .string(let value)):
+                return ["", "low", "medium", "high"].contains(value)
+            default: return false
+            }
+        default: return false
+        }
+    }
+
+    private static func integer(_ value: Double, in range: ClosedRange<Int>) -> Bool {
+        guard let n = Int(exactly: value) else { return false }
+        return range.contains(n)
+    }
+
+    private static func identifier(_ value: JSONValue) -> Bool {
+        guard case .string(let id) = value, !id.isEmpty, !id.hasPrefix("enc:") else { return false }
+        return OutboxBatchPlanner.isWellFormedID(id)
+    }
+
+    private static func preference(_ field: String, _ value: JSONValue) -> Bool {
+        switch (field, value) {
+        case ("complete_subtasks", .string(let v)): return ["", "keep"].contains(v)
+        case ("today_assignees", .string(let v)): return ["mine", "all"].contains(v)
+        case ("today_sort_by", .string(let v)), ("upcoming_sort_by", .string(let v)):
+            return ["", "position", "due", "priority", "created_at", "title"].contains(v)
+        case ("today_sort_dir", .string(let v)), ("upcoming_sort_dir", .string(let v)):
+            return ["", "asc", "desc"].contains(v)
+        case ("today_manual_order", .array(let ids)): return ids.count <= 500 && ids.allSatisfy(identifier)
+        default: return false
+        }
+    }
+
+    private static func reminder(_ field: String, _ value: JSONValue) -> Bool {
+        switch (field, value) {
+        case ("task_id", _): return identifier(value)
+        case ("kind", .string(let v)): return ["relative", "absolute", "deadline", "arrive", "leave"].contains(v)
+        case ("radius_m", .number(let n)): return integer(n, in: 100...5000)
+        case ("offset_minutes", .number(let n)): return integer(n, in: -525600...525600)
+        case ("repeat_minutes", .number(let n)): return integer(n, in: 15...1440)
+        case ("created_at", .number), ("deleted_at", .number), ("fire_at", .number),
+            ("dismissed_at", .number), ("delivered_at", .number):
             return true
-        case ("recurrence", .null), ("series_id", .null), ("completed_by", .null):
+        case ("radius_m", .null), ("offset_minutes", .null), ("repeat_minutes", .null), ("fire_at", .null),
+            ("dismissed_at", .null), ("delivered_at", .null), ("deleted_at", .null):
             return true
-        case ("recurrence", .string(let text)), ("series_id", .string(let text)),
-            ("completed_by", .string(let text)), ("energy", .string(let text)):
-            return shared && !text.hasPrefix("enc:")
-        default:
-            return false
+        default: return false
         }
     }
 

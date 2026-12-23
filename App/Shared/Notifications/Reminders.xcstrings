@@ -1001,6 +1001,106 @@
         }
       }
     },
+    "Unlock your account in Dayline, then complete the task there." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح قفل حسابك في Dayline، ثم أكمل المهمة هناك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre dein Konto in Dayline und erledige die Aufgabe dann dort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your account in Dayline, then complete the task there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tu cuenta en Dayline y completa allí la tarea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillez votre compte dans Dayline, puis terminez-y la tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में अपना अकाउंट अनलॉक करें, फिर कार्य वहीं पूरा करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sblocca il tuo account in Dayline, poi completa lì l’attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline でアカウントのロックを解除してから、そこでタスクを完了してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline에서 계정의 잠금을 해제한 다음 거기에서 할 일을 완료하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontgrendel je account in Dayline en voltooi de taak daar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj konto w Dayline, a potem ukończ tam zadanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueie sua conta no Dayline e conclua a tarefa lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разблокируйте учетную запись в Dayline, затем выполните задачу там."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’da hesabınızın kilidini açın, ardından görevi orada tamamlayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 Dayline 中解锁账户，然后在那里完成任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 Dayline 中解鎖帳號，然後在那裡完成任務。"
+          }
+        }
+      }
+    },
     "The occurrence this reminder was for has already been completed, skipped or moved. Nothing was completed." : {
       "localizations" : {
         "ar" : {
@@ -3007,6 +3107,309 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "詢問之後任務已有變更。請檢查到期日，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Time Sensitive Notifications" : {
+      "comment" : "A switch in Settings, and the name of the system's own setting: use Apple's term.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات العاجلة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dringliche Mitteilungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Sensitive Notifications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones importantes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications urgentes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टाइम सेंसटिव सूचनाएँ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifiche tempestive"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即時通知"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "긴급한 알림"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijdgevoelige meldingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilne powiadomienia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificações relevantes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неотложные уведомления"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamana duyarlı bildirimler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即时通知"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "具時效性的通知"
+          }
+        }
+      }
+    },
+    "Time Sensitive Notifications for Dayline are off in the system Settings." : {
+      "comment" : "Under the switch Time Sensitive Notifications, while it is on here and off in the system.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات العاجلة متوقفة لـ Dayline في «الإعدادات» بالنظام."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dringliche Mitteilungen für Dayline sind in den Systemeinstellungen ausgeschaltet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Sensitive Notifications for Dayline are off in the system Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones importantes de Dayline están desactivadas en los Ajustes del sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications urgentes de Dayline sont désactivées dans les Réglages du système."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिस्टम सेटिंग्ज़ में Dayline के लिए टाइम सेंसटिव सूचनाएँ बंद हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche tempestive di Dayline sono disattivate nelle Impostazioni di sistema."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムの設定で Dayline の即時通知がオフになっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 설정에서 Dayline의 긴급한 알림이 꺼져 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijdgevoelige meldingen voor Dayline staan uit in de systeeminstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilne powiadomienia dla Dayline są wyłączone w ustawieniach systemowych."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações relevantes do Dayline estão desativadas nos Ajustes do sistema."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неотложные уведомления для Dayline выключены в системных Настройках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamana duyarlı Dayline bildirimleri Sistem Ayarları’nda kapalı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 的即时通知已在系统“设置”中关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統「設定」中已關閉 Dayline 具時效性的通知。"
+          }
+        }
+      }
+    },
+    "Reminders for a time you set can arrive right away, even during a Focus, and so can their 10-minute and 1-hour snoozes. Reminders of tasks without a time, deadline reminders and Tomorrow Morning always follow your Focus." : {
+      "comment" : "Under the switch Time Sensitive Notifications. “Tomorrow Morning” is the snooze button of that name; Focus is the system feature.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للتذكيرات في وقت حددته أن تصل فورًا، حتى أثناء التركيز، وكذلك عند تأجيلها 10 دقائق أو ساعة واحدة. أما تذكيرات المهام التي ليس لها وقت وتذكيرات الموعد النهائي و«صباح الغد» فتلتزم دائمًا بالتركيز."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen zu einer von dir festgelegten Uhrzeit können sofort erscheinen, auch während eines Fokus. Das gilt auch, wenn du sie um 10 Minuten oder 1 Stunde verschiebst. Erinnerungen an Aufgaben ohne Uhrzeit, Deadline-Erinnerungen und „Morgen früh“ richten sich immer nach deinem Fokus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders for a time you set can arrive right away, even during a Focus, and so can their 10-minute and 1-hour snoozes. Reminders of tasks without a time, deadline reminders and Tomorrow Morning always follow your Focus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recordatorios a una hora que hayas fijado pueden llegar al momento, incluso con un modo de concentración activado, y también si los pospones 10 minutos o 1 hora. Los recordatorios de tareas sin hora, los de fecha límite y “Mañana por la mañana” siempre respetan tu modo de concentración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rappels à une heure que vous avez choisie peuvent arriver immédiatement, même pendant un mode de concentration, tout comme leurs reports de 10 minutes et de 1 heure. Les rappels des tâches sans heure, les rappels d’échéance et « Demain matin » respectent toujours votre mode de concentration."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके तय किए गए समय के रिमाइंडर फ़ोकस के दौरान भी तुरंत आ सकते हैं, और 10 मिनट या 1 घंटे बाद दोबारा याद दिलाने पर भी। बिना समय वाले कार्यों के रिमाइंडर, डेडलाइन के रिमाइंडर और “कल सुबह” हमेशा आपके फ़ोकस के अनुसार आते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I promemoria a un’ora scelta da te possono arrivare subito, anche durante una full immersion, e lo stesso vale se li posticipi di 10 minuti o 1 ora. I promemoria di attività senza orario, quelli di scadenza e “Domani mattina” rispettano sempre la full immersion."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分で設定した時刻のリマインダーは、集中モード中でもすぐに届くことがあります。10分後と1時間後の再通知も同様です。時刻のないタスクのリマインダー、締め切りのリマインダー、「明日の朝」は、常に集中モードに従います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 정한 시간의 미리 알림은 집중 모드 중에도 바로 도착할 수 있으며, 10분 후나 1시간 후 다시 알림도 마찬가지입니다. 시간이 없는 할 일의 미리 알림, 마감일 미리 알림, ‘내일 아침’은 항상 집중 모드를 따릅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen op een tijdstip dat je zelf hebt ingesteld kunnen direct binnenkomen, ook tijdens een focus, net als wanneer je ze 10 minuten of 1 uur snoozet. Herinneringen voor taken zonder tijdstip, deadlineherinneringen en “Morgenochtend” volgen altijd je focus."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia o godzinie ustawionej przez Ciebie mogą pojawiać się od razu, nawet w trybie skupienia, podobnie jak ich drzemki 10-minutowe i 1-godzinne. Przypomnienia o zadaniach bez godziny, przypomnienia o ostatecznym terminie i „Jutro rano” zawsze stosują się do trybu skupienia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes em um horário que você definiu podem chegar na hora, mesmo durante um Foco, assim como quando você os adia por 10 minutos ou 1 hora. Lembretes de tarefas sem horário, lembretes de prazo e “Amanhã de Manhã” sempre seguem o seu Foco."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания на заданное вами время могут приходить сразу, даже во время фокусирования, как и отложенные на 10 минут или 1 час. Напоминания о задачах без времени, о крайнем сроке и «Завтра утром» всегда подчиняются режиму фокусирования."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belirlediğiniz bir saatteki hatırlatıcılar, Odak sırasında bile hemen gelebilir; 10 dakika veya 1 saat ertelendiklerinde de öyle. Saati olmayan görevlerin hatırlatıcıları, son tarih hatırlatıcıları ve “Yarın Sabah” her zaman Odak ayarınıza uyar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你设定了具体时间的提醒可以立即送达，即使处于专注模式，10 分钟后和 1 小时后的再次提醒也是如此。没有具体时间的任务提醒、截止日期提醒和“明天上午”始终遵循你的专注模式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你設定了具體時間的提醒可以立即送達，即使處於專注模式，10 分鐘後和 1 小時後的再次提醒也一樣。沒有時間的任務提醒、截止日期提醒和「明天早上」一律依照你的專注模式。"
           }
         }
       }

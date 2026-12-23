@@ -410,6 +410,11 @@ enum DesignString: String, CaseIterable, Sendable {
         "They were removed for good, or their shared project is no longer in your account, so their changes couldn't be kept."
     case dismiss = "Dismiss"
 
+    // MARK: Shared projects lost in a server restore (issue #81)
+    case restoreAccessTitle = "Shared projects were removed from this device."
+    case restoreAccessDetail =
+        "After the server was restored from a backup, you no longer have access to one or more shared projects. If you still need them, ask the project's owner or your server's owner."
+
     // MARK: Note drafts and other devices (issue #27)
     /// The notice under the notes while a draft and a newer saved version both wait.
     case noteDraftConflictNotice = "This note changed while you were editing it."

@@ -12,6 +12,11 @@ import UserNotifications
 /// discreet "OpenTodo reminder" (upstream docs/ios-app.md: "**OpenTodo reminder** for an
 /// encrypted account or with task names off"). The second line is the task's due time and,
 /// with titles on, its project (``ReminderNotificationBody``, issue #416).
+///
+/// With Time Sensitive on, a reminder at a time the user chose and its short snoozes have that
+/// interruption level (issue #44); every other notification keeps the system's default. It needs
+/// the entitlement of App/OpenTodo-iOS.entitlements and App/OpenTodo-Mac.entitlements. The system
+/// applies the user's choice in its Settings when the notification shows.
 struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Sendable {
     // UNUserNotificationCenter is thread-safe; it is not marked Sendable.
     private let center: UNUserNotificationCenter
@@ -43,35 +48,51 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
     func add(_ requests: [ReminderNotificationRequest]) async {
         let now = now()
         for request in requests {
-            let content = UNMutableNotificationContent()
-            content.title = request.title ?? String(localized: "Dayline reminder", table: "Reminders")
-            content.body = ReminderNotificationBody.text(
-                for: request, shownAt: request.fireAt, calendar: .current, locale: .current, words: Self.bodyWords)
-            content.sound = .default
-            content.userInfo = request.userInfo
-            // Its buttons (issue #27, ``ReminderNotificationCategory/actions``).
-            content.categoryIdentifier = request.category.rawValue
             let trigger = UNTimeIntervalNotificationTrigger(
                 timeInterval: max(1, request.fireAt.timeIntervalSince(now)), repeats: false)
             // A failure (the system refused one notification) leaves it out until the next
             // reschedule tries again.
             let notification = UNNotificationRequest(
-                identifier: request.identifier, content: content, trigger: trigger)
+                identifier: request.identifier, content: Self.content(of: request), trigger: trigger)
             try? await center.add(notification)
         }
+    }
+
+    static func content(of request: ReminderNotificationRequest) -> UNNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = request.title ?? String(localized: "Dayline reminder", table: "Reminders")
+        content.body = ReminderNotificationBody.text(
+            for: request, shownAt: request.fireAt, calendar: .current, locale: .current, words: bodyWords)
+        content.sound = .default
+        content.userInfo = request.userInfo
+        // Its buttons (issue #27, ``ReminderNotificationCategory/actions``).
+        content.categoryIdentifier = request.category.rawValue
+        if request.isTimeSensitive { content.interruptionLevel = .timeSensitive }
+        return content
     }
 
     func removePending(_ identifiers: [String]) async {
         center.removePendingNotificationRequests(withIdentifiers: identifiers)
     }
 
-    func removeAllReminders() async {
-        let pending = await center.pendingNotificationRequests().map(\.identifier)
-            .filter(Self.isReminderOrSnooze)
-        let delivered = await center.deliveredNotifications().map(\.request.identifier)
-            .filter(Self.isReminderOrSnooze)
+    func removeAllReminders() async { await removeReminders(unless: { _ in false }) }
+
+    func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async {
+        let pending = Self.removable(await center.pendingNotificationRequests(), unless: stays)
+        let delivered = Self.removable(await center.deliveredNotifications().map(\.request), unless: stays)
         center.removePendingNotificationRequests(withIdentifiers: pending)
         center.removeDeliveredNotifications(withIdentifiers: delivered)
+    }
+
+    /// The identifiers of the reminders and snoozes among `requests` that do not stay. The user
+    /// info says what a notification shows: both are written from the same request.
+    static func removable(
+        _ requests: [UNNotificationRequest], unless stays: (ReminderNotificationRequest) -> Bool
+    ) -> [String] {
+        requests.filter { request in
+            isReminderOrSnooze(request.identifier)
+                && !(ReminderNotificationRequest(userInfo: request.content.userInfo).map(stays) ?? false)
+        }.map(\.identifier)
     }
 
     func removeDelivered(of task: TaskRef) async {
@@ -104,21 +125,27 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
             inbox: String(localized: "Inbox", table: "Reminders"))
     }
 
-    /// The snoozed reminder: the same title, second line (the task's due time, not the
-    /// snooze's), buttons and user info as the notification it repeats, at the snoozed time.
-    /// Nothing is written anywhere else (issue #336).
+    /// The snoozed reminder at the snoozed time. Nothing is written anywhere else (issue #336).
     func addSnooze(_ request: SnoozedReminderRequest) async {
-        let content = UNMutableNotificationContent()
-        content.title = request.reminder.title ?? String(localized: "Dayline reminder", table: "Reminders")
-        content.body = ReminderNotificationBody.text(
-            for: request, calendar: .current, locale: .current, words: Self.bodyWords)
-        content.sound = .default
-        content.userInfo = request.userInfo
-        content.categoryIdentifier = request.reminder.category.rawValue
         let trigger = UNTimeIntervalNotificationTrigger(
             timeInterval: max(1, request.fireAt.timeIntervalSince(now())), repeats: false)
         // A failure (the system refused it) leaves the reminder as it was: delivered once.
-        try? await center.add(UNNotificationRequest(identifier: request.identifier, content: content, trigger: trigger))
+        try? await center.add(
+            UNNotificationRequest(identifier: request.identifier, content: Self.content(of: request), trigger: trigger))
+    }
+
+    /// The same title, second line (the task's due time, not the snooze's), buttons and user info
+    /// as the notification it repeats. A Tomorrow Morning snooze is never Time Sensitive.
+    static func content(of request: SnoozedReminderRequest) -> UNNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = request.reminder.title ?? String(localized: "Dayline reminder", table: "Reminders")
+        content.body = ReminderNotificationBody.text(
+            for: request, calendar: .current, locale: .current, words: bodyWords)
+        content.sound = .default
+        content.userInfo = request.userInfo
+        content.categoryIdentifier = request.reminder.category.rawValue
+        if request.isTimeSensitive { content.interruptionLevel = .timeSensitive }
+        return content
     }
 
     /// A reminder notification or a snoozed one (issue #336).
@@ -134,6 +161,12 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
         // Authorized, provisional and (iPhone only) ephemeral all deliver.
         default: .authorized
         }
+    }
+
+    /// Only `disabled` is the user's choice. `notSupported` is a build without the entitlement (a
+    /// Mac Debug build), or a permission that was never asked for.
+    func isTimeSensitiveTurnedOff() async -> Bool {
+        await center.notificationSettings().timeSensitiveSetting == .disabled
     }
 
     /// Alerts and sounds for reminders, and the badge for the app icon's count (issue
@@ -251,6 +284,8 @@ struct UserNotificationFollowUpPoster: ReminderFollowUpPoster, @unchecked Sendab
             String(
                 localized: "Completing a repeating task needs a connection to your server. Open Dayline to try again.",
                 table: "Reminders")
+        case .accountLocked:
+            String(localized: "Unlock your account in Dayline, then complete the task there.", table: "Reminders")
         case .occurrenceMoved:
             String(
                 localized:

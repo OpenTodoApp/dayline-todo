@@ -153,8 +153,13 @@ struct ReminderSnoozeSwitchTests {
         #expect(!text.contains("other"))
         #expect(!text.contains("legacy"))
         #expect(
-            held.returning(to: accountB, in: fired(), now: reminderNow, showsTitles: true, moves: nil).isEmpty)
-        #expect(held.returning(to: nil, in: fired(), now: reminderNow, showsTitles: true, moves: nil).isEmpty)
+            held.returning(
+                to: accountB, in: fired(), now: reminderNow, showsTitles: true, allowsTimeSensitive: false, moves: nil
+            ).isEmpty)
+        #expect(
+            held.returning(
+                to: nil, in: fired(), now: reminderNow, showsTitles: true, allowsTimeSensitive: false, moves: nil
+            ).isEmpty)
     }
 
     @Test("A snooze whose time passed while the account was closed is dropped, not shown late")

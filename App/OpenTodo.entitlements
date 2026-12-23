@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-	The OpenTodo app (iPhone and Mac): the App Group it shares with its widget extension
-	(WP-51), from the build setting OPENTODO_APP_GROUP (Config/Base.xcconfig, docs/release.md).
-	Used unless Local.xcconfig sets OPENTODO_APP_ENTITLEMENTS to
+	The Mac app in Debug builds: the App Group it shares with its widget extension (WP-51), from
+	the build setting OPENTODO_APP_GROUP (Config/Base.xcconfig, docs/release.md). The iPhone and
+	iPad app uses App/OpenTodo-iOS.entitlements, the Mac app in Release builds
+	App/OpenTodo-Mac.entitlements. Used unless Local.xcconfig sets OPENTODO_APP_ENTITLEMENTS to
 	App/OpenTodo-KeychainSharing.entitlements, which has the same group plus the Keychain group.
+	Nothing here may need a provisioning profile: macOS doesn't launch such an app when it is
+	signed without a team, as the Mac UI tests are. So Time Sensitive Notifications (issue #44)
+	is missing, and reminders of a Mac Debug build arrive like any other.
 	App Sandbox and outgoing connections on the Mac come from build settings (project.yml).
 -->
 <plist version="1.0">

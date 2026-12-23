@@ -11,6 +11,8 @@ import OpenTodoModel
 // | Watch → iPhone | transferUserInfo, plus sendMessage if reachable | WatchCommandBatch (in order)  |
 // | iPhone → Watch | transferUserInfo, plus sendMessage if reachable | Ack                           |
 // | Watch → iPhone | sendMessage if reachable                        | WatchSnapshotRequest          |
+//
+// The tasks of an encrypted account use none of these: ProtectedWatchMessages.swift.
 
 /// The latest Today list for the Watch. Kept small: application context has a size
 /// limit, so the item count is capped and only the fields the Watch shows are sent.
@@ -40,7 +42,7 @@ import OpenTodoModel
 /// (``WatchCommandQueue/discardChanges(notFor:enrolled:now:)``).
 ///
 /// Fields added after the first release (``appliedCommandIDs``, ``dayStartMinutes``,
-/// ``accountKey``, ``enrolledAccountKeys``, ``signedOut``, ``withheld``, ``ahead``, ``coveredThrough``, ``order``,
+/// ``accountKey``, ``enrolledAccountKeys``, ``signedOut``, ``withheld``, ``protected``, ``ahead``, ``coveredThrough``, ``order``,
 /// ``lists``, ``Item/deadline``,
 /// ``Item/completedAt``, ``Item/priority``, ``Item/isEvening``, ``Item/start``, ``Item/isRepeating``) are optional on the wire: an older Watch ignores
 /// their keys, and a newer Watch reads a missing key from an older iPhone as `nil`
@@ -109,6 +111,12 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     /// changes it holds for it) but carries no tasks and no count; the iPhone takes no
     /// change in meanwhile. Encoded only when `true`; an older Watch shows an empty Today.
     public var withheld: Bool?
+
+    /// `true` in a ``withheld`` snapshot of an encrypted account whose tasks the Watch may ask
+    /// for while it is in front (``ProtectedWatchRequest``, issue #81). The Watch keeps nothing of
+    /// that account: no tasks, and no change made for it. Encoded only when `true`; an older
+    /// Watch ignores it, and without it a Watch never asks. Set with ``setProtected(_:)``.
+    public private(set) var protected: Bool?
 
     /// The open tasks that join Today on a day after the snapshot's, each on its first day,
     /// earliest day first. Kept apart from ``items`` so an older Watch, which knows only
@@ -198,6 +206,12 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         self.lists = accountKey == nil || isSignedOut || isWithheld ? nil : lists
     }
 
+    /// Marks a ``withheld`` snapshot as an encrypted account's (``protected``). Any other one
+    /// never is.
+    public mutating func setProtected(_ isProtected: Bool) {
+        protected = isProtected && isWithheld && accountKey != nil ? true : nil
+    }
+
     /// Leaves out the last task of the last day ahead; the snapshot is then complete only up
     /// to the day before it. `false` when there is none.
     @discardableResult
@@ -214,7 +228,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
 
     private enum CodingKeys: String, CodingKey {
         case generatedAt, items, totalCount, appliedCommandIDs, dayStartMinutes, accountKey, signedOut
-        case ahead, coveredThrough, order, withheld, enrolledAccountKeys, lists
+        case ahead, coveredThrough, order, withheld, protected, enrolledAccountKeys, lists
     }
 
     public init(from decoder: any Decoder) throws {
@@ -232,6 +246,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
             order: try container.decodeIfPresent(Order.self, forKey: .order),
             withheld: try container.decodeIfPresent(Bool.self, forKey: .withheld) ?? false
         )
+        setProtected(try container.decodeIfPresent(Bool.self, forKey: .protected) ?? false)
         // One this build cannot read counts as not said: nothing is kept for a closed account.
         setEnrolledAccounts((try? container.decodeIfPresent([String].self, forKey: .enrolledAccountKeys)) ?? nil)
         // Lists this build cannot read never cost it Today.
@@ -309,6 +324,10 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     /// `true` while the iPhone app withholds the open account's content (``withheld``).
     public var isWithheld: Bool { withheld ?? false }
 
+    /// `true` for the withheld snapshot of an encrypted account the Watch may ask about
+    /// (``protected``).
+    public var isProtected: Bool { protected ?? false }
+
     /// Which account the iPhone app had open when it built this snapshot.
     public var phoneAccount: WatchPhoneAccount {
         if isSignedOut { return .signedOut }
@@ -336,7 +355,8 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         items == other.items && totalCount == other.totalCount && appliedCommandIDs == other.appliedCommandIDs
             && dayStartMinutes == other.dayStartMinutes && accountKey == other.accountKey
             && signedOut == other.signedOut && ahead == other.ahead && coveredThrough == other.coveredThrough
-            && withheld == other.withheld && enrolledAccountKeys == other.enrolledAccountKeys
+            && withheld == other.withheld && protected == other.protected
+            && enrolledAccountKeys == other.enrolledAccountKeys
     }
 
     /// How far a snapshot's build time may lie ahead of the Watch's clock before the Watch

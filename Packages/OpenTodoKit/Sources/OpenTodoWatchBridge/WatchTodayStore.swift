@@ -35,6 +35,10 @@ import OpenTodoModel
 ///   It is never sent on its own: once an account is open on the iPhone, the Watch offers to
 ///   add it there (``assign(_:)``); until then, and instead, the user can delete it
 ///   (``deleteUnassigned(_:)``).
+/// - **Encrypted accounts** (issue #81, ``isProtected``). Everything here is on disk, so nothing
+///   of such an account is: its tasks are in a ``ProtectedWatchStore``, and no change made for it
+///   is queued. Changes that were waiting before it was encrypted leave one by one through the
+///   same live messages (``protectedBacklog``), never through the queued channel.
 @MainActor
 public final class WatchTodayStore {
     /// The latest snapshot from the iPhone, as received (``content()``
@@ -131,6 +135,10 @@ public final class WatchTodayStore {
     /// there is no account to send them to (like the iPhone's App Intents, issue #123).
     public var acceptsChanges: Bool { phoneAccount != .signedOut }
 
+    /// Whether the open account is encrypted, so nothing of it may be kept here
+    /// (``TodaySnapshot/isProtected``).
+    public var isProtected: Bool { snapshot.isProtected }
+
     /// Changes dropped unsent at a sign-out or account switch, until dismissed.
     public var discarded: WatchDiscardedChanges? { outbox.queue.discarded }
 
@@ -176,6 +184,7 @@ public final class WatchTodayStore {
         snapshot = newSnapshot
         isSnapshotPersisted = snapshotStorage.saveValue(newSnapshot)
         outbox.discardChanges(notFor: newSnapshot.phoneAccount, enrolled: newSnapshot.enrolledAccountKeys)
+        if newSnapshot.isProtected, let key = newSnapshot.accountKey { outbox.removeTakenIn(byAccount: key) }
         // Its day start may differ from the previous one's.
         day = newSnapshot.accountDay(now(), in: calendar)
         // The new snapshot may show the effect of yesterday's changes.
@@ -187,8 +196,8 @@ public final class WatchTodayStore {
 
     /// Queues completing a task ("Saved on Watch"), for the account the iPhone app has
     /// open. Send it at once with ``delivery(isPhoneReachable:force:)`` (`force: true`).
-    /// Returns `false` and queues nothing while the iPhone app is signed out, or for a task
-    /// that is for no account yet.
+    /// Returns `false` and queues nothing while the iPhone app is signed out, for a task
+    /// that is for no account yet, or for an encrypted account (``isProtected``).
     ///
     /// The change names the date the row showed (``WatchCommand/shown``, issue #10): a repeating
     /// task can move on while the change waits, and the next occurrence is not the one the user
@@ -202,7 +211,7 @@ public final class WatchTodayStore {
 
     private func complete(_ taskID: TaskID, showing shown: WatchCommand.Shown?) -> Bool {
         recoverQueue()
-        guard let key = phoneAccount.key, !isUnassigned(taskID) else { return false }
+        guard let key = phoneAccount.key, !isProtected, !isUnassigned(taskID) else { return false }
         return outbox.submit(.complete(taskID, issuedAt: now(), accountKey: key, shown: shown)) != .duplicate
     }
 
@@ -244,7 +253,7 @@ public final class WatchTodayStore {
     @discardableResult
     public func uncomplete(_ taskID: TaskID, shown item: TodaySnapshot.Item? = nil) -> Bool {
         recoverQueue()
-        guard let key = phoneAccount.key, !isUnassigned(taskID) else { return false }
+        guard let key = phoneAccount.key, !isProtected, !isUnassigned(taskID) else { return false }
         let shown = (item ?? shownItem(taskID)).flatMap(WatchCommand.Shown.init)
         return outbox.submit(.uncomplete(taskID, issuedAt: now(), accountKey: key, shown: shown)) != .duplicate
     }
@@ -292,6 +301,8 @@ public final class WatchTodayStore {
         guard draft.canSave else { return .blank }
         guard WatchSchema.permitsTitle(draft.trimmedTitle) else { return .tooLong }
         let key = account.key.flatMap { $0 == phoneAccount.key ? $0 : nil }
+        // Encrypted since the user began: these words may not be saved here.
+        if key != nil, isProtected { return .notSent }
         let id = unsavedCapture ?? WatchCaptureID()
         let command = WatchCommand.createFromDictation(
             title: draft.trimmedTitle, taskID: id.taskID, id: id.commandID, issuedAt: now(), accountKey: key,
@@ -341,14 +352,42 @@ public final class WatchTodayStore {
         outbox.removeUnassigned(id)
     }
 
+    // MARK: - Encrypted accounts
+
+    /// The oldest change that waited here for the open account when it became encrypted
+    /// (``isProtected``), or that the user added to it since (``assign(_:)``). The model sends it
+    /// in a ``ProtectedWatchRequest`` and reports the answer to ``settleProtected(_:_:)``.
+    public var protectedBacklog: WatchCommand? {
+        guard isProtected, let key = phoneAccount.key else { return nil }
+        return queue.unconfirmed.first { $0.belongs(toAccount: key) && $0.fitsWireLimits }
+    }
+
+    /// What became of ``protectedBacklog``. Stored, or refused: it leaves the Watch; only the
+    /// words of a refused dictation stay for the rest of the day ("Not synced").
+    public func settleProtected(_ id: CommandID, _ outcome: ProtectedWatchReply.Outcome) {
+        switch outcome {
+        case .stored:
+            outbox.remove(id)
+        case .refused:
+            if queue.changes.contains(where: { $0.id == id && $0.command.kind == .createFromDictation }) {
+                outbox.apply(.rejected(id, reason: "refused"))
+            } else {
+                outbox.remove(id)
+            }
+        case .notStored:
+            break
+        }
+    }
+
     // MARK: - Sending
 
     /// What to hand to the link now, or `nil` (see
     /// ``WatchCommandQueue/delivery(now:isPhoneReachable:force:policy:)``). Use
     /// `force: true` at launch, when the link becomes ready or the iPhone reachable, and
-    /// after a new change; `false` on the periodic wake-up.
+    /// after a new change; `false` on the periodic wake-up. Nothing for an encrypted account:
+    /// the system keeps queued transfers on disk (``protectedBacklog``).
     public func delivery(isPhoneReachable: Bool, force: Bool) -> WatchDelivery? {
-        guard let key = phoneAccount.key, phoneCompatibility.updateNotice == nil else { return nil }
+        guard let key = phoneAccount.key, !isProtected, phoneCompatibility.updateNotice == nil else { return nil }
         return outbox.delivery(isPhoneReachable: isPhoneReachable, force: force, forAccount: key)
     }
 
@@ -418,7 +457,7 @@ public final class WatchTodayStore {
     public func nextWake(maximumWait: TimeInterval = 60, isPhoneReachable: Bool) -> TimeInterval {
         let date = now()
         let retry = phoneAccount.key.flatMap {
-            phoneCompatibility.updateNotice == nil
+            phoneCompatibility.updateNotice == nil && !isProtected
                 ? queue.nextAttemptAt(forAccount: $0, isPhoneReachable: isPhoneReachable, policy: outbox.policy) : nil
         }
         let due = min(retry ?? nextDayStart, nextDayStart)
@@ -456,6 +495,12 @@ public enum WatchCaptureRefusal: Hashable, Sendable {
     /// The Watch could not save it (audit 3): nothing was queued or sent. The words stay on
     /// screen to try again, change or cancel. Nothing promises them after the app stops.
     case notSaved
+    /// For an encrypted account (issue #81), which the Watch keeps nothing for: the iPhone did
+    /// not take it. It may be out of reach, locked, or have another account open. The words stay
+    /// on screen to try again, and nowhere else.
+    case notSent
+    /// The iPhone will not take it, however often it is sent (issue #81).
+    case refused
 }
 
 /// One dictated task across tries to save it (audit 3): the task it creates, the logical

@@ -325,6 +325,8 @@ enum MacUndoText {
         case .dueChanged: String(localized: "Due Date Change", table: "Mac")
         case .moved: String(localized: "Move", table: "Mac")
         case .reordered: String(localized: "Reorder", table: "Ordering")
+        case .timeChanged: String(localized: "Time Change", table: "Timeline")
+        case .durationChanged: String(localized: "Duration Change", table: "Timeline")
         // Its own key: "Priority" is also the Task menu's submenu, and German names the
         // undo action like the other changes ("Prioritätsänderung", as "Titeländerung").
         case .priorityChanged:
@@ -350,6 +352,8 @@ enum MacUndoText {
         case .commentAdded: String(localized: "Add Comment", table: "TaskDetail")
         case .commentDeleted: String(localized: "Delete Comment", table: "TaskDetail")
         case .subtaskAdded: String(localized: "Add Subtask", table: "TaskDetail")
+        // Issue #11: the tasks saved from one Ramble note.
+        case .tasksAdded: String(localized: "Add Tasks", table: "Ramble")
         // Several selected tasks at once (issue #194): the same names as for one task.
         case .completedTasks: String(localized: "Complete", table: "Mac")
         case .reopenedTasks: String(localized: "Mark as Not Done", table: "Mac")

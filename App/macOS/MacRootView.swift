@@ -78,6 +78,7 @@ struct MacShell: View {
     @State private var selection: Set<TaskID> = []
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var quickAdd: QuickAddModel
+    @State private var ramble: RamblePresenter
     @State private var hasRestored = false
     @State private var pendingProject: ProjectID?
     /// The task something outside the lists asked for, until it has been read.
@@ -137,9 +138,6 @@ struct MacShell: View {
     /// The search field's text, kept in step with the lists' search query.
     @State private var searchText = ""
     @Environment(\.serverAccounts) private var serverAccounts
-    /// Skip and the order by hand of Today and Upcoming aren't offered there
-    /// (``EncryptedSession``).
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @Environment(\.serverNavigation) private var serverNavigation
     @Environment(SignInGateModel.self) private var gate: SignInGateModel?
     @Environment(\.undoManager) private var undoManager
@@ -167,6 +165,7 @@ struct MacShell: View {
         _undoRegistrar = State(initialValue: registrar)
         _commands = State(initialValue: MacWindowCommands(undo: registrar.menu))
         _quickAdd = State(initialValue: .forApp(lists: lists))
+        _ramble = State(initialValue: RamblePresenter(lists: lists))
     }
 
     /// Filters & Labels and Reporting open a task beside the list they show.
@@ -304,7 +303,7 @@ struct MacShell: View {
         }
         .onAppear(perform: restoreSidebar)
         // Quick Add (WP-12): draft restore, Edit ▸ Undo Add Task, Ramble and Shortcuts.
-        .quickAddHost(quickAdd)
+        .quickAddHost(quickAdd, ramble: ramble)
         .taskFeedback(lists)
         .task { await lists.run() }
         .endsLaunchSignpost(when: lists.today.hasLoaded)
@@ -400,6 +399,9 @@ struct MacShell: View {
             ToolbarSpacer(.fixed, placement: .primaryAction)
         }
         if sidebarSelection == .today, !isSearching {
+            ToolbarItem(placement: .primaryAction) {
+                TodayTimelineToggle()
+            }
             ToolbarItem(placement: .primaryAction) {
                 PlanTodayButton { isPlanningToday = true }
                     .help(Text("Plan Today", tableName: "PlanToday"))
@@ -798,10 +800,10 @@ struct MacShell: View {
         return { [quickAdd] in quickAdd.present(in: context) }
     }
 
-    /// File › New Task with Ramble…: `nil` (item hidden) until Ramble exists (WP-52).
-    /// Until then Ramble is only reachable from the chip in Quick Add, behind
-    /// `--ramble-available`.
-    private var newTaskWithRambleAction: (() -> Void)? { nil }
+    /// File › New Task with Ramble… (issue #11), like the chip in Quick Add.
+    private var newTaskWithRambleAction: (() -> Void)? {
+        return { [ramble] in ramble.open() }
+    }
 
     private var captureContext: QuickAddContext {
         guard !isSearching else { return .inbox }
@@ -959,8 +961,7 @@ struct MacShell: View {
             var commands = selectionCommands(for: tasks)
             if tasks.count == 1, !isSearching {
                 commands.reorder = .mac(
-                    tasks[0], in: sidebarSelection, projectRows: project?.tasks ?? [], lists: lists,
-                    ordersDays: !isEncryptedSession)
+                    tasks[0], in: sidebarSelection, projectRows: project?.tasks ?? [], lists: lists)
             }
             // Task › Delete (⌘⌫) acts on the selection wherever the keyboard focus is in
             // the window (issue #422), except where ⌘⌫ deletes text: in a field with
@@ -1016,7 +1017,7 @@ struct MacShell: View {
 
     /// Quick Add or one of the window's sheets is in front of the list.
     private var isCovered: Bool {
-        quickAdd.isPresented || movingTasks != nil || palette != nil || structureEditor != nil
+        quickAdd.isPresented || ramble.model != nil || movingTasks != nil || palette != nil || structureEditor != nil
             || sectionsProject != nil || showsLabels || showsCombinedLists || isPlanningToday
             || structureDeletion != nil || structureFailure != nil
     }
@@ -1073,14 +1074,13 @@ struct MacShell: View {
             return bulkCommands(for: BulkSelection(Set(tasks.map(\.id)), in: tasks))
         }
         let calendar = calendar
-        let offersSkip = EncryptedSession.offers(.skip, for: task, isEncrypted: isEncryptedSession)
         return MacSelectionCommands(
             isCompleted: task.isCompleted,
             isSkipped: task.isSkippedOccurrence,
             sharedProject: SharedValue(task.projectID),
             projectOptions: lists.moveTargets,
             toggleCompletion: { toggleCompletion(of: task) },
-            skip: offersSkip ? { Task { await lists.undo.skip(task) } } : nil,
+            skip: task.canActOnOccurrence ? { Task { await lists.undo.skip(task) } } : nil,
             editTitle: { editTitle(of: task.id) },
             schedule: { option in Task { await lists.schedule(task, option, calendar: calendar) } },
             pickDate: { reveal(task.id, focusing: nil, pickingWhen: true) },

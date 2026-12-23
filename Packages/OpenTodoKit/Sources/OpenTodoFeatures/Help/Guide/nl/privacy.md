@@ -25,8 +25,8 @@ Gebruikt je account end-to-end-versleuteling, dan toont Dayline je taken pas nad
 - Dayline herkent een versleuteld account wanneer je inlogt. Je ontgrendelt het in elke nieuwe sessie op dit apparaat met de wachtwoordzin of herstelsleutel uit de OpenTodo-webapp.
 - Persoonlijke titels, notities en namen worden op het apparaat versleuteld voordat ze synchroniseren.
 - Gedeelde projecten blijven gewone tekst. Dayline vraagt het voordat persoonlijke inhoud in een gedeeld project terechtkomt en houdt wijzigingen tegen die het niet veilig kan versturen.
-- Widgets, Delen, Spotlight, Siri, Apple Watch en meldingen tonen geen inhoud van een versleuteld account, ook niet als het ontgrendeld is. Herkenning van Snel toevoegen op de server en zoeken naar adressen staan uit. Ook herinneringen komen niet binnen, en Snelle invoer op de Mac is niet beschikbaar.
-- Als het account ontgrendeld is, vindt zoeken in Dayline ook versleutelde titels en notities. Nieuwe concepten van Snel toevoegen blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt.
+- Dayline geeft geen taaktekst door aan widgets of Spotlight, dus daar wordt er niets van bewaard, geïndexeerd of als voorvertoning getoond. De widget **Vandaag** krijgt alleen het aantal taken in Vandaag nadat je het account hebt ontgrendeld. Dat aantal kan daar blijven staan tot je dag voorbij is, ook als Dayline is gestopt. Bij het delen wordt niets bewaard. Meldingen noemen nooit een taak. Herkenning van Snel toevoegen op de server en zoeken naar adressen staan uit, en herinneringen op een locatie komen niet binnen.
+- Als het account ontgrendeld is, vindt zoeken in Dayline ook versleutelde titels en notities. Siri, Opdrachten, Snelle invoer op de Mac en de Apple Watch werken dan ook, maar niet met elke taak. De Watch bewaart de getoonde taken niet. Wat je dicteert, tegen Siri zegt of in een opdracht zet, gaat via het systeem voordat Dayline het kan versleutelen. Bij het delen zet **Kopieer tekst** de tekst onversleuteld op het klembord. Andere apps kunnen de tekst daar lezen tot je iets anders kopieert. Nieuwe concepten van Snel toevoegen blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt.
 - Versleuteling inschakelen, bestaande taken overzetten en de wachtwoordzin of herstelsleutel wijzigen blijft in de webapp.
 
 ## Houd tekst uit Snel toevoegen op het apparaat
@@ -38,5 +38,7 @@ Standaard herkent Dayline datums, prioriteiten en projecten op dit apparaat. Heb
 - **Open in Kaarten** geeft die ene locatie aan Apple Kaarten.
 - **Meld een probleem** opent GitHub in je browser, met de appversie, het soort apparaat en de systeemversie al ingevuld.
 - **Kopieer diagnostiek** kopieert technische gegevens zodat je ze kunt plakken. Ze bevatten geen taaktekst, tokens of serveradres.
+
+Links naar andere apps in notities, reacties en de herkomst van taken worden alleen geopend als je de app hebt toegestaan. De lijst **Links naar andere apps** onder **Instellingen** › **Privacy** is in het begin leeg en wordt gesynchroniseerd met je account. Voordat een link wordt geopend, toont Dayline het volledige adres en vraagt het je om bevestiging. Je kunt die vraag voor een app op dit apparaat uitschakelen. Wil je dat Dayline het weer vraagt, schakel dan **Vraag eerst voordat links op dit apparaat worden geopend** in. Verwijder je een app uit de lijst, dan worden de links ervan weer tekst op al je apparaten.
 
 Hetzelfde overzicht vind je onder **Instellingen** › **Privacy**, met een link naar het [privacybeleid](https://dayline-todo.app/privacy). Deze help is onderdeel van de app en werkt zonder verbinding.

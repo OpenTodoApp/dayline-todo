@@ -185,10 +185,16 @@ public final class OpenTodoClient: Sendable {
     /// `GET /api/v1/health`: status and version, no OpenTodo token needed (the Access
     /// credential still is, unless the owner bypasses the path).
     public func health() async throws -> HealthStatus {
+        try await health(authenticated: false)
+    }
+
+    /// OpenTodo 1.25.1 hides the version on anonymous probes. Only use the token
+    /// for capability checks on the signed-in account, never during discovery.
+    package func health(authenticated: Bool) async throws -> HealthStatus {
         do {
             return try await send(
                 Endpoint(
-                    method: .get, path: "/api/v1/health", authenticated: false,
+                    method: .get, path: "/api/v1/health", authenticated: authenticated,
                     decode: { try Self.json(HealthStatus.self, from: $0) }))
         } catch let refusal as OpenTodoRefusal where refusal.statusCode == 404 {
             // OpenTodo older than 1.1.0 has no /api/v1/health: far below the floor.

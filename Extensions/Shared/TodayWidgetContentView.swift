@@ -36,6 +36,10 @@ enum TodayWidgetSize: String, CaseIterable, Sendable {
 /// Only the sign-in and not-ready messages, which no smaller layout can say, end with as
 /// much of their words as fits at the largest text sizes; VoiceOver reads them whole.
 ///
+/// Withheld (issue #81) an account is signed in whose tasks stay in the app: Today's number
+/// when the app may count (``WidgetTodayContent/withheldCount``), the way into the app, and
+/// Add. Where the words do not fit beside a number, the header with the number stays.
+///
 /// Compiled into the widget extension, which draws it, and into the app, whose screen
 /// snapshot tests draw it at the widget sizes (the extension itself hosts no tests). The
 /// completion circle's button belongs to the extension (`CompleteTaskWidgetIntent`), so the
@@ -55,8 +59,11 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
     var body: some View {
         Group {
             switch content.status {
-            // Withheld (issue #81): an account is signed in, but its tasks stay in the app.
-            case .notReady, .withheld:
+            case .withheld:
+                message(
+                    String(localized: "Open Dayline to see your tasks.", table: "Widgets", bundle: bundle),
+                    keepsHeader: content.shownCount != nil)
+            case .notReady:
                 message(String(localized: "Open OpenTodo to show Today here.", table: "Widgets", bundle: bundle))
             case .signedOut:
                 message(String(localized: "Sign in to OpenTodo to see Today.", table: "Widgets", bundle: bundle))
@@ -127,9 +134,10 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
         }
     }
 
-    /// The sign-in or not-ready message below the header, or without it when both do not
-    /// fit, or as much of it as fits.
-    private func message(_ text: String) -> some View {
+    /// The sign-in, not-ready or withheld message below the header, or without it when both
+    /// do not fit, or as much of it as fits. With `keepsHeader` the header stays instead: it
+    /// has a number to show.
+    private func message(_ text: String, keepsHeader: Bool = false) -> some View {
         let words = TodayWidgetWords(text).font(.subheadline).foregroundStyle(.secondaryText)
         return ViewThatFits(in: .vertical) {
             VStack(alignment: .leading, spacing: 6) {
@@ -138,8 +146,12 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
                 words.fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            words.fixedSize(horizontal: false, vertical: true)
-            words
+            if keepsHeader {
+                header
+            } else {
+                words.fixedSize(horizontal: false, vertical: true)
+                words
+            }
         }
     }
 
@@ -234,7 +246,8 @@ private struct TodayWidgetHeader: View {
             }
             .accessibilityElement(children: .combine)
             if showsAdd || !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            if showsAdd, content.status == .ready {
+            // Withheld too: Quick Add opens in the app, once its account is unlocked.
+            if showsAdd, content.status == .ready || content.status == .withheld {
                 Link(destination: ExtensionLink.quickAdd.url) {
                     Image(systemName: "plus.circle.fill")
                         .font(.title3)
@@ -260,12 +273,14 @@ private struct TodayWidgetHeader: View {
         .foregroundStyle(.tint)
         .widgetAccentable()
         .fixedSize()
-        if content.status == .ready {
-            Text(content.openCount, format: .number)
+        if let count = content.shownCount {
+            Text(count, format: .number)
                 .font(.headline)
                 .foregroundStyle(.secondaryText)
                 .fixedSize()
                 .contentTransition(.numericText())
+                // An encrypted account's number hides with private content (a locked device).
+                .privacySensitive(content.status == .withheld)
         }
     }
 }

@@ -24,7 +24,7 @@ Lade Personen in der OpenTodo-Web-App ein und ändere dort ihre Rollen. Dayline 
 
 Kommentare stehen am Ende der Details einer Aufgabe. Alle im Projekt können kommentieren, auch wer es nur ansehen darf. Deine eigenen Kommentare kannst du löschen.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt Dayline Kommentare, kann aber keine neuen senden. Schreibe und lösche Kommentare in der OpenTodo-Web-App.
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, kannst du ebenfalls Kommentare schreiben und löschen. Bei persönlichen Aufgaben werden sie vor dem Synchronisieren verschlüsselt. Geteilte Projekte sind nicht verschlüsselt. Darum fragt Dayline nach, bevor es dort einen Kommentar sendet oder löscht.
 
 ## Von Änderungen erfahren
 
@@ -40,4 +40,6 @@ Du brauchst an beiden Orten das Recht zum Bearbeiten. Nutzt dein Konto Ende-zu-E
 
 Mit der Rolle **Betrachter** kannst du Aufgaben lesen, aber nicht bearbeiten. Frage die Person, der das Projekt gehört, nach einer anderen Rolle.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor es eine Änderung in einem geteilten Projekt teilt, und unterstützt nur einige: eine einfache Aufgabe hinzufügen, Titel, Notizen, Priorität oder Fälligkeitsdatum ändern, eine Aufgabe erledigen oder wieder öffnen und sie hinein- oder herausverschieben. Verwende die OpenTodo-Web-App für Aufgaben mit Wiederholung oder Erinnerung und für alles andere, zum Beispiel um Personen zuzuweisen, Labels zu ändern, Unteraufgaben hinzuzufügen oder Aufgaben zu löschen. Eine nicht unterstützte Änderung speichert Dayline nicht. Wartet eine solche Änderung schon aufs Senden, kann sie weiterhin die Synchronisierung des ganzen Kontos anhalten. Siehe [Probleme beim Synchronisieren lösen](fix-sync.md).
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor es eine Änderung in einem geteilten Projekt teilt. Das gilt, wenn du Aufgaben und Unteraufgaben hinzufügst, erledigst oder wieder öffnest und wenn du Titel, Notizen, Datum, Dauer, Deadline, Priorität, Labels, Ort oder zuständige Person änderst. Brichst du ab, ändert sich nichts. Widerrufst du eine schon gesendete Änderung, kann Dayline erneut nachfragen. Deine Erinnerungen gehören nur dir und werden nicht geteilt.
+
+Für andere Änderungen in geteilten Projekten brauchst du die OpenTodo-Web-App: Wiederholungen festlegen oder ändern, wiederkehrende Aufgaben erledigen, überspringen oder auf ein anderes Datum legen, Aufgaben löschen, wiederherstellen oder sortieren, sie in einen anderen Abschnitt oder direkt in ein anderes geteiltes Projekt verschieben und das Projekt oder seine Abschnitte bearbeiten. Eine nicht unterstützte Änderung speichert Dayline nicht. Wartet eine solche Änderung schon aufs Senden, kann sie weiterhin die Synchronisierung des ganzen Kontos anhalten. Siehe [Probleme beim Synchronisieren lösen](fix-sync.md).

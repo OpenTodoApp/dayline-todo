@@ -1,4 +1,4 @@
-<!-- keywords: nie synchronizuje, problem z synchronizacją, zawieszone, brakujące zadania, odrzucona zmiana, błąd, ponów, stare dane, nieudane -->
+<!-- keywords: nie synchronizuje, problem z synchronizacją, zawieszone, brakujące zadania, odrzucona zmiana, błąd, ponów, stare dane, nieudane, niezsynchronizowane zmiany, odrzucanie zmian, przywrócony serwer, kopia zapasowa, brak wspólnego projektu -->
 
 # Rozwiąż problemy z synchronizacją
 
@@ -38,9 +38,27 @@ Dotyczy to kont z szyfrowaniem end-to-end. Jeśli Dayline nie może wysłać zmi
 3. Jeśli nadal widać **Przejrzyj niezsynchronizowaną zmianę**, najpierw skopiuj pełny tekst z zadania. Podgląd może pokazać tylko jego początek.
 4. W podglądzie wybierz **Anuluj**, aby zachować zmianę, lub **Odrzuć zmianę**, aby przywrócić ostatnią zsynchronizowaną wartość. Odrzucenia nie można cofnąć i nie usuwa ono wersji, która została już udostępniona.
 
-Nie każdą zmianę można przejrzeć. Jeśli synchronizacja pozostaje wstrzymana, [uzyskaj pomoc](get-support.md), zanim się wylogujesz lub usuniesz aplikację.
+Jeśli komunikat proponuje zamiast tego **Przejrzyj niezsynchronizowane zmiany**, wykonaj kroki z następnej części. Nie każdą zmianę można przejrzeć. Jeśli synchronizacja pozostaje wstrzymana, [uzyskaj pomoc](get-support.md), zanim się wylogujesz lub usuniesz aplikację.
 
-Na tych kontach brakuje niektórych elementów sterujących lub są one wyłączone, bo szyfrowana synchronizacja jeszcze ich nie obsługuje. Używaj aplikacji internetowej OpenTodo, aby pisać komentarze, zmieniać przypomnienia, ustawiać powtarzanie oraz kończyć lub pomijać powtarzające się zadania. W Dayline nie można też zmienić opcji **Pokazuj zadania przypisane innym osobom** i **Ukończ podzadania z zadaniem nadrzędnym** ani ręcznej kolejności na listach **Dzisiaj** i **Nadchodzące**.
+Na tych kontach synchronizują się też komentarze, powtarzanie i przypomnienia. To samo dotyczy opcji **Pokazuj zadania przypisane innym osobom** i **Ukończ podzadania z zadaniem nadrzędnym** oraz ręcznej kolejności na listach **Dzisiaj** i **Nadchodzące**. Niektóre zmiany nie są jeszcze obsługiwane, głównie we wspólnych projektach. Dayline ich nie zapisuje. Wprowadź je w aplikacji internetowej OpenTodo. Zobacz [Pracuj we wspólnych projektach](shared-projects.md) i [Powtarzaj zadanie](repeating-tasks.md).
+
+## Niezsynchronizowane zmiany powiązane ze sobą
+
+Niektóre zmiany można odrzucić tylko razem, na przykład zadanie utworzone offline i jego podzadania. Wtedy komunikat proponuje **Przejrzyj niezsynchronizowane zmiany**.
+
+1. Wybierz **Przejrzyj niezsynchronizowane zmiany**. Podgląd pokazuje każdą zmianę w całości oraz wartość, do której wróci każde pole. **Pokaż pełny tekst** otwiera długi tekst.
+2. Wybierz **Kopiuj wszystkie zmiany** i wklej tekst w bezpieczne miejsce. Kopia zostaje na tym urządzeniu i nie trafia na inne Twoje urządzenia. Jeśli podgląd zamknie się po przejściu do innej aplikacji, otwórz go ponownie. Nic nie zginie.
+3. Wybierz **Odrzuć wszystkie zmiany** i potwierdź. Aby zachować zmiany, wybierz **Anuluj**.
+
+Dayline odrzuca te zmiany wszystkie naraz albo wcale. Jeśli coś się w nich zmieniło od otwarcia podglądu, nic nie zostanie odrzucone. Zadanie z podglądu, które istnieje tylko na tym urządzeniu, zostanie usunięte. Odrzucenia nie można cofnąć i zmienia ono tylko to urządzenie. Nie usuwa niczego, co zostało już udostępnione. Potem Dayline synchronizuje ponownie i może zaproponować kolejne zmiany do przejrzenia.
+
+W podglądzie nie można niczego wysłać ani zatwierdzić, a Dayline nigdy nie zatwierdza zmian za Ciebie. Jeśli zmiana we wspólnym projekcie nie jest już zatwierdzona, skopiuj ją, odrzuć i wprowadź ponownie. Dayline zapyta, zanim ją udostępni.
+
+## Wspólne projekty zniknęły po przywróceniu serwera
+
+Gdy serwer zostanie przywrócony z kopii zapasowej, Twoje konto może stracić dostęp do projektów udostępnionych Ci przez inne osoby. Dayline usuwa wtedy te projekty z tego urządzenia. Nad listami pojawia się komunikat: **Wspólne projekty zostały usunięte z tego urządzenia.**
+
+Komunikat nie podaje nazw projektów. Jeśli nadal ich potrzebujesz, poproś o dostęp właściciela projektu lub serwera. **Zamknij** tylko ukrywa komunikat i nie przywraca projektów. Gdy znów uzyskasz dostęp, pojawią się po następnej synchronizacji. Jeśli stracisz dostęp z innego powodu, projekty znikną bez tego komunikatu.
 
 ## Na jednym urządzeniu brakuje zadania
 

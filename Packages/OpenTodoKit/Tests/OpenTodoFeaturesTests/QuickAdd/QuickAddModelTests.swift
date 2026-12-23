@@ -26,6 +26,23 @@ struct QuickAddModelTests {
 
     // MARK: - Save
 
+    @Test("A lock at the last save check keeps the draft and creates nothing until unlock")
+    func lockedBeforeWrite() async {
+        let (model, lists, run) = makeModel()
+        defer { run.cancel() }
+        let before = await repository.inboxSnapshot().count
+        model.present(in: .inbox)
+        model.title = "Plant beans"
+        model.allowsSaving = { false }
+        #expect(await !model.save())
+        #expect(model.title == "Plant beans")
+        #expect(await repository.inboxSnapshot().count == before)
+        model.allowsSaving = { true }
+        #expect(await model.save())
+        #expect(await eventually { lists.inbox.tasks.contains { $0.title == "Plant beans" } })
+        #expect(await repository.inboxSnapshot().count == before + 1)
+    }
+
     @Test("\"Buy milk\" lands in the Inbox in one step and closes capture")
     func buyMilkLandsInInbox() async {
         let (model, lists, run) = makeModel()

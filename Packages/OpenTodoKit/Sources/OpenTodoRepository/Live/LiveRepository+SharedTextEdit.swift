@@ -5,14 +5,20 @@ import OpenTodoPersistence
 import OpenTodoSync
 
 extension LiveRepository {
-    /// Asks before a direct change to a shared task of an encrypted session is queued: a new
-    /// task in a shared project, an update of its title, notes, priority or due date, or
-    /// its completion (issue #81). Any other command, or one with unsupported content,
+    /// Asks before a direct change in a shared project of an encrypted session is queued: a
+    /// new task or subtask, an update of a task's own fields, its completion, or a comment
+    /// of the user's own (issue #81). Any other command, or one with unsupported content,
     /// returns `nil`: it has no approval, so writing it is refused (``EncryptedWriteGuard``).
     ///
     /// A command carries no evidence of where its editor opened. Never infer consent from
     /// the task's current project alone. In particular, a draft may predate a share.
-    func confirmSharedTextEdit(_ command: Command, now: Date) async throws -> SharedTextApproval? {
+    ///
+    /// - Parameter resolving: `true` for a command that is performed, which the write path
+    ///   resolves against the stored task (``Command/resolved(current:)``); `false` for the
+    ///   inverse of an undo, which is written as it is.
+    func confirmSharedTextEdit(
+        _ command: Command, resolving: Bool = true, now: Date
+    ) async throws -> SharedTextApproval? {
         guard let gate = disclosureGate, SharedTextApproval.isCandidate(command) else { return nil }
         let calendar = calendar
         let request = try await store.read { tx -> SharedDisclosureRequest? in
@@ -28,18 +34,25 @@ extension LiveRepository {
             guard let project, try TeamDirectory.read(tx).contains(where: { $0.projectID == project }) else {
                 return nil
             }
-            // The write path performs the command as resolved against the stored task.
-            let resolved = command.resolved(current: current)
-            guard SharedTextApproval.isSupported(resolved, previous: current) else { return nil }
-            let updated = try resolved.apply(to: current, at: now)
-            if CommandOps.fields(of: resolved).contains(.due) {
-                // Nobody is asked about a new date that is then refused: its reminders would
-                // have to move with it, and an encrypted account cannot send them.
-                let reminders = try WriteSafety.reminderOps(
-                    forDueOf: updated.id, due: updated.due, calendar: calendar, in: tx)
-                try EncryptedWriteGuard.check(resolved, ops: reminders, in: tx)
+            let resolved = resolving ? command.resolved(current: current) : command
+            let comment = try resolved.commentID.flatMap { try tx.comment($0) }
+            guard SharedTextApproval.isSupported(resolved, previous: current, comment: comment, user: gate.user)
+            else { return nil }
+            if case let .create(_, task) = resolved {
+                // The write refuses these with their own reasons, so nobody is asked first.
+                guard try tx.projectDeletedAt(project) == nil, try tx.project(project)?.isArchived != true,
+                    try SharedTextApproval.hasSharedParents(task, in: project, tx: tx)
+                else { return nil }
             }
-            return try SharedTextApproval.request(resolved, previous: current, updated: updated, gate: gate, in: tx)
+            // Nobody is asked about a change that is then refused: one the task or the user's
+            // role rules out, or one with an op an encrypted account cannot send.
+            let plan = try Self.plan(
+                resolved, now: now, calendar: calendar, carry: resolving ? .derive : .restore([]), in: tx)
+            let change = SharedTextApproval.Change(
+                command: resolved, previous: current, updated: plan.updated, previousComment: comment,
+                updatedComment: plan.comments.first, ops: plan.ops)
+            try EncryptedWriteGuard.check(resolved, ops: plan.ops, approved: [change.entity], in: tx)
+            return try SharedTextApproval.request(change, gate: gate, in: tx)
         }
         guard let request else { return nil }
         guard await gate.presenter.confirm(request) else { throw SharedDisclosureError.declined }
@@ -48,39 +61,86 @@ extension LiveRepository {
     }
 }
 
-/// Short-lived approval only for the exact fields and values shown, of one task in one
-/// shared project. Other commands, moves, copies, relationships and undo never inherit
-/// it. The sync engine independently checks current access.
+/// Short-lived approval only for the exact fields and values shown, of one task or one
+/// comment in one shared project. Other commands, moves, copies and undo never inherit it. The
+/// sync engine independently checks current access.
 struct SharedTextApproval: Sendable {
     let gate: SharedDisclosureGate
     let confirmed: SharedDisclosureRequest
 
+    /// A change as it was planned in one transaction: the rows before it, the rows it
+    /// leaves, and its ops. Make it before the change is applied.
+    struct Change {
+        var command: Command
+        /// The task before the change; `nil` when the command creates it.
+        var previous: TaskItem?
+        var updated: TaskItem
+        /// The comment of a comment command before the change; `nil` for a new one.
+        var previousComment: TaskComment?
+        var updatedComment: TaskComment?
+        var ops: [LocalOp]
+
+        /// The one entity an approval covers: the comment of a comment command, else the task.
+        var entity: EntityRef { SharedTextApproval.entity(of: command) }
+
+        /// The ops the user is asked about.
+        var covered: [LocalOp] { ops.filter { $0.entity == entity } }
+
+        /// Whether the change writes nothing but ``entity`` and reminders. A new date moves the
+        /// user's own reminders of the task (``WriteSafety``). They belong to the account and
+        /// are never sent to the project, so they are neither shown nor recorded.
+        var staysOnEntity: Bool { ops.allSatisfy { $0.entity == entity || $0.entity.kind == .reminder } }
+    }
+
     /// Fields a new shared task may write. Each must carry the task's own value or the
-    /// schema default checked in ``isSupported(_:previous:)``.
+    /// schema default checked in ``isSupported(_:previous:comment:user:)``.
     private static let creationFields: Set<TaskField> = [
         .title, .description, .due, .priority, .labels, .projectID, .sectionID, .parentID, .position, .createdAt,
-        .completedAt, .deletedAt, .workspaceID, .assigneeID,
+        .completedAt, .deletedAt, .workspaceID, .assigneeID, .deadline, .start, .evening, .dayPart, .sector, .location,
+        .estimateMinutes,
     ]
-    /// Fields an update may write: the edited ones and those a due date resolves with
-    /// (``Command/bringingBackFromSomeday(current:)``, ``Command/clearingSector(current:)``).
-    private static let updateFields: Set<TaskField> = [.title, .description, .priority, .due, .start, .sector]
+    /// Fields an update may write. Order, placement and repeat rules are not among them.
+    private static let updateFields: Set<TaskField> = [
+        .title, .description, .priority, .due, .labels, .deadline, .start, .evening, .dayPart, .sector, .location,
+        .assigneeID, .estimateMinutes,
+    ]
+    private static let completedBy = "completed_by"
+    private static let body = "body"
+    private static let mentions = "mentions"
+    /// The fields of a new comment (``CommandOps/commentOps(for:restoring:updated:)``).
+    private static let commentFields: Set<String> = [
+        "task_id", "author_id", body, "parent_id", mentions, "created_at", "edited_at", TaskField.deletedAt.rawValue,
+    ]
+    /// Stands for the time of a comment's deletion, which is known only when it is written.
+    private static let deletionTime = FieldValue.bool(true)
 
     /// Whether `command` is of a kind that may ask at all.
     static func isCandidate(_ command: Command) -> Bool {
         switch command {
-        case .create, .update, .complete, .uncomplete: true
+        case .create, .update, .complete, .uncomplete, .addComment, .deleteComment: true
         default: false
         }
     }
 
-    /// Whether `command`, resolved against `previous`, is a direct change this approval can
-    /// cover. Anything else stays unrecorded.
-    static func isSupported(_ command: Command, previous: TaskItem?) -> Bool {
+    /// The entity an approval of `command` covers.
+    static func entity(of command: Command) -> EntityRef {
+        command.commentID.map(EntityRef.comment) ?? .task(command.taskID)
+    }
+
+    /// Whether `command`, resolved against `previous` and `comment`, is a direct change this
+    /// approval can cover. Anything else stays unrecorded.
+    ///
+    /// - Parameters:
+    ///   - comment: the stored comment of a comment command, possibly a tombstone.
+    ///   - user: the server user who is asked, the only author of a comment here.
+    static func isSupported(
+        _ command: Command, previous: TaskItem?, comment: TaskComment? = nil, user: String
+    ) -> Bool {
         switch command {
         case let .create(_, task):
-            return previous == nil && task.parentID == nil && task.labelIDs.isEmpty && task.assigneeID == nil
-                && task.location == nil && task.completedAt == nil && task.deletedAt == nil && !task.isRecurring
-                && !task.isOccurrence && CommandOps.fields(of: command).allSatisfy(creationFields.contains)
+            return previous == nil && task.location?.sealed == nil && task.completedAt == nil && task.deletedAt == nil
+                && !task.isRecurring && !task.isOccurrence
+                && CommandOps.fields(of: command).allSatisfy(creationFields.contains)
         case let .complete(_, _, _, occurrence):
             guard let previous, occurrence == nil else { return false }
             return !previous.isRecurring && !previous.isOccurrence && previous.completedAt == nil
@@ -88,34 +148,66 @@ struct SharedTextApproval: Sendable {
             guard let previous else { return false }
             return !previous.isRecurring && !previous.isOccurrence && previous.completedAt != nil
         case let .update(_, _, changes):
-            guard let previous,
+            // Equal only when nothing else changes: no order, no repeat rule, no review.
+            guard let previous, !changes.isEmpty,
                 changes
                     == TaskChanges(
                         title: changes.title, notes: changes.notes, due: changes.due, priority: changes.priority,
-                        start: changes.start, sector: changes.sector),
-                changes.title != nil || changes.notes != nil || changes.priority != nil || changes.due != nil
+                        labelIDs: changes.labelIDs, deadline: changes.deadline, start: changes.start,
+                        evening: changes.evening, location: changes.location, dayPart: changes.dayPart,
+                        sector: changes.sector, assignee: changes.assignee, estimateMinutes: changes.estimateMinutes)
             else { return false }
+            // A series' date moves its open occurrences, which are tasks of their own.
             if changes.due != nil, previous.isRecurring || previous.isOccurrence { return false }
-            // Start and sector only move with the due date, between Someday and none.
-            if let start = changes.start {
-                guard changes.due != nil, start.old == nil || start.old == .someday,
-                    start.new == nil || start.new == .someday
-                else { return false }
-            }
-            if changes.sector != nil, changes.due == nil { return false }
+            // What cannot be read cannot be shown.
+            if let location = changes.location?.new, location.sealed != nil { return false }
             return CommandOps.fields(of: command).allSatisfy(updateFields.contains)
+        case let .addComment(_, new):
+            guard let previous, new.taskID == previous.id, new.authorID == user, new.guestName == nil else {
+                return false
+            }
+            if let comment {
+                // Only the user's own deleted comment comes back, as it is stored.
+                return comment.isDeleted && comment.taskID == previous.id && comment.authorID == user
+                    && comment.guestName == nil && !comment.isBodyEncrypted
+            }
+            return new.parentID == nil && new.editedAt == nil && !new.isBodyEncrypted
+                && CommentText.body(from: new.body) == new.body
+        case .deleteComment:
+            guard let previous, let comment else { return false }
+            return comment.taskID == previous.id && comment.canBeDeleted(by: user) && !comment.isBodyEncrypted
         default:
             return false
         }
     }
 
+    /// Whether `task` stands at the top level or under live tasks of `project` alone. A task
+    /// that one link places in another project, or that only inherits its project, never
+    /// counts: it belongs to more than the audience the user is asked about.
+    static func hasSharedParents(
+        _ task: TaskItem, in project: ProjectID, tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        var seen: Set<TaskID> = [task.id]
+        var next = task.parentID
+        while let id = next {
+            guard seen.insert(id).inserted, let parent = try tx.task(id), !parent.isDeleted,
+                parent.projectID == project, !parent.isTitleEncrypted
+            else { return false }
+            next = parent.parentID
+        }
+        return true
+    }
+
     static func request(
-        _ command: Command, previous: TaskItem?, updated: TaskItem, gate: SharedDisclosureGate,
-        in tx: any LocalStoreTransaction
+        _ change: Change, gate: SharedDisclosureGate, in tx: any LocalStoreTransaction
     ) throws -> SharedDisclosureRequest {
+        let command = change.command
         let id = command.taskID
-        guard isSupported(command, previous: previous), updated.id == id,
-            let project = updated.projectID, previous == nil || previous?.projectID == project,
+        let updated = change.updated
+        guard
+            isSupported(command, previous: change.previous, comment: change.previousComment, user: gate.user),
+            updated.id == id, let project = updated.projectID,
+            change.previous == nil || change.previous?.projectID == project,
             let membership = try TeamDirectory.read(tx).first(where: { $0.projectID == project }),
             let owner = membership.ownerID, !owner.rawValue.isEmpty,
             let name = try tx.project(project)?.name, !name.isEmpty,
@@ -129,72 +221,154 @@ struct SharedTextApproval: Sendable {
                     throw SharedDisclosureError.changed
                 }
             }
+            guard try hasSharedParents(updated, in: project, tx: tx) else { throw SharedDisclosureError.changed }
             operation = .createSharedTask(notes: updated.notes)
         case let .update(_, _, changes):
             // The editor's old values must still be the stored ones.
-            guard let previous else { throw SharedDisclosureError.changed }
-            if let title = changes.title, !previous.title.utf8.elementsEqual(title.old.utf8) {
+            guard let previous = change.previous, startsFrom(previous, changes) else {
                 throw SharedDisclosureError.changed
             }
-            if let notes = changes.notes, JSONCoding.encode(notes.old) != JSONCoding.encode(previous.notes) {
-                throw SharedDisclosureError.changed
-            }
-            if let priority = changes.priority, priority.old != previous.priority {
-                throw SharedDisclosureError.changed
-            }
-            if let due = changes.due, JSONCoding.encode(due.old) != JSONCoding.encode(previous.due) {
-                throw SharedDisclosureError.changed
-            }
-            if let start = changes.start, start.old != previous.start { throw SharedDisclosureError.changed }
-            if let sector = changes.sector, sector.old != previous.sector { throw SharedDisclosureError.changed }
             operation = .editTaskText(notes: changes.notes?.new)
         case .complete, .uncomplete:
             operation = .editTaskText(notes: nil)
+        case .addComment:
+            guard let comment = change.updatedComment else { throw SharedDisclosureError.changed }
+            // A comment the server never had is written whole again, also over a tombstone.
+            let isWhole = change.covered.contains { $0.field == body }
+            operation = isWhole ? .addComment(body: comment.body) : .restoreComment(body: comment.body)
+        case .deleteComment:
+            guard let comment = change.previousComment else { throw SharedDisclosureError.changed }
+            operation = .deleteComment(body: comment.body)
         default:
             throw SharedDisclosureError.changed
         }
-        let fields = CommandOps.fields(of: command)
-        guard !fields.isEmpty, Set(fields).count == fields.count else { throw SharedDisclosureError.changed }
-        var writes = fields.map { field in
-            FieldWrite(
-                .task, id.rawValue, field.rawValue, .json(field.value(of: updated)),
-                previous: previous.map { .json(field.value(of: $0)) })
-        }
-        // A completion also clears the server's attribution. Only the exact null
-        // companion emitted by CommandOps is covered by this approval.
-        if command.kind == .complete || command.kind == .uncomplete {
-            writes.append(
-                FieldWrite(.task, id.rawValue, "completed_by", .json(JSONCoding.encode(String?.none)), previous: nil))
+        guard let names = try Self.names(of: change, in: membership, user: gate.user, tx: tx) else {
+            throw SharedDisclosureError.changed
         }
         return SharedDisclosureRequest(
             operation: operation, accountID: gate.accountID, server: gate.server, user: gate.user,
             commandID: command.id, taskID: id, sourceProjectID: project, destinationProjectID: project,
             ownerID: owner.rawValue, title: updated.title, taskCount: 1, destinationName: name,
-            contentRevision: writes)
+            contentRevision: try writes(of: change), names: names)
+    }
+
+    /// Whether the old values of `changes` are the stored ones, byte for byte.
+    private static func startsFrom(_ previous: TaskItem, _ changes: TaskChanges) -> Bool {
+        var before = previous
+        changes.inverse.apply(to: &before)
+        return TaskField.allCases.allSatisfy { $0.value(of: before) == $0.value(of: previous) }
+    }
+
+    /// The writes the user confirms: every op of the covered entity, each field once, and
+    /// only the fields a change of this kind writes.
+    private static func writes(of change: Change) throws -> [FieldWrite] {
+        let covered = change.covered
+        let isDeletion = change.command.kind == .deleteComment
+        let allowed: Set<String> =
+            switch change.command {
+            case .create: Set(creationFields.map(\.rawValue))
+            case .update: Set(updateFields.map(\.rawValue))
+            case .complete, .uncomplete: [TaskField.completedAt.rawValue, completedBy]
+            case .addComment: commentFields
+            case .deleteComment: [TaskField.deletedAt.rawValue]
+            default: []
+            }
+        guard change.staysOnEntity, !covered.isEmpty, Set(covered.map(\.field)).count == covered.count,
+            covered.allSatisfy({ allowed.contains($0.field) }),
+            // A completion also clears the server's attribution, and never sets another one.
+            covered.allSatisfy({ $0.field != completedBy || $0.value == Data("null".utf8) })
+        else { throw SharedDisclosureError.changed }
+        return covered.map { op in
+            guard change.command.commentID == nil else {
+                let previous: FieldValue? =
+                    op.field == TaskField.deletedAt.rawValue
+                    ? change.previousComment.map {
+                        .json(JSONCoding.encode($0.deletedAt.map(JSONCoding.milliseconds)))
+                    } : nil
+                return FieldWrite(
+                    .comment, op.entity.id, op.field, isDeletion ? deletionTime : .json(op.value), previous: previous)
+            }
+            let previous = TaskField(rawValue: op.field).flatMap { field in
+                change.previous.map { FieldValue.json(field.value(of: $0)) }
+            }
+            return FieldWrite(.task, op.entity.id, op.field, .json(op.value), previous: previous)
+        }
+    }
+
+    /// What the IDs `change` writes are called, or `nil` when one cannot be shown to the user:
+    /// a label that is newly added but unknown, deleted or unreadable, or an assignee or a
+    /// mentioned account that is not a current member of the project.
+    static func names(
+        of change: Change, in membership: ProjectMembership, user: String, tx: any LocalStoreTransaction
+    ) throws -> SharedDisclosureRequest.Names? {
+        var names = SharedDisclosureRequest.Names()
+        let fields = Set(change.covered.map(\.field))
+        if change.command.kind == .create, let parent = change.updated.parentID {
+            guard let title = try tx.task(parent)?.title else { return nil }
+            names.parent = title
+        }
+        guard change.command.commentID == nil else {
+            guard let op = change.covered.first(where: { $0.field == mentions }) else { return names }
+            guard let ids = try? JSONDecoder().decode([String].self, from: op.value) else { return nil }
+            for id in ids {
+                guard let member = membership.members.first(where: { $0.id.rawValue == id }) else { return nil }
+                names.mentions.append(member.name)
+            }
+            return names
+        }
+        if fields.contains(TaskField.labels.rawValue) {
+            let kept = Set(change.previous?.labelIDs ?? [])
+            for id in change.updated.labelIDs {
+                if let label = try tx.label(id), label.deletedAt == nil, !label.name.isEmpty,
+                    !EncryptedValue.isEncrypted(label.name)
+                {
+                    names.labels.append(label.name)
+                } else if !kept.contains(id) {
+                    return nil
+                }
+            }
+        }
+        if fields.contains(TaskField.assigneeID.rawValue), let assignee = change.updated.assigneeID {
+            let member = membership.members.first { $0.id == assignee }
+            guard member != nil || assignee.rawValue == user else { return nil }
+            names.assignee = member?.name
+        }
+        return names
     }
 
     /// The caller is still in the transaction that changed the row and enqueued its ops.
-    /// Any disagreement rolls back both. Never authorize older operations for this task.
+    /// Any disagreement rolls back both. Never authorize older operations for this entity.
     func record(
-        _ command: Command, previous: TaskItem?, updated: TaskItem, queued: [PendingOp], at date: Date,
-        in tx: any LocalStoreTransaction
+        _ change: Change, queued: [PendingOp], at date: Date, in tx: any LocalStoreTransaction
     ) throws {
+        // A date change can also move a personal reminder. It belongs in the transaction and
+        // the upload, never in the consent for the shared task.
+        let covered = queued.filter { $0.entity.kind != .reminder }
         guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
-            command.id == confirmed.commandID,
-            try Self.request(command, previous: previous, updated: updated, gate: gate, in: tx) == confirmed,
-            queued.count == confirmed.contentRevision.count
+            change.command.id == confirmed.commandID,
+            try Self.request(change, gate: gate, in: tx) == confirmed,
+            covered.count == confirmed.contentRevision.count
         else { throw SharedDisclosureError.changed }
         var writes = Dictionary(confirmed.contentRevision.map { ($0.field, $0) }, uniquingKeysWith: { a, _ in a })
-        guard writes.count == queued.count else { throw SharedDisclosureError.changed }
-        for op in queued {
-            guard op.commandID == command.id, op.entity == .task(confirmed.taskID),
-                let write = writes.removeValue(forKey: op.field), write.value == .json(op.value)
+        guard writes.count == covered.count else { throw SharedDisclosureError.changed }
+        for op in covered {
+            guard op.commandID == change.command.id, op.entity == change.entity,
+                let write = writes.removeValue(forKey: op.field), Self.covers(write, op.value)
             else { throw SharedDisclosureError.changed }
         }
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
         try SharedIntentLedger.record(
-            queued.map(\.id), in: confirmed.destinationProjectID.rawValue, origin: .shared,
+            covered.map(\.id), in: confirmed.destinationProjectID.rawValue, origin: .shared,
             account: account, at: date, tx: tx)
+    }
+
+    /// Whether `value` is what the user confirmed as `write`.
+    private static func covers(_ write: FieldWrite, _ value: Data) -> Bool {
+        guard write.value == deletionTime else { return write.value == .json(value) }
+        guard write.field == TaskField.deletedAt.rawValue,
+            let time = try? JSONDecoder().decode(Int64.self, from: value)
+        else { return false }
+        return time > 0
     }
 }
 
@@ -226,7 +400,7 @@ enum SharedCreationUndo {
             try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
             try tx.syncMetadata(AccountIdentity.key) == Data(gate.user.utf8),
             let current = try WriteSafety.current(original.taskID, in: tx),
-            !current.isDeleted, current.parentID == nil,
+            !current.isDeleted,
             current.projectID == destination.project, created.projectID == destination.project,
             current.serverFacts == created.serverFacts,
             TaskField.allCases.allSatisfy({ $0.value(of: current) == $0.value(of: created) }),

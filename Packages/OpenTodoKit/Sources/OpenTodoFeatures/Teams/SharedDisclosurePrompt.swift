@@ -35,6 +35,30 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let priority: Int?
         public let changesDate: Bool
         public let due: Due?
+        /// Whether how long the task takes is being sent.
+        public let changesEstimate: Bool
+        /// The minutes being sent; `nil` with ``changesEstimate`` when they are removed.
+        public let estimate: Int?
+        /// The task a new subtask goes under.
+        public let parent: String?
+        /// The start, deadline, part of the day, time sector, labels and location being sent.
+        public let details: [RefusedChangeItem]
+        /// Who the task is assigned to after the change; `nil` when that doesn't change.
+        public let assignee: Assignee?
+        /// The comment being written, deleted or restored; `nil` for a change of a task.
+        public let comment: Comment?
+    }
+
+    /// The user's own comment on a shared task.
+    public struct Comment: Equatable, Sendable {
+        public enum Action: Equatable, Sendable {
+            case add, delete, restore
+        }
+
+        public let action: Action
+        public let body: String
+        /// The names of the members it mentions.
+        public let mentions: [String]
     }
 
     private var presentation: Presentation?
@@ -75,6 +99,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         let editedNotes: String?
         let isTextEdit: Bool
         let isCreation: Bool
+        var comment: Comment?
         switch request.operation {
         case .editTaskText(let notes):
             (editedNotes, isTextEdit, isCreation) = (notes, true, false)
@@ -82,6 +107,15 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             (editedNotes, isTextEdit, isCreation) = (notes, false, true)
         case .moveTaskAcrossScopes, .redoMoveTaskAcrossScopes:
             (editedNotes, isTextEdit, isCreation) = (nil, false, false)
+        case .addComment(let body):
+            (editedNotes, isTextEdit, isCreation) = (nil, true, false)
+            comment = Comment(action: .add, body: body, mentions: request.names.mentions)
+        case .deleteComment(let body):
+            (editedNotes, isTextEdit, isCreation) = (nil, true, false)
+            comment = Comment(action: .delete, body: body, mentions: [])
+        case .restoreComment(let body):
+            (editedNotes, isTextEdit, isCreation) = (nil, true, false)
+            comment = Comment(action: .restore, body: body, mentions: [])
         }
         // Preview only fields bound to this approval. A move can contain many
         // different tasks and has a separate summary.
@@ -94,6 +128,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         }
         let date = value("due")
         let due = date.flatMap { try? JSONDecoder().decode(Due.self, from: $0) }
+        let estimate = value("estimate_minutes")
         let restores =
             isCreation
             && request.contentRevision.contains { $0.field == "deleted_at" && $0.previous != nil }
@@ -106,7 +141,12 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             clearsNotes: isTextEdit && value("description") != nil && (editedNotes ?? "").isEmpty,
             completion: isTextEdit ? value("completed_at").map { $0 != Data("null".utf8) } : nil,
             priority: value("priority").flatMap { try? JSONDecoder().decode(Int.self, from: $0) },
-            changesDate: date != nil && (isTextEdit || due != nil), due: due)
+            changesDate: date != nil && (isTextEdit || due != nil), due: due,
+            changesEstimate: estimate != nil,
+            estimate: estimate.flatMap { try? JSONDecoder().decode(Int.self, from: $0) },
+            parent: request.names.parent,
+            details: comment == nil ? Self.details(of: request, isCreation: isCreation, value: value) : [],
+            assignee: value("assignee_id").map { Self.assignee($0, of: request) }, comment: comment)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 presentingWindow = window
@@ -117,6 +157,79 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         } onCancel: {
             Task { @MainActor in self.answer(shown, confirmed: false) }
         }
+    }
+
+    /// The approved planning fields, labels and location, in the order of the task detail.
+    ///
+    /// Choosing one plan clears the others in the same change (a date ends Someday, a time
+    /// sector clears the date). Only the new plan gets a row then; a field that is cleared by
+    /// itself says so.
+    private static func details(
+        of request: SharedDisclosureRequest, isCreation: Bool, value: (String) -> Data?
+    ) -> [RefusedChangeItem] {
+        func decoded<Value: Decodable>(_ type: Value.Type, _ field: String) -> Value? {
+            value(field).flatMap { try? JSONDecoder().decode(type, from: $0) }
+        }
+        var items: [RefusedChangeItem] = []
+        func add(_ field: RefusedChangeItem.Field, _ value: RefusedChangeItem.Value) {
+            items.append(RefusedChangeItem(field: field, value: value))
+        }
+        let start = decoded(StartValue.self, "start")
+        let sector = decoded(String.self, "sector").flatMap { TimeSector(wireValue: $0) }
+        let plansAnew = decoded(Due.self, "due") != nil || start != nil || sector != nil
+
+        switch start {
+        case .someday?: add(.when, .someday)
+        case .date(let day)?: add(.when, .starts(day))
+        case nil: if value("start") != nil, !plansAnew { add(.when, .none) }
+        }
+        if value("deadline") != nil {
+            add(.deadline, decoded(CalendarDay.self, "deadline").map { .day($0) } ?? .none)
+        }
+        if let data = value("labels") {
+            if !request.names.labels.isEmpty {
+                add(.labels, .text(request.names.labels.joined(separator: ", ")))
+            } else if data != Data("[]".utf8) {
+                add(.labels, .changed)
+            } else if !isCreation {
+                add(.labels, .none)
+            }
+        }
+        if let data = value("location") {
+            // TaskLocation alone preserves JSON null as an unreadable value.
+            // Decode the optional so removing a location has an explicit label.
+            if let location = try? JSONDecoder().decode(TaskLocation?.self, from: data) {
+                add(.location, location.isReadable && location.hasContent ? .text(text(of: location)) : .changed)
+            } else {
+                add(.location, .none)
+            }
+        }
+        if value("evening") != nil || value("day_part") != nil {
+            switch (decoded(Bool.self, "evening"), decoded(DayPart.self, "day_part")) {
+            case (true?, _): add(.partOfDay, .thisEvening)
+            case (_, .morning?): add(.partOfDay, .morning)
+            case (_, .afternoon?): add(.partOfDay, .afternoon)
+            default: if !plansAnew { add(.partOfDay, .none) }
+            }
+        }
+        if let sector {
+            add(.sector, .text(sector.wireValue))
+        } else if value("sector") != nil, !plansAnew {
+            add(.sector, .none)
+        }
+        return items
+    }
+
+    /// Everything a location discloses: its name, its address and its point.
+    private static func text(of location: TaskLocation) -> String {
+        let point = location.coordinate.map { "\($0.latitude), \($0.longitude)" }
+        return [location.name, location.address, point].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    private static func assignee(_ data: Data, of request: SharedDisclosureRequest) -> Assignee {
+        guard let id = try? JSONDecoder().decode(String.self, from: data) else { return .nobody }
+        if id == request.user { return .you }
+        return .member(ProjectMember(id: UserID(id), name: request.names.assignee ?? ""))
     }
 
     /// The user's answer to ``pending``. `confirmed` is `true` only for the confirm button.

@@ -180,8 +180,9 @@ private struct TodayAccessoryView: View {
             HStack(spacing: 4) {
                 Image(systemName: "sun.max")
                 Text("Today", tableName: "Widgets")
-                if content.status == .ready {
-                    Text(content.openCount, format: .number)
+                if let count = content.shownCount {
+                    Text(count, format: .number)
+                        .privacySensitive(content.status == .withheld)
                 }
             }
             .font(.headline)
@@ -201,8 +202,11 @@ private struct TodayAccessoryView: View {
             case .signedOut:
                 Text("Sign in to OpenTodo to see Today.", tableName: "Widgets")
                     .lineLimit(2)
-            // Withheld (issue #81): an account is signed in, but its tasks stay in the app.
-            case .notReady, .withheld:
+            // Issue #81: an account is signed in, but its tasks stay in the app.
+            case .withheld:
+                Text("Open Dayline to see your tasks.", tableName: "Widgets")
+                    .lineLimit(2)
+            case .notReady:
                 Text("Open OpenTodo to show Today here.", tableName: "Widgets")
                     .lineLimit(2)
             }

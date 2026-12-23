@@ -13,9 +13,6 @@ final class OpenTaskActions {
     let continuity: TaskDetailContinuity
     /// The task to open when the open one leaves the list beside it.
     let handOver = OpenTaskHandOver()
-    /// Skip isn't offered there (``EncryptedSession``). Set by the window that shows the task
-    /// (``SwiftUI/View/openTaskSheets(_:lists:)``).
-    var isEncryptedSession = false
     /// The sheets of When… and Move to Project….
     fileprivate var scheduling: Target?
     fileprivate var moving: Target?
@@ -42,7 +39,7 @@ final class OpenTaskActions {
             isSkipped: task.isSkippedOccurrence,
             priority: task.priority,
             canToggleCompletion: canEdit && canComplete,
-            canSkip: canEdit && task.canActOnOccurrence && !isEncryptedSession,
+            canSkip: canEdit && task.canActOnOccurrence,
             canEdit: canEdit,
             canEditTitle: canEdit && task.canEditTitle,
             // ⌘⌫ deletes text while the keyboard is in a field, as on the Mac (issue #422).
@@ -150,14 +147,10 @@ private struct OpenTaskSheets: ViewModifier {
     let lists: TaskLists
 
     @Environment(\.calendar) private var calendar
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @AppStorage(WhenPreferences.weekendDayKey) private var weekend = WhenWeekendDay.default
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: isEncryptedSession, initial: true) { _, isEncrypted in
-                actions.isEncryptedSession = isEncrypted
-            }
             .background {
                 Color.clear.sheet(item: $actions.scheduling) { target in
                     let model = target.model

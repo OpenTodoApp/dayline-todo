@@ -26,6 +26,8 @@ extension UndoActionText {
         case let .moved(projectName?): Text("Moved to \(projectName)")
         case .moved(nil): Text("Removed from project")
         case .reordered: Text("Order changed", tableName: "Ordering")
+        case .timeChanged: Text("Time changed", tableName: "Timeline")
+        case .durationChanged: Text("Duration changed", tableName: "Timeline")
         case .priorityChanged(TaskItem.defaultPriority): Text("Priority removed")
         case let .priorityChanged(priority): Text("Priority set to \(priority)")
         case let .deleted(title): Text("Deleted: \(title)", tableName: "TaskTrees")
@@ -47,6 +49,8 @@ extension UndoActionText {
         case .commentAdded: Text("Comment added", tableName: "TaskDetail")
         case .commentDeleted: Text("Comment deleted", tableName: "TaskDetail")
         case let .subtaskAdded(title): Text("Subtask added: \(title)", tableName: "TaskDetail")
+        // Issue #11: the tasks saved from one Ramble note.
+        case let .tasksAdded(title): Text("Added: \(title)", tableName: "Ramble")
         // Several tasks at once: the multi-selection (issues #194, #366), and tasks
         // completed one after the other (issue #410).
         case let .completedTasks(count): Text("Completed \(count) tasks", tableName: "Selection")
@@ -68,17 +72,15 @@ extension UndoActionText {
 /// write-failure banner (``WriteFailureBanner``). The refusals a person can run into from a
 /// list or the task detail have their own text; the others share one.
 enum UnsupportedWriteText {
-    /// - Parameter isEncryptedSession: No repeating task can be completed there, with a date
-    ///   or without (``EncryptedSession``).
-    static func text(for write: UnsupportedWrite, isEncryptedSession: Bool) -> Text {
+    /// - Parameter isUndated: The refused completion was of a repeating task without a date
+    ///   (``WriteFailure/RefusedOccurrence/undated``).
+    static func text(for write: UnsupportedWrite, isUndated: Bool) -> Text {
         switch write {
         case .seriesDateTaken:
             Text("That date already has an occurrence of this repeating task.")
         case .recurringSeriesWithOpenOccurrences:
             Text("This repeating task still has open occurrences. Change it in the OpenTodo web app.")
-        case .recurringCompletion where isEncryptedSession:
-            EncryptedSession.refusedCompletion
-        case .recurringCompletion:
+        case .recurringCompletion where isUndated:
             Text("This repeating task has no date. Complete it in the OpenTodo web app.")
         case .recurringDueChange:
             Text("Remove the date of this repeating task in the OpenTodo web app.")

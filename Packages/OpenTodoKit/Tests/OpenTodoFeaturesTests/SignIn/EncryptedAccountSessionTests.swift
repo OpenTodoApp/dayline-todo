@@ -249,11 +249,11 @@ struct EncryptedAccountSessionTests {
         }
     }
 
-    @Test("A reminder queued before encryption keeps both edits and reports an unsupported change")
+    @Test("An unknown reminder field queued before encryption keeps both edits and reports an unsupported change")
     func previouslyQueuedReminder() async throws {
         let (store, title) = try await plannedStore()
         let reminder = SyncOp(
-            id: "op-reminder", entity: "reminder", entityId: "r1", field: "task_id",
+            id: "op-reminder", entity: "reminder", entityId: "r1", field: "future_field",
             value: .string("t1"), ts: 2, device: "d")
         try await store.write { tx in
             _ = try tx.insertPendingOp(
@@ -277,8 +277,8 @@ struct EncryptedAccountSessionTests {
         }
     }
 
-    @Test("An unsupported older edit still lets the account receive every page without sending part of a command")
-    func pullWithOlderChanges() async throws {
+    @Test("A pre-upgrade date and reminder are sent together or held together", arguments: [true, false])
+    func pullWithOlderChanges(supported: Bool) async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let folder = root.appendingPathComponent(owner.rawValue)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -289,7 +289,9 @@ struct EncryptedAccountSessionTests {
             _ = try tx.enqueue(
                 [
                     LocalOp(entity: .task("t1"), field: "due", value: JSONCoding.encode(["date": "2032-03-15"])),
-                    LocalOp(entity: .reminder("r1"), field: "fire_at", value: JSONCoding.encode(1_962_960_000_000)),
+                    LocalOp(
+                        entity: .reminder("r1"), field: supported ? "fire_at" : "unknown_time",
+                        value: JSONCoding.encode(1_962_960_000_000)),
                 ], commandID: "move-both", now: Date())
             _ = try tx.enqueue(
                 [LocalOp(entity: UserPreferences.entity, field: "today_assignees", value: JSONCoding.encode("all"))],
@@ -308,6 +310,18 @@ struct EncryptedAccountSessionTests {
         try #require(try await database.pendingOps(.all, limit: nil) == pending)
         let (repository, session) = try openSession(database)
         try await #require(session.unlocking).unlock(recovery)
+        if supported {
+            wire.on(
+                Self.sync, Answer.json(200, #"{"applied":4,"cursor":13,"serverTime":100,"ops":[]}"#))
+            let result = await repository.syncEngine.sync()
+            #expect(result.outcome == .completed)
+            #expect(result.opsAcknowledged == 4)
+            let sent = try sentExchanges(withholding: "Private dentist visit")
+            try #require(sent.count == 1)
+            #expect(Set(sent[0].ops.compactMap { $0["field"] as? String }) == ["title", "due", "fire_at", "today_assignees"])
+            #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+            return
+        }
         wire.on(
             Self.sync,
             Answer.json(
@@ -1091,6 +1105,143 @@ struct EncryptedAccountSessionTests {
         }
     }
 
+    @Test("One command for two shared fields is reviewed whole and discarded only with the latest review")
+    func restoredCommandDiscardedWhole() async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let title = "Shared title before restore"
+        let note = "Local shared note"
+        let personal = "Private title"
+        let first = try await queueApprovedEdit(of: .title, title, personal: personal, in: database, account: account)
+        let command = try #require(first.commandID)
+        let second = try await queueApprovedNote(note, commandID: command, in: database, account: account)
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        wire.on(
+            Self.sync, restoredPage(cursor: 1, owner: "creator"), restoredPage(cursor: 2, owner: "creator"))
+        var offers: [UUID] = []
+        for _ in 0..<2 {
+            let result = await repository.syncEngine.sync()
+            #expect(result.outcome == .transferPaused)
+            #expect(result.opsSent == 0)
+            #expect(session.reviewableEdit == nil)
+            offers.append(try #require(session.reviewableGroup).id)
+        }
+        // A retry replaces the offer: the earlier one shows and discards nothing.
+        #expect(try await transport.reviewBlockedGroup(offers[0]) == nil)
+        let superseded = try await transport.discardBlockedGroup(offers[0])
+        #expect(!superseded)
+        try await expectWaitingUnapproved(first, second, in: database, account: account)
+
+        let review = try #require(try await transport.reviewBlockedGroup(offers[1]))
+        #expect(review.reason == .sharingNotApproved)
+        #expect(review.isShared)
+        #expect(review.edits.count == 1)
+        let item = try #require(review.edits.first?.items.first)
+        #expect(item.name == title)
+        #expect(item.changes.map(\.value) == [.text(title), .text(note)])
+        #expect(item.changes.map(\.restored) == [.text("Shared"), .text("Agreed")])
+        #expect(!String(describing: session.currentStatus).contains(title))
+        try await expectWaitingUnapproved(first, second, in: database, account: account)
+
+        try #require(try await transport.discardBlockedGroup(offers[1]))
+        #expect(session.reviewableGroup == nil)
+        let repeated = try await transport.discardBlockedGroup(offers[1])
+        #expect(!repeated)
+        let row = try #require(try await database.task("t1"))
+        #expect(row.title == "Shared")
+        #expect(row.notes == "Agreed")
+        #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        let left = try await database.pendingOps(.all, limit: nil)
+        #expect(left.allSatisfy { $0.entity == .task("p1") })
+        #expect(left.contains { $0.commandID == "private-edit" })
+        #expect(wire.requests(to: Self.sync).count == 3, "Discarding sends nothing")
+
+        // The private edit was held back only by the group.
+        wire.on(Self.sync, restoredPage(applied: 2, cursor: 3, owner: "creator"))
+        let resumed = await repository.syncEngine.sync()
+        #expect(resumed.outcome == .completed)
+        #expect(session.currentStatus == .unlocked)
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        let sent = try sentExchanges(withholding: title, note, personal)
+        try #require(sent.count == 4)
+        #expect(sent[3].ops.allSatisfy { $0["entityId"] as? String == "p1" })
+    }
+
+    @MainActor
+    @Test("A setting without a command is reviewed on demand; a retry or sign-out invalidates the review")
+    func settingReview() async throws {
+        let fixture = AccountFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let manager = fixture.manager()
+        let stored = manager.store(signInResult(access: nil, userID: "u")).account
+        let (store, _) = try await plannedStore()
+        func queueSetting(_ value: String) async throws {
+            // No version of the server has this field, so the transport never learns to write it.
+            let edit = LocalOp(
+                entity: UserPreferences.entity, field: "future_layout", value: JSONCoding.encode(value))
+            try await store.write { tx in _ = try tx.enqueue([edit], commandID: nil, now: Date()) }
+        }
+        func isQueued() async throws -> Bool {
+            try await store.pendingOps(.all, limit: nil).contains { $0.entity == UserPreferences.entity }
+        }
+        try await queueSetting("secret board")
+        let (repository, gate) = try openSession(store, stored: stored)
+        let session = AccountSession(
+            manager: manager,
+            signInService: LiveSignInService(
+                transport: fixture.transport, presenter: fixture.presenter, environment: testEnvironment),
+            transport: PausableTransport(fixture.transport), defaultServer: liveHost, contentExposure: .restricted,
+            openRepository: { _, _, _ in
+                var opened = OpenedRepository(repository: repository, close: { await gate.close() })
+                opened.encryptedSession = gate
+                return opened
+            })
+        try await #require(gate.unlocking).unlock(recovery)
+        wire.on(Self.sync, Answer.json(200, #"{"applied":0,"cursor":10,"serverTime":100,"ops":[]}"#))
+        let pause = await repository.syncEngine.sync()
+        try #require(pause.outcome == .transferPaused)
+        #expect(gate.currentStatus == .transferPaused(.unsupportedWrite))
+        try #require(await eventually { session.blockedGroupID != nil })
+        #expect(session.blockedEditID == nil)
+        let id = try #require(session.blockedGroupID)
+        let old = try #require(await session.reviewBlockedGroup(id))
+        #expect(old.reason == .unsupported && !old.isShared)
+        let item = try #require(old.edits.first?.items.first)
+        #expect(item.kind == .setting)
+        #expect(item.changes.map(\.field) == [.other("future_layout")])
+        #expect(item.changes.map(\.value) == [.text("secret board")])
+        #expect(!String(reflecting: old).contains("secret board"))
+
+        // Paused for the same reason again, and still a new review.
+        _ = await repository.syncEngine.sync()
+        try #require(await eventually { session.blockedGroupID != nil && session.blockedGroupID != id })
+        #expect(await session.reviewBlockedGroup(id) == nil)
+        let refused = await session.discardBlockedGroup(old)
+        #expect(!refused)
+        #expect(try await isQueued())
+
+        let latest = try #require(session.blockedGroupID)
+        let review = try #require(await session.reviewBlockedGroup(latest))
+        #expect(await session.discardBlockedGroup(review))
+        #expect(try await !isQueued())
+
+        try await queueSetting("secret list")
+        _ = await repository.syncEngine.sync()
+        try #require(await eventually { session.blockedGroupID != nil })
+        let finalID = try #require(session.blockedGroupID)
+        let beforeClose = try #require(await session.reviewBlockedGroup(finalID))
+        session.gate.requestSignOut(unsentChangeCount: 1)
+        session.gate.confirmSignOut()
+        #expect(session.blockedGroupID == nil)
+        let discarded = await session.discardBlockedGroup(beforeClose)
+        #expect(!discarded)
+        #expect(try await isQueued())
+        _ = try sentExchanges(withholding: "secret board", "secret list", "future_layout", "Private dentist visit")
+        #expect(await eventually { !session.isInTransition })
+    }
+
     // MARK: - No fallback to plaintext
 
     @Test("The account screen stays covered until a verified session can show content")
@@ -1210,6 +1361,197 @@ struct EncryptedAccountSessionTests {
         await #expect(throws: EncryptedAccountTransport.Failure.profileChanged) { _ = try await gate.exchange(request) }
         #expect(gate.currentStatus == .locked)
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+    }
+
+    // MARK: - Repeating tasks
+
+    private static let occurrenceDay = CalendarDay(year: 2026, month: 3, day: 11)
+    private static let occurrencePath = "/api/v1/tasks/series/occurrences/2026-03-11/complete"
+    private static let occurrenceTime = Date(timeIntervalSince1970: 1_773_223_200)
+
+    /// The session of an account whose store already requires encryption, on a server that
+    /// answers an occurrence action.
+    private func occurrenceSession(unlocked: Bool = true) async throws -> EncryptedSessionTransport {
+        let store = try SQLiteLocalStore.inMemory()
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+        }
+        let (_, gate) = try openSession(store)
+        if unlocked { try await #require(gate.unlocking).unlock(recovery) }
+        wire.on("/api/v1/health", Answer.health("1.25.1"))
+        wire.on(Self.occurrencePath, Answer.json(200, #"{"id":"record"}"#))
+        return gate
+    }
+
+    /// Completes an occurrence as the repository does. `meanwhile` runs after the server
+    /// answered and before the session returns the answer.
+    @discardableResult
+    private func complete(
+        through gate: EncryptedSessionTransport, minimumServer: ServerVersion? = ServerVersion(1, 25, 1),
+        meanwhile: @escaping @Sendable () async throws -> Void = {}
+    ) async throws -> OccurrenceAnswer {
+        try await gate.whileOpen(minimumServer: minimumServer) { client in
+            let answer = try await client.actOnOccurrence(
+                .complete, taskID: "series", date: Self.occurrenceDay, completedAt: Self.occurrenceTime)
+            try await meanwhile()
+            return answer
+        }
+    }
+
+    private var sentActions: [HTTPRequest] { wire.requests(to: Self.occurrencePath) }
+
+    @Test("An unlocked session sends an occurrence action with nothing but its completion time")
+    func occurrenceAction() async throws {
+        let gate = try await occurrenceSession()
+        let profileReads = wire.requests(to: "/api/v1/me").count
+        let answer = try await complete(through: gate)
+        #expect(answer.id == "record")
+        #expect(sentActions.count == 1)
+        #expect(sentActions.first?.body == Data(#"{"completed_at":1773223200000}"#.utf8))
+        #expect(wire.requests(to: "/api/v1/me").count == profileReads + 1, "a profile for this request alone")
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(gate.currentStatus == .verifying, "only an exchange reports the account as unlocked")
+    }
+
+    @Test("A locked or closed session sends no occurrence action")
+    func occurrenceWithoutKey() async throws {
+        let gate = try await occurrenceSession(unlocked: false)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { try await complete(through: gate) }
+        #expect(gate.currentStatus == .locked)
+
+        try await #require(gate.unlocking).unlock(recovery)
+        await gate.close()
+        let profileReads = wire.requests(to: "/api/v1/me").count
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.closed)) {
+            try await complete(through: gate)
+        }
+        #expect(wire.requests(to: "/api/v1/me").count == profileReads)
+        #expect(sentActions.isEmpty)
+    }
+
+    @Test("An account that turns out to be encrypted sends no action checked as an ordinary one")
+    func occurrenceBeforeFirstEncryptedExchange() async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        await #expect(throws: EncryptedSessionTransport.Failure.unverified) { try await complete(through: gate) }
+        #expect(sentActions.isEmpty)
+        #expect(try await recordedUser(store) == nil, "Binding the store stays with the exchange")
+    }
+
+    @Test("Another user, a downgraded profile or a new key version sends no occurrence action")
+    func occurrenceWithAnotherProfile() async throws {
+        let cases: [(profile: String, failure: any Error)] = [
+            (
+                #"{"user":{"id":"other"},"encryption":{"enabled":true,"keyVersion":2}}"#,
+                EncryptedSessionTransport.Failure.blocked(.wrongAccount)
+            ),
+            (Self.ordinary, EncryptedSessionTransport.Failure.blocked(.encryptionChanged)),
+            (#"{"encryption":{"enabled":true,"keyVersion":2}}"#, EncryptedSessionTransport.Failure.unverified),
+            (
+                #"{"user":{"id":"u"},"encryption":{"enabled":true,"keyVersion":3}}"#,
+                EncryptedAccountTransport.Failure.profileChanged
+            ),
+        ]
+        for (profile, expected) in cases {
+            let gate = try await occurrenceSession()
+            wire.on("/api/v1/me", Answer.json(200, profile))
+            do {
+                try await complete(through: gate)
+                Issue.record("Expected \(expected)")
+            } catch {
+                #expect(String(reflecting: error) == String(reflecting: expected))
+            }
+            await gate.close()
+        }
+        #expect(sentActions.isEmpty)
+    }
+
+    @Test("An older server or one of unknown version gets no action that writes a record")
+    func occurrenceOnOlderServer() async throws {
+        let gate = try await occurrenceSession()
+        for version in ["1.24.0", "dev"] {
+            wire.on("/api/v1/health", Answer.health(version))
+            await #expect(throws: AppError.contract(serverVersion: version, minimumVersion: "1.25.1")) {
+                try await complete(through: gate)
+            }
+        }
+        #expect(sentActions.isEmpty)
+        // A request that writes nothing, such as the dates for a repair, asks for no version.
+        try await complete(through: gate, minimumServer: nil)
+        #expect(sentActions.count == 1)
+    }
+
+    @Test("An answer that arrives after a lock or a new unlock is thrown away")
+    func occurrenceWhileSessionChanges() async throws {
+        let gate = try await occurrenceSession()
+        let unlocking = try #require(gate.unlocking)
+        let secret = recovery
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) {
+            try await complete(through: gate) { try await unlocking.lock() }
+        }
+        try await unlocking.unlock(secret)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) {
+            try await complete(through: gate) { try await unlocking.unlock(secret) }
+        }
+        #expect(sentActions.count == 2)
+        try await complete(through: gate)
+        #expect(sentActions.count == 3)
+    }
+
+    @Test("An ordinary account completes an occurrence on every supported server")
+    func ordinaryOccurrence() async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let (_, gate) = try openSession(store, profile: Self.ordinary)
+        wire.on(Self.occurrencePath, Answer.json(200, #"{"id":"record"}"#))
+        let answer = try await complete(through: gate)
+        #expect(answer.id == "record")
+        #expect(sentActions.count == 1)
+    }
+
+    @Test("The repository completes an occurrence only through its unlocked session")
+    func occurrenceThroughRepository() async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let title = "Private dentist visit"
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+            try tx.upsertTask(
+                TaskItem(id: "series", title: title, due: .allDay(Self.occurrenceDay), createdAt: Self.occurrenceTime))
+            let fields: [(String, JSONValue)] = [
+                ("title", .string(title)), ("project_id", .null), ("recurrence", .string("every week")),
+                ("due", .object(["date": .string("2026-03-11")])),
+            ]
+            for (field, value) in fields {
+                try tx.writeFieldRegister(
+                    FieldRegister(
+                        entity: .task("series"), field: field, value: try JSONEncoder().encode(value), ts: 1,
+                        device: "d"))
+            }
+        }
+        let (repository, gate) = try openSession(store)
+        wire.on("/api/v1/health", Answer.health("1.25.1"))
+        wire.on(
+            "/api/v1/sync",
+            Answer.json(200, #"{"applied":0,"cursor":5,"serverTime":100,"ops":[],"memberships":[]}"#))
+        wire.on(Self.occurrencePath, Answer.json(200, #"{"id":"series"}"#))
+        let action = OccurrenceAction(
+            kind: .complete, seriesID: "series", date: Self.occurrenceDay, at: Self.occurrenceTime)
+
+        await #expect(throws: AppError.self) { try await repository.actOnOccurrence(action) }
+        #expect(sentActions.isEmpty)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+
+        try await #require(gate.unlocking).unlock(recovery)
+        await gate.unlockSaved()
+        #expect(await repository.syncEngine.sync().outcome == .completed)
+        try await repository.actOnOccurrence(action)
+        #expect(sentActions.count == 1)
+        for request in wire.requests {
+            #expect(request.body?.range(of: Data(title.utf8)) == nil)
+        }
+        #expect(try await store.pendingOps(.all, limit: nil).isEmpty)
     }
 
     // MARK: - Closing and cancellation

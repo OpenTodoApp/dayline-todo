@@ -131,6 +131,13 @@ struct QuickAddGoldPhraseTests {
             ("nachmittags", ["nachmittags"], "2026-12-10 15:00"), ("nachts", ["nachts"], "2026-12-10 21:00"),
             ("vormittags", ["vormittags"], "2026-12-10 10:00"), ("morgens", ["morgens"], "2026-12-11 09:00"),
             ("tom noon", ["tom", "noon"], "2026-12-11 12:00"),
+            // Beside a clock time that agrees, the part of the day only describes it (issue #42).
+            ("tomorrow morning at 8", ["tomorrow", " morning", "at 8"], "2026-12-11 08:00"),
+            ("morgen früh um 8", ["morgen", " früh", "um 8"], "2026-12-11 08:00"),
+            ("heute Abend um 19:00", ["heute", " Abend", "um 19:00"], "2026-12-10 19:00"),
+            ("heute Abend um 20 Uhr", ["heute", " Abend", "um 20 Uhr"], "2026-12-10 20:00"),
+            ("tomorrow evening at 8pm", ["tomorrow", " evening", "at 8pm"], "2026-12-11 20:00"),
+            ("8 Uhr morgens", ["8 Uhr", "morgens"], "2026-12-11 08:00"),
         ])
     func time(phrase: String, words: [String], expected: String) async throws {
         let line = "Call Anna \(phrase)"
@@ -357,9 +364,9 @@ struct QuickAddGoldPhraseTests {
         "Left as text, with the reason",
         arguments: [
             // Blocked on the server or the client's model (issue #427, "Blocked on server").
-            ("Call Anna 30m", "a duration: the client does not sync estimate_minutes"),
-            ("Call Anna for 30m", "a duration: the client does not sync estimate_minutes"),
-            ("Call Anna für 30 min", "a duration: the client does not sync estimate_minutes"),
+            ("Call Anna 30m", "a duration: Quick Add has no duration option yet"),
+            ("Call Anna for 30m", "a duration: Quick Add has no duration option yet"),
+            ("Call Anna für 30 min", "a duration: Quick Add has no duration option yet"),
             ("Call Anna from 21:00 to 22:00", "two times: a duration has no field; a conflict stays text"),
             ("Call Anna @email", "a label: Quick Add has no label option yet"),
             ("Call Anna {march 30}", "a deadline: Quick Add has no deadline option yet"),
@@ -391,6 +398,9 @@ struct QuickAddGoldPhraseTests {
             ("every now and then", "`every` without a rule"),
             ("Call every Monday and", "an unfinished rule keeps its weekday from becoming a date"),
             ("today or tomorrow", "two dates"),
+            ("Call Anna tomorrow morning at 8pm", "two times: 20:00 is not in the morning"),
+            ("Anna anrufen heute Abend um 8", "two times: `um 8` is 08:00, not in the evening"),
+            ("Tabletten morgens und um 11 Uhr", "two times, joined by `und`"),
             ("\"tom\" https://example.invalid/tom name@tom.invalid", "quotes, links and addresses are shielded"),
         ])
     func leftAsText(line: String, reason: String) async throws {

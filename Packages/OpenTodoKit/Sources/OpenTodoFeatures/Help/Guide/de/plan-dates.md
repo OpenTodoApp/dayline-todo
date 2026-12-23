@@ -1,4 +1,4 @@
-<!-- keywords: planen, fälligkeit, deadline, frist, irgendwann, heute abend, wochenende, überfällig, kalender, termine, zeitabschnitte, verschieben -->
+<!-- keywords: planen, fälligkeit, deadline, frist, irgendwann, heute abend, wochenende, überfällig, kalender, termine, zeitabschnitte, verschieben, zeitleiste, dauer, freie zeit -->
 
 # Mit Datum und Deadline planen
 
@@ -33,3 +33,20 @@ An jedem Tag kannst du direkt eine Aufgabe hinzufügen oder eine Aufgabe auf ein
 Schalte **Kalendertermine zeigen** unter **Einstellungen** › **Heute & Demnächst** ein. Termine aus den Kalendern dieses Geräts erscheinen dann über deinen Aufgaben. Dayline liest sie nur und sendet sie nie an deinen Server.
 
 Wähle unter „Heute“ die Option **Heute planen …**, um freie Zeit zu finden. Bestätige eine Aufgabe, um sie einzuplanen. Auch ohne Kalenderzugriff siehst du, wie viel ansteht.
+
+## Heute als Zeitleiste sehen
+
+Öffne auf dem iPhone und iPad **Heute** und wähle oben im Menü **Mehr** den Punkt **Zeitleiste**. Klicke auf dem Mac in der Symbolleiste auf **Zeitleiste**. Du siehst dann deine Aufgaben, Termine und freie Zeit Stunde für Stunde. Aufgaben ohne Uhrzeit stehen oben.
+
+- Um einer Aufgabe eine Uhrzeit zu geben, wähle eine freie Zeit und dann die Aufgabe. Du kannst die Aufgabe auch auf eine Stunde ziehen.
+- Um eine Aufgabe zu verschieben, ziehe sie auf eine andere Uhrzeit. Auf dem iPhone und iPad hältst du sie dafür zuerst gedrückt.
+- Um die Dauer zu ändern, ziehe am Griff an der unteren Kante der Aufgabe.
+- Ohne Ziehen geht es auch: Öffne das Menü der Aufgabe und wähle **Uhrzeit und Dauer bearbeiten …**. Dort findest du auch schnelle Schritte wie **Später beginnen** und **Verlängern**. VoiceOver bietet sie als Aktionen an.
+- Auf dem Mac verschiebst du die ausgewählte Aufgabe mit `⌥↑` oder `⌥↓`. Mit `⌥⇧↑` oder `⌥⇧↓` wird sie kürzer oder länger.
+
+Du kannst jede Änderung widerrufen. Die Deadline bleibt gleich. Nur wenn du einer überfälligen wiederkehrenden Aufgabe eine Uhrzeit gibst, verschiebt sich ihre Deadline zusammen mit dem Datum.
+
+Zurück kommst du im selben Menü mit **Liste**. Klicke auf dem Mac noch einmal auf **Zeitleiste**.
+
+> [!NOTE]
+> Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor es eine geänderte Uhrzeit oder Dauer in einem geteilten Projekt teilt.

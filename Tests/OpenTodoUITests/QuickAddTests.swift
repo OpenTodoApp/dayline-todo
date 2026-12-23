@@ -32,19 +32,38 @@ final class QuickAddTests: XCTestCase {
         XCTAssertFalse(heading.exists)
     }
 
-    #if DEBUG
-    /// The same launch flag must have no effect in Release (ReleaseBuildTests).
+    /// Ramble from the chip to the saved tasks (issue #11). Sample data offers no speech and no
+    /// model, so the note is typed and its lines become the tasks; nothing asks for the
+    /// microphone. The name is from the placeholder this replaced: the CI plan lists it.
     @MainActor
-    func testDebugRambleFlagOpensPlaceholderFromQuickAdd() {
-        let app = XCUIApplication.launchWithFixtures(flags: ["--ramble-available"])
+    func testRambleReviewsAndAddsTasksFromTypedNote() {
+        let app = XCUIApplication.launchWithFixtures()
         let title = openQuickAdd(in: app)
         let chip = app.buttons["quick-add-ramble"].firstMatch
         guard waitForStableControl(chip, "The Ramble chip settles in Quick Add", in: app) else { return }
         chip.tap()
-        let placeholder = element("ramble-placeholder", in: app)
-        waitUntil("Ramble replaces Quick Add", in: app) { placeholder.exists && !title.exists }
+        let note = app.textViews["ramble-note"].firstMatch
+        waitUntil("Ramble replaces Quick Add", in: app) { note.exists && !title.exists }
+        XCTAssertFalse(app.buttons["ramble-record-more"].exists, "Sample data never records")
+
+        note.tap()
+        app.typeText("Order new glasses today\nWater the ferns today")
+        let find = app.buttons["ramble-propose"].firstMatch
+        waitUntil("The note can be read", in: app) { find.exists && find.isEnabled }
+        find.tap()
+
+        let include = app.buttons.matching(identifier: "ramble-include")
+        waitUntil("Each line is a task", in: app) { include.count == 2 }
+        // Only the first one is wanted.
+        include.element(boundBy: 1).tap()
+        let add = app.buttons["ramble-add"].firstMatch
+        waitUntil("One task can be added", in: app) { add.exists && add.isEnabled }
+        add.tap()
+
+        let row = taskRows(titled: "Order new glasses", in: app).firstMatch
+        waitUntil("The chosen task is in Today", in: app) { !add.exists && row.exists }
+        XCTAssertFalse(taskRows(titled: "Water the ferns", in: app).firstMatch.exists, "The other one isn't added")
     }
-    #endif
 
     // Parser tests reset the draft in teardown. The discard flow has its own UI test.
     @MainActor

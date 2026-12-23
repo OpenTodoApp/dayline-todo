@@ -1,4 +1,4 @@
-<!-- keywords: não sincroniza, problema de sincronização, travado, tarefas ausentes, alteração recusada, erro, tentar novamente, dados antigos, falha -->
+<!-- keywords: não sincroniza, problema de sincronização, travado, tarefas ausentes, alteração recusada, erro, tentar novamente, dados antigos, falha, alterações não sincronizadas, descartar alterações, servidor restaurado, backup, projeto compartilhado sumiu -->
 
 # Resolver problemas de sincronização
 
@@ -38,9 +38,27 @@ Isso vale para contas com criptografia de ponta a ponta. Se o Dayline não conse
 3. Se **Revisar alteração não sincronizada** ainda aparecer, copie primeiro o texto completo da tarefa. A revisão pode mostrar só o começo.
 4. Na revisão, escolha **Cancelar** para manter a alteração ou **Descartar alteração** para restaurar o último valor sincronizado. O descarte não pode ser desfeito e não retira uma versão que já foi compartilhada.
 
-Nem toda alteração pode ser revisada. Se a sincronização continuar pausada, [obtenha suporte](get-support.md) antes de sair da conta ou apagar o app.
+Se, em vez disso, a mensagem oferecer **Revisar alterações não sincronizadas**, siga os passos da próxima seção. Nem toda alteração pode ser revisada. Se a sincronização continuar pausada, [obtenha suporte](get-support.md) antes de sair da conta ou apagar o app.
 
-Nessas contas, alguns controles não aparecem ou ficam desativados porque a sincronização criptografada ainda não é compatível com eles. Use o app web do OpenTodo para escrever comentários, alterar lembretes, definir repetições e concluir ou pular tarefas que se repetem. No Dayline, você também não pode alterar **Mostrar tarefas atribuídas a outras pessoas**, **Concluir subtarefas com a tarefa principal** nem a ordem manual de **Hoje** e **Próximas**.
+Nessas contas, os comentários, as repetições e os lembretes também são sincronizados. O mesmo vale para **Mostrar tarefas atribuídas a outras pessoas**, **Concluir subtarefas com a tarefa principal** e a ordem manual de **Hoje** e **Próximas**. Algumas alterações ainda não são compatíveis, principalmente em projetos compartilhados. O Dayline não as salva. Faça-as no app web do OpenTodo. Veja [Trabalhar em projetos compartilhados](shared-projects.md) e [Repetir uma tarefa](repeating-tasks.md).
+
+## Alterações não sincronizadas ligadas entre si
+
+Algumas alterações só podem ser descartadas juntas, por exemplo, uma tarefa criada offline e as subtarefas dela. Nesse caso, a mensagem oferece **Revisar alterações não sincronizadas**.
+
+1. Escolha **Revisar alterações não sincronizadas**. A revisão mostra cada alteração por inteiro e o valor que cada campo voltará a ter. **Mostrar texto completo** abre um texto longo.
+2. Escolha **Copiar todas as alterações** e cole o texto em um lugar seguro. A cópia fica neste dispositivo e não passa para os seus outros dispositivos. Se a revisão fechar quando você trocar de app, abra-a novamente. Nada se perde.
+3. Escolha **Descartar todas as alterações** e confirme. Para manter as alterações, escolha **Cancelar**.
+
+O Dayline descarta todas essas alterações ou nenhuma. Se algo mudou nelas desde que você abriu a revisão, nada é descartado. Uma tarefa da revisão que só existe neste dispositivo é removida. O descarte não pode ser desfeito e muda apenas este dispositivo. Nada que já foi compartilhado é removido. Depois, o Dayline sincroniza de novo e pode oferecer mais alterações para revisar.
+
+Na revisão, você não pode enviar nem aprovar nada, e o Dayline nunca aprova uma alteração por você. Se uma alteração em um projeto compartilhado não estiver mais aprovada, copie-a, descarte-a e digite-a novamente. O Dayline pergunta antes de compartilhá-la.
+
+## Projetos compartilhados sumiram após a restauração do servidor
+
+Quando um servidor é restaurado de um backup, a sua conta pode perder o acesso a projetos que outras pessoas compartilharam com você. O Dayline então remove esses projetos deste dispositivo. Acima das suas listas, aparece a mensagem: **Projetos compartilhados foram removidos deste dispositivo.**
+
+A mensagem não diz quais são os projetos. Se ainda precisar deles, peça acesso ao proprietário do projeto ou do seu servidor. **Ignorar** apenas oculta a mensagem e não traz os projetos de volta. Quando você tiver acesso de novo, eles aparecerão após a próxima sincronização. Se você perder o acesso por outro motivo, os projetos somem sem essa mensagem.
 
 ## Uma tarefa falta em um dispositivo
 

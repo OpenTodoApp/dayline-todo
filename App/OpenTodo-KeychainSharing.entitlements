@@ -5,11 +5,13 @@
 	OPENTODO_APP_ENTITLEMENTS to this file, together with OPENTODO_KEYCHAIN_ACCESS_GROUP; with
 	an empty access group the app uses App/OpenTodo.entitlements (Config/Example.xcconfig).
 	It also lists the App Group the app shares with its widget extension (WP-51), as
-	App/OpenTodo.entitlements does. App Sandbox and outgoing connections on the Mac come from
-	build settings (project.yml).
+	App/OpenTodo.entitlements does, and Time Sensitive Notifications (issue #44). App Sandbox and
+	outgoing connections on the Mac come from build settings (project.yml).
 -->
 <plist version="1.0">
 <dict>
+	<key>com.apple.developer.usernotifications.time-sensitive</key>
+	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>$(OPENTODO_APP_GROUP)</string>

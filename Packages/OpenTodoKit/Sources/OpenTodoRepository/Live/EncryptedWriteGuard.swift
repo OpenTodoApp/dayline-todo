@@ -15,10 +15,8 @@ import OpenTodoSync
 /// touched.
 ///
 /// An op is refused when
-/// - its entity is of a kind ``EncryptedScopeResolver`` does not place (`reminder`,
-///   `user_prefs`, `note`),
-/// - ``EncryptedExchange`` does not write its field or value (a repeat rule of a personal
-///   task, a comment's author), or
+/// - its entity is of a kind ``EncryptedScopeResolver`` does not place (for example `note`),
+/// - ``EncryptedExchange`` does not write its field or value (for example a malformed repeat rule), or
 /// - it writes to a shared project and the caller records no approval for its entity in
 ///   ``SharedIntentLedger`` with this change.
 ///

@@ -1,10 +1,8 @@
-<!-- keywords: melding, waarschuwing, sluimer, locatie, aankomen, vertrekken, plek, badge, push, geofence -->
+<!-- keywords: melding, waarschuwing, sluimer, locatie, aankomen, vertrekken, plek, badge, push, geofence, tijdgevoelig, focus, versleuteld account -->
 
 # Herinneringen krijgen
 
 Dayline toont de herinneringen van je taken als meldingen. Op de iPhone kan het je ook op een locatie herinneren. Beide staan uit totdat je ze inschakelt.
-
-Gebruikt je account end-to-end-versleuteling, dan stuurt Dayline geen herinneringen en toont het geen getal op het appsymbool, ook niet na het ontgrendelen. Dayline toont de herinneringen die bij een taak zijn bewaard, maar kan ze niet toevoegen, wijzigen of verwijderen. Gebruik daarvoor de OpenTodo-webapp. Wijzig daar ook de datum of deadline van een taak als daardoor een herinnering zou verschuiven, want Dayline bewaart die wijziging niet.
 
 ## Herinneringen op een tijdstip
 
@@ -18,6 +16,16 @@ Sluimeren stelt alleen de melding uit. Als **Verplaats naar Morgen** beschikbaar
 
 Schakel **Toon taaktitels** uit als anderen je scherm kunnen zien. Meldingen zeggen dan alleen dat er een herinnering is en wanneer de taak vervalt. Meldingen over gedeelde taken zeggen dan alleen “Een gedeelde taak”.
 
+## Herinneringen tijdens een focus
+
+Met **Tijdgevoelige meldingen** kunnen herinneringen op een tijdstip dat je zelf hebt ingesteld direct binnenkomen, ook tijdens een focus. Je vindt de schakelaar onder **Instellingen** › **Meldingen**. Hij staat standaard uit, geldt alleen voor dit apparaat en is alleen te wijzigen zolang **Herinneringen** aan staat.
+
+- Dit geldt voor herinneringen op een vast tijdstip en voor herinneringen die afhangen van een vervaldatum met een tijd.
+- Kies je bij zo’n herinnering **Snooze 10 min** of **Snooze 1 uur**, dan blijft ze tijdgevoelig.
+- **Morgenochtend**, herinneringen voor taken zonder tijdstip, deadlineherinneringen, herinneringen op een locatie en meldingen over gedeelde taken volgen altijd je focus.
+
+Staan deze meldingen voor Dayline uit in de systeeminstellingen, dan heeft de schakelaar geen effect.
+
 ## Herinneringen op een locatie
 
 1. Open op je iPhone of iPad **Instellingen** › **Meldingen** en schakel **Op dit apparaat** in onder **Locatieherinneringen**.
@@ -26,6 +34,16 @@ Schakel **Toon taaktitels** uit als anderen je scherm kunnen zien. Meldingen zeg
 4. Voeg op dezelfde manier een **Herinnering** toe en kies **Wanneer ik aankom** of **Wanneer ik vertrek**.
 
 Je kunt deze herinneringen ook op de Mac instellen. Ze gaan af op je iPhone.
+
+## Versleutelde accounts
+
+Gebruikt je account end-to-end-versleuteling, ontgrendel het dan elke keer dat je Dayline start. Daarna krijg je herinneringen, kun je ze uitstellen en zie je het getal op het appsymbool. Een paar dingen zijn anders:
+
+- Meldingen tonen nooit een titel, project, vervaldatum, reactie of naam, ook niet als **Toon taaktitels** aan staat. Een herinnering toont alleen haar eigen tijd.
+- Totdat je het account ontgrendelt, worden er geen nieuwe herinneringen gepland en toont het appsymbool geen getal. Eerder geplande herinneringen kunnen nog wel binnenkomen, ook als je de taak intussen op een ander apparaat hebt voltooid. **Voltooi** in een melding verandert niets zolang het account vergrendeld is.
+- Bij taken in gedeelde projecten heeft de melding geen **Voltooi**, omdat Dayline het je vraagt voordat het iets naar de leden stuurt. Voltooi deze taken in de app.
+- Je kunt datums en deadlines in Dayline wijzigen. De herinneringen die ervan afhangen, schuiven mee.
+- Herinneringen op een locatie gaan niet af, ook niet als een taak er een heeft. Anders zou het systeem de coördinaten van je locaties bewaren.
 
 ## Het getal op het appsymbool
 

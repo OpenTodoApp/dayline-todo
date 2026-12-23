@@ -18,6 +18,11 @@ If interrupted, inspect the diff and rerun the same command with the original in
 
 Compare the entries in `website/changelog.html`, `website/changelog.xml` and `TestFlight/WhatToTest.en-US.txt`. Check the tester instructions against the PRs in that range. Commit the three reviewed files together, push the branch and open a draft PR against main with the build number and source commit. Leave the local PR descriptions and generated social drafts out of the commit.
 
+See the [1.1 distribution review](1.1-distribution.md) and [historical evidence](1.0-evidence-review.md).
+For local signing with existing profiles, use `scripts/release/archive.sh --local-archives-only`.
+It stops after verification without export, upload or provisioning updates.
+The separate `--no-upload` mode allows provisioning updates and exports signed packages.
+
 ## TestFlight approval
 
 Prepare two archives for the same revision. The universal iOS app, widgets and Share extension must each declare both iPhone and iPad. The iOS archive also carries the companion Watch app and complication. Build macOS separately. Before distribution, open the same TestFlight build on iPhone and iPad and verify the Watch install from a paired iPhone.

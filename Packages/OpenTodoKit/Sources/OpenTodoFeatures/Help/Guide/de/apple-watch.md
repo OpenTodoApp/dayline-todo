@@ -4,7 +4,7 @@
 
 Die Watch-App zeigt **Heute** und nimmt neue Aufgaben per Diktat auf. Sie arbeitet mit Dayline auf deinem iPhone zusammen.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt die Watch keine seiner Aufgaben, auch nicht, wenn du das Konto entsperrst und Dayline auf dem iPhone öffnest. Diktierte Aufgaben bleiben auf der Watch und werden dem Konto nicht hinzugefügt. Lege sie stattdessen in Dayline auf dem iPhone an.
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, kann die Watch seine Aufgaben zeigen, solange das Konto in Dayline auf deinem iPhone entsperrt und das iPhone erreichbar ist, auch wenn das iPhone selbst gesperrt ist. Die Watch speichert sie nicht und zeigt sie nicht in Komplikationen. Änderungen und diktierte Aufgaben gehen sofort ans iPhone oder werden nicht gesichert. Lieblingsprojekte fehlen, und wiederkehrende Aufgaben sowie Aufgaben in geteilten Projekten lassen sich auf der Watch nicht ändern.
 
 ## Einrichten
 

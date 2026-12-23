@@ -105,6 +105,7 @@ private struct MacSettingsContent: View {
         .frame(minHeight: 440)
         .task { await status.run() }
         .task { await team.run() }
+        .task { await model.appLinks.run() }
         // Settings shows the account: ask for its picture's version now (issue #397).
         .task { await team.refreshOwnAvatar() }
         .ownAvatar(from: team)

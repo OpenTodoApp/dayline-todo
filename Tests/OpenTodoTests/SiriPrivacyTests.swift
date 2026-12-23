@@ -20,6 +20,7 @@ struct SiriPrivacyTests {
         let bridge = QuickAddIntentBridge()
         bridge.follow(FixtureRepository(projects: [Project(id: "p", name: Self.marker)], tasks: []), owner: owner)
         bridge.isDeviceLocked = { false }
+        bridge.isScreenLocked = { false }
         bridge.applyPrivacy(privacy)
         return (bridge, try #require(bridge.intentTarget))
     }

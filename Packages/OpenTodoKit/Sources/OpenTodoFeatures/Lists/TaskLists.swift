@@ -40,6 +40,8 @@ public final class TaskLists {
     public let team: TeamModel
     /// Assigned to me (issue #159).
     public let assigned: AssignedModel
+    /// Which links to other apps open (issue #120).
+    public let appLinks: AppLinksModel
     /// The note drafts a task detail could not save and must not lose (issue #27): kept
     /// for the task's next detail in this window, never for another repository.
     public let noteDrafts: NoteDraftShelf
@@ -47,6 +49,7 @@ public final class TaskLists {
     /// ending.
     public let editDrafts: TaskEditDraftStore
     let now: @Sendable () -> Date
+    let calendars: CalendarProvider
 
     /// - Parameters:
     ///   - repository: The data source (a `FixtureRepository` until the live one exists).
@@ -72,6 +75,7 @@ public final class TaskLists {
         self.owner = owner
         self.now = now
         let calendars = calendar.map { .fixed($0) } ?? calendars
+        self.calendars = calendars
         let editDrafts = editDrafts ?? TaskEditDraftStore()
         self.editDrafts = editDrafts
         noteDrafts = NoteDraftShelf(repository: repository, editDrafts: editDrafts)
@@ -103,6 +107,7 @@ public final class TaskLists {
         undo.feedback.upcoming = upcoming
         counts = OpenCountsModel(repository: repository, today: today)
         workspaces = WorkspaceSwitcherModel(repository: repository)
+        appLinks = AppLinksModel(repository: repository)
         search = SearchModel(repository: repository, undo: undo, status: status, projects: projects)
     }
 
@@ -124,12 +129,13 @@ public final class TaskLists {
             group.addTask { await self.workspaces.run() }
             group.addTask { await self.team.run() }
             group.addTask { await self.assigned.run() }
+            group.addTask { await self.appLinks.run() }
         }
     }
 
     /// Observes what a task's own window reads, until the calling task is cancelled (audit
     /// E-7): the detail and its sheets (the sync status, the projects, the labels, the
-    /// sections and the team), the account's week and day start for its dates
+    /// sections, the team and the apps its links may open), the account's week and day start for its dates
     /// (``UpcomingModel/runSettings()``), and Today and the Inbox for the completion
     /// feedback. The window shows no list, no sidebar, no search and no workspaces, so it
     /// leaves out their observations; the shell's lists (``run()``) remove stale drafts.
@@ -143,6 +149,7 @@ public final class TaskLists {
             group.addTask { await self.inbox.run() }
             group.addTask { await self.upcoming.runSettings() }
             group.addTask { await self.team.run() }
+            group.addTask { await self.appLinks.run() }
         }
     }
 

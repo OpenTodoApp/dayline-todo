@@ -92,12 +92,12 @@ struct MacTaskListColumn: View {
     /// The device's calendar events above Today's and each Upcoming day's tasks, when
     /// turned on (issue #322).
     @Environment(\.calendarEvents) private var calendarEvents
-    /// The order by hand of Today and Upcoming can't change there (``EncryptedSession``).
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.calendar) private var calendar
     @Environment(\.locale) private var locale
     @Environment(\.layoutDirection) private var layoutDirection
+    /// Today's list or timeline (issue #68), chosen in the toolbar.
+    @AppStorage(TodayLayout.key, store: TodayLayoutPreference.store) private var todayLayout = TodayLayout.list
 
     var body: some View {
         VStack(spacing: 0) {
@@ -176,11 +176,50 @@ struct MacTaskListColumn: View {
 
     // MARK: - Lists
 
+    /// The list, or the timeline while it is chosen and there is something to show. Loading,
+    /// unavailable and empty look the same either way.
+    @ViewBuilder
+    private var today: some View {
+        let hasEvents = calendarEvents?.occurrences(on: lists.upcoming.today).isEmpty == false
+        if todayLayout == .timeline, lists.today.phase.showingCalendarEvents(hasEvents) == .content {
+            todayTimeline
+        } else {
+            todayList
+        }
+    }
+
+    /// The day on its hours (issue #68), with the list's banners, selection and menu.
+    private var todayTimeline: some View {
+        let timelineActions = DayTimelineActions(
+            lists: lists, complete: actions.toggleCompletion, taskMenu: { task in timelineMenu(task) },
+            selection: $selection, focus: focus, editTitle: actions.editTitle)
+        return DayTimelineView(actions: timelineActions, calendarEvents: calendarEvents) {
+            if hasBanners {
+                banners
+                    .padding(.horizontal)
+            }
+        }
+        .id(lists.owner)
+        .onCopyCommand(perform: copySelection)
+        .onDeleteCommand(perform: deleteSelection)
+        .calendarEventDays(calendarEvents, through: lists.upcoming.today)
+    }
+
+    /// The list's context menu of one task, below the timeline's own items.
+    @ViewBuilder
+    private func timelineMenu(_ task: TaskItem) -> some View {
+        if isReadOnly(task) {
+            copyItem([task])
+        } else {
+            singleTaskMenu(task)
+        }
+    }
+
     /// Overdue, the day's tasks, then This Evening below them, as on iPhone (WP-27b,
     /// ``TodayModel/sections``). The day's tasks and This Evening are ordered by hand
     /// (issue #390): drag a row, or Move Up and Move Down; the first move under another
     /// order switches Today to the day order. Overdue keeps its order.
-    private var today: some View {
+    private var todayList: some View {
         let model = lists.today
         let today = lists.upcoming.today
         let events = calendarEvents?.occurrences(on: today) ?? []
@@ -202,9 +241,7 @@ struct MacTaskListColumn: View {
                     if section.group == .overdue {
                         rows(section.rows, of: section.tasks, context: .overdueGroup)
                     } else {
-                        rows(
-                            section.rows, of: section.tasks, context: .today,
-                            drops: isEncryptedSession ? .keepsOrder : .dayOrder)
+                        rows(section.rows, of: section.tasks, context: .today, drops: .dayOrder)
                     }
                 } header: {
                     todayHeader(section.group)
@@ -676,8 +713,9 @@ struct MacTaskListColumn: View {
         }
     }
 
-    /// The failed-write banner, the purge notice (issue #299), the refused changes to
-    /// projects, sections and labels (issue #26) and the sync banner, if any.
+    /// The failed-write banner, the shared projects lost in a server restore (issue #81), the
+    /// purge notice (issue #299), the refused changes to projects, sections and labels (issue
+    /// #26) and the sync banner, if any.
     @ViewBuilder
     private var banners: some View {
         if hasBanners {
@@ -686,6 +724,9 @@ struct MacTaskListColumn: View {
                     MacWriteFailureBanner(failure: failure, undo: lists.undo, tasks: visibleRows)
                 }
                 MacLocalDataBanner(status: lists.status)
+                if let notice = lists.status.restoreAccessNotice {
+                    MacRestoreAccessNoticeBanner { await lists.status.dismissRestoreAccessNotice(notice) }
+                }
                 if let notice = lists.status.purgeNotice {
                     MacPurgeNoticeBanner(notice: notice) { await lists.status.dismissPurgeNotice() }
                 }
@@ -702,6 +743,7 @@ struct MacTaskListColumn: View {
     private var hasBanners: Bool {
         lists.status.banner != nil || lists.undo.failure != nil || lists.status.purgeNotice != nil
             || !lists.status.refusedStructureChanges.isEmpty || lists.status.localDataNotice != nil
+            || lists.status.restoreAccessNotice != nil
     }
 
     private func taskList<Rows: View>(@ViewBuilder rows: () -> Rows) -> some View {
@@ -897,9 +939,8 @@ struct MacTaskListColumn: View {
             Text("Priority", tableName: "Mac")
         }
         // Move Up and Move Down where the list is ordered by hand (issue #390).
-        if !isSearching,
-            let reorder = TaskReorderActions.mac(
-                task, in: item, projectRows: project?.tasks ?? [], lists: lists, ordersDays: !isEncryptedSession)
+        if !isSearching, item != .today || todayLayout == .list,
+            let reorder = TaskReorderActions.mac(task, in: item, projectRows: project?.tasks ?? [], lists: lists)
         {
             TaskReorderMenuItems(actions: reorder)
         }
@@ -1063,7 +1104,6 @@ struct MacTaskListColumn: View {
         case .keepsOrder: break
         case .inbox: _ = await lists.drop(dropped, at: index, in: tasks, heading: .inbox)
         case let .project(id, section): _ = await lists.drop(dropped, at: index, in: tasks, heading: .section(id, section))
-        case let .day(day) where isEncryptedSession: _ = await lists.dropWithoutOrder(dropped, among: tasks, onDay: day)
         case let .day(day): _ = await lists.dropInUpcoming(dropped, at: index, in: tasks, day: day)
         case .dayOrder: _ = await lists.dropInDay(dropped, at: index, in: tasks)
         }
@@ -1138,18 +1178,13 @@ extension TaskReorderActions {
     /// Move Up and Move Down of `task` for the Task menu and the context menu: in the Inbox,
     /// in its heading of a project, and in the day order of Today and of Upcoming's days;
     /// none in the other lists. A search has none either.
-    /// - Parameters:
-    ///   - projectRows: The open project's tasks, while one is selected.
-    ///   - ordersDays: Whether the day order can change: not in an encrypted session
-    ///     (``EncryptedSession``).
+    /// - Parameter projectRows: The open project's tasks, while one is selected.
     @MainActor
     static func mac(
-        _ task: TaskItem, in item: SidebarItem?, projectRows: [TaskItem], lists: TaskLists, ordersDays: Bool = true
+        _ task: TaskItem, in item: SidebarItem?, projectRows: [TaskItem], lists: TaskLists
     ) -> TaskReorderActions? {
         guard !task.isCompleted else { return nil }
         switch item {
-        case .today where !ordersDays, .upcoming where !ordersDays:
-            return nil
         case .today:
             return .day(task, lists: lists)
         case .inbox:

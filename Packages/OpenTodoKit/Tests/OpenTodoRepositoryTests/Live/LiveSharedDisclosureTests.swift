@@ -459,16 +459,17 @@ extension LiveSharedDisclosureTests {
         #expect(try await intents(h).isEmpty)
     }
 
-    @Test("Refuse unsupported shared subtasks and tasks before enqueueing, including inherited projects")
+    @Test("Refuse misplaced shared subtasks and unsupported tasks before enqueueing, including inherited projects")
     func unsupportedCreation() async throws {
         let confirmer = Confirmer { _ in true }
         let (h, repository) = try await session(confirmer)
         try await enableEncryption(h)
-        let subtask = TaskItem(
-            id: "sub", title: "Sand", projectID: "renovation", parentID: "theirs", createdAt: Fixtures.referenceDate)
-        for project in [subtask.projectID, nil] {
-            var child = subtask
-            child.projectID = project
+        // A personal parent in the shared project, and a shared parent without the project.
+        let links: [(project: ProjectID?, parent: TaskID)] = [("renovation", "own"), (nil, "theirs")]
+        for link in links {
+            let child = TaskItem(
+                id: "sub", title: "Sand", projectID: link.project, parentID: link.parent,
+                createdAt: Fixtures.referenceDate)
             await #expect(throws: CommandError.unsupported(child.id, .readOnlyProject)) {
                 try await repository.perform(.create(id: .generate(), task: child))
             }
@@ -477,12 +478,15 @@ extension LiveSharedDisclosureTests {
         #expect(try await h.outbox().isEmpty)
         let personal = TaskItem(id: "mine", title: "Dentist", projectID: "garden", createdAt: Fixtures.referenceDate)
         try await repository.perform(.create(id: .generate(), task: personal))
-        let dated = TaskItem(
-            id: "dated", title: "Later", start: .someday, projectID: "renovation", createdAt: Fixtures.referenceDate)
-        await #expect(throws: CommandError.unsupported("dated", .readOnlyProject)) {
-            try await repository.perform(.create(id: .generate(), task: dated))
+        var repeating = TaskItem(
+            id: "repeating", title: "Air", due: Due(date: Self.day), projectID: "renovation",
+            createdAt: Fixtures.referenceDate)
+        repeating.serverFacts.recurrence = "every week"
+        let create = Command.create(id: .generate(), task: repeating)
+        await #expect(throws: CommandError.unsupported("repeating", .readOnlyProject)) {
+            try await repository.perform(create)
         }
-        #expect(try await h.task("dated") == nil)
+        #expect(try await h.task("repeating") == nil)
         #expect(try await h.outbox().allSatisfy { $0.entity == .task("mine") })
         #expect(await confirmer.requests.isEmpty)
         #expect(try await intents(h).isEmpty)

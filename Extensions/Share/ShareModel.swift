@@ -27,6 +27,9 @@ final class ShareModel {
         case signedOut
         /// The app's state is of another build: open the app once.
         case openAppFirst
+        /// The signed-in account's content stays in the app (issue #81): nothing shared may be
+        /// written to the shared folder. The draft is on screen to copy into the app.
+        case appOnly
         /// Neither text nor a web address was shared.
         case nothingToSave
         /// Save found another account signed in than the one the sheet opened for, or none:
@@ -89,6 +92,7 @@ final class ShareModel {
     /// Checks the account first (a signed-out device says so at once), then reads the items.
     func load() async {
         guard phase == .loading else { return }
+        let shown: Phase
         // A build without the App Group (unsigned) cannot reach the app: as signed out.
         switch container?.shareDestination() ?? .signedOut {
         case .signedOut:
@@ -97,10 +101,13 @@ final class ShareModel {
         case .openAppFirst:
             phase = .openAppFirst
             return
+        case .appOnly:
+            shown = .appOnly
         case let .inbox(account):
             // The sheet is for this account: a save after another one signed in queues
             // nothing (issue #60).
             destination = account
+            shown = .editing
         }
         let items = await Self.read(context?.inputItems ?? [])
         guard let draft = SharedTaskDraft(items: items) else {
@@ -110,7 +117,16 @@ final class ShareModel {
         title = draft.title
         notes = draft.notes ?? ""
         addresses = draft.addresses
-        phase = .editing
+        phase = shown
+    }
+
+    /// The draft was copied. Where only the app can make the task of it, it opens with Quick
+    /// Add when the user opens it within a minute (``SharedOpenRequest``), once its account is
+    /// unlocked. The request names neither the text nor an account; without it the user opens
+    /// Quick Add.
+    func draftCopied() {
+        guard phase == .appOnly else { return }
+        try? container?.requestOpen(.quickAdd, at: Date())
     }
 
     /// Shortens each text that is too long to sync so it fits (``SharedTaskDraft/shortenedToFit()``),
@@ -141,6 +157,9 @@ final class ShareModel {
                 phase = .accountChanged
             case .openAppFirst:
                 phase = .openAppFirst
+            // The app withheld the account's content while the sheet was open.
+            case .appOnly:
+                phase = .appOnly
             // Save is off for these, so only a draft changed in between gets here: it stays on
             // screen, saying why.
             case .titleMissing, .tooLong:
