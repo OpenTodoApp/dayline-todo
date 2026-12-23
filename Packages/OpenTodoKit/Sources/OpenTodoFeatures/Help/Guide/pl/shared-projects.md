@@ -36,6 +36,16 @@ Przenieś zadanie jak zwykle. Dayline tworzy w nowym miejscu kopię ze wszystkim
 
 W obu miejscach potrzebujesz uprawnień do edycji. Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pyta, zanim zadanie trafi do wspólnego projektu, także wtedy, gdy wraca tam po cofnięciu. Jeśli zadanie lub jego kopia zmieniły się w międzyczasie, cofnięcie może nie być możliwe.
 
+Przy szyfrowaniu end-to-end możesz też przenieść zadanie bezpośrednio z jednego wspólnego projektu do innego:
+
+1. Odblokuj konto i upewnij się, że masz połączenie. Bez połączenia przenoszenie się nie rozpocznie.
+2. Przenieś zadanie. Dayline poda nazwy obu projektów i najpierw zapyta, bo członkowie nowego projektu będą mogli przeczytać zadanie wraz z podzadaniami i notatkami.
+3. Potwierdź. Dayline najpierw kopiuje zadanie. Oryginał usuwa u wszystkich członków poprzedniego projektu dopiero wtedy, gdy serwer przyjmie kopię.
+
+Komentarze, przypomnienia i miejsce pozostają przy oryginale na liście **Kosz**. Jeśli po drodze wystąpi problem, Dayline niczego nie usunie, a zadanie może być w obu projektach. Sprawdź oba, zanim spróbujesz ponownie, i usuń zadanie, którego nie potrzebujesz.
+
+**Cofnij** też wymaga ponownego potwierdzenia i połączenia. Jest dostępne tylko do zablokowania konta lub ponownego uruchomienia Dayline.
+
 ## Jeśli nie możesz czegoś zmienić
 
 Z rolą **Obserwator** możesz czytać zadania, ale nie możesz ich edytować. Poproś właściciela projektu o inną rolę.
@@ -46,9 +56,10 @@ Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pyta, zanim udostępni
 - zmieniać tytuł, notatki, datę, czas trwania, ostateczny termin, priorytet, etykiety, miejsce lub osobę przypisaną
 - ustawiać, zmieniać lub usuwać powtarzanie albo zmieniać datę całej serii
 - zmieniać kolejność zadań i przenosić je do innej sekcji tego samego projektu lub poza sekcje
+- przenosić zadania bezpośrednio do innego wspólnego projektu, jeśli masz połączenie
 - dodawać i usuwać sekcje oraz zmieniać ich nazwy i kolejność
 - zmieniać nazwę, kolor i pozycję samego projektu oraz archiwizować go i przywracać, jeśli masz rolę właściciela lub administratora
 
 Jeśli anulujesz, nic się nie zmieni. Jeśli przenosisz kilka zadań albo sąsiednie zadania też wymagają nowej pozycji, Dayline może zapytać kilka razy. Jeśli anulujesz przy jednym z kolejnych pytań, już potwierdzone zmiany pozostaną. Dayline może też zapytać ponownie, gdy cofasz zmianę, która została już wysłana. Zmiany samego projektu nie można już cofnąć, jeśli ta sama informacja została później ponownie zmieniona. Dotyczy to też pierwszego koloru projektu po jego wysłaniu. Przypomnienia należą tylko do Ciebie i nie są udostępniane.
 
-Przy szyfrowaniu end-to-end inne zmiany we wspólnych projektach wymagają aplikacji internetowej OpenTodo: przenoszenie zadań bezpośrednio do innego wspólnego projektu, usuwanie projektu, dodawanie i zmienianie podprojektów, archiwizowanie projektu z aktywnymi podprojektami oraz zmiana kolejności projektów, gdy inne też wymagają nowej pozycji. Dayline nie zapisuje nieobsługiwanych zmian. Taka zmiana, która już wcześniej czekała na wysłanie, nadal może wstrzymać synchronizację całego konta. Zobacz [Rozwiąż problemy z synchronizacją](fix-sync.md).
+Przy szyfrowaniu end-to-end inne zmiany we wspólnych projektach wymagają aplikacji internetowej OpenTodo: usuwanie projektu, dodawanie i zmienianie podprojektów, archiwizowanie projektu z aktywnymi podprojektami oraz zmiana kolejności projektów, gdy inne też wymagają nowej pozycji. Dayline nie zapisuje nieobsługiwanych zmian. Taka zmiana, która już wcześniej czekała na wysłanie, nadal może wstrzymać synchronizację całego konta. Zobacz [Rozwiąż problemy z synchronizacją](fix-sync.md).

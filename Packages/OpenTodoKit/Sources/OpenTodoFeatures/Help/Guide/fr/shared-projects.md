@@ -36,6 +36,16 @@ Déplacez la tâche comme d’habitude. Dayline crée une copie avec toutes les 
 
 Vous devez avoir le droit de modifier aux deux endroits. Si votre compte utilise le chiffrement de bout en bout, Dayline demande avant qu’une tâche n’entre dans un projet partagé, y compris lorsqu’une annulation l’y remet. L’annulation peut être impossible si la tâche ou sa copie a changé entre-temps.
 
+Avec le chiffrement de bout en bout, vous pouvez aussi déplacer une tâche directement d’un projet partagé à un autre :
+
+1. Déverrouillez le compte et vérifiez que vous êtes en ligne. Sans connexion, le déplacement ne commence pas.
+2. Déplacez la tâche. Dayline indique les deux projets et demande d’abord, car les membres du nouveau projet pourront lire la tâche avec ses sous-tâches et ses notes.
+3. Confirmez. Dayline copie d’abord la tâche. L’original n’est supprimé pour tous les membres du projet précédent qu’une fois la copie acceptée par le serveur.
+
+Les commentaires, les rappels et le lieu restent avec l’original dans la **Corbeille**. Si un problème survient en cours de route, Dayline ne supprime rien et la tâche se trouve peut-être dans les deux projets. Vérifiez les deux avant de réessayer, et supprimez la tâche dont vous n’avez pas besoin.
+
+**Annuler** demande aussi une nouvelle confirmation et nécessite une connexion. Ce n’est possible que jusqu’au verrouillage du compte ou au redémarrage de Dayline.
+
 ## Si vous ne pouvez pas modifier quelque chose
 
 Avec le rôle **Lecteur**, vous pouvez lire les tâches mais pas les modifier. Demandez un autre rôle au propriétaire du projet.
@@ -46,9 +56,10 @@ Si votre compte utilise le chiffrement de bout en bout, Dayline demande avant de
 - modifier le titre, les notes, la date, la durée, l’échéance, la priorité, les étiquettes, le lieu ou la personne responsable
 - définir, modifier ou supprimer une répétition, ou changer la date de toute la série
 - réorganiser des tâches, ou les déplacer vers une autre section du même projet ou hors de toute section
+- déplacer des tâches directement vers un autre projet partagé, si vous êtes en ligne
 - ajouter, renommer, réorganiser ou supprimer des sections
 - renommer, archiver ou restaurer le projet lui-même, ou changer sa couleur ou sa position, si vous avez le rôle de propriétaire ou d’administrateur
 
 Si vous refusez, rien ne change. Si vous déplacez plusieurs tâches, ou si des tâches voisines doivent aussi changer de position, Dayline peut demander plusieurs fois. Si vous refusez l’une des demandes suivantes, les modifications déjà confirmées sont conservées. Dayline peut aussi demander à nouveau quand vous annulez une modification déjà envoyée. Une modification du projet lui-même ne peut plus être annulée si le même élément a de nouveau été modifié depuis. Il en va de même pour la première couleur d’un projet une fois envoyée. Vos rappels n’appartiennent qu’à vous et ne sont pas partagés.
 
-Avec le chiffrement de bout en bout, les autres modifications dans les projets partagés se font dans l’app web OpenTodo : déplacer des tâches directement vers un autre projet partagé, supprimer un projet, ajouter ou modifier un sous-projet, archiver un projet qui contient des sous-projets actifs et réorganiser des projets quand d’autres doivent aussi changer de position. Dayline n’enregistre pas les modifications non prises en charge. Si l’une d’elles était déjà en attente de synchronisation, elle peut encore mettre en pause la synchronisation de tout le compte. Consultez [Résoudre les problèmes de synchronisation](fix-sync.md).
+Avec le chiffrement de bout en bout, les autres modifications dans les projets partagés se font dans l’app web OpenTodo : supprimer un projet, ajouter ou modifier un sous-projet, archiver un projet qui contient des sous-projets actifs et réorganiser des projets quand d’autres doivent aussi changer de position. Dayline n’enregistre pas les modifications non prises en charge. Si l’une d’elles était déjà en attente de synchronisation, elle peut encore mettre en pause la synchronisation de tout le compte. Consultez [Résoudre les problèmes de synchronisation](fix-sync.md).

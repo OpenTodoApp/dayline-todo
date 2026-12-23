@@ -36,6 +36,16 @@ Verschiebe die Aufgabe wie gewohnt. Dayline legt am neuen Ort eine Kopie mit all
 
 Du brauchst an beiden Orten das Recht zum Bearbeiten. Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor eine Aufgabe in ein geteiltes Projekt gelangt, auch wenn sie durch Widerrufen dorthin zurückkehrt. Hat sich die Aufgabe oder ihre Kopie seitdem geändert, ist Widerrufen eventuell nicht möglich.
 
+Mit Ende-zu-Ende-Verschlüsselung kannst du eine Aufgabe auch direkt von einem geteilten Projekt in ein anderes verschieben:
+
+1. Entsperre das Konto und achte darauf, dass dein Gerät online ist. Ohne Verbindung beginnt das Verschieben nicht.
+2. Verschiebe die Aufgabe. Dayline nennt beide Projekte und fragt erst nach, denn die Mitglieder des neuen Projekts können die Aufgabe danach mit Unteraufgaben und Notizen lesen.
+3. Bestätige. Dayline kopiert die Aufgabe zuerst. Das Original löscht es für alle Mitglieder des bisherigen Projekts erst, wenn der Server die Kopie angenommen hat.
+
+Kommentare, Erinnerungen und der Ort der Aufgabe bleiben beim Original im **Papierkorb**. Gibt es unterwegs ein Problem, löscht Dayline nichts, und die Aufgabe ist möglicherweise in beiden Projekten. Prüfe beide, bevor du es erneut versuchst, und lösche die Aufgabe, die du nicht brauchst.
+
+Auch **Widerrufen** fragt erneut nach und braucht eine Verbindung. Es ist nur möglich, bis das Konto gesperrt oder Dayline neu gestartet wird.
+
 ## Wenn du etwas nicht ändern kannst
 
 Mit der Rolle **Betrachter** kannst du Aufgaben lesen, aber nicht bearbeiten. Frage die Person, der das Projekt gehört, nach einer anderen Rolle.
@@ -46,9 +56,10 @@ Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor es ein
 - Titel, Notizen, Datum, Dauer, Deadline, Priorität, Labels, Ort oder zuständige Person ändern
 - eine Wiederholung festlegen, ändern oder entfernen oder die ganze Serie verschieben
 - Aufgaben neu ordnen, in einen anderen Abschnitt desselben Projekts verschieben oder ganz aus ihrem Abschnitt herausnehmen
+- Aufgaben direkt in ein anderes geteiltes Projekt verschieben, solange dein Gerät online ist
 - Abschnitte hinzufügen, umbenennen, neu ordnen oder löschen
 - das Projekt selbst umbenennen, archivieren oder wiederherstellen oder seine Farbe oder Position ändern, wenn es dir gehört oder du dort Admin bist
 
 Brichst du ab, ändert sich nichts. Verschiebst du mehrere Aufgaben oder brauchen auch benachbarte Aufgaben eine neue Position, kann Dayline mehrmals nachfragen. Brichst du erst bei einer späteren Nachfrage ab, bleiben die schon bestätigten Änderungen bestehen. Auch wenn du eine schon gesendete Änderung widerrufst, kann Dayline erneut nachfragen. Eine Änderung am Projekt selbst kannst du nicht mehr widerrufen, wenn dieselbe Angabe danach noch einmal geändert wurde. Das gilt auch für die erste Farbe eines Projekts, sobald sie gesendet ist. Deine Erinnerungen gehören nur dir und werden nicht geteilt.
 
-Mit Ende-zu-Ende-Verschlüsselung brauchst du für andere Änderungen in geteilten Projekten die OpenTodo-Web-App: Aufgaben direkt in ein anderes geteiltes Projekt verschieben, ein Projekt löschen, ein Unterprojekt hinzufügen oder ändern, ein Projekt mit aktiven Unterprojekten archivieren und Projekte neu ordnen, wenn dabei auch andere eine neue Position brauchen. Eine nicht unterstützte Änderung speichert Dayline nicht. Wartet eine solche Änderung schon aufs Senden, kann sie weiterhin die Synchronisierung des ganzen Kontos anhalten. Siehe [Probleme beim Synchronisieren lösen](fix-sync.md).
+Mit Ende-zu-Ende-Verschlüsselung brauchst du für andere Änderungen in geteilten Projekten die OpenTodo-Web-App: ein Projekt löschen, ein Unterprojekt hinzufügen oder ändern, ein Projekt mit aktiven Unterprojekten archivieren und Projekte neu ordnen, wenn dabei auch andere eine neue Position brauchen. Eine nicht unterstützte Änderung speichert Dayline nicht. Wartet eine solche Änderung schon aufs Senden, kann sie weiterhin die Synchronisierung des ganzen Kontos anhalten. Siehe [Probleme beim Synchronisieren lösen](fix-sync.md).

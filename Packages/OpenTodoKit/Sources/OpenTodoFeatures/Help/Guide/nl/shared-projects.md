@@ -36,6 +36,16 @@ Verplaats de taak zoals altijd. Dayline zet een kopie met alle subtaken op de ni
 
 Je hebt op beide plekken toestemming nodig om te bewerken. Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline het voordat een taak in een gedeeld project terechtkomt, ook als die daar door Herstel weer terugkomt. Herstellen kan soms niet als de taak of de kopie intussen is gewijzigd.
 
+Met end-to-end-versleuteling kun je een taak ook rechtstreeks van het ene gedeelde project naar het andere verplaatsen:
+
+1. Ontgrendel het account en zorg dat je online bent. Zonder verbinding begint het verplaatsen niet.
+2. Verplaats de taak. Dayline noemt beide projecten en vraagt het eerst, omdat de leden van het nieuwe project de taak daarna met subtaken en notities kunnen lezen.
+3. Bevestig. Dayline kopieert de taak eerst. Pas als de server de kopie heeft geaccepteerd, verwijdert Dayline het origineel voor alle leden van het vorige project.
+
+Reacties, herinneringen en de locatie blijven bij het origineel in de **Prullenmand**. Is er onderweg een probleem, dan verwijdert Dayline niets en staat de taak mogelijk in beide projecten. Controleer beide voordat je het opnieuw probeert en verwijder de taak die je niet nodig hebt.
+
+Ook **Herstel** vraagt het opnieuw en heeft een verbinding nodig. Het is alleen beschikbaar tot het account wordt vergrendeld of Dayline opnieuw wordt gestart.
+
 ## Als je iets niet kunt wijzigen
 
 Met de rol **Kijker** kun je taken lezen, maar niet wijzigen. Vraag de eigenaar van het project om een andere rol.
@@ -46,9 +56,10 @@ Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline het voordat het
 - de titel, notities, datum, duur, deadline, prioriteit, labels, locatie of toegewezen persoon wijzigen
 - een herhaling instellen, wijzigen of verwijderen, of de hele reeks verplaatsen
 - taken herschikken, naar een andere sectie van hetzelfde project verplaatsen of buiten elke sectie zetten
+- taken rechtstreeks naar een ander gedeeld project verplaatsen, als je online bent
 - secties toevoegen, een andere naam geven, herschikken of verwijderen
 - de naam, kleur of positie van het project zelf wijzigen, of het project archiveren of herstellen, als je eigenaar of beheerder bent
 
 Annuleer je, dan verandert er niets. Verplaats je meerdere taken of hebben ook naburige taken een nieuwe positie nodig, dan kan Dayline het meerdere keren vragen. Annuleer je bij een latere vraag, dan blijven de wijzigingen die je al hebt bevestigd behouden. Ook als je een wijziging ongedaan maakt die al is verstuurd, kan Dayline het opnieuw vragen. Een wijziging van het project zelf kun je niet meer ongedaan maken als hetzelfde gegeven daarna opnieuw is gewijzigd. Dat geldt ook voor de eerste kleur van een project zodra die is verstuurd. Je herinneringen zijn alleen van jou en worden niet gedeeld.
 
-Met end-to-end-versleuteling heb je voor andere wijzigingen in gedeelde projecten de OpenTodo-webapp nodig: taken rechtstreeks naar een ander gedeeld project verplaatsen, een project verwijderen, een subproject toevoegen of wijzigen, een project met actieve subprojecten archiveren en projecten herschikken als ook andere projecten een nieuwe positie nodig hebben. Dayline bewaart niet-ondersteunde wijzigingen niet. Een niet-ondersteunde wijziging die al op synchronisatie wachtte, kan de synchronisatie van je hele account nog steeds pauzeren. Zie [Los synchronisatieproblemen op](fix-sync.md).
+Met end-to-end-versleuteling heb je voor andere wijzigingen in gedeelde projecten de OpenTodo-webapp nodig: een project verwijderen, een subproject toevoegen of wijzigen, een project met actieve subprojecten archiveren en projecten herschikken als ook andere projecten een nieuwe positie nodig hebben. Dayline bewaart niet-ondersteunde wijzigingen niet. Een niet-ondersteunde wijziging die al op synchronisatie wachtte, kan de synchronisatie van je hele account nog steeds pauzeren. Zie [Los synchronisatieproblemen op](fix-sync.md).
