@@ -1226,6 +1226,197 @@ struct EncryptedAccountSessionTests {
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
     }
 
+    // MARK: - Repeating tasks
+
+    private static let occurrenceDay = CalendarDay(year: 2026, month: 3, day: 11)
+    private static let occurrencePath = "/api/v1/tasks/series/occurrences/2026-03-11/complete"
+    private static let occurrenceTime = Date(timeIntervalSince1970: 1_773_223_200)
+
+    /// The session of an account whose store already requires encryption, on a server that
+    /// answers an occurrence action.
+    private func occurrenceSession(unlocked: Bool = true) async throws -> EncryptedSessionTransport {
+        let store = try SQLiteLocalStore.inMemory()
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+        }
+        let (_, gate) = try openSession(store)
+        if unlocked { try await #require(gate.unlocking).unlock(recovery) }
+        wire.on("/api/v1/health", Answer.health("1.25.1"))
+        wire.on(Self.occurrencePath, Answer.json(200, #"{"id":"record"}"#))
+        return gate
+    }
+
+    /// Completes an occurrence as the repository does. `meanwhile` runs after the server
+    /// answered and before the session returns the answer.
+    @discardableResult
+    private func complete(
+        through gate: EncryptedSessionTransport, minimumServer: ServerVersion? = ServerVersion(1, 25, 1),
+        meanwhile: @escaping @Sendable () async throws -> Void = {}
+    ) async throws -> OccurrenceAnswer {
+        try await gate.whileOpen(minimumServer: minimumServer) { client in
+            let answer = try await client.actOnOccurrence(
+                .complete, taskID: "series", date: Self.occurrenceDay, completedAt: Self.occurrenceTime)
+            try await meanwhile()
+            return answer
+        }
+    }
+
+    private var sentActions: [HTTPRequest] { wire.requests(to: Self.occurrencePath) }
+
+    @Test("An unlocked session sends an occurrence action with nothing but its completion time")
+    func occurrenceAction() async throws {
+        let gate = try await occurrenceSession()
+        let profileReads = wire.requests(to: "/api/v1/me").count
+        let answer = try await complete(through: gate)
+        #expect(answer.id == "record")
+        #expect(sentActions.count == 1)
+        #expect(sentActions.first?.body == Data(#"{"completed_at":1773223200000}"#.utf8))
+        #expect(wire.requests(to: "/api/v1/me").count == profileReads + 1, "a profile for this request alone")
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        #expect(gate.currentStatus == .verifying, "only an exchange reports the account as unlocked")
+    }
+
+    @Test("A locked or closed session sends no occurrence action")
+    func occurrenceWithoutKey() async throws {
+        let gate = try await occurrenceSession(unlocked: false)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) { try await complete(through: gate) }
+        #expect(gate.currentStatus == .locked)
+
+        try await #require(gate.unlocking).unlock(recovery)
+        await gate.close()
+        let profileReads = wire.requests(to: "/api/v1/me").count
+        await #expect(throws: EncryptedSessionTransport.Failure.blocked(.closed)) {
+            try await complete(through: gate)
+        }
+        #expect(wire.requests(to: "/api/v1/me").count == profileReads)
+        #expect(sentActions.isEmpty)
+    }
+
+    @Test("An account that turns out to be encrypted sends no action checked as an ordinary one")
+    func occurrenceBeforeFirstEncryptedExchange() async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        await #expect(throws: EncryptedSessionTransport.Failure.unverified) { try await complete(through: gate) }
+        #expect(sentActions.isEmpty)
+        #expect(try await recordedUser(store) == nil, "Binding the store stays with the exchange")
+    }
+
+    @Test("Another user, a downgraded profile or a new key version sends no occurrence action")
+    func occurrenceWithAnotherProfile() async throws {
+        let cases: [(profile: String, failure: any Error)] = [
+            (
+                #"{"user":{"id":"other"},"encryption":{"enabled":true,"keyVersion":2}}"#,
+                EncryptedSessionTransport.Failure.blocked(.wrongAccount)
+            ),
+            (Self.ordinary, EncryptedSessionTransport.Failure.blocked(.encryptionChanged)),
+            (#"{"encryption":{"enabled":true,"keyVersion":2}}"#, EncryptedSessionTransport.Failure.unverified),
+            (
+                #"{"user":{"id":"u"},"encryption":{"enabled":true,"keyVersion":3}}"#,
+                EncryptedAccountTransport.Failure.profileChanged
+            ),
+        ]
+        for (profile, expected) in cases {
+            let gate = try await occurrenceSession()
+            wire.on("/api/v1/me", Answer.json(200, profile))
+            do {
+                try await complete(through: gate)
+                Issue.record("Expected \(expected)")
+            } catch {
+                #expect(String(reflecting: error) == String(reflecting: expected))
+            }
+            await gate.close()
+        }
+        #expect(sentActions.isEmpty)
+    }
+
+    @Test("An older server or one of unknown version gets no action that writes a record")
+    func occurrenceOnOlderServer() async throws {
+        let gate = try await occurrenceSession()
+        for version in ["1.24.0", "dev"] {
+            wire.on("/api/v1/health", Answer.health(version))
+            await #expect(throws: AppError.contract(serverVersion: version, minimumVersion: "1.25.1")) {
+                try await complete(through: gate)
+            }
+        }
+        #expect(sentActions.isEmpty)
+        // A request that writes nothing, such as the dates for a repair, asks for no version.
+        try await complete(through: gate, minimumServer: nil)
+        #expect(sentActions.count == 1)
+    }
+
+    @Test("An answer that arrives after a lock or a new unlock is thrown away")
+    func occurrenceWhileSessionChanges() async throws {
+        let gate = try await occurrenceSession()
+        let unlocking = try #require(gate.unlocking)
+        let secret = recovery
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) {
+            try await complete(through: gate) { try await unlocking.lock() }
+        }
+        try await unlocking.unlock(secret)
+        await #expect(throws: EncryptedAccountTransport.Failure.locked) {
+            try await complete(through: gate) { try await unlocking.unlock(secret) }
+        }
+        #expect(sentActions.count == 2)
+        try await complete(through: gate)
+        #expect(sentActions.count == 3)
+    }
+
+    @Test("An ordinary account completes an occurrence on every supported server")
+    func ordinaryOccurrence() async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let (_, gate) = try openSession(store, profile: Self.ordinary)
+        wire.on(Self.occurrencePath, Answer.json(200, #"{"id":"record"}"#))
+        let answer = try await complete(through: gate)
+        #expect(answer.id == "record")
+        #expect(sentActions.count == 1)
+    }
+
+    @Test("The repository completes an occurrence only through its unlocked session")
+    func occurrenceThroughRepository() async throws {
+        let store = try SQLiteLocalStore.inMemory()
+        let title = "Private dentist visit"
+        try await store.write { tx in
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+            try tx.upsertTask(
+                TaskItem(id: "series", title: title, due: .allDay(Self.occurrenceDay), createdAt: Self.occurrenceTime))
+            let fields: [(String, JSONValue)] = [
+                ("title", .string(title)), ("project_id", .null), ("recurrence", .string("every week")),
+                ("due", .object(["date": .string("2026-03-11")])),
+            ]
+            for (field, value) in fields {
+                try tx.writeFieldRegister(
+                    FieldRegister(
+                        entity: .task("series"), field: field, value: try JSONEncoder().encode(value), ts: 1,
+                        device: "d"))
+            }
+        }
+        let (repository, gate) = try openSession(store)
+        wire.on("/api/v1/health", Answer.health("1.25.1"))
+        wire.on(
+            "/api/v1/sync",
+            Answer.json(200, #"{"applied":0,"cursor":5,"serverTime":100,"ops":[],"memberships":[]}"#))
+        wire.on(Self.occurrencePath, Answer.json(200, #"{"id":"series"}"#))
+        let action = OccurrenceAction(
+            kind: .complete, seriesID: "series", date: Self.occurrenceDay, at: Self.occurrenceTime)
+
+        await #expect(throws: AppError.self) { try await repository.actOnOccurrence(action) }
+        #expect(sentActions.isEmpty)
+        #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+
+        try await #require(gate.unlocking).unlock(recovery)
+        await gate.unlockSaved()
+        #expect(await repository.syncEngine.sync().outcome == .completed)
+        try await repository.actOnOccurrence(action)
+        #expect(sentActions.count == 1)
+        for request in wire.requests {
+            #expect(request.body?.range(of: Data(title.utf8)) == nil)
+        }
+        #expect(try await store.pendingOps(.all, limit: nil).isEmpty)
+    }
+
     // MARK: - Closing and cancellation
 
     @Test("Closing ends exchanges and unlocks of the session and removes its key")

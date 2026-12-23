@@ -108,6 +108,9 @@ struct OccurrenceSnapshot: Sendable, Codable {
 ///   created trashed and marked undone (`deleted_at`, `completed_at: null`,
 ///   `skipped: true`), a record that existed before back to its values. It waits until the
 ///   action's ops were pulled, so that its own ops are newer. Redo sends the action again.
+/// - **Encrypted accounts** (issue #81) act only through their open session
+///   (``SessionOccurrences``) and only on series that ``EncryptedOccurrences`` allows. The
+///   request has no content; the text of the record follows as a sealed change after the pull.
 extension LiveRepository {
     /// The series fields an action may write: the dates moved to the next occurrence,
     /// `completed_at` and `completed_by` when it ends the series, `assignee_id` when a
@@ -509,8 +512,10 @@ extension LiveRepository {
         return action
     }
 
-    /// `true` when the series can be acted on now: it has no change waiting to be sent.
-    /// - Throws: ``CommandError`` when it is not an open series.
+    /// `true` when the series can be acted on now: it has no change waiting to be sent and, in
+    /// an encrypted account, it is known to be personal.
+    /// - Throws: ``CommandError`` when it is not an open series, or one an encrypted account
+    ///   cannot act on.
     private func checkSeries(_ seriesID: TaskID) async throws -> Bool {
         try await store.write { tx in
             guard let series = try WriteSafety.current(seriesID, in: tx), !series.isDeleted else {
@@ -518,6 +523,11 @@ extension LiveRepository {
             }
             guard series.isRecurring, !series.isCompleted else {
                 throw CommandError.unsupported(seriesID, .recurringCompletion)
+            }
+            switch try EncryptedOccurrences.eligibility(of: seriesID, in: tx) {
+            case .allowed: break
+            case .unproven: return false
+            case .refused: throw CommandError.unsupported(seriesID, .recurringCompletion)
             }
             return try tx.pendingOps(.entity(.task(seriesID)), limit: nil).allSatisfy(\.status.isRejected)
         }
@@ -625,10 +635,8 @@ extension LiveRepository {
         let now = clock.now()
         let calendar = calendar
         try await store.write { tx in
-            let ops = try Self.undoOps(undo, now: now, calendar: calendar, in: tx)
-            guard try EncryptedWriteGuard.refusal(of: ops, in: tx) == nil else {
-                throw CommandError.unsupported(undo.seriesID, .encryptedValue)
-            }
+            let ops = try EncryptedOccurrences.undoOps(
+                Self.undoOps(undo, now: now, calendar: calendar, in: tx), of: undo.seriesID, in: tx)
             var rows: [TaskItem] = []
             for id in Set(ops.map(\.entity).filter { $0.kind == .task }.map { TaskID($0.id) }) {
                 guard var row = try tx.task(id) else { continue }

@@ -56,8 +56,9 @@ final class AfterPullForwarder: Sendable {
 ///    completion`, upstream docs/recurrence.md "every <pattern> [after completion] …";
 ///    upstream `planRepair` repairs only `actsOnFuture` rules), a series in a project where
 ///    the account is a viewer (the memberships of ``TeamDirectory``, ``Team/isReadOnly(_:)``;
-///    upstream `seriesUpkeep`), and a series
-///    with unsent changes.
+///    upstream `seriesUpkeep`), a series
+///    with unsent changes, and in an encrypted account a series that is not provably personal
+///    (``EncryptedOccurrences/mayRepair(_:in:)``).
 /// 3. **Read** `GET /api/v1/tasks/{id}/occurrences?from=<due + 1 day>&to=<due + 366 days>` and take
 ///    the first `projected` date of this series' own `series_id`. While a range lists no date
 ///    to come, the next one is read, up to ``repairRangeLimit``
@@ -239,8 +240,10 @@ extension LiveRepository {
         if repeatsAfterCompletion(rule) { return nil }
         if try Team(me: nil, memberships: TeamDirectory.read(tx)).isReadOnly(series) { return nil }
         if try tx.pendingOps(.entity(.task(id)), limit: nil).contains(where: { !$0.status.isRejected }) { return nil }
-        return try WriteSafety.isException(of: series, on: due.date, in: tx, lineage: lineage, recordLinks: recordLinks)
-            ? series : nil
+        guard try WriteSafety.isException(of: series, on: due.date, in: tx, lineage: lineage, recordLinks: recordLinks),
+            try EncryptedOccurrences.mayRepair(id, in: tx)
+        else { return nil }
+        return series
     }
 
     /// `true` for a rule that repeats after completion. "every <pattern> [after completion]

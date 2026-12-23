@@ -243,6 +243,9 @@ public actor LiveRepository: Repository {
     /// Repairs of series that stood on a recorded date (issue #223,
     /// LiveRepository+SeriesRepair.swift).
     var seriesRepairs = SeriesRepairLog()
+    /// The occurrence records that got their series' text in this session of an encrypted
+    /// account (issue #81, LiveRepository+EncryptedOccurrences.swift).
+    var filledOccurrences: Set<TaskID> = []
     /// Sends occurrence actions; `nil` refuses them (tests of other parts).
     let occurrences: (any OccurrenceTransport)?
     /// Sends place searches (issue #93); `nil` answers ``PlaceSearchError/unavailable``.
@@ -373,6 +376,8 @@ public actor LiveRepository: Repository {
             // The repair below can use the network and must inherit cancellation.
             await Task { await dayStart.reload(from: store) }.value
             guard !Task.isCancelled else { return }
+            // Issue #81: records the server wrote for an encrypted account have no text yet.
+            await self?.fillOccurrencesAfterPull()
             // Issue #223: after every pull, a series that stands on a recorded date moves on.
             await self?.repairSeriesAfterPull()
         }

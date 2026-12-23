@@ -53,11 +53,16 @@ public enum EncryptedSessionOptIn {
 ///   server as before, unless this session or a stored key knew the account as encrypted:
 ///   then it is blocked, and nothing ever falls back to plaintext.
 ///
+/// Completing or skipping an occurrence and reading a series' dates (``OccurrenceSession``)
+/// are no exchange and carry no content, but pass the same checks on a profile read for that
+/// request alone. They never change what an exchange may do: only an exchange opens the
+/// account's first encrypted session, and only an exchange reports it as unlocked.
+///
 /// Errors never name the pending changes: what this transport throws reaches
 /// ``SyncEngine`` as credentials that are unavailable, which keeps every change pending.
 /// Only a rejected token is passed on as such (`AppError.unauthorized`), so the account
 /// asks for a sign-in as an ordinary session would.
-actor EncryptedSessionTransport: MembershipAwareTransport {
+actor EncryptedSessionTransport: MembershipAwareTransport, OccurrenceSession {
     enum Failure: Error, Equatable {
         /// The profile could not be checked. Nothing was sent; the next run asks again.
         case unverified
@@ -136,6 +141,41 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
         return try await encryptedExchange(request, profile: profile, observation: observation, session: session)
     }
 
+    func whileOpen<Answer: Sendable>(
+        minimumServer: ServerVersion?, _ request: @Sendable (OpenTodoClient) async throws -> Answer
+    ) async throws -> Answer {
+        // Before the profile is read: a lock or unlock from here on expires it.
+        let session = await sessionID
+        try ensureOpen()
+        let profile = try await verifiedProfile()
+        try ensureOpen()
+        guard profile.encryptionEnabled == true else {
+            if encryptedLogin { try stop(.encryptionChanged) }
+            guard profile.encryptionEnabled == false || knownEncrypted else { throw Failure.unverified }
+            try await ensureOrdinary()
+            let answer = try await request(client)
+            try ensureOpen()
+            return answer
+        }
+        if !knownEncrypted {
+            // The caller checked the series by what the store said about the account. When
+            // that was not "encrypted" yet, those checks do not count: nothing is sent, and
+            // the next exchange turns the account into an encrypted one here.
+            let expected = try await database.requiresEncryption()
+            try ensureOpen()
+            guard expected else { throw Failure.unverified }
+        }
+        let unlocking = try await unlockedTransport(for: profile)
+        if let minimumServer { try await requireServer(minimumServer) }
+        do {
+            let answer = try await unlocking.whileUnlocked(session: session, profile: profile, request)
+            try ensureOpen()
+            return answer
+        } catch EncryptedAccountTransport.Failure.wrongAccount {
+            try stop(.wrongAccount)
+        }
+    }
+
     /// A key was saved through ``unlocking``: the next exchange decides again.
     func unlockSaved() {
         guard block == nil, channel.current == .locked else { return }
@@ -186,21 +226,42 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
         return profile
     }
 
-    private func ordinaryExchange(_ request: SyncRequest) async throws -> SyncResponse {
-        // Once this session or this device knew the account as encrypted, never plaintext.
+    /// Read for every request that asks for it: a server can be replaced while the session is
+    /// open.
+    private func requireServer(_ minimum: ServerVersion) async throws {
+        let reported: String?
+        do {
+            reported = try await client.health().version
+        } catch is OpenTodoRefusal {
+            // A refusal of the health route is none of the request that waits for it.
+            throw Failure.unverified
+        }
+        try ensureOpen()
+        guard let version = reported.flatMap({ ServerVersion(parsing: $0) }), version >= minimum else {
+            throw AppError.contract(serverVersion: reported, minimumVersion: minimum.description)
+        }
+    }
+
+    /// Once this session or this device knew the account as encrypted, it never goes on as an
+    /// ordinary one.
+    private func ensureOrdinary() async throws {
         if !knownEncrypted, try credentials.credential(.contentKey, for: owner) != nil { knownEncrypted = true }
         if !knownEncrypted, try await database.requiresEncryption() { knownEncrypted = true }
         try ensureOpen()
         if knownEncrypted { try stop(.encryptionChanged) }
+    }
+
+    private func ordinaryExchange(_ request: SyncRequest) async throws -> SyncResponse {
+        try await ensureOrdinary()
         channel.publish(.ordinary)
         let response = try await client.sync(request)
         try ensureOpen()
         return response
     }
 
-    private func encryptedExchange(
-        _ request: SyncRequest, profile: MeResponse, observation: MembershipObservation?, session: UUID
-    ) async throws -> SyncResponse {
+    /// The transport of an encrypted account, once this device holds a key and the database
+    /// is bound to the verified user.
+    private func unlockedTransport(for profile: MeResponse) async throws -> EncryptedAccountTransport {
         guard let user, let unlocking else { try stop(.unknownUser) }
         // An enabled flag without a key version leaves nothing to check a key against.
         guard profile.encryptionKeyVersion != nil else { throw Failure.unverified }
@@ -217,6 +278,13 @@ actor EncryptedSessionTransport: MembershipAwareTransport {
         case .conflict: try stop(.identityConflict)
         }
         try ensureOpen()
+        return unlocking
+    }
+
+    private func encryptedExchange(
+        _ request: SyncRequest, profile: MeResponse, observation: MembershipObservation?, session: UUID
+    ) async throws -> SyncResponse {
+        let unlocking = try await unlockedTransport(for: profile)
         do {
             let response = try await unlocking.exchange(
                 request, observation: observation, session: session, profile: profile)
@@ -290,7 +358,8 @@ private final class StatusChannel: Sendable {
 
 extension OpenedRepository {
     /// Opens the account's own database with an ``EncryptedSessionTransport`` (issue #81,
-    /// ``EncryptedSessionOptIn``). The repository sends no content outside that transport
+    /// ``EncryptedSessionOptIn``). The repository sends no content outside that transport, and
+    /// acts on repeating tasks only through it
     /// (``LiveRepository/openAccountBound(databaseAt:legacySHA256:loadKey:saveKey:accountID:client:userID:confirmDisclosure:transport:)``),
     /// and closing the session ends the transport and removes its key.
     static func encrypted(

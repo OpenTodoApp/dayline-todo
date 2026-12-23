@@ -75,7 +75,8 @@ extension LiveRepository {
     /// Opens the account's sealed local database like ``open(databaseAt:client:clock:calendar:calendars:options:dayChanges:userID:)``,
     /// but every exchange goes through the transport `makeTransport` builds on this database
     /// (issue #81), and nothing else sends the account's content to the
-    /// server: no occurrence actions, no Quick Add parsing and no place search. The server's
+    /// server: no Quick Add parsing and no place search. Occurrence actions carry none and
+    /// go through the same transport when it is an ``OccurrenceSession``. The server's
     /// version, the account (`GET /api/v1/me`) and profile pictures still use `client`.
     package static func openAccountBound(
         databaseAt fileURL: URL, legacySHA256: String? = nil, upgradeAccount: Bool = false,
@@ -122,7 +123,9 @@ extension LiveRepository {
         let wasDiscarded: @Sendable (CommandID) -> Bool = database.outbox.wasDiscarded
         return LiveRepository(
             store: store, transport: transport, versionCheck: client, clock: clock, options: options,
-            dayChanges: nil, occurrences: nil, placeSearch: nil, quickAddParse: nil, identity: client, userID: userID,
+            dayChanges: nil,
+            occurrences: (transport as? any OccurrenceSession).map { SessionOccurrences(session: $0) },
+            placeSearch: nil, quickAddParse: nil, identity: client, userID: userID,
             avatars: client, avatarFolder: avatarFolder,
             disclosureGate: disclosureGate(confirmDisclosure, transport: transport, accountID: accountID),
             wasDiscarded: wasDiscarded)

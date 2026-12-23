@@ -163,6 +163,28 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         }
     }
 
+    /// Runs a request that carries no content (``OccurrenceSession``) while the session holds
+    /// the account's current key.
+    ///
+    /// - Parameters:
+    ///   - ticket: ``sessionID`` as the caller read it before `profile`: any lock or unlock
+    ///     since then expires it.
+    ///   - profile: the server's answer the caller read for this request alone.
+    /// - Throws: ``Failure`` before the request is sent, or in place of its answer when the
+    ///   session was locked or its key changed meanwhile. The server may have applied it then.
+    func whileUnlocked<Answer: Sendable>(
+        session ticket: UUID, profile: MeResponse, _ request: @Sendable (OpenTodoClient) async throws -> Answer
+    ) async throws -> Answer {
+        try check(ticket)
+        let saved = try storedKey()
+        guard try keyVersion(of: profile) == saved.version else { throw Failure.profileChanged }
+        let answer = try await request(client)
+        try check(ticket)
+        let active = try storedKey()
+        guard active.version == saved.version, active.key == saved.key else { throw Failure.locked }
+        return answer
+    }
+
     func exchange(_ request: SyncRequest) async throws -> SyncResponse {
         try await exchange(request, observation: nil, session: generation)
     }
