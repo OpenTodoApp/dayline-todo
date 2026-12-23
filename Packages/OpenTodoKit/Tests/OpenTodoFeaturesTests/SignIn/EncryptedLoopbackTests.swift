@@ -32,6 +32,11 @@ struct EncryptedLoopbackTests {
         let restore: Bool?
         let lostProject: String?
         let lostTask: String?
+        /// Absent with `restore`: a second shared project, and a task with a subtask in the first
+        /// one that moves there and back.
+        let moveProject: String?
+        let moveTask: String?
+        let moveChild: String?
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
@@ -95,8 +100,10 @@ struct EncryptedLoopbackTests {
         let child: String
         let titles: Set<String>
         let sections = SectionQuestions()
+        let moves = MoveQuestions()
 
         func confirm(_ request: SharedDisclosureRequest) async -> Bool {
+            if case .moveTaskBetweenSharedProjects = request.operation { return await moves.answer(request) }
             guard request.user == user, request.destinationProjectID.rawValue == destination,
                 request.destinationName == "Synthetic shared project"
             else { return false }
@@ -242,6 +249,82 @@ struct EncryptedLoopbackTests {
                 let answers = (approved: current.approved, declined: current.declined)
                 current = State()
                 return answers
+            }
+        }
+    }
+
+    /// Answers the questions about a task that goes from one shared project to the other, or back.
+    /// The test announces each one first. One announcement gives one answer, and only to a
+    /// question that shows exactly that move. Every other question is declined and counted.
+    private final class MoveQuestions: Sendable {
+        enum Answer: Sendable {
+            case no, yes
+            /// The question stays open until the move is cancelled. Only then the answer is yes.
+            case yesOnceCancelled
+        }
+
+        struct Question: Sendable {
+            /// Without the command's ID, which the test compares afterwards, and without the
+            /// writes, which `writes` judges.
+            let request: SharedDisclosureRequest
+            let writes: @Sendable ([FieldWrite]) -> Bool
+
+            func matches(_ shown: SharedDisclosureRequest) -> Bool {
+                var expected = request
+                expected.commandID = shown.commandID
+                expected.contentRevision = shown.contentRevision
+                return expected == shown && writes(shown.contentRevision)
+            }
+        }
+
+        private struct State: Sendable {
+            var announced: Question?
+            var answer = Answer.no
+            var answered: [SharedDisclosureRequest] = []
+            var unexpected = 0
+            var isOpen = false
+        }
+
+        private let state = Mutex(State())
+
+        /// Whether a question is open that waits for the move to be cancelled.
+        var isOpen: Bool { state.withLock { $0.isOpen } }
+
+        func announce(_ question: Question, answer: Answer) {
+            state.withLock { current in
+                current.announced = question
+                current.answer = answer
+            }
+        }
+
+        func answer(_ request: SharedDisclosureRequest) async -> Bool {
+            let answer = state.withLock { current -> Answer in
+                guard let question = current.announced, question.matches(request) else {
+                    current.unexpected += 1
+                    return .no
+                }
+                current.announced = nil
+                current.answered.append(request)
+                current.isOpen = current.answer == .yesOnceCancelled
+                return current.answer
+            }
+            switch answer {
+            case .no: return false
+            case .yes: return true
+            case .yesOnceCancelled:
+                // The cancellation ends the wait. Without one the answer is no.
+                try? await Task.sleep(for: .seconds(30))
+                state.withLock { $0.isOpen = false }
+                return Task.isCancelled
+            }
+        }
+
+        /// The questions since the last call. An announcement nobody asked about is dropped.
+        func take() -> (answered: [SharedDisclosureRequest], unexpected: Int) {
+            state.withLock { current in
+                let questions = (answered: current.answered, unexpected: current.unexpected)
+                current = State()
+                return questions
             }
         }
     }
@@ -441,6 +524,8 @@ struct EncryptedLoopbackTests {
         try await checkTree(fixture, owner: owner, member: first, second: second)
         try await checkSections(
             fixture, questions: confirmation.sections, owner: owner, member: first, second: second)
+        try await checkMoveBetweenProjects(
+            fixture, questions: confirmation.moves, owner: owner, member: first, second: second)
         try await checkSharing(fixture, owner: owner, member: first, shared: shared, offline: offline)
         if let web = fixture.web {
             try await checkBrowser(web, raw: secondClient, member: first, other: second, file: file)
@@ -1481,6 +1566,239 @@ struct EncryptedLoopbackTests {
         }
         let removal = try await repository.undo(creation)
         try await run.deliver(removal, sections: [], section: nil)
+    }
+
+    /// Moves the owner's task with its subtask to the second shared project and back. A declined
+    /// question and a move cancelled while it is asked copy nothing. After that the owner must have
+    /// every copy before an original is deleted, and every original again before a copy is. The
+    /// member's other encrypted client must see the same. Ends the sharing of the second project,
+    /// so that the later checks start with a single one, as before.
+    private func checkMoveBetweenProjects(
+        _ fixture: Fixture, questions: MoveQuestions, owner: OpenTodoClient, member: Device, second: Device
+    ) async throws {
+        typealias Shared = SharedDisclosureRequest.SharedProject
+        let repository = member.repository
+        let ownerID = try #require(try await owner.me().user?.id)
+        let targetID = ProjectID(try #require(fixture.moveProject))
+        let source = Shared(
+            projectID: ProjectID(fixture.sharedProject), ownerID: ownerID, name: "Synthetic shared project")
+        let target = Shared(projectID: targetID, ownerID: ownerID, name: "Synthetic second project")
+        let originals = [TaskID(try #require(fixture.moveTask)), TaskID(try #require(fixture.moveChild))]
+        try #require(await member.engine.sync().outcome == .completed)
+        try await checkMovedTask(
+            originals, in: source.projectID, deleted: [], owner: owner, member: member, second: second)
+        let before = try await storedTasks(originals, on: member)
+        let move = try #require(Command.move(before[0], toProject: target.projectID))
+
+        var seen = Set(try await serverOps(owner).map(\.id))
+        /// What this member wrote that reached the owner since the last call, by task and field.
+        func ownerChanges() async throws -> [String: [String: JSONValue]] {
+            let log = try await serverOps(owner)
+            let new = log.filter { !seen.contains($0.id) && $0.actor == fixture.user }
+            seen = Set(log.map(\.id))
+            var changes: [String: [String: JSONValue]] = [:]
+            for op in new {
+                let earlier = changes[op.entityId, default: [:]].updateValue(op.value, forKey: op.field)
+                try #require(op.entity == "task" && earlier == nil)
+            }
+            return changes
+        }
+        /// The question about `tasks`, the root first, going from one project to the other.
+        func question(
+            _ tasks: [TaskItem], from: Shared, to: Shared, writes: @escaping @Sendable ([FieldWrite]) -> Bool
+        ) -> MoveQuestions.Question {
+            let account = member.session.intentAccount
+            let request = SharedDisclosureRequest(
+                operation: .moveTaskBetweenSharedProjects(from: from), accountID: account.accountID,
+                server: account.server, user: account.user, commandID: .generate(), taskID: tasks[0].id,
+                sourceProjectID: from.projectID, destinationProjectID: to.projectID, ownerID: to.ownerID,
+                title: tasks[0].title, taskCount: tasks.count, destinationName: to.name, contentRevision: [],
+                contents: tasks.map { SharedDisclosureRequest.Contents($0) })
+            return MoveQuestions.Question(request: request, writes: writes)
+        }
+        /// The question about the move was asked once, and nothing was written or sent.
+        func expectNothingMoved() async throws {
+            let asked = questions.take()
+            try #require(asked.unexpected == 0 && asked.answered.map(\.commandID) == [move.id])
+            try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.opsSent == 0)
+            let changes = try await ownerChanges()
+            try #require(changes.isEmpty)
+            let copy = await repository.replacement(of: originals[0])
+            try #require(copy == nil)
+            try await checkMovedTask(
+                originals, in: source.projectID, deleted: [], owner: owner, member: member, second: second)
+        }
+        /// The deletions of `leaving` wait here, and everybody else still has both trees.
+        func expectBothTrees(_ staying: [TaskID], leaving: [TaskID], after command: CommandID) async throws {
+            let waiting = try await member.database.pendingOps(.all, limit: nil)
+            try #require(waiting.count == leaving.count)
+            try #require(Set(waiting.map(\.entity)) == Set(leaving.map { EntityRef.task($0) }))
+            for op in waiting {
+                let value = try JSONDecoder().decode(JSONValue.self, from: op.value)
+                try #require(op.field == "deleted_at" && value != .null && op.commandID != command)
+            }
+            let pulled = await second.engine.sync()
+            try #require(pulled.outcome == .completed && pulled.opsSent == 0)
+            let received = try await storedTasks(staying + leaving, on: second)
+            try #require(received.count == staying.count + leaving.count)
+            try #require(received.allSatisfy { !$0.isDeleted })
+            for id in staying + leaving {
+                let shown = try await owner.task(id: id)
+                try #require(!shown.isDeleted)
+            }
+        }
+        /// Sends the waiting deletions of `tasks`. One run pulls first and then sends them. The
+        /// owner receives them and nothing else.
+        func sendDeletions(of tasks: [TaskID]) async throws {
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.refused.isEmpty && sent.exchanges > 1)
+            try #require(sent.opsSent == tasks.count && sent.opsAcknowledged == tasks.count)
+            let changes = try await ownerChanges()
+            try #require(Set(changes.keys) == Set(tasks.map(\.rawValue)))
+            for change in changes.values {
+                let deletedAt = try #require(change["deleted_at"])
+                try #require(change.count == 1 && deletedAt != .null)
+            }
+        }
+
+        // The question shows a new copy of each task and the deletion of each original.
+        let moving = originals.map(\.rawValue)
+        let there = question(before, from: source, to: target) { writes in
+            let copied = Set(writes.filter { $0.previous == nil }.map(\.id))
+            let deletions = writes.filter { $0.previous != nil }
+            guard writes.allSatisfy({ $0.entity == .task }), copied.count == moving.count,
+                copied.isDisjoint(with: moving), deletions.map(\.id) == moving
+            else { return false }
+            return deletions.allSatisfy { $0.field == "deleted_at" && $0.previous == .null && $0.value != .null }
+        }
+        questions.announce(there, answer: .no)
+        await #expect(throws: SharedDisclosureError.declined) {
+            _ = try await repository.perform(move)
+        }
+        try await expectNothingMoved()
+
+        // Cancelled while the question is open. A yes that comes after that counts for nothing.
+        questions.announce(there, answer: .yesOnceCancelled)
+        let cancelled = Task { try await repository.perform(move) }
+        let wasAsked = await eventually { questions.isOpen }
+        cancelled.cancel()
+        try #require(wasAsked)
+        await #expect(throws: CancellationError.self) {
+            _ = try await cancelled.value
+        }
+        try await expectNothingMoved()
+
+        // The same command again, now confirmed. The copies arrive first and as they were approved.
+        questions.announce(there, answer: .yes)
+        try await repository.perform(move)
+        var asked = questions.take()
+        try #require(asked.unexpected == 0 && asked.answered.map(\.commandID) == [move.id])
+        let root = try #require(await repository.replacement(of: originals[0]))
+        let child = try #require(await repository.replacement(of: originals[1]))
+        let copies = [root, child]
+        try #require(Set(copies + originals).count == 4)
+        let approved = asked.answered[0].contentRevision
+        let planned = StructurePlanner.taskCopies(in: approved)
+        var copyOf: [String: String] = [:]
+        for (original, copy) in zip(originals, copies) {
+            let id = try #require(planned[original.rawValue])
+            copyOf[id] = copy.rawValue
+        }
+        var expected: [String: [String: JSONValue]] = [:]
+        for write in approved where write.previous == nil {
+            let copy = try #require(copyOf[write.id])
+            var value = try JSONDecoder().decode(JSONValue.self, from: LocalStructure.value(write.value))
+            if write.field == "parent_id", case .string(let parent) = value {
+                value = .string(try #require(copyOf[parent]))
+            }
+            expected[copy, default: [:]][write.field] = value
+        }
+        let uploaded = try await ownerChanges()
+        let parent = try #require(uploaded[root.rawValue])
+        let subtask = try #require(uploaded[child.rawValue])
+        // The moved task is placed by the time of the move, which the question can't know.
+        expected[root.rawValue]?["position"] = try #require(parent["position"])
+        try #require(uploaded == expected)
+        try #require(parent["title"] == .string("Moved parent"))
+        try #require(parent["description"] == .string("Moved shared note"))
+        try #require(subtask["title"] == .string("Moved child"))
+        try #require(subtask["parent_id"] == .string(root.rawValue))
+        for copy in [parent, subtask] {
+            try #require(copy["project_id"] == .string(target.projectID.rawValue))
+        }
+        try await expectBothTrees(copies, leaving: originals, after: move.id)
+        try await sendDeletions(of: originals)
+        try await checkMovedTask(
+            copies, in: target.projectID, deleted: originals, owner: owner, member: member, second: second)
+
+        // The undo asks again. The originals come back before the copies go.
+        let trashed = try await storedTasks(originals, on: member)
+        let restores = trashed.map { task in
+            FieldWrite(
+                .task, task.id.rawValue, "deleted_at", .null, previous: .json(TaskField.deletedAt.value(of: task)))
+        }
+        let back = question(trashed, from: target, to: source) { $0 == restores }
+        questions.announce(back, answer: .yes)
+        let undone = try await repository.undo(move.id)
+        asked = questions.take()
+        try #require(asked.unexpected == 0 && asked.answered.map(\.commandID) == [undone])
+        let restored = try await ownerChanges()
+        try #require(Set(restored.keys) == Set(moving))
+        try #require(restored.values.allSatisfy { $0 == ["deleted_at": .null] })
+        try await expectBothTrees(originals, leaving: copies, after: undone)
+        try await sendDeletions(of: copies)
+        try await checkMovedTask(
+            originals, in: source.projectID, deleted: copies, owner: owner, member: member, second: second)
+        let contents = before.map { SharedDisclosureRequest.Contents($0) }
+        for device in [member, second] {
+            let after = try await storedTasks(originals, on: device)
+            try #require(after.map { SharedDisclosureRequest.Contents($0) } == contents)
+        }
+
+        let path = "/api/v1/projects/\(target.projectID.rawValue)/members/\(fixture.user)"
+        try await owner.send(Endpoint(method: .delete, path: path, expectsJSON: false, decode: { _ in }))
+        for device in [member, second] {
+            let removed = await device.engine.sync()
+            try #require(removed.outcome == .completed && removed.opsSent == 0)
+            try #require(try await device.database.read { try $0.project(targetID) } == nil)
+            try #require(try await storedTasks(copies, on: device).isEmpty)
+            try #require(try await storedTasks(originals, on: device).count == originals.count)
+        }
+    }
+
+    /// The task and its subtask `live` are in `project` and `deleted` are in the Trash, on both
+    /// encrypted clients. The owner reads the live ones. Nothing waits, and no approval is left.
+    private func checkMovedTask(
+        _ live: [TaskID], in project: ProjectID, deleted: [TaskID], owner: OpenTodoClient, member: Device,
+        second: Device
+    ) async throws {
+        let pulled = await second.engine.sync()
+        try #require(pulled.outcome == .completed && pulled.opsSent == 0)
+        for device in [member, second] {
+            let tasks = try await storedTasks(live, on: device)
+            try #require(tasks.map(\.id) == live && tasks.map(\.title) == ["Moved parent", "Moved child"])
+            try #require(tasks[0].notes == "Moved shared note" && tasks[1].parentID == live[0])
+            try #require(tasks.allSatisfy { !$0.isDeleted && $0.projectID == project })
+            let trashed = try await storedTasks(deleted, on: device)
+            try #require(trashed.map(\.id) == deleted && trashed.allSatisfy(\.isDeleted))
+            try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+        }
+        let shown = try await owner.task(id: live[0])
+        try #require(shown.title == "Moved parent" && shown.notes == "Moved shared note")
+        try #require(!shown.isDeleted && shown.projectID == project)
+        let subtask = try await owner.task(id: live[1])
+        try #require(subtask.title == "Moved child" && subtask.parentID == live[0])
+        try #require(!subtask.isDeleted && subtask.projectID == project)
+        try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+    }
+
+    /// The tasks as the repository reads them, deleted ones included. Unknown ones are left out.
+    private func storedTasks(_ ids: [TaskID], on device: Device) async throws -> [TaskItem] {
+        try await device.database.read { tx in
+            try ids.compactMap { try WriteSafety.current($0, in: tx) }
+        }
     }
 
     private func checkSharing(

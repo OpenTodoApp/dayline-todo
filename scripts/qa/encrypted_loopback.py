@@ -7,6 +7,8 @@ With Node (found on PATH or given with --node), a browser-compatible client writ
 standard WebCrypto (encrypted_loopback_webcrypto.mjs) first checks the upstream vectors, then
 seals a synthetic task that Dayline must open, and finally opens Dayline's sealed revision.
 The Swift test also loses one upload's answer, retries it, and resolves an offline conflict.
+It moves a task with a subtask between two shared projects and back, after declining the
+question and cancelling the move once each. The project owner and a second client check it.
 Pass --playwright-core /path/to/playwright-core to use the bundled web UI as the other
 editor in that conflict. This requires an already installed matching Chromium.
 Pass --restore instead to test recovery after restoring a local backup. Only the server
@@ -165,6 +167,21 @@ def provision(owner, create, setup, password, restore=False):
     }
 
 
+def provision_move(owner, member, source):
+    """A task with a subtask in the shared project `source`, and a second one it can move to."""
+    project = owner("projects", {"name": "Synthetic second project"})["id"]
+    invite = owner(f"projects/{project}/invites", {
+        "role": "editor", "email": "dayline@example.test", "send": False,
+    })
+    code = urllib.parse.urlsplit(invite["link"]).path.rstrip("/").rsplit("/", 1)[-1]
+    member(f"project-invites/{code}/accept", {}, expected=200)
+    task = owner("tasks", {
+        "title": "Moved parent", "description": "Moved shared note", "project_id": source,
+    })["id"]
+    child = owner("tasks", {"title": "Moved child", "project_id": source, "parent_id": task})["id"]
+    return {"moveProject": project, "moveTask": task, "moveChild": child}
+
+
 def with_checkpoint(command, env, request, change):
     """Run a separate action while Swift waits with a local change queued."""
     with subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True) as swift:
@@ -310,6 +327,8 @@ def run(binary, folder, skip_build, node, playwright=None, restore=False):
             code = urllib.parse.urlsplit(invite["link"]).path.rstrip("/").rsplit("/", 1)[-1]
             member(f"project-invites/{code}/accept", {}, expected=200)
             account.update(lostProject=project, lostTask=task)
+        else:
+            account.update(provision_move(owner, member, account["sharedProject"]))
         web = browser_task(node, folder, recurring=restore) if node else None
         with fixture.open("x", encoding="utf-8") as handle:
             os.fchmod(handle.fileno(), 0o600)
@@ -352,7 +371,8 @@ def run(binary, folder, skip_build, node, playwright=None, restore=False):
         else:
             if web:
                 check_browser_reply(node, folder, web)
-            print("Encrypted round trip, lost-answer retry and offline conflict passed on disposable OpenTodo.")
+            print("Encrypted round trip, move between shared projects, lost-answer retry and offline conflict "
+                  "passed on disposable OpenTodo.")
     finally:
         stop(server)
 
