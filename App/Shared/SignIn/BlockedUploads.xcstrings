@@ -1,0 +1,533 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "After discarding: %@" : {
+      "comment" : "The value a field goes back to. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dem Verwerfen: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After discarding: %@"
+          }
+        }
+      }
+    },
+    "At least one of these changes is not approved for its shared project." : {
+      "comment" : "The user’s own approval to share the change. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestens eine dieser Änderungen ist für ihr geteiltes Projekt nicht freigegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least one of these changes is not approved for its shared project."
+          }
+        }
+      }
+    },
+    "At least one of these changes is too large after encryption." : {
+      "comment" : "Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestens eine dieser Änderungen ist nach der Verschlüsselung zu groß."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least one of these changes is too large after encryption."
+          }
+        }
+      }
+    },
+    "Comment" : {
+      "comment" : "Kind of item in the review of unsynced changes, before its name or alone (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommentar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment"
+          }
+        }
+      }
+    },
+    "Copy All Changes" : {
+      "comment" : "Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Änderungen kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy All Changes"
+          }
+        }
+      }
+    },
+    "Created" : {
+      "comment" : "When an item was created. Name of a field in the review of unsynced changes (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstellt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created"
+          }
+        }
+      }
+    },
+    "Discard All Changes" : {
+      "comment" : "Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Änderungen verwerfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard All Changes"
+          }
+        }
+      }
+    },
+    "Discard all changes in this review?" : {
+      "comment" : "Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Änderungen in dieser Übersicht verwerfen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard all changes in this review?"
+          }
+        }
+      }
+    },
+    "Discarding only changes this device. It won’t remove anything already shared." : {
+      "comment" : "Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Verwerfen ändert sich nur dieses Gerät. Bereits Geteiltes wird nicht entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discarding only changes this device. It won’t remove anything already shared."
+          }
+        }
+      }
+    },
+    "Edit %lld" : {
+      "comment" : "Heading: the number of one step the user took, followed by its date. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderung %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit %lld"
+          }
+        }
+      }
+    },
+    "Encrypted sync can’t send at least one of these changes." : {
+      "comment" : "Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die verschlüsselte Synchronisierung kann mindestens eine dieser Änderungen nicht senden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encrypted sync can’t send at least one of these changes."
+          }
+        }
+      }
+    },
+    "Minutes Before" : {
+      "comment" : "How long before the date a reminder is due. Name of a field in the review of unsynced changes (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuten vorher"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes Before"
+          }
+        }
+      }
+    },
+    "More Fields" : {
+      "comment" : "Shows the unset and technical fields of an item. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Felder"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More Fields"
+          }
+        }
+      }
+    },
+    "No" : {
+      "comment" : "A field that is off. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "Only on this device. Discarding removes it." : {
+      "comment" : "Below a task, project or other item that was created offline. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur auf diesem Gerät. Beim Verwerfen wird der Eintrag entfernt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on this device. Discarding removes it."
+          }
+        }
+      }
+    },
+    "Other Item" : {
+      "comment" : "Kind of item in the review of unsynced changes, before its name or alone (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderer Eintrag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other Item"
+          }
+        }
+      }
+    },
+    "Parent Task" : {
+      "comment" : "Name of a field in the review of unsynced changes (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übergeordnete Aufgabe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parent Task"
+          }
+        }
+      }
+    },
+    "Position" : {
+      "comment" : "Place in a list. Name of a field in the review of unsynced changes (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        }
+      }
+    },
+    "Reminder Time" : {
+      "comment" : "Name of a field in the review of unsynced changes (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungszeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder Time"
+          }
+        }
+      }
+    },
+    "Review Unsynced Changes" : {
+      "comment" : "Banner above Try Again in an encrypted account: changes that can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht synchronisierte Änderungen prüfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Unsynced Changes"
+          }
+        }
+      }
+    },
+    "Setting" : {
+      "comment" : "Kind of item in the review of unsynced changes, before its name or alone (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setting"
+          }
+        }
+      }
+    },
+    "Show Full Text" : {
+      "comment" : "Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganzen Text anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Full Text"
+          }
+        }
+      }
+    },
+    "Start" : {
+      "comment" : "When a task starts. Name of a field in the review of unsynced changes (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginn"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "The changes could not be discarded. Try syncing again." : {
+      "comment" : "Banner above Try Again in an encrypted account: changes that can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Änderungen konnten nicht verworfen werden. Versuche, erneut zu synchronisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The changes could not be discarded. Try syncing again."
+          }
+        }
+      }
+    },
+    "The changes could not be loaded. Try syncing again." : {
+      "comment" : "Banner above Try Again in an encrypted account: changes that can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Änderungen konnten nicht geladen werden. Versuche, erneut zu synchronisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The changes could not be loaded. Try syncing again."
+          }
+        }
+      }
+    },
+    "These changes belong together. Dayline can only discard them together." : {
+      "comment" : "Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Änderungen gehören zusammen. Dayline kann sie nur gemeinsam verwerfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These changes belong together. Dayline can only discard them together."
+          }
+        }
+      }
+    },
+    "These changes can’t be uploaded. They are still on this device." : {
+      "comment" : "Banner above Try Again in an encrypted account: changes that can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Änderungen können nicht hochgeladen werden. Sie sind noch auf diesem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These changes can’t be uploaded. They are still on this device."
+          }
+        }
+      }
+    },
+    "This removes the changes from this device and can’t be undone. Copy anything you want to keep first." : {
+      "comment" : "Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Änderungen werden von diesem Gerät entfernt. Das kann nicht rückgängig gemacht werden. Kopiere vorher alles, was du behalten möchtest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This removes the changes from this device and can’t be undone. Copy anything you want to keep first."
+          }
+        }
+      }
+    },
+    "Time of Day" : {
+      "comment" : "Morning or afternoon. Name of a field in the review of unsynced changes (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tageszeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time of Day"
+          }
+        }
+      }
+    },
+    "Unsynced Changes" : {
+      "comment" : "Title. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht synchronisierte Änderungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsynced Changes"
+          }
+        }
+      }
+    },
+    "Yes" : {
+      "comment" : "A field that is on. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

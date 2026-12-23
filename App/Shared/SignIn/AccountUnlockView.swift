@@ -374,6 +374,9 @@ protocol PausedSyncSession: AnyObject {
     var blockedEditID: UUID? { get }
     func reviewBlockedEdit(_ id: UUID) async -> BlockedEditReview?
     func discardBlockedEdit(_ review: BlockedEditReview) async -> Bool
+    var blockedGroupID: UUID? { get }
+    func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview?
+    func discardBlockedGroup(_ review: BlockedGroupReview) async -> Bool
     func retryPausedSync() async
 }
 
@@ -467,6 +470,7 @@ struct EncryptedSyncPausedBanner: View {
                 Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
                 BlockedEditButton(session: session)
             }
+            BlockedGroupButton(session: session)
             Button {
                 Task { await session.retryPausedSync() }
             } label: {
@@ -496,7 +500,7 @@ private struct BannerLayout: Layout {
 extension View {
     /// Two text buttons sit one above the other in the banner: each is 44 points tall on
     /// iPhone and iPad. The Mac keeps its push buttons.
-    @ViewBuilder fileprivate func pausedBannerHitArea() -> some View {
+    @ViewBuilder func pausedBannerHitArea() -> some View {
         #if os(iOS)
         frame(minWidth: 44, minHeight: 44)
             .contentShape(.rect)
