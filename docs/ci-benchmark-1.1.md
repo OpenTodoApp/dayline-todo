@@ -47,6 +47,35 @@ failed (19%), with at least one failure on each revision.
 | ffdb71cc | drag | 51196962703 | 2026 | 180 | 80 | 4 | 56 | success |
 | ffdb71cc | remaining | 51196967437 | 3057 | 3116 | 156 | 12 | 2894 | failure |
 
-Repeat with three full first attempts after the change. Record the controller,
-workload, runner capacity and retries separately. Do not mix a targeted retry,
-a reused status or a public hosted run into this series.
+## First measurement after redistribution
+
+The first full matrix on PR #130 used the same controller and three
+workers on the same pool. The navigation log confirms all 26 transferred
+tests passed there. The remaining job excluded those same suites. The
+new workload also includes the timeline and other 1.1 changes.
+
+| PR | Revision | Elapsed | Queue sum | Work sum | Build | Boot | Tests | Failed jobs | Artifact bytes |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 130 | d652dd8c | 5129 | 8326 | 11743 | 1644 | 25 | 9699 | 2/7 | 1291 |
+
+| Revision | Job | Run ID | Queue | Work | Build | Boot | Tests | Result |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| d652dd8c | ipad | 51308094721 | 2 | 822 | 51 | 0 | 735 | success |
+| d652dd8c | mac | 51308099261 | 2 | 2339 | 135 | 0 | 2149 | failure |
+| d652dd8c | snapshots | 51308104012 | 1 | 2739 | 1018 | 0 | 1616 | success |
+| d652dd8c | navigation | 51308109320 | 821 | 1669 | 88 | 7 | 1534 | success |
+| d652dd8c | editing | 51308114812 | 2675 | 1206 | 84 | 3 | 1077 | success |
+| d652dd8c | drag | 51308119678 | 2488 | 185 | 86 | 3 | 56 | success |
+| d652dd8c | remaining | 51308124725 | 2337 | 2783 | 182 | 12 | 2532 | failure |
+
+The [Mac job](https://github.com/Olli0103/opentodo-apple/actions/runs/51308099261/attempts/1)
+failed on the unfinished transaction check in the local StoreKit session.
+The Watch steps did not run. The [remaining job](https://github.com/Olli0103/opentodo-apple/actions/runs/51308124725/attempts/1)
+failed when the timeline menu stayed open after tapping Edit Time and Duration.
+The editor check passed three times with that same test binary on a fresh
+iPhone 18 Pro simulator running iOS 27.2. The separate largest-text
+step ran all 12 tests successfully. The skipped Watch steps shorten the Mac
+measurement.
+
+Collect two more complete first attempts before comparing medians. Keep
+retries, reused statuses and public runs separate from these measurements.
