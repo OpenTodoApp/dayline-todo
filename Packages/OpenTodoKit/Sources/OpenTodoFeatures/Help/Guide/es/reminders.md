@@ -4,7 +4,7 @@
 
 Dayline muestra los recordatorios de tus tareas como notificaciones. En el iPhone también puede recordarte algo en un lugar. Ambos están desactivados hasta que los activas.
 
-Si tu cuenta usa cifrado de extremo a extremo, Dayline no envía recordatorios ni muestra un número en el icono de la app, ni siquiera después de desbloquear la cuenta. Muestra los recordatorios guardados en una tarea, pero no puede añadirlos, cambiarlos ni quitarlos. Usa para ello la app web de OpenTodo. Cambia allí también la fecha o la fecha límite de una tarea con recordatorio, porque hacerlo en Dayline puede pausar la sincronización.
+Si tu cuenta usa cifrado de extremo a extremo, Dayline no envía recordatorios ni muestra un número en el icono de la app, ni siquiera después de desbloquear la cuenta. Muestra los recordatorios guardados en una tarea, pero no puede añadirlos, cambiarlos ni quitarlos. Usa para ello la app web de OpenTodo. Cambia allí también la fecha o la fecha límite de una tarea si eso también mueve un recordatorio, porque Dayline no guarda ese cambio.
 
 ## Recordatorios a una hora
 

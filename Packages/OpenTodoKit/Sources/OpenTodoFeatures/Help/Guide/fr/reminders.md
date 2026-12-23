@@ -4,7 +4,7 @@
 
 Dayline affiche les rappels de vos tâches sous forme de notifications. Sur l’iPhone, il peut aussi vous rappeler quelque chose à un endroit. Les deux sont désactivés tant que vous ne les activez pas.
 
-Si votre compte utilise le chiffrement de bout en bout, Dayline n’envoie aucun rappel et n’affiche aucun nombre sur l’icône de l’app, même après le déverrouillage. Il affiche les rappels enregistrés avec une tâche, mais ne peut pas en ajouter, les modifier ni les supprimer. Utilisez pour cela l’app web OpenTodo. Modifiez-y aussi la date ou l’échéance d’une tâche avec rappel, car le faire dans Dayline peut mettre la synchronisation en pause.
+Si votre compte utilise le chiffrement de bout en bout, Dayline n’envoie aucun rappel et n’affiche aucun nombre sur l’icône de l’app, même après le déverrouillage. Il affiche les rappels enregistrés avec une tâche, mais ne peut pas en ajouter, les modifier ni les supprimer. Utilisez pour cela l’app web OpenTodo. Modifiez-y aussi la date ou l’échéance d’une tâche si cela déplace aussi un rappel, car Dayline n’enregistre pas cette modification.
 
 ## Rappels à une heure
 

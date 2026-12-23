@@ -4,7 +4,7 @@
 
 O Dayline mostra os lembretes das suas tarefas como notificações. No iPhone, ele também pode lembrar você em um local. Os dois ficam desativados até você ativá-los.
 
-Se a sua conta usa criptografia de ponta a ponta, o Dayline não envia lembretes nem mostra um número no ícone do app, mesmo depois que você desbloqueia a conta. Ele mostra os lembretes salvos com uma tarefa, mas não consegue adicionar, alterar nem remover lembretes. Use o app web do OpenTodo para isso. Altere lá também a data ou o prazo de uma tarefa com lembrete, porque fazer isso no Dayline pode pausar a sincronização.
+Se a sua conta usa criptografia de ponta a ponta, o Dayline não envia lembretes nem mostra um número no ícone do app, mesmo depois que você desbloqueia a conta. Ele mostra os lembretes salvos com uma tarefa, mas não consegue adicionar, alterar nem remover lembretes. Use o app web do OpenTodo para isso. Altere lá também a data ou o prazo de uma tarefa se isso também mudar o horário de um lembrete, porque o Dayline não salva essa alteração.
 
 ## Lembretes em um horário
 

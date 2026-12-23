@@ -4,7 +4,7 @@
 
 Dayline görevlerinizin hatırlatıcılarını bildirim olarak gösterir. iPhone’da sizi bir yerde de hatırlatabilir. İkisi de siz açana kadar kapalıdır.
 
-Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, hesabın kilidini açtıktan sonra bile hatırlatıcı göndermez ve uygulama simgesinde sayı göstermez. Bir görevle kaydedilmiş hatırlatıcıları gösterir ama bunları ekleyemez, değiştiremez veya kaldıramaz. Bunun için OpenTodo web uygulamasını kullanın. Hatırlatıcısı olan bir görevin tarihini veya son tarihini de orada değiştirin, çünkü bunu Dayline’da yapmak eşzamanlamayı duraklatabilir.
+Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, hesabın kilidini açtıktan sonra bile hatırlatıcı göndermez ve uygulama simgesinde sayı göstermez. Bir görevle kaydedilmiş hatırlatıcıları gösterir ama bunları ekleyemez, değiştiremez veya kaldıramaz. Bunun için OpenTodo web uygulamasını kullanın. Bir görevin tarihini veya son tarihini değiştirmek bir hatırlatıcıyı da kaydıracaksa bunu da orada yapın, çünkü Dayline bu değişikliği kaydetmez.
 
 ## Belirli bir saatte hatırlatıcılar
 

@@ -4,7 +4,7 @@
 
 Dayline pokazuje przypomnienia Twoich zadań jako powiadomienia. Na iPhonie może też przypomnieć Ci o czymś w danym miejscu. Obie funkcje są wyłączone, dopóki ich nie włączysz.
 
-Jeśli Twoje konto używa szyfrowania end-to-end, Dayline nie wysyła przypomnień i nie pokazuje liczby na ikonie aplikacji, nawet po odblokowaniu konta. Pokazuje przypomnienia zapisane w zadaniu, ale nie może ich dodawać, zmieniać ani usuwać. Używaj do tego aplikacji internetowej OpenTodo. Zmieniaj tam także datę lub ostateczny termin zadania z przypomnieniem, bo zrobienie tego w Dayline może wstrzymać synchronizację.
+Jeśli Twoje konto używa szyfrowania end-to-end, Dayline nie wysyła przypomnień i nie pokazuje liczby na ikonie aplikacji, nawet po odblokowaniu konta. Pokazuje przypomnienia zapisane w zadaniu, ale nie może ich dodawać, zmieniać ani usuwać. Używaj do tego aplikacji internetowej OpenTodo. Zmieniaj tam także datę lub ostateczny termin zadania, jeśli przesunęłoby to też przypomnienie, bo Dayline nie zapisuje takiej zmiany.
 
 ## Przypomnienia o określonej godzinie
 
