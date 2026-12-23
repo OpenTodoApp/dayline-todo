@@ -1,0 +1,337 @@
+import OpenTodoDesignSystem
+import OpenTodoFeatures
+import OpenTodoModel
+import SwiftUI
+
+/// What the window around the timeline does with a task.
+struct DayTimelineActions<TaskMenu: View> {
+    let lists: TaskLists
+    /// Completes the task, with the window's Undo.
+    let complete: (TaskItem) -> Void
+    /// The window's own items for a task, below the timeline's.
+    @ViewBuilder let taskMenu: (TaskItem) -> TaskMenu
+    #if os(macOS)
+    /// The window's selected tasks, which the Task menu and the inspector follow.
+    let selection: Binding<Set<TaskID>>
+    let focus: FocusState<MacFocus?>.Binding
+    /// Return or a double-click: edits the title in the inspector.
+    let editTitle: (TaskID) -> Void
+
+    func select(_ id: TaskID) {
+        selection.wrappedValue = [id]
+        focus.wrappedValue = .list
+    }
+
+    func isSelected(_ id: TaskID) -> Bool { selection.wrappedValue.contains(id) }
+    #endif
+}
+
+/// Today on the hours of the day (issue #68, docs/timeline.md): the tasks with a time and the
+/// events of the shown calendars as blocks, the free time between them, and above them the
+/// tasks without a time.
+///
+/// A task is moved by dragging it to an hour or into free time, and gets a length by pulling
+/// its lower edge. Both have equals without a drag: the block's menu, VoiceOver's actions, the
+/// editor (``DayTimelineEditor``), on the Mac the keyboard, and the menu of a free time, which
+/// places a task in it. The rules are ``DayTimelinePlanner``'s.
+struct DayTimelineView<Banners: View, TaskMenu: View>: View {
+    private let actions: DayTimelineActions<TaskMenu>
+    @ViewBuilder private let banners: () -> Banners
+
+    @State private var model: DayTimelineModel
+    /// The task in the editor.
+    @State private var editing: DayTimelineDraft?
+    /// What the editor saved, written once its sheet is gone.
+    @State private var saved: DayTimelineDraft?
+    @Environment(\.calendar) private var calendar
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    #endif
+
+    init(
+        actions: DayTimelineActions<TaskMenu>, calendarEvents: CalendarEventsModel?,
+        @ViewBuilder banners: @escaping () -> Banners
+    ) {
+        self.actions = actions
+        self.banners = banners
+        _model = State(initialValue: DayTimelineModel(lists: actions.lists, calendarEvents: calendarEvents))
+    }
+
+    var body: some View {
+        MinuteTimeline { now in
+            if let day = model.timeline(at: now) {
+                page(day, now: now)
+            }
+        }
+        .sheet(item: $editing, onDismiss: save) { draft in
+            DayTimelineEditor(
+                draft: draft, day: model.currentDay,
+                project: model.project(of: draft.task),
+                canReschedule: model.canReschedule(draft.task),
+                canResize: model.canResize(draft.task, isEncryptedSession: isEncryptedSession),
+                keepsDeadline: { model.keepsDeadline($0) }
+            ) { draft in
+                saved = draft
+                editing = nil
+            }
+        }
+        #if os(iOS)
+        // The iPad's menu bar commands are dimmed under it (audit E-1).
+        .coversWindow(while: editing != nil)
+        #endif
+    }
+
+    /// Writes once the sheet is gone: an encrypted account may have to ask before a change in
+    /// a shared project, and nothing may cover that question.
+    private func save() {
+        guard let saved else { return }
+        self.saved = nil
+        let model = model
+        Task { await model.save(saved) }
+    }
+
+    private func edit(_ task: TaskItem) {
+        editing = model.draft(for: task)
+    }
+
+    // MARK: - The page
+
+    private func page(_ day: DayTimeline, now: Date) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.m) {
+                    if !pinsHeader { header(day) }
+                    DayTimelineHours(day: day, now: now, model: model, actions: actions, edit: edit)
+                        .padding(.horizontal, Spacing.l)
+                }
+                .padding(.bottom, Spacing.xl)
+            }
+            .safeAreaBar(edge: .top, spacing: 0) {
+                if pinsHeader { header(day) }
+            }
+            #if os(iOS)
+            .syncRefreshable()
+            #else
+            .modifier(DayTimelineKeyboard(day: day, model: model, actions: actions, edit: edit, scroll: proxy))
+            #endif
+            .task {
+                // Let the hours take their places first.
+                await Task.yield()
+                guard let hour = day.firstHour(at: now, calendar: calendar) else { return }
+                proxy.scrollTo(hour, anchor: .top)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("day-timeline")
+    }
+
+    /// The tasks without a time stay above the hours, so that they can be dragged to any of
+    /// them; with little height or large text they scroll along instead.
+    private var pinsHeader: Bool {
+        #if os(iOS)
+        if verticalSizeClass == .compact { return false }
+        #endif
+        return !typeSize.isAccessibilitySize
+    }
+
+    private func header(_ day: DayTimeline) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            banners()
+            DayTimelineFilterPicker(day: day, model: model)
+                .padding(.horizontal, Spacing.l)
+            DayTimelineTray(day: day, model: model, actions: actions, edit: edit)
+        }
+        .padding(.vertical, Spacing.s)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Which project's tasks are named. Nothing while no task of Today is in a project.
+private struct DayTimelineFilterPicker: View {
+    let day: DayTimeline
+    @Bindable var model: DayTimelineModel
+
+    var body: some View {
+        let projects = model.filterProjects(in: day)
+        if !projects.isEmpty || model.filter != .all {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Picker(selection: $model.filter) {
+                    Text("All Projects", tableName: "Timeline").tag(DayTimelineFilter.all)
+                    ForEach(projects) { project in
+                        Text(verbatim: StructureText.shownName(.project, project.name))
+                            .tag(DayTimelineFilter.project(project.id))
+                    }
+                    if day.hasTasksWithoutProject || model.filter == .noProject {
+                        Text("No Project", tableName: "Timeline").tag(DayTimelineFilter.noProject)
+                    }
+                } label: {
+                    Text("Show", tableName: "Timeline")
+                }
+                .pickerStyle(.menu)
+                .fixedSize()
+                .accessibilityIdentifier("timeline-filter")
+                if model.filter != .all {
+                    Text("Other tasks with a time are shown as busy.", tableName: "Timeline")
+                        .font(.footnote)
+                        .foregroundStyle(.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Without a time
+
+/// The day's all-day events and the tasks of Today without a time on this day, side by side;
+/// below each other at the accessibility text sizes.
+private struct DayTimelineTray<TaskMenu: View>: View {
+    let day: DayTimeline
+    let model: DayTimelineModel
+    let actions: DayTimelineActions<TaskMenu>
+    let edit: (TaskItem) -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if !day.untimed.isEmpty || !day.allDayEvents.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Without a Time", tableName: "Timeline")
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, Spacing.l)
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: Spacing.s) { cards }
+                        .padding(.horizontal, Spacing.l)
+                } else {
+                    ScrollView(.horizontal) {
+                        HStack(alignment: .top, spacing: Spacing.s) { cards }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, Spacing.l)
+                    }
+                    .scrollIndicators(.hidden)
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("timeline-untimed")
+        }
+    }
+
+    @ViewBuilder
+    private var cards: some View {
+        ForEach(day.allDayEvents) { occurrence in
+            DayTimelineEventBlock(occurrence: occurrence)
+                .modifier(DayTimelineCardShape())
+        }
+        ForEach(day.untimed) { task in
+            DayTimelineCard(task: task, day: day, model: model, actions: actions, edit: edit)
+                .id(task.id)
+        }
+    }
+}
+
+/// The size and the surface of one card.
+private struct DayTimelineCardShape: ViewModifier {
+    var isSelected = false
+
+    @ScaledMetric(relativeTo: .subheadline) private var width: CGFloat = 220
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content
+            .padding(Spacing.s)
+            .frame(width: typeSize.isAccessibilitySize ? nil : width, alignment: .topLeading)
+            .frame(
+                maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, maxHeight: .infinity, alignment: .topLeading
+            )
+            .background(.fill.tertiary, in: .rect(cornerRadius: Radius.small))
+            .modifier(DayTimelineSelection(isSelected: isSelected))
+    }
+}
+
+/// A task without a time: complete it, open it, drag it to an hour, or give it a time in the
+/// editor.
+private struct DayTimelineCard<TaskMenu: View>: View {
+    let task: TaskItem
+    let day: DayTimeline
+    let model: DayTimelineModel
+    let actions: DayTimelineActions<TaskMenu>
+    let edit: (TaskItem) -> Void
+
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+
+    var body: some View {
+        let text = DayTimelineText(locale: locale, calendar: calendar)
+        let project = model.project(of: task)
+        let canReschedule = model.canReschedule(task)
+        HStack(alignment: .top, spacing: Spacing.s) {
+            CompletionButton(isCompleted: false, priority: task.priority) { actions.complete(task) }
+                .disabled(actions.lists.team.isReadOnly(task))
+            DayTimelineTaskLink(task: task, actions: actions) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(taskTitle: task.title, locale: locale)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(3)
+                    if let project {
+                        DayTimelineProjectName(project: project)
+                    }
+                    ForEach(text.dates(of: task, today: day.day), id: \.self) { date in
+                        Text(verbatim: date)
+                            .font(.footnote)
+                            .foregroundStyle(.secondaryText)
+                    }
+                    if let minutes = task.estimateMinutes {
+                        Text(verbatim: text.length(minutes: minutes))
+                            .font(.footnote)
+                            .foregroundStyle(.secondaryText)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+            .accessibilityActions {
+                if canReschedule {
+                    Button {
+                        edit(task)
+                    } label: {
+                        Text("Set a Time…", tableName: "Timeline")
+                    }
+                }
+            }
+            if canReschedule {
+                Button {
+                    edit(task)
+                } label: {
+                    Image(systemName: "clock.badge.plus")
+                        .foregroundStyle(.tint)
+                        .frame(minWidth: CompletionButton.minimumHitSize, minHeight: CompletionButton.minimumHitSize)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Set a time for \(text.title(of: task))", tableName: "Timeline"))
+                .accessibilityIdentifier("timeline-schedule-\(task.id.rawValue)")
+                #if os(macOS)
+                .help(Text("Set a Time…", tableName: "Timeline"))
+                #endif
+            }
+        }
+        .modifier(DayTimelineCardShape(isSelected: isSelected))
+        .contextMenu {
+            DayTimelineTaskMenu(task: task, day: day, model: model, actions: actions, edit: edit)
+        }
+        .modifier(DayTimelineDragging(task: task, owner: actions.lists.owner, isEnabled: canReschedule))
+        .typesettingLanguage(locale.language)
+    }
+
+    private var isSelected: Bool {
+        #if os(macOS)
+        actions.isSelected(task.id)
+        #else
+        false
+        #endif
+    }
+}

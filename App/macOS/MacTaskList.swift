@@ -96,6 +96,8 @@ struct MacTaskListColumn: View {
     @Environment(\.calendar) private var calendar
     @Environment(\.locale) private var locale
     @Environment(\.layoutDirection) private var layoutDirection
+    /// Today's list or timeline (issue #68), chosen in the toolbar.
+    @AppStorage(TodayLayout.key, store: TodayLayoutPreference.store) private var todayLayout = TodayLayout.list
 
     var body: some View {
         VStack(spacing: 0) {
@@ -174,11 +176,50 @@ struct MacTaskListColumn: View {
 
     // MARK: - Lists
 
+    /// The list, or the timeline while it is chosen and there is something to show. Loading,
+    /// unavailable and empty look the same either way.
+    @ViewBuilder
+    private var today: some View {
+        let hasEvents = calendarEvents?.occurrences(on: lists.upcoming.today).isEmpty == false
+        if todayLayout == .timeline, lists.today.phase.showingCalendarEvents(hasEvents) == .content {
+            todayTimeline
+        } else {
+            todayList
+        }
+    }
+
+    /// The day on its hours (issue #68), with the list's banners, selection and menu.
+    private var todayTimeline: some View {
+        let timelineActions = DayTimelineActions(
+            lists: lists, complete: actions.toggleCompletion, taskMenu: { task in timelineMenu(task) },
+            selection: $selection, focus: focus, editTitle: actions.editTitle)
+        return DayTimelineView(actions: timelineActions, calendarEvents: calendarEvents) {
+            if hasBanners {
+                banners
+                    .padding(.horizontal)
+            }
+        }
+        .id(lists.owner)
+        .onCopyCommand(perform: copySelection)
+        .onDeleteCommand(perform: deleteSelection)
+        .calendarEventDays(calendarEvents, through: lists.upcoming.today)
+    }
+
+    /// The list's context menu of one task, below the timeline's own items.
+    @ViewBuilder
+    private func timelineMenu(_ task: TaskItem) -> some View {
+        if isReadOnly(task) {
+            copyItem([task])
+        } else {
+            singleTaskMenu(task)
+        }
+    }
+
     /// Overdue, the day's tasks, then This Evening below them, as on iPhone (WP-27b,
     /// ``TodayModel/sections``). The day's tasks and This Evening are ordered by hand
     /// (issue #390): drag a row, or Move Up and Move Down; the first move under another
     /// order switches Today to the day order. Overdue keeps its order.
-    private var today: some View {
+    private var todayList: some View {
         let model = lists.today
         let today = lists.upcoming.today
         let events = calendarEvents?.occurrences(on: today) ?? []
@@ -898,7 +939,7 @@ struct MacTaskListColumn: View {
             Text("Priority", tableName: "Mac")
         }
         // Move Up and Move Down where the list is ordered by hand (issue #390).
-        if !isSearching,
+        if !isSearching, item != .today || todayLayout == .list,
             let reorder = TaskReorderActions.mac(task, in: item, projectRows: project?.tasks ?? [], lists: lists)
         {
             TaskReorderMenuItems(actions: reorder)

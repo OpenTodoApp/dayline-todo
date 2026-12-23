@@ -325,6 +325,8 @@ enum MacUndoText {
         case .dueChanged: String(localized: "Due Date Change", table: "Mac")
         case .moved: String(localized: "Move", table: "Mac")
         case .reordered: String(localized: "Reorder", table: "Ordering")
+        case .timeChanged: String(localized: "Time Change", table: "Timeline")
+        case .durationChanged: String(localized: "Duration Change", table: "Timeline")
         // Its own key: "Priority" is also the Task menu's submenu, and German names the
         // undo action like the other changes ("Prioritätsänderung", as "Titeländerung").
         case .priorityChanged:

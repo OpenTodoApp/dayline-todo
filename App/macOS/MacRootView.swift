@@ -400,6 +400,9 @@ struct MacShell: View {
         }
         if sidebarSelection == .today, !isSearching {
             ToolbarItem(placement: .primaryAction) {
+                TodayTimelineToggle()
+            }
+            ToolbarItem(placement: .primaryAction) {
                 PlanTodayButton { isPlanningToday = true }
                     .help(Text("Plan Today", tableName: "PlanToday"))
                     .disabled(lists.today.buckets.isEmpty)

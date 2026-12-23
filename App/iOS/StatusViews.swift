@@ -26,6 +26,8 @@ extension UndoActionText {
         case let .moved(projectName?): Text("Moved to \(projectName)")
         case .moved(nil): Text("Removed from project")
         case .reordered: Text("Order changed", tableName: "Ordering")
+        case .timeChanged: Text("Time changed", tableName: "Timeline")
+        case .durationChanged: Text("Duration changed", tableName: "Timeline")
         case .priorityChanged(TaskItem.defaultPriority): Text("Priority removed")
         case let .priorityChanged(priority): Text("Priority set to \(priority)")
         case let .deleted(title): Text("Deleted: \(title)", tableName: "TaskTrees")

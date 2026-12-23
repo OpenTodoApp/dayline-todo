@@ -362,9 +362,9 @@ struct QuickAddGoldPhraseTests {
         "Left as text, with the reason",
         arguments: [
             // Blocked on the server or the client's model (issue #427, "Blocked on server").
-            ("Call Anna 30m", "a duration: the client does not sync estimate_minutes"),
-            ("Call Anna for 30m", "a duration: the client does not sync estimate_minutes"),
-            ("Call Anna für 30 min", "a duration: the client does not sync estimate_minutes"),
+            ("Call Anna 30m", "a duration: Quick Add has no duration option yet"),
+            ("Call Anna for 30m", "a duration: Quick Add has no duration option yet"),
+            ("Call Anna für 30 min", "a duration: Quick Add has no duration option yet"),
             ("Call Anna from 21:00 to 22:00", "two times: a duration has no field; a conflict stays text"),
             ("Call Anna @email", "a label: Quick Add has no label option yet"),
             ("Call Anna {march 30}", "a deadline: Quick Add has no deadline option yet"),

@@ -1,0 +1,822 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ free" : {
+      "comment" : "Free time between two blocks of Today's timeline; %@ is its length, such as \"45 min\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ frei"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ free"
+          }
+        }
+      }
+    },
+    "%@, longer than this free time" : {
+      "comment" : "Under a task in the menu of a free time; %@ is the task's duration, such as \"1 hr\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, länger als diese freie Zeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, longer than this free time"
+          }
+        }
+      }
+    },
+    "All Projects" : {
+      "comment" : "Filter of Today's timeline: tasks of every project and without one.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Projekte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Projects"
+          }
+        }
+      }
+    },
+    "Busy" : {
+      "comment" : "A block of Today's timeline: a task the project filter leaves out. Only its time shows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busy"
+          }
+        }
+      }
+    },
+    "Busy, %@" : {
+      "comment" : "VoiceOver: a block of a task the project filter leaves out; %@ is its time, such as \"09:30 – 10:15\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belegt, %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busy, %@"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Closes the editor of a task's time and duration without saving.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Chooses a task to do then" : {
+      "comment" : "VoiceOver hint of a free time: it opens a menu of tasks without a time.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählt eine Aufgabe für diese Zeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chooses a task to do then"
+          }
+        }
+      }
+    },
+    "Complete" : {
+      "comment" : "Action on a task in Today's timeline.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete"
+          }
+        }
+      }
+    },
+    "Deadline %@" : {
+      "comment" : "Under a task; %@ is a day, such as \"Fri 13 Mar\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadline %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadline %@"
+          }
+        }
+      }
+    },
+    "Duration" : {
+      "comment" : "How long a task takes: the label of a menu.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        }
+      }
+    },
+    "Duration Change" : {
+      "comment" : "Edit › Undo Duration Change: the undo action name on the Mac.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderung der Dauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration Change"
+          }
+        }
+      }
+    },
+    "Duration changed" : {
+      "comment" : "Undo text after a task's duration changed.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration changed"
+          }
+        }
+      }
+    },
+    "Edit Time and Duration…" : {
+      "comment" : "Opens the editor of a task's time and duration.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit und Dauer bearbeiten …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Time and Duration…"
+          }
+        }
+      }
+    },
+    "Ends" : {
+      "comment" : "The time a task ends: its start plus its duration.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends"
+          }
+        }
+      }
+    },
+    "Free time" : {
+      "comment" : "VoiceOver: free time in Today's timeline, followed by its times and length.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freie Zeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free time"
+          }
+        }
+      }
+    },
+    "Free Time Today" : {
+      "comment" : "Heading over the free times of today that a task can start at.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freie Zeit heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free Time Today"
+          }
+        }
+      }
+    },
+    "From 1 to %lld minutes (7 days)." : {
+      "comment" : "Which numbers of minutes a duration can have; %lld is 10,080.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von 1 bis %lld Minuten (7 Tage)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From 1 to %lld minutes (7 days)."
+          }
+        }
+      }
+    },
+    "List" : {
+      "comment" : "Shows Today as a list.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        }
+      }
+    },
+    "Make Longer" : {
+      "comment" : "Makes a task a quarter of an hour longer.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlängern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make Longer"
+          }
+        }
+      }
+    },
+    "Make Shorter" : {
+      "comment" : "Makes a task a quarter of an hour shorter.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verkürzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make Shorter"
+          }
+        }
+      }
+    },
+    "Minutes" : {
+      "comment" : "Field for a duration in minutes.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
+          }
+        }
+      }
+    },
+    "Move Earlier" : {
+      "comment" : "Moves a task to the quarter of an hour before.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Früher beginnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Earlier"
+          }
+        }
+      }
+    },
+    "Move Later" : {
+      "comment" : "Moves a task to the next quarter of an hour.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später beginnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Later"
+          }
+        }
+      }
+    },
+    "No duration" : {
+      "comment" : "VoiceOver: a task in Today's timeline has no duration.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Dauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No duration"
+          }
+        }
+      }
+    },
+    "No Project" : {
+      "comment" : "Filter of Today's timeline: tasks without a project.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Project"
+          }
+        }
+      }
+    },
+    "None" : {
+      "comment" : "The task has no duration.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "Options for %@" : {
+      "comment" : "VoiceOver: the menu of a task in Today's timeline; %@ is its title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionen für %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options for %@"
+          }
+        }
+      }
+    },
+    "Other tasks with a time are shown as busy." : {
+      "comment" : "Below the project filter of Today's timeline.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Aufgaben mit Uhrzeit erscheinen als belegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other tasks with a time are shown as busy."
+          }
+        }
+      }
+    },
+    "Other…" : {
+      "comment" : "Choice of a duration that is not in the menu: a field for minutes follows.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other…"
+          }
+        }
+      }
+    },
+    "Overdue since %@" : {
+      "comment" : "Under a task without a time today; %@ is a day, such as \"Tue 10 Mar\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überfällig seit %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overdue since %@"
+          }
+        }
+      }
+    },
+    "Remove Time" : {
+      "comment" : "The task stays due today, without a time.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Time"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "comment" : "Saves a task's time and duration.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "Set a time for %@" : {
+      "comment" : "VoiceOver: the button on a task without a time; %@ is its title.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit für %@ festlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a time for %@"
+          }
+        }
+      }
+    },
+    "Set a Time…" : {
+      "comment" : "Opens the editor for a task without a time.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit festlegen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a Time…"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "comment" : "Label of the project filter of Today's timeline.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "Show Today As" : {
+      "comment" : "Label of the choice between list and timeline.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute anzeigen als"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Today As"
+          }
+        }
+      }
+    },
+    "Show Today as a timeline" : {
+      "comment" : "Help text of the Mac's toolbar button.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute als Zeitleiste anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Today as a timeline"
+          }
+        }
+      }
+    },
+    "Start at %@" : {
+      "comment" : "Heading of the menu of a free time; %@ is a time, such as \"10:00\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginn um %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start at %@"
+          }
+        }
+      }
+    },
+    "Starts" : {
+      "comment" : "The time a task starts.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginnt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts"
+          }
+        }
+      }
+    },
+    "Starts the task then" : {
+      "comment" : "VoiceOver hint of a free time in the editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe beginnt dann"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts the task then"
+          }
+        }
+      }
+    },
+    "The deadline stays on %@." : {
+      "comment" : "In the editor of a task's time; %@ is a day, such as \"Fri 13 Mar\".",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Deadline bleibt am %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The deadline stays on %@."
+          }
+        }
+      }
+    },
+    "This task repeats, so its deadline moves by the same number of days." : {
+      "comment" : "In the editor, instead of \"The deadline stays on …\": an overdue repeating task gets a time today.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aufgabe wiederholt sich, daher verschiebt sich ihre Deadline um ebenso viele Tage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This task repeats, so its deadline moves by the same number of days."
+          }
+        }
+      }
+    },
+    "Time and Duration" : {
+      "comment" : "Title of the editor.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit und Dauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time and Duration"
+          }
+        }
+      }
+    },
+    "Time Change" : {
+      "comment" : "Edit › Undo Time Change: the undo action name on the Mac.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderung der Uhrzeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Change"
+          }
+        }
+      }
+    },
+    "Time changed" : {
+      "comment" : "Undo text after a task got another time.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit geändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time changed"
+          }
+        }
+      }
+    },
+    "Time today" : {
+      "comment" : "Switch: the task has a time today.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time today"
+          }
+        }
+      }
+    },
+    "Timeline" : {
+      "comment" : "Shows Today on the hours of the day.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitleiste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeline"
+          }
+        }
+      }
+    },
+    "Without a Time" : {
+      "comment" : "Heading over today's tasks that have no time.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Uhrzeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a Time"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

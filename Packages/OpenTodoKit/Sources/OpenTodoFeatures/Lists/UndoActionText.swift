@@ -35,7 +35,7 @@ public struct UndoActionText: Hashable, Sendable {
     /// repeat rules (App/Shared/Repeat/Repeat.xcstrings, issue #312), `"Ordering"` for a
     /// task dragged or moved within its list (App/Shared/Ordering/Ordering.xcstrings,
     /// issue #336), `"Ramble"` for tasks saved from a note (App/Shared/Ramble/Ramble.xcstrings,
-    /// issue #11).
+    /// issue #11), and "Timeline" for time or duration changes (issue #68).
     public let table: String?
     /// The value for the key's placeholder; `nil` when the key has none.
     public let argument: Argument?
@@ -57,6 +57,8 @@ public struct UndoActionText: Hashable, Sendable {
         case .reordered: self.init("Order changed", table: Self.orderingTable)
         case .priorityChanged(TaskItem.defaultPriority): self.init("Priority removed")
         case let .priorityChanged(priority): self.init("Priority set to %lld", .number(priority))
+        case .timeChanged: self.init("Time changed", table: Self.timelineTable)
+        case .durationChanged: self.init("Duration changed", table: Self.timelineTable)
         case .deadlineChanged: self.init("Deadline changed", table: Self.taskDetailTable)
         case .labelsChanged: self.init("Labels changed", table: Self.taskDetailTable)
         case .repeatChanged: self.init("Repeat changed", table: Self.repeatTable)
@@ -178,6 +180,10 @@ public struct UndoActionText: Hashable, Sendable {
     /// Ramble's table (``table``, App/Shared/Ramble/Ramble.xcstrings), for tasks saved from a
     /// note (issue #11).
     public static let rambleTable = "Ramble"
+
+    /// The timeline's table (``table``, ``DayTimelineStrings``), for a task given another
+    /// time or estimate there (issue #68).
+    public static let timelineTable = DayTimelineStrings.table
 }
 
 extension UndoAction {

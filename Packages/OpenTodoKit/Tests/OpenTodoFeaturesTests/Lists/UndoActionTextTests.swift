@@ -33,6 +33,9 @@ struct UndoActionTextTests {
             at: root.appendingPathComponent("App/Shared/Ordering/Ordering.xcstrings"))
         catalogs[UndoActionText.rambleTable] = catalog(
             at: root.appendingPathComponent("App/Shared/Ramble/Ramble.xcstrings"))
+
+        catalogs[UndoActionText.timelineTable] = catalog(
+            at: root.appendingPathComponent("App/Shared/DayTimeline/Timeline.xcstrings"))
         return catalogs
     }()
 
@@ -68,6 +71,8 @@ struct UndoActionTextTests {
         .reordered,
         .priorityChanged(priority: TaskItem.defaultPriority),
         .priorityChanged(priority: 1),
+        .timeChanged,
+        .durationChanged,
         .deadlineChanged,
         .labelsChanged,
         .repeatChanged,
@@ -115,6 +120,8 @@ struct UndoActionTextTests {
         case .reordered: ("Order changed", "Reihenfolge geändert")
         case .priorityChanged(TaskItem.defaultPriority): ("Priority removed", "Priorität entfernt")
         case .priorityChanged: ("Priority set to 1", "Priorität auf 1 gesetzt")
+        case .timeChanged: ("Time changed", "Uhrzeit geändert")
+        case .durationChanged: ("Duration changed", "Dauer geändert")
         case .deadlineChanged: ("Deadline changed", "Deadline geändert")
         case .labelsChanged: ("Labels changed", "Labels geändert")
         case .repeatChanged: ("Repeat changed", "Wiederholung geändert")

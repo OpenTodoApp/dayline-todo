@@ -32,6 +32,11 @@ public enum UndoAction: Hashable, Sendable {
     /// to Tomorrow", "Moved to Someday". ``dueChanged`` stays for due-date edits that are
     /// not a When choice (the Mac's Schedule menu, the detail's date picker).
     case scheduled(WhenChoice)
+    /// The task given another time today, or none, in the timeline (issue #68,
+    /// ``DayTimelineModel``), maybe with another estimate in the same change.
+    case timeChanged
+    /// The task's estimate set, changed or removed in the timeline (issue #68).
+    case durationChanged
     /// The deadline set, changed or removed (WP-37, ``TaskDetailModel/setDeadline(_:)``).
     case deadlineChanged
     /// A repeat rule set or changed (issue #312, ``TaskDetailModel/setRepeat(_:calendar:)``).

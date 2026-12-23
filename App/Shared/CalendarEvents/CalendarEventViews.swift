@@ -26,8 +26,11 @@ struct CalendarEventRow: View {
     @ScaledMetric(relativeTo: .title2) private var circleColumn: CGFloat = CompletionButton.circleSize
 
     var body: some View {
+        let title = CalendarEventStrings.title(occurrence.event, locale: locale)
         let time = CalendarEventStrings.time(CalendarEventTimeLine(occurrence), locale: locale, calendar: calendar)
-        Button(action: open) {
+        Button {
+            CalendarApp.open(occurrence.event, openURL: openURL, calendar: calendar)
+        } label: {
             HStack(alignment: .center, spacing: CompletionButton.titleSpacing) {
                 Capsule()
                     .fill(UserColorStyle(occurrence.event.color))
@@ -63,44 +66,45 @@ struct CalendarEventRow: View {
         .accessibilityIdentifier("calendar-event-\(occurrence.event.id)")
     }
 
-    private var title: String {
-        let title = occurrence.event.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return title.isEmpty ? String(localized: "Untitled event", table: "CalendarEvents", locale: locale) : title
-    }
+}
 
+/// Apple's Calendar app, where the rows and Today's timeline open an event.
+@MainActor
+enum CalendarApp {
     /// Opens the event in Calendar: on iPhone the day at its start, on the Mac the event.
-    private func open() {
+    static func open(_ event: CalendarEvent, openURL: OpenURLAction, calendar: Calendar) {
         #if os(macOS)
-        guard let url = CalendarEventLink.url(for: occurrence.event, platform: .mac, calendar: calendar) else {
-            CalendarApp.open()
+        guard let url = CalendarEventLink.url(for: event, platform: .mac, calendar: calendar) else {
+            open()
             return
         }
         openURL(url) { accepted in
             if !accepted { CalendarApp.open() }
         }
         #else
-        guard let url = CalendarEventLink.url(for: occurrence.event, platform: .iPhone, calendar: calendar) else {
-            return
-        }
+        guard let url = CalendarEventLink.url(for: event, platform: .iPhone, calendar: calendar) else { return }
         openURL(url)
         #endif
     }
-}
 
-#if os(macOS)
-/// Calendar itself, when it does not answer an event's address.
-@MainActor
-enum CalendarApp {
+    #if os(macOS)
+    /// Calendar itself, when it does not answer an event's address.
     static func open() {
         guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") else { return }
         NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration())
     }
+    #endif
 }
-#endif
 
 /// The words of an event's row, from the `CalendarEvents` String Catalog. The keys are
 /// ``CalendarEventText/localizationKeys``, checked on Linux.
 enum CalendarEventStrings {
+    /// The event's title, or "Untitled event".
+    static func title(_ event: CalendarEvent, locale: Locale) -> String {
+        let title = event.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return title.isEmpty ? String(localized: "Untitled event", table: "CalendarEvents", locale: locale) : title
+    }
+
     /// "All day", "All day · Day 2 of 3", "09:30 – 09:45", "From 22:30", "Until 06:15", with
     /// the times on the viewer's clock.
     static func time(_ line: CalendarEventTimeLine, locale: Locale, calendar: Calendar) -> String {

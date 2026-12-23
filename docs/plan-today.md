@@ -75,7 +75,8 @@ task the user scheduled.
 
 ## Limits of the preview
 
-- Every task counts with the same time. The app doesn't know the server's estimates.
+- Every task counts with the same time. The durations set on the [timeline](timeline.md) are not used
+  here yet.
 - Only the start time is saved, not a duration, and no calendar event is made.
 - Events marked as free, tentative or declined still block time: `CalendarEvent` doesn't carry that.
 - The hours can't run past midnight.
