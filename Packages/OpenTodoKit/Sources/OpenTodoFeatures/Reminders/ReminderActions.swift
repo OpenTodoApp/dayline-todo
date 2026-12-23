@@ -927,9 +927,14 @@ extension SnoozedReminderRequest {
     }
 
     /// The same snoozed notification for the time Time Sensitive is off (issue #44).
-    func withoutTimeSensitive() -> SnoozedReminderRequest {
+    func withoutTimeSensitive() -> SnoozedReminderRequest { with { $0.withoutTimeSensitive() } }
+}
+
+extension ReminderNotificationRequest {
+    /// The same reminder for the time Time Sensitive is off (issue #44).
+    func withoutTimeSensitive() -> ReminderNotificationRequest {
         var quiet = self
-        quiet.reminder.isTimeSensitive = false
+        quiet.isTimeSensitive = false
         return quiet
     }
 }

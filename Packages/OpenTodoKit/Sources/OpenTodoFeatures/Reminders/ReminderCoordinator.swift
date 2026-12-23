@@ -87,7 +87,12 @@ public final class ReminderCoordinator {
             await coordinator.holdPendingSnoozes(of: holders)
             await coordinator.scheduler.removeAll(exceptContentFreeOf: coordinator.keptAccount(kept))
         }
-        guard let source else { return }
+        guard let source else {
+            // What stays still follows the Time Sensitive setting. A change just before the
+            // account locked, or before the app ended, may not have reached it yet.
+            if kept != nil { reschedule() }
+            return
+        }
         let updates = source.reminderChanges()
         changes = Task { [weak self] in
             for await _ in updates {
@@ -261,7 +266,7 @@ public final class ReminderCoordinator {
     ) async {
         boundary?.cancel()
         boundary = nil
-        guard settings.preferences.isEnabled, let source else { return }
+        guard settings.preferences.isEnabled else { return }
         heldSnoozes.dropExpired(at: scheduler.now())
         let started = ContinuousClock.now
         await settings.refreshAuthorization()
@@ -271,8 +276,11 @@ public final class ReminderCoordinator {
             lastReconcile = nil
             return
         }
-        guard let snapshot = try? await source.reminderSnapshot(), current == generation, settings.schedulesReminders
-        else { return }
+        guard let source, let snapshot = try? await source.reminderSnapshot() else {
+            await withdrawTimeSensitive(generation: current)
+            return
+        }
+        guard current == generation, settings.schedulesReminders else { return }
         let moves = await source.reminderMovePolicy()
         let protect = await protection(of: source, in: snapshot)
         guard current == generation, settings.schedulesReminders else { return }
@@ -353,6 +361,27 @@ public final class ReminderCoordinator {
                 do { try await Task.sleep(for: .seconds(delay)) } catch { return }
                 self?.reschedule()
             }
+        }
+    }
+
+    /// Takes Time Sensitive off the pending notifications once the setting is off (issue #44),
+    /// without the account's data: an encrypted account that is not unlocked has no ``source``,
+    /// but its reminders and snoozes stay (issue #81), and a read can fail. Turning the setting on
+    /// writes nothing here, because only the data says which reminders are at a time the user
+    /// chose. The next plan that can read it does.
+    private func withdrawTimeSensitive(generation current: Int) async {
+        guard current == generation, !allowsTimeSensitive else { return }
+        let pending = await scheduler.center.pendingReminderSchedule()
+        guard current == generation, !allowsTimeSensitive else { return }
+        // The next plan reads the queue, also when it wants what the last one wanted.
+        lastWanted = nil
+        // One whose time has come is left to the system, as in the plan.
+        let now = scheduler.now()
+        let reminders = pending.reminders.compactMap(\.request).filter { $0.isTimeSensitive && $0.fireAt > now }
+        if !reminders.isEmpty { await scheduler.center.add(reminders.map { $0.withoutTimeSensitive() }) }
+        for snooze in pending.snoozes where snooze.isTimeSensitive && snooze.fireAt > scheduler.now() {
+            guard current == generation, !allowsTimeSensitive else { return }
+            await scheduler.center.addSnooze(snooze.withoutTimeSensitive())
         }
     }
 
