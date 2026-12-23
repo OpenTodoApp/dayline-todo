@@ -13,7 +13,8 @@ import Testing
 /// Issue #81: task fields, subtasks and comments in a shared project of an encrypted account.
 /// Each change is asked about once, with exactly what is sent; only its own ops are recorded.
 /// Anything declined, changed or not wholly in the shared project writes nothing. Repeat rules
-/// and the dates of a series are in LiveSharedRepeatApprovalTests.swift.
+/// and the dates of a series are in LiveSharedRepeatApprovalTests.swift, deletions and the Trash in
+/// LiveSharedDeletionApprovalTests.swift.
 @Suite("LiveRepository: approved edits, subtasks and comments in shared projects")
 struct LiveSharedEditApprovalTests {
     private static let me: UserID = "u-me"
@@ -42,8 +43,10 @@ struct LiveSharedEditApprovalTests {
     /// `home` and a duration of 30 minutes, two comments (`mine` by the user, `alexs` by Alex) and a live subtask `prime`,
     /// `gone` in the Trash, and `weekly`, a series with a deadline, a start date and a relative reminder of the user.
     /// `loft` is another shared project.
-    func session(_ confirmer: Confirmer, role: String = "editor") async throws -> (Harness, LiveRepository) {
-        let h = try await Harness(userID: Self.me)
+    func session(
+        _ confirmer: Confirmer, role: String = "editor", kind: StoreKind = .inMemory
+    ) async throws -> (Harness, LiveRepository) {
+        let h = try await Harness(kind, userID: Self.me)
         let server = h.server
         server.update { $0.memberships = Self.memberships(role: role) }
         for (index, project) in ["garden", "loft", "renovation"].enumerated() {

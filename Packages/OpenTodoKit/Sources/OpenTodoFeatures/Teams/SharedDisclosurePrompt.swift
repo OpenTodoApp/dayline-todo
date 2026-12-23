@@ -28,6 +28,10 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let isTextEdit: Bool
         public let isCreation: Bool
         public let isRestoration: Bool
+        /// Whether the task goes to the Trash for every member of the project.
+        public let isDeletion: Bool
+        /// Whether a restored subtask leaves its parent, which stays in the Trash.
+        public let leavesParent: Bool
         public let trashesPrivateCopy: Bool
         public let editedNotes: String?
         public let clearsNotes: Bool
@@ -43,7 +47,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let changesEstimate: Bool
         /// The minutes being sent; `nil` with ``changesEstimate`` when they are removed.
         public let estimate: Int?
-        /// The task a new subtask goes under.
+        /// The parent of a subtask that is new, deleted or restored.
         public let parent: String?
         /// The start, deadline, part of the day, time sector, labels and location being sent.
         public let details: [RefusedChangeItem]
@@ -111,12 +115,16 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         let editedNotes: String?
         let isTextEdit: Bool
         let isCreation: Bool
+        var isDeletion = false
         var comment: Comment?
         switch request.operation {
         case .editTaskText(let notes):
             (editedNotes, isTextEdit, isCreation) = (notes, true, false)
         case .createSharedTask(let notes):
             (editedNotes, isTextEdit, isCreation) = (notes, false, true)
+        case .deleteTask(let notes):
+            (editedNotes, isTextEdit, isCreation) = (notes, true, false)
+            isDeletion = true
         case .moveTaskAcrossScopes, .redoMoveTaskAcrossScopes:
             (editedNotes, isTextEdit, isCreation) = (nil, false, false)
         case .addComment(let body):
@@ -144,10 +152,14 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         let restores =
             isCreation
             && request.contentRevision.contains { $0.field == "deleted_at" && $0.previous != nil }
+        let leavesParent = request.contentRevision.contains { write in
+            write.field == "parent_id" && write.value == .json(Data("null".utf8))
+                && write.previous.map { $0 != write.value } ?? false
+        }
         let shown = Presentation(
             title: request.title, project: request.destinationName, count: request.taskCount,
             isTextEdit: isTextEdit, isCreation: isCreation,
-            isRestoration: restores,
+            isRestoration: restores, isDeletion: isDeletion, leavesParent: restores && leavesParent,
             trashesPrivateCopy: restores && request.sourceProjectID != request.destinationProjectID,
             editedNotes: editedNotes,
             clearsNotes: isTextEdit && value("description") != nil && (editedNotes ?? "").isEmpty,

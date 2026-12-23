@@ -145,6 +145,11 @@ public actor LiveRepository: Repository {
         var carried: [Command] = []
         /// Binds undo to the destination of a confirmed shared change.
         var textDestination: (project: ProjectID, owner: String)?
+        /// `command` is a confirmed deletion of a shared task, the undo of one or its redo
+        /// (issue #81). Bringing the task back and deleting it again each ask the user, unless
+        /// the command before is still unsent and can be dropped here. The redo is never taken
+        /// for ``SharedCreationUndo``, which deletes only the user's own new task unasked.
+        var isSharedDeletion = false
         /// A command that is never undone without a confirmation: the deletion that took
         /// back an attempted confirmed shared creation or one of its restores
         /// (``SharedCreationUndo``). Its undo goes through ``confirmsRedoOf``.
@@ -1330,6 +1335,10 @@ public actor LiveRepository: Repository {
                 // Undo may need to recreate the task after a purge. Keep its full
                 // stored contents even when the list supplied a projected row.
                 fullTask.deletedAt = deleted.deletedAt
+                #if canImport(CryptoKit)
+                // The undo of a confirmed deletion takes back exactly this one, by its time.
+                if approval != nil, fullTask.deletedAt == nil { fullTask.deletedAt = now }
+                #endif
                 resolved = .delete(id: id, task: fullTask)
             } else {
                 resolved = command.resolved(current: current)
@@ -1361,6 +1370,7 @@ public actor LiveRepository: Repository {
         #if canImport(CryptoKit)
         if let request = approval?.confirmed {
             log[command.id]?.textDestination = (request.destinationProjectID, request.ownerID)
+            log[command.id]?.isSharedDeletion = resolved.kind == .delete
         }
         #endif
         await syncEngine.trigger(.localChange)
@@ -1546,13 +1556,15 @@ public actor LiveRepository: Repository {
                 attempted = try await !store.read({ try Self.canCancel(original, in: $0) })
             }
             if let destination = entry.textDestination, attempted {
-                if disclosureGate != nil, SharedCreationUndo.covers(original, inverse: inverse) {
+                if disclosureGate != nil, !entry.isSharedDeletion,
+                    SharedCreationUndo.covers(original, inverse: inverse)
+                {
                     deletesAttemptedCreation = true
                     approval = nil
                 } else {
                     deletesAttemptedCreation = false
                     // Never leave an unapproved delete or restore at the front of the outbox.
-                    guard original.kind != .create, original.kind != .delete else {
+                    guard entry.isSharedDeletion || (original.kind != .create && original.kind != .delete) else {
                         throw SharedDisclosureError.inverseUnsupported
                     }
                     guard
@@ -1669,6 +1681,7 @@ public actor LiveRepository: Repository {
         }
         log[inverse.id] = LogEntry(
             command: keepingLoggedNotes(inverse), carried: carried, textDestination: entry.textDestination,
+            isSharedDeletion: entry.isSharedDeletion,
             refusesUndo: restore != nil, confirmsRedoOf: restore,
             creationChain: restore == nil ? [] : chain + [inverse.id])
         await syncEngine.trigger(.localChange)

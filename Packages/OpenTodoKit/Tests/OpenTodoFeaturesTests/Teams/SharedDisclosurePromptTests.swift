@@ -285,6 +285,54 @@ struct SharedDisclosurePromptTests {
         #expect(sheet.details.isEmpty && sheet.assignee == nil && !sheet.changesDate)
     }
 
+    @Test("A deletion shows the notes, parent and rule that go, and shares nothing new")
+    func deletion() async throws {
+        var change = request()
+        change.operation = .deleteTask(notes: "Two coats")
+        change.names = .init(parent: "Paint")
+        change.keptRule = "every week"
+        change.contentRevision = [
+            FieldWrite(.task, "own", "deleted_at", .bool(true), previous: .json(Data("null".utf8)))
+        ]
+        var sheet = try await shown(change)
+        #expect(sheet.isDeletion && !sheet.isCreation && !sheet.isRestoration && !sheet.leavesParent)
+        #expect(sheet.editedNotes == "Two coats" && sheet.parent == "Paint")
+        #expect(sheet.repetition == .rule("every week") && sheet.changesSeries)
+        #expect(sheet.completion == nil && sheet.comment == nil && sheet.details.isEmpty)
+
+        change.operation = .deleteTask(notes: nil)
+        change.keptRule = nil
+        sheet = try await shown(change)
+        #expect(sheet.isDeletion && !sheet.clearsNotes && !sheet.changesSeries && sheet.repetition == nil)
+
+        change.operation = .editTaskText(notes: nil)
+        #expect(try await !shown(change).isDeletion)
+    }
+
+    @Test("A restored subtask says when its parent stays in the Trash", arguments: [false, true])
+    func restoredSubtask(leaving: Bool) async throws {
+        var restore = request()
+        restore.sourceProjectID = restore.destinationProjectID
+        restore.operation = .createSharedTask(notes: nil)
+        restore.contentRevision = [
+            FieldWrite(.task, "own", "deleted_at", .json(Data("null".utf8)), previous: .json(Data("1234".utf8)))
+        ]
+        if leaving {
+            restore.contentRevision.append(
+                FieldWrite(
+                    .task, "own", "parent_id", .json(Data("null".utf8)), previous: .json(Data(#""theirs""#.utf8))))
+        } else {
+            restore.names = .init(parent: "Paint")
+        }
+        let sheet = try await shown(restore)
+        #expect(sheet.isRestoration && !sheet.isDeletion && !sheet.trashesPrivateCopy)
+        #expect(sheet.leavesParent == leaving && sheet.parent == (leaving ? nil : "Paint"))
+
+        // A new top-level task leaves nothing.
+        restore.contentRevision = [write("parent_id", "null")]
+        #expect(try await !shown(restore).leavesParent)
+    }
+
     @Test("The sheet shows a comment with its action, text and mentions")
     func comments() async throws {
         var change = request()

@@ -17,7 +17,12 @@ extension LiveRepository {
         }
     }
 
+    /// A task of a shared project in an encrypted session comes back only after the user
+    /// confirmed it (``restoreSharedTask(_:)``, issue #81).
     public func restore(_ item: TrashItem.ID) async throws {
+        #if canImport(CryptoKit)
+        if case let .task(id) = item, try await restoreSharedTask(id) { return }
+        #endif
         let now = clock.now()
         let accountID = userID
         let changed = try await store.write { tx in
@@ -39,7 +44,7 @@ extension LiveRepository {
 }
 
 extension TrashContents {
-    fileprivate static func read(in tx: any LocalStoreTransaction) throws -> Self {
+    static func read(in tx: any LocalStoreTransaction) throws -> Self {
         try Self(
             projects: tx.projectsWithDeletionDates(),
             team: Team(me: nil, memberships: TeamDirectory.read(tx)), sections: tx.allSections())
@@ -56,7 +61,7 @@ extension TrashContents {
         return [Self.clearDeletion(.project(id))]
     }
 
-    fileprivate func restoreTask(
+    func restoreTask(
         _ id: TaskID, accountID: UserID?, in tx: any LocalStoreTransaction
     ) throws -> [LocalOp] {
         guard let root = try tx.task(id), !Self.isUndoneOccurrence(root) else { throw TrashRestoreError.unavailable }

@@ -6,9 +6,14 @@ import OpenTodoSync
 
 extension LiveRepository {
     /// Asks before a direct change in a shared project of an encrypted session is queued: a
-    /// new task or subtask, an update of a task's own fields, its completion, or a comment
-    /// of the user's own (issue #81). Any other command, or one with unsupported content,
-    /// returns `nil`: it has no approval, so writing it is refused (``EncryptedWriteGuard``).
+    /// new task or subtask, an update of a task's own fields, its completion, its deletion,
+    /// or a comment of the user's own (issue #81). Any other command, or one with unsupported
+    /// content, returns `nil`: it has no approval, so writing it is refused
+    /// (``EncryptedWriteGuard``).
+    ///
+    /// Every command asks for itself: deleting a task with subtasks is one command, and one
+    /// question, per task. The undo of a confirmed deletion, and its redo, only stand for the
+    /// task as that deletion left it (``SharedTextApproval/isUnchanged(_:since:)``).
     ///
     /// A command carries no evidence of where its editor opened. Never infer consent from
     /// the task's current project alone. In particular, a draft may predate a share.
@@ -25,10 +30,12 @@ extension LiveRepository {
             guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil else { return nil }
             let current = try WriteSafety.current(command.taskID, in: tx)
             let project: ProjectID?
-            if case let .create(_, task) = command {
+            if case let .create(_, task) = command, resolving {
                 guard current == nil else { return nil }
                 project = task.projectID
             } else {
+                // The undo of a deletion too: without a row the server purged the task, and
+                // writing it anew would publish all of it again.
                 project = current?.projectID
             }
             guard let project, try TeamDirectory.read(tx).contains(where: { $0.projectID == project }) else {
@@ -39,11 +46,15 @@ extension LiveRepository {
             guard SharedTextApproval.isSupported(resolved, previous: current, comment: comment, user: gate.user),
                 try SharedTextApproval.canReadRule(for: resolved, previous: current, in: tx)
             else { return nil }
-            if case let .create(_, task) = resolved {
+            if case let .create(_, task) = resolved, current == nil {
                 // The write refuses these with their own reasons, so nobody is asked first.
                 guard try tx.projectDeletedAt(project) == nil, try tx.project(project)?.isArchived != true,
                     try SharedTextApproval.hasSharedParents(task, in: project, tx: tx)
                 else { return nil }
+            }
+            if !resolving, case let .delete(_, restored) = resolved {
+                // A redo deletes what the undo brought back, never what somebody changed since.
+                guard let current, SharedTextApproval.isUnchanged(current, since: restored) else { return nil }
             }
             // Nobody is asked about a change that is then refused: one the task or the user's
             // role rules out, or one with an op an encrypted account cannot send.
@@ -66,6 +77,10 @@ extension LiveRepository {
 /// Short-lived approval only for the exact fields and values shown, of one task or one
 /// comment in one shared project. Other commands, moves, copies and undo never inherit it. The
 /// sync engine independently checks current access.
+///
+/// A deletion and the undo of one write only `deleted_at`, which says nothing about the task.
+/// They are bound to all of it (``SharedDisclosureRequest/contents``), so a task that anybody
+/// changes while the user is asked is neither deleted nor brought back.
 struct SharedTextApproval: Sendable {
     let gate: SharedDisclosureGate
     let confirmed: SharedDisclosureRequest
@@ -115,13 +130,13 @@ struct SharedTextApproval: Sendable {
     private static let commentFields: Set<String> = [
         "task_id", "author_id", body, "parent_id", mentions, "created_at", "edited_at", TaskField.deletedAt.rawValue,
     ]
-    /// Stands for the time of a comment's deletion, which is known only when it is written.
+    /// Stands for the time of a deletion, which is known only when it is written.
     private static let deletionTime = FieldValue.bool(true)
 
     /// Whether `command` is of a kind that may ask at all.
     static func isCandidate(_ command: Command) -> Bool {
         switch command {
-        case .create, .update, .complete, .uncomplete, .addComment, .deleteComment: true
+        case .create, .delete, .update, .complete, .uncomplete, .addComment, .deleteComment: true
         default: false
         }
     }
@@ -142,9 +157,17 @@ struct SharedTextApproval: Sendable {
     ) -> Bool {
         switch command {
         case let .create(_, task):
-            return previous == nil && task.location?.sealed == nil && task.completedAt == nil && task.deletedAt == nil
+            // Over a tombstone: the undo of a deletion, for exactly the task it deleted.
+            if let previous {
+                return previous.isDeleted && canShowWhole(previous) && isUnchanged(previous, since: task)
+            }
+            return task.location?.sealed == nil && task.completedAt == nil && task.deletedAt == nil
                 && !task.isOccurrence && canShowSeries(task)
                 && CommandOps.fields(of: command).allSatisfy(creationFields.contains)
+        case .delete:
+            // The payload may be a list row without all its fields; the stored task counts.
+            guard let previous else { return false }
+            return !previous.isDeleted && canShowWhole(previous)
         case let .complete(_, _, _, occurrence):
             guard let previous, occurrence == nil else { return false }
             return !previous.isRecurring && !previous.isOccurrence && previous.completedAt == nil
@@ -207,14 +230,35 @@ struct SharedTextApproval: Sendable {
         canShow(task.serverFacts.recurrence) && (!task.isRecurring || task.due != nil)
     }
 
-    /// `false` for a change of a series' date or rule whose stored rule is not a text: this
-    /// client knows only that there is one, so it can neither show it nor write it back.
+    /// Whether the user can be told what a deletion takes away or a restore brings back: a
+    /// task in plaintext, with a rule the sheet can show. An occurrence stands for one date of
+    /// its series, and neither deleting nor restoring it is a change of a task alone.
+    static func canShowWhole(_ task: TaskItem) -> Bool {
+        !task.isOccurrence && !task.isTitleEncrypted && !task.areNotesEncrypted && task.location?.sealed == nil
+            && canShow(task.serverFacts.recurrence)
+    }
+
+    /// Whether `task`, as stored now, is the one a deletion or the undo of one left: every
+    /// modelled field and server fact, and while it is deleted the very same deletion.
+    static func isUnchanged(_ task: TaskItem, since logged: TaskItem) -> Bool {
+        task.serverFacts == logged.serverFacts
+            && TaskField.allCases.allSatisfy { field in
+                (field == .deletedAt && !task.isDeleted) || field.value(of: task) == field.value(of: logged)
+            }
+    }
+
+    /// `false` for a change of a series' date or rule, its deletion or its return, whose stored
+    /// rule is not a text: this client knows only that there is one, so it can neither show it
+    /// nor write it back.
     static func canReadRule(
         for command: Command, previous: TaskItem?, in tx: any LocalStoreTransaction
     ) throws -> Bool {
-        guard case let .update(_, _, changes) = command, changes.due != nil || changes.recurrence != nil,
-            let previous, previous.isRecurring
-        else { return true }
+        guard let previous, previous.isRecurring else { return true }
+        switch command {
+        case let .update(_, _, changes) where changes.due != nil || changes.recurrence != nil: break
+        case .create, .delete: break
+        default: return true
+        }
         return try WriteSafety.hasReadableRule(previous.id, rule: previous.serverFacts.recurrence, in: tx)
     }
 
@@ -230,13 +274,18 @@ struct SharedTextApproval: Sendable {
     /// Whether `task` stands at the top level or under live tasks of `project` alone. A task
     /// that one link places in another project, or that only inherits its project, never
     /// counts: it belongs to more than the audience the user is asked about.
+    ///
+    /// - Parameter allowingDeleted: `true` for a deletion and its way back. A subtree is
+    ///   deleted from the parent down and brought back from the subtasks up, one command per
+    ///   task, so a parent can be in the Trash. It still has to be known here: every parent is
+    ///   part of the scope that ``EncryptedScopeResolver`` proves before anything is sent.
     static func hasSharedParents(
-        _ task: TaskItem, in project: ProjectID, tx: any LocalStoreTransaction
+        _ task: TaskItem, in project: ProjectID, allowingDeleted: Bool = false, tx: any LocalStoreTransaction
     ) throws -> Bool {
         var seen: Set<TaskID> = [task.id]
         var next = task.parentID
         while let id = next {
-            guard seen.insert(id).inserted, let parent = try tx.task(id), !parent.isDeleted,
+            guard seen.insert(id).inserted, let parent = try tx.task(id), allowingDeleted || !parent.isDeleted,
                 parent.projectID == project, !parent.isTitleEncrypted
             else { return false }
             next = parent.parentID
@@ -261,15 +310,27 @@ struct SharedTextApproval: Sendable {
             try tx.syncMetadata(AccountIdentity.key) == Data(gate.user.utf8)
         else { throw SharedDisclosureError.changed }
         let operation: SharedDisclosureRequest.Operation
+        var contents: [SharedDisclosureRequest.Contents] = []
         switch command {
         case .create:
+            if let previous = change.previous {
+                guard try canComeBack(previous, to: project, in: tx) else { throw SharedDisclosureError.changed }
+                contents = [.init(previous)]
+            }
             if let section = updated.sectionID {
                 guard let row = try tx.section(section), row.deletedAt == nil, row.projectID == project else {
                     throw SharedDisclosureError.changed
                 }
             }
-            guard try hasSharedParents(updated, in: project, tx: tx) else { throw SharedDisclosureError.changed }
+            guard try hasSharedParents(updated, in: project, allowingDeleted: change.previous != nil, tx: tx)
+            else { throw SharedDisclosureError.changed }
             operation = .createSharedTask(notes: updated.notes)
+        case .delete:
+            guard let previous = change.previous,
+                try hasSharedParents(previous, in: project, allowingDeleted: true, tx: tx)
+            else { throw SharedDisclosureError.changed }
+            contents = [.init(previous)]
+            operation = .deleteTask(notes: previous.notes)
         case let .update(_, _, changes):
             // The editor's old values must still be the stored ones.
             guard let previous = change.previous, startsFrom(previous, changes) else {
@@ -296,16 +357,36 @@ struct SharedTextApproval: Sendable {
             operation: operation, accountID: gate.accountID, server: gate.server, user: gate.user,
             commandID: command.id, taskID: id, sourceProjectID: project, destinationProjectID: project,
             ownerID: owner.rawValue, title: updated.title, taskCount: 1, destinationName: name,
-            contentRevision: try writes(of: change), names: names, keptRule: keptRule(of: change))
+            contentRevision: try writes(of: change), names: names, keptRule: keptRule(of: change),
+            contents: contents)
     }
 
-    /// The rule of a series whose date moves without it: it decides every date that follows,
-    /// so the sheet shows it and the answer is bound to it.
+    /// Whether a deleted task may be written to `project` again: a live project that is not
+    /// archived, and no change of the task that failed or was refused, after which the server
+    /// may hold another state than the one the user is shown.
+    static func canComeBack(
+        _ task: TaskItem, to project: ProjectID, in tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        guard try tx.projectDeletedAt(project) == nil, let row = try tx.project(project), !row.isArchived else {
+            return false
+        }
+        return try tx.pendingOps(.entity(.task(task.id)), limit: nil).allSatisfy {
+            !$0.status.isFailed && !$0.status.isRejected
+        }
+    }
+
+    /// The rule of a series whose date moves without it, or that is deleted or comes back with
+    /// it: it decides every date that follows, so the sheet shows it and the answer is bound
+    /// to it.
     private static func keptRule(of change: Change) -> String? {
         let fields = Set(change.covered.map(\.field))
-        guard change.command.kind == .update, fields.contains(TaskField.due.rawValue), !fields.contains(recurrence)
-        else { return nil }
-        return change.previous?.serverFacts.recurrence
+        guard !fields.contains(recurrence) else { return nil }
+        switch change.command.kind {
+        case .update where fields.contains(TaskField.due.rawValue), .create, .delete:
+            return change.previous?.serverFacts.recurrence
+        default:
+            return nil
+        }
     }
 
     /// Whether the old values of `changes` are the stored ones, byte for byte.
@@ -335,14 +416,14 @@ struct SharedTextApproval: Sendable {
     /// only the fields a change of this kind writes.
     private static func writes(of change: Change) throws -> [FieldWrite] {
         let covered = change.covered
-        let isDeletion = change.command.kind == .deleteComment
+        let isDeletion = change.command.kind == .deleteComment || change.command.kind == .delete
         let allowed: Set<String> =
             switch change.command {
             case .create: Set(creationFields.map(\.rawValue)).union([recurrence])
             case .update: Set(updateFields.map(\.rawValue)).union([recurrence])
             case .complete, .uncomplete: [TaskField.completedAt.rawValue, completedBy]
             case .addComment: commentFields
-            case .deleteComment: [TaskField.deletedAt.rawValue]
+            case .delete, .deleteComment: [TaskField.deletedAt.rawValue]
             default: []
             }
         guard change.staysOnEntity, !covered.isEmpty, Set(covered.map(\.field)).count == covered.count,
@@ -361,7 +442,7 @@ struct SharedTextApproval: Sendable {
                     .comment, op.entity.id, op.field, isDeletion ? deletionTime : .json(op.value), previous: previous)
             }
             return FieldWrite(
-                .task, op.entity.id, op.field, .json(op.value),
+                .task, op.entity.id, op.field, isDeletion ? deletionTime : .json(op.value),
                 previous: change.previous.flatMap { value(of: op.field, in: $0) }.map(FieldValue.json))
         }
     }
@@ -374,7 +455,7 @@ struct SharedTextApproval: Sendable {
     ) throws -> SharedDisclosureRequest.Names? {
         var names = SharedDisclosureRequest.Names()
         let fields = Set(change.covered.map(\.field))
-        if change.command.kind == .create, let parent = change.updated.parentID {
+        if [.create, .delete].contains(change.command.kind), let parent = change.updated.parentID {
             guard let title = try tx.task(parent)?.title else { return nil }
             names.parent = title
         }

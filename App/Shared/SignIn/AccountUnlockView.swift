@@ -748,6 +748,8 @@ private struct DisclosureHost: ViewModifier {
                                     tableName: "AccountUnlock")
                             case .delete?:
                                 Text("The comment is deleted for every project member.", tableName: "AccountUnlock")
+                            case nil where request.isDeletion:
+                                Text("The task is deleted for every project member.", tableName: "AccountUnlock")
                             case nil:
                                 Text(
                                     "Project members and the server can read these tasks and their notes without end-to-end encryption.",
@@ -778,6 +780,8 @@ private struct DisclosureHost: ViewModifier {
                                     case .delete: Text("Delete Comment", tableName: "TaskDetail")
                                     case .restore: Text("Restore", tableName: "Trash")
                                     }
+                                } else if request.isDeletion {
+                                    Text("Delete", tableName: "TaskTrees")
                                 } else if request.isRestoration {
                                     Text("Restore", tableName: "Trash")
                                 } else if request.isCreation {
@@ -792,11 +796,7 @@ private struct DisclosureHost: ViewModifier {
                         }
                     }
                     .formStyle(.grouped)
-                    .navigationTitle(
-                        request.isTextEdit
-                            ? Text("Share changes?", tableName: "AccountUnlock")
-                            : Text("Share tasks?", tableName: "AccountUnlock")
-                    )
+                    .navigationTitle(title(of: request))
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button(role: .cancel) {
@@ -812,6 +812,12 @@ private struct DisclosureHost: ViewModifier {
                 #endif
                 .onDisappear { prompt.answer(request, confirmed: false) }
             }
+    }
+
+    private func title(of request: SharedDisclosurePrompt.Presentation) -> Text {
+        if request.isDeletion { return Text("Delete shared task?", tableName: "AccountUnlock") }
+        if request.isTextEdit { return Text("Share changes?", tableName: "AccountUnlock") }
+        return Text("Share tasks?", tableName: "AccountUnlock")
     }
 }
 
@@ -838,7 +844,8 @@ private struct DisclosureRepetition: View {
 }
 
 /// What a shared change sends besides the task's title, notes, date, rule and priority: the parent of
-/// a new subtask, the planning fields, labels, location, duration and assignee, or a comment.
+/// a new, deleted or restored subtask, the planning fields, labels, location, duration and assignee, or
+/// a comment.
 private struct DisclosureDetails: View {
     let request: SharedDisclosurePrompt.Presentation
 
@@ -849,6 +856,12 @@ private struct DisclosureDetails: View {
         if let parent = request.parent {
             LabeledContent {
                 Text(verbatim: parent).privacySensitive()
+            } label: {
+                Text("Parent task", tableName: "AccountUnlock")
+            }
+        } else if request.leavesParent {
+            LabeledContent {
+                Text("None", tableName: "TaskDetail")
             } label: {
                 Text("Parent task", tableName: "AccountUnlock")
             }

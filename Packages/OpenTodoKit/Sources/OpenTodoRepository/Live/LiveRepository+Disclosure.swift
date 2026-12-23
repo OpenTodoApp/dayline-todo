@@ -17,6 +17,10 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         case redoMoveTaskAcrossScopes
         case editTaskText(notes: String?)
         case createSharedTask(notes: String?)
+        /// A task of the shared project that goes to the Trash for all its members, with its
+        /// notes. A task that comes back is ``createSharedTask(notes:)`` with only its
+        /// `deleted_at` written.
+        case deleteTask(notes: String?)
         /// The user's own comment on a shared task, with its text: a new one, one they
         /// delete, and a deleted one that comes back.
         case addComment(body: String)
@@ -48,6 +52,17 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         }
     }
 
+    /// A task as it is stored while the user is asked: every modelled field and server fact.
+    package struct Contents: Hashable, Sendable {
+        private let fields: [Data]
+        private let facts: TaskServerFacts
+
+        package init(_ task: TaskItem) {
+            fields = TaskField.allCases.map { $0.value(of: task) }
+            facts = task.serverFacts
+        }
+    }
+
     package var operation: Operation
     /// The local account, its server and the server user its own sign-in proved.
     package var accountID: String
@@ -72,9 +87,13 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     /// or logging of field values. Generated IDs and times are fixed for both plans.
     package var contentRevision: [FieldWrite]
     package var names = Names()
-    /// The repeat rule of a series whose dates this change moves, or which it restores,
-    /// without writing the rule. A rule the change writes is in ``contentRevision``.
+    /// The repeat rule of a series whose dates this change moves, or which it deletes or
+    /// restores, without writing the rule. A rule the change writes is in ``contentRevision``.
     package var keptRule: String?
+    /// The tasks a deletion takes away or a restore brings back, which ``contentRevision``
+    /// doesn't show: it only holds their `deleted_at`. Binds the answer like everything else
+    /// here, is never shown in full and lives no longer than the request.
+    package var contents: [Contents] = []
 }
 
 /// Shows ``SharedDisclosureRequest`` to the user and returns `true` only for an explicit

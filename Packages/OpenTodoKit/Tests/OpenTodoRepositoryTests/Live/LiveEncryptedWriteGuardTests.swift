@@ -217,7 +217,7 @@ struct LiveEncryptedWriteGuardTests {
         case dueWithReminder, deadlineWithReminder
         case createRepeating, startRepeating, changeRepeat
         case addComment, reservedTitle
-        case sharedDelete, sharedPosition, sharedSection, sharedMixed, sharedRepeat
+        case sharedPosition, sharedSection, sharedMixed, sharedRepeat
         case intoSharedParent
 
         var personal: Bool {
@@ -270,8 +270,6 @@ struct LiveEncryptedWriteGuardTests {
         case .reservedTitle:
             // Not an encrypted value, but the transport refuses the prefix.
             return (update("own", TaskChanges(title: .init(old: own.title, new: "enc: cables"))), .encryptedValue)
-        case .sharedDelete:
-            return (.delete(theirs), .readOnlyProject)
         case .sharedPosition:
             return (update("theirs", TaskChanges(position: .init(old: theirs.position, new: 5))), .readOnlyProject)
         case .sharedSection:
@@ -424,20 +422,26 @@ struct LiveEncryptedWriteGuardTests {
         #expect(try await sent(h).contains { $0.field == "today_manual_order" })
     }
 
-    @Test("A note append and a restore from the Trash are refused in a shared project only")
+    @Test("A note append is refused in a shared project only, where a restore from the Trash asks")
     func appendAndRestore() async throws {
-        let (h, repository, _) = try await session()
+        let (h, repository, asked) = try await session()
         let before = try await stored(h)
         await #expect(throws: NoteAppendError.notAllowed) {
             try await repository.appendToNote("theirs", text: "Two coats", appendID: UUID().uuidString.lowercased())
         }
-        await #expect(throws: TrashRestoreError.forbidden) { try await repository.restore(.task("gone")) }
         #expect(try await stored(h) == before)
 
         try await repository.appendToNote("own", text: "Bring the card", appendID: UUID().uuidString.lowercased())
         try await repository.restore(.task("binned"))
         #expect(try await h.task("binned")?.isDeleted == false)
         #expect(try await sent(h).count == 2)
+        #expect(await asked.requests.isEmpty)
+
+        try await repository.restore(.task("gone"))
+        #expect(try await h.task("gone")?.isDeleted == false)
+        #expect(await asked.requests.map(\.taskID) == ["gone"])
+        #expect(try await stored(h).intents.map(\.entity.id) == ["gone"])
+        #expect(try await sent(h).count == 3)
 
         let (ordinary, plain, _) = try await session(encrypted: false)
         try await plain.appendToNote("theirs", text: "Two coats", appendID: UUID().uuidString.lowercased())
