@@ -3,6 +3,7 @@
 #if os(iOS) || os(macOS)
 import Foundation
 import OpenTodoExtensionBridge
+import OpenTodoModel
 import Testing
 
 /// Stands in for Extensions/Shared/AppGroup.swift, which needs the extension's Info.plist.
@@ -183,6 +184,128 @@ struct ShareModelTests {
         #expect(!model.isSaved)
         #expect(container.queuedCommands().isEmpty)
         #expect(sheet.completions == 0)
+    }
+
+    /// Issue #81: with the app's public key in the folder, Save works for an encrypted account too.
+    @Test("An encrypted account with a key: Save seals one task, closes the sheet and leaves no readable text")
+    func sealedSave() async throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        let key = ShareInboxKey()
+        try container.writeState(.withheld)
+        try container.publishShareInbox(key.address(for: "account-1"))
+        let sheet = FakeShareSheet()
+        let model = ShareModel(context: sheet, container: container)
+        await model.load()
+        #expect(model.phase == .editing)
+        #expect(model.isSealed)
+        #expect(model.copiesOnThisDeviceOnly)
+        #expect(!model.offersCopyAfterFailure)
+
+        model.save()
+        model.save()
+        #expect(model.isSaved)
+        #expect(sheet.completions == 1)
+        #expect(container.queuedCommands().isEmpty)
+        let shares = container.sealedShares(for: "account-1")
+        #expect(shares.count == 1)
+        guard case let .create(_, title, _) = shares.first.flatMap({ key.open($0, for: "account-1") })?.action else {
+            Issue.record("Expected a new task")
+            return
+        }
+        #expect(title == "Read later")
+        try expectNoText("Read later", in: container)
+        #expect(container.takeOpenRequest(now: Date()) == nil)
+    }
+
+    @Test("A sealed save that fails can be tried again or copied, and the retry adds one task")
+    func sealedRetry() async throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        try container.writeState(.withheld)
+        try container.publishShareInbox(ShareInboxKey().address(for: "account-1"))
+        // A file where the folder belongs: nothing can be written into it.
+        try Data().write(to: container.url.appendingPathComponent("sealed"))
+        let sheet = FakeShareSheet()
+        let model = ShareModel(context: sheet, container: container)
+        await model.load()
+        model.save()
+        #expect(model.saveFailed)
+        #expect(model.offersCopyAfterFailure)
+        #expect(model.canSave)
+        #expect(sheet.completions == 0)
+        try expectNoText("Read later", in: container)
+        model.draftCopied()
+        #expect(container.takeOpenRequest(now: Date())?.place == .quickAdd)
+
+        try FileManager.default.removeItem(at: container.url.appendingPathComponent("sealed"))
+        model.save()
+        #expect(!model.offersCopyAfterFailure)
+        #expect(sheet.completions == 1)
+        #expect(container.sealedShares(for: "account-1").count == 1)
+    }
+
+    enum Change: CaseIterable { case withdrawn, unencrypted, otherAccount, signedOut }
+
+    @Test("A sheet that said the task is encrypted never saves it as plain text", arguments: Change.allCases)
+    func sealedDestinationChanged(change: Change) async throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        try container.writeState(.withheld)
+        try container.publishShareInbox(ShareInboxKey().address(for: "account-1"))
+        let sheet = FakeShareSheet()
+        let model = ShareModel(context: sheet, container: container)
+        await model.load()
+        switch change {
+        case .withdrawn: try container.withdrawShareInbox()
+        case .unencrypted: try container.writeState(todayState(account: "account-1", items: []))
+        case .otherAccount: try container.writeState(todayState(account: "account-2", items: []))
+        case .signedOut: try container.writeState(.signedOut)
+        }
+        model.save()
+        let isSameAccount = change == .withdrawn || change == .unencrypted
+        #expect(model.phase == (isSameAccount ? .appOnly : .accountChanged))
+        #expect(model.draftText == "Read later")
+        #expect(model.copiesOnThisDeviceOnly)
+        #expect(sheet.completions == 0)
+        #expect(container.queuedCommands().isEmpty)
+        try expectNoText("Read later", in: container)
+    }
+
+    @Test("The account turned out to be encrypted while the sheet was open: sealed, and held to its limit")
+    func sealedMeanwhile() async throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        try container.writeState(todayState(account: "account-1", items: []))
+        let model = ShareModel(context: FakeShareSheet(), container: container)
+        await model.load()
+        #expect(!model.isSealed)
+        // Fits an ordinary account, but no encrypted one.
+        model.notes = String(repeating: "a", count: 60_000)
+        #expect(model.canSave)
+        try container.writeState(.withheld)
+        try container.publishShareInbox(ShareInboxKey().address(for: "account-1"))
+        model.save()
+        #expect(!model.isSaved)
+        #expect(model.fieldsTooLong == [.notes])
+        #expect(model.canShorten)
+        model.shortenToFit()
+        model.save()
+        #expect(model.isSaved)
+        #expect(container.queuedCommands().isEmpty)
+        #expect(container.sealedShares(for: "account-1").count == 1)
+    }
+
+    /// No file under the folder holds `text`.
+    private func expectNoText(_ text: String, in container: SharedContainer) throws {
+        for file in try #require(FileManager.default.subpaths(atPath: container.url.path)) {
+            let data = (try? Data(contentsOf: container.url.appendingPathComponent(file))) ?? Data()
+            #expect(!String(decoding: data, as: UTF8.self).contains(text), "\(file)")
+        }
     }
 
     @Test("Copying an ordinary account's draft asks nothing of the app")

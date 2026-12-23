@@ -20,6 +20,10 @@ enum AppIntegrationPrivacy {
 
     /// Hands the policies of `session`'s open account to every integration (`nil`: fixture data).
     static func apply(for session: AccountSession?) {
+        // First, so a locked account's sealed shares are not opened any more. The share sheet may
+        // seal new ones only for an account that was unlocked; it never reads anything.
+        session?.settleShareInbox()
+        AppExtensionLink.shared.applyShareInbox(session?.sealedShareReader())
         // The encrypted account database may contain decrypted registers, even before its first
         // exchange. Withhold all integration reads and writes for the whole session.
         apply(

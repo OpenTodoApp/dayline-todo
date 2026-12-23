@@ -16,6 +16,16 @@ public enum SyncValueSize {
     public static let maximumBytes = 64 * 1_024
     /// The most bytes a document field (`notes_doc`) may take: 262,144.
     public static let maximumDocumentBytes = 256 * 1_024
+    /// The most bytes a text may take, encoded, so that it still fits into ``maximumBytes`` once
+    /// an encrypted account has encrypted it: 49,111. Text shared to such an account is checked
+    /// with it before it is sealed for the app (OpenTodoExtensionBridge's `SealedShare`).
+    ///
+    /// The encrypted value is a prefix of 7 bytes and the unpadded base64url of the text's UTF-8
+    /// bytes with at most 36 more (nonce, tag and, in the second format, a time stamp). Of
+    /// ``maximumBytes`` with its two quotes that leaves 49,109 bytes of text, and the two quotes
+    /// counted here. A text with many quotes or line breaks reaches this limit a little early:
+    /// they count twice here, but once when they are encrypted.
+    public static let maximumBytesBeforeEncryption = 49_111
 
     /// `text` as JSON, as an op value carries it.
     public static func encoded(_ text: String) -> Data {
@@ -77,10 +87,14 @@ public enum TaskTextField: String, CaseIterable, Hashable, Sendable {
 
     /// The fields among `title` and `notes` that are too long to sync, title first. Each is
     /// measured exactly as given; no notes are sent as an empty text.
-    public static func tooLongToSync(title: String, notes: String?) -> [TaskTextField] {
+    /// - Parameter maximumBytes: the most one value may take:
+    ///   ``SyncValueSize/maximumBytesBeforeEncryption`` for an encrypted account.
+    public static func tooLongToSync(
+        title: String, notes: String?, maximumBytes: Int = SyncValueSize.maximumBytes
+    ) -> [TaskTextField] {
         var fields: [TaskTextField] = []
-        if !SyncValueSize.fits(title) { fields.append(.title) }
-        if let notes, !SyncValueSize.fits(notes) { fields.append(.notes) }
+        if !SyncValueSize.fits(title, maximumBytes: maximumBytes) { fields.append(.title) }
+        if let notes, !SyncValueSize.fits(notes, maximumBytes: maximumBytes) { fields.append(.notes) }
         return fields
     }
 }
@@ -90,7 +104,12 @@ extension TaskDraft {
     /// sends them (``TaskItem/init(draft:id:createdAt:)``): the title trimmed, the notes as
     /// they are. Empty when the task can be sent whole.
     public var fieldsTooLongToSync: [TaskTextField] {
-        TaskTextField.tooLongToSync(title: trimmedTitle, notes: notes)
+        fieldsTooLongToSync(maximumBytes: SyncValueSize.maximumBytes)
+    }
+
+    /// ``fieldsTooLongToSync`` where one value may take at most `maximumBytes`.
+    public func fieldsTooLongToSync(maximumBytes: Int) -> [TaskTextField] {
+        TaskTextField.tooLongToSync(title: trimmedTitle, notes: notes, maximumBytes: maximumBytes)
     }
 }
 

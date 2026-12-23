@@ -97,6 +97,14 @@ public struct ExtensionSaves: Sendable {
             since: baseline)
     }
 
+    /// Whether a save that is not sealed is waiting, or the queue cannot say: what has to be taken
+    /// in before another account opens. A sealed share (issue #81) can wait for this one's return.
+    var mayHaveUnsealed: Bool {
+        // The queue first, as below.
+        guard let waiting = container.unsealedCommandIDs(for: accountID) else { return true }
+        return !waiting.isSubset(of: takenIn())
+    }
+
     /// The queue first, the ledger after it: a save the intake removed from the queue in
     /// between is in the ledger by then.
     private static func pending(

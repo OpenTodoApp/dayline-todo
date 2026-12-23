@@ -1,0 +1,106 @@
+# Save to Inbox from the share sheet for an encrypted account
+
+Refs [#81](https://github.com/OpenTodoApp/dayline-todo/issues/81). Until now the share sheet of an encrypted account showed the text with Copy Text and had no Save. Now it can save the task: it encrypts the task on the device for the app alone, and the app adds it to the Inbox the next time this account is open and unlocked. Copy Text stays as the fallback. Ordinary accounts share as before.
+
+Status: written and parsed, **not yet built or run**. Nothing here was checked on a device. See [Not checked](#not-checked).
+
+## What must stay true
+
+- The extension gets no account key, no token and nothing that reads a task. It never sees existing content.
+- What is shared reaches the disk only encrypted: no title, note or web address in the App Group folder, the intake's ledger, an index, a log or a preview.
+- Only the app can open a share, and only while the same account is verified and unlocked.
+- If any of this can't be had, there is no Save. The sheet then shows the text to copy, as before.
+
+## How it works
+
+1. **Address.** After an unlock, the app makes a random Curve25519 key pair for this account and this purpose. It is not derived from the account's data key. The private key goes into the app's Keychain as `CredentialKind.shareInboxKey`. The app reads it back, and only then writes the public key and the account's local ID to `share-inbox.json` in the App Group folder.
+2. **Share.** While the folder says the account's content is withheld and an address is there, `shareDestination()` is `.sealedInbox`. Save seals the `ExtensionCommand` with HPKE (RFC 9180: X25519, HKDF-SHA256, ChaCha20-Poly1305) from CryptoKit and writes `sealed/<command ID>.json`. Each share has its own one-time key pair, whose private half is thrown away, so the extension can't read what it saved either.
+3. **Wait.** The file stays through a lock, a restart and a switch to another account. More shares can be saved while the account is locked.
+4. **Take in.** Once the account is unlocked, `ExtensionCommandIntake` opens its shares in memory, oldest first. Each one is stored in the account's encrypted database, recorded by ID in the ledger and then removed from the folder. The normal encrypted sync sends it.
+
+The envelope is bound to its purpose, its account and its command ID. Changing any of them makes it unreadable. The app also checks the content: it accepts only a new Inbox task, from the share sheet, for this account, under the ID on the envelope. A completion or a reopen is never accepted from there.
+
+### Who can do what
+
+| | Share extension | App |
+| --- | --- | --- |
+| Public key and local account ID | reads | writes, only while unlocked |
+| Private key | no access: it is in the app's Keychain access group | reads it for one pass, then drops it |
+| Sealing | through `queueSharedTask` | not used |
+| Opening | not reachable: the types are `package`, and the key is missing | only through `SealedShareReader` |
+
+The Keychain item has the same protection as the account's data key: this device only, readable while the device is unlocked, no iCloud sync. No entitlement changed, and no extension is signed for that access group.
+
+### When the address exists
+
+`AccountSession.settleShareInbox()` runs when an account opens or closes, when the encrypted session's status changes, and when the app becomes active.
+
+| Open account | Address | Waiting shares |
+| --- | --- | --- |
+| Encrypted, unlocked | made or kept | taken in |
+| Encrypted, locked, not verified yet or paused | an earlier one of this account stays, none is made | stay sealed |
+| Encrypted, blocked | removed | stay sealed |
+| Ordinary, or none | removed | stay sealed for their account |
+| Signed out | removed, and refused from then on | deleted, with the key |
+
+After a switch away and back, sharing works again after the next unlock. The key is the same, so earlier shares still open.
+
+## When something goes wrong
+
+| Case | Result |
+| --- | --- |
+| The account changed while the sheet was open | Nothing is saved. The sheet says so and keeps the text. |
+| The address was removed while the sheet was open | Nothing is saved. The sheet changes to Copy Text. This is checked again under the folder's lock. |
+| The account turned out not to be encrypted any more | A sheet that promised encryption never queues plain text. It offers the copy. |
+| Save is tapped again after an error | Same task ID and command ID, so the file is replaced. A second task can't appear. |
+| The write fails | The error is shown, with Copy Text below it. |
+| The write is interrupted | Files are written atomically and hold only ciphertext. Leftovers are cleaned up the next time the app publishes the address or an account signs out. |
+| The same share arrives twice, or the app ends before the file is removed | The ledger knows the ID. Without the ledger, the task ID that is already in the database prevents a second task. |
+| The account is locked, or another one opens, during the intake | The session is asked before each share. A write that already began finishes, and the rest stays sealed. |
+| The database or the ledger can't be written | The file stays and the next pass tries again. |
+| The device is locked, so the Keychain can't be read | The address stays, because the key is safe. Nothing is opened until later. |
+| Any other Keychain error, or a damaged key | The address goes and the sheet offers the copy. An existing item is never replaced, because it may still open waiting shares. |
+| The text is too long | Encrypted values grow, so the limit is 49,111 bytes instead of 65,536 (`SyncValueSize.maximumBytesBeforeEncryption`). The sheet offers Shorten to Fit and Copy Text. |
+| The title or note starts with `enc:` | The app's encryption refuses such text, so the sheet offers the copy. |
+
+**Sign-out.** The question counts sealed shares without opening them. If another one is saved while the question is open, the app asks again with the new number. After confirmation the account is retired in the folder under the same lock, so no later share can land. Its shares, address and key are deleted.
+
+**Switching accounts.** Sealed shares don't block a switch, unlike saves in the plain queue. Only their own account can open them, so they wait for its return.
+
+## Limits
+
+- **Visible in the App Group folder:** the account's random local ID, the public key, and the number, times and size of the shares. The size reveals roughly how long the text is.
+- **No proof of who sealed a share.** Anyone who can write to the App Group folder has the public key and could add an Inbox task. Such a writer could also replace the address with their own and read later shares, until the app writes its own address back. That takes code running as Dayline or one of its extensions, or other write access to the folder. The path can't read, change or complete existing tasks.
+- **One key per sign-in.** It isn't replaced over time. Someone who gets the private key can open shares that are still waiting and any copies of earlier files.
+- **A lost key can't be recovered.** Shares sealed to it stay in the folder and are counted at sign-out, but the app has no screen for them. The intake reports their IDs as `unopened`. Text that the encrypted account can't send stays the same way, as `needsEditing`.
+- **Encryption turned off on the server:** shares that are still sealed are not converted. They stay until sign-out.
+- **The app is closed during a switch:** the previous account's address can remain until the next launch. Shares saved then are sealed for that account, and wait for it.
+- **Memory** isn't wiped. The text is in the extension while the sheet is open and in the app during the intake.
+- **Copy Text** still puts readable text on this device's clipboard.
+- **Builds without the Keychain entitlement,** such as local Mac debug builds, may not be able to store the key. They then offer the copy only.
+
+## Tests
+
+| Suite | Covers |
+| --- | --- |
+| `SealedShareTests` | envelope: round trip, binding to key, account and ID, only new tasks, damaged addresses |
+| `SealedShareFolderTests` | folder: no readable text, retry, stale address, failed and interrupted writes, damaged files, counting, sign-out, size limit |
+| `ShareModelTests` | sheet: save, retry, account or address changed meanwhile, copy fallback |
+| `SealedShareIntakeTests` | intake: order, lock before and during a pass, duplicates with and without the ledger, failed writes, other accounts, lost key |
+| `EncryptedShareInboxTests` | session with real database files: address only after an unlock, restart, server switch, sign-out, Keychain errors. Every file is searched for the shared text. |
+| `EncryptionTests`, `CredentialStoreTests` | the size limit against the real encryption in both formats, and the protection of the new Keychain item |
+
+### Not checked
+
+- No build, type check or test run. Every changed Swift file was parsed, and the repository's lint ran.
+- The real Keychain, a locked device, the share sheet on iPhone, iPad and Mac, and VoiceOver.
+- The translations of the two new strings, by native speakers.
+
+## Texts that still describe the old behavior
+
+These say that an encrypted account can only copy from the share sheet. They were left alone here and need an update before release:
+
+- the help guide (`widgets-siri-share.md` and `privacy.md`, 16 languages)
+- `docs/architecture.md` ("An encrypted account" and the table of files in the App Group folder)
+- `docs/account-data-privacy-1.1.md` ("Widgets and Share")
+- the privacy page on the website and the App Store notes, if they mention it

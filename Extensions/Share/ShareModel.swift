@@ -9,9 +9,13 @@ import UniformTypeIdentifiers
 
 /// The Share extension's state ("Save as task", WP-51): reads what the share sheet hands
 /// over, offers it as an Inbox task to confirm, and queues it in the App Group folder for the
-/// app (``SharedContainer/queueSharedTask(_:at:shownFor:taskID:commandID:)``). The app stores it in the
-/// account's Inbox and sends it, like a widget completion; the extension holds no
-/// credentials, uses no network and opens no database.
+/// app (``SharedContainer/queueSharedTask(_:at:shownFor:sealedOnly:taskID:commandID:)``). The app
+/// stores it in the account's Inbox and sends it, like a widget completion; the extension holds
+/// no credentials, uses no network and opens no database.
+///
+/// For an encrypted account the queued task is sealed, so that only the app can read it (issue
+/// #81, ``isSealed``). While the app offers no key for that, there is no Save: the draft can be
+/// copied into a new task in the app.
 ///
 /// What becomes the title and the notes is ``SharedTaskDraft`` (tested on Linux). A draft too
 /// long to sync, as shared or as edited, stays whole on screen and cannot be saved until it is
@@ -27,8 +31,9 @@ final class ShareModel {
         case signedOut
         /// The app's state is of another build: open the app once.
         case openAppFirst
-        /// The signed-in account's content stays in the app (issue #81): nothing shared may be
-        /// written to the shared folder. The draft is on screen to copy into the app.
+        /// The signed-in account's content stays in the app (issue #81) and the share cannot be
+        /// sealed for it: nothing shared may be written to the shared folder. The draft is on
+        /// screen to copy into the app.
         case appOnly
         /// Neither text nor a web address was shared.
         case nothingToSave
@@ -45,6 +50,9 @@ final class ShareModel {
     /// The task is queued and the sheet is closing. It stays on screen and takes taps for a
     /// moment, so from here on neither Save nor Cancel does anything.
     private(set) var isSaved = false
+    /// The sheet opened for an encrypted account (issue #81): Save seals the task for the app
+    /// and never queues it as plain text, and a copy stays on this device's clipboard.
+    private(set) var isSealed = false
 
     private let context: NSExtensionContext?
     private let container: SharedContainer?
@@ -52,6 +60,8 @@ final class ShareModel {
     @ObservationIgnored private var destination: SharedAccount?
     /// The web addresses that were shared: Shorten to Fit keeps them in the notes.
     @ObservationIgnored private var addresses: [URL] = []
+    /// The most bytes the title or the notes may take where the sheet saves to.
+    private var maximumTextBytes = ShareDestination.signedOut.maximumTextBytes
     /// One sheet saves one task: every attempt uses the same IDs, so a retry replaces what a
     /// failed attempt may have left in the queue instead of adding a second task.
     private let taskID = TaskID.generate()
@@ -64,7 +74,7 @@ final class ShareModel {
 
     /// The draft as the user edited it.
     var draft: SharedTaskDraft {
-        SharedTaskDraft(title: title, notes: notes, addresses: addresses)
+        SharedTaskDraft(title: title, notes: notes, addresses: addresses, maximumTextBytes: maximumTextBytes)
     }
 
     /// The fields too long to sync as they read now, title first: what was shared, then every
@@ -89,12 +99,24 @@ final class ShareModel {
         phase == .editing && !isSaved && draft.canSave
     }
 
+    /// A share could not be sealed or written for an encrypted account: besides trying again,
+    /// the text can be copied into a new task in the app, as when there is no Save.
+    var offersCopyAfterFailure: Bool {
+        phase == .editing && isSealed && saveFailed && !isSaved
+    }
+
+    /// Copy Text keeps the draft on this device: the account's content stays in the app.
+    var copiesOnThisDeviceOnly: Bool {
+        isSealed || phase == .appOnly
+    }
+
     /// Checks the account first (a signed-out device says so at once), then reads the items.
     func load() async {
         guard phase == .loading else { return }
         let shown: Phase
         // A build without the App Group (unsigned) cannot reach the app: as signed out.
-        switch container?.shareDestination() ?? .signedOut {
+        let target = container?.shareDestination() ?? .signedOut
+        switch target {
         case .signedOut:
             phase = .signedOut
             return
@@ -108,7 +130,12 @@ final class ShareModel {
             // nothing (issue #60).
             destination = account
             shown = .editing
+        case let .sealedInbox(account):
+            destination = account
+            isSealed = true
+            shown = .editing
         }
+        maximumTextBytes = target.maximumTextBytes
         let items = await Self.read(context?.inputItems ?? [])
         guard let draft = SharedTaskDraft(items: items) else {
             phase = .nothingToSave
@@ -125,7 +152,7 @@ final class ShareModel {
     /// unlocked. The request names neither the text nor an account; without it the user opens
     /// Quick Add.
     func draftCopied() {
-        guard phase == .appOnly else { return }
+        guard phase == .appOnly || offersCopyAfterFailure else { return }
         try? container?.requestOpen(.quickAdd, at: Date())
     }
 
@@ -145,7 +172,8 @@ final class ShareModel {
         saveFailed = false
         do {
             switch try container.queueSharedTask(
-                draft, at: Date(), shownFor: destination, taskID: taskID, commandID: commandID)
+                draft, at: Date(), shownFor: destination, sealedOnly: isSealed, taskID: taskID,
+                commandID: commandID)
             {
             case .queued:
                 isSaved = true
@@ -157,13 +185,16 @@ final class ShareModel {
                 phase = .accountChanged
             case .openAppFirst:
                 phase = .openAppFirst
-            // The app withheld the account's content while the sheet was open.
+            // The app withheld the account's content while the sheet was open, or an encrypted
+            // account's share can't be sealed any more.
             case .appOnly:
                 phase = .appOnly
-            // Save is off for these, so only a draft changed in between gets here: it stays on
-            // screen, saying why.
-            case .titleMissing, .tooLong:
+            // Save is off for these, so only a draft changed in between gets here, or an account
+            // that is encrypted by now and takes less: it stays on screen, saying why.
+            case .titleMissing:
                 break
+            case .tooLong:
+                maximumTextBytes = container.shareDestination().maximumTextBytes
             }
         } catch {
             saveFailed = true

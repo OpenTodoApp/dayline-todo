@@ -142,6 +142,29 @@ struct EncryptionTests {
         }
     }
 
+    /// What the share sheet checks before it seals a text for the app (issue #81): a longer one
+    /// would hold back everything else the account has to send.
+    @Test("A text within the limit before encryption fits the server's limit in both formats")
+    func limitBeforeEncryption() throws {
+        let cipher = try EncryptedContent(key: SymmetricKey(size: .bits256))
+        let op = SyncOp(
+            id: "a", entity: "task", entityId: "t", field: "description", value: .null, ts: 1, device: "d")
+        let longest = String(repeating: "a", count: SyncValueSize.maximumBytesBeforeEncryption - 2)
+        #expect(SyncValueSize.fits(longest, maximumBytes: SyncValueSize.maximumBytesBeforeEncryption))
+        #expect(try SyncValueSize.fits(cipher.seal(longest, for: op, format: .v1)))
+        #expect(try SyncValueSize.encodedBytes(of: cipher.seal(longest, for: op, format: .v2)) == 65_536)
+        #expect(!SyncValueSize.fits(longest + "a", maximumBytes: SyncValueSize.maximumBytesBeforeEncryption))
+        #expect(try !SyncValueSize.fits(cipher.seal(longest + "a", for: op, format: .v2)))
+        // Characters that count twice as sent, and characters of several bytes.
+        for unit in ["\n", "\"", "ä", "字", "🔏"] {
+            let text = SyncValueSize.longestFittingPrefix(
+                of: String(repeating: unit, count: 50_000),
+                maximumBytes: SyncValueSize.maximumBytesBeforeEncryption)
+            #expect(!text.isEmpty)
+            #expect(try SyncValueSize.fits(cipher.seal(text, for: op, format: .v2)))
+        }
+    }
+
     @Test("Reject wrong keys, unknown versions and ambiguous bindings")
     func wrongAccount() throws {
         var op = SyncOp(id: "a", entity: "task", entityId: "t", field: "title", value: .null, ts: 1, device: "d")

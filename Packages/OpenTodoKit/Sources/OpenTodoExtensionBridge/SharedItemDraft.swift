@@ -54,11 +54,17 @@ public struct SharedTaskDraft: Hashable, Sendable {
     public var notes: String?
     /// The web addresses that were shared, in order: ``shortenedToFit()`` keeps them.
     public var addresses: [URL]
+    /// The most bytes the title or the notes may take as they are sent (``SyncValueSize``):
+    /// ``ShareDestination/maximumTextBytes`` of where the draft goes.
+    public var maximumTextBytes: Int
 
-    public init(title: String, notes: String?, addresses: [URL] = []) {
+    public init(
+        title: String, notes: String?, addresses: [URL] = [], maximumTextBytes: Int = SyncValueSize.maximumBytes
+    ) {
         self.title = title
         self.notes = notes
         self.addresses = addresses
+        self.maximumTextBytes = maximumTextBytes
     }
 
     /// The draft for `items`, its notes whole; `nil` when they hold neither text nor a web address.
@@ -67,6 +73,7 @@ public struct SharedTaskDraft: Hashable, Sendable {
         self.title = contents.title
         self.notes = contents.body.isEmpty ? nil : contents.body
         self.addresses = contents.urls
+        self.maximumTextBytes = SyncValueSize.maximumBytes
     }
 
     /// The title for `items` and the text for their notes; `nil` when they hold neither text
@@ -140,13 +147,15 @@ public struct SharedTaskDraft: Hashable, Sendable {
 
     /// The fields too long to sync as the app would store and send them, title first; empty
     /// when the task reaches the server whole.
-    public var fieldsTooLongToSync: [TaskTextField] { taskDraft.fieldsTooLongToSync }
+    public var fieldsTooLongToSync: [TaskTextField] {
+        taskDraft.fieldsTooLongToSync(maximumBytes: maximumTextBytes)
+    }
 
     /// Can be saved: the title is not blank, and the title and the notes fit into what the
     /// server takes (``fieldsTooLongToSync``).
     public var canSave: Bool {
         let task = taskDraft
-        return task.canSave && task.fieldsTooLongToSync.isEmpty
+        return task.canSave && task.fieldsTooLongToSync(maximumBytes: maximumTextBytes).isEmpty
     }
 
     /// The draft with each text that is too long to sync shortened so it fits, when the user
@@ -161,38 +170,40 @@ public struct SharedTaskDraft: Hashable, Sendable {
     public func shortenedToFit() -> SharedTaskDraft {
         let task = taskDraft
         var draft = self
-        if !SyncValueSize.fits(task.trimmedTitle) {
-            draft.title = Self.titleToFit(task.trimmedTitle)
+        if !SyncValueSize.fits(task.trimmedTitle, maximumBytes: maximumTextBytes) {
+            draft.title = Self.titleToFit(task.trimmedTitle, maximumBytes: maximumTextBytes)
         }
-        if let notes = task.notes, !SyncValueSize.fits(notes) {
-            draft.notes = Self.notesToFit(notes, keeping: addresses)
+        if let notes = task.notes, !SyncValueSize.fits(notes, maximumBytes: maximumTextBytes) {
+            draft.notes = Self.notesToFit(notes, keeping: addresses, maximumBytes: maximumTextBytes)
         }
         return draft
     }
 
-    static func titleToFit(_ title: String) -> String {
+    static func titleToFit(_ title: String, maximumBytes: Int = SyncValueSize.maximumBytes) -> String {
         let (short, _) = shortened(oneLine(title) ?? "")
-        if SyncValueSize.fits(short) { return short }
+        if SyncValueSize.fits(short, maximumBytes: maximumBytes) { return short }
         // Characters of extreme size (a letter with thousands of accents): as many whole ones
         // as fit, then "…".
         let ellipsis = "…"
-        let room = SyncValueSize.maximumBytes - ellipsis.utf8.count
+        let room = maximumBytes - ellipsis.utf8.count
         return SyncValueSize.longestFittingPrefix(of: short, maximumBytes: room) + ellipsis
     }
 
-    static func notesToFit(_ notes: String, keeping addresses: [URL]) -> String {
+    static func notesToFit(
+        _ notes: String, keeping addresses: [URL], maximumBytes: Int = SyncValueSize.maximumBytes
+    ) -> String {
         // Never restore a link that the user removed while editing the imported draft.
         let urls = addresses.map(\.absoluteString).filter { notes.contains($0) }
         // Room for the addresses below the text: a blank line, then one address a line.
         let room = urls.isEmpty ? 0 : SyncValueSize.encodedBytes(of: "\n\n" + urls.joined(separator: "\n")) - 2
-        var text = SyncValueSize.longestFittingPrefix(of: notes, maximumBytes: SyncValueSize.maximumBytes - room)
+        var text = SyncValueSize.longestFittingPrefix(of: notes, maximumBytes: maximumBytes - room)
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let missing = urls.filter { !text.contains($0) }
         if !missing.isEmpty {
             text += (text.isEmpty ? "" : "\n\n") + missing.joined(separator: "\n")
         }
         // Only addresses longer than a note can hold still need cutting.
-        return SyncValueSize.longestFittingPrefix(of: text)
+        return SyncValueSize.longestFittingPrefix(of: text, maximumBytes: maximumBytes)
     }
 
     // MARK: - Text rules
@@ -265,6 +276,10 @@ public struct SharedTaskDraft: Hashable, Sendable {
 public enum ShareDestination: Hashable, Sendable {
     /// The Inbox of the signed-in account.
     case inbox(SharedAccount)
+    /// The Inbox of an encrypted account (issue #81): the task is sealed, so that only the app
+    /// can read it, and waits until the app is open with this account unlocked. The app offers
+    /// it while its account's content is withheld and after it was verified and unlocked once.
+    case sealedInbox(SharedAccount)
     /// No account is signed in on this device (or the app has not run since it was
     /// installed): nothing is queued for nobody. The extension says to open OpenTodo and sign in.
     case signedOut
@@ -272,14 +287,22 @@ public enum ShareDestination: Hashable, Sendable {
     /// from different builds during an update): the extension says to open OpenTodo first.
     case openAppFirst
     /// The signed-in account's content stays in the app (``SharedTodayState/withheld``, issue
-    /// #81), so nothing shared is written to the shared folder. The extension shows the text to
-    /// copy into a new task in the app.
+    /// #81) and there is no key to seal a share to, so nothing shared is written to the shared
+    /// folder. The extension shows the text to copy into a new task in the app.
     case appOnly
+
+    /// The most bytes a title or notes saved there may take, measured as ``SyncValueSize`` does.
+    /// An encrypted account's texts grow when the app encrypts them for the server.
+    public var maximumTextBytes: Int {
+        guard case .sealedInbox = self else { return SyncValueSize.maximumBytes }
+        return SyncValueSize.maximumBytesBeforeEncryption
+    }
 }
 
 /// The outcome of saving a shared task.
 public enum ShareSaveResult: Hashable, Sendable {
-    /// Queued for the app, which stores it in the account's Inbox and sends it.
+    /// Queued for the app, sealed for an encrypted account. The app stores it in the account's
+    /// Inbox and sends it.
     case queued(ExtensionCommand)
     /// Nothing was queued: see ``ShareDestination``.
     case notSignedIn
@@ -301,9 +324,12 @@ extension SharedContainer {
     /// in the folder.
     public func shareDestination() -> ShareDestination {
         if let state = readState() {
-            // An account is signed in whose content stays in the app (issue #81): nothing is
-            // queued for it from here.
-            if state.isWithheld { return .appOnly }
+            // An account is signed in whose content stays in the app (issue #81): a share is
+            // sealed for it, or not saved from here at all. Never queued as plain text.
+            if state.isWithheld {
+                guard let address = shareInbox(during: state) else { return .appOnly }
+                return .sealedInbox(SharedAccount(id: address.accountID))
+            }
             guard let account = state.account, !isRetired(account.id) else { return .signedOut }
             return .inbox(account)
         }
@@ -321,29 +347,44 @@ extension SharedContainer {
     /// (``SharedContainer/enqueue(_:)``, audit 1): the sheet then keeps the draft.
     /// - Parameter shownFor: the account the share sheet opened for (``shareDestination()``
     ///   then); when another one is signed in by now, nothing is queued. `nil` skips the check.
+    /// - Parameter sealedOnly: the sheet said the task is encrypted
+    ///   (``ShareDestination/sealedInbox(_:)``): it is never queued as plain text, also when the
+    ///   account turned out not to be encrypted meanwhile.
     public func queueSharedTask(
-        _ draft: SharedTaskDraft, at date: Date, shownFor: SharedAccount? = nil, taskID: TaskID = .generate(),
-        commandID: CommandID = .generate()
+        _ draft: SharedTaskDraft, at date: Date, shownFor: SharedAccount? = nil, sealedOnly: Bool = false,
+        taskID: TaskID = .generate(), commandID: CommandID = .generate()
     ) throws -> ShareSaveResult {
         let account: SharedAccount
-        switch shareDestination() {
+        let destination = shareDestination()
+        var seals = false
+        switch destination {
         case let .inbox(signedIn): account = signedIn
+        case let .sealedInbox(signedIn):
+            account = signedIn
+            seals = true
         case .signedOut: return .notSignedIn
         case .openAppFirst: return .openAppFirst
         case .appOnly: return .appOnly
         }
         if let shownFor, shownFor != account { return .accountChanged }
+        if sealedOnly, !seals { return .appOnly }
         let task = draft.taskDraft
         guard task.canSave else { return .titleMissing }
         // Checked as the app sends it: a task queued here reaches the server whole.
-        let tooLong = task.fieldsTooLongToSync
+        let tooLong = task.fieldsTooLongToSync(maximumBytes: destination.maximumTextBytes)
         guard tooLong.isEmpty else { return .tooLong(tooLong) }
+        // The app would have to turn it down later, unseen: the text is there to copy now.
+        if seals, SealedShare.cannotCarry(task) { return .appOnly }
         let command = ExtensionCommand(
             id: commandID, accountID: account.id,
             action: .create(taskID: taskID, title: task.trimmedTitle, notes: task.notes), issuedAt: date,
             source: .share)
         do {
-            try enqueue(command, refusesWithheld: true)
+            if seals {
+                try enqueueSealed(command)
+            } else {
+                try enqueue(command, refusesWithheld: true)
+            }
         } catch SharedContainerError.accountSignedOut {
             return .notSignedIn
         } catch SharedContainerError.contentWithheld {
@@ -358,7 +399,8 @@ extension ExtensionCommand {
     /// title first, measured as the app's intake stores them (title and notes trimmed, empty
     /// notes none). Empty for every other action and for a task that reaches the server whole.
     ///
-    /// The Share sheet queues no such task since audit 7 (``SharedContainer/queueSharedTask(_:at:shownFor:taskID:commandID:)``),
+    /// The Share sheet queues no such task since audit 7
+    /// (``SharedContainer/queueSharedTask(_:at:shownFor:sealedOnly:taskID:commandID:)``),
     /// but one queued by an earlier build can still wait in the folder.
     public var fieldsTooLongToSync: [TaskTextField] {
         guard case let .create(_, title, notes) = action else { return [] }

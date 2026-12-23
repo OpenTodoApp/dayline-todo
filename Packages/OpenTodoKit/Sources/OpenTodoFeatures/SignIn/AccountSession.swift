@@ -510,10 +510,16 @@ public final class AccountSession {
         }
     }
 
+    #if canImport(CryptoKit)
+    /// Where the signed-in account keeps its key for sealed shares (``settleShareInbox()``).
+    var shareInboxKeys: ShareInboxKeyStore? { account.flatMap { manager.shareInboxKeys(for: $0.id) } }
+    #endif
+
     /// The signed-in account's saves in ``extensionContainer``, whether or not its database
-    /// is open; `nil` without a container or an account.
+    /// is open; `nil` without a container or an account. An encrypted account's too: its sealed
+    /// shares (issue #81) are counted without being opened, and go when it signs out.
     var extensionSaves: ExtensionSaves? {
-        guard contentExposure == .allowed, let extensionContainer, let account else { return nil }
+        guard let extensionContainer, let account else { return nil }
         return ExtensionSaves(
             container: extensionContainer, accountID: account.id.rawValue,
             ledgerFile: manager.dataFolder(for: account.id)?.extensionCommandLedger)
@@ -1058,13 +1064,14 @@ public final class AccountSession {
     /// Whether the extensions saved something for the open account that is not in its
     /// database. Resolve known pending saves before switching. This applies also to
     /// an account whose content they may not show, which can have saves from before.
+    /// Its sealed shares do not count (issue #81): only this account can ever open them, so they
+    /// wait for its return, and a locked account can still be left for another one.
     private var hasWaitingExtensionSaves: Bool {
         guard let extensionContainer, let account else { return false }
         let saves = ExtensionSaves(
             container: extensionContainer, accountID: account.id.rawValue,
             ledgerFile: manager.dataFolder(for: account.id)?.extensionCommandLedger)
-        let pending = saves.pending(since: saves.takenIn())
-        return pending.isUnknown || pending.count > 0
+        return saves.mayHaveUnsealed
     }
 
     /// Closes the open account and opens `stored`, which the manager made current.

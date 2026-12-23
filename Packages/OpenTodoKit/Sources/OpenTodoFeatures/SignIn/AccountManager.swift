@@ -344,6 +344,15 @@ public final class AccountManager: Sendable {
     /// Every stored account.
     public var accounts: [StoredAccount] { state.withLock { $0.list.accounts } }
 
+    #if canImport(CryptoKit)
+    /// Where `account` keeps its key for sealed shares (issue #81); `nil` for an account that is
+    /// not signed in here, so that nothing is stored for one whose sign-out deletes its items.
+    func shareInboxKeys(for account: AccountID) -> ShareInboxKeyStore? {
+        guard accounts.contains(where: { $0.id == account }) else { return nil }
+        return ShareInboxKeyStore(credentials: credentials, account: account)
+    }
+    #endif
+
     /// Whether a signed-out account's credentials or data could not be deleted yet
     /// (``PendingSignOut``).
     public var hasPendingSignOut: Bool { state.withLock { !$0.list.pendingSignOuts.isEmpty } }
