@@ -1,10 +1,8 @@
-<!-- keywords: mitteilung, benachrichtigung, hinweis, später erinnern, ort, ankommen, verlassen, badge, push, standort -->
+<!-- keywords: mitteilung, benachrichtigung, hinweis, später erinnern, ort, ankommen, verlassen, badge, push, standort, dringlich, fokus, verschlüsseltes konto -->
 
 # An Aufgaben erinnern lassen
 
 Dayline zeigt die Erinnerungen deiner Aufgaben als Mitteilungen. Auf dem iPhone kann es dich auch an einem Ort erinnern. Beides ist aus, bis du es einschaltest.
-
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, nennen seine Erinnerungen nie die Aufgabe, und Ortserinnerungen bleiben aus. Entsperre das Konto nach jedem Start von Dayline. Bis dahin werden keine neuen Erinnerungen geplant, und das App-Symbol zeigt keine Zahl. Gespeicherte Erinnerungen siehst du in der Aufgabe, kannst sie in Dayline aber nicht hinzufügen, ändern oder entfernen. Verwende dafür die OpenTodo-Web-App. Ändere dort auch das Datum oder die Deadline einer Aufgabe, wenn sich dadurch eine Erinnerung verschieben würde, denn Dayline speichert diese Änderung nicht.
 
 ## Zu einer Uhrzeit
 
@@ -18,6 +16,16 @@ Wenn du dich später erinnern lässt, bleibt die Aufgabe unverändert. Ist **Auf
 
 Schalte **Aufgabentitel anzeigen** aus, wenn andere deinen Bildschirm sehen können. Dann steht in Mitteilungen nur, dass es eine Erinnerung gibt und wann die Aufgabe fällig ist. Mitteilungen zu geteilten Aufgaben zeigen dann nur „Eine geteilte Aufgabe“.
 
+## Erinnerungen während eines Fokus
+
+Mit **Dringliche Mitteilungen** können Erinnerungen zu einer von dir festgelegten Uhrzeit sofort erscheinen, auch während eines Fokus. Den Schalter findest du unter **Einstellungen** › **Mitteilungen**. Er ist anfangs aus, gilt nur für dieses Gerät und lässt sich nur ändern, solange **Erinnerungen** eingeschaltet ist.
+
+- Das gilt für Erinnerungen zu einem festen Zeitpunkt und für Erinnerungen, die sich nach einer Fälligkeit mit Uhrzeit richten.
+- Wählst du bei einer solchen Erinnerung **10 Min. später** oder **1 Std. später**, bleibt sie dringlich.
+- **Morgen früh**, Erinnerungen an Aufgaben ohne Uhrzeit, Deadline-Erinnerungen, Ortserinnerungen und Mitteilungen zu geteilten Aufgaben richten sich immer nach deinem Fokus.
+
+Sind diese Mitteilungen für Dayline in den Systemeinstellungen ausgeschaltet, hat der Schalter keine Wirkung.
+
 ## An einem Ort
 
 1. Öffne auf deinem iPhone oder iPad **Einstellungen** › **Mitteilungen** und schalte unter **Ortserinnerungen** den Punkt **Auf diesem Gerät** ein.
@@ -26,6 +34,16 @@ Schalte **Aufgabentitel anzeigen** aus, wenn andere deinen Bildschirm sehen kön
 4. Füge ebenso eine **Erinnerung** hinzu und wähle **Beim Ankommen** oder **Beim Verlassen**.
 
 Einrichten kannst du diese Erinnerungen auch auf dem Mac. Du bekommst sie auf deinem iPhone.
+
+## Verschlüsselte Konten
+
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, entsperre es nach jedem Start von Dayline. Dann bekommst du Erinnerungen, kannst sie verschieben und siehst die Zahl auf dem App-Symbol. Einiges ist anders:
+
+- Mitteilungen zeigen nie Titel, Projekt, Fälligkeit, Kommentar oder Namen, auch wenn **Aufgabentitel anzeigen** eingeschaltet ist. Eine Erinnerung zeigt nur ihre eigene Uhrzeit.
+- Bis zum Entsperren werden keine neuen Erinnerungen geplant, und das App-Symbol zeigt keine Zahl. Früher geplante Erinnerungen können trotzdem noch kommen, auch wenn du die Aufgabe inzwischen auf einem anderen Gerät erledigt hast. **Erledigen** in einer Mitteilung ändert vor dem Entsperren nichts.
+- Bei Aufgaben in geteilten Projekten fehlt in der Mitteilung **Erledigen**, weil Dayline dich fragt, bevor es etwas an die Mitglieder sendet. Erledige diese Aufgaben in der App.
+- Datum und Deadline kannst du in Dayline ändern. Erinnerungen, die davon abhängen, verschieben sich mit.
+- Ortserinnerungen kommen nicht, auch wenn eine Aufgabe eine hat. Das System würde sonst die Koordinaten deiner Orte speichern.
 
 ## Die Zahl auf dem App-Symbol
 

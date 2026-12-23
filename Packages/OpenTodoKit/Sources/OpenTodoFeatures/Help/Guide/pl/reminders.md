@@ -1,10 +1,8 @@
-<!-- keywords: powiadomienie, alert, drzemka, lokalizacja, przyjazd, wyjazd, miejsce, plakietka, push, geofencing -->
+<!-- keywords: powiadomienie, alert, drzemka, lokalizacja, przyjazd, wyjazd, miejsce, plakietka, push, geofencing, pilne, tryb skupienia, zaszyfrowane konto -->
 
 # Otrzymuj przypomnienia
 
 Dayline pokazuje przypomnienia Twoich zadań jako powiadomienia. Na iPhonie może też przypomnieć Ci o czymś w danym miejscu. Obie funkcje są wyłączone, dopóki ich nie włączysz.
-
-Jeśli Twoje konto używa szyfrowania end-to-end, jego przypomnienia nigdy nie podają nazwy zadania, a przypomnienia w danym miejscu są wyłączone. Odblokuj konto po każdym uruchomieniu Dayline. Do tego czasu nowe przypomnienia nie są planowane, a ikona aplikacji nie pokazuje liczby. Dayline pokazuje przypomnienia zapisane w zadaniu, ale nie może ich dodawać, zmieniać ani usuwać. Używaj do tego aplikacji internetowej OpenTodo. Zmieniaj tam także datę lub ostateczny termin zadania, jeśli przesunęłoby to też przypomnienie, bo Dayline nie zapisuje takiej zmiany.
 
 ## Przypomnienia o określonej godzinie
 
@@ -18,6 +16,16 @@ Drzemka opóźnia tylko powiadomienie. Jeśli opcja **Przenieś na Jutro** jest 
 
 Wyłącz **Pokazuj tytuły zadań**, jeśli inni mogą widzieć Twój ekran. Powiadomienia mówią wtedy tylko, że jest przypomnienie i kiedy mija termin zadania. Powiadomienia o wspólnych zadaniach mówią wtedy tylko „Wspólne zadanie”.
 
+## Przypomnienia w trybie skupienia
+
+Gdy włączysz **Pilne powiadomienia**, przypomnienia o ustawionej przez Ciebie godzinie mogą pojawiać się od razu, nawet w trybie skupienia. Przełącznik znajdziesz w sekcji **Ustawienia** › **Powiadomienia**. Domyślnie jest wyłączony, dotyczy tylko tego urządzenia i można go zmienić tylko wtedy, gdy włączone są **Przypomnienia**.
+
+- Dotyczy to przypomnień o stałej godzinie oraz tych, które zależą od terminu z godziną.
+- Jeśli przy takim przypomnieniu wybierzesz **Drzemka 10 min** lub **Drzemka 1 godz.**, pozostanie ono pilne.
+- **Jutro rano**, przypomnienia o zadaniach bez godziny, przypomnienia o ostatecznym terminie, przypomnienia w danym miejscu i powiadomienia o wspólnych zadaniach zawsze stosują się do trybu skupienia.
+
+Jeśli te powiadomienia są wyłączone dla Dayline w ustawieniach systemowych, przełącznik nie działa.
+
 ## Przypomnienia w danym miejscu
 
 1. Na iPhonie lub iPadzie otwórz **Ustawienia** › **Powiadomienia** i włącz **Na tym urządzeniu** w sekcji **Przypomnienia o miejscu**.
@@ -26,6 +34,16 @@ Wyłącz **Pokazuj tytuły zadań**, jeśli inni mogą widzieć Twój ekran. Pow
 4. W ten sam sposób dodaj **Przypomnienie** i wybierz **Gdy dotrę** lub **Gdy wyjdę**.
 
 Te przypomnienia możesz ustawić także na Macu. Włączają się na Twoim iPhonie.
+
+## Zaszyfrowane konta
+
+Jeśli Twoje konto używa szyfrowania end-to-end, odblokuj je po każdym uruchomieniu Dayline. Wtedy dostajesz przypomnienia, możesz je odkładać i widzisz liczbę na ikonie aplikacji. Kilka rzeczy działa inaczej:
+
+- Powiadomienia nigdy nie pokazują tytułu, projektu, terminu, komentarza ani imienia, nawet gdy opcja **Pokazuj tytuły zadań** jest włączona. Przypomnienie pokazuje tylko własną godzinę.
+- Do czasu odblokowania konta nowe przypomnienia nie są planowane, a ikona aplikacji nie pokazuje liczby. Zaplanowane wcześniej przypomnienia mogą się jednak pojawić, nawet jeśli zadanie zostało już ukończone na innym urządzeniu. **Ukończ** w powiadomieniu nic nie zmienia, dopóki konto jest zablokowane.
+- Przy zadaniach we wspólnych projektach powiadomienie nie ma przycisku **Ukończ**, bo Dayline pyta Cię, zanim wyśle coś do członków. Takie zadania ukończ w aplikacji.
+- Daty i ostateczne terminy możesz zmieniać w Dayline. Zależne od nich przypomnienia przesuną się razem z nimi.
+- Przypomnienia w danym miejscu się nie włączają, nawet jeśli zadanie je ma. W przeciwnym razie system przechowywałby współrzędne Twoich miejsc.
 
 ## Liczba na ikonie aplikacji
 

@@ -1,10 +1,8 @@
-<!-- keywords: notificación, aviso, alerta, posponer, ubicación, llegar, salir, lugar, globo, push, geovalla -->
+<!-- keywords: notificación, aviso, alerta, posponer, ubicación, llegar, salir, lugar, globo, push, geovalla, importante, concentración, cuenta cifrada -->
 
 # Recibe recordatorios
 
 Dayline muestra los recordatorios de tus tareas como notificaciones. En el iPhone también puede recordarte algo en un lugar. Ambos están desactivados hasta que los activas.
-
-Si tu cuenta usa cifrado de extremo a extremo, sus recordatorios nunca nombran la tarea y los recordatorios en un lugar quedan desactivados. Desbloquea la cuenta cada vez que inicies Dayline. Hasta entonces no se programan recordatorios nuevos y el icono de la app no muestra ningún número. Dayline muestra los recordatorios guardados en una tarea, pero no puede añadirlos, cambiarlos ni quitarlos. Usa para ello la app web de OpenTodo. Cambia allí también la fecha o la fecha límite de una tarea si eso también mueve un recordatorio, porque Dayline no guarda ese cambio.
 
 ## Recordatorios a una hora
 
@@ -18,6 +16,16 @@ Posponer el aviso no cambia la tarea. Si se ofrece **Mover a Mañana**, al confi
 
 Desactiva **Mostrar títulos de las tareas** si otras personas pueden ver tu pantalla. Así, las notificaciones solo dicen que hay un recordatorio y cuándo vence la tarea. Las notificaciones sobre tareas compartidas solo dicen «Una tarea compartida».
 
+## Recordatorios con un modo de concentración
+
+Con **Notificaciones importantes**, los recordatorios a una hora que hayas fijado pueden llegar al momento, incluso con un modo de concentración activado. El interruptor está en **Ajustes** › **Notificaciones**. Al principio está desactivado, solo vale para este dispositivo y solo se puede cambiar mientras **Recordatorios** está activado.
+
+- Se aplica a los recordatorios a una hora fija y a los que dependen de una fecha de vencimiento con hora.
+- Si eliges **Posponer 10 min** o **Posponer 1 hora** en uno de esos recordatorios, sigue siendo importante.
+- **Mañana por la mañana**, los recordatorios de tareas sin hora, los de fecha límite, los recordatorios en un lugar y las notificaciones sobre tareas compartidas siempre respetan tu modo de concentración.
+
+Si estas notificaciones están desactivadas para Dayline en los ajustes del sistema, el interruptor no tiene efecto.
+
 ## Recordatorios en un lugar
 
 1. En tu iPhone o iPad, abre **Ajustes** › **Notificaciones** y activa **En este dispositivo** en **Recordatorios por ubicación**.
@@ -26,6 +34,16 @@ Desactiva **Mostrar títulos de las tareas** si otras personas pueden ver tu pan
 4. Añade un **Recordatorio** de la misma forma y elige **Al llegar** o **Al salir**.
 
 También puedes configurar estos recordatorios en el Mac. Se activan en tu iPhone.
+
+## Cuentas cifradas
+
+Si tu cuenta usa cifrado de extremo a extremo, desbloquéala cada vez que inicies Dayline. Entonces recibes recordatorios, puedes posponerlos y ves el número en el icono de la app. Hay algunas diferencias:
+
+- Las notificaciones nunca muestran un título, un proyecto, una fecha de vencimiento, un comentario ni un nombre, aunque **Mostrar títulos de las tareas** esté activado. Un recordatorio solo muestra su propia hora.
+- Hasta que desbloquees la cuenta no se programan recordatorios nuevos y el icono de la app no muestra ningún número. Los recordatorios ya programados pueden llegar igualmente, aunque hayas completado la tarea en otro dispositivo. **Completar** en una notificación no cambia nada hasta que desbloquees la cuenta.
+- En las tareas de proyectos compartidos, la notificación no ofrece **Completar**, porque Dayline te pregunta antes de enviar algo a los miembros. Completa estas tareas en la app.
+- Puedes cambiar fechas y fechas límite en Dayline. Los recordatorios que dependen de ellas se mueven también.
+- Los recordatorios en un lugar no se activan, aunque una tarea tenga uno. De lo contrario, el sistema guardaría las coordenadas de tus lugares.
 
 ## El número en el icono de la app
 

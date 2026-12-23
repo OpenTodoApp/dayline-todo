@@ -1,4 +1,4 @@
-<!-- keywords: annotare, nuova attività, in linea, linguaggio naturale, riconoscimento, bozza, cancelletto, hashtag, p1, creare -->
+<!-- keywords: annotare, nuova attività, in linea, linguaggio naturale, riconoscimento, bozza, cancelletto, hashtag, p1, creare, ramble, voce, dettare, microfono, più attività -->
 
 # Aggiungi attività con l’aggiunta rapida
 
@@ -27,6 +27,8 @@ Se hai aggiunto più server e il tuo account attuale non è crittografato, un me
 
 Un esempio completo è `Annaffiare le piante every monday p3 #Giardino`. Scrivi date e ripetizioni in inglese; funzionano anche espressioni tedesche come `morgen um 9`, qualunque sia la lingua dell’app.
 
+Puoi aggiungere una parte del giorno all’ora, se le due concordano. `tomorrow morning at 8` significa domani alle 8:00. Dayline non riconosce `tomorrow evening at 8` e lascia le parole nel titolo, perché `at 8` sono le 8 di mattina. Scrivi invece `tomorrow evening at 8pm`. Funziona in inglese e in tedesco.
+
 ## Controlla prima di salvare
 
 Le parole riconosciute compaiono come chip. Rimuovi un chip per tenere le sue parole come testo normale. Puoi anche scegliere a mano **Data**, **Priorità** e progetto. Premi A capo per salvare.
@@ -37,3 +39,26 @@ Se un nome corrisponde a più progetti, Dayline te lo dice e non tira a indovina
 > Un’attività non finita viene conservata come bozza e si riapre la prossima volta che aggiungi un’attività, anche se nel frattempo esci da Dayline. Fanno eccezione gli account crittografati. Le loro nuove bozze restano solo in memoria e vanno perse al termine della sessione, per esempio quando esci da Dayline.
 
 Il riconoscimento si disattiva in **Impostazioni** › **Aggiunta rapida** con **Riconosci date, priorità e #progetti**. [Cosa lascia il tuo dispositivo](privacy.md) spiega chi legge il testo. Il riconoscimento sul server invia il testo al tuo server mentre scrivi. Altrimenti il testo resta sul dispositivo fino al salvataggio. Puoi anche disattivare solo **Usa il riconoscimento sul server**. Dayline continua allora a riconoscere le parole su questo dispositivo.
+
+## Aggiungi più attività con Ramble
+
+Ramble trova più attività in un’unica nota dettata o scritta. Scegli **Ramble** nell’aggiunta rapida oppure, su Mac, *File* › **Nuova attività con Ramble…** (`⌥⌘N`). L’aggiunta rapida si chiude. Quello che vi hai scritto resta come bozza e non passa a Ramble.
+
+1. Scegli la lingua in cui parlerai e avvia la registrazione. La prima volta il sistema chiede se Dayline può usare il microfono. Non viene registrato nulla prima del tuo consenso. Se preferisci, scrivi la nota.
+2. Interrompi la registrazione quando hai detto tutto. Se la annulli, le sue parole vengono scartate e la nota resta com’era.
+3. Leggi la nota e correggila con la tastiera. Poi fai cercare le attività a Ramble.
+4. Controlla titolo, progetto, data e ora di ogni attività. Deseleziona quelle che non vuoi.
+5. Aggiungi le attività selezionate. Prima di allora non viene salvato nulla e puoi annullare per chiudere Ramble senza aggiungerne.
+
+La tua voce diventa testo su questo dispositivo. La registrazione non viene conservata né inviata e il microfono è attivo solo mentre registri. Prima della prima registrazione in una lingua può essere necessario scaricare il modello vocale di Apple. Anche Apple Intelligence cerca le attività su questo dispositivo. Se non è disponibile, ogni riga o frase diventa un’attività.
+
+Ogni attività dell’elenco mostra le parole da cui proviene. Selezionale per evidenziarle nella nota. Vengono anche sottolineate, così non dipendi dal colore. VoiceOver passa all’elenco appena compare. Per ogni attività dice se è selezionata, il progetto e la data, e le parole da cui proviene.
+
+## Cosa non può fare Ramble
+
+- Apple Intelligence può tralasciare un’attività o unirne due. Confronta l’elenco con la nota prima di aggiungere le attività.
+- Date e ore vengono riconosciute solo in inglese e in tedesco. Nelle altre lingue impostale nell’elenco.
+- Etichette, priorità, scadenze, ripetizioni e indicazioni come `#Giardino` non vengono riconosciute. Restano nel titolo.
+- Una registrazione dura al massimo 5 minuti. Una nota può avere fino a 20.000 caratteri e l’elenco mostra fino a 30 attività.
+- La nota va persa quando chiudi Ramble. Non viene conservata alcuna bozza.
+- Ramble non è disponibile nell’Inserimento rapido su Mac, su Apple Watch e nell’app Comandi Rapidi.
