@@ -4,7 +4,7 @@ import OpenTodoAPI
 import OpenTodoCredentials
 import OpenTodoModel
 import OpenTodoPersistence
-import OpenTodoRepository
+@testable import OpenTodoRepository
 import OpenTodoSync
 import Synchronization
 import Testing

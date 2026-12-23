@@ -100,11 +100,9 @@ other, so a task moves twice.
 `estimate_minutes` is metadata: it is stored readable on the server, as the time and the deadline are.
 
 - In the user's own projects, moves and durations work as on any account.
-- In a **shared project of an encrypted account**, durations are switched off. The approval that such a
-  change needs doesn't know the field yet, and the write guard would refuse it. Moves work and ask as
-  usual. To allow durations there, `SharedTextApproval` in `LiveRepository+SharedTextEdit.swift` has to
-  list and check the field and name it in its question. Then the check in
-  `DayTimelineModel.canResize` can go.
+- In a **shared project of an encrypted account**, setting or removing a duration requires
+  confirmation. The prompt shows the duration, or None when removing it. Moving a repeating
+  task in a shared project still requires the web app.
 - A move is refused when it would have to move a reminder that can't be worked out there, as for every
   due date.
 

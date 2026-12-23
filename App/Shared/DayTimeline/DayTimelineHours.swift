@@ -92,7 +92,7 @@ struct DayTimelineHours<TaskMenu: View>: View {
     private var hours: some View {
         let text = DayTimelineText(locale: locale, calendar: calendar)
         let placeable = day.untimed.filter { model.canReschedule($0) }
-        DayTimelineLayout(scale: scale, gutter: gutter) {
+        return DayTimelineLayout(scale: scale, gutter: gutter) {
             hourLines(text)
             ForEach(items) { item in
                 switch item {
