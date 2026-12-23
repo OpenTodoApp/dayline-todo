@@ -68,7 +68,7 @@ Once there is a note or a list, a swipe no longer closes the sheet and **Cancel*
 | `RambleRecordingTests` | Permission asked and denied, Stop, Cancel at every stage, background, interruption, missing speech model, time limits |
 | `RambleModelTests` | No model, bad answers, timeout, Stop, Try Again, subset and edits, partial and unclear saves, changed account, workspace and project |
 | `RambleStringsTests` | The catalog holds exactly the texts the code uses |
-| `QuickAddTests/testDebugRambleFlagOpensPlaceholderFromQuickAdd` (UI, iPhone) | From the chip through a typed note to added tasks. The name is from the earlier placeholder; `scripts/ci/apple_plan.py` lists it. |
+| `QuickAddTests/testRambleReviewsAndAddsTasksFromTypedNote` (UI, iPhone) | From the chip through a typed note to added tasks. |
 | `ReleaseBuildTests` (UI) | The chip is in Release builds |
 | `ScreenSnapshotTests.rambleConfirmation(_:)` | The review list in light and dark, English and German |
 

@@ -94,7 +94,7 @@ check_distributed_app() {
     # identifier either.
     codesign -d --entitlements - --xml "$distributed" >"$checks/distributed.entitlements.plist" 2>/dev/null || true
     python3 scripts/release/verify_archive.py --signed-app-entitlements "$checks/distributed.entitlements.plist" \
-        || fail "The Mac app signed for App Store Connect has no application identifier; it could not store its credentials and must not reach TestFlight."
+        || fail "The Mac app signed for App Store Connect failed its entitlement checks and must not reach TestFlight. See the failed checks above."
 }
 
 cd "${CI_PRIMARY_REPOSITORY_PATH:?CI_PRIMARY_REPOSITORY_PATH is not set}"

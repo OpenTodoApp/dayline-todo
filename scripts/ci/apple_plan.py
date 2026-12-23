@@ -134,7 +134,7 @@ REQUIRED_FLOWS = {
         "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",
     ),
     "QuickAddTests": (
-        "testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox",
+        "testRambleReviewsAndAddsTasksFromTypedNote", "testOfflineQuickAddAndCompleteInInbox",
         "testKeepingQuotedWordsAndClearedChipsOffline",
     ),
     "QuickAddRevokedProjectUITests": (

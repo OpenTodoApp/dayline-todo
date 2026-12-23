@@ -36,7 +36,7 @@ final class QuickAddTests: XCTestCase {
     /// model, so the note is typed and its lines become the tasks; nothing asks for the
     /// microphone. The name is from the placeholder this replaced: the CI plan lists it.
     @MainActor
-    func testDebugRambleFlagOpensPlaceholderFromQuickAdd() {
+    func testRambleReviewsAndAddsTasksFromTypedNote() {
         let app = XCUIApplication.launchWithFixtures()
         let title = openQuickAdd(in: app)
         let chip = app.buttons["quick-add-ramble"].firstMatch
