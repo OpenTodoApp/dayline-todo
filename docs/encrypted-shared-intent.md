@@ -58,7 +58,13 @@ The code lives in `OpenTodoSync/EncryptedSharedIntent.swift` and builds on the r
 
    Before step 3 no deletion exists in the outbox or anywhere else. A restart, a split request, a lost reply, a refused field or lost access therefore can't send one early. The copies and the deletions never share a command, so discarding one group never touches the other.
 
-   If anything is in doubt after step 2, the originals stay and Dayline says that the task may be in both projects. Copies that were never handed to the network are removed again. Dayline doesn't resume such a move or offer Retry, and performing the same command again is refused, because either could create a second copy. The user checks both projects and deletes the task they don't want.
+   The deletion command and its guard are stored together. The guard contains identifiers and a digest over the originals, their field clocks, live children, comments, reminders and time entries. A reminder firing does not count as an edit. On the next sync, Dayline pulls through the last page before it can send this command. A new run requires another pull even if a previous one stopped just after its last page.
+
+   If the originals changed, a replacement disappeared, the server was restored or approval was revoked, Dayline withdraws the waiting deletions together. It updates the local rows and records a notice in the same transaction. Both projects can now hold the task. The notice names neither project and remains until dismissed.
+
+   Immediately before sending, Dayline checks the digest and approvals again. This happens after the account, membership and encoded size checks. Once the client might have sent the request, Dayline retries the same operation IDs if the reply is lost. A pull cannot tell whether this device's own writes reached the server.
+
+   When the copy step fails, Dayline can withdraw untouched copies if it can prove that every attempt stopped before submission. This proof lasts only for the current engine and the exact attempt counts. After a restart a previous attempt is uncertain. When a copy might have reached the server, Dayline keeps the originals and warns that the task may be in both projects. Check both projects before moving the task again.
 
    Undo and Redo ask again. Undo first restores the originals and syncs. It deletes the copies only after the server accepted the restore, and only if the copies are unchanged and have no new subtask, comment or reminder. The originals must still have the deletion this move wrote, and their section and parent must still exist. Redo is a new move between the same projects and owners. If either stops halfway, that step can't be repeated.
 
@@ -80,7 +86,8 @@ The code lives in `OpenTodoSync/EncryptedSharedIntent.swift` and builds on the r
 - A shared subproject under a shared parent reaches two projects and is refused as `ambiguousProject`. So is a task that moves between two shared projects while queued.
 - A move between two shared projects can leave the task in both. This happens when the connection, the session or the app ends between the two steps, when a copied field is refused, or when anyone changes the originals, the copies or either project in that time.
 - Such a move copies the same fields as in an ordinary account. Comments, reminders and a location are not among them and stay with the originals in the Trash. The section and a parent that isn't moved are dropped, and an assignee is kept only if they belong to the new project.
-- The deletion is checked against what this device last pulled. If another member edits an original after that and before the deletion arrives, their edit stays with the original in the old project's Trash and is missing from the copy. If the server is restored to a backup without the copies in that time, the first request to it can still carry the deletion. The original can then be restored from the Trash.
+- The server has no conditional deletion. An edit between the final pull and the deletion can still end up only in the old project's Trash. A restore during that interval can remove the copies before the deletion arrives. The original is recoverable from the Trash.
+- A tree with more than 1,000 live tasks cannot move directly between shared projects. Dayline checks the limit before asking, so the complete deletion fits in one request. The earlier copy step may use several requests.
 - Undo and Redo of such a move are only available until the account is locked or the app restarts.
 - Only one such move runs at a time. A second one started meanwhile is refused without a change.
 - Freshness relies on the device clock and on an observation taken in the current session. The store does not record when it applied memberships.

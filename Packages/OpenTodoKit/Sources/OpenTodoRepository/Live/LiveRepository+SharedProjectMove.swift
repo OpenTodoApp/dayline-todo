@@ -434,6 +434,8 @@ struct SharedMovePlan: Sendable, Equatable {
         guard originals.first == taskID, StructurePlanner.taskCopies(in: writes).count == originals.count else {
             throw SharedDisclosureError.changed
         }
+        // The entire deletion must fit a single guarded request, including on Undo.
+        guard originals.count <= OutboxBatchPlanner.serverMaximumOps else { throw StructureError.cannotMoveTask }
         if let section = placement.sectionID {
             guard let placed = try tx.section(section), placed.deletedAt == nil, placed.projectID == target else {
                 throw SharedDisclosureError.changed

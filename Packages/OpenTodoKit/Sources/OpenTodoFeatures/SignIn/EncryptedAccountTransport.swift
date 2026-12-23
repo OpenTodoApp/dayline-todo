@@ -7,7 +7,7 @@ import OpenTodoSync
 
 /// Uses the identity and outbox of one encrypted account for both unlock and sync.
 /// A change of foreground selection cannot redirect an exchange.
-actor EncryptedAccountTransport: MembershipAwareTransport {
+actor EncryptedAccountTransport: SubmissionCheckingTransport {
     enum Failure: Error, Equatable {
         case wrongAccount
         case locked
@@ -236,11 +236,20 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         try await exchange(request, observation: observation, session: ticket, profile: nil)
     }
 
+    func exchange(
+        _ request: SyncRequest, observation: MembershipObservation?, session: UUID,
+        submission: SyncSubmission?
+    ) async throws -> SyncResponse {
+        try await exchange(
+            request, observation: observation, session: session, profile: nil, submission: submission)
+    }
+
     /// - Parameter profile: The server's answer the caller read for this request alone, after it
     ///   took `ticket`: any lock or unlock since then expires the ticket. It is checked here like
     ///   an own read and never kept. Without one the transport reads the profile itself.
     func exchange(
-        _ request: SyncRequest, observation: MembershipObservation?, session ticket: UUID, profile: MeResponse?
+        _ request: SyncRequest, observation: MembershipObservation?, session ticket: UUID, profile: MeResponse?,
+        submission: SyncSubmission? = nil
     ) async throws -> SyncResponse {
         try check(ticket)
         let attempt = recovery.invalidate()
@@ -337,6 +346,10 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         let response = try await client.sync(encrypted) { bytes in
             guard bytes <= SyncEngineConfiguration.defaultBytesPerRequest else {
                 throw SyncPreflightError.bodyTooLarge
+            }
+            if let submission {
+                try await submission.submit()
+                try await self.check(ticket)
             }
         }
         try check(ticket)

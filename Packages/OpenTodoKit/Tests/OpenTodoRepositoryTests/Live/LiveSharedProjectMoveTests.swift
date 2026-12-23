@@ -302,6 +302,32 @@ struct LiveSharedProjectMoveTests {
         #expect(appends.map(\.text) == ["Bring the key"])
     }
 
+    @Test("A tree too large for one guarded deletion is refused before asking or copying")
+    func tooManyDeletions() async throws {
+        let s = try await setUp()
+        try await s.h.store.write { tx in
+            let template = try tx.fieldRegisters(of: .task("primer"))
+            // The root and primer already exist. Add 999 more live siblings.
+            for index in 1..<OutboxBatchPlanner.serverMaximumOps {
+                let id = TaskID("sibling-\(index)")
+                for var field in template {
+                    field.entity = .task(id)
+                    try tx.recordFieldRegister(field)
+                }
+                try tx.upsertTask(
+                    TaskItem(
+                        id: id, title: "Primer", projectID: "renovation", parentID: "theirs",
+                        createdAt: Fixtures.referenceDate))
+            }
+        }
+        let command = try await move(s.h)
+        await #expect(throws: StructureError.cannotMoveTask) { try await s.repository.perform(command) }
+        #expect(await s.asked.requests.isEmpty)
+        #expect(try await s.h.outbox().isEmpty)
+        #expect(copies(s.h).isEmpty)
+        #expect(sentDeletions(s.h).isEmpty)
+    }
+
     @Test("Deleting a copy locally before the final check preserves the originals")
     func copyDeletedHere() async throws {
         let s = try await setUp()

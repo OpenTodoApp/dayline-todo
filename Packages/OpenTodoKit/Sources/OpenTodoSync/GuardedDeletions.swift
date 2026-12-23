@@ -1,7 +1,39 @@
 #if canImport(CryptoKit)
 import Foundation
+import OpenTodoAPI
 import OpenTodoModel
 import OpenTodoPersistence
+import Synchronization
+
+/// One planned upload. An error before handoff proves that even a request marked as
+/// attempted in the outbox did not leave the device. Never infer that from a timeout.
+package final class SyncSubmission: Sendable {
+    private let started = Mutex(false)
+    private let check: @Sendable () async throws -> Void
+    package let guardedDeletion: Bool
+
+    init(guardedDeletion: Bool, check: @escaping @Sendable () async throws -> Void) {
+        self.guardedDeletion = guardedDeletion
+        self.check = check
+    }
+
+    var wasSubmitted: Bool { started.withLock { $0 } }
+
+    package func submit() async throws {
+        try Task.checkCancellation()
+        if guardedDeletion { try await check() }
+        started.withLock { $0 = true }
+    }
+}
+
+/// Encrypted sessions can still refuse a planned request before the network call.
+/// Give them the last check, after verifying the account, permissions and encoded size.
+package protocol SubmissionCheckingTransport: MembershipAwareTransport {
+    func exchange(
+        _ request: SyncRequest, observation: MembershipObservation?, session: UUID,
+        submission: SyncSubmission?
+    ) async throws -> SyncResponse
+}
 
 /// Deletions that are sent only while what they delete is still what was checked when they were
 /// queued (issue #81): the originals of a move between two shared projects of an encrypted
@@ -46,7 +78,7 @@ package enum GuardedDeletions {
         case waiting
         /// Unchanged after a complete pull at this time (Unix milliseconds).
         case checked(at: Int64)
-        /// Part of the last request that was planned. Its outcome is not known yet.
+        /// Handed to the client for submission. Its outcome is not known yet.
         case submitted
     }
 
@@ -81,7 +113,7 @@ package enum GuardedDeletions {
         _ command: CommandID, keeping kept: [TaskID], in tx: any LocalStoreTransaction
     ) throws {
         let ops = try tx.pendingOps(.command(command), limit: nil)
-        guard !ops.isEmpty, Set(ops.map(\.entity)).count == ops.count,
+        guard !ops.isEmpty, ops.count <= OutboxBatchPlanner.serverMaximumOps, Set(ops.map(\.entity)).count == ops.count,
             ops.allSatisfy({
                 $0.entity.kind == .task && $0.field == TaskField.deletedAt.rawValue && $0.attempts == 0
                     && $0.status.isSendable && SharedIntentLedger.isTombstone($0.value)
@@ -94,12 +126,12 @@ package enum GuardedDeletions {
     // MARK: - Planning
 
     /// The unit to send in the request planned now, and the tasks whose ops stay out of it.
-    /// Marks the unit as submitted.
+    /// An earlier run may have stopped just after its pull. Start with a new one in that case.
     ///
     /// - Parameter pullOnly: the engine plans such a request only right after the transport
     ///   refused the last one before it submitted anything.
     static func plan(
-        in tx: any LocalStoreTransaction, now: Date, pullOnly: Bool
+        in tx: any LocalStoreTransaction, now: Date, pullOnly: Bool, pulled: Bool
     ) throws -> (ready: [PendingOp], waiting: Set<EntityRef>) {
         let units = try read(tx)
         guard !units.isEmpty else { return ([], []) }
@@ -120,15 +152,13 @@ package enum GuardedDeletions {
                 try cancel(unit, queued: queued, in: tx)
                 continue
             }
-            if !pullOnly, ready.isEmpty, isFresh(unit.phase, now: now), unit.isSendable(queued) {
+            if pulled, !pullOnly, ready.isEmpty, isFresh(unit.phase, now: now), unit.isSendable(queued) {
                 guard try isUnchanged(unit, queued: queued, in: tx) else {
                     try cancel(unit, queued: queued, in: tx)
                     continue
                 }
-                // One request, whatever the batch size: a deletion is far smaller than the
-                // planner's budget per op. Only the rest of a larger tree is sent unguarded.
-                ready = Array(queued.prefix(OutboxBatchPlanner.serverMaximumOps))
-                unit.phase = .submitted
+                // Keep the entire tree together, even with a smaller soft batch size.
+                ready = queued
             } else {
                 waiting.formUnion(queued.map(\.entity))
             }
@@ -136,6 +166,35 @@ package enum GuardedDeletions {
         }
         if left != units { try write(left, in: tx) }
         return (ready, waiting)
+    }
+
+    /// Keep a planned batch cancellable through the account and membership checks. Once
+    /// handed to the client, only its reply can establish that the server stored nothing.
+    static func submit(_ sent: [PendingOp], at now: Date, in tx: any LocalStoreTransaction) throws {
+        var units = try read(tx)
+        guard let index = units.firstIndex(where: { $0.ops == sent.map(\.id) }),
+            isFresh(units[index].phase, now: now)
+        else { throw SyncPreflightError.refreshMemberships }
+        let unit = units[index]
+        let queued = try unit.queued(in: tx)
+        guard unit.isSendable(queued), try areApproved(queued, in: tx),
+            try isUnchanged(unit, queued: queued, in: tx)
+        else { throw SyncPreflightError.refreshMemberships }
+        units[index].phase = .submitted
+        try write(units, in: tx)
+    }
+
+    /// Only for a size check or an explicit refusal of the entire request. A partial reply,
+    /// timeout or lost answer cannot prove that none of the deletions reached the server.
+    static func refused(_ sent: [PendingOp], in tx: any LocalStoreTransaction) throws {
+        var units = try read(tx)
+        let ids = sent.map(\.id)
+        guard let index = units.firstIndex(where: { $0.ops == ids }) else { throw Failure.notDeletions }
+        let unit = units.remove(at: index)
+        let queued = try unit.queued(in: tx)
+        guard queued.map(\.id) == ids else { throw Failure.notDeletions }
+        try cancel(unit, queued: queued, in: tx)
+        try write(units, in: tx)
     }
 
     /// Whether a unit can go in the next request, and the tasks whose ops still wait.
@@ -151,6 +210,23 @@ package enum GuardedDeletions {
     }
 
     // MARK: - Answers
+
+    /// A purge removes pending ops too. Withdraw the whole unsent deletion before the
+    /// purge so it cannot silently erase the last evidence that the move was stopped.
+    static func beforePurge(_ purged: Set<EntityRef>, in tx: any LocalStoreTransaction) throws {
+        guard !purged.isEmpty else { return }
+        let units = try read(tx)
+        var left: [Unit] = []
+        for unit in units {
+            let queued = try unit.queued(in: tx)
+            if unit.phase != .submitted, queued.contains(where: { purged.contains($0.entity) }) {
+                try cancel(unit, queued: queued, in: tx)
+            } else {
+                left.append(unit)
+            }
+        }
+        if left != units { try write(left, in: tx) }
+    }
 
     /// Takes in one applied answer: call it once its ops, purges and refusals are stored and the
     /// touched rows are derived.
@@ -313,14 +389,15 @@ package enum GuardedDeletions {
         // A task that was never deleted can lack a confirmed `deleted_at`.
         let defaults = Dictionary(uniqueKeysWithValues: tasks.map { ($0, Set([TaskField.deletedAt.rawValue])) })
         _ = try ExchangeApplier.materialize(tasks, purged: [], refusedFields: defaults, in: tx)
+        try StoppedMoves.record(in: tx)
     }
 
     // MARK: - Storage
 
-    /// A list that does not decode counts as empty, so it never stops a sync.
+    /// An unreadable record must never turn a protected deletion into an ordinary upload.
     static func read(_ tx: any LocalStoreTransaction) throws -> [Unit] {
         guard let data = try tx.syncMetadata(key) else { return [] }
-        return (try? JSONDecoder().decode([Unit].self, from: data)) ?? []
+        return try JSONDecoder().decode([Unit].self, from: data)
     }
 
     private static func write(_ units: [Unit], in tx: any LocalStoreTransaction) throws {

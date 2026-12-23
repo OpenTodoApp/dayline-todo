@@ -200,6 +200,7 @@ struct LiveSharedMoveDeletionGuardTests {
         #expect(Set(sentDeletions(s.h).map(\.entityId)) == ["theirs", "primer"])
         #expect(!isLive("theirs", on: s.h) && !isLive("primer", on: s.h) && isLive(copy, on: s.h))
         try await expectNothingLeft(s.h)
+        #expect(try await s.h.store.read { try StoppedMoves.notice($0) } == nil)
 
         await restarted.repository.refresh()
         #expect(sentDeletions(s.h).count == 2)
@@ -250,6 +251,7 @@ struct LiveSharedMoveDeletionGuardTests {
         await restarted.repository.refresh()
         await restarted.repository.refresh()
         #expect(sentDeletions(h).isEmpty)
+        #expect(try await h.store.read { try StoppedMoves.notice($0) } != nil)
         #expect(isLive("theirs", on: h) && isLive("primer", on: h))
         #expect(server.task("mine")?["title"] == .string("Call Kim"))
         #expect(restarted.repository.syncEngine.currentActivity.lastError == nil)
@@ -285,8 +287,14 @@ struct LiveSharedMoveDeletionGuardTests {
         let restarted = Self.open(h)
         await restarted.repository.refresh()
         #expect(sentDeletions(h).isEmpty)
+        #expect(try await h.store.read { try StoppedMoves.notice($0) } != nil)
         #expect(try await queuedDeletions(h).isEmpty)
         #expect(try await guarded(h).isEmpty)
+        if loss == .projectGone {
+            #expect(try await h.store.read { try PurgedUnsentChanges.count($0) } == 0)
+            #expect(try await h.task("theirs") == nil)
+            #expect(try await h.task("primer") == nil)
+        }
         if loss == .readOnly || loss == .newOwner {
             #expect(try await h.task("theirs")?.isDeleted == false)
             #expect(try await h.task("primer")?.isDeleted == false)
@@ -297,6 +305,32 @@ struct LiveSharedMoveDeletionGuardTests {
     }
 
     // MARK: - On the way
+
+    enum Refusal: CaseIterable, Sendable {
+        case localSize, serverSize, invalid
+    }
+
+    @Test("An outright refusal never splits or resends part of the tree", arguments: Refusal.allCases)
+    func refusedTree(reason: Refusal) async throws {
+        let s = try await setUp()
+        let h = s.h
+        let copy = try await move(s).copy
+        await s.line.beforeNextDeletion {
+            switch reason {
+            case .localSize: throw SyncPreflightError.bodyTooLarge
+            case .serverSize: throw OpenTodoRefusal(statusCode: 413, code: .tooLarge)
+            case .invalid: throw OpenTodoRefusal(statusCode: 400, code: .invalidOp)
+            }
+        }
+        await s.repository.refresh()
+        await Self.open(h).repository.refresh()
+        #expect(sentDeletions(h).isEmpty)
+        #expect(try await h.task("theirs")?.isDeleted == false)
+        #expect(try await h.task("primer")?.isDeleted == false)
+        #expect(isLive(copy, on: h))
+        #expect(try await h.store.read { try StoppedMoves.notice($0) } != nil)
+        try await expectNothingLeft(h)
+    }
 
     @Test("A request held up before it left is checked again with a new pull", arguments: [false, true])
     func stoppedBeforeSending(edited: Bool) async throws {
@@ -340,6 +374,7 @@ struct LiveSharedMoveDeletionGuardTests {
         await Self.open(h).repository.refresh()
         #expect(sentDeletions(h).map(\.id) == first + first)
         #expect(try await h.task("theirs")?.isDeleted == true)
+        #expect(try await h.store.read { try StoppedMoves.notice($0) } == nil)
         #expect(!isLive("theirs", on: h) && !isLive("primer", on: h))
         try await expectNothingLeft(h)
     }

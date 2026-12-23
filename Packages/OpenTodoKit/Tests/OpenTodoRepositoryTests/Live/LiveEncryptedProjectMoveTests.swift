@@ -80,6 +80,8 @@ struct LiveEncryptedProjectMoveTests {
         private struct State {
             var uploads: [Upload] = []
             var fault: Fault?
+            var blockDeletionProfile = false
+            var refusedProfiles = 0
             var beforeUpload: (@Sendable (FakeServer) -> Void)?
             var withUpload: (@Sendable (FakeServer) -> Void)?
         }
@@ -108,6 +110,9 @@ struct LiveEncryptedProjectMoveTests {
 
         var uploads: [Upload] { state.withLock { $0.uploads } }
 
+        func blockDeletionProfile(_ block: Bool) { state.withLock { $0.blockDeletionProfile = block } }
+        var refusedProfiles: Int { state.withLock { $0.refusedProfiles } }
+
         /// Every upload ends with `fault` from now on.
         func fail(_ fault: Fault?) { state.withLock { $0.fault = fault } }
 
@@ -133,7 +138,17 @@ struct LiveEncryptedProjectMoveTests {
                 event?(server)
             }
             switch request.url.path {
-            case "/api/v1/me": return try answer(request, Self.profile)
+            case "/api/v1/me":
+                if queued.contains(where: { $0.field == "deleted_at" && $0.attempts > 0 }),
+                    state.withLock({ state in
+                        guard state.blockDeletionProfile else { return false }
+                        state.refusedProfiles += 1
+                        return true
+                    })
+                {
+                    throw URLError(.notConnectedToInternet)
+                }
+                return try answer(request, Self.profile)
             case "/api/v1/encryption/keys": return try answer(request, Self.keyRecord)
             case "/api/v1/sync": return try await sync(request, queued: queued)
             default: return try await server.send(request)
@@ -317,6 +332,25 @@ struct LiveEncryptedProjectMoveTests {
 
     // MARK: - Tests
 
+    @Test("A failed profile check leaves the deletion guarded on the next pull", arguments: StoreKind.allCases)
+    func interruptedBeforeDeletion(kind: StoreKind) async throws {
+        let s = try await setUp(kind)
+        try await s.repository.perform(try await move(s))
+        s.wire.blockDeletionProfile(true)
+        await s.repository.refresh()
+        #expect(s.wire.refusedProfiles > 0)
+        #expect(s.wire.uploads.count == 1)
+        let ts = Int64(s.h.clock.now.timeIntervalSince1970 * 1_000) + 10_000
+        s.server.write("theirs", "title", .string("New title"), ts: ts)
+        s.wire.blockDeletionProfile(false)
+        await s.repository.refresh()
+        let live = try #require(try await s.h.task("theirs"))
+        #expect(!live.isDeleted && live.title == "New title")
+        #expect(s.wire.uploads.count == 1)
+        #expect(try await s.h.outbox().isEmpty)
+        try await expectPrivateTitleArrivesSealed(s)
+    }
+
     @Test("The originals are deleted in an upload of their own, after the copies", arguments: StoreKind.allCases)
     func acceptedCopiesBeforeDeletion(kind: StoreKind) async throws {
         let s = try await setUp(kind)
@@ -422,9 +456,9 @@ struct LiveEncryptedProjectMoveTests {
 
         s.server.update { $0.network = .up }
         try await expectPrivateTitleArrivesSealed(s)
-        // Only copies the user was told about may still arrive, and only once.
-        #expect(failure == .incompleteMove || copies(s).isEmpty)
-        #expect(copies(s).count <= 2)
+        // The profile check failed before submission. No copy can arrive on a later sync.
+        #expect(failure != .incompleteMove)
+        #expect(copies(s).isEmpty)
         try await expectOriginalsKept(s)
     }
 

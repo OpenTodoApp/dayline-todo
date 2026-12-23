@@ -933,9 +933,11 @@ public actor SyncEngine {
                 let zone = configuration.timeZone()
                 let now = clock.now()
                 let refreshing = pullOnly
+                let pulled = report.exchanges > 0
                 plan = try await commit { tx in
                     try ExchangePlan.prepare(
-                        in: tx, opLimit: limit, byteLimit: bytes, timeZone: zone, now: now, pullOnly: refreshing)
+                        in: tx, opLimit: limit, byteLimit: bytes, timeZone: zone, now: now, pullOnly: refreshing,
+                        pulled: pulled)
                 }
             } catch {
                 report.outcome = .localStoreFailure
@@ -957,10 +959,33 @@ public actor SyncEngine {
             let response: SyncResponse
             do {
                 #if canImport(CryptoKit)
-                if let encrypted, let session {
-                    response = try await encrypted.exchange(plan.request, observation: observation, session: session)
+                let submission = SyncSubmission(guardedDeletion: plan.guardedDeletion) { [store, clock] in
+                    try await store.write { tx in
+                        try GuardedDeletions.submit(plan.sent, at: clock.now(), in: tx)
+                    }
+                }
+                if !plan.sent.isEmpty, let live = encrypted as? any SubmissionCheckingTransport, let session {
+                    do {
+                        response = try await live.exchange(
+                            plan.request, observation: observation, session: session, submission: submission)
+                    } catch {
+                        // Explicit preflight refusals are counted by the handlers below.
+                        if !submission.wasSubmitted, !(error is SyncPreflightError),
+                            !(error is EncryptedExchange.Failure)
+                        {
+                            recordUnposted(plan.sent)
+                            report.opsSent -= plan.sent.count
+                        }
+                        throw error
+                    }
                 } else {
-                    response = try await transport.exchange(plan.request)
+                    if plan.guardedDeletion { try await submission.submit() }
+                    if let encrypted, let session {
+                        response = try await encrypted.exchange(
+                            plan.request, observation: observation, session: session)
+                    } else {
+                        response = try await transport.exchange(plan.request)
+                    }
                 }
                 #else
                 response = try await transport.exchange(plan.request)
@@ -988,6 +1013,15 @@ public actor SyncEngine {
                 // ops belong to a single entity (which ignores the soft op limit).
                 recordUnposted(plan.sent)
                 report.opsSent -= plan.sent.count
+                #if canImport(CryptoKit)
+                if plan.guardedDeletion {
+                    guard await withdrawRefusedTree(plan.sent) else {
+                        report.outcome = .localStoreFailure
+                        return (report, nil)
+                    }
+                    continue
+                }
+                #endif
                 guard plan.sent.count > 1 else {
                     report.outcome = .stopped(.contract())
                     return (report, nil)
@@ -1005,6 +1039,16 @@ public actor SyncEngine {
                 return (report, nil)
             } catch let refusal as OpenTodoRefusal {
                 report.diagnostics.append(.refusedRequest(statusCode: refusal.statusCode, code: refusal.code))
+                #if canImport(CryptoKit)
+                // Splitting the tree would send part of a deletion without its guard.
+                if plan.guardedDeletion, refusal.statusCode == 413 || refusal.code == .invalidOp {
+                    guard await withdrawRefusedTree(plan.sent) else {
+                        report.outcome = .localStoreFailure
+                        return (report, nil)
+                    }
+                    continue
+                }
+                #endif
                 let entities = Set(plan.sent.map(\.entity)).count
                 if refusal.statusCode == 413 || refusal.code == .invalidOp, entities > 1 {
                     // "HTTP 413 `too_large`: Split the batch"; a 400 `invalid_op` is
@@ -1044,7 +1088,9 @@ public actor SyncEngine {
                     // current permissions and remote changes without sending any part
                     // of the batch. Replan once after the last page so the session
                     // still reports the pause if the old change remains.
-                    if failure == .unsupportedWrite, !refreshed, !plan.sent.isEmpty {
+                    if failure == .unsupportedWrite || (failure == .unresolvedScope && encrypted != nil),
+                        !refreshed, !plan.sent.isEmpty
+                    {
                         pullOnly = true
                         refreshed = true
                         continue
@@ -1226,6 +1272,17 @@ public actor SyncEngine {
         releaseNotBefore = clock.monotonicNow().advanced(by: .seconds(delay))
         return true
     }
+
+    #if canImport(CryptoKit)
+    private func withdrawRefusedTree(_ sent: [PendingOp]) async -> Bool {
+        do {
+            try await commit { try GuardedDeletions.refused(sent, in: $0) }
+            return true
+        } catch {
+            return false
+        }
+    }
+    #endif
 
     private func markFailed(_ ops: [PendingOp], error: AppError) async -> Bool {
         guard !ops.isEmpty else { return true }

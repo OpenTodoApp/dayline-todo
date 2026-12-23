@@ -135,7 +135,7 @@ struct LiveSharedProjectMoveCleanupTests {
             dayChanges: .never, userID: Self.me,
             disclosureGate: SharedDisclosureGate(
                 accountID: Self.account.accountID, server: Self.server, user: Self.me.rawValue,
-                presenter: Confirms(), sessionID: { await gate.sessionID }))
+                presenter: Confirms(), sessionID: { gate.sessionID }))
         return Setup(h: h, repository: repository, gate: gate)
     }
 

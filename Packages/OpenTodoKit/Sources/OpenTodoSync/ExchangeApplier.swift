@@ -12,6 +12,7 @@ struct ExchangePlan: Sendable {
     var unsendable: [SyncDiagnostic]
     /// Values skipped while deriving rows of kinds this version added (``ExchangeApplier/catchUpRows(in:)``).
     var caughtUp: [SyncDiagnostic] = []
+    var guardedDeletion = false
 
     /// A response only identifies rejected operations. Check all available evidence before
     /// treating the remaining sent IDs as acknowledged, including when a proxy replays a
@@ -38,7 +39,7 @@ struct ExchangePlan: Sendable {
     /// duplicating": "Remove an entry only after the answer is in").
     static func prepare(
         in tx: any LocalStoreTransaction, opLimit: Int, byteLimit: Int, timeZone: TimeZone, now: Date,
-        pullOnly: Bool = false
+        pullOnly: Bool = false, pulled: Bool = false
     ) throws -> ExchangePlan {
         let caughtUp = try ExchangeApplier.catchUpRows(in: tx)
         let checkpoint = try tx.syncCheckpoint()
@@ -48,7 +49,7 @@ struct ExchangePlan: Sendable {
         var wire: [SyncOp] = []
         // Issue #81: deletions that were checked after the last pull go before everything else.
         #if canImport(CryptoKit)
-        let deletions = try GuardedDeletions.plan(in: tx, now: now, pullOnly: pullOnly)
+        let deletions = try GuardedDeletions.plan(in: tx, now: now, pullOnly: pullOnly, pulled: pulled)
         #else
         let deletions: (ready: [PendingOp], waiting: Set<EntityRef>) = ([], [])
         #endif
@@ -86,7 +87,8 @@ struct ExchangePlan: Sendable {
             device: checkpoint.deviceID, cursor: checkpoint.cursor, ops: wire, features: features,
             backfillAck: metadata.backfillAck, tzOffset: min(840, max(-840, offset)))
         return ExchangePlan(
-            request: request, sent: batch, cursor: checkpoint.cursor, unsendable: unsendable, caughtUp: caughtUp)
+            request: request, sent: batch, cursor: checkpoint.cursor, unsendable: unsendable, caughtUp: caughtUp,
+            guardedDeletion: !deletions.ready.isEmpty)
     }
 
     /// Entities with an op that waits for a release (``HeldOps``); their later ops wait too.
@@ -243,6 +245,9 @@ enum ExchangeApplier {
             pulled: response.ops, received: received, left: left, acceptedPlacements: acceptedPlacements, in: tx)
             .subtracting(purged).sorted()
         let purgedSet = Set(purged)
+        #if canImport(CryptoKit)
+        try GuardedDeletions.beforePurge(purgedSet, in: tx)
+        #endif
 
         // Before the purge removes them: purged tasks with changes not sent yet get a
         // one-time notice (issue #299).
