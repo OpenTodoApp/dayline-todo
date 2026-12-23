@@ -4,7 +4,8 @@ import OpenTodoFeatures
 import SwiftUI
 
 /// A sealed share that couldn't be imported is counted but never opened here.
-/// Ordinary drafts from earlier builds can be shortened before saving.
+/// Ordinary drafts from earlier builds can be shortened before saving. A share whose workspace is
+/// gone gets another Inbox of its account here (issue #60).
 struct SharedDraftSection: View {
     var body: some View {
         let review = AppExtensionLink.shared.shareReview
@@ -34,7 +35,12 @@ private struct SharedDraftEditor: View {
     var body: some View {
         let draft = SharedTaskDraft(title: editor.title, notes: editor.notes)
         Section {
-            Text("This shared task is waiting on this device. Edit it to fit before saving.", tableName: "Settings")
+            if editor.places.isEmpty {
+                Text(
+                    "This shared task is waiting on this device. Edit it to fit before saving.", tableName: "Settings")
+            } else {
+                Text("Workspace no longer available", tableName: "Servers")
+            }
             TextField(text: $editor.title, axis: .vertical) {
                 Text("Task title", tableName: "Settings")
             }
@@ -48,6 +54,18 @@ private struct SharedDraftEditor: View {
                 case .title: Text("The title is too long to sync.", tableName: "Settings")
                 case .notes: Text("The notes are too long to sync.", tableName: "Settings")
                 }
+            }
+            if !editor.places.isEmpty {
+                Picker(selection: $editor.place) {
+                    ForEach(editor.places) { place in
+                        (place.workspace.map { WorkspaceText.name(of: $0) } ?? Text("Inbox", tableName: "Servers"))
+                            .tag(Optional(place.id))
+                    }
+                } label: {
+                    Text("Choose Destination", tableName: "Servers")
+                }
+                .pickerStyle(.inline)
+                .accessibilityIdentifier("settings-share-destination")
             }
             Button {
                 SettingsPasteboard.copy(editor.notes.isEmpty ? editor.title : editor.title + "\n\n" + editor.notes)
@@ -66,13 +84,15 @@ private struct SharedDraftEditor: View {
                 guard !editor.saving else { return }
                 editor.saving = true
                 Task {
-                    editor.failed = !(await AppExtensionLink.shared.reviseShare(editor.command, with: draft))
+                    editor.failed =
+                        !(await AppExtensionLink.shared.reviseShare(
+                            editor.command, with: draft, destination: editor.place))
                     editor.saving = false
                 }
             } label: {
                 Text("Save to Inbox", tableName: "Settings")
             }
-            .disabled(!draft.canSave)
+            .disabled(!draft.canSave || editor.needsPlace)
         } header: {
             Text("Review Shared Task", tableName: "Settings")
         } footer: {

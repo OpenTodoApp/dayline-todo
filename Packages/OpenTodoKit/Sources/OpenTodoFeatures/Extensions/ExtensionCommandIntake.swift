@@ -20,6 +20,9 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
     /// Old shares that need a shorter title or note. They remain queued for editing. Also a
     /// sealed share whose text an encrypted account can't send; it stays sealed.
     public var needsEditing: [CommandID] = []
+    /// Shares saved to a workspace the account no longer has (issue #60). They remain queued
+    /// until the user picks another Inbox of the account; none is picked for them.
+    public var needsDestination: [CommandID] = []
     /// Sealed shares (issue #81) that the account's key does not open: sealed to an earlier key,
     /// or damaged. They stay where they are, and sign-out counts and removes them.
     public var unopened: [CommandID] = []
@@ -82,6 +85,16 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
 /// intake is made `after` it and waits for that, so an account opened again never has two
 /// intakes with ledgers of their own.
 ///
+/// **A share saved to a picked Inbox** (issue #60, ``ExtensionCommand/destination``) goes to that
+/// workspace of its account and nowhere else. The workspace is looked up again here. When it is
+/// gone the share stays queued, holds nothing else back, and is offered for review with the
+/// account's other workspaces (``shareForReview``, ``workspacesForReview``).
+///
+/// **An account that is not open** can have an intake too, made with `whileClosed`
+/// (``ShareCapture``). It takes in only shares saved to a picked Inbox of that account, and asks
+/// before each one whether the account may still be written to. Everything else in the queue
+/// waits for the account's return, as before.
+///
 /// **An encrypted account** (issue #81) has an intake only while it is verified and unlocked,
 /// made with a ``SealedShareReader``. It takes in that account's sealed shares and nothing else:
 /// the plain queue stays as it is. A share is opened in memory, stored in the account's
@@ -103,8 +116,10 @@ public actor ExtensionCommandIntake {
     private let now: @Sendable () -> Date
     /// Set by ``close()``, from outside the actor, so it counts at once.
     nonisolated private let closed = Mutex(false)
-    /// The intake before this one, until the first pass waited for it.
-    private var previous: ExtensionCommandIntake?
+    /// The intakes before this one, until the first pass waited for them.
+    private var previous: [ExtensionCommandIntake]
+    /// For an account that is not open: whether a share may still be stored for it.
+    private let whileClosed: (@MainActor @Sendable () -> Bool)?
     private var idleWaiters: [CheckedContinuation<Void, Never>] = []
     private var isRunning = false
     private var runAgain = false
@@ -121,9 +136,14 @@ public actor ExtensionCommandIntake {
     ///     the intake then takes in these only. `nil` takes in the plain queue.
     ///   - previous: the intake the app closed before this one, of any account. The first
     ///     pass waits until it is done, then reads the ledger file again.
+    ///   - other: the latest one for an account that was not open (``ShareCapture``), which the
+    ///     first pass waits for too: it may be this account's.
+    ///   - whileClosed: for an account that is not open: whether it still may be written to. The
+    ///     intake then takes in only shares saved to a picked Inbox of `accountID`.
     public init(
         container: SharedContainer, accountID: String, repository: any Repository, ledgerFile: URL?,
         sealedShares: SealedShareReader? = nil, after previous: ExtensionCommandIntake? = nil,
+        and other: ExtensionCommandIntake? = nil, whileClosed: (@MainActor @Sendable () -> Bool)? = nil,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.container = container
@@ -131,7 +151,8 @@ public actor ExtensionCommandIntake {
         self.repository = repository
         self.ledgerFile = ledgerFile
         self.sealedShares = sealedShares
-        self.previous = previous
+        self.previous = [previous, other].compactMap(\.self)
+        self.whileClosed = whileClosed
         self.now = now
         var ledger = ExtensionCommandLedger()
         var hasReadLedger = true
@@ -195,17 +216,17 @@ public actor ExtensionCommandIntake {
     func waitUntilIdle() async {
         if isRunning {
             await withCheckedContinuation { idleWaiters.append($0) }
-        } else if let previous {
-            await previous.waitUntilIdle()
+        } else {
+            for intake in previous { await intake.waitUntilIdle() }
         }
     }
 
     /// Before the first pass: the previous intake may be of the same account (switched away
     /// and back) and still noting its last write, so the ledger is read after it.
     private func waitForPrevious() async {
-        guard let previous else { return }
-        await previous.waitUntilIdle()
-        self.previous = nil
+        guard !previous.isEmpty else { return }
+        for intake in previous { await intake.waitUntilIdle() }
+        previous = []
         if ledgerFile != nil { hasReadLedger = false }
     }
 
@@ -215,13 +236,29 @@ public actor ExtensionCommandIntake {
     /// Only the oldest draft is presented. A successful edit starts another pass.
     /// Keep the text out of the report, which is also used for diagnostics.
     public private(set) var shareForReview: ExtensionCommand?
+    /// The Inboxes to pick from when the workspace of ``shareForReview`` is gone: the account's
+    /// workspaces, empty on a server that has none now. `nil` when the share needs no new one.
+    public private(set) var workspacesForReview: [Workspace]?
 
-    public func reviseShare(_ original: ExtensionCommand, with draft: SharedTaskDraft) throws -> Bool {
-        guard !isClosed, shareForReview == original,
-            try container.reviseShare(original, for: accountID, with: draft)
+    /// - Parameter destination: the Inbox the user picked instead of one that is gone; it has to
+    ///   be one of ``workspacesForReview``.
+    public func reviseShare(
+        _ original: ExtensionCommand, with draft: SharedTaskDraft, destination: ExtensionCommand.Destination? = nil
+    ) throws -> Bool {
+        guard !isClosed, shareForReview == original, isOffered(destination),
+            try container.reviseShare(original, for: accountID, with: draft, destination: destination)
         else { return false }
         shareForReview = nil
+        workspacesForReview = nil
         return true
+    }
+
+    /// Whether `destination` answers what the share under review needs.
+    private func isOffered(_ destination: ExtensionCommand.Destination?) -> Bool {
+        guard let workspacesForReview else { return destination == nil }
+        guard let destination else { return false }
+        guard let workspace = destination.workspaceID else { return workspacesForReview.isEmpty }
+        return workspacesForReview.contains { $0.id == workspace }
     }
 
     /// A call came while an intake ran: the running intake takes one more pass (tests).
@@ -229,7 +266,9 @@ public actor ExtensionCommandIntake {
 
     private func pass(into report: inout ExtensionIntakeReport) async {
         shareForReview = nil
+        workspacesForReview = nil
         report.needsEditing.removeAll()
+        report.needsDestination.removeAll()
         report.unopened.removeAll()
         guard !isClosed, readLedgerIfNeeded() else {
             report.stoppedEarly = true
@@ -243,7 +282,7 @@ public actor ExtensionCommandIntake {
         // has to open a share again (audit R7). Once done, this reads one small file; a move
         // that could not finish is tried again by the next pass. Nothing is taken in twice:
         // both folders are one queue.
-        container.moveLegacyCompletions()
+        if whileClosed == nil { container.moveLegacyCompletions() }
         for command in container.queuedCommands() {
             // Signed out (or switched) while this intake ran: nothing more, not even another
             // account's command is touched (audit 1).
@@ -254,12 +293,14 @@ public actor ExtensionCommandIntake {
             }
             guard command.accountID == accountID else {
                 // An enrolled account's command waits for its return (issue #60).
-                if container.isRetired(command.accountID) {
+                if whileClosed == nil, container.isRetired(command.accountID) {
                     container.removeCommand(ifMatching: command)
                     report.dropped.append(command.id)
                 }
                 continue
             }
+            // A widget's change, or a share saved before there was a choice: only once it is open.
+            guard whileClosed == nil || command.isBoundShare else { continue }
             if ledger.contains(command.id) {
                 // Only once the ledger on disk knows it (a write that failed before): the
                 // sign-out question finds every save in the queue or in that file (audit 1).
@@ -280,6 +321,12 @@ public actor ExtensionCommandIntake {
                 // Never discard an older share as refused or block unrelated saves.
                 if shareForReview == nil { shareForReview = command }
                 report.needsEditing.append(command.id)
+            case let .needsDestination(workspaces):
+                if shareForReview == nil {
+                    shareForReview = command
+                    workspacesForReview = workspaces
+                }
+                report.needsDestination.append(command.id)
             case .stored:
                 // No suspension from here to the removal: the ledger is on disk before the
                 // file goes, and the file stays when it could not be written.
@@ -303,7 +350,7 @@ public actor ExtensionCommandIntake {
                 return
             }
         }
-        forgetPlansOfRemovedCommands()
+        if whileClosed == nil { forgetPlansOfRemovedCommands() }
     }
 
     /// The sealed shares of the unlocked account, oldest first (issue #81). As ``pass(into:)``
@@ -358,7 +405,8 @@ public actor ExtensionCommandIntake {
                 } else {
                     report.alreadyTakenIn.append(command.id)
                 }
-            case .needsEditing:
+            // A sealed share names no workspace.
+            case .needsEditing, .needsDestination:
                 report.needsEditing.append(command.id)
             case .refused:
                 container.removeSealedShare(ifMatching: share)
@@ -397,9 +445,11 @@ public actor ExtensionCommandIntake {
         if ledger.keepPlans(of: queued) { persistLedger() }
     }
 
-    private enum Outcome {
+    private enum Outcome: Equatable {
         case stored
         case needsEditing
+        /// The workspace the share was saved to is gone; the account has these.
+        case needsDestination([Workspace])
         /// The task's completion was stored, but not every subtask's of its plan; a later
         /// intake goes on with the plan.
         case partiallyStored
@@ -437,9 +487,15 @@ public actor ExtensionCommandIntake {
                     return .needsEditing
                 }
                 guard draft.canSave else { return .refused }
-                let task = TaskItem(draft: draft, id: taskID, createdAt: command.issuedAt)
-                // The duplicate check can suspend across a lock or account switch.
+                var task = TaskItem(draft: draft, id: taskID, createdAt: command.issuedAt)
+                switch await placement(in: command.destination) {
+                case let .inbox(workspace): task.workspaceID = workspace
+                case let .gone(workspaces): return .needsDestination(workspaces)
+                case .unknown: return .notStored
+                }
+                // The checks above can suspend across a lock or account switch.
                 if let sealedShares, !(await sealedShares.isUnlocked(repository)) { return .notStored }
+                if let whileClosed, !(await whileClosed()) { return .notStored }
                 guard mayWrite else { return .notStored }
                 try await repository.perform(.create(id: command.id, task: task))
                 return .stored
@@ -454,6 +510,24 @@ public actor ExtensionCommandIntake {
                 return .notStored
             }
         }
+    }
+
+    private enum Placement {
+        /// The new task's workspace, as ``WorkspaceScope/workspaceIDForNewItems`` has it: `nil` for
+        /// the default one.
+        case inbox(WorkspaceID?)
+        case gone([Workspace])
+        case unknown
+    }
+
+    /// Where a share goes in its account now. A workspace that is gone never becomes the
+    /// default one: the user picked it by name.
+    private func placement(in destination: ExtensionCommand.Destination?) async -> Placement {
+        guard let picked = destination?.workspaceID else { return .inbox(nil) }
+        guard let workspaces = await currentValue(of: repository.workspaces()) else { return .unknown }
+        let scope = WorkspaceScope(workspaces: workspaces, projects: [], chosen: picked)
+        guard scope.workspaces.contains(where: { $0.id == picked }) else { return .gone(scope.workspaces) }
+        return .inbox(scope.workspaceIDForNewItems)
     }
 
     /// Completes the task as a list does (with its open subtasks unless the account keeps
@@ -696,6 +770,14 @@ public actor ExtensionCommandIntake {
         guard let ledgerFile else { return true }
         guard hasReadLedger, !container.isRetired(accountID) else { return false }
         return ledger.save(to: ledgerFile)
+    }
+}
+
+extension ExtensionCommand {
+    /// A new task saved to an Inbox that was picked in the share sheet (issue #60).
+    var isBoundShare: Bool {
+        guard source == .share, destination != nil, case .create = action else { return false }
+        return true
     }
 }
 

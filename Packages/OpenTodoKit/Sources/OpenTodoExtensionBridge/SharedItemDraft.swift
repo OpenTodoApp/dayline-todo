@@ -316,6 +316,10 @@ public enum ShareSaveResult: Hashable, Sendable {
     /// Nothing was queued: another account is signed in now than the one the share sheet
     /// opened for (issue #60). A task written for one account's Inbox never goes to another's.
     case accountChanged
+    /// Nothing was queued: the app does not offer the picked destination any more, or its
+    /// account signed out (issue #60, ``SharedContainer/queueSharedTask(_:to:at:taskID:commandID:)``).
+    /// The user picks again; no other Inbox takes its place.
+    case destinationUnavailable
 }
 
 extension SharedContainer {

@@ -23,6 +23,9 @@ import Glibc
 ///   and the shares sealed to it, which only the app can open (issue #81, `SealedShare.swift`).
 ///   They wait for their account across restarts and locks, and sign-out counts and removes
 ///   them like the queue.
+/// - `share-destinations.json`: the Inboxes the share sheet offers while several accounts are
+///   enrolled (``ShareChoices``, issue #60). Only the app writes it; a retired account's are
+///   never offered.
 /// - `queue-layout.json`: written once the completions an earlier build kept in `queue/` are
 ///   in `completions/` (``moveLegacyCompletions()``); until then the widget also looks for
 ///   them in `queue/`.
@@ -218,6 +221,8 @@ public struct SharedContainer: Hashable, Sendable {
             try removeShareInbox(exceptFor: nil)
         } else if let account = state.withheldAccount {
             try removeShareInbox(exceptFor: account.id)
+            // Its Inbox takes no plain text any more, and its names go with its list (issue #81).
+            try removeShareChoices(of: account.id, signedOut: false)
         }
         if let stored = storedState(), stored.hasSameContent(as: state) { return false }
         try write(ExtensionCoder.encode(state), to: stateFile)
@@ -263,18 +268,24 @@ public struct SharedContainer: Hashable, Sendable {
         }
     }
 
-    /// Repairs a share queued before the size check. A second window cannot overwrite
-    /// a newer edit, re-create a consumed command or move the draft to another account.
-    public func reviseShare(_ original: ExtensionCommand, for account: String, with draft: SharedTaskDraft) throws
-        -> Bool
-    {
+    /// Repairs a share queued before the size check, or one whose workspace is gone. A second
+    /// window cannot overwrite a newer edit, re-create a consumed command or move the draft to
+    /// another account.
+    /// - Parameter destination: another Inbox of the same account, for a share that was saved to
+    ///   one that is gone (issue #60); `nil` keeps the share's.
+    public func reviseShare(
+        _ original: ExtensionCommand, for account: String, with draft: SharedTaskDraft,
+        destination: ExtensionCommand.Destination? = nil
+    ) throws -> Bool {
         guard original.id.isWellFormed, original.version == ExtensionSchema.version,
             original.accountID == account, original.source == .share,
             case let .create(taskID, _, _) = original.action, taskID.isWellFormed,
-            !original.fieldsTooLongToSync.isEmpty, draft.canSave
+            !original.fieldsTooLongToSync.isEmpty || (destination != nil && original.destination != nil),
+            draft.canSave
         else { return false }
         let task = draft.taskDraft
         var updated = original
+        if let destination { updated.destination = destination }
         updated.action = .create(taskID: taskID, title: task.trimmedTitle, notes: task.notes)
         let file = queueFile(original.id)
         let data = try ExtensionCoder.encode(updated)
@@ -549,9 +560,9 @@ public struct SharedContainer: Hashable, Sendable {
     ///    says no, nothing changes;
     /// 2. the account is recorded as retired: from now on ``enqueue(_:)`` refuses its
     ///    commands and ``writeState(_:)`` its Today state, in every process;
-    /// 3. the signed-out state is written, and the account's commands (sealed shares too), the
-    ///    address for sealed shares and the open request are removed. Other accounts' commands
-    ///    stay.
+    /// 3. the signed-out state is written, and the account's commands (sealed shares too), its
+    ///    destinations in the share sheet, the address for sealed shares and the open request
+    ///    are removed. Other accounts' commands stay.
     ///
     /// - Parameter confirm: runs under the lock; it must not change this container, which would
     ///   wait for the lock forever.
@@ -567,6 +578,7 @@ public struct SharedContainer: Hashable, Sendable {
             // the app's reset after the sign-out, which tries again. Meanwhile the account's
             // state reads as signed out (``readState()``, audit 6).
             _ = try? storeState(.signedOut)
+            try? removeShareChoices(of: account, signedOut: true)
             removeCommands(of: account)
             try? FileManager.default.removeItem(at: openRequestFile)
             return true
@@ -635,6 +647,12 @@ public struct SharedContainer: Hashable, Sendable {
                     removeAllCommands()
                 }
                 try? FileManager.default.removeItem(at: openRequestFile)
+            }
+            // The names of whoever signed out. Without an account nobody is enrolled.
+            if let account {
+                try? removeShareChoices(of: account, signedOut: true)
+            } else {
+                _ = try? removeShareChoices()
             }
             return try storeState(.signedOut)
         }
@@ -761,7 +779,7 @@ public struct SharedContainer: Hashable, Sendable {
 
     // MARK: - Files
 
-    private func queueFile(_ id: CommandID) -> URL {
+    func queueFile(_ id: CommandID) -> URL {
         queueFolder.appendingPathComponent(Self.fileName(id), isDirectory: false)
     }
 
@@ -893,6 +911,8 @@ public enum SharedContainerError: Error, Hashable, Sendable {
     /// A share cannot be sealed (issue #81): the address is damaged or another account's, or
     /// this system has no CryptoKit.
     case shareInboxUnavailable
+    /// The app does not offer a share's destination any more (issue #60), or it is malformed.
+    case shareTargetUnavailable
     /// The queue's lock could not be taken.
     case lockUnavailable
 }

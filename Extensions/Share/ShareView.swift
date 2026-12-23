@@ -1,4 +1,5 @@
 import Accessibility
+import OpenTodoExtensionBridge
 import OpenTodoModel
 import SwiftUI
 #if os(iOS)
@@ -21,6 +22,7 @@ import AppKit
 /// For an encrypted account (issue #81) the footer says that the task is encrypted and when it
 /// is added, and a save that failed offers Copy Text too. While the app can't be saved to from
 /// here at all there is no Save: the draft is there to copy into a new task in the app.
+/// With several accounts the Inbox is picked here (issue #60), starting with the user's default.
 struct ShareView: View {
     @Bindable var model: ShareModel
 
@@ -156,19 +158,32 @@ private struct ShareForm: View {
                 NotSavedSection(model: model)
             } else {
                 Section {
-                    LabeledContent {
-                        Text("Inbox", tableName: "Share")
-                    } label: {
-                        Label {
-                            Text("Save to", tableName: "Share")
-                        } icon: {
-                            Image(systemName: "tray")
+                    if model.options.isEmpty {
+                        LabeledContent {
+                            Text("Inbox", tableName: "Share")
+                        } label: {
+                            Label {
+                                Text("Save to", tableName: "Share")
+                            } icon: {
+                                Image(systemName: "tray")
+                            }
                         }
+                    } else {
+                        DestinationPicker(model: model)
                     }
                 } footer: {
                     if model.saveFailed {
                         Text("The task could not be saved. Try again.", tableName: "Share")
                             .foregroundStyle(ErrorText())
+                    } else if model.needsDestination {
+                        if model.destinationLost {
+                            Text(verbatim: DestinationPicker.lostMessage)
+                                .foregroundStyle(ErrorText())
+                        }
+                    } else if case .inbox = model.selection {
+                        Text(
+                            "Dayline adds it to this Inbox and syncs it the next time it runs with this server selected.",
+                            tableName: "Share")
                     } else if model.isSealed {
                         Text(
                             "Dayline encrypts it on this device and adds it to your Inbox the next time the app is open and unlocked.",
@@ -187,11 +202,90 @@ private struct ShareForm: View {
         .disabled(model.isSaved)
         // Only a draft to save is typed into: the keyboard would cover Copy Text.
         .onAppear { titleFocused = model.phase == .editing }
+        // VoiceOver hears that Save saved nothing: the picked Inbox is gone.
+        .onChange(of: model.destinationLost) { _, isLost in
+            guard isLost else { return }
+            AccessibilityNotification.Announcement(DestinationPicker.lostMessage).post()
+        }
         // VoiceOver hears why Save went off: when the sheet opens with a draft too long, and
         // when an edit makes it so. Not again while it stays the same.
         .onChange(of: tooLong, initial: true) { _, fields in
             guard !fields.isEmpty, model.phase == .editing else { return }
             AccessibilityNotification.Announcement(TooLong.message(fields)).post()
+        }
+    }
+}
+
+/// Where the task goes when several accounts are enrolled (issue #60): an account's Inbox, with
+/// its workspace, or the open encrypted account's, which is not named here.
+private struct DestinationPicker: View {
+    let model: ShareModel
+    #if os(iOS)
+    @Environment(\.dynamicTypeSize) private var typeSize
+    #endif
+
+    static var lostMessage: String {
+        String(localized: "This destination is no longer available. Choose another one.", table: "Share")
+    }
+
+    var body: some View {
+        let picker = Picker(selection: Binding(get: { model.selection }, set: { model.choose($0) })) {
+            if model.selection == nil { choose.tag(ShareOption?.none) }
+            ForEach(model.options) { option in
+                Self.name(of: option).tag(Optional(option))
+            }
+        } label: {
+            title
+        }
+        // As in the app's combined lists: the menu picker cuts the picked name off at large text
+        // sizes on iPhone and iPad, so the row shows it and wraps.
+        #if os(iOS)
+        let current = model.selection.map { Self.name(of: $0) } ?? choose
+        Menu {
+            picker.pickerStyle(.inline)
+        } label: {
+            let layout =
+                typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            layout {
+                title.foregroundStyle(.primary)
+                if !typeSize.isAccessibilitySize { Spacer() }
+                HStack {
+                    current
+                    Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text("Save to", tableName: "Share"))
+        .accessibilityValue(current)
+        .accessibilityIdentifier("share-destination")
+        #else
+        picker.pickerStyle(.menu)
+            .accessibilityIdentifier("share-destination")
+        #endif
+    }
+
+    private var title: some View {
+        Label {
+            Text("Save to", tableName: "Share")
+        } icon: {
+            Image(systemName: "tray")
+        }
+    }
+
+    private var choose: Text { Text("Choose Destination", tableName: "Share") }
+
+    /// "Account · Workspace", as in the app; the account alone on a server without workspaces.
+    private static func name(of option: ShareOption) -> Text {
+        switch option {
+        case .sealed: return Text("Encrypted Account", tableName: "Share")
+        case let .inbox(choice):
+            let workspace =
+                choice.isUntouchedPersonal ? String(localized: "Personal", table: "Share") : choice.workspaceName
+            return Text(verbatim: [choice.accountName, workspace].compactMap(\.self).joined(separator: " · "))
         }
     }
 }

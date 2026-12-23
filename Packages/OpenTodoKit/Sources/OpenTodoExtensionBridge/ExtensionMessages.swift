@@ -13,9 +13,12 @@ import OpenTodoWatchBridge
 // | extension → app  | `open-request.json` (latest wins) | ``SharedOpenRequest``            |
 // | app → extension  | `share-inbox.json` (latest wins)  | ``ShareInboxAddress``            |
 // | extension → app  | `sealed/<command id>.json` (each) | ``SealedShare``                  |
+// | app → extension  | `share-destinations.json` (latest wins) | ``ShareChoices``           |
 //
-// The last two are for an encrypted account only (issue #81): the Share extension seals a new
-// task to the app's public key instead of queueing it as plain text (`SealedShare.swift`).
+// The address and the sealed shares are for an encrypted account only (issue #81): the Share
+// extension seals a new task to the app's public key instead of queueing it as plain text
+// (`SealedShare.swift`). The destinations exist only while several accounts are enrolled (issue
+// #60, `SharedContainer+ShareTargets.swift`).
 //
 // The app writes the Today state and sends every change to the server. An extension only
 // reads that state and queues commands; it holds no credentials and never talks to the
@@ -34,7 +37,8 @@ public enum ExtensionSchema {
 
 /// The signed-in account, as far as an extension needs to know it: only its local ID, so a
 /// command queued for one account is never applied to another. Nothing else about the
-/// account (server, user, credentials) is in the shared container.
+/// account (server, user, credentials) is in the shared container, except the names the share
+/// sheet shows for the unencrypted ones while several are enrolled (``ShareChoice``).
 public struct SharedAccount: Hashable, Sendable, Codable {
     /// The app's local account ID (`AccountID`).
     public var id: String
@@ -177,6 +181,17 @@ public struct ExtensionCommand: Hashable, Sendable, Codable, Identifiable {
         case create(taskID: TaskID, title: String, notes: String?)
     }
 
+    /// The Inbox a share was saved to when the share sheet offered several (issue #60). The
+    /// account is always ``ExtensionCommand/accountID``.
+    public struct Destination: Hashable, Sendable, Codable {
+        /// The workspace shown for it; `nil` on a server without workspaces.
+        public var workspaceID: WorkspaceID?
+
+        public init(workspaceID: WorkspaceID? = nil) {
+            self.workspaceID = workspaceID
+        }
+    }
+
     public var version: Int
     /// Generated once in the extension; becomes the ``Command`` ID.
     public var id: CommandID
@@ -187,10 +202,12 @@ public struct ExtensionCommand: Hashable, Sendable, Codable, Identifiable {
     /// When the user acted: the completion, reopening or creation time.
     public var issuedAt: Date
     public var source: Source
+    /// `nil` for the account's default Inbox, and in every file written before there was a choice.
+    public var destination: Destination?
 
     public init(
         id: CommandID = .generate(), accountID: String, action: Action, issuedAt: Date, source: Source,
-        version: Int = ExtensionSchema.version
+        destination: Destination? = nil, version: Int = ExtensionSchema.version
     ) {
         self.version = version
         self.id = id
@@ -198,6 +215,7 @@ public struct ExtensionCommand: Hashable, Sendable, Codable, Identifiable {
         self.action = action
         self.issuedAt = issuedAt
         self.source = source
+        self.destination = destination
     }
 
     /// The task the command is about.
