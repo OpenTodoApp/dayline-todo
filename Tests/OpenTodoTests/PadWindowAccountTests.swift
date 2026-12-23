@@ -17,7 +17,7 @@ struct PadWindowAccountTests {
     /// Whose data a window shows.
     fileprivate struct Account {
         let owner: RouteOwner
-        let repository: FixtureRepository
+        let repository: any Repository
 
         /// Each call is another repository, as after the account was closed and opened again.
         static func home() -> Self { Self(owner: .account(AccountID(rawValue: "home")), repository: server("Home")) }
@@ -193,6 +193,26 @@ struct PadWindowAccountTests {
         #expect(second.place?.owner == home.owner)
         #expect(second.place?.state.selection == .today)
         #expect(second.place?.state.openTask == "u")
+    }
+
+    @Test("An immediately available workspace keeps the restored Inbox and drops the other workspace’s task")
+    func workspaceAtLaunch() async throws {
+        let home = Account(
+            owner: .account(AccountID(rawValue: "home")),
+            repository: WorkspaceScopedRepository(
+                base: FixtureScenario.workspaces.makeRepository(language: .english),
+                selection: WorkspaceSelection(account: "home", store: InMemoryWorkspaceChoiceStore())))
+        var previous = NavigationState(selection: .inbox).entering("fixture-en-workspace-team")
+        previous.setPath([.task("fixture-en-plan-offsite")], for: .inbox)
+        let pane = Pane(home, stored: try #require(previous.encoded(for: home.owner)))
+        let host = try open(pane)
+        defer { close([host]) }
+        try #require(await eventually { pane.place?.state.workspace == "fixture-en-workspace-personal" })
+        try await settle()
+        #expect(pane.place?.owner == home.owner)
+        #expect(pane.place?.state.selection == .inbox)
+        #expect(pane.place?.state.path(for: .inbox) == [])
+        #expect(pane.place?.state.openTask == nil)
     }
 
     @Test("Another account opens only the lists, though it has the same project and task")

@@ -116,6 +116,7 @@ TEST_MARKERS = (
     b"--fixture-database-retry", b"OpenTodoResetSettings", b"OpenTodoResetQuickAddDraft",
     b"OpenTodoResetWorkCompleted", b"OpenTodoResetHomeCompleted", b"OpenTodoResetNavigation",
     b"OpenTodoQuickAction", b"--quick-actions-fixture-count",
+    b"--quick-add-recovery", b"--switching-fixture", b"--long-inbox",
 )
 # The Ramble placeholder (App/Shared/QuickAdd/RamblePlaceholderView.swift) belongs to Debug builds
 # only (U7): the view's type name and its accessibility identifier. Not the word "Ramble": the

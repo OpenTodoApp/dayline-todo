@@ -142,9 +142,19 @@ private struct AccountWindow: ViewModifier {
     /// The app's phase (active while any scene is), not the window's.
     let scenePhase: ScenePhase
 
+    /// The tasks on disk that Quick Add's recovery tests ask for, shown without accounts as in
+    /// a preview.
+    private var recoveryFixture: (any Repository)? {
+        #if DEBUG && os(iOS) && targetEnvironment(simulator)
+        return QuickAddRecoveryFixture.repository
+        #else
+        return nil
+        #endif
+    }
+
     func body(content: Content) -> some View {
         content
-            .environment(\.repository, accounts.repository)
+            .environment(\.repository, recoveryFixture ?? accounts.repository)
             // Whose data that is (issue #54): stored selections, drags and open
             // requests are scoped to it.
             .environment(\.routeOwner, RouteOwner(accounts))
@@ -159,7 +169,7 @@ private struct AccountWindow: ViewModifier {
             // sign-out that changes it rebuilds them.
             .id(accounts.repositoryID)
             .signInGate(accounts)
-            .environment(\.serverAccounts, accounts)
+            .environment(\.serverAccounts, recoveryFixture == nil ? accounts : nil)
             .environment(\.serverNavigation, servers)
             .alert(servers.failureMessage, isPresented: Bindable(servers).failed) {}
             // The first-run onboarding, and Show Welcome from Settings (issue #193).

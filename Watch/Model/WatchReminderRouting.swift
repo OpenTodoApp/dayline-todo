@@ -72,17 +72,20 @@ final class WatchReminderRouter {
 
 /// Reads a tap or a button of a reminder notification, a follow-up or a location
 /// notification for ``WatchReminderRouter``.
-private final class WatchReminderDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
+@MainActor
+private final class WatchReminderDelegate: NSObject, @MainActor UNUserNotificationCenterDelegate {
     // Set once, on the main actor, before the delegate is installed; read on the main actor.
-    @MainActor weak var router: WatchReminderRouter?
+    weak var router: WatchReminderRouter?
 
     nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        WatchReminderRouter.presentationOptions(forIdentifier: notification.request.identifier)
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler(WatchReminderRouter.presentationOptions(forIdentifier: notification.request.identifier))
     }
 
-    nonisolated func userNotificationCenter(
+    // As on iPhone, finish the system's tap callback on the main actor (TF-2).
+    func userNotificationCenter(
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         let request = response.notification.request
@@ -94,6 +97,6 @@ private final class WatchReminderDelegate: NSObject, UNUserNotificationCenterDel
         else { return }
         guard let accountKey = WatchReminderResponse.accountKey(fromUserInfo: request.content.userInfo) else { return }
         let due = WatchReminderResponse.due(fromUserInfo: request.content.userInfo)
-        await MainActor.run { router?.handle(reminder, accountKey: accountKey, due: due) }
+        router?.handle(reminder, accountKey: accountKey, due: due)
     }
 }

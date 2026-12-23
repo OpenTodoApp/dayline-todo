@@ -682,6 +682,9 @@ public final class TaskDetailModel {
     public func commitSubtask() async -> Bool {
         var stored = false
         await serially { [self] in
+            // The account switch parked this draft. A departing field can lose focus
+            // after its store has closed, when it can no longer clear the saved copy.
+            guard editDrafts?.isClosed != true else { return }
             let original = subtaskDraft
             let title = Self.normalizedTitle(original)
             guard !title.isEmpty else {

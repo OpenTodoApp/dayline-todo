@@ -31,6 +31,48 @@ final class SettingsTests: XCTestCase {
     }
 
     @MainActor
+    func testCancellingAddServerKeepsTheRenamedAccount() {
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: ["OpenTodoResetSettings": "YES", "OpenTodoStubPermissions": "YES"],
+            flags: ["--switching-fixture"])
+        openSettings(in: app)
+        open(page: "account", in: app)
+        let rename = app.buttons["Rename Locally…"].firstMatch
+        let picker = app.buttons["server-switcher"].firstMatch
+        XCTAssertTrue(picker.waitForPresence(timeout: 8))
+        if !rename.isHittable { picker.swipeUp(velocity: .slow) }
+        guard waitForStableControl(rename, "Rename is available", in: app) else { return }
+        rename.tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForPresence(timeout: 6))
+        field.tap()
+        field.typeText("Library")
+        app.alerts.buttons["Save"].firstMatch.tap()
+        guard waitUntil("Alpha has a local name", in: app, { picker.exists && picker.label.contains("Library") })
+        else { return }
+
+        let add = app.buttons["settings-add-server"].firstMatch
+        if !add.isHittable { picker.swipeUp(velocity: .slow) }
+        guard waitForStableControl(add, "Add Server is available", in: app) else { return }
+        add.tap()
+        let address = app.textFields["signIn.server"].firstMatch
+        XCTAssertTrue(address.waitForPresence(timeout: 8))
+        address.tap()
+        address.typeText("unused.example.test")
+        app.buttons["signIn.cancel"].firstMatch.tap()
+        XCTAssertTrue(picker.waitForPresence(timeout: 8))
+        XCTAssertTrue(picker.label.contains("Library"))
+        picker.tap()
+        let current = app.descendants(matching: .any)["server-choice-switch-qa-Alpha"].firstMatch
+        let other = app.descendants(matching: .any)["server-choice-switch-qa-Beta"].firstMatch
+        XCTAssertTrue(current.waitForPresence(timeout: 6))
+        XCTAssertTrue(current.label.contains("Library"))
+        XCTAssertFalse(current.isEnabled)
+        XCTAssertTrue(other.isEnabled)
+        XCTAssertTrue(other.label.contains("Beta"))
+    }
+
+    @MainActor
     func testTextSizePreviewPersistsAndResets() {
         let app = launch(resettingSettings: true)
         openSettings(in: app)

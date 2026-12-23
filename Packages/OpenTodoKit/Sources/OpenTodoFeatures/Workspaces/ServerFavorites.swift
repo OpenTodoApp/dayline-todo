@@ -22,7 +22,7 @@ import OpenTodoModel
 public final class ServerFavorites {
     /// The app's favorites, in `<Application Support>/OpenTodo/server-favorites.json`.
     public static let shared: ServerFavorites = {
-        #if DEBUG && os(iOS) && targetEnvironment(simulator)
+        #if DEBUG && (os(macOS) || (os(iOS) && targetEnvironment(simulator)))
         if SwitchingFixture.requested {
             let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             return ServerFavorites(store: ServerFavoritesFile(fileURL: file))

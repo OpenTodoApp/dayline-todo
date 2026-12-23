@@ -7,12 +7,17 @@ import Testing
 @testable import OpenTodoFeatures
 
 /// The background refresh (issue #156): the app's first background sync.
-@Suite("Background refresh")
+///
+/// The tests wait for signals, not for a time: on a busy machine every task a run starts may
+/// begin seconds late. The limit only ends a test whose signal never comes.
+@Suite("Background refresh", .timeLimit(.minutes(2)))
 struct BackgroundRefreshTests {
     /// Records the steps; the sync step can be held until the test releases it.
     final class Steps: Sendable {
         private typealias State = (log: [String], gate: CheckedContinuation<Void, Never>?, holds: Bool)
         private let state = Mutex<State>(([], nil, false))
+        /// Yields once the held sync step waits for ``releaseSync()``.
+        let syncHeld = AsyncStream.makeStream(of: Void.self)
 
         init(holdSync: Bool = false) {
             state.withLock { $0.holds = holdSync }
@@ -32,8 +37,6 @@ struct BackgroundRefreshTests {
             gate?.resume()
         }
 
-        var isSyncWaiting: Bool { state.withLock { $0.gate != nil } }
-
         var steps: BackgroundRefreshSteps {
             BackgroundRefreshSteps(
                 sync: { [self] in
@@ -43,13 +46,47 @@ struct BackgroundRefreshTests {
                             if state.holds { state.gate = continuation }
                             return state.holds
                         }
-                        if !holds { continuation.resume() }
+                        if holds { syncHeld.continuation.yield() } else { continuation.resume() }
                     }
                     record("sync done")
                 },
                 cancelSync: { [self] in record("cancelSync") },
                 reschedule: { [self] in record("reschedule") },
                 scheduleNext: { [self] in record("scheduleNext") })
+        }
+    }
+
+    /// Follows the tasks started in ``start(_:)``, and those they start in turn, to their end,
+    /// so a test can tell that a step does not come, instead of that it has not come yet.
+    private final class StartedTasks: Sendable {
+        /// A new task copies the task-local values and keeps them until it ends, so the
+        /// token goes with the last of the tasks.
+        private final class Token: Sendable {
+            @TaskLocal static var current: Token?
+            private let ended: AsyncStream<Void>.Continuation
+
+            init(ended: AsyncStream<Void>.Continuation) { self.ended = ended }
+
+            deinit { ended.finish() }
+        }
+
+        private let token: Mutex<Token?>
+        private let ended: AsyncStream<Void>
+
+        init() {
+            let (stream, continuation) = AsyncStream.makeStream(of: Void.self)
+            ended = stream
+            token = Mutex(Token(ended: continuation))
+        }
+
+        func start<R>(_ body: () -> R) -> R {
+            Token.$current.withValue(token.withLock { $0 }, operation: body)
+        }
+
+        /// Returns when all of them have ended; nothing can be started here afterwards.
+        func end() async {
+            token.withLock { $0 = nil }
+            for await _ in ended {}
         }
     }
 
@@ -69,21 +106,23 @@ struct BackgroundRefreshTests {
     func expiration() async throws {
         let steps = Steps(holdSync: true)
         let run = BackgroundRefreshRun(steps: steps.steps)
-        let result = Task { await run.run() }
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: .seconds(5))
-        while !steps.isSyncWaiting, clock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
-        #expect(steps.isSyncWaiting)
+        let tasks = StartedTasks()
+        let result = tasks.start { Task { await run.run() } }
+        var held = steps.syncHeld.stream.makeAsyncIterator()
+        try #require(await held.next() != nil)
 
-        run.expire()
+        tasks.start { run.expire() }
         #expect(await result.value == false)
         // The held sync ends later; the run never reschedules or reports again.
         steps.releaseSync()
-        try await Task.sleep(for: .milliseconds(50))
+        await tasks.end()
+        #expect(steps.log.contains("sync done"))
         #expect(!steps.log.contains("reschedule"))
         #expect(steps.log.filter { $0 == "scheduleNext" }.count == 1)
         #expect(steps.log.contains("cancelSync"))
-        run.expire()
+        let later = StartedTasks()
+        later.start { run.expire() }
+        await later.end()
         #expect(steps.log.filter { $0 == "cancelSync" }.count == 1)
     }
 
@@ -162,11 +201,13 @@ struct BackgroundRefreshTests {
                 }, scheduleNext: { log.withLock { $0.append("scheduleNext") } }))
         slot.withLock { $0 = run }
 
-        #expect(await run.run() == false)
-        run.expire()
+        let tasks = StartedTasks()
+        let result = tasks.start { Task { await run.run() } }
+        #expect(await result.value == false)
+        tasks.start { run.expire() }
         #expect(await run.run() == false)
         // The cancel runs in a task of its own; it is the only thing left to come.
-        for _ in 0..<10_000 where !log.withLock({ $0.contains("cancelSync") }) { await Task.yield() }
+        await tasks.end()
         #expect(log.withLock { $0.filter { $0 == "scheduleNext" }.count } == 1)
         #expect(log.withLock { $0.filter { $0 == "cancelSync" }.count } == 1)
     }

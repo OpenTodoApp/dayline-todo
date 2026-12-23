@@ -1,8 +1,8 @@
-# Isolation audit for 1.1: calendar, avatars and capture
+# Isolation audit for 1.1
 
-Refs [#49](https://github.com/OpenTodoApp/dayline-todo/issues/49). This covers the places where Dayline tells the compiler that something is safe to share, for calendar events, profile pictures and capture. Capture was only read, not changed. Reminders, the Watch link, sounds and sign-in are not part of this audit.
+Refs [#49](https://github.com/OpenTodoApp/dayline-todo/issues/49). This covers every place where the app, the Watch app and `OpenTodoKit` tell the compiler that something is safe to share: `@unchecked Sendable`, `nonisolated(unsafe)` and `MainActor.assumeIsolated`. Vendored code is not part of it. The extensions have no such place. The fixes below cover calendar access, avatars, interrupted subtask entry, the Watch notification delegate and the in-memory onboarding store.
 
-The app and `OpenTodoKit` build in the Swift 6 language mode, so the compiler checks everything else. It can't check the boundaries below, or what a cancelled task leaves behind.
+The app and `OpenTodoKit` build in the Swift 6 language mode, so the compiler checks everything else. It can't check the boundaries below, or what a cancelled task leaves behind. Line links are as of `d89cad6b`.
 
 ## Calendar
 
@@ -55,6 +55,87 @@ No data race was found.
 
 `QuickAddModel.waitUntilReady()` follows a replacement draft check and rechecks after each write. `QuickAddDestinationRetryTests.replacedCheck` reproduced the earlier return with two held reads. The test now sees an empty field for the next text from Services.
 
+## Notifications and the badge
+
+No data race was found. The types below hold constants only. They are unchecked because the SDK doesn't mark `UNUserNotificationCenter` as `Sendable`. Its headers don't promise thread safety either, so that part is an assumption. The annotations can go once the SDK marks the class.
+
+| Boundary | Why it is safe |
+| --- | --- |
+| [`UserNotificationReminderCenter`](../App/Shared/Notifications/UserNotificationReminderCenter.swift#L15) | The center and a `@Sendable` clock. Reading the pending requests and then removing some is not one step. [`ReminderCoordinator`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Reminders/ReminderCoordinator.swift#L161) runs its passes one after another, which keeps them in order. |
+| [`UserNotificationFollowUpPoster`](../App/Shared/Notifications/UserNotificationReminderCenter.swift#L217), [`UserNotificationLocationPoster`](../App/Shared/Notifications/CoreLocationReminders.swift#L224) | The center only. |
+| [`UserNotificationTeamPoster`](../App/Shared/Notifications/UserNotificationTeamPoster.swift#L17) | The center and a `@MainActor` closure, read once per batch. `TeamNotificationCoordinator` checks the account again after it waited. |
+| [`SystemAppBadge`](../App/Shared/Notifications/AppBadgeSystem.swift#L17) | The center only. The Mac's Dock tile is set on the main actor. |
+| [`BackgroundRefreshTask`](../App/Shared/Notifications/BackgroundRefreshTask.swift#L84), `nonisolated(unsafe)` `BGTask` | iOS hands it over on the main queue, and a main actor task completes it. Expiring goes through the `Mutex` in `BackgroundRefreshRun`, so a run finishes once. |
+
+## Apple Watch
+
+| Boundary | Why it is safe |
+| --- | --- |
+| [`PhoneWatchConnectivity`](../App/iOS/WatchLink/PhoneWatchLink.swift#L252), `@unchecked Sendable` | `WCSession` is a constant, and both mutable values are behind a `Mutex`. Dictionaries are decoded on the delegate's queue, and only `Sendable` envelopes go on to the main actor. That `WCSession` can be called from any thread is an assumption, as for notifications. |
+| `PhoneWatchConnectivity.sessionStatus()` | Reads several properties, so it can mix two states. It only feeds Settings and is read again after each change. |
+
+Each Watch message gets its own main actor task. Swift doesn't promise that these run in the order the messages arrived, so nothing may depend on that order.
+
+## Sounds and undo
+
+| Boundary | Why it is safe |
+| --- | --- |
+| [`SystemTaskSoundOutput`](../App/Shared/Feedback/TaskSounds.swift#L71), `@unchecked Sendable` | Its players are used only on the serial queue of `TaskSounds`. That is a convention: nothing stops a call from elsewhere. |
+| [`MacUndoMenu.observers`](../App/macOS/MacUndo.swift#L120), `nonisolated(unsafe)` | Written once in the main actor's `init` and read in `deinit`, when no other reference is left. |
+
+## Stored preferences
+
+Each of these holds a `UserDefaults` and constants. The SDK documents `UserDefaults` as thread-safe. Single reads and writes are safe; reading and then writing is not one step.
+
+| Boundary | Note |
+| --- | --- |
+| [`UserDefaultsReminderPreferencesStore`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Reminders/ReminderSettings.swift#L40) | The first load also writes. Only the main actor's settings model loads. |
+| [`UserDefaultsLocationReminderPreferencesStore`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Reminders/LocationReminderSettings.swift#L75), [`UserDefaultsAppBadgePreferencesStore`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Reminders/AppBadge.swift#L79), [`UserDefaultsWorkspaceChoiceStore`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Workspaces/WorkspaceSelection.swift#L16), [`UserDefaultsOnboardingStorage`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Onboarding/OnboardingModel.swift#L13) | Nothing else to keep in order. |
+| [Team notification store](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/TeamNotifications/TeamNotificationSettings.swift#L23) | Keeps one account's log. Saves happen on the main actor after the account was checked again. |
+
+## Sign-in keys
+
+| Boundary | Why it is safe |
+| --- | --- |
+| [`ContentKeyLedger.Lease`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/ContentKeyLedger.swift#L34), `@unchecked Sendable` | Unchecked only for `owner`, which is compared by identity and never used. |
+| [`ContentKeyLedger.WeakOwner`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/ContentKeyLedger.swift#L49), `@unchecked Sendable` | A weak reference, compared by identity inside the ledger's `Mutex`. |
+
+The identity holds only for a store that is a class. `CredentialStore` doesn't require one: a struct would be a new object each time a session opens, and an older session would stay valid. Both stores in the app are classes. `CredentialStore: AnyObject` would make this a rule and let `owner` be checked.
+
+## Callbacks on the main thread
+
+`assumeIsolated` stops the app when it is wrong. It can't race.
+
+| Boundary | Why it is the main thread |
+| --- | --- |
+| [`MacUndoMenu`](../App/macOS/MacUndo.swift#L155), [`OpenTodoApp`](../App/Shared/OpenTodoApp.swift#L63), [`AppAccounts`](../App/Shared/SignIn/AppAccounts.swift#L286), [`AppBackgroundSync`](../App/Shared/Sync/AppBackgroundSync.swift#L64), [`AppQuickActions`](../App/iOS/QuickActions/AppQuickActions.swift#L55) | The observers use the main queue. |
+| [`NetworkPathObserver`](../App/Shared/Sync/NetworkPathObserver.swift#L15), [`BackgroundRefreshTask`](../App/Shared/Notifications/BackgroundRefreshTask.swift#L69) | Started or registered with the main queue. |
+| [`AppTaskEdits`](../App/Shared/Sync/AppTaskEdits.swift#L113) | A timer on the main run loop. |
+| [`NativeUndoRegistrar`](../App/Shared/NativeUndoRegistrar.swift#L93) | `UndoManager` runs the step where undo was asked for, which is the main thread. |
+| [`WebAuthenticationBrowser`](../App/Shared/SignIn/WebAuthenticationBrowser.swift#L86) | The SDK puts this protocol on the main actor. |
+| [`AppBackgroundSync`](../App/Shared/Sync/AppBackgroundSync.swift#L94), expiration | UIKit calls the handler on the main thread. |
+
+[`AppExtensionLink`](../App/Shared/Extensions/AppExtensionLink.swift#L326) gives the Darwin notification center an unretained pointer. The callback never uses it and starts a main actor task instead.
+
+## Editors
+
+| What must hold | What holds it |
+| --- | --- |
+| Another account gets new editors, also for a task with the same ID | [`AccountWindow`](../App/Shared/OpenTodoApp.swift#L160) gives its content the repository's identity. The [Mac inspector](../App/macOS/MacInspector.swift#L43) and [`TaskDetailContinuity`](../App/iOS/Pad/TaskDetailContinuity.swift) know only the task's ID and rely on that. |
+| Typed text is saved in the account it was typed in | A detail keeps its own repository. `AccountSession` saves the open details before it closes the account. Closed drafts take nothing more. |
+| A detail that is gone follows no later change | The view's task runs `TaskDetailModel.run()`, and cancelling it ends the streams. |
+| Caret and selection stay with their text when another device changes it | `TitleSelection` for titles on every platform and for notes on the Mac. The iPhone notes field still needs a [caret check](#open). |
+
+## Account switches and callback isolation
+
+The first run of `TaskDetailAccountSwitchTests.subtaskTypedAtTheSwitch` reproduced a duplicate. Leaving an editor after the account closed added the unfinished subtask, while its draft was still on disk. [TaskDetailModel](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Lists/TaskDetailModel.swift) now checks the draft store inside the serial edit queue. The test requires no addition on departure, the original text on return, one user-confirmed addition and an empty field after reopening.
+
+[WatchReminderDelegate](../Watch/Model/WatchReminderRouting.swift) now handles notification taps on the main actor, as the iPhone does after TF-2. The foreground presentation callback uses only the identifier and answers synchronously. A Watch crash was never reproduced. [InMemoryOnboardingStorage](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/Onboarding/OnboardingModel.swift) protects both flags with a mutex. Neither class needs unchecked sendability.
+
+## Open
+
+1. **The iPhone's notes may lose the caret.** [The field](../App/iOS/TaskDetailScreen.swift#L447) is a plain `TextField`. When it has the keyboard, nothing is typed yet and another device changes the note, nothing in Dayline moves the caret along.
+2. **Rules that only comments hold:** the queue of `SystemTaskSoundOutput` (`dispatchPrecondition` would enforce it) and classes for `CredentialStore`.
 
 ## Tests
 
@@ -64,6 +145,19 @@ swift test --package-path Packages/OpenTodoKit --filter 'CalendarEventsModelTest
 
 In the app's test target, on iOS and macOS: `OpenTodoTests/CalendarAndAvatarIsolationTests` and `OpenTodoTests/AvatarImageCacheTests`. No test reads a real calendar or asks for access.
 
+For sign-in keys and editors:
+
+```sh
+swift test --package-path Packages/OpenTodoKit --filter 'ContentKeyLedgerTests|TaskDetailAccountSwitchTests'
+```
+
+- `ContentKeyLedgerTests`: many sessions of one account at the same time, and older ones that end late.
+- `TaskDetailAccountSwitchTests`: typed text across a switch to an account with the same task ID, a cancelled detail, and exactly one addition from the restored subtask draft.
+- `OpenTodoTests/MacInspectorIdentityTests` (macOS): the real inspector during changes elsewhere, and when another task, another account or nothing takes its place. The test gives its window the repository's identity as `AccountWindow` does; it doesn't open an `AccountWindow`.
+- `OpenTodoTests/TaskDetailContinuityIdentityTests` (iOS): which model and field a new layout goes on with.
+
+Earlier tests cover the caret (`TaskDetailTitleSelectionTests`, `MacInspectorInsertionTests`), closed drafts (`TaskEditDraftTests`), closed windows (`MacWindowTeardownTests`) and iPad windows of another account (`PadWindowAccountTests`).
+
 ## Still to check in Instruments and on a device
 
 - **Launch, calendar events off:** no `EKEventStore` and no connection to the calendar service (Time Profiler, System Trace).
@@ -71,4 +165,6 @@ In the app's test target, on iOS and macOS: `OpenTodoTests/CalendarAndAvatarIsol
 - **Shared project with many people:** first scroll with cold pictures. Look for hitches and for many decodes at once.
 - **Typing and switching lists:** SwiftUI updates caused by `CalendarEventsModel` and `TeamModel`.
 - **Access:** allow, refuse and withdraw it in the system Settings, on an iPhone and a Mac.
-- **Editors:** identity, caret and selection after remote changes, account switches and window closure, as #49 asks. Not covered here.
+- **Editors:** switch accounts and close a window while typing, on an iPhone, an iPad and a Mac. On iPhone, change a note on another device while its field has the keyboard and look at the caret.
+- **Watch:** tap a reminder and its buttons, with the Watch app closed and open.
+- **Data races:** run the app's and the package's tests once with Thread Sanitizer.

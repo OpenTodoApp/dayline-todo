@@ -270,7 +270,7 @@ public final class AccountSession {
     /// (``ServerChangeError/unsavedEdits``).
     @ObservationIgnored public var prepareForServerChange: (@MainActor () async -> Bool)?
 
-    #if DEBUG && os(iOS) && targetEnvironment(simulator)
+    #if DEBUG && (os(macOS) || (os(iOS) && targetEnvironment(simulator)))
     @ObservationIgnored var combinedFixtures: [AccountID: FixtureRepository] = [:]
     #endif
 
@@ -1384,7 +1384,7 @@ extension AccountSession {
             return
         }
         var live = server.id == active ? repository : nil
-        #if DEBUG && os(iOS) && targetEnvironment(simulator)
+        #if DEBUG && (os(macOS) || (os(iOS) && targetEnvironment(simulator)))
         if live == nil { live = combinedFixtures[server.id] }
         #endif
         if let live {

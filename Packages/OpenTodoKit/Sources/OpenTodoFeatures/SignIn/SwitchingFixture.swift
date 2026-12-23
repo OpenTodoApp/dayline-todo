@@ -1,11 +1,11 @@
-#if DEBUG && os(iOS) && targetEnvironment(simulator)
+#if DEBUG && (os(macOS) || (os(iOS) && targetEnvironment(simulator)))
 import Foundation
 import OpenTodoAPI
 import OpenTodoCredentials
 import OpenTodoModel
 import OpenTodoRepository
 
-/// Exercises the regular server picker and routing in the simulator, with
+/// Exercises the regular server picker and routing on Mac and in the simulator, with
 /// independent local stores and intentionally identical wire identifiers.
 @MainActor
 public enum SwitchingFixture {
@@ -49,6 +49,12 @@ public enum SwitchingFixture {
                     createdAt: Date(), position: 1)
                 var workspaces = [personal]
                 var tasks = [task]
+                if account.id == accounts.first?.id, ProcessInfo.processInfo.arguments.contains("--long-inbox") {
+                    for index in 1...32 {
+                        tasks.append(
+                            TaskItem(id: TaskID("book-\(index)"), title: "Return book \(index)", createdAt: Date()))
+                    }
+                }
                 if multiple {
                     workspaces.append(Workspace(id: "team", name: "Team"))
                     tasks.append(

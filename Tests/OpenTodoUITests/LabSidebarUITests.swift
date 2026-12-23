@@ -297,6 +297,87 @@ final class LabSidebarUITests: XCTestCase {
     }
 
     @MainActor
+    func testCombinedListAccessibility() throws {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let open = app.buttons["combined-lists"].firstMatch
+        scrollClearOfBottomBars(open, in: app)
+        open.tap()
+        let row = app.buttons["combined-task-account:switch-qa-Alpha-team-inbox"].firstMatch
+        XCTAssertTrue(row.waitForPresence(timeout: 8))
+        captureSidebar(app, name: "Combined list controls")
+        try audit(app, "Combined Lists", for: [.sufficientElementDescription, .dynamicType, .textClipped])
+        try audit(app, "Combined Lists", for: [.contrast, .hitRegion], outcome: .reported)
+    }
+
+    /// Both accounts have a task with the same wire ID. Refreshing from the toolbar
+    /// and reactivating the scene must keep the reader at the second account.
+    @MainActor
+    func testCombinedRefreshKeepsPositionAndSearch() {
+        let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces", "--long-inbox"])
+        let projects = app.tabBars.buttons["Projects"].firstMatch
+        XCTAssertTrue(projects.waitForPresence(timeout: 12))
+        projects.tap()
+        let open = app.buttons["combined-lists"].firstMatch
+        scrollClearOfBottomBars(open, in: app)
+        open.tap()
+        let beta = app.buttons["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
+        let alpha = app.buttons["combined-task-account:switch-qa-Alpha-team-inbox"].firstMatch
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForPresence(timeout: 8))
+        for _ in 0..<12 {
+            if beta.exists, beta.isHittable, beta.frame.maxY <= search.frame.minY { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(beta.isHittable)
+        XCTAssertTrue(beta.label.contains("Beta team only"))
+        let before = beta.frame.midY
+        app.buttons["Refresh"].firstMatch.tap()
+        XCTAssertTrue(beta.isHittable)
+        XCTAssertEqual(beta.frame.midY, before, accuracy: 3)
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+        XCTAssertTrue(beta.isHittable)
+        XCTAssertEqual(beta.frame.midY, before, accuracy: 3)
+
+        search.tap()
+        // A trailing space is trimmed by the query. Use two distinct query
+        // changes and check the field after each key before inspecting the rows.
+        search.typeText("Beta team99")
+        guard waitForValue("Beta team99", of: search) else { return }
+        XCTAssertTrue(app.staticTexts["No matching tasks"].firstMatch.waitForPresence(timeout: 8))
+        for expected in ["Beta team9", "Beta team"] {
+            search.typeText(XCUIKeyboardKey.delete.rawValue)
+            guard waitForValue(expected, of: search) else { return }
+        }
+        // A new search can scroll to the top. On iPhone the fourth workspace
+        // then shows a count of one, but its lazy row is below the search bar
+        // and absent from the accessibility tree. Scroll inside the list.
+        for _ in 0..<3 {
+            if beta.exists, beta.isHittable { break }
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.48))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.22))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+        }
+        guard waitUntil("Only Beta matches", in: app, { beta.exists && !alpha.exists }) else { return }
+        // The system hides toolbar items during search. Reactivation refreshes the same list.
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended)
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+        XCTAssertEqual(search.value as? String, "Beta team")
+        XCTAssertTrue((search.value(forKey: "hasKeyboardFocus") as? Bool) == true)
+        search.typeText(" only")
+        guard waitForValue("Beta team only", of: search) else { return }
+        XCTAssertTrue(beta.waitForPresence(timeout: 6))
+        XCTAssertFalse(alpha.exists)
+    }
+
+    @MainActor
     func testCombinedRegularListsKeepSearchInSavedWorkspace() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
         let projects = app.tabBars.buttons["Projects"].firstMatch

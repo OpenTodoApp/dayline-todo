@@ -144,7 +144,16 @@ private struct CombinedLists: View {
                     Button {
                         dismiss()
                     } label: {
+                        #if os(iOS)
+                        Label {
+                            Text("Close", tableName: "Servers")
+                        } icon: {
+                            Image(systemName: "xmark")
+                        }
+                        .labelStyle(.iconOnly)
+                        #else
                         Text("Close", tableName: "Servers")
+                        #endif
                     }
                 }
                 ToolbarItem {
@@ -285,30 +294,67 @@ private struct CombinedLists: View {
         open(.init(source: source, action: .capture))
     }
 
+    // The standard menu picker truncates the selected value at large text sizes.
+    // Keep the native selection and checkmarks, but let the row wrap on iOS.
+    @ViewBuilder private func choice<Value: Hashable>(
+        _ title: Text, selection: Binding<Value>, options: [(Value, Text)]
+    ) -> some View {
+        let selected = options.first { $0.0 == selection.wrappedValue }?.1
+        let unavailable = Text("Unavailable", tableName: "Servers")
+        let picker = Picker(selection: selection) {
+            if selected == nil { unavailable.tag(selection.wrappedValue) }
+            ForEach(options, id: \.0) { value, label in
+                label.tag(value)
+            }
+        } label: {
+            title
+        }
+        #if os(iOS)
+        let current = selected ?? unavailable
+        Menu {
+            picker.pickerStyle(.inline)
+        } label: {
+            let layout =
+                typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            layout {
+                title.foregroundStyle(.primary)
+                if !typeSize.isAccessibilitySize { Spacer() }
+                HStack {
+                    current
+                    Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(current)
+        #else
+        picker.pickerStyle(.menu)
+        #endif
+    }
+
     private var controls: some View {
         Section {
-            Picker(selection: Binding(get: { store.views.selection }, set: { store.select($0) })) {
-                if case .saved = store.views.selection, store.views.selectedView == nil {
-                    Text("Unavailable", tableName: "Servers").tag(store.views.selection)
-                }
-                Text("All Workspaces", tableName: "Servers").tag(WorkspaceViews.Selection.all)
-                ForEach(store.views.saved) { view in
-                    Text(verbatim: view.name).tag(WorkspaceViews.Selection.saved(view.id))
-                }
-            } label: {
-                Text("Select a view", tableName: "Servers")
-            }
+            choice(
+                Text("Select a view", tableName: "Servers"),
+                selection: Binding(get: { store.views.selection }, set: { store.select($0) }),
+                options: [(.all, Text("All Workspaces", tableName: "Servers"))]
+                    + store.views.saved.map { (.saved($0.id), Text(verbatim: $0.name)) }
+            )
             .accessibilityIdentifier("combined-select")
             if search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Picker(selection: $list) {
-                    Text("Inbox", tableName: "Servers").tag(CombinedTaskList.inbox)
-                    Text("Today", tableName: "Servers").tag(CombinedTaskList.today)
-                    Text("Upcoming", tableName: "Servers").tag(CombinedTaskList.upcoming)
-                    Text("Assigned to Me", tableName: "Servers").tag(CombinedTaskList.assigned)
-                } label: {
-                    Text("Lists", tableName: "Servers")
-                }
-                .pickerStyle(.menu)
+                choice(
+                    Text("Lists", tableName: "Servers"), selection: $list,
+                    options: [
+                        (.inbox, Text("Inbox", tableName: "Servers")),
+                        (.today, Text("Today", tableName: "Servers")),
+                        (.upcoming, Text("Upcoming", tableName: "Servers")),
+                        (.assigned, Text("Assigned to Me", tableName: "Servers")),
+                    ]
+                )
                 .accessibilityIdentifier("combined-list")
             }
             let actions =
@@ -348,6 +394,33 @@ private struct CombinedLists: View {
         let isSearched =
             if case .search = request.list { readable.hasAnswered(server, listOf: request) } else { false }
         return Section {
+            // A system section header caps Dynamic Type on iOS. Keep the name and
+            // status together in a regular row so both can reach the largest size.
+            VStack(alignment: .leading) {
+                Text(verbatim: name)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                if let result, !result.isUnavailable {
+                    let layout =
+                        typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                    layout {
+                        if !result.isLive {
+                            Text("Local copy", tableName: "Servers")
+                        }
+                        if let date = result.lastSyncedAt {
+                            Text("Last synced data", tableName: "Servers")
+                            Text(date, format: .dateTime.month().day().hour().minute())
+                        } else {
+                            Text("Not synced yet", tableName: "Structure")
+                        }
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondaryText)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
             if let result {
                 if result.isUnavailable {
                     if server.status != .active {
@@ -368,29 +441,6 @@ private struct CombinedLists: View {
             } else {
                 ProgressView { Text(verbatim: name) }
             }
-        } header: {
-            VStack(alignment: .leading) {
-                Text(verbatim: name).font(.headline)
-                if let result, !result.isUnavailable {
-                    let layout =
-                        typeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-                    layout {
-                        if !result.isLive {
-                            Text("Local copy", tableName: "Servers")
-                        }
-                        if let date = result.lastSyncedAt {
-                            Text("Last synced data", tableName: "Servers")
-                            Text(date, format: .dateTime.month().day().hour().minute())
-                        } else {
-                            Text("Not synced yet", tableName: "Structure")
-                        }
-                    }
-                    .font(.caption)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .textCase(nil)
         }
     }
 
