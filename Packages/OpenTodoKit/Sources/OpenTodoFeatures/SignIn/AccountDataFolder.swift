@@ -51,6 +51,13 @@ public struct AccountDataFolder: Hashable, Sendable {
             .appendingPathComponent("phone-ledger.json", isDirectory: false)
     }
 
+    /// The projects an encrypted account shows on the Watch, by ID only
+    /// (``ProtectedWatchProjects``, issue #81).
+    public var watchProjects: URL {
+        url.appendingPathComponent("WatchBridge", isDirectory: true)
+            .appendingPathComponent("projects.json", isDirectory: false)
+    }
+
     /// The ledger of the commands the app took in from its extensions' queue for this
     /// account (``ExtensionCommandIntake``, WP-51).
     public var extensionCommandLedger: URL {

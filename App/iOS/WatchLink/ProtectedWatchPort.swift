@@ -27,14 +27,17 @@ extension ProtectedWatchAccess.Port {
                 return session.encryptedSessionStatus == .verifying ? .checking : .locked
             },
             waitUntilChecked: { [weak session] in await session?.waitUntilEncryptionVerified() },
+            projects: { [weak session] in ProtectedWatchProjects(folder: session?.dataFolder).chosen },
             reading: repository, accountKey: accountKey)
     }
 
     /// The port on `repository` with an account state of the caller's (tests).
+    /// - Parameter projects: the projects chosen for the Watch, read for each answer.
     @MainActor
     init(
         status: @escaping @MainActor @Sendable () -> ProtectedWatchAccess.Status,
         waitUntilChecked: @escaping @MainActor @Sendable () async -> Void = {},
+        projects: @escaping @MainActor @Sendable () -> [ProjectID] = { [] },
         reading repository: any Repository, accountKey: String
     ) {
         let live = repository as? LiveRepository
@@ -44,7 +47,7 @@ extension ProtectedWatchAccess.Port {
             // Issue #334: without the tasks assigned to others while the lists leave them out.
             today: { OthersTasksFilter.todayAhead(of: repository) },
             completedToday: { OthersTasksFilter.completedToday(of: repository) },
-            lists: { PhoneWatchLists.source(of: repository, accountKey: accountKey) },
+            lists: { PhoneWatchLists.source(of: repository, accountKey: accountKey, projects: projects()) },
             task: { try await repository.currentTask($0) },
             // An encrypted account sends a change to a shared project unencrypted, and only after
             // a question in one of Dayline's windows. Nobody answers one here.

@@ -41,7 +41,8 @@ import WatchConnectivity
 /// (``ProtectedWatchAccess``); nothing of them is handed to the system to keep.
 ///
 /// Next to Today go the Inbox, the next seven days and the favorite projects
-/// (``PhoneWatchLists``, issue #97), in the same snapshot and so under the same rules.
+/// (``PhoneWatchLists``, issue #97), in the same snapshot and so under the same rules. For an
+/// encrypted account they go into the reply, with the projects chosen for the Watch.
 ///
 /// The logic (dedupe, acks, snapshots, accounts) is in `OpenTodoWatchBridge` and tested
 /// there; this type only wires it to WatchConnectivity and the app's Repository.

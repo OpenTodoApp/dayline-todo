@@ -7,17 +7,23 @@ import SwiftUI
 /// Settings › Apple Watch › Projects on Apple Watch (issue #97): the favorite projects of the
 /// current workspace. Here because with one account no other screen offers favorites. Not shown
 /// without a live account whose content may be shown.
+///
+/// An encrypted account (issue #81) has no favorites. While it is unlocked, its projects are
+/// chosen here for the Watch alone, and only their IDs are kept (``ProtectedWatchProjects``).
 struct WatchProjectsSettings: View {
     @Environment(\.serverAccounts) private var accounts
 
     var body: some View {
         if let session = accounts?.session, let account = session.account, let repository = session.repository,
-            session.contentExposure == .allowed
+            session.namesProjects(of: repository)
         {
+            let protected =
+                session.contentExposure == .restricted ? ProtectedWatchProjects(folder: session.dataFolder) : nil
+            let allowsProjects = protected != nil || ServerFavorites.shared.allowsFavorites(account)
             Section {
-                if ServerFavorites.shared.allowsFavorites(account) {
+                if allowsProjects {
                     NavigationLink {
-                        WatchProjectsPicker(account: account, repository: repository)
+                        WatchProjectsPicker(account: account, repository: repository, protected: protected)
                             .id(account.id)
                     } label: {
                         Text("Projects on Apple Watch", tableName: "WatchProjects")
@@ -25,7 +31,7 @@ struct WatchProjectsSettings: View {
                     .accessibilityIdentifier("settings-watch-projects")
                 }
             } footer: {
-                if ServerFavorites.shared.allowsFavorites(account) {
+                if allowsProjects {
                     Text(
                         "Your Watch also shows Inbox, the next 7 days and up to three favorite projects.",
                         tableName: "WatchProjects")
@@ -42,9 +48,13 @@ struct WatchProjectsSettings: View {
 private struct WatchProjectsPicker: View {
     let account: StoredAccount
     let repository: any Repository
+    /// Where an encrypted account's choice is kept; `nil` for an account with favorites.
+    let protected: ProtectedWatchProjects?
 
-    /// `nil` until the projects are known.
+    /// `nil` until the projects are known, and while the account may not be shown.
     @State private var scope: WorkspaceScope?
+    /// The choice in ``protected``.
+    @State private var chosen: [ProjectID] = []
 
     @Environment(\.serverAccounts) private var accounts
 
@@ -74,7 +84,11 @@ private struct WatchProjectsPicker: View {
         }
         .navigationTitle(Text("Projects on Apple Watch", tableName: "WatchProjects"))
         .navigationBarTitleDisplayMode(.inline)
-        .task {
+        .task(id: isAccountOpen) {
+            // Locked meanwhile: no name stays here either.
+            scope = nil
+            guard isAccountOpen else { return }
+            chosen = protected?.chosen ?? []
             let selection = WorkspaceSelection(
                 account: account.id.rawValue, store: UserDefaultsWorkspaceChoiceStore())
             for await scope in WorkspaceScopedRepository(base: repository, selection: selection).scopes() {
@@ -85,10 +99,18 @@ private struct WatchProjectsPicker: View {
 
     private var isAccountOpen: Bool {
         guard let session = accounts?.session else { return false }
-        return session.account?.id == account.id && session.contentExposure == .allowed
+        return session.account?.id == account.id && session.namesProjects(of: repository)
     }
 
     private func isFavorite(_ project: Project, in workspace: WorkspaceID?) -> Binding<Bool> {
+        if let protected {
+            return Binding {
+                chosen.contains(project.id)
+            } set: { isOn in
+                guard isAccountOpen else { return }
+                chosen = protected.set(project.id, isOn: isOn)
+            }
+        }
         let favorites = ServerFavorites.shared
         return Binding {
             favorites.isFavorite(account: account, project: project.id)
@@ -96,6 +118,16 @@ private struct WatchProjectsPicker: View {
             guard isAccountOpen, favorites.isFavorite(account: account, project: project.id) != isOn else { return }
             favorites.toggle(account: account, project: project, workspace: workspace)
         }
+    }
+}
+
+extension AccountSession {
+    /// Whether the projects of `repository` may be named here: an ordinary account's, or those of
+    /// an encrypted one while its session is verified and unlocked.
+    fileprivate func namesProjects(of repository: any Repository) -> Bool {
+        guard let account else { return false }
+        return contentExposure == .allowed
+            || isUnlocked(for: IntentTarget(repository: repository, owner: .account(account.id)))
     }
 }
 #endif
