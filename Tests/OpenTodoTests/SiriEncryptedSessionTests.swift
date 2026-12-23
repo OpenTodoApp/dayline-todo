@@ -155,7 +155,7 @@ struct SiriEncryptedSessionTests {
         }
     }
 
-    @Test("An unlocked session opens nothing else: no content, no names, no Quick Entry")
+    @Test("An unlocked session opens nothing else for the system: no content and no names")
     func nothingElse() throws {
         let target = try #require(bridge.intentTarget)
         #expect(bridge.allowsWrites(in: target))
@@ -164,7 +164,8 @@ struct SiriEncryptedSessionTests {
         #expect(bridge.accountName(of: target) == nil)
         #expect(!bridge.privacy.allowsWrites(for: owner), "The policy itself stays closed")
         #if os(macOS)
-        #expect(!QuickEntryController.showsForm(for: target, in: bridge))
+        // Quick Entry is Dayline's own panel and asks the session too (QuickEntryEncryptedSessionTests).
+        #expect(QuickEntryController.showsForm(for: target, in: bridge))
         #endif
     }
 

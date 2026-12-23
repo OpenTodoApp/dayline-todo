@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+import Observation
 import OpenTodoFeatures
 import OpenTodoModel
 import OpenTodoRepository
@@ -32,6 +33,14 @@ import SwiftUI
 ///   OpenTodo itself stays inactive, so no change of the app's scene phase or
 ///   activation covers it; quitting does, however OpenTodo is quit (⌘Q, the Dock, logging
 ///   out), since the app writes the drafts before it terminates.
+/// - **An encrypted account** (issue #81) has the form only while its session is unlocked and
+///   the Mac's screen is not locked, as Siri may add tasks then (``showsForm(for:in:)``). The
+///   account's policy stays unknown meanwhile, so nothing else outside the windows shows or
+///   exports anything of it. The panel asks at every opening, for the open account's own
+///   repository. When the session is not unlocked any more, the form goes at once and its
+///   ``QuickEntrySession`` ends (``sessionDidLock()``). The draft is never written to disk: the
+///   account's store keeps it in memory (`AccountDrafts`), so it is back after an unlock, and
+///   gone with the account or the app.
 /// - **An interrupted save** (issue #59): the app can end after a task was stored and before
 ///   its draft was removed. The panel asks about a draft left on disk as soon as the account
 ///   is open, not only when it is shown (``checkStoredDraft()``), as a window's Quick Add does.
@@ -49,7 +58,7 @@ import SwiftUI
 ///   (``QuickEntrySwitch/problem``), next to where a task goes now.
 /// - **Undo** (issue #106): every saved task is handed to a window (``undoHandoff``);
 ///   the active window registers it like its own Quick Add's, so Edit › Undo Add Task
-///   (⌘Z) there removes it and Redo brings it back, until the account changes.
+///   (⌘Z) there removes it and Redo brings it back, until the account changes or locks.
 /// - **The panel** is an `NSPanel` with the `.nonactivatingPanel` style. AppKit:
 ///   "The window is a panel or a subclass of NSPanel that does not activate the owning
 ///   app" (`NSWindow.StyleMask.nonactivatingPanel`). It is made key without
@@ -175,7 +184,7 @@ final class QuickEntryController {
 
     /// The open repository's Quick Entry, from the first time the panel shows its form, or from
     /// the start when a draft was left on disk (``checkStoredDraft()``), until the app sets
-    /// another repository.
+    /// another repository or the encrypted account it belongs to locks.
     private(set) var session: QuickEntrySession?
     /// What takes the undo steps of ``undoHandoff``'s saves off the windows' stacks again.
     var undoScope: RepositoryUndoScope? { session?.undoScope }
@@ -185,6 +194,9 @@ final class QuickEntryController {
     let room = QuickEntryRoom()
     /// A change of server from the panel's destination menu.
     let destination = QuickEntrySwitch()
+    /// Follows the lock of the encrypted account that had a form (``followLock(of:)``), until
+    /// the app sets another repository.
+    private var lockFollower: (target: IntentTarget, task: Task<Void, Never>)?
     private var resignKeyObserver: (any NSObjectProtocol)?
     private var frameObservers: [any NSObjectProtocol] = []
     private let screens: QuickEntryScreens
@@ -212,6 +224,7 @@ final class QuickEntryController {
     }
 
     isolated deinit {
+        lockFollower?.task.cancel()
         let center = NotificationCenter.default
         if let resignKeyObserver { center.removeObserver(resignKeyObserver) }
         for observer in frameObservers { center.removeObserver(observer) }
@@ -237,12 +250,21 @@ final class QuickEntryController {
         Task { await present(from: source, title: title, notes: notes) }
     }
 
-    /// Whether Quick Entry may show its form on `target` (issue #81): only while the
-    /// session's policy (``QuickAddIntentBridge/applyPrivacy(_:)``) lets the account's
-    /// projects be listed outside the windows and accepts writes, as for Siri's Quick Add.
+    /// Whether Quick Entry may show its form on `target` (issue #81).
+    ///
+    /// Where the session's policy (``QuickAddIntentBridge/applyPrivacy(_:)``) lets the
+    /// account's projects be listed outside the windows, it only has to accept writes.
     /// ``IntegrationPrivacy/legacy``, every ordinary launch, always does.
+    ///
+    /// An encrypted account's policy withholds everything, unlocked or not, and stays so. The
+    /// panel is Dayline's own, so it asks the session itself, as the intents do: `target` has
+    /// to be the open account's own repository, its session unlocked right now, and the screen
+    /// not locked (``QuickAddIntentBridge/allowsWrites(in:)``).
     static func showsForm(for target: IntentTarget, in bridge: QuickAddIntentBridge) -> Bool {
-        bridge.showsContent(of: target) && bridge.privacy.allowsWrites(for: target.owner)
+        guard bridge.withholdsContent(of: target) else {
+            return bridge.showsContent(of: target) && bridge.privacy.allowsWrites(for: target.owner)
+        }
+        return bridge.isSessionUnlocked?(target) == true && bridge.allowsWrites(in: target)
     }
 
     /// The panel's title once `text` is added to `typed`: the draft is never replaced, the
@@ -257,29 +279,42 @@ final class QuickEntryController {
     /// ``show(from:title:notes:)``, until the panel is on screen. Signed out, `title` and
     /// `notes` are dropped with the form.
     func present(from source: Source, title: String? = nil, notes: QuickAddNotes? = nil) async {
+        // Whose form was asked for.
+        let asked = bridge.intentTarget
+        let askedEncrypted = isEncrypted(asked)
         // Without a repository (signed out) the panel says so and offers to open the app,
         // rather than saving into a placeholder. A database that is still opening is not
         // "signed out": the panel waits for it.
         await bridge.waitForAccount?()
+        guard await waitForSession(from: source) else { return }
         if title != nil || notes != nil { await waitForForm() }
         let content: Content
         // Read after the suspension so an intervening account switch wins.
         if isFormWithheld {
             // Issue #81: the panel floats over other apps and would show the account's
             // project names and draft while the session keeps its content in the windows
-            // (locked, still verifying, or a restricted session). Nothing is read or kept:
-            // text sent by Services is dropped, as it is signed out.
+            // (locked, paused or still verifying). Nothing is read or kept: text sent by
+            // Services is dropped, as it is signed out.
             content = .unavailable
-        } else if let repository = bridge.repository {
-            let session = session ?? makeSession(on: repository)
-            session.model.present(in: .inbox)
-            if let title { session.model.title = Self.title(session.model.title, adding: title) }
-            if let notes { session.model.attachNotes(notes) }
+        } else if let target = bridge.intentTarget {
+            let entry = form(on: target)
+            entry.model.present(in: .inbox)
+            // Text sent to an encrypted account never moves on to another one, whose draft may
+            // be a file, nor does text move into an encrypted account.
+            let isSameAccount = asked == nil || target.isSame(as: asked)
+            if isSameAccount || (!askedEncrypted && !isEncrypted(target)) {
+                if let title { entry.model.title = Self.title(entry.model.title, adding: title) }
+                if let notes { entry.model.attachNotes(notes) }
+            }
             content = .form
         } else {
             content = .signIn
         }
+        display(content, from: source)
+    }
 
+    /// Puts `content` on the panel and the panel in front.
+    private func display(_ content: Content, from source: Source) {
         let panel = panel ?? makePanel()
         self.panel = panel
         if panel.isVisible {
@@ -305,14 +340,30 @@ final class QuickEntryController {
         bridge.intentTarget.map { !Self.showsForm(for: $0, in: bridge) } ?? false
     }
 
+    /// Whether the policy keeps what `target` holds in the app: an encrypted account.
+    private func isEncrypted(_ target: IntentTarget?) -> Bool {
+        target.map { bridge.withholdsContent(of: $0) } ?? false
+    }
+
+    /// Right after the app started, an encrypted account is only known to be unlocked after its
+    /// first exchange. The panel says at once that it has no form yet, since offline there is
+    /// none, and waits for that briefly (``QuickAddIntentBridge/waitForSession``).
+    /// - Returns: `false` when the panel was closed meanwhile: it does not come back by itself.
+    private func waitForSession(from source: Source) async -> Bool {
+        guard isFormWithheld, isEncrypted(bridge.intentTarget), let wait = bridge.waitForSession else { return true }
+        display(.unavailable, from: source)
+        await wait()
+        return panel?.isVisible == true
+    }
+
     /// Until the open account's form takes text for a new task: no save is running, and a
     /// stored draft that was saved already is out of the way.
     private func waitForForm() async {
-        while !isFormWithheld, let repository = bridge.repository {
-            let form = session ?? makeSession(on: repository)
-            await form.model.waitUntilReady()
-            // Not the form of an account that was left meanwhile.
-            if session === form { return }
+        while !isFormWithheld, let target = bridge.intentTarget {
+            let entry = form(on: target)
+            await entry.model.waitUntilReady()
+            // Not the form of an account that was left, or locked, meanwhile.
+            if session === entry { return }
         }
     }
 
@@ -344,16 +395,39 @@ final class QuickEntryController {
     /// app, since unhiding would bring the old form back. The focus stays where it is: the
     /// user is signing in or out in OpenTodo.
     private func repositoryDidChange() {
-        let ended = session
-        session = nil
-        ended?.invalidate()
+        lockFollower?.task.cancel()
+        lockFollower = nil
+        endSession()
         if let panel { removeContent(from: panel) }
         openedFrom = nil
         // Not before this returns: the app names the account's draft store after its repository.
         Task { [weak self] in self?.checkStoredDraft() }
     }
 
-    /// Starts the session of an account that has a Quick Entry draft on disk, which compares it
+    /// The encrypted account of the form is not unlocked any more (issue #81): its session ends,
+    /// and a panel that shows the form says instead that the account's content stays in the
+    /// windows. What was typed stays in the account's memory for the next unlock. Notes that
+    /// Services sent go, as at every end of a session.
+    private func sessionDidLock() {
+        endSession()
+        guard let panel, shownContent == .form else { return }
+        guard panel.isVisible else {
+            removeContent(from: panel)
+            return
+        }
+        // "Discard this task?" belongs to the form.
+        if let sheet = panel.attachedSheet { panel.endSheet(sheet) }
+        destination.problem = nil
+        install(.unavailable, in: panel)
+    }
+
+    private func endSession() {
+        let ended = session
+        session = nil
+        ended?.invalidate()
+    }
+
+    /// Starts the session of an account that has a stored Quick Entry draft, which compares it
     /// with the stored task (``QuickAddModel``, "Saved once"). Left until the panel is shown,
     /// the user could rename, move or delete that task first; its old text would then differ
     /// from it, be offered as an unsaved task and be added a second time.
@@ -361,10 +435,10 @@ final class QuickEntryController {
     /// Nothing is read while the account's form is withheld (issue #81); the panel then asks
     /// when it is shown.
     private func checkStoredDraft() {
-        guard session == nil, !isFormWithheld, let repository = bridge.repository,
+        guard session == nil, !isFormWithheld, let target = bridge.intentTarget,
             draftStore().load()?.isEdited == true
         else { return }
-        _ = makeSession(on: repository)
+        _ = form(on: target)
     }
 
     private func removeContent(from panel: NSPanel) {
@@ -383,6 +457,14 @@ final class QuickEntryController {
     /// the user can sign in.
     private func openApp() {
         close(returningFocus: false)
+        Self.reopenApp()
+    }
+
+    /// Brings a window of Dayline forward for its question about a shared project
+    /// (``QuickEntrySession/sharesTask(of:)``). A save that waits for the answer goes on without
+    /// the panel, which floats over the window; refused, its draft is there the next time.
+    private func openSharingWindow() {
+        if session?.model.isSaving == true { close(returningFocus: false) }
         Self.reopenApp()
     }
 
@@ -425,12 +507,17 @@ final class QuickEntryController {
         switch content {
         case .form:
             guard let session else { return }
+            var openWindow: (@MainActor () -> Void)?
+            if isEncrypted(session.target) { openWindow = { [weak self] in self?.openSharingWindow() } }
             hosting = hostingController(
                 // Outside the app's scenes nothing else sets it, and the When picker would
                 // read the placeholder's week start and tasks instead of the account's.
-                QuickEntryView(model: session.model, room: room, destination: destination, onClose: close)
-                    .environment(\.serverAccounts, accounts)
-                    .environment(\.repository, session.repository))
+                QuickEntryView(
+                    model: session.model, room: room, destination: destination, openSharingWindow: openWindow,
+                    onClose: close
+                )
+                .environment(\.serverAccounts, accounts)
+                .environment(\.repository, session.repository))
         case .signIn:
             let openApp: @MainActor () -> Void = { [weak self] in self?.openApp() }
             hosting = hostingController(QuickEntrySignInView(room: room, openApp: openApp, onClose: close))
@@ -552,12 +639,35 @@ final class QuickEntryController {
 
     // MARK: - Repository and session
 
-    /// One session per repository: ``repositoryDidChange()`` ends it before another one can
-    /// start.
-    private func makeSession(on repository: any Repository) -> QuickEntrySession {
-        let session = QuickEntrySession(repository: repository, draftStore: draftStore(), undoHandoff: undoHandoff)
-        self.session = session
-        return session
+    /// The session of `target`: the open one, or a new one. ``repositoryDidChange()`` ends a
+    /// session before another account's can start; one that is not of this very owner and
+    /// repository would end here, before its form is used.
+    private func form(on target: IntentTarget) -> QuickEntrySession {
+        if let session, session.target.isSame(as: target) { return session }
+        endSession()
+        let made = QuickEntrySession(target: target, draftStore: draftStore(), undoHandoff: undoHandoff)
+        session = made
+        followLock(of: target)
+        return made
+    }
+
+    /// Ends the session of an encrypted account as soon as the account's own session stops being
+    /// unlocked, whether or not the panel is shown. Unlocked again, a draft left from an
+    /// interrupted save is checked, as when an account opens (``checkStoredDraft()``).
+    private func followLock(of target: IntentTarget) {
+        if let lockFollower, lockFollower.target.isSame(as: target) { return }
+        lockFollower?.task.cancel()
+        lockFollower = nil
+        guard isEncrypted(target) else { return }
+        let bridge = bridge
+        let states = Observations { @MainActor in bridge.isSessionUnlocked?(target) == true }
+        let task = Task { [weak self] in
+            for await isUnlocked in states {
+                guard !Task.isCancelled, let self else { return }
+                if isUnlocked { self.checkStoredDraft() } else { self.sessionDidLock() }
+            }
+        }
+        lockFollower = (target, task)
     }
 }
 

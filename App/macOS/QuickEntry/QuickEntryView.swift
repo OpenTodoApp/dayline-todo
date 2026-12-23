@@ -15,6 +15,9 @@ struct QuickEntryView: View {
     /// How large the form may get on the panel's screen.
     let room: QuickEntryRoom
     let destination: QuickEntrySwitch
+    /// Set for an encrypted account (issue #81): brings a window of Dayline forward, which asks
+    /// before a task goes, unencrypted, to the members of a shared project.
+    var openSharingWindow: (@MainActor () -> Void)?
     let onClose: @MainActor () -> Void
     @AccessibilityFocusState private var isProblemFocused: Bool
 
@@ -33,6 +36,9 @@ struct QuickEntryView: View {
                 .accessibilityFocused($isProblemFocused)
                 .accessibilityIdentifier("quick-entry-switch-problem")
             }
+            if let openSharingWindow, QuickEntrySession.sharesTask(of: model) {
+                sharingNotice(openSharingWindow)
+            }
             QuickAddView(model: model, style: .popover)
                 .disabled(destination.isChanging)
         }
@@ -46,6 +52,32 @@ struct QuickEntryView: View {
             // Close after this update: the panel removes this view.
             Task { @MainActor in onClose() }
         }
+    }
+
+    /// Says where the question about a shared project comes up: the panel floats over another
+    /// app, and the save waits for an answer in a window the user may not see.
+    private func sharingNotice(_ openWindow: @escaping @MainActor () -> Void) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Label {
+                Text("Dayline asks in its window before it shares this task.", tableName: "QuickEntry")
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "person.2")
+            }
+            .foregroundStyle(.secondaryText)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("quick-entry-sharing-notice")
+            Spacer(minLength: 0)
+            Button {
+                openWindow()
+            } label: {
+                Text("Open Dayline", tableName: "QuickEntry")
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("quick-entry-open-sharing-window")
+        }
+        .font(.subheadline)
+        .padding([.horizontal, .top], 20)
     }
 }
 
