@@ -38,6 +38,13 @@ PRIVACY = {
         "NSPrivacyAccessedAPITypeReasons": ["CA92.1"],
     }],
 }
+APP_PRIVACY = {
+    **PRIVACY,
+    "NSPrivacyAccessedAPITypes": [*PRIVACY["NSPrivacyAccessedAPITypes"], {
+        "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+        "NSPrivacyAccessedAPITypeReasons": ["C617.1"],
+    }],
+}
 
 
 def write_plist(path: Path, value: dict) -> None:
@@ -149,7 +156,7 @@ class VerifyArchiveTests(unittest.TestCase):
         info = info or app_info()
         watch = watch or watch_info()
         write_plist(self.app / "Info.plist", info)
-        write_plist(self.app / "PrivacyInfo.xcprivacy", PRIVACY)
+        write_plist(self.app / "PrivacyInfo.xcprivacy", APP_PRIVACY)
         (self.app / "Dayline").write_bytes(b"\x00binary\x00")
         watch_app = self.app / "Watch" / "OpenTodoWatch.app"
         write_plist(watch_app / "Info.plist", watch)
@@ -179,7 +186,7 @@ class VerifyArchiveTests(unittest.TestCase):
         info = info or mac_info()
         contents = self.app / "Contents"
         write_plist(contents / "Info.plist", info)
-        write_plist(contents / "Resources" / "PrivacyInfo.xcprivacy", PRIVACY)
+        write_plist(contents / "Resources" / "PrivacyInfo.xcprivacy", APP_PRIVACY)
         (contents / "MacOS").mkdir(parents=True)
         (contents / "MacOS" / "Dayline").write_bytes(b"\x00binary\x00")
         for name, present, extension_info, privacy in (
@@ -426,14 +433,21 @@ class VerifyArchiveTests(unittest.TestCase):
         for folder in ("", "Watch/OpenTodoWatch.app", "PlugIns/OpenTodoWidgets.appex", "PlugIns/OpenTodoShare.appex"):
             write_plist(self.app / folder / "PrivacyInfo.xcprivacy", empty)
         failures, output = self.run_verify("ios")
-        self.assertEqual(failures, 3, output)
+        self.assertEqual(failures, 4, output)
         self.assertIn("FAIL  ios: widget extension privacy manifest declares UserDefaults (CA92.1)", output)
 
     def test_privacy_manifests_in_the_repository_declare_user_defaults(self) -> None:
         root = Path(__file__).resolve().parents[2]
         for name in ("App/Shared", "Watch", "Extensions/Widgets"):
             manifest = verify_archive.load_plist(root / name / "PrivacyInfo.xcprivacy")
-            self.assertEqual(manifest, PRIVACY, name)
+            self.assertEqual(manifest, APP_PRIVACY if name == "App/Shared" else PRIVACY, name)
+
+    def test_app_declares_database_file_metadata_access(self) -> None:
+        self.make_ios()
+        write_plist(self.app / "PrivacyInfo.xcprivacy", PRIVACY)
+        failures, output = self.run_verify("ios")
+        self.assertEqual(failures, 1, output)
+        self.assertIn("FAIL  ios: app privacy manifest declares FileTimestamp (C617.1)", output)
 
     # Build number, bundle IDs, versions
 
@@ -642,7 +656,7 @@ class VerifyArchiveTests(unittest.TestCase):
 
     def test_tracking_privacy_manifest_fails(self) -> None:
         self.make_mac()
-        write_plist(self.app / "Contents" / "Resources" / "PrivacyInfo.xcprivacy", {**PRIVACY, "NSPrivacyTracking": True})
+        write_plist(self.app / "Contents" / "Resources" / "PrivacyInfo.xcprivacy", {**APP_PRIVACY, "NSPrivacyTracking": True})
         failures, _ = self.run_verify("macos")
         self.assertEqual(failures, 1)
 
