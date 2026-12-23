@@ -107,6 +107,26 @@ struct EncryptedLoopbackTests {
             }
             guard request.taskCount == 1 else { return false }
             if request.taskID == undoTask {
+                if request.operation == .editTaskText(notes: nil), request.title == "Temporary" {
+                    let revision = request.contentRevision
+                    guard request.sourceProjectID?.rawValue == destination, revision.count == 2,
+                        Set(revision.map(\.field)) == ["recurrence", "due"]
+                    else { return false }
+                    var scheduled = TaskItem(id: undoTask, title: "Temporary", createdAt: Date())
+                    let empty = FieldValue.json(TaskField.due.value(of: scheduled))
+                    scheduled.due = .allDay(Self.day)
+                    let due = FieldValue.json(TaskField.due.value(of: scheduled))
+                    let rule = FieldValue.json(JSONCoding.encode("every day"))
+                    let none = FieldValue.json(JSONCoding.encode(String?.none))
+                    return [true, false].contains { adding in
+                        revision.allSatisfy { field in
+                            let old = field.field == "due" ? empty : none
+                            let new = field.field == "due" ? due : rule
+                            return field.id == undoTask.rawValue && field.value == (adding ? new : old)
+                                && field.previous == (adding ? old : new)
+                        }
+                    }
+                }
                 return request.operation == .createSharedTask(notes: "Temporary note") && request.title == "Temporary"
             }
             if request.taskID == createdTask {
@@ -126,6 +146,8 @@ struct EncryptedLoopbackTests {
             let move = request.operation == .moveTaskAcrossScopes || request.operation == .redoMoveTaskAcrossScopes
             return move && request.taskID == task && request.sourceProjectID == nil
         }
+
+        static let day = CalendarDay(year: 2032, month: 3, day: 15)
     }
 
     private struct Device {
@@ -560,7 +582,9 @@ struct EncryptedLoopbackTests {
             if step == 0 { try await checkOccurrence(of: task.id, device: device, peer: peer) }
             if step == 1 || step == 2 {
                 let field = step == 1 ? "complete_subtasks" : "today_assignees"
-                let register = try await peer.database.read { try $0.fieldRegister(UserPreferences.entity, field: field) }
+                let register = try await peer.database.read {
+                    try $0.fieldRegister(UserPreferences.entity, field: field)
+                }
                 try #require(register?.value == JSONCoding.encode(step == 1 ? "keep" : "mine"))
             }
             if step == 4 {
@@ -573,6 +597,36 @@ struct EncryptedLoopbackTests {
                 try #require(reminders.contains { $0.kind == .arrive })
             }
             try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+        }
+        try await checkLinkRemoval(device, peer: peer)
+    }
+
+    /// A second device can withdraw a scheme while the confirmation sheet is on screen.
+    /// When it returns it must ask again, even on the device that trusted it originally.
+    @MainActor
+    private func checkLinkRemoval(_ device: Device, peer: Device) async throws {
+        let entry = try #require(AppLinkEntry("obsidian:open"))
+        let link = try #require(AppLink("obsidian://open?vault=Example"))
+        let model = AppLinksModel(repository: device.repository)
+        let other = AppLinksModel(repository: peer.repository)
+        try #require(await model.activate(link) == .open(link))
+        guard case let .ask(question) = await other.activate(link) else {
+            Issue.record("Trust must stay on the original device")
+            return
+        }
+        try await peer.repository.changeAppLinks(.remove(entry))
+        try #require(await peer.engine.sync().outcome == .completed)
+        try #require(await device.engine.sync().outcome == .completed)
+        try #require(await model.activate(link) == .refused)
+        try #require(await other.confirm(question, stopsAsking: true) == .refused)
+        try await peer.repository.changeAppLinks(.allow(entry))
+        try #require(await peer.engine.sync().outcome == .completed)
+        try #require(await device.engine.sync().outcome == .completed)
+        for current in [model, other] {
+            guard case .ask = await current.activate(link) else {
+                Issue.record("An app added again needs a new confirmation")
+                return
+            }
         }
     }
 
@@ -876,6 +930,24 @@ struct EncryptedLoopbackTests {
             if restoring { try #require(try await owner.task(id: task.id).notes == task.notes) }
             cursor = after.cursor
         }
+        let current = try #require(try await member.database.task(task.id))
+        let rule = try RepeatRule(parsing: "every day")
+        let change = try #require(Command.setRepeat(current, to: rule, today: ConfirmFixture.day))
+        let edit = try await member.repository.perform(change)
+        try #require(await member.engine.sync().outcome == .completed)
+        // The REST task model omits recurrence. Check the actual registers received by the owner.
+        let daily = try await owner.sync(SyncRequest(device: device, cursor: cursor, ops: []))
+        let added = daily.ops.filter { $0.entityId == task.id.rawValue }
+        try #require(!daily.hasMore && added.count == 2)
+        try #require(added.contains { $0.field == "recurrence" && $0.value == .string("every day") })
+        try #require(try await owner.task(id: task.id).due?.date == ConfirmFixture.day)
+        _ = try await member.repository.undo(edit)
+        try #require(await member.engine.sync().outcome == .completed)
+        let restored = try await owner.sync(SyncRequest(device: device, cursor: daily.cursor, ops: []))
+        let cleared = restored.ops.filter { $0.entityId == task.id.rawValue }
+        try #require(!restored.hasMore && cleared.count == 2)
+        try #require(cleared.contains { $0.field == "recurrence" && $0.value == .null })
+        try #require(try await owner.task(id: task.id).due == nil)
         try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
     }
 
