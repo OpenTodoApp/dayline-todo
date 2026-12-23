@@ -51,7 +51,12 @@ struct OpenTodoApp: App {
         // Add Task says which account it uses while several are signed in (issue #60).
         if let session = accounts.session { QuickAddIntentBridge.shared.nameAccounts(of: session) }
         // Siri and Shortcuts use an encrypted account while it is unlocked (issue #81).
-        if let session = accounts.session { QuickAddIntentBridge.shared.followEncryption(of: session) }
+        if let session = accounts.session {
+            QuickAddIntentBridge.shared.followEncryption(of: session)
+            #if os(iOS)
+            PhoneWatchLink.shared.followEncryption(of: session)
+            #endif
+        }
         // Unsaved text in the task details goes to disk at the same moments; the Mac's Quit
         // and the way to the background also save it (`AppTaskEdits`).
         // Quick Add and the Mac's Quick Entry write their drafts at most twice a second

@@ -530,6 +530,8 @@ The test server is only reachable through a **Cloudflare Tunnel**, possibly with
 
 The Watch is a companion app. It never holds the API token. It talks only to the iPhone.
 
+**Encrypted accounts.** The [live Watch path](watch-lists.md#encrypted-accounts) requires a verified, unlocked account on the iPhone. The foreground Watch app requests Today, Inbox and the next seven days. It holds the response in memory for up to 60 seconds. Complications get no protected tasks. The Watch waits for the phone to confirm a change and saves no dictation for later delivery. The persistent snapshot and offline queue described below apply to ordinary accounts.
+
 From Today, tap a row to open its detail. Complete is the double-tap primary action on an open task. The list retains its usual Crown and VoiceOver actions. With the wrist lowered and Always On active, the system dims the screen, the app suppresses animations, including changes to the completion symbol, and every task title (rows, detail, the dictation review) is redacted (`.privacySensitive()`, `watchAppearance()`; audit G-5).
 
 The plus button opens capture. Tap Task title to dictate, use Scribble or type on the system keyboard. Submitting a nonblank title opens a review page. Tap Add to Inbox or double tap to queue the existing `createFromDictation` command. Going back allows another entry.
