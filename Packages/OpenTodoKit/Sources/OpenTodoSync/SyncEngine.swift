@@ -160,6 +160,15 @@ public actor SyncEngine {
     /// Called at the end of every run that pulled ops of other devices (``afterPull``).
     private let afterPull: (@Sendable (SyncRunReport) async -> Void)?
     private var interruptedAfterPull = false
+    /// The ops of which every attempt so far ended before anything was posted, each with its
+    /// ``PendingOp/attempts`` then (issue #81, `recordUnposted(_:)`). It proves something only
+    /// while the store holds exactly that count: a later attempt, or one of another process,
+    /// raises the count first.
+    ///
+    /// The stored count is never lowered. The reviews of blocked changes are bound to it
+    /// (``BlockedTextDiscard``, ``BlockedUploadGroup``), and a lower one would make an old
+    /// review match again. Kept in memory only: after a restart these ops may have been sent.
+    package private(set) var unpostedAttempts: [OpID: Int] = [:]
 
     /// - Parameter afterPull: called at the end of every run that pulled ops of other
     ///   devices, after they were stored and the activity was updated, before the run
@@ -385,6 +394,11 @@ public actor SyncEngine {
         }
     }
 
+    /// Waits for the runs queued or running now, without asking for one or owning any.
+    package func waitForCurrentRuns() async {
+        if let tail { _ = await tail.task.value }
+    }
+
     /// Stops what the engine would run by itself (sign-out, the end of background time):
     /// pending debounce and retry timers, the runs that would follow a yielded one, and the
     /// runs it queued or started for its own reasons (audit R3). Such a run that no caller
@@ -576,6 +590,8 @@ public actor SyncEngine {
         recentDiagnostics = Array(recentDiagnostics.suffix(100))
         switch report.outcome {
         case .completed:
+            // Nothing sendable is left, so nobody needs the proofs. They would only pile up.
+            unpostedAttempts = [:]
             consecutiveFailures = 0
             clearServerRetryHint()
             retryTask?.cancel()
@@ -952,9 +968,11 @@ public actor SyncEngine {
             } catch SyncPreflightError.supersededOversizedText {
                 // A newer edit replaced text that could never fit after encryption.
                 // Nothing was submitted. Replan against the remaining outbox.
+                recordUnposted(plan.sent)
                 report.opsSent -= plan.sent.count
                 continue
             } catch SyncPreflightError.refreshMemberships {
+                recordUnposted(plan.sent)
                 report.opsSent -= plan.sent.count
                 // Retry a blocked upload only once. An answer without memberships
                 // cannot authorize disclosure or trigger an endless pull loop.
@@ -968,6 +986,7 @@ public actor SyncEngine {
             } catch SyncPreflightError.bodyTooLarge {
                 // Nothing went on the wire. Replan in outbox order, even when all
                 // ops belong to a single entity (which ignores the soft op limit).
+                recordUnposted(plan.sent)
                 report.opsSent -= plan.sent.count
                 guard plan.sent.count > 1 else {
                     report.outcome = .stopped(.contract())
@@ -1017,7 +1036,10 @@ public actor SyncEngine {
                 if let failure = error as? EncryptedExchange.Failure {
                     // Only a reply failure follows a POST. Neither an outgoing refusal
                     // nor an unreadable reply may acknowledge the planned operations.
-                    if failure != .invalidResponse { report.opsSent -= plan.sent.count }
+                    if failure != .invalidResponse {
+                        recordUnposted(plan.sent)
+                        report.opsSent -= plan.sent.count
+                    }
                     // A change queued before encryption can block every upload. Receive
                     // current permissions and remote changes without sending any part
                     // of the batch. Replan once after the last page so the session
@@ -1175,6 +1197,17 @@ public actor SyncEngine {
     private static func settledOps(_ response: SyncResponse, sent: [PendingOp]) -> Set<OpID> {
         let answer = ExchangeApplier.Classification(response, sent: sent)
         return Set(answer.acknowledged).union(answer.final.map(\.opID)).union(answer.unknownField)
+    }
+
+    /// Notes that the attempt that planned `sent` ended before its request was posted. Call it
+    /// only when the transport says so, never after an error a request on the wire can cause.
+    ///
+    /// `sent` holds the counts from before planning raised them. An op with an earlier attempt
+    /// that is not proven unposted stays unproven for good.
+    private func recordUnposted(_ sent: [PendingOp]) {
+        for op in sent where op.attempts == 0 || unpostedAttempts[op.id] == op.attempts {
+            unpostedAttempts[op.id] = op.attempts + 1
+        }
     }
 
     /// Marks the ops of a blocked request failed and holds them (`HeldOps`). Each time ops

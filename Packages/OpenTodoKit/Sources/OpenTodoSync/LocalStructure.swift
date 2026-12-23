@@ -129,12 +129,16 @@ package enum LocalStructure {
     /// Withdraw a completely unsent task copy without ever publishing its contents.
     /// The caller has verified the move and its inverse. The planner marks attempts in
     /// this same store, so a claimed batch can never be cancelled as local-only here.
+    ///
+    /// - Parameter unposted: attempts proven to have ended before anything was posted
+    ///   (``SyncEngine/unpostedAttempts``). Without them any attempt counts as sent.
     package static func cancelLocalCopy(
-        _ command: CommandID, writes: [FieldWrite], copies: [String: String], in tx: any LocalStoreTransaction
+        _ command: CommandID, writes: [FieldWrite], copies: [String: String], unposted: [OpID: Int] = [:],
+        in tx: any LocalStoreTransaction
     ) throws -> Bool {
         guard !copies.isEmpty, writes.contains(where: { $0.previous == nil }) else { return false }
         let queued = try tx.pendingOps(.command(command), limit: nil)
-        guard queued.count == writes.count, queued.allSatisfy({ $0.attempts == 0 && $0.status == .pending })
+        guard queued.count == writes.count, queued.allSatisfy({ isUnsent($0, unposted: unposted) })
         else { return false }
         let copyIDs = Set(copies.values)
         for (op, write) in zip(queued, writes) {
@@ -159,7 +163,9 @@ package enum LocalStructure {
             }
             try tx.removeTask(TaskID(id))
         }
-        try tx.cancelUnsentOps(of: command)
+        // Not `cancelUnsentOps(of:)`, which knows nothing of `unposted`.
+        try tx.removePendingOps(queued.map(\.id))
+        try tx.cancelIfEmpty([command])
         let originals = Set(copies.keys.map { EntityRef.task(TaskID($0)) })
         let defaults = Dictionary(uniqueKeysWithValues: originals.map { ($0, Set(["deleted_at"])) })
         _ = try ExchangeApplier.materialize(originals, purged: [], refusedFields: defaults, in: tx)

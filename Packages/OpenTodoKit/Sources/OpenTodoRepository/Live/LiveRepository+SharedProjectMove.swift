@@ -131,8 +131,17 @@ extension LiveRepository {
             }
         } catch {
             // Copies that never left this device go again, and nothing happened.
-            if await removeUnsentCopies(copied, command: command.id, account: account) { throw error }
-            throw SharedDisclosureError.incompleteMove
+            guard await removeUnsentCopies(copied, command: command.id, account: account) else {
+                throw SharedDisclosureError.incompleteMove
+            }
+            // The transport also holds copies back when access changed. That is no connection
+            // problem, and trying again would not help.
+            if case .unreachable? = error as? SharedDisclosureError,
+                (try? await store.read { tx in try SharedMovePlan(command, gate: gate, me: me, in: tx) }) != asked
+            {
+                throw SharedDisclosureError.changed
+            }
+            throw error
         }
         structureSteps[command.id] = step
         await syncEngine.trigger(.localChange)
@@ -179,24 +188,36 @@ extension LiveRepository {
             writes: writes, copies: copies, originals: originals, generation: try tx.syncCheckpoint().generation)
     }
 
-    /// Removes copies that were never handed to the network, with their ops and approvals.
-    /// `false` when sync may have sent one, or one was edited since: then they stay.
+    /// Removes copies that were never posted, with their ops and approvals. `false` when the
+    /// server may have one, or one was edited since: then they stay, except for those that can
+    /// never be sent any more and would hold back every later upload.
+    ///
+    /// The encrypted transport refuses a batch before it posts anything, for example to read the
+    /// memberships first. The engine tells such attempts from those that may have arrived.
     private func removeUnsentCopies(
         _ copied: SharedMoveCopies, command: CommandID, account: SharedIntentAccount
     ) async -> Bool {
         let store = store
         let copyOf = Dictionary(
             zip(copied.originals.map(\.id.rawValue), copied.copies.map(\.rawValue)), uniquingKeysWith: { a, _ in a })
-        // Its own task: the move's may be cancelled, and a cancelled write is rolled back.
-        let removal = Task {
-            try await store.write { tx in
-                guard try LocalStructure.cancelLocalCopy(command, writes: copied.writes, copies: copyOf, in: tx)
-                else { return false }
-                _ = try SharedIntentLedger.reconcile(account: account, observation: nil, in: tx)
-                return true
+        for isSecondTry in [false, true] {
+            // Another edit may have started a run that is checking the copies right now.
+            if isSecondTry { await syncEngine.waitForCurrentRuns() }
+            let unposted = await syncEngine.unpostedAttempts
+            // Its own task: the move's may be cancelled, and a cancelled write is rolled back.
+            let removal = Task {
+                try await store.write { tx in
+                    try LocalStructure.withdrawUnsentCopies(
+                        command, writes: copied.writes, copies: copyOf, unposted: unposted, account: account, in: tx)
+                }
             }
+            let result = (try? await removal.value) ?? .kept
+            guard result != .kept else { continue }
+            // Whatever waited behind the copies can go now.
+            await syncEngine.trigger(.localChange)
+            return result == .complete
         }
-        return (try? await removal.value) ?? false
+        return false
     }
 
     // MARK: - Undo and redo
