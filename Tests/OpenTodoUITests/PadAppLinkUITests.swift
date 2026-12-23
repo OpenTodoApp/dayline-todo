@@ -1,0 +1,132 @@
+import XCTest
+
+#if os(iOS)
+/// Links to other apps (issue #120, docs/app-links.md) on iPad, as `SettingsTests` checks them
+/// on iPhone: a note's link asks first and shows the whole address, query and fragment
+/// included, and Cancel stores nothing, even with "Don't ask again" on. The task stands in the
+/// inspector beside its list here, and Settings and the question are sheets over both.
+final class PadAppLinkUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    override func tearDown() async throws {
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    @MainActor
+    func testAppLinkShowsTheFullAddressAndCancelNeverRemembersTheChoice() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else {
+            throw XCTSkip("SettingsTests covers the iPhone")
+        }
+        let app = XCUIApplication.launchWithFixtures(defaults: [
+            "OpenTodoResetSettings": "YES", "OpenTodoStubPermissions": "YES",
+        ])
+        let row = element(SampleAppLink.task, in: app)
+        XCTAssertTrue(row.waitForPresence(timeout: 15), "Today shows its tasks after the launch")
+        try requireWideSidebar(element("wide-sidebar-today", in: app))
+
+        let asks = app.switches["settings-app-link-ask-\(SampleAppLink.scheme)"].firstMatch
+        allowSampleApp(in: app)
+        XCTAssertTrue(asks.waitForPresence(timeout: 5), "The app has its switch")
+        XCTAssertEqual(asks.value as? String, "1", "A new app asks before opening")
+        closeSettings(in: app)
+
+        waitUntil("The task can be opened", in: app) { row.exists && row.isHittable }
+        row.staticTexts.firstMatch.tap()
+        let notes = element("task-notes-field", in: app)
+        guard waitForStableControl(notes, "The inspector shows the empty notes", in: app) else { return }
+        notes.tap()
+        notes.typeText(SampleAppLink.note)
+        waitForValue(SampleAppLink.note, of: notes, "The note is typed as it stands")
+        element("task-title-field", in: app).tap()
+
+        optOutThenCancel(in: app)
+        // Checked before the link is pressed again: a stored choice would open it unasked.
+        openPrivacy(scrollingTo: asks, in: app)
+        XCTAssertEqual(asks.value as? String, "1", "Cancel did not store the choice")
+        closeSettings(in: app)
+        optOutThenCancel(in: app)
+    }
+
+    /// Opens the link in the notes, checks the question, turns "Don't ask again" on and
+    /// cancels. The choice is off each time the question appears.
+    @MainActor
+    private func optOutThenCancel(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        pressLeadingLink(of: element("task-notes-formatted", in: app), in: app)
+        let shown = element("app-link-address", in: app)
+        XCTAssertTrue(shown.waitForExistence(timeout: 10), "The link asks first", file: file, line: line)
+        XCTAssertEqual(shown.label, SampleAppLink.address, "The whole address is shown", file: file, line: line)
+
+        let remember = element("app-link-stop-asking", in: app)
+        XCTAssertTrue(remember.waitForPresence(timeout: 5), file: file, line: line)
+        XCTAssertEqual(remember.value as? String, "0", "The choice starts off", file: file, line: line)
+        // The row's middle is its label. Only the switch in it changes the choice.
+        let control = remember.switches.firstMatch
+        guard waitForStableControl(control, "The switch can be tapped", in: app, file: file, line: line)
+        else { return }
+        control.tap()
+        waitForScreen("The choice is on before cancelling", in: app, file: file, line: line) { screen in
+            screen["app-link-stop-asking"]?.value as? String == "1"
+        }
+
+        app.buttons["app-link-cancel"].firstMatch.tap()
+        XCTAssertTrue(shown.waitForNonExistence(timeout: 5), "Cancel closes the question", file: file, line: line)
+        // Handing over an address nobody takes ends in an alert.
+        XCTAssertFalse(
+            app.alerts.firstMatch.waitForExistence(timeout: 1), "Cancel opens nothing", file: file, line: line)
+        XCTAssertEqual(app.state, .runningForeground, "Dayline stays in front", file: file, line: line)
+    }
+
+    /// Adds the made-up app in Settings › Privacy and leaves the page open.
+    @MainActor
+    private func allowSampleApp(in app: XCUIApplication) {
+        let field = app.textFields["settings-app-links-field"].firstMatch
+        openPrivacy(scrollingTo: field, in: app)
+        field.tap()
+        field.typeText(SampleAppLink.scheme + "\n")
+        XCTAssertTrue(
+            element("settings-app-link-\(SampleAppLink.scheme)", in: app).waitForPresence(timeout: 5),
+            "The app is on the list")
+    }
+
+    /// Opens Settings › Privacy and scrolls until `target` can be used: the sheet builds its
+    /// rows only once they scroll into view.
+    @MainActor
+    private func openPrivacy(
+        scrollingTo target: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let account = app.buttons["account-button"].firstMatch
+        guard waitForStableControl(account, "The account button can be tapped", in: app, file: file, line: line)
+        else { return }
+        account.tap()
+        XCTAssertTrue(
+            app.buttons["settings-close"].firstMatch.waitForExistence(timeout: 5), "Settings opens", file: file,
+            line: line)
+        let page = app.buttons["settings-page-privacy"].firstMatch
+        _ = page.waitForPresence(timeout: 3)
+        for _ in 0..<4 where !page.exists || !page.isHittable { app.swipeUp() }
+        guard waitForStableControl(page, "Settings lists Privacy", in: app, file: file, line: line) else { return }
+        page.tap()
+        XCTAssertTrue(
+            element("settings-privacy-location", in: app).waitForExistence(timeout: 5), "Privacy opens", file: file,
+            line: line)
+        for _ in 0..<6 where !target.exists || !target.isHittable { app.swipeUp() }
+        _ = waitForStableControl(target, "The apps for links are on screen", in: app, file: file, line: line)
+    }
+
+    @MainActor
+    private func closeSettings(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let close = app.buttons["settings-close"].firstMatch
+        guard waitForStableControl(close, "Settings can be closed", in: app, file: file, line: line) else { return }
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5), "Settings closes", file: file, line: line)
+    }
+
+    @MainActor
+    private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+}
+#endif
