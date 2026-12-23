@@ -1301,6 +1301,206 @@
         }
       }
     },
+    "Tasks not added from the share sheet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهام تعذّرت إضافتها من قائمة المشاركة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht übernommene Aufgaben aus dem Teilen-Menü"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks not added from the share sheet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas sin añadir desde el menú Compartir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâches non ajoutées depuis la feuille de partage"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेयर शीट से न जोड़े जा सके कार्य"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività non aggiunte dal menu di condivisione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有シートから追加できなかったタスク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유 시트에서 추가하지 못한 작업"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet toegevoegde taken uit het deelmenu"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadania niedodane z arkusza udostępniania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarefas não adicionadas pelo menu de compartilhamento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задачи, не добавленные из меню «Поделиться»"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşım menüsünden eklenemeyen görevler"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能从共享表单添加的任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能從分享表單加入的任務"
+          }
+        }
+      }
+    },
+    "Check the Inbox and share any missing tasks again. Signing out deletes the waiting copies on this device.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقّق من صندوق الوارد وشارِك مجددًا ما ينقصه. يؤدي تسجيل الخروج إلى حذف النُسخ المنتظرة على هذا الجهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe den Eingang und teile fehlende Aufgaben erneut. Beim Abmelden werden die wartenden Kopien auf diesem Gerät gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the Inbox and share any missing tasks again. Signing out deletes the waiting copies on this device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la bandeja de entrada y vuelve a compartir las tareas que falten. Al cerrar sesión se eliminan las copias pendientes en este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez la boîte de réception et partagez à nouveau les tâches manquantes. La déconnexion supprime les copies en attente sur cet appareil."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इनबॉक्स देखें और छूटे हुए कार्य फिर से शेयर करें। साइन आउट करने पर इस डिवाइस पर प्रतीक्षा कर रही प्रतियाँ मिट जाएँगी।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla la posta in arrivo e condividi di nuovo le attività mancanti. Se esci dall’account, le copie in attesa su questo dispositivo verranno eliminate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受信トレイを確認し、見つからないタスクをもう一度共有してください。サインアウトすると、このデバイスで待機中のコピーが削除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "받은 편지함을 확인하고 누락된 작업을 다시 공유하세요. 로그아웃하면 이 기기에서 대기 중인 사본이 삭제됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleer je inbox en deel ontbrekende taken opnieuw. Als je uitlogt, worden de wachtende kopieën op dit apparaat verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdź skrzynkę odbiorczą i udostępnij ponownie brakujące zadania. Wylogowanie usuwa oczekujące kopie z tego urządzenia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifique a caixa de entrada e compartilhe novamente as tarefas que faltam. Ao sair da conta, as cópias pendentes neste dispositivo serão apagadas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте «Входящие» и поделитесь недостающими задачами ещё раз. При выходе из аккаунта ожидающие копии на этом устройстве будут удалены."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelen kutusunu kontrol edip eksik görevleri yeniden paylaşın. Çıkış yaptığınızda bu aygıtta bekleyen kopyalar silinir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查收件箱，重新共享缺少的任务。退出登录会删除此设备上等待处理的副本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查收件匣，重新分享缺少的任務。登出會刪除此裝置上等待處理的副本。"
+          }
+        }
+      }
+    },
     "This shared task is waiting on this device. Edit it to fit before saving.": {
       "localizations": {
         "ar": {

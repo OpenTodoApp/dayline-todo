@@ -330,6 +330,44 @@ struct SealedShareFolderTests {
         #expect(container.unsealedCommandIDs(for: account) == [plain.id])
     }
 
+    @Test("Every sealed save racing sign-out is either counted or refused")
+    func concurrentRetirement() async throws {
+        let folder = try SealedFolder()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        let first = try folder.share()
+        var saved: Set<CommandID> = [first.id]
+        var confirmed: Set<CommandID>?
+        try await withThrowingTaskGroup(of: CommandID?.self) { group in
+            for index in 0..<12 {
+                let save = ExtensionCommand(
+                    accountID: account, action: .create(taskID: .generate(), title: title, notes: notes),
+                    issuedAt: referenceNow, source: .share)
+                group.addTask {
+                    let writer = SharedContainer(url: container.url)
+                    do {
+                        try writer.enqueueSealed(save)
+                        return save.id
+                    } catch SharedContainerError.accountSignedOut {
+                        return nil
+                    }
+                }
+                if index == 5 {
+                    let retired = try container.retire(account) { seen in
+                        confirmed = seen
+                        return seen != nil
+                    }
+                    try #require(retired)
+                }
+            }
+            for try await id in group {
+                if let id { saved.insert(id) }
+            }
+        }
+        #expect(confirmed == saved)
+        #expect(container.sealedShares(for: account).isEmpty)
+    }
+
     @Test("Sign-out removes the account's sealed shares and its address, and fences later ones")
     func retire() throws {
         let folder = try SealedFolder()

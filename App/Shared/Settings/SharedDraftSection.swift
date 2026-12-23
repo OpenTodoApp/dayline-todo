@@ -3,11 +3,25 @@ import OpenTodoExtensionBridge
 import OpenTodoFeatures
 import SwiftUI
 
-/// Earlier versions of Share could save a task too large to send. Only show this section
-/// while the active account has such a draft. The queue retains the original until Save.
+/// A sealed share that couldn't be imported is counted but never opened here.
+/// Ordinary drafts from earlier builds can be shortened before saving.
 struct SharedDraftSection: View {
     var body: some View {
-        if let editor = AppExtensionLink.shared.shareReview.editor {
+        let review = AppExtensionLink.shared.shareReview
+        if review.sealedIssueCount > 0 {
+            Section {
+                LabeledContent {
+                    Text(review.sealedIssueCount, format: .number)
+                } label: {
+                    Text("Tasks not added from the share sheet", tableName: "Settings")
+                }
+                .accessibilityIdentifier("settings-share-intake-failed")
+            } footer: {
+                Text(
+                    "Check the Inbox and share any missing tasks again. Signing out deletes the waiting copies on this device.",
+                    tableName: "Settings")
+            }
+        } else if let editor = review.editor {
             SharedDraftEditor(editor: editor).id(editor.command.id)
         }
     }

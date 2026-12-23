@@ -196,7 +196,6 @@ final class AppExtensionLink {
         publishing = nil
         // Before anything else: a late pass of the previous account writes nothing more.
         closeIntake()
-        shareReview.show(nil)
         self.repository = nil
         guard let container, let cleanup else { return }
         let previous = publisher
@@ -277,6 +276,7 @@ final class AppExtensionLink {
         intake?.close()
         intake = nil
         isTakingInSealedShares = false
+        shareReview.show(nil)
     }
 
     /// What becomes of the folder while no repository is open: `retiring` signed out, or the
@@ -319,7 +319,7 @@ final class AppExtensionLink {
         let report = await intake.takeIn()
         let draft = await intake.shareForReview
         guard self.intake === intake else { return }
-        shareReview.show(draft)
+        shareReview.show(draft, sealedReport: isTakingInSealedShares ? report : nil)
         if report.hasChanges, sendsChanges {
             AppIntentBridge.shared.syncAfterWrite()
         }
