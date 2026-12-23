@@ -765,9 +765,12 @@ private struct PrivacySettings: View {
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Address search", tableName: "Settings")
-                    Text("What you type in Where. Never Apple, never your position.", tableName: "Settings")
-                        .font(.footnote)
-                        .foregroundStyle(.secondaryText)
+                    Text(
+                        "What you type in Where. Never Apple, never your position. Unavailable for encrypted accounts.",
+                        tableName: "Settings"
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.secondaryText)
                 }
             }
             .accessibilityElement(children: .combine)

@@ -30,7 +30,8 @@ final class SignInFlowTests: XCTestCase {
         let explanation = notice.label
         XCTAssertTrue(explanation.contains("on this device with your passphrase or recovery key"))
         XCTAssertTrue(explanation.contains("Personal tasks stay end-to-end encrypted"))
-        XCTAssertTrue(explanation.contains("Tasks in shared workspaces aren’t end-to-end encrypted"))
+        XCTAssertTrue(explanation.contains("Tasks in shared projects aren’t end-to-end encrypted"))
+        XCTAssertTrue(explanation.contains("Dayline sends no reminders or other notifications for it"))
         app.buttons["signIn.back"].tap()
         XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
         XCTAssertFalse(notice.exists)

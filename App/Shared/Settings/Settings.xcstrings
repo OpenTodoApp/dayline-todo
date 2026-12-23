@@ -16107,102 +16107,102 @@
         }
       }
     },
-    "What you type in Where. Never Apple, never your position." : {
+    "What you type in Where. Never Apple, never your position. Unavailable for encrypted accounts." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما تكتبه في «أين». لا يذهب أبدًا إلى Apple، ولا يتضمن موقعك أبدًا."
+            "value" : "ما تكتبه في «أين». لا يذهب أبدًا إلى Apple، ولا يتضمن موقعك أبدًا. غير متاح للحسابات المشفّرة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was du bei „Ort“ eingibst. Nie an Apple, nie dein Standort."
+            "value" : "Was du bei „Ort“ eingibst. Nie an Apple, nie dein Standort. Für verschlüsselte Konten nicht verfügbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What you type in Where. Never Apple, never your position."
+            "value" : "What you type in Where. Never Apple, never your position. Unavailable for encrypted accounts."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que escribes en Dónde. Nunca Apple, nunca tu posición."
+            "value" : "Lo que escribes en Dónde. Nunca Apple, nunca tu posición. No disponible para cuentas cifradas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce que vous saisissez dans Où. Jamais Apple, jamais votre position."
+            "value" : "Ce que vous saisissez dans Où. Jamais Apple, jamais votre position. Indisponible pour les comptes chiffrés."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आप “कहाँ” में जो टाइप करते हैं। कभी Apple को नहीं, कभी आपकी लोकेशन नहीं।"
+            "value" : "आप “कहाँ” में जो टाइप करते हैं। कभी Apple को नहीं, कभी आपकी लोकेशन नहीं। एन्क्रिप्टेड अकाउंट के लिए उपलब्ध नहीं।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciò che scrivi in Dove. Mai Apple, mai la tua posizione."
+            "value" : "Ciò che scrivi in Dove. Mai Apple, mai la tua posizione. Non disponibile per gli account crittografati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「場所」に入力した内容。Apple には送信されず、位置情報も送信されません。"
+            "value" : "「場所」に入力した内容。Apple には送信されず、位置情報も送信されません。暗号化アカウントでは利用できません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "장소에 입력한 내용입니다. Apple에는 전송되지 않으며 위치도 전송되지 않습니다."
+            "value" : "장소에 입력한 내용입니다. Apple에는 전송되지 않으며 위치도 전송되지 않습니다. 암호화된 계정에서는 사용할 수 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat je typt in Waar. Nooit Apple, nooit je positie."
+            "value" : "Wat je typt in Waar. Nooit Apple, nooit je positie. Niet beschikbaar voor versleutelde accounts."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To, co wpisujesz w polu Gdzie. Nigdy Apple, nigdy Twoje położenie."
+            "value" : "To, co wpisujesz w polu Gdzie. Nigdy Apple, nigdy Twoje położenie. Niedostępne dla zaszyfrowanych kont."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que você digita em Onde. Nunca a Apple, nunca sua posição."
+            "value" : "O que você digita em Onde. Nunca a Apple, nunca sua posição. Indisponível para contas criptografadas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "То, что вы вводите в поле «Где». Никогда не Apple, никогда не ваше местоположение."
+            "value" : "То, что вы вводите в поле «Где». Никогда не Apple, никогда не ваше местоположение. Недоступно для зашифрованных учетных записей."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nerede alanına yazdıklarınız. Asla Apple, asla konumunuz."
+            "value" : "Nerede alanına yazdıklarınız. Asla Apple, asla konumunuz. Şifreli hesaplarda kullanılamaz."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你在“地点”中输入的内容。绝不会发送给 Apple，也绝不包含你的位置。"
+            "value" : "你在“地点”中输入的内容。绝不会发送给 Apple，也绝不包含你的位置。加密账户无法使用此功能。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你在「地點」中輸入的內容。絕不交給 Apple，也絕不包含你的位置。"
+            "value" : "你在「地點」中輸入的內容。絕不交給 Apple，也絕不包含你的位置。加密帳號無法使用此功能。"
           }
         }
       }

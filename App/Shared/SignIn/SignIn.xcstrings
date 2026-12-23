@@ -2517,102 +2517,202 @@
         }
       }
     },
-    "Unlock your encryption on this device with your passphrase or recovery key; it never leaves the device. Personal tasks stay end-to-end encrypted. Tasks in shared workspaces aren’t end-to-end encrypted. Widgets, Spotlight, Siri and Apple Watch may not show encrypted text.": {
+    "Unlock your encryption on this device with your passphrase or recovery key; it never leaves the device. Personal tasks stay end-to-end encrypted. Tasks in shared projects aren’t end-to-end encrypted.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح التشفير على هذا الجهاز بعبارة المرور أو مفتاح الاسترداد؛ ولن يغادر الجهاز أبدًا. تبقى المهام الشخصية مشفّرة تشفيرًا تامًا بين الطرفين. المهام في مساحات العمل المشتركة ليست مشفّرة تشفيرًا تامًا بين الطرفين. قد لا تعرض الأدوات وSpotlight وSiri وApple Watch النص المشفّر."
+            "value": "افتح التشفير على هذا الجهاز بعبارة المرور أو مفتاح الاسترداد؛ ولن يغادر الجهاز أبدًا. تبقى المهام الشخصية مشفّرة تشفيرًا تامًا بين الطرفين. المهام في المشاريع المشتركة ليست مشفّرة تشفيرًا تامًا بين الطرفين."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entsperre deine Verschlüsselung auf diesem Gerät mit deiner Passphrase oder deinem Wiederherstellungsschlüssel; sie verlassen das Gerät nie. Persönliche Aufgaben bleiben Ende-zu-Ende verschlüsselt. Aufgaben in geteilten Arbeitsbereichen sind nicht Ende-zu-Ende verschlüsselt. Widgets, Spotlight, Siri und die Apple Watch zeigen verschlüsselte Texte möglicherweise nicht an."
+            "value": "Entsperre deine Verschlüsselung auf diesem Gerät mit deiner Passphrase oder deinem Wiederherstellungsschlüssel; sie verlassen das Gerät nie. Persönliche Aufgaben bleiben Ende-zu-Ende verschlüsselt. Aufgaben in geteilten Projekten sind nicht Ende-zu-Ende verschlüsselt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock your encryption on this device with your passphrase or recovery key; it never leaves the device. Personal tasks stay end-to-end encrypted. Tasks in shared workspaces aren’t end-to-end encrypted. Widgets, Spotlight, Siri and Apple Watch may not show encrypted text."
+            "value": "Unlock your encryption on this device with your passphrase or recovery key; it never leaves the device. Personal tasks stay end-to-end encrypted. Tasks in shared projects aren’t end-to-end encrypted."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquea el cifrado en este dispositivo con tu frase de contraseña o tu clave de recuperación; nunca sale del dispositivo. Las tareas personales siguen con cifrado de extremo a extremo. Las tareas de los espacios de trabajo compartidos no tienen cifrado de extremo a extremo. Es posible que los widgets, Spotlight, Siri y el Apple Watch no muestren el texto cifrado."
+            "value": "Desbloquea el cifrado en este dispositivo con tu frase de contraseña o tu clave de recuperación; nunca sale del dispositivo. Las tareas personales siguen con cifrado de extremo a extremo. Las tareas de los proyectos compartidos no tienen cifrado de extremo a extremo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déverrouillez votre chiffrement sur cet appareil avec votre phrase secrète ou votre clé de récupération ; elle ne quitte jamais l’appareil. Les tâches personnelles restent chiffrées de bout en bout. Les tâches des espaces de travail partagés ne sont pas chiffrées de bout en bout. Les widgets, Spotlight, Siri et l’Apple Watch peuvent ne pas afficher le texte chiffré."
+            "value": "Déverrouillez votre chiffrement sur cet appareil avec votre phrase secrète ou votre clé de récupération ; elle ne quitte jamais l’appareil. Les tâches personnelles restent chiffrées de bout en bout. Les tâches des projets partagés ne sont pas chiffrées de bout en bout."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस पर अपने पासफ़्रेज़ या रिकवरी की से एन्क्रिप्शन अनलॉक करें; यह कभी डिवाइस से बाहर नहीं जाता। निजी कार्य एंड-टू-एंड एन्क्रिप्टेड रहते हैं। शेयर किए गए वर्कस्पेस के कार्य एंड-टू-एंड एन्क्रिप्टेड नहीं होते। विजेट, Spotlight, Siri और Apple Watch शायद एन्क्रिप्टेड टेक्स्ट न दिखाएँ।"
+            "value": "इस डिवाइस पर अपने पासफ़्रेज़ या रिकवरी की से एन्क्रिप्शन अनलॉक करें; यह कभी डिवाइस से बाहर नहीं जाता। निजी कार्य एंड-टू-एंड एन्क्रिप्टेड रहते हैं। शेयर किए गए प्रोजेक्ट के कार्य एंड-टू-एंड एन्क्रिप्टेड नहीं होते।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sblocca la crittografia su questo dispositivo con la tua passphrase o la chiave di recupero: non lascia mai il dispositivo. Le attività personali restano crittografate end-to-end. Le attività negli spazi di lavoro condivisi non sono crittografate end-to-end. Widget, Spotlight, Siri e Apple Watch potrebbero non mostrare il testo crittografato."
+            "value": "Sblocca la crittografia su questo dispositivo con la tua passphrase o la chiave di recupero: non lascia mai il dispositivo. Le attività personali restano crittografate end-to-end. Le attività nei progetti condivisi non sono crittografate end-to-end."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この端末でパスフレーズまたは復旧キーを使って暗号化のロックを解除します。これらが端末の外に出ることはありません。個人のタスクはエンドツーエンドで暗号化されたままです。共有ワークスペースのタスクはエンドツーエンドで暗号化されません。ウィジェット、Spotlight、Siri、Apple Watch では暗号化されたテキストが表示されない場合があります。"
+            "value": "この端末でパスフレーズまたは復旧キーを使って暗号化のロックを解除します。これらが端末の外に出ることはありません。個人のタスクはエンドツーエンドで暗号化されたままです。共有プロジェクトのタスクはエンドツーエンドで暗号化されません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기에서 암호문 또는 복구 키로 암호화를 잠금 해제하세요. 이 정보는 기기 밖으로 나가지 않습니다. 개인 할 일은 계속 종단 간 암호화됩니다. 공유 작업 공간의 할 일은 종단 간 암호화되지 않습니다. 위젯, Spotlight, Siri 및 Apple Watch에는 암호화된 텍스트가 표시되지 않을 수 있습니다."
+            "value": "이 기기에서 암호문 또는 복구 키로 암호화를 잠금 해제하세요. 이 정보는 기기 밖으로 나가지 않습니다. 개인 할 일은 계속 종단 간 암호화됩니다. 공유 프로젝트의 할 일은 종단 간 암호화되지 않습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ontgrendel je versleuteling op dit apparaat met je wachtwoordzin of herstelsleutel; die verlaat het apparaat nooit. Persoonlijke taken blijven end-to-end versleuteld. Taken in gedeelde werkruimtes zijn niet end-to-end versleuteld. Widgets, Spotlight, Siri en de Apple Watch tonen versleutelde tekst mogelijk niet."
+            "value": "Ontgrendel je versleuteling op dit apparaat met je wachtwoordzin of herstelsleutel; die verlaat het apparaat nooit. Persoonlijke taken blijven end-to-end versleuteld. Taken in gedeelde projecten zijn niet end-to-end versleuteld."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odblokuj szyfrowanie na tym urządzeniu hasłem lub kluczem odzyskiwania; nigdy nie opuszczają one urządzenia. Zadania osobiste pozostają szyfrowane end-to-end. Zadania we wspólnych obszarach roboczych nie są szyfrowane end-to-end. Widżety, Spotlight, Siri i Apple Watch mogą nie pokazywać zaszyfrowanego tekstu."
+            "value": "Odblokuj szyfrowanie na tym urządzeniu hasłem lub kluczem odzyskiwania; nigdy nie opuszczają one urządzenia. Zadania osobiste pozostają szyfrowane end-to-end. Zadania we wspólnych projektach nie są szyfrowane end-to-end."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloqueie a criptografia neste dispositivo com sua frase secreta ou chave de recuperação; ela nunca sai do dispositivo. As tarefas pessoais continuam com criptografia de ponta a ponta. As tarefas em espaços de trabalho compartilhados não têm criptografia de ponta a ponta. Widgets, Spotlight, Siri e o Apple Watch podem não mostrar o texto criptografado."
+            "value": "Desbloqueie a criptografia neste dispositivo com sua frase secreta ou chave de recuperação; ela nunca sai do dispositivo. As tarefas pessoais continuam com criptografia de ponta a ponta. As tarefas em projetos compartilhados não têm criptografia de ponta a ponta."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разблокируйте шифрование на этом устройстве с помощью парольной фразы или ключа восстановления — они никогда не покидают устройство. Личные задачи остаются защищены сквозным шифрованием. Задачи в общих рабочих пространствах не защищены сквозным шифрованием. Виджеты, Spotlight, Siri и Apple Watch могут не показывать зашифрованный текст."
+            "value": "Разблокируйте шифрование на этом устройстве с помощью парольной фразы или ключа восстановления — они никогда не покидают устройство. Личные задачи остаются защищены сквозным шифрованием. Задачи в общих проектах не защищены сквозным шифрованием."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şifrelemenin kilidini bu cihazda parolanızla veya kurtarma anahtarınızla açın; bunlar cihazdan asla çıkmaz. Kişisel görevler uçtan uca şifreli kalır. Paylaşılan çalışma alanlarındaki görevler uçtan uca şifrelenmez. Widget’lar, Spotlight, Siri ve Apple Watch şifreli metni göstermeyebilir."
+            "value": "Şifrelemenin kilidini bu cihazda parolanızla veya kurtarma anahtarınızla açın; bunlar cihazdan asla çıkmaz. Kişisel görevler uçtan uca şifreli kalır. Paylaşılan projelerdeki görevler uçtan uca şifrelenmez."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在此设备上使用你的密码短语或恢复密钥解锁加密；它们永远不会离开此设备。个人任务仍保持端到端加密。共享工作区中的任务不进行端到端加密。小组件、Spotlight、Siri 和 Apple Watch 可能不会显示加密的文本。"
+            "value": "在此设备上使用你的密码短语或恢复密钥解锁加密；它们永远不会离开此设备。个人任务仍保持端到端加密。共享项目中的任务不进行端到端加密。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在此裝置上使用你的密碼片語或復原密鑰解鎖加密；它們永遠不會離開此裝置。個人任務仍維持端對端加密。共享工作空間中的任務不會經過端對端加密。小工具、Spotlight、Siri 和 Apple Watch 可能不會顯示加密的文字。"
+            "value": "在此裝置上使用你的密碼片語或復原密鑰解鎖加密；它們永遠不會離開此裝置。個人任務仍維持端對端加密。共享專案中的任務不會經過端對端加密。"
+          }
+        }
+      }
+    },
+    "Even after you unlock this account, widgets, Share, Spotlight, Siri, Shortcuts and Apple Watch can’t show, add or change its tasks. Dayline sends no reminders or other notifications for it. Address search is unavailable. Drafts are kept in memory only and are lost when Dayline quits.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى بعد فك قفل هذا الحساب، لا يمكن للأدوات والمشاركة وSpotlight وSiri والاختصارات وApple Watch عرض مهامه أو تغييرها أو إضافة مهام إليه. لا يرسل Dayline أي تذكيرات أو إشعارات أخرى لهذا الحساب. البحث عن العناوين غير متاح. تبقى المسودات في الذاكرة فقط وتُفقد عند إنهاء Dayline."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch nach dem Entsperren können Widgets, Teilen, Spotlight, Siri, Kurzbefehle und die Apple Watch keine Aufgaben dieses Kontos anzeigen, hinzufügen oder ändern. Dayline sendet für dieses Konto weder Erinnerungen noch andere Mitteilungen. Die Adresssuche ist nicht verfügbar. Entwürfe bleiben nur im Arbeitsspeicher und gehen verloren, wenn Dayline beendet wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even after you unlock this account, widgets, Share, Spotlight, Siri, Shortcuts and Apple Watch can’t show, add or change its tasks. Dayline sends no reminders or other notifications for it. Address search is unavailable. Drafts are kept in memory only and are lost when Dayline quits."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aunque desbloquees esta cuenta, los widgets, Compartir, Spotlight, Siri, Atajos y el Apple Watch no pueden mostrar, añadir ni modificar sus tareas. Dayline no envía recordatorios ni otras notificaciones de esta cuenta. La búsqueda de direcciones no está disponible. Los borradores se guardan solo en la memoria y se pierden cuando se cierra Dayline."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Même après le déverrouillage de ce compte, les widgets, le partage, Spotlight, Siri, Raccourcis et l’Apple Watch ne peuvent ni afficher, ni ajouter, ni modifier ses tâches. Dayline n’envoie ni rappels ni autres notifications pour ce compte. La recherche d’adresses n’est pas disponible. Les brouillons restent uniquement en mémoire et sont perdus à la fermeture de Dayline."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस अकाउंट को अनलॉक करने के बाद भी विजेट, शेयर, Spotlight, Siri, शॉर्टकट्स और Apple Watch इसके कार्य दिखा, जोड़ या बदल नहीं सकते। Dayline इस अकाउंट के लिए रिमाइंडर या दूसरी सूचनाएँ नहीं भेजता। पता खोज उपलब्ध नहीं है। ड्राफ़्ट केवल मेमोरी में रहते हैं और Dayline बंद होने पर खो जाते हैं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anche dopo lo sblocco di questo account, widget, condivisione, Spotlight, Siri, Comandi Rapidi e Apple Watch non possono mostrare, aggiungere o modificare le sue attività. Dayline non invia promemoria né altre notifiche per questo account. La ricerca indirizzi non è disponibile. Le bozze restano solo in memoria e vanno perse quando Dayline si chiude."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロックを解除したあとでも、ウィジェット、共有、Spotlight、Siri、ショートカット、Apple Watch ではこのアカウントのタスクを表示、追加、変更できません。Dayline はこのアカウントのリマインダーやその他の通知を送信しません。住所検索は利用できません。下書きはメモリにのみ保持され、Dayline が終了すると失われます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠금을 해제한 뒤에도 위젯, 공유, Spotlight, Siri, 단축어, Apple Watch에서는 이 계정의 할 일을 표시하거나 추가하거나 변경할 수 없습니다. Dayline은 이 계정의 미리 알림이나 다른 알림을 보내지 않습니다. 주소 검색은 사용할 수 없습니다. 초안은 메모리에만 보관되며 Dayline이 종료되면 사라집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ook nadat je dit account hebt ontgrendeld, kunnen widgets, Delen, Spotlight, Siri, Opdrachten en de Apple Watch de taken ervan niet tonen, toevoegen of wijzigen. Dayline stuurt voor dit account geen herinneringen of andere meldingen. Adressen zoeken is niet beschikbaar. Concepten blijven alleen in het geheugen en gaan verloren wanneer Dayline stopt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nawet po odblokowaniu tego konta widżety, udostępnianie, Spotlight, Siri, Skróty i Apple Watch nie mogą pokazywać, dodawać ani zmieniać jego zadań. Dayline nie wysyła przypomnień ani innych powiadomień z tego konta. Wyszukiwanie adresów jest niedostępne. Szkice pozostają tylko w pamięci i zostają utracone po zakończeniu Dayline."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesmo depois de desbloquear esta conta, widgets, Compartilhar, Spotlight, Siri, Atalhos e o Apple Watch não podem mostrar, adicionar nem alterar as tarefas dela. O Dayline não envia lembretes nem outras notificações desta conta. A busca de endereços não está disponível. Os rascunhos ficam só na memória e são perdidos quando o Dayline é encerrado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Даже после разблокировки этой учетной записи виджеты, меню «Поделиться», Spotlight, Siri, Быстрые команды и Apple Watch не могут показывать, добавлять или изменять ее задачи. Dayline не отправляет для нее напоминания и другие уведомления. Поиск адресов недоступен. Черновики хранятся только в памяти и теряются при завершении Dayline."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesabın kilidini açtıktan sonra bile widget’lar, Paylaş, Spotlight, Siri, Kestirmeler ve Apple Watch hesabın görevlerini gösteremez, değiştiremez ve hesaba görev ekleyemez. Dayline bu hesap için hatırlatıcı veya başka bildirim göndermez. Adres arama kullanılamaz. Taslaklar yalnızca bellekte tutulur ve Dayline kapandığında kaybolur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使已解锁此账户，小组件、共享、聚焦搜索、Siri、快捷指令和 Apple Watch 也无法显示、添加或更改其中的任务。Dayline 不会发送此账户的提醒或其他通知。地址搜索不可用。草稿仅保留在内存中，Dayline 退出后就会丢失。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使已解鎖此帳號，小工具、分享、Spotlight、Siri、捷徑和 Apple Watch 也無法顯示、新增或更改其中的任務。Dayline 不會傳送此帳號的提醒或其他通知。地址搜尋無法使用。草稿只保留在記憶體中，Dayline 結束後就會遺失。"
           }
         }
       }
