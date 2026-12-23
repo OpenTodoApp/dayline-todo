@@ -121,6 +121,12 @@ enum ExchangeApplier {
         result.acknowledged = answer.acknowledged.count
         result.refused = answer.final
 
+        // "The only stale-cursor case is a changed generation" (docs/sync.md, "Log generation").
+        let generation = response.generation.isEmpty ? nil : response.generation
+        let isRestored = generation != nil && checkpoint.generation != nil && generation != checkpoint.generation
+        // Read before this answer's memberships replace it (``EncryptedRestoreReplay``).
+        let earlierDirectory = try isRestored ? TeamDirectory.read(tx) : []
+
         // The workspace directory (issue #196): replaced by every answer that lists it.
         if let workspaces = response.workspaces {
             try WorkspaceDirectory.store(workspaces, in: tx)
@@ -134,13 +140,15 @@ enum ExchangeApplier {
         // lost to the note's new document (issues #81, #49).
         let noteEdits = try ConcurrentNoteEdits.collect(answer.acknowledged, sent: answer.sentByID, in: tx)
 
-        // "The only stale-cursor case is a changed generation": re-emit every stored field
-        // with its stored clock, keep the outbox, cursor 0, pull from zero (Log generation).
-        let generation = response.generation.isEmpty ? nil : response.generation
-        if let generation, let stored = checkpoint.generation, generation != stored {
-            try tx.resetForNewGeneration(generation, now: receivedAt)
+        // Re-emit every stored field with its stored clock, keep the outbox, cursor 0, pull
+        // from zero (Log generation). An encrypted account leaves out what it cannot send.
+        if let generation, isRestored {
+            let reemitted = try tx.resetForNewGeneration(generation, now: receivedAt)
             try tx.acknowledgeOps(answer.acknowledged)
             try settleRefusals(answer, in: tx)
+            try EncryptedRestoreReplay.withhold(
+                reemitted, known: metadata.sharedProjects, directory: earlierDirectory,
+                answered: response.memberships, in: tx)
             metadata.backfillAck = 0
             metadata.firstCopyComplete = false
             try metadata.write(tx)
