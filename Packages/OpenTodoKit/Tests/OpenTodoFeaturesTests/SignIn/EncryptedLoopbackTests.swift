@@ -28,6 +28,8 @@ struct EncryptedLoopbackTests {
         let web: Web?
         /// When requested, the local server's bundled web app makes the competing edit.
         let webUI: Bool?
+        /// When requested, the launcher restores a backup taken before the first sync.
+        let restore: Bool?
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
@@ -218,6 +220,15 @@ struct EncryptedLoopbackTests {
         }
         let body = String(decoding: try JSONEncoder().encode(raw.ops), as: UTF8.self)
         try #require(!body.contains(title) && !body.contains(note))
+        if fixture.restore == true {
+            try await checkRestore(
+                fixture, owner: client(fixture.ownerToken), member: first, fresh: second, raw: secondClient,
+                personal: task, approved: shared, file: file)
+            await first.session.close()
+            await second.session.close()
+            try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
+            return
+        }
         try await second.transport.unlock(
             .recovery("QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"))
         let pulled = await second.engine.sync()
@@ -321,6 +332,107 @@ struct EncryptedLoopbackTests {
         try #require(second.session.currentStatus == .blocked(.closed))
         // The launcher distinguishes success from a skipped suite or a filter matching no tests.
         try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
+    }
+
+    /// The launcher puts back a backup older than `personal` while an approved shared edit is
+    /// still queued. The new generation must revoke that approval and pull again from zero
+    /// without sending anything. Only after the explicit discard does the private task go out
+    /// again, sealed, and nothing the project owner can see ever changes.
+    private func checkRestore(
+        _ fixture: Fixture, owner: OpenTodoClient, member: Device, fresh: Device, raw: OpenTodoClient,
+        personal: TaskItem, approved: String, file: URL
+    ) async throws {
+        let shared = TaskID(fixture.sharedTask)
+        let account = member.session.intentAccount
+        try #require(try await member.database.task(personal.id)?.title == personal.title)
+        let original = try #require(try await member.database.task(shared))
+        try #require(original.title == "Shared original")
+        let changes = TaskChanges(title: .init(old: original.title, new: approved))
+        let edit = try await member.repository.perform(.update(id: .generate(), taskID: shared, changes: changes))
+        let queued = try await member.database.pendingOps(.all, limit: nil)
+        try #require(queued.count == 1 && queued[0].commandID == edit)
+        let approvals = try await member.database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+        try #require(approvals.map(\.opID) == [queued[0].id.rawValue] && approvals[0].revokedAt == nil)
+        let before = try #require(try await member.database.syncCheckpoint().generation)
+
+        try Data("ready".utf8).write(to: file.appendingPathExtension("restore"), options: .atomic)
+        let signal = file.appendingPathExtension("restored")
+        let deadline = ContinuousClock.now.advanced(by: .seconds(120))
+        while (try? Data(contentsOf: signal)) != Data("ready".utf8) {
+            try #require(ContinuousClock.now < deadline, "The launcher did not restore the server")
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        // The server itself must have gone back before Dayline contacts it again.
+        let restored = try await raw.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
+        try #require(!restored.generation.isEmpty && restored.generation != before)
+        try #require(!restored.hasMore && !restored.ops.contains { $0.entityId == personal.id.rawValue })
+        try #require(try await owner.task(id: shared).title == original.title)
+        let visible = try await serverOps(owner).map(\.id)
+
+        // The answer naming the new generation counts no pulled ops, so these are from zero.
+        let paused = await member.engine.sync()
+        try #require(paused.outcome == .transferPaused && paused.opsSent == 0 && paused.opsPulled > 0)
+        try #require(try await member.database.syncCheckpoint().generation == restored.generation)
+        try #require(try await serverOps(raw).map(\.id) == restored.ops.map(\.id))
+        let revoked = try await member.database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+        try #require(revoked.map(\.opID) == approvals.map(\.opID) && revoked[0].revokedAt != nil)
+        let waiting = try await member.database.pendingOps(.command(edit), limit: nil)
+        try #require(waiting.map(\.id) == queued.map(\.id))
+        try #require(try await member.database.task(shared)?.title == approved)
+        let offered = try #require(member.session.reviewableEdit)
+        try #require(offered.proposal.isRevokedShared && offered.proposal.isTitle)
+        try #require(offered.proposal.taskID == shared)
+
+        try #require(try await member.transport.discardBlockedEdit(offered.id))
+        try #require(member.session.reviewableEdit == nil)
+        try #require(try await member.database.commandRecord(edit).outcome == .cancelled)
+        try #require(try await member.database.task(shared)?.title == original.title)
+        try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        let replay = try await member.database.pendingOps(.all, limit: nil)
+        try #require(replay.contains { $0.entity == .task(personal.id) && $0.field == "title" })
+        let withheld = [fixture.sharedProject, fixture.sharedTask, fixture.tree, fixture.child]
+        try #require(!replay.contains { withheld.contains($0.entity.id) })
+
+        let resumed = await member.engine.sync()
+        try #require(resumed.outcome == .completed && resumed.opsSent == replay.count)
+        try #require(resumed.opsAcknowledged == replay.count)
+        try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        try #require(member.session.currentStatus == .unlocked)
+        // This replica never synced before the restore: it shows what the server now holds.
+        try await fresh.transport.unlock(
+            .recovery("QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"))
+        let copied = await fresh.engine.sync()
+        try #require(copied.outcome == .completed)
+        try #require(try await fresh.database.syncCheckpoint().generation == restored.generation)
+        let replica = try #require(try await fresh.database.task(personal.id))
+        try #require(replica.title == personal.title && replica.notes == personal.notes)
+        try #require(try await fresh.database.task(shared)?.title == original.title)
+
+        // An ordinary edit goes through again.
+        let next = "Edit after the restore " + UUID().uuidString
+        let later = TaskChanges(title: .init(old: personal.title, new: next))
+        try await member.repository.perform(.update(id: .generate(), taskID: personal.id, changes: later))
+        let sent = await member.engine.sync()
+        try #require(sent.outcome == .completed && sent.opsSent == 1)
+        try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        let received = await fresh.engine.sync()
+        try #require(received.outcome == .completed)
+        try #require(try await fresh.database.task(personal.id)?.title == next)
+
+        let log = try await serverOps(raw)
+        let text = String(decoding: try JSONEncoder().encode(log), as: UTF8.self)
+        let note = try #require(personal.notes)
+        for secret in [personal.title, note, next, approved] { try #require(!text.contains(secret)) }
+        for (field, count) in [("title", 2), ("description", 1)] {
+            let values = log.filter { $0.entityId == personal.id.rawValue && $0.field == field }.map(\.value)
+            let sealed = values.filter { value in
+                guard case .string(let envelope) = value else { return false }
+                return envelope.hasPrefix("enc:v1:")
+            }
+            try #require(values.count == count && sealed.count == count)
+        }
+        try #require(try await serverOps(owner).map(\.id) == visible)
+        try #require(try await owner.task(id: shared).title == original.title)
     }
 
     /// A rejected local change must not strand the next ordinary upload. The peer must
