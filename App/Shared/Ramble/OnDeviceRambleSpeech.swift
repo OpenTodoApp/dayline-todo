@@ -63,6 +63,7 @@ extension RambleSpeech {
             throw RambleMicrophone.Failure.noFormat
         }
         try await analyzer.prepareToAnalyze(in: format)
+        try Task.checkCancellation()
 
         let (audio, feed) = AsyncStream.makeStream(of: AnalyzerInput.self)
         let microphone = RambleMicrophone(feed: feed)
@@ -116,6 +117,10 @@ private actor RambleMicrophone {
     private let feed: AsyncStream<AnalyzerInput>.Continuation
     private var observers: [any NSObjectProtocol] = []
     private var isStopped = false
+    private var hasTap = false
+    #if os(iOS)
+    private var activatedSession = false
+    #endif
 
     init(feed: AsyncStream<AnalyzerInput>.Continuation) {
         self.feed = feed
@@ -123,11 +128,12 @@ private actor RambleMicrophone {
 
     /// - Parameter onInterruption: Called when the system takes the microphone away.
     func start(for format: AVAudioFormat, onInterruption: @escaping @Sendable () -> Void) throws {
-        guard !isStopped else { throw CancellationError() }
+        guard !isStopped, !Task.isCancelled else { throw CancellationError() }
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.record, mode: .default)
         try session.setActive(true)
+        activatedSession = true
         #endif
         let input = engine.inputNode
         let native = input.outputFormat(forBus: 0)
@@ -137,8 +143,10 @@ private actor RambleMicrophone {
         converter.primeMethod = .none
         input.installTap(
             onBus: 0, bufferSize: 4_096, format: native, block: Self.tap(converter, to: format, feed: feed))
+        hasTap = true
         observe(onInterruption)
         engine.prepare()
+        try Task.checkCancellation()
         try engine.start()
     }
 
@@ -150,12 +158,16 @@ private actor RambleMicrophone {
         isStopped = true
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
         observers = []
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
+        if hasTap {
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+        }
         feed.finish()
         #if os(iOS)
         // Other apps' audio goes on. It fails while something else still plays, which is fine.
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        if activatedSession {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
         #endif
         return true
     }

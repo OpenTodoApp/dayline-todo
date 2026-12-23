@@ -212,6 +212,22 @@ struct RambleRecordingTests {
 
     // MARK: What goes wrong
 
+    @Test("The transcriber ends normally before Stop, turning capture off and keeping the note")
+    func endsWithoutStop() async throws {
+        let microphone = FakeMicrophone()
+        let model = await ramble(microphone)
+        let run = try #require(model.record())
+        try #require(await eventually { model.stage == .recording })
+        microphone.hear(.final("Call Anna"))
+        microphone.finish()
+        await run.value
+        #expect(microphone.calls == ["prepare", "start de_DE", "cancel"])
+        #expect(model.stage == .transcript)
+        #expect(model.transcript == "Call Anna")
+        #expect(model.speechProblem == nil)
+        #expect(model.canRecord)
+    }
+
     @Test("A recording that breaks off keeps the words and says so")
     func breaksOff() async throws {
         let microphone = FakeMicrophone()
@@ -347,6 +363,8 @@ final class FakeMicrophone: Sendable {
     func hear(_ update: RambleSpeech.Update) { _ = state.withLock { $0.words }?.yield(update) }
 
     func breakOff() { state.withLock { $0.words }?.finish(throwing: AppError.offline) }
+
+    func finish() { state.withLock { $0.words }?.finish() }
 
     private func note(_ call: String) { state.withLock { $0.calls.append(call) } }
 

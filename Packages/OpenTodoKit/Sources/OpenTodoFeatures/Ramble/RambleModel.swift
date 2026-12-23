@@ -294,7 +294,9 @@ public final class RambleModel: Identifiable {
             problem = .recordingFailed
         }
         guard run == self.run else { return }
-        if problem != nil {
+        // The transcriber can finish normally on its own. Stop capture even if the
+        // person never pressed Stop, keeping the words it delivered before finishing.
+        if problem != nil || stage == .recording {
             await recording.cancel()
             guard run == self.run else { return }
         }
