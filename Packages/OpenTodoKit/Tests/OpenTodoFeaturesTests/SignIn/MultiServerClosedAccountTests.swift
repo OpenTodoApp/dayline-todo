@@ -84,10 +84,13 @@ private struct TwoAccounts {
     }
 
     /// A task with a reminder at a fixed time, under the given IDs.
-    func remind(_ task: TaskID, _ reminder: ReminderID, title: String, at date: Date, on side: Side) async throws {
+    func remind(
+        _ task: TaskID, _ reminder: ReminderID, title: String, at date: Date, in project: String? = nil, on side: Side
+    ) async throws {
         let created = JSONValue.number(Double(Self.milliseconds(Date())))
         try await write(
             [
+                ("task", task.rawValue, "project_id", project.map(JSONValue.string) ?? .null),
                 ("task", task.rawValue, "title", .string(title)),
                 ("task", task.rawValue, "created_at", created),
                 ("reminder", reminder.rawValue, "task_id", .string(task.rawValue)),
@@ -175,7 +178,7 @@ extension MultiServerLoopbackTests {
 
         try await captures(accounts, workspace: WorkspaceID(fixture.workspace), settings: settings)
         try #require(center.calls.isEmpty && center.permissionRequests == 0)
-        try await reminders(accounts, settings: settings, center: center)
+        try await reminders(accounts, fixture: fixture, settings: settings, center: center)
 
         try #require(accounts.network.misrouted == 0)
         try await accounts.settle()
@@ -247,13 +250,84 @@ extension MultiServerLoopbackTests {
         try #require(try await accounts.untouched(b, since: beforeB))
         try #require(try await accounts.creations(of: [online, waiting, shared], on: b) == [0, 0, 0])
         try #require(session.account?.id == b.account && opened.isSame(as: try accounts.target()))
+        try await lostDefault(accounts, home: home, picked: picked, views: views, shares: shares, settings: settings)
+    }
+
+    /// A's server deletes the workspace of the default `home` after a share was queued for it and
+    /// before the next capture. Dayline learns that from a refresh, here one with reminders on.
+    @MainActor
+    private func lostDefault(
+        _ accounts: TwoAccounts, home: IntentInbox, picked: ShareOption, views: ServerViewStore, shares: ShareCapture,
+        settings: ReminderSettingsModel
+    ) async throws {
+        let (session, a, b) = (accounts.session, accounts.a, accounts.b)
+        let container = try #require(session.extensionContainer)
+        let beforeB = try await accounts.log(b)
+        let title = "Alpha late " + UUID().uuidString
+        let draft = SharedTaskDraft(title: title, notes: nil)
+        guard case let .queued(command) = try container.queueSharedTask(draft, to: picked, at: Date()) else {
+            Issue.record("The share was not queued")
+            throw CancellationError()
+        }
+        let direct = URLSessionTransport(timeout: 10) { $0.connectionProxyDictionary = [:] }
+        try await delete("workspaces/" + (try #require(home.id.value)).rawValue, of: a.server, over: direct)
+        await session.refreshInactiveAccounts(
+            for: ReminderSettingsModel(
+                store: InMemoryReminderPreferencesStore(ReminderPreferences(isEnabled: true)),
+                center: FakeNotificationCenter()))
+
+        // The queued share waits. The share sheet starts with no Inbox and refuses the old one.
+        await shares.publish()
+        await shares.takeIn(after: nil)
+        try #require(container.queuedCommands() == [command])
+        guard case let .choose(offer) = container.shareOpening() else {
+            Issue.record("The share sheet did not ask")
+            throw CancellationError()
+        }
+        try #require(offer.preselected == nil && !offer.options.isEmpty && !offer.options.contains(picked))
+        try #require(try container.queueSharedTask(draft, to: picked, at: Date()) == .destinationUnavailable)
+
+        // Siri or Shortcuts: the default stays set, and nothing takes its place unasked.
+        let target = try accounts.target()
+        let preference = IntentCaptureDefault(views)
+        try #require(preference == .inbox(home.id))
+        let options = try #require(try await session.intentDestinations(for: target, preference: preference))
+        guard case let .ask(left) = options.route(for: preference) else {
+            Issue.record("Another Inbox took the place of the default")
+            throw CancellationError()
+        }
+        try #require(!options.isPartial && !left.isEmpty && !left.contains(.inbox(home)))
+        await #expect(throws: IntentCaptureUnavailable.self) {
+            try await session.store(TaskDraft(title: title), in: home, for: target) { true }
+        }
+        await session.refreshInactiveAccounts(for: settings)
+        for side in [a, b] { try #require(try await accounts.creations(of: [title], on: side) == [0]) }
+
+        // Once A is open, the user picks its remaining Inbox for the share.
+        try await session.switchServer(to: a.account)
+        try await accounts.settle()
+        let intake = ExtensionCommandIntake(
+            container: container, accountID: a.account.rawValue, repository: try #require(session.repository),
+            ledgerFile: session.dataFolder?.extensionCommandLedger, and: shares.lastIntake)
+        try #require(await intake.takeIn().needsDestination == [command.id])
+        let inbox = ExtensionCommand.Destination(
+            workspaceID: try #require(await intake.workspacesForReview?.first).id)
+        try #require(try await intake.reviseShare(command, with: draft, destination: inbox))
+        try #require(await intake.takeIn().stored == [command.id])
+        intake.close()
+        try await session.switchServer(to: b.account)
+        try await accounts.settle()
+        await session.refreshInactiveAccounts(for: settings)
+        try #require(try await accounts.creations(of: [title], on: a) == [1])
+        try #require(try await accounts.workspaces(of: [title], on: a) == [nil])
+        try #require(try await accounts.untouched(b, since: beforeB))
     }
 
     /// Both servers have the same task and reminder IDs. The coordinator is connected as the app
     /// connects it (`AppReminders`).
     @MainActor
     private func reminders(
-        _ accounts: TwoAccounts, settings: ReminderSettingsModel, center: FakeNotificationCenter
+        _ accounts: TwoAccounts, fixture: Fixture, settings: ReminderSettingsModel, center: FakeNotificationCenter
     ) async throws {
         let (session, a, b) = (accounts.session, accounts.a, accounts.b)
         let coordinator = ReminderCoordinator(scheduler: ReminderScheduler(center: center), settings: settings)
@@ -286,12 +360,29 @@ extension MultiServerLoopbackTests {
             await steps.reschedule()
             await coordinator.waitUntilIdle()
         }
-        /// Exactly these are pending, nearest first, each under its own account and with its own text.
-        func planned(_ expected: [(side: TwoAccounts.Side, title: String, at: Date)]) -> Bool {
+        typealias Expected = (side: TwoAccounts.Side, title: String?, at: Date)
+        struct Planned: Hashable {
+            let account: AccountID?
+            let title: String?
+            let at: Date
+        }
+        /// Exactly these are pending, each under its own account and with its own text, or none.
+        /// Two may have the same time.
+        func planned(_ expected: [Expected]) -> Bool {
             let pending = center.pendingRequests
-            return pending.map(\.accountID) == expected.map(\.side.account)
-                && pending.map(\.title) == expected.map(\.title) && pending.map(\.fireAt) == expected.map(\.at)
-                && Set(pending.map(\.identifier)).count == expected.count
+            return pending.count == expected.count && Set(pending.map(\.identifier)).count == expected.count
+                && Set(pending.map { Planned(account: $0.accountID, title: $0.title, at: $0.fireAt) })
+                    == Set(expected.map { Planned(account: $0.side.account, title: $0.title, at: $0.at) })
+        }
+        func pending(_ task: TaskID, of side: TwoAccounts.Side) -> ReminderNotificationRequest? {
+            center.pendingRequests.first { $0.accountID == side.account && $0.taskID == task }
+        }
+        /// How often `task` was completed on `side`.
+        func completions(of task: TaskID, on side: TwoAccounts.Side) async throws -> Int {
+            let log = try await accounts.log(side)
+            return log.filter {
+                $0.entityId == task.rawValue && $0.field == "completed_at" && $0.value != .null
+            }.count
         }
         func respond(
             _ action: ReminderNotificationAction, to request: ReminderNotificationRequest
@@ -303,19 +394,61 @@ extension MultiServerLoopbackTests {
         let beforeB = try await accounts.log(b)
         let start = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down))
         func hours(_ hours: Double) -> Date { start.addingTimeInterval(hours * 3_600) }
+        // Two pairs, each with the same IDs and the same time on both servers. A's second task is
+        // in another user's project, B's is its own.
         let task = TaskID(UUID().uuidString.lowercased())
         let reminder = ReminderID(UUID().uuidString.lowercased())
+        let sharedTask = TaskID(UUID().uuidString.lowercased())
+        let sharedReminder = ReminderID(UUID().uuidString.lowercased())
         try await accounts.remind(task, reminder, title: "Alpha reminds", at: hours(2), on: a)
-        try await accounts.remind(task, reminder, title: "Beta reminds", at: hours(3), on: b)
+        try await accounts.remind(task, reminder, title: "Beta reminds", at: hours(2), on: b)
+        try await accounts.remind(
+            sharedTask, sharedReminder, title: "Alpha shares", at: hours(3), in: fixture.sharedProject, on: a)
+        try await accounts.remind(sharedTask, sharedReminder, title: "Beta keeps", at: hours(3), on: b)
         await refresh()
         try #require(center.pendingRequests.isEmpty, "Reminders are off")
 
         try #require(await settings.setRemindersEnabled(true))
         await refresh()
-        try #require(planned([(a, "Alpha reminds", hours(2)), (b, "Beta reminds", hours(3))]))
+        let both: [Expected] = [
+            (a, "Alpha reminds", hours(2)), (b, "Beta reminds", hours(2)), (a, "Alpha shares", hours(3)),
+            (b, "Beta keeps", hours(3)),
+        ]
+        try #require(planned(both))
+        try #require(pending(sharedTask, of: a)?.project != nil)
         try #require(session.account?.id == b.account)
 
-        // A's reminder moves on its server. B's, which has the same ID, stays.
+        // Without titles, both accounts' notifications name nothing. They stay two, each its own.
+        settings.setShowsTitles(false)
+        await refresh()
+        try #require(planned(both.map { ($0.side, nil, $0.at) }))
+        try #require(center.pendingRequests.allSatisfy { $0.project == nil })
+        settings.setShowsTitles(true)
+        await refresh()
+        try #require(planned(both))
+
+        // Of two at the same time A's is snoozed and B's, which is open, completed.
+        for snoozed in [task, sharedTask] {
+            let request = try #require(pending(snoozed, of: a))
+            guard case .snoozed(snoozed, _) = await respond(.snoozeOneHour, to: request) else {
+                Issue.record("A's reminder was not snoozed")
+                throw CancellationError()
+            }
+        }
+        try #require(try await accounts.untouched(b, since: beforeB))
+        let requestB = try #require(pending(task, of: b))
+        try #require(await respond(.complete, to: requestB) == .completed(task))
+        await refresh()
+        let snoozes = await center.pendingSnoozes()
+        try #require(snoozes.allSatisfy { $0.reminder.accountID == a.account })
+        try #require(Set(snoozes.map(\.taskID)) == [task, sharedTask])
+        try #require(pending(task, of: b) == nil)
+        try #require(try await completions(of: task, on: b) == 1)
+        try #require(try await completions(of: task, on: a) == 0)
+        let completedB = try await accounts.log(b)
+
+        // On A's server one reminder moves, and the other user removes this one from the project.
+        // B stays open, and its reminder with the same IDs stays too.
         try await accounts.write(
             [
                 (
@@ -323,30 +456,26 @@ extension MultiServerLoopbackTests {
                     .number(Double(TwoAccounts.milliseconds(hours(4))))
                 )
             ], to: a)
+        let direct = URLSessionTransport(timeout: 10) { $0.connectionProxyDictionary = [:] }
+        try await delete(
+            "projects/\(fixture.sharedProject)/members/\(fixture.user)", of: a.server, as: fixture.peerCookie,
+            over: direct)
         await refresh()
-        try #require(planned([(b, "Beta reminds", hours(3)), (a, "Alpha reminds", hours(4))]))
-
-        // The buttons of A's notification, while B is open.
-        let request = try #require(center.pendingRequests.last)
-        guard case .snoozed(task, _) = await respond(.snoozeOneHour, to: request) else {
-            Issue.record("A's reminder was not snoozed")
-            throw CancellationError()
-        }
-        await refresh()
-        try #require(await center.pendingSnoozes().map(\.reminder.accountID) == [a.account])
-        try #require(await respond(.complete, to: request) == .completed(task))
-        await refresh()
-        try #require(planned([(b, "Beta reminds", hours(3))]))
+        try #require(planned([(b, "Beta keeps", hours(3)), (a, "Alpha reminds", hours(4))]))
         try #require(await center.pendingSnoozes().isEmpty)
+        try #require(session.account?.id == b.account)
+
+        // A's own button still works while B is open.
+        let requestA = try #require(pending(task, of: a))
+        try #require(await respond(.complete, to: requestA) == .completed(task))
+        await refresh()
+        try #require(planned([(b, "Beta keeps", hours(3))]))
         try #require(try await a.audit.task(id: task).isCompleted)
-        try #require(try await !b.audit.task(id: task).isCompleted)
-        let completions = try await accounts.log(a).filter {
-            $0.entityId == task.rawValue && $0.field == "completed_at" && $0.value != .null
-        }
-        try #require(completions.count == 1)
+        try #require(try await !b.audit.task(id: sharedTask).isCompleted)
+        try #require(try await completions(of: task, on: a) == 1)
 
         // More than the system keeps, under the same IDs: the nearest of both are planned.
-        var expected: [(side: TwoAccounts.Side, title: String, at: Date)] = []
+        var expected: [Expected] = []
         for index in 0..<40 {
             let task = TaskID(UUID().uuidString.lowercased())
             let reminder = ReminderID(UUID().uuidString.lowercased())
@@ -356,7 +485,7 @@ extension MultiServerLoopbackTests {
                 expected.append((side, title, date))
             }
         }
-        expected.insert((b, "Beta reminds", hours(3)), at: 0)
+        expected.insert((b, "Beta keeps", hours(3)), at: 0)
         await refresh()
         try #require(planned(Array(expected.prefix(ReminderSelection.limit))))
 
@@ -373,14 +502,13 @@ extension MultiServerLoopbackTests {
         try #require(planned(Array(expected.prefix(ReminderSelection.limit))))
 
         // A's token is revoked: its reminders go, and B's take their places.
-        let direct = URLSessionTransport(timeout: 10) { $0.connectionProxyDictionary = [:] }
         try await revoke(a.server.captureTokenID, of: a.server, over: direct)
         await refresh()
         try #require(session.enrolledAccounts.first { $0.id == a.account }?.status == .tokenRejected)
         try #require(session.connectedReminderAccounts == [b.account])
         try #require(planned(expected.filter { $0.side.account == b.account }))
         try #require(session.account?.id == b.account && session.account?.status == .active)
-        try #require(try await accounts.untouched(b, since: beforeB))
+        try #require(try await accounts.untouched(b, since: completedB))
 
         await settings.setRemindersEnabled(false)
         await coordinator.waitUntilIdle()

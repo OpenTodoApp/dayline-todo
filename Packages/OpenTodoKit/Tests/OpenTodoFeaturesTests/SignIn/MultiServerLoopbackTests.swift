@@ -45,8 +45,12 @@ struct MultiServerLoopbackTests {
         let piece: String?
         let longRoot: String?
         let longPiece: String?
-        /// A's second workspace, beside its default one.
+        /// A's second workspace, beside its default one. The test for issue #60 deletes it.
         let workspace: String
+        /// Another user's project on A that Dayline's user may edit, and the web session of its
+        /// owner, who ends that in the same test.
+        let sharedProject: String
+        let peerCookie: String
         let title: String
         let a: Server
         let b: Server
@@ -237,9 +241,16 @@ struct MultiServerLoopbackTests {
     }
 
     func revoke(_ tokenID: String, of server: Fixture.Server, over network: any HTTPTransport) async throws {
-        let url = try #require(URL(string: server.base + "/api/v1/tokens/" + tokenID))
-        let response = try await network.send(
-            HTTPRequest(method: .delete, url: url, headers: ["Cookie": server.cookie, "Origin": server.base]))
+        try await delete("tokens/" + tokenID, of: server, over: network)
+    }
+
+    /// As the web app does it, in the session of `cookie`: the owner's, unless another is given.
+    func delete(
+        _ path: String, of server: Fixture.Server, as cookie: String? = nil, over network: any HTTPTransport
+    ) async throws {
+        let url = try #require(URL(string: server.base + "/api/v1/" + path))
+        let headers: HTTPHeaders = ["Cookie": cookie ?? server.cookie, "Origin": server.base]
+        let response = try await network.send(HTTPRequest(method: .delete, url: url, headers: headers))
         try #require((200..<300).contains(response.statusCode))
     }
 

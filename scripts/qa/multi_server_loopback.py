@@ -11,8 +11,10 @@ API tokens are created after the copy: each server knows only its own. The Swift
 to both, queues offline edits, reopens the accounts and reconnects one after the other.
 It also checks an offline Quick Add and completion on a second client, then revokes one token.
 A second test keeps one account open and checks the other one, which is not (issue #60): tasks from
-Siri and the share sheet with reminders off, one plan for the time reminders of both with identical
-IDs, the notification buttons, and a revoked token. Its notification centre is in memory.
+Siri and the share sheet with reminders off, also once their workspace is deleted, one plan for the
+time reminders of both with identical IDs and times, hidden titles, the notification buttons, a
+shared project whose owner removes the account, and a revoked token. Its notification centre is in
+memory.
 With --recurrence, server A runs a day ahead of the client calendar for completion and skip.
 They repair a split across a two-year interval, then recover a lost completion reply for a split weekly series and an annual one.
 No token, cookie or password is printed. The servers and their data are removed.
@@ -30,6 +32,7 @@ import socket
 import subprocess
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 
 
@@ -162,6 +165,25 @@ def provision(browser, port):
     return created
 
 
+def share(owner, port):
+    """A project of a second user that the synthetic owner may edit, and that user's session."""
+    email = "peer@example.test"
+    # Sign-up is closed: an invitation to a project of the owner admits the second user.
+    door = owner.request(port, "POST", "projects", {"name": "Invitation"}, status=201)["id"]
+    invite = owner.request(
+        port, "POST", f"projects/{door}/invites", {"role": "editor", "email": email, "send": False}, status=201)
+    peer = Browser()
+    peer.request(port, "POST", "auth/register", {
+        "email": email, "name": "Synthetic Peer", "password": secrets.token_urlsafe(32),
+        "projectInvite": urllib.parse.urlsplit(invite["link"]).path.rstrip("/").rsplit("/", 1)[-1],
+    }, status=201)
+    project = peer.request(port, "POST", "projects", {"name": "Shared"}, status=201)["id"]
+    # They share a project already, so the owner is a member at once.
+    peer.request(
+        port, "POST", f"projects/{project}/members", {"email": "owner@example.test", "role": "editor"}, status=201)
+    return {"sharedProject": project, "peerCookie": peer.cookie_header()}
+
+
 def run(binary, folder, skip_build, second_binary=None, recurrence=False):
     setup = secrets.token_urlsafe(32)
     browser = Browser()
@@ -211,7 +233,7 @@ def run(binary, folder, skip_build, second_binary=None, recurrence=False):
             json.dump({
                 "user": user, "task": task, "title": SEEDED_TITLE, "series": series,
                 "relativeSeries": relative_series, "root": root, "piece": piece,
-                "longRoot": long_root, "longPiece": long_piece, "workspace": workspace,
+                "longRoot": long_root, "longPiece": long_piece, "workspace": workspace, **share(browser, ports[0]),
                 "a": provision(browser, ports[0]), "b": provision(browser, ports[1]),
             }, handle)
         command = [
@@ -235,6 +257,7 @@ def run(binary, folder, skip_build, second_binary=None, recurrence=False):
                 raise RuntimeError("The Swift tests did not complete the two-server run")
         print("Two-server isolation, offline Quick Add and completion, reconnect and token revocation passed.")
         print("Capture and sharing into the workspace of an account that is not open, and reminders of both, passed.")
+        print("A deleted default workspace, hidden titles and removed access to a shared task passed.")
         if recurrence:
             print("Weekly and biennial split repairs, leap-year projection, lost reply, retry, Undo, and cross-zone skip and completion passed.")
 
