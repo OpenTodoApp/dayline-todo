@@ -47,7 +47,8 @@ If your account uses end-to-end encryption, Dayline asks before it shares a chan
 - set, change or remove a repeat rule, or reschedule the whole series
 - reorder tasks, or move them to another section of the same project or to no section
 - add, rename, reorder or delete sections
+- rename, archive or restore the project itself, or change its colour or position, if you're its owner or an admin
 
-If you cancel, nothing changes. If you move several tasks, or if neighbouring tasks need a new position too, Dayline can ask several times. If you cancel one of the later questions, the changes you've already confirmed stay. Dayline may also ask again when you undo a change that was already sent. Your reminders are only yours and aren't shared.
+If you cancel, nothing changes. If you move several tasks, or if neighbouring tasks need a new position too, Dayline can ask several times. If you cancel one of the later questions, the changes you've already confirmed stay. Dayline may also ask again when you undo a change that was already sent. A change to the project itself can't be undone once the same detail has been changed again. The same goes for a project's first colour once it's been sent. Your reminders are only yours and aren't shared.
 
-With end-to-end encryption, other changes in shared projects need the OpenTodo web app: moving tasks directly to another shared project and editing the project itself. Dayline doesn't save unsupported changes. One that was already waiting to sync can still pause sync for your whole account. See [Fix sync problems](fix-sync.md).
+With end-to-end encryption, other changes in shared projects need the OpenTodo web app: moving tasks directly to another shared project, deleting a project, adding or changing a sub-project, archiving a project with active sub-projects, and reordering projects when others need a new position too. Dayline doesn't save unsupported changes. One that was already waiting to sync can still pause sync for your whole account. See [Fix sync problems](fix-sync.md).
