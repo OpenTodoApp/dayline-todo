@@ -64,8 +64,8 @@ struct EncryptedSessionControlsTests {
             #expect(EncryptedSession.addable(all, isEncrypted: false, isShared: isShared) == all)
         }
         #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: false) == all)
-        #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: true) == [.when, .priority])
-        #expect(EncryptedSession.addable([.deadline], isEncrypted: true, isShared: true).isEmpty)
+        #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: true) == all.filter { $0 != .repeat })
+        #expect(EncryptedSession.addable([.repeat], isEncrypted: true, isShared: true).isEmpty)
     }
 
     @Test("Personal scheduling controls match ordinary accounts")
@@ -74,7 +74,7 @@ struct EncryptedSessionControlsTests {
             #expect(EncryptedSession.canChange(property, isEncrypted: false, isShared: true))
             #expect(
                 EncryptedSession.canChange(property, isEncrypted: true, isShared: true)
-                    == (property == .when || property == .priority))
+                    == (property != .repeat))
             #expect(EncryptedSession.canChange(property, isEncrypted: true, isShared: false))
         }
     }

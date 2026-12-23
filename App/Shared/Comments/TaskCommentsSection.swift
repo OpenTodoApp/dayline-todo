@@ -26,10 +26,6 @@ struct TaskCommentsSection: View {
     @Environment(\.locale) private var locale
     @Environment(\.fixedNow) private var fixedNow
     @Environment(\.scenePhase) private var scenePhase
-    /// New comments can be sent there in shared projects only, each after the user confirmed
-    /// it (``SharedDisclosurePrompt``); in personal ones the field says why not
-    /// (``EncryptedSession``).
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     /// - Parameter accountID: The author of new comments, the screen's
     ///   `EnvironmentValues.commentAccountID`. It stays for the screen's lifetime: another
@@ -56,10 +52,8 @@ struct TaskCommentsSection: View {
             CommentComposer(
                 text: Binding { model.draft } set: { model.draft = $0 },
                 canSend: model.canSend,
-                unavailable: isEncryptedSession && model.task != nil && !model.isInSharedProject
-                    ? EncryptedSession.refusedCommentText(locale: locale)
-                    : CommentThreadText.unavailableReason(
-                        task: model.task, accountID: model.accountID, locale: locale),
+                unavailable: CommentThreadText.unavailableReason(
+                    task: model.task, accountID: model.accountID, locale: locale),
                 notice: model.wasRefused ? strings.refused : nil
             ) {
                 Task { await model.send() }

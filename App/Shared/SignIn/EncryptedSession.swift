@@ -14,25 +14,15 @@ enum EncryptedSession {
         }
     }
 
-    /// Of the properties in the chip menu, shared edit approval covers dates and priorities.
+    /// A shared repeat rule still needs an approval covering the whole series.
     static func addable(
         _ properties: [TaskDetailProperty], isEncrypted: Bool, isShared: Bool
     ) -> [TaskDetailProperty] {
-        guard isEncrypted else { return properties }
-        if isShared { return properties.filter { $0 == .when || $0 == .priority } }
-        return properties
+        properties.filter { canChange($0, isEncrypted: isEncrypted, isShared: isShared) }
     }
 
     static func canChange(_ property: TaskDetailProperty, isEncrypted: Bool, isShared: Bool) -> Bool {
-        guard isEncrypted else { return true }
-        return isShared ? property == .when || property == .priority : true
-    }
-
-    /// Why a task's comments have no field for a new one.
-    static func refusedCommentText(locale: Locale) -> String {
-        String(
-            localized: "Dayline can’t add comments in an encrypted account yet. Add them in the OpenTodo web app.",
-            table: "AccountUnlock", locale: locale)
+        !isEncrypted || !isShared || property != .repeat
     }
 }
 

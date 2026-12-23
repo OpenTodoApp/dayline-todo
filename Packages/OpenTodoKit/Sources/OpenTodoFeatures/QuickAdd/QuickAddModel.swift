@@ -224,6 +224,9 @@ public final class QuickAddModel {
     /// Identifies the control that opened capture, so the sheet can grow from it
     /// (a zoom transition). Opaque to the model.
     public private(set) var sourceID: String?
+    /// Quick Entry verifies the repository and lock again after asynchronous lookups.
+    @ObservationIgnored public var allowsSaving: (@MainActor () -> Bool)?
+
     /// Called after every successful save with the saved task, once ``lastSaved`` is
     /// set. The Mac's Quick Entry panel hands it on to a window's undo stack
     /// (``QuickAddUndoHandoff``); windows observe ``lastSaved`` instead.
@@ -1457,6 +1460,7 @@ public final class QuickAddModel {
         guard !invalidated, !Task.isCancelled, draft.taskDraft.canSave else { return endSave(nil) }
         // The projects are the shown workspace's: after a switch meanwhile none is the draft's.
         guard isAvailable else { return endSave(workspaceFailure ?? Self.unavailableTarget(of: saving)) }
+        guard allowsSaving?() != false else { return endSave(nil) }
         let task = saving.task(createdAt: now(), notes: notes)
         // If the app ends before the draft is removed, the stored one says what was saved, also
         // when it is edited meanwhile.
@@ -1595,6 +1599,7 @@ public final class QuickAddModel {
         settling?.cancel()
         settling = nil
         onSave = nil
+        allowsSaving = nil
         lastSaved = nil
         attachedNotes = nil
         isPresented = false

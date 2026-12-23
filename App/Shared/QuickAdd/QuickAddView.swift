@@ -86,6 +86,7 @@ struct QuickAddView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.serverNavigation) private var serverNavigation
     @Environment(\.serverAccounts) private var serverAccounts
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     @AppStorage(FeedbackPreference.haptics) private var haptics = true
 
@@ -227,6 +228,12 @@ struct QuickAddView: View {
                 if failure.isAboutWorkspace {
                     DraftWorkspaceActions(model: model)
                 }
+            }
+            if hasRepeat && !canStartSeries {
+                Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
+                    .font(.footnote)
+                Button { model.clear(.recurrence) } label: { clearLabel(.recurrence) }
+                    .accessibilityIdentifier("quick-add-clear-recurrence")
             }
             if let problem = model.draftProblem {
                 draftProblemMessage(problem)
@@ -550,9 +557,17 @@ struct QuickAddView: View {
         return text.characters.distance(from: text.startIndex, to: index)
     }
 
+    /// Consent for one shared task cannot authorize a whole series.
+    private var canStartSeries: Bool {
+        guard isEncryptedSession, let project = model.projectID, let team = model.team?.team else { return true }
+        return !team.sharesTasks(of: project, in: model.projects.rows.map(\.project))
+    }
+
+    private var canSubmit: Bool { model.canSave && (!hasRepeat || canStartSeries) }
+
     private func submit() {
         guard !changingServer else { return }
-        guard model.canSave else {
+        guard canSubmit else {
             isTitleFocused = true
             return
         }
@@ -659,7 +674,7 @@ struct QuickAddView: View {
             .onAccentLabel()
         }
         .keyboardShortcut(.defaultAction)
-        .disabled(!model.canSave)
+        .disabled(!canSubmit)
         .accessibilityIdentifier("quick-add-save")
         #if os(macOS)
         .background { commandReturn }
@@ -1015,7 +1030,7 @@ struct QuickAddView: View {
         return layout {
             dateChip
             priorityChip
-            repeatChip
+            if canStartSeries { repeatChip }
             if model.isRecognised(.project) {
                 recognisedProjectChip
             }

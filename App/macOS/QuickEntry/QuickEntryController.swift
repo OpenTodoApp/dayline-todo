@@ -646,6 +646,7 @@ final class QuickEntryController {
         if let session, session.target.isSame(as: target) { return session }
         endSession()
         let made = QuickEntrySession(target: target, draftStore: draftStore(), undoHandoff: undoHandoff)
+        made.model.allowsSaving = { [bridge] in Self.showsForm(for: target, in: bridge) }
         session = made
         followLock(of: target)
         return made
