@@ -20,7 +20,7 @@ struct ClosedShareAccount: Sendable {
 enum ShareChoicesUpdate: Hashable, Sendable {
     /// It cannot be told, or an account is just opening or closing: what is published stays. Only
     /// an encrypted account's destinations go meanwhile
-    /// (``AccountSession/withdrawEncryptedShareChoices(from:)``).
+    /// (``AccountSession/withholdEncryptedAccounts(in:)``).
     case unchanged
     /// There is no choice between accounts: the share sheet saves to the open one, as with a
     /// single account.
@@ -48,15 +48,20 @@ extension AccountSession {
         return ClosedShareAccount(account: stored, folder: folder, user: user)
     }
 
-    /// Takes the destinations of every account that is known to be encrypted out of the share
-    /// sheet, with their names. It needs no repository and no settled session, because that
-    /// account's database may hang while it opens, or never open. A share sheet that is open
-    /// already finds its destination gone at Save. The other accounts' destinations stay, and so
-    /// does everything that waits in the queue.
-    func withdrawEncryptedShareChoices(from container: SharedContainer) {
+    /// Takes the Today list of every account that is known to be encrypted out of the shared
+    /// folder, and its destinations out of the share sheet, with their names. Without a choice of
+    /// destinations the share sheet saves to the account of that list. It needs no repository and
+    /// no settled session, because that account's database may hang while it opens, or never open.
+    /// A share sheet that is open already finds its destination gone at Save. The other accounts'
+    /// list and destinations stay, and so does everything that waits in the queue.
+    /// - Returns: `true` when a list went: the widgets should read the folder again.
+    @discardableResult
+    func withholdEncryptedAccounts(in container: SharedContainer) -> Bool {
+        var changed = false
         for stored in enrolledAccounts where stored.account.encryptionEnabled == true {
-            try? container.withdrawShareChoices(of: stored.id.rawValue)
+            if (try? container.withhold(stored.id.rawValue)) == true { changed = true }
         }
+        return changed
     }
 
     /// The Inboxes of every unencrypted account, and the user's default among them.

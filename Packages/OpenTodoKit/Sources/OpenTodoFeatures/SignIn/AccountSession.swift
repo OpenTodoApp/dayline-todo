@@ -491,7 +491,7 @@ public final class AccountSession {
             enrolledAccounts = accounts
             // In the same step: nothing that closes or opens for the change may hold this up. A
             // write that fails is tried again by ``ShareCapture/refresh()``.
-            if let extensionContainer { withdrawEncryptedShareChoices(from: extensionContainer) }
+            if let extensionContainer { withholdEncryptedAccounts(in: extensionContainer) }
             onConnectedAccountsChange?()
         }
     }

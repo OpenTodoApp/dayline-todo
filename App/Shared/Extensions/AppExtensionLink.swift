@@ -167,7 +167,9 @@ final class AppExtensionLink {
             container: container, session: session, views: views,
             name: { ServerFavorites.shared.displayName(for: $0) },
             // With background time on iPhone. A switch never waits for it.
-            send: { AppIntentBridge.shared.syncAfterWrite(to: $0) })
+            send: { AppIntentBridge.shared.syncAfterWrite(to: $0) },
+            // Not within the app's `init()`, which this can be called from.
+            reloadWidgets: { Task { @MainActor in AppExtensionLink.reloadWidgets() } })
         shareCapture = capture
         capture.start()
     }

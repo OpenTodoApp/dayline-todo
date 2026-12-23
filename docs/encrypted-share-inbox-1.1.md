@@ -53,9 +53,10 @@ After a switch away and back, sharing works again after the next unlock. The key
 With several servers, the share sheet also offers plain text destinations from `share-destinations.json` ([#60](https://github.com/OpenTodoApp/dayline-todo/issues/60)). An account can have some there when encryption is turned on in the web app. The app learns of it at the next sign-in.
 
 - `AccountSession` then takes the account's destinations and names out of the file in the same step, without waiting for a database to close or open. This works for the open account and for any other, also when a database hangs or can't be opened.
+- Without a choice of destinations, as with a single account, the share sheet saves to the account of the Today list in `today.json`. That list goes in the same step (`SharedContainer.withhold(_:)`), and the state names the account as withheld. A publisher of the list that has not stopped yet is refused. A state of another account stays.
 - `ShareCapture.refresh()` repeats this at launch, after every change of the accounts and when the app becomes active, so a write that failed or an app that ended in between is made up for. It never waits for a publication that is still running.
 - A publication that began earlier compares the accounts again before it writes. It drops a list from before the change.
-- A share sheet that was already open looks up its destination again under the folder's lock at Save. It saves nothing, keeps the text and asks for another destination. It never picks one itself.
+- A share sheet that was already open looks up its destination again under the folder's lock at Save. It saves nothing, keeps the text and asks for another destination. It never picks one itself. Without a choice it offers the copy.
 - The other accounts' destinations stay, and so does a default among them. Shares that already wait are neither changed nor removed.
 
 ## When something goes wrong
@@ -89,7 +90,7 @@ The app also checks extension saves again under the folder lock. An additional s
 - **No proof of who sealed a share.** Anyone who can write to the App Group folder has the public key and could add an Inbox task. Such a writer could also replace the address with their own and read later shares, until the app writes its own address back. That takes code running as Dayline or one of its extensions, or other write access to the folder. The path can't read, change or complete existing tasks.
 - **One key per sign-in.** It isn't replaced over time. Someone who gets the private key can open shares that are still waiting and any copies of earlier files.
 - **A lost key can't be recovered.** Shares sealed to it stay in the folder and are counted at sign-out. After an unlocked intake, Settings → Account & Server shows how many shares could not be opened or added. The count combines `unopened` and `needsEditing` without showing text or identifiers. Locking or switching accounts clears it. Check the Inbox and share missing tasks again from their source. A device that can't read the key at all may not know the count yet.
-- **Encryption turned on in the web app:** until the next sign-in tells the app, the account counts as an ordinary one here. Plain text saved for it before that stays in the queue and still blocks a switch while the account is open.
+- **Encryption turned on in the web app:** until the next sign-in tells the app, the account counts as an ordinary one here. Plain text saved for it before that stays in the queue and still blocks a switch while the account is open. The app never takes it in, because the account counts as encrypted from then on. Only signing out removes it, after a question that counts it.
 - **Encryption turned off on the server:** shares that are still sealed are not converted. They stay until sign-out.
 - **The app is closed during a switch:** the previous account's address can remain until the next launch. Shares saved then are sealed for that account, and wait for it.
 - **Memory** isn't wiped. The text is in the extension while the sheet is open and in the app during the intake.
@@ -107,7 +108,7 @@ The app also checks extension saves again under the folder lock. An additional s
 | `EncryptedShareInboxTests` | session with real database files: address only after an unlock, restart, server switch, sign-out, Keychain errors. Every file is searched for the shared text. |
 | `SignOutRecountTests` | Confirm a question after more changes, unreadable counts, another save or a switch to another account. |
 | `LiveDeletedShareTests` | Retry after a ledger failure, deletion, a forgotten command or a purge, with the same IDs in another account. |
-| `ShareCaptureTests`, `ShareTargetsTests` | An open or inactive account turns out to be encrypted while its database hangs or fails, at a launch and during a publication. A stale choice saves nothing, and the other account keeps its destinations. |
+| `ShareCaptureTests`, `ShareTargetsTests`, `WidgetWithheldTests` | An open or inactive account turns out to be encrypted while its database hangs or fails, at a launch and during a publication. The same for a single account without a choice, with its list still being published. A stale choice or an open sheet saves nothing, and the other account keeps its list and destinations. |
 | `ShareReviewTests` | Show only the count for a sealed share and clear it when the session closes. |
 | `EncryptionTests`, `CredentialStoreTests` | the size limit against the real encryption in both formats, and the protection of the new Keychain item |
 

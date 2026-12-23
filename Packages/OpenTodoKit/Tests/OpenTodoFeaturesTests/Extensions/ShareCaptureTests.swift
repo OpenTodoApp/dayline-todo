@@ -267,6 +267,7 @@ struct ShareCaptureTests {
             #expect(try isRefused(choice(work, on: b)))
             #expect(try files(naming: "Office").isEmpty)
             #expect(container.queuedCommands() == [before])
+            #expect(container.shareDestination() == .inbox(SharedAccount(id: a.rawValue)), "Its own list stays")
             await opening.reached()
             await capture.publish()
         }
@@ -312,11 +313,14 @@ struct ShareCaptureTests {
         try FileManager.default.createDirectory(at: lock, withIntermediateDirectories: false)
         try await session.addServer(encryptedSignIn(ofFirst: true))
         try #require(try files(naming: "Home") == ["share-destinations.json"])
+        let account = SharedAccount(id: a.rawValue)
+        try #require(container.shareDestination() == .inbox(account))
 
         try FileManager.default.removeItem(at: lock)
         capture.refresh()
         #expect(try files(naming: "Home").isEmpty)
         #expect(try isRefused(home))
+        #expect(try save("Private", shownFor: account) == .appOnly)
         await opening.open()
         await session.waitUntilOpened()
     }
@@ -349,6 +353,99 @@ struct ShareCaptureTests {
             })
         await opening.open()
         await session.waitUntilOpened()
+    }
+
+    // MARK: - An encrypted account without a choice of destinations
+
+    /// A is the only account and open, and its Today list is in the folder, which the share sheet
+    /// takes the account from.
+    private func one(
+        opening: WriteGate
+    ) async throws -> (session: AccountSession, today: SharedTodayPublisher, a: SharedAccount) {
+        var result = signInResult(token: "ot_token-a", access: nil)
+        result.account.encryptionEnabled = false
+        let a = SharedAccount(id: try manager().add(result).account.id.rawValue)
+        let session = launch(opening: opening)
+        await session.waitUntilOpened()
+        try #require(session.repository != nil)
+        let today = SharedTodayPublisher(
+            container: container, account: a, timing: .immediate, now: { testNow }, onChange: {})
+        await today.todayChanged(Self.dentist)
+        try #require(container.shareOpening() == .single(.inbox(a)))
+        try #require(try files(naming: "Dentist") == ["today.json"])
+        return (session, today, a)
+    }
+
+    private static let dentist = TodayAhead(tasks: [
+        TaskItem(
+            id: "t1", title: "Dentist", due: .allDay(CalendarDay(testNow, in: .autoupdatingCurrent)),
+            createdAt: testNow)
+    ])
+
+    /// What a share sheet without a choice gets, opened for `account` before.
+    private func save(_ title: String, shownFor account: SharedAccount) throws -> ShareSaveResult {
+        try container.queueSharedTask(SharedTaskDraft(title: title, notes: nil), at: testNow, shownFor: account)
+    }
+
+    /// Nothing of `account` is in the folder as plain text but `waiting`, and nothing more gets there.
+    private func expectWithheld(
+        _ account: SharedAccount, waiting: [ExtensionCommand] = [], _ moment: Comment
+    ) throws {
+        #expect(container.shareOpening() == .single(.appOnly), moment)
+        #expect(try save("Private", shownFor: account) == .appOnly, moment)
+        for name in ["Private", "Dentist"] { #expect(try files(naming: name).isEmpty, moment) }
+        #expect(container.queuedCommands() == waiting, moment)
+    }
+
+    @Test(
+        "The only account turns out to be encrypted: nothing more is saved for it as plain text, though its database hangs or fails",
+        arguments: [true, false])
+    func onlyAccountEncryptedWhileOpening(signsInAgain: Bool) async throws {
+        defer { cleanUp() }
+        let opening = WriteGate()
+        let (session, today, a) = try await one(opening: opening)
+        guard case let .queued(before) = try save("Before", shownFor: a) else {
+            Issue.record("Not queued")
+            return
+        }
+
+        let result = try encryptedSignIn(ofFirst: true)
+        if signsInAgain { session.gate.onSignedIn?(result) } else { try await session.addServer(result) }
+        try #require(session.isOpeningDatabase && session.repository == nil)
+        try expectWithheld(a, waiting: [before], "At once")
+        // The app stops it a moment later.
+        await today.todayChanged(Self.dentist)
+        try expectWithheld(a, waiting: [before], "Its list was on the way")
+        await opening.reached()
+        try expectWithheld(a, waiting: [before], "Its database hangs")
+        await opening.open()
+        await session.waitUntilOpened()
+        try #require(session.databaseUnavailable != nil)
+        try expectWithheld(a, waiting: [before], "Its database can't be opened")
+    }
+
+    @Test("A launch takes the list of the only account away once it is encrypted, before its database opens")
+    func onlyAccountEncryptedBeforeLaunch() async throws {
+        defer { cleanUp() }
+        let (_, _, a) = try await one(opening: WriteGate())
+        // The app ended right after it stored the sign-in.
+        _ = try manager().enrol(encryptedSignIn(ofFirst: true))
+
+        let opening = WriteGate()
+        let session = launch(opening: opening)
+        try #require(session.isOpeningDatabase)
+        var reloads = 0
+        let capture = ShareCapture(
+            container: container, session: session, views: views, name: { _ in "Home" },
+            reloadWidgets: { reloads += 1 })
+        capture.start()
+        try expectWithheld(a, "Its database hangs")
+        await opening.open()
+        await session.waitUntilOpened()
+        capture.refresh()
+        try expectWithheld(a, "Its database can't be opened")
+        #expect(reloads == 1, "The widgets drop the titles, once")
+        withExtendedLifetime(capture) {}
     }
 
     @Test("A single account has no destinations to pick from")
