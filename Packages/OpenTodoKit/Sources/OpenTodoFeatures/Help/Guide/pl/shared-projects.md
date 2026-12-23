@@ -24,6 +24,8 @@ Listy **Dzisiaj** i **Nadchodzące** pomijają zadania przypisane innym osobom. 
 
 Komentarze są na końcu szczegółów zadania. Każdy w projekcie może napisać komentarz, nawet osoby, które mogą tylko wyświetlać projekt. Możesz usuwać własne komentarze.
 
+Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pokazuje komentarze, ale nie może wysyłać nowych. Pisz i usuwaj komentarze w aplikacji internetowej OpenTodo.
+
 ## Bądź na bieżąco ze zmianami
 
 W sekcji **Ustawienia** › **Powiadomienia** › **Wspólne zadania** wybierz, o czym chcesz wiedzieć: o nowych przypisaniach, ukończonych zadaniach lub komentarzach. Te powiadomienia przychodzą, gdy urządzenie się synchronizuje, więc mogą się spóźniać.
@@ -36,4 +38,6 @@ W obu miejscach potrzebujesz uprawnień do edycji. Jeśli Twoje konto używa szy
 
 ## Jeśli nie możesz czegoś zmienić
 
-Z rolą **Obserwator** możesz czytać zadania, ale nie możesz ich edytować. Poproś właściciela projektu o inną rolę. Jeśli Twoje konto używa szyfrowania end-to-end, we wspólnych projektach przypisuj osoby, zmieniaj etykiety i dodawaj podzadania w aplikacji internetowej OpenTodo.
+Z rolą **Obserwator** możesz czytać zadania, ale nie możesz ich edytować. Poproś właściciela projektu o inną rolę.
+
+Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pyta, zanim udostępni zmianę we wspólnym projekcie, i obsługuje tylko niektóre zmiany: dodanie prostego zadania, edycję tytułu, notatek, priorytetu lub terminu zadania, jego ukończenie lub ponowne otwarcie oraz przeniesienie do projektu lub z niego. W przypadku zadań powtarzających się lub z przypomnieniem oraz wszystkich innych zmian, takich jak przypisywanie osób, zmiana etykiet, dodawanie podzadań czy usuwanie zadań, używaj aplikacji internetowej OpenTodo. Nieobsługiwana zmiana może wstrzymać synchronizację całego konta. Zobacz [Rozwiąż problemy z synchronizacją](fix-sync.md).

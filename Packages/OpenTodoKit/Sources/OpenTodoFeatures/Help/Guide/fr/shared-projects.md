@@ -24,6 +24,8 @@ Ouvrez une tâche, sélectionnez le signe plus et choisissez **Responsable**. Vo
 
 Les commentaires se trouvent à la fin des détails d’une tâche. Tout le monde dans le projet peut en écrire, même les personnes qui peuvent seulement le consulter. Vous pouvez supprimer vos propres commentaires.
 
+Si votre compte utilise le chiffrement de bout en bout, Dayline affiche les commentaires, mais ne peut pas en envoyer de nouveaux. Écrivez et supprimez les commentaires dans l’app web OpenTodo.
+
 ## Être informé des modifications
 
 Dans **Réglages** › **Notifications** › **Tâches partagées**, choisissez ce que vous voulez savoir : nouvelles attributions, tâches terminées ou commentaires. Ces notifications arrivent quand votre appareil se synchronise, elles peuvent donc être en retard.
@@ -36,4 +38,6 @@ Vous devez avoir le droit de modifier aux deux endroits. Si votre compte utilise
 
 ## Si vous ne pouvez pas modifier quelque chose
 
-Avec le rôle **Lecteur**, vous pouvez lire les tâches mais pas les modifier. Demandez un autre rôle au propriétaire du projet. Si votre compte utilise le chiffrement de bout en bout, utilisez l’app web OpenTodo pour attribuer des personnes, modifier des étiquettes ou ajouter des sous-tâches dans les projets partagés.
+Avec le rôle **Lecteur**, vous pouvez lire les tâches mais pas les modifier. Demandez un autre rôle au propriétaire du projet.
+
+Si votre compte utilise le chiffrement de bout en bout, Dayline demande avant de partager une modification dans un projet partagé et n’en prend en charge que certaines : ajouter une tâche simple, modifier le titre, les notes, la priorité ou la date prévue d’une tâche, la terminer ou la rouvrir, et la déplacer vers ou hors du projet. Pour les tâches répétées ou avec rappel, et pour tout le reste, comme attribuer des personnes, modifier des étiquettes, ajouter des sous-tâches ou supprimer des tâches, utilisez l’app web OpenTodo. Une modification non prise en charge peut mettre en pause la synchronisation de tout le compte. Consultez [Résoudre les problèmes de synchronisation](fix-sync.md).

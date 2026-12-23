@@ -4,6 +4,8 @@
 
 Dayline’ı açmadan **Bugün**’ü görün ve nerede olursanız olun görev ekleyin.
 
+Hesabınız uçtan uca şifreleme kullanıyorsa widget’lar, paylaşma, **Görev Ekle** ve **Görevi Tamamla**, hesabın kilidini açtıktan sonra bile bu hesabın görevleriyle çalışmaz. Önce Dayline’ı açmak bunu değiştirmez. Mac’teki Hızlı Giriş de kullanılamaz. Görevleri doğrudan Dayline’da ekleyin.
+
 ## Bugün widget’ı
 
 **Bugün** widget’ını ana ekranınıza, Mac’te ise masaüstüne ya da Bildirim Merkezi’ne ekleyin. Bir görevi tamamlamak için daireyi seçin; görev hâlâ listedeyken bunu geri almak için daireyi yeniden seçin. Değişiklik, Dayline bir sonraki çalıştığında gönderilir. Yinelenen görevler bir yineleme simgesi gösterir ve uygulamada tamamlanır.

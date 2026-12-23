@@ -4,6 +4,8 @@
 
 Dayline mostra i promemoria delle tue attività come notifiche. Su iPhone può anche ricordarti qualcosa in un luogo. Entrambi sono disattivati finché non li attivi.
 
+Se il tuo account usa la crittografia end-to-end, Dayline non invia promemoria e non mostra alcun numero sull’icona dell’app, nemmeno dopo lo sblocco. Mostra i promemoria salvati con un’attività, ma non può aggiungerli, modificarli o rimuoverli. Per questo usa l’app web di OpenTodo. Cambia lì anche la data o la scadenza di un’attività con promemoria, perché farlo in Dayline può mettere in pausa la sincronizzazione.
+
 ## Promemoria a un orario
 
 1. Crea il promemoria nell’app web di OpenTodo. Dayline lo mostra, ma non può aggiungere né modificare promemoria a un orario.

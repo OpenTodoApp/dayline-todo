@@ -4,6 +4,8 @@
 
 Aplikacja na zegarek pokazuje listę **Dzisiaj** i przyjmuje nowe zadania dyktowane głosem. Działa razem z Dayline na Twoim iPhonie.
 
+Jeśli Twoje konto używa szyfrowania end-to-end, zegarek nie pokazuje żadnych jego zadań, nawet po odblokowaniu konta i otwarciu Dayline na iPhonie. Podyktowane zadania zostają na zegarku i nie są dodawane do konta. Dodawaj je w Dayline na iPhonie.
+
 ## Skonfiguruj
 
 1. Zaloguj się w Dayline na iPhonie.

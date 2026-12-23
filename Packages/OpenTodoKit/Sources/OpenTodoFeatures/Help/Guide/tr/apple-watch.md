@@ -4,6 +4,8 @@
 
 Watch uygulaması **Bugün**’ü gösterir ve dikteyle yeni görevler alır. iPhone’unuzdaki Dayline ile birlikte çalışır.
 
+Hesabınız uçtan uca şifreleme kullanıyorsa saat, hesabın kilidini açıp iPhone’unuzda Dayline’ı açtıktan sonra bile hiçbir görevini göstermez. Dikte ettiğiniz görevler saatte kalır ve hesaba eklenmez. Bunları iPhone’daki Dayline’da ekleyin.
+
 ## Kurun
 
 1. iPhone’unuzda Dayline’a giriş yapın.

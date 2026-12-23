@@ -24,6 +24,8 @@ Open a task, select the plus sign and choose **Assignee**. Your own tasks are co
 
 Comments are at the end of a task's details. Everyone in the project can write one, even people who may only view it. You can delete your own comments.
 
+If your account uses end-to-end encryption, Dayline shows comments but can't send new ones. Write and delete comments in the OpenTodo web app.
+
 ## Hear about changes
 
 Under **Settings** › **Notifications** › **Shared Tasks**, choose what you want to know about: new assignments, completed tasks or comments. These notifications arrive when your device syncs, so they can be late.
@@ -36,4 +38,6 @@ You need permission to edit in both places. If your account uses end-to-end encr
 
 ## If you can't change something
 
-With the role **Viewer** you can read tasks but not edit them. Ask the owner of the project for another role. If your account uses end-to-end encryption, use the OpenTodo web app to assign people, change labels or add subtasks in shared projects.
+With the role **Viewer** you can read tasks but not edit them. Ask the owner of the project for another role.
+
+If your account uses end-to-end encryption, Dayline asks before it shares a change in a shared project, and supports only some changes: adding a simple task, editing a task's title, notes, priority or due date, completing or reopening it, and moving it in or out. For tasks that repeat or have reminders, and for anything else, such as assigning people, changing labels, adding subtasks or deleting tasks, use the OpenTodo web app. An unsupported change can pause sync for your whole account. See [Fix sync problems](fix-sync.md).

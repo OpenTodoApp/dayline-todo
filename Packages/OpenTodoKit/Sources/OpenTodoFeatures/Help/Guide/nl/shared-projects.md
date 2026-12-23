@@ -24,6 +24,8 @@ Open een taak, selecteer het plusteken en kies **Toegewezen aan**. Je eigen take
 
 Opmerkingen staan aan het einde van de taakgegevens. Iedereen in het project kan er een schrijven, ook wie het alleen mag bekijken. Je kunt je eigen opmerkingen verwijderen.
 
+Gebruikt je account end-to-end-versleuteling, dan toont Dayline opmerkingen, maar kan het geen nieuwe versturen. Schrijf en verwijder opmerkingen in de OpenTodo-webapp.
+
 ## Blijf op de hoogte van wijzigingen
 
 Kies onder **Instellingen** › **Meldingen** › **Gedeelde taken** waarover je iets wilt weten: nieuwe toewijzingen, voltooide taken of opmerkingen. Deze meldingen komen binnen wanneer je apparaat synchroniseert, dus ze kunnen later zijn.
@@ -36,4 +38,6 @@ Je hebt op beide plekken toestemming nodig om te bewerken. Gebruikt je account e
 
 ## Als je iets niet kunt wijzigen
 
-Met de rol **Kijker** kun je taken lezen, maar niet wijzigen. Vraag de eigenaar van het project om een andere rol. Gebruikt je account end-to-end-versleuteling, gebruik dan de OpenTodo-webapp om in gedeelde projecten mensen toe te wijzen, labels te wijzigen of subtaken toe te voegen.
+Met de rol **Kijker** kun je taken lezen, maar niet wijzigen. Vraag de eigenaar van het project om een andere rol.
+
+Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline het voordat het een wijziging in een gedeeld project deelt, en ondersteunt het maar een paar wijzigingen: een eenvoudige taak toevoegen, de titel, notities, prioriteit of vervaldatum van een taak wijzigen, een taak voltooien of heropenen, en een taak erin of eruit verplaatsen. Gebruik de OpenTodo-webapp voor taken met een herhaling of herinnering en voor al het andere, zoals mensen toewijzen, labels wijzigen, subtaken toevoegen of taken verwijderen. Een niet-ondersteunde wijziging kan de synchronisatie van je hele account pauzeren. Zie [Los synchronisatieproblemen op](fix-sync.md).

@@ -24,6 +24,8 @@ Lade Personen in der OpenTodo-Web-App ein und ändere dort ihre Rollen. Dayline 
 
 Kommentare stehen am Ende der Details einer Aufgabe. Alle im Projekt können kommentieren, auch wer es nur ansehen darf. Deine eigenen Kommentare kannst du löschen.
 
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt Dayline Kommentare, kann aber keine neuen senden. Schreibe und lösche Kommentare in der OpenTodo-Web-App.
+
 ## Von Änderungen erfahren
 
 Unter **Einstellungen** › **Mitteilungen** › **Geteilte Aufgaben** wählst du, was du wissen willst: neue Zuweisungen, erledigte Aufgaben oder Kommentare. Diese Mitteilungen kommen, wenn dein Gerät synchronisiert, also manchmal etwas später.
@@ -36,4 +38,6 @@ Du brauchst an beiden Orten das Recht zum Bearbeiten. Nutzt dein Konto Ende-zu-E
 
 ## Wenn du etwas nicht ändern kannst
 
-Mit der Rolle **Betrachter** kannst du Aufgaben lesen, aber nicht bearbeiten. Frage die Person, der das Projekt gehört, nach einer anderen Rolle. Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, verwende in geteilten Projekten die OpenTodo-Web-App, um Personen zuzuweisen, Labels zu ändern oder Unteraufgaben hinzuzufügen.
+Mit der Rolle **Betrachter** kannst du Aufgaben lesen, aber nicht bearbeiten. Frage die Person, der das Projekt gehört, nach einer anderen Rolle.
+
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor es eine Änderung in einem geteilten Projekt teilt, und unterstützt nur einige: eine einfache Aufgabe hinzufügen, Titel, Notizen, Priorität oder Fälligkeitsdatum ändern, eine Aufgabe erledigen oder wieder öffnen und sie hinein- oder herausverschieben. Verwende die OpenTodo-Web-App für Aufgaben mit Wiederholung oder Erinnerung und für alles andere, zum Beispiel um Personen zuzuweisen, Labels zu ändern, Unteraufgaben hinzuzufügen oder Aufgaben zu löschen. Eine nicht unterstützte Änderung kann die Synchronisierung des ganzen Kontos anhalten. Siehe [Probleme beim Synchronisieren lösen](fix-sync.md).

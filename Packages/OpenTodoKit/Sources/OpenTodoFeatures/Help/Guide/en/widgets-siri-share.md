@@ -4,6 +4,8 @@
 
 See **Today** without opening Dayline, and add tasks from wherever you are.
 
+If your account uses end-to-end encryption, widgets, sharing, **Add Task** and **Complete Task** don't work with its tasks, even after you unlock the account. Opening Dayline first doesn't change that. Quick Entry on the Mac isn't available either. Add tasks in Dayline itself.
+
 ## Today widget
 
 Add the **Today** widget to your Home Screen, or to the desktop or Notification Center on the Mac. Select a circle to complete a task, and select it again to undo that while the task is still listed. The change is sent the next time Dayline runs. Repeating tasks show a repeat symbol and are completed in the app.

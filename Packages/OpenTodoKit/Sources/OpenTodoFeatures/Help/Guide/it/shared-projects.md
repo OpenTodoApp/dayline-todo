@@ -24,6 +24,8 @@ Apri un’attività, seleziona il segno più e scegli **Assegnatario**. Le attiv
 
 I commenti si trovano alla fine dei dettagli di un’attività. Chiunque faccia parte del progetto può scriverne uno, anche chi può solo visualizzarlo. Puoi eliminare i tuoi commenti.
 
+Se il tuo account usa la crittografia end-to-end, Dayline mostra i commenti ma non può inviarne di nuovi. Scrivi ed elimina i commenti nell’app web di OpenTodo.
+
 ## Ricevi aggiornamenti sulle modifiche
 
 In **Impostazioni** › **Notifiche** › **Attività condivise**, scegli cosa vuoi sapere: nuove assegnazioni, attività completate o commenti. Queste notifiche arrivano quando il dispositivo si sincronizza, quindi possono essere in ritardo.
@@ -36,4 +38,6 @@ Devi poter modificare in entrambi i posti. Se il tuo account usa la crittografia
 
 ## Se non puoi modificare qualcosa
 
-Con il ruolo **Lettore** puoi leggere le attività ma non modificarle. Chiedi un altro ruolo al proprietario del progetto. Se il tuo account usa la crittografia end-to-end, usa l’app web di OpenTodo per assegnare persone, cambiare etichette o aggiungere sottoattività nei progetti condivisi.
+Con il ruolo **Lettore** puoi leggere le attività ma non modificarle. Chiedi un altro ruolo al proprietario del progetto.
+
+Se il tuo account usa la crittografia end-to-end, Dayline chiede conferma prima di condividere una modifica in un progetto condiviso e ne supporta solo alcune: aggiungere un’attività semplice, modificare titolo, note, priorità o data di scadenza di un’attività, completarla o riaprirla, e spostarla dentro o fuori. Per le attività ripetute o con promemoria, e per tutto il resto, come assegnare persone, cambiare etichette, aggiungere sottoattività o eliminare attività, usa l’app web di OpenTodo. Una modifica non supportata può mettere in pausa la sincronizzazione di tutto l’account. Consulta [Risolvi i problemi di sincronizzazione](fix-sync.md).

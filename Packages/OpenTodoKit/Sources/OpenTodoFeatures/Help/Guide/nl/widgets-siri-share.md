@@ -4,6 +4,8 @@
 
 Bekijk **Vandaag** zonder Dayline te openen, en voeg taken toe waar je ook bent.
 
+Gebruikt je account end-to-end-versleuteling, dan werken widgets, delen, **Voeg taak toe** en **Voltooi taak** niet met de taken ervan, ook niet na het ontgrendelen. Dayline eerst openen verandert daar niets aan. Snelle invoer op de Mac is ook niet beschikbaar. Voeg taken toe in Dayline zelf.
+
 ## Vandaag-widget
 
 Zet de widget **Vandaag** op je beginscherm, of op de Mac op het bureaublad of in het berichtencentrum. Selecteer een rondje om een taak te voltooien, en selecteer het opnieuw om dat terug te draaien zolang de taak nog in de lijst staat. De wijziging wordt verstuurd wanneer Dayline weer actief is. Herhalende taken tonen een herhaalsymbool en worden in de app voltooid.

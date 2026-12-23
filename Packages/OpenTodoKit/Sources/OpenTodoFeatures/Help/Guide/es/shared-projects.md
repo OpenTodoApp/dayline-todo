@@ -24,6 +24,8 @@ Abre una tarea, selecciona el signo más y elige **Responsable**. Tus propias ta
 
 Los comentarios están al final de los detalles de una tarea. Todas las personas del proyecto pueden escribir uno, incluso quienes solo pueden verlo. Puedes eliminar tus propios comentarios.
 
+Si tu cuenta usa cifrado de extremo a extremo, Dayline muestra los comentarios, pero no puede enviar nuevos. Escribe y elimina comentarios en la app web de OpenTodo.
+
 ## Entérate de los cambios
 
 En **Ajustes** › **Notificaciones** › **Tareas compartidas**, elige de qué quieres enterarte: nuevas asignaciones, tareas completadas o comentarios. Estas notificaciones llegan cuando tu dispositivo sincroniza, así que pueden retrasarse.
@@ -36,4 +38,6 @@ Necesitas permiso para editar en ambos lugares. Si tu cuenta usa cifrado de extr
 
 ## Si no puedes cambiar algo
 
-Con el rol **Lector** puedes leer las tareas, pero no editarlas. Pide otro rol al propietario del proyecto. Si tu cuenta usa cifrado de extremo a extremo, usa la app web de OpenTodo para asignar personas, cambiar etiquetas o añadir subtareas en proyectos compartidos.
+Con el rol **Lector** puedes leer las tareas, pero no editarlas. Pide otro rol al propietario del proyecto.
+
+Si tu cuenta usa cifrado de extremo a extremo, Dayline pregunta antes de compartir un cambio en un proyecto compartido y solo admite algunos: añadir una tarea sencilla, editar el título, las notas, la prioridad o la fecha de vencimiento de una tarea, completarla o reabrirla, y moverla dentro o fuera. Para las tareas que se repiten o tienen recordatorios, y para todo lo demás, como asignar personas, cambiar etiquetas, añadir subtareas o eliminar tareas, usa la app web de OpenTodo. Un cambio no admitido puede pausar la sincronización de toda la cuenta. Consulta [Soluciona problemas de sincronización](fix-sync.md).

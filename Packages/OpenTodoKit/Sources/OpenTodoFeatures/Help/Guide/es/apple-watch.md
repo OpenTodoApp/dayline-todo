@@ -4,6 +4,8 @@
 
 La app del reloj muestra **Hoy** y recoge tareas nuevas por dictado. Funciona junto con Dayline en tu iPhone.
 
+Si tu cuenta usa cifrado de extremo a extremo, el reloj no muestra ninguna de sus tareas, ni siquiera después de desbloquear la cuenta y abrir Dayline en tu iPhone. Las tareas que dictas se quedan en el reloj y no se añaden a la cuenta. Añádelas en Dayline en el iPhone.
+
 ## Configúralo
 
 1. Inicia sesión en Dayline en tu iPhone.

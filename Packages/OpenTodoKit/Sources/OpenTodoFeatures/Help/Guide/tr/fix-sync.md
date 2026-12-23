@@ -29,6 +29,19 @@ Bir projenin, bölümün ya da etiketin artık şifreli bir adı varsa Dayline s
 
 Bu, paylaşılan bir projedeki rolünüz değiştiğinde olabilir. Değişikliğinizi sunucunun sürümüyle karşılaştırmak için iletiyi açın. İhtiyacınız olan her şeyi kopyalayın, sonra **Sunucunun Sürümünü Koru…**’yu seçin.
 
+## Şifreli eşzamanlama duraklatılmış
+
+Bu, uçtan uca şifreleme kullanan hesaplar için geçerlidir. Dayline bir değişikliği gönderemezse eşzamanlama tüm hesap için durur ve altta **Şifreli eşzamanlama duraklatıldı** görünür. Değişiklikleriniz bu aygıtta kalır.
+
+1. İletideki nedeni okuyun. Neden proje erişimiyse OpenTodo web uygulamasında rolünüzü kontrol edin. Bir değişiklik çok büyükse görevin başlığını veya notlarını kısaltın.
+2. **Yeniden Dene**’yi seçin.
+3. **Eşzamanlanmamış Düzenlemeyi İncele** hâlâ sunuluyorsa önce tam metni görevden kopyalayın. İnceleme yalnızca metnin başını gösterebilir.
+4. İncelemede, düzenlemeyi korumak için **Vazgeç**’i ya da son eşzamanlanan değeri geri getirmek için **Düzenlemeden Vazgeç**’i seçin. İkincisi geri alınamaz ve zaten paylaşılmış bir sürümü geri çekmez.
+
+Her değişiklik incelenemez. Eşzamanlama duraklatılmış kalırsa çıkış yapmadan ya da uygulamayı silmeden önce [destek alın](get-support.md).
+
+Bu hesaplarda bazı denetimler yoktur ya da kapalıdır, çünkü şifreli eşzamanlama bunları henüz desteklemiyor. Yorum yazmak, hatırlatıcıları değiştirmek, yineleme ayarlamak ve yinelenen görevleri tamamlamak veya atlamak için OpenTodo web uygulamasını kullanın. Dayline’da **Başkalarına atanan görevleri göster** ve **Alt görevleri üst görevle tamamla** ayarlarını, **Bugün** ve **Yaklaşan** listelerinin elle belirlenen sırasını da değiştiremezsiniz.
+
 ## Bir görev bir aygıtta eksik
 
 - Önce değişikliği yaptığınız aygıt olmak üzere iki aygıtı da eşzamanlayın.

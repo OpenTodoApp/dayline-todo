@@ -4,6 +4,8 @@
 
 Consulta **Hoy** sin abrir Dayline y añade tareas estés donde estés.
 
+Si tu cuenta usa cifrado de extremo a extremo, los widgets, compartir, **Añadir tarea** y **Completar tarea** no funcionan con sus tareas, ni siquiera después de desbloquear la cuenta. Abrir antes Dayline no cambia nada. La Entrada rápida del Mac tampoco está disponible. Añade las tareas en la propia app Dayline.
+
 ## Widget Hoy
 
 Añade el widget **Hoy** a tu pantalla de inicio o, en el Mac, al escritorio o al centro de notificaciones. Selecciona un círculo para completar una tarea y vuelve a seleccionarlo para deshacerlo mientras la tarea siga en la lista. El cambio se envía la próxima vez que se ejecute Dayline. Las tareas que se repiten muestran un símbolo de repetición y se completan en la app.

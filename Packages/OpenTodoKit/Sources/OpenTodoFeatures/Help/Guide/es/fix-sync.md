@@ -29,6 +29,19 @@ Si un proyecto, una sección o una etiqueta tiene ahora un nombre cifrado, Dayli
 
 Puede ocurrir cuando ha cambiado tu rol en un proyecto compartido. Abre el mensaje para comparar tu cambio con la versión del servidor. Copia lo que necesites y después elige **Mantener la versión del servidor…**.
 
+## La sincronización cifrada está en pausa
+
+Esto afecta a las cuentas con cifrado de extremo a extremo. Si Dayline no puede enviar un cambio, la sincronización se detiene para toda la cuenta y abajo aparece **Sincronización cifrada en pausa**. Tus cambios se quedan en este dispositivo.
+
+1. Lee el motivo en el mensaje. Si se trata del acceso al proyecto, comprueba tu rol en la app web de OpenTodo. Si un cambio es demasiado grande, acorta el título o las notas de la tarea.
+2. Elige **Reintentar**.
+3. Si sigue apareciendo **Revisar cambio sin sincronizar**, copia primero el texto completo desde la tarea. Es posible que la revisión solo muestre el principio.
+4. En la revisión, elige **Cancelar** para conservar el cambio o **Descartar cambio** para restaurar el último valor sincronizado. Descartarlo no se puede deshacer y no retira una versión ya compartida.
+
+No todos los cambios se pueden revisar. Si la sincronización sigue en pausa, [obtén ayuda](get-support.md) antes de cerrar sesión o eliminar la app.
+
+En estas cuentas faltan algunos controles o están desactivados porque la sincronización cifrada aún no los admite. Usa la app web de OpenTodo para escribir comentarios, cambiar recordatorios, definir repeticiones y completar u omitir tareas que se repiten. En Dayline tampoco puedes cambiar **Mostrar tareas asignadas a otras personas**, **Completar subtareas con la tarea principal** ni el orden manual de **Hoy** y **Próximo**.
+
 ## Falta una tarea en un dispositivo
 
 - Sincroniza ambos dispositivos, primero aquel en el que hiciste el cambio.

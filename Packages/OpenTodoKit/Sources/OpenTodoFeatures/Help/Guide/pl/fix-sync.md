@@ -29,6 +29,19 @@ Jeśli projekt, sekcja lub etykieta ma teraz zaszyfrowaną nazwę, Dayline zacho
 
 Może się tak zdarzyć, gdy zmieniła się Twoja rola we wspólnym projekcie. Otwórz komunikat, aby porównać swoją zmianę z wersją serwera. Skopiuj wszystko, czego potrzebujesz, a potem wybierz **Zachowaj wersję serwera…**.
 
+## Szyfrowana synchronizacja jest wstrzymana
+
+Dotyczy to kont z szyfrowaniem end-to-end. Jeśli Dayline nie może wysłać zmiany, synchronizacja zatrzymuje się dla całego konta, a na dole pojawia się **Wstrzymano szyfrowaną synchronizację**. Twoje zmiany zostają na tym urządzeniu.
+
+1. Przeczytaj powód w komunikacie. Jeśli chodzi o dostęp do projektu, sprawdź swoją rolę w aplikacji internetowej OpenTodo. Jeśli zmiana jest za duża, skróć tytuł lub notatki zadania.
+2. Wybierz **Spróbuj ponownie**.
+3. Jeśli nadal widać **Przejrzyj niezsynchronizowaną zmianę**, najpierw skopiuj pełny tekst z zadania. Podgląd może pokazać tylko jego początek.
+4. W podglądzie wybierz **Anuluj**, aby zachować zmianę, lub **Odrzuć zmianę**, aby przywrócić ostatnią zsynchronizowaną wartość. Odrzucenia nie można cofnąć i nie usuwa ono wersji, która została już udostępniona.
+
+Nie każdą zmianę można przejrzeć. Jeśli synchronizacja pozostaje wstrzymana, [uzyskaj pomoc](get-support.md), zanim się wylogujesz lub usuniesz aplikację.
+
+Na tych kontach brakuje niektórych elementów sterujących lub są one wyłączone, bo szyfrowana synchronizacja jeszcze ich nie obsługuje. Używaj aplikacji internetowej OpenTodo, aby pisać komentarze, zmieniać przypomnienia, ustawiać powtarzanie oraz kończyć lub pomijać powtarzające się zadania. W Dayline nie można też zmienić opcji **Pokazuj zadania przypisane innym osobom** i **Ukończ podzadania z zadaniem nadrzędnym** ani ręcznej kolejności na listach **Dzisiaj** i **Nadchodzące**.
+
 ## Na jednym urządzeniu brakuje zadania
 
 - Zsynchronizuj oba urządzenia, najpierw to, na którym wprowadzono zmianę.

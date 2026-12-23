@@ -29,6 +29,19 @@ Se un progetto, una sezione o un’etichetta ora ha un nome crittografato, Dayli
 
 Può succedere quando è cambiato il tuo ruolo in un progetto condiviso. Apri il messaggio per confrontare la tua modifica con la versione del server. Copia ciò che ti serve, poi scegli **Mantieni la versione del server…**.
 
+## La sincronizzazione crittografata è in pausa
+
+Riguarda gli account con crittografia end-to-end. Se Dayline non può inviare una modifica, la sincronizzazione si ferma per tutto l’account e in basso compare **Sincronizzazione crittografata in pausa**. Le tue modifiche restano su questo dispositivo.
+
+1. Leggi il motivo nel messaggio. Se riguarda l’accesso al progetto, controlla il tuo ruolo nell’app web di OpenTodo. Se una modifica è troppo grande, abbrevia il titolo o le note dell’attività.
+2. Scegli **Riprova**.
+3. Se viene ancora proposto **Rivedi modifica non sincronizzata**, copia prima il testo completo dall’attività. La revisione potrebbe mostrarne solo l’inizio.
+4. Nella revisione, scegli **Annulla** per conservare la modifica o **Scarta modifica** per ripristinare l’ultimo valore sincronizzato. Una modifica scartata non si può recuperare, e una versione già condivisa resta condivisa.
+
+Non tutte le modifiche si possono rivedere. Se la sincronizzazione resta in pausa, [ottieni assistenza](get-support.md) prima di uscire dall’account o eliminare l’app.
+
+In questi account alcuni controlli mancano o sono disattivati perché la sincronizzazione crittografata non li supporta ancora. Usa l’app web di OpenTodo per scrivere commenti, cambiare promemoria, impostare ripetizioni e completare o saltare attività ripetute. In Dayline non puoi cambiare nemmeno **Mostra attività assegnate ad altri**, **Completa le sottoattività con l’attività principale** e l’ordine manuale di **Oggi** e **In programma**.
+
 ## Un’attività manca su un dispositivo
 
 - Sincronizza entrambi i dispositivi, prima quello su cui hai fatto la modifica.

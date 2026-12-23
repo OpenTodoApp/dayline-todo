@@ -29,6 +29,19 @@ Si un projet, une section ou une étiquette a désormais un nom chiffré, Daylin
 
 Cela peut arriver quand votre rôle dans un projet partagé a changé. Ouvrez le message pour comparer votre modification avec la version du serveur. Copiez ce dont vous avez besoin, puis choisissez **Garder la version du serveur…**.
 
+## La synchronisation chiffrée est en pause
+
+Cela concerne les comptes avec chiffrement de bout en bout. Si Dayline ne peut pas envoyer une modification, la synchronisation s’arrête pour tout le compte et **Synchronisation chiffrée en pause** apparaît en bas. Vos modifications restent sur cet appareil.
+
+1. Lisez la raison dans le message. S’il s’agit de l’accès au projet, vérifiez votre rôle dans l’app web OpenTodo. Si une modification est trop volumineuse, raccourcissez le titre ou les notes de la tâche.
+2. Choisissez **Réessayer**.
+3. Si **Vérifier la modification non synchronisée** est toujours proposé, copiez d’abord le texte complet depuis la tâche. La vérification n’en montre parfois que le début.
+4. Choisissez ensuite **Annuler** pour garder la modification, ou **Abandonner la modification** pour rétablir la dernière valeur synchronisée. L’abandon est définitif et ne retire pas une version déjà partagée.
+
+Toutes les modifications ne peuvent pas être vérifiées. Si la synchronisation reste en pause, [obtenez de l’aide](get-support.md) avant de vous déconnecter ou de supprimer l’app.
+
+Dans ces comptes, certaines commandes sont absentes ou désactivées, car la synchronisation chiffrée ne les prend pas encore en charge. Utilisez l’app web OpenTodo pour écrire des commentaires, modifier des rappels, définir des répétitions et terminer ou ignorer des tâches répétées. Dans Dayline, vous ne pouvez pas non plus modifier **Afficher les tâches attribuées à d’autres**, **Terminer les sous-tâches avec la tâche parente** ni l’ordre manuel d’**Aujourd’hui** et **À venir**.
+
 ## Une tâche manque sur un appareil
 
 - Synchronisez les deux appareils, d’abord celui sur lequel vous avez fait la modification.

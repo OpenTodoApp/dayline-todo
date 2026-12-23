@@ -24,6 +24,8 @@ Abra uma tarefa, selecione o sinal de mais e escolha **Responsável**. As suas p
 
 Os comentários ficam no fim dos detalhes de uma tarefa. Todos no projeto podem escrever um, até quem só pode ver. Você pode apagar os seus próprios comentários.
 
+Se a sua conta usa criptografia de ponta a ponta, o Dayline mostra os comentários, mas não consegue enviar novos. Escreva e apague comentários no app web do OpenTodo.
+
 ## Fique sabendo das alterações
 
 Em **Ajustes** › **Notificações** › **Tarefas Compartilhadas**, escolha sobre o que você quer saber: novas atribuições, tarefas concluídas ou comentários. Essas notificações chegam quando o seu dispositivo sincroniza, então podem atrasar.
@@ -36,4 +38,6 @@ Você precisa de permissão para editar nos dois lugares. Se a sua conta usa cri
 
 ## Se você não consegue alterar algo
 
-Com a função **Leitor**, você pode ler as tarefas, mas não editá-las. Peça outra função ao dono do projeto. Se a sua conta usa criptografia de ponta a ponta, use o app web do OpenTodo para atribuir pessoas, alterar etiquetas ou adicionar subtarefas em projetos compartilhados.
+Com a função **Leitor**, você pode ler as tarefas, mas não editá-las. Peça outra função ao dono do projeto.
+
+Se a sua conta usa criptografia de ponta a ponta, o Dayline pergunta antes de compartilhar uma alteração em um projeto compartilhado e só aceita algumas: adicionar uma tarefa simples, editar o título, as notas, a prioridade ou a data de vencimento de uma tarefa, concluí-la ou reabri-la, e movê-la para dentro ou para fora. Para tarefas que se repetem ou têm lembretes, e para todo o resto, como atribuir pessoas, alterar etiquetas, adicionar subtarefas ou apagar tarefas, use o app web do OpenTodo. Uma alteração não compatível pode pausar a sincronização da conta inteira. Veja [Resolver problemas de sincronização](fix-sync.md).

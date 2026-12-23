@@ -29,6 +29,19 @@ Heeft een project, sectie of label nu een versleutelde naam, dan houdt Dayline d
 
 Dat kan gebeuren wanneer je rol in een gedeeld project is gewijzigd. Open het bericht om je wijziging te vergelijken met de versie van de server. Kopieer wat je nodig hebt en kies daarna **Behoud versie van server…**.
 
+## Versleutelde synchronisatie is gepauzeerd
+
+Dit geldt voor accounts met end-to-end-versleuteling. Kan Dayline een wijziging niet versturen, dan stopt de synchronisatie voor het hele account en verschijnt onderaan **Versleutelde synchronisatie gepauzeerd**. Je wijzigingen blijven op dit apparaat.
+
+1. Lees de reden in het bericht. Gaat het om toegang tot het project, controleer dan je rol in de OpenTodo-webapp. Is een wijziging te groot, kort dan de titel of de notities van de taak in.
+2. Kies **Probeer opnieuw**.
+3. Wordt **Niet-gesynchroniseerde wijziging bekijken** nog steeds aangeboden, kopieer dan eerst de volledige tekst uit de taak. Het overzicht toont soms alleen het begin.
+4. Kies daar **Annuleer** om de wijziging te houden, of **Wijziging weggooien** om de laatst gesynchroniseerde waarde te herstellen. Weggooien kan niet ongedaan worden gemaakt en trekt een al gedeelde versie niet in.
+
+Niet elke wijziging kan worden bekeken. Blijft de synchronisatie gepauzeerd, [vraag dan om hulp](get-support.md) voordat je uitlogt of de app verwijdert.
+
+In deze accounts ontbreken sommige regelaars of staan ze uit, omdat versleutelde synchronisatie ze nog niet ondersteunt. Gebruik de OpenTodo-webapp om opmerkingen te schrijven, herinneringen te wijzigen, herhalingen in te stellen en herhalende taken te voltooien of over te slaan. Ook **Toon taken die aan anderen zijn toegewezen**, **Voltooi subtaken met hoofdtaak** en de eigen volgorde van **Vandaag** en **Binnenkort** kun je in Dayline niet wijzigen.
+
 ## Een taak ontbreekt op één apparaat
 
 - Synchroniseer beide apparaten, eerst het apparaat waarop je de wijziging hebt gemaakt.

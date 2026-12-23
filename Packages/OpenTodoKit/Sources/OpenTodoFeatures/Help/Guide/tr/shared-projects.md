@@ -24,6 +24,8 @@ Bir görevi açın, artı işaretini seçin ve **Atanan kişi**’yi seçin. Ken
 
 Yorumlar bir görevin ayrıntılarının sonundadır. Projedeki herkes, yalnızca görüntüleyebilenler bile yorum yazabilir. Kendi yorumlarınızı silebilirsiniz.
 
+Hesabınız uçtan uca şifreleme kullanıyorsa Dayline yorumları gösterir ama yeni yorum gönderemez. Yorumları OpenTodo web uygulamasında yazın ve silin.
+
 ## Değişikliklerden haberdar olun
 
 **Ayarlar** › **Bildirimler** › **Paylaşılan Görevler** altında neyi bilmek istediğinizi seçin: yeni atamalar, tamamlanan görevler ya da yorumlar. Bu bildirimler aygıtınız eşzamanlandığında gelir, bu yüzden gecikebilir.
@@ -36,4 +38,6 @@ Her iki yerde de düzenleme izniniz olmalıdır. Hesabınız uçtan uca şifrele
 
 ## Bir şeyi değiştiremiyorsanız
 
-**Görüntüleyici** rolüyle görevleri okuyabilir ama düzenleyemezsiniz. Proje sahibinden başka bir rol isteyin. Hesabınız uçtan uca şifreleme kullanıyorsa paylaşılan projelerde kişi atamak, etiketleri değiştirmek veya alt görev eklemek için OpenTodo web uygulamasını kullanın.
+**Görüntüleyici** rolüyle görevleri okuyabilir ama düzenleyemezsiniz. Proje sahibinden başka bir rol isteyin.
+
+Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, paylaşılan bir projede bir değişikliği paylaşmadan önce sorar ve yalnızca bazı değişiklikleri destekler: basit bir görev eklemek, bir görevin başlığını, notlarını, önceliğini veya bitiş tarihini düzenlemek, görevi tamamlamak veya yeniden açmak ve görevi projeye ya da projeden dışarı taşımak. Yinelenen veya hatırlatıcısı olan görevler ve kişi atamak, etiketleri değiştirmek, alt görev eklemek veya görev silmek gibi diğer her şey için OpenTodo web uygulamasını kullanın. Desteklenmeyen bir değişiklik tüm hesabınızın eşzamanlamasını duraklatabilir. [Eşzamanlama sorunlarını giderin](fix-sync.md) makalesine bakın.
