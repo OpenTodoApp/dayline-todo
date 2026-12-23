@@ -120,7 +120,8 @@ struct AccountSessionIntentCaptureTests {
         try await session.switchServer(to: a)
         await session.waitUntilOpened()
         #expect(try await accounts.unsent(session) == 2)
-        let rows = try #require(await currentValue(of: try #require(session.repository).inboxRows()))
+        let reopened = try #require(session.repository)
+        let rows = try #require(await currentValue(of: reopened.inboxRows()))
         #expect(Set(rows.map(\.workspaceID)) == ["side", nil])
         #expect(accounts.fixture.transport.requests.isEmpty)
     }
@@ -158,6 +159,107 @@ struct AccountSessionIntentCaptureTests {
         await single.waitUntilOpened()
         let demo = IntentTarget(repository: try target(single).repository, owner: .demo)
         #expect(try await single.intentDestinations(for: demo) == nil)
+    }
+
+    // MARK: One account left
+
+    @Test("A single account still follows the default to another of its workspaces, and asks when it was lost")
+    func singleAccount() async throws {
+        defer { accounts.cleanUp() }
+        var first = AccountSessionServersTests.resultA()
+        first.account.encryptionEnabled = false
+        let a = accounts.manager().store(first).account.id
+        try await store([Self.personal, Self.side], for: a)
+        let session = accounts.launchOnDisk()
+        let target = try target(session)
+        let chosen = ref("side", a)
+        let options = try #require(try await session.intentDestinations(for: target, preference: .inbox(chosen)))
+        #expect(options.isSingleAccount)
+        #expect(ids(options) == [ref("personal", a), chosen])
+        guard case let .store(.inbox(side)) = options.route(for: .inbox(chosen)) else {
+            Issue.record("The default must be found")
+            return
+        }
+        let stored = try await session.store(TaskDraft(title: "Buy milk"), in: side, for: target) { true }
+        #expect(stored.isSame(as: target))
+        let rows = try #require(await currentValue(of: target.repository.inboxRows()))
+        #expect(rows.map(\.title) == ["Buy milk"])
+        #expect(rows.first?.workspaceID == "side")
+
+        for preference in [IntentCaptureDefault.lost, .unreadable, .inbox(ref("side", .generate()))] {
+            let left = try #require(try await session.intentDestinations(for: target, preference: preference))
+            #expect(left.route(for: preference) == .ask(left.destinations))
+        }
+        #expect(try await session.intentDestinations(for: target, preference: .ask) == nil, "As before")
+    }
+
+    @Test("A lost default asks also when the account that is left has a single Inbox, or is encrypted")
+    func lostDefault() async throws {
+        defer { accounts.cleanUp() }
+        for encrypted in [false, true] {
+            let launch = try await start(encryptedB: encrypted)
+            launch.session.gate.requestSignOut(unsentChangeCount: 0)
+            launch.session.gate.confirmSignOut()
+            try #require(await eventually { !launch.session.isInTransition && launch.session.account == nil })
+            try await launch.session.switchServer(to: launch.a)
+            await launch.session.waitUntilOpened()
+            let target = try target(launch.session)
+            let options = try #require(try await launch.session.intentDestinations(for: target, preference: .lost))
+            #expect(options.isSingleAccount && !options.isPartial)
+            #expect(options.route(for: .lost) == .ask(options.destinations))
+            #expect(try await accounts.unsent(launch.session) == 0)
+        }
+    }
+
+    // MARK: No account open
+
+    @Test("After the open account signed out, the default in another one still gets its task; else only a choice does")
+    func nobodyOpen() async throws {
+        defer { accounts.cleanUp() }
+        let launch = try await start()
+        let (session, a) = (launch.session, launch.a)
+        session.gate.requestSignOut(unsentChangeCount: 0)
+        session.gate.confirmSignOut()
+        try #require(await eventually { !session.isInTransition && session.account == nil })
+
+        let chosen = ref("side", a)
+        let options = try #require(try await session.intentDestinations(for: nil, preference: .inbox(chosen)))
+        #expect(options.openOwner == nil)
+        #expect(ids(options) == [ref("personal", a), chosen])
+        #expect(options.route(for: .ask) == .ask(options.destinations))
+        #expect(options.route(for: .lost) == .ask(options.destinations))
+        guard case let .store(.inbox(side)) = options.route(for: .inbox(chosen)) else {
+            Issue.record("The default must be found")
+            return
+        }
+        let stored = try await session.store(TaskDraft(title: "Buy milk"), in: side, for: nil) { true }
+        #expect(stored.owner == .account(a))
+        #expect(session.account == nil, "Nothing was opened for it")
+        #expect(try await titles(a) == ["personal": [], "side": ["Buy milk"]])
+
+        // The one that signed out gets nothing, and neither does an intent that began in it.
+        await #expect(throws: IntentCaptureUnavailable.self) {
+            try await session.store(TaskDraft(title: "Late"), in: inbox(nil, launch.b), for: nil) { true }
+        }
+        await #expect(throws: IntentCaptureUnavailable.self) {
+            try await session.store(TaskDraft(title: "Late"), in: side, for: launch.target) { true }
+        }
+        #expect(try await titles(a) == ["personal": [], "side": ["Buy milk"]])
+        #expect(accounts.fixture.transport.requests.isEmpty)
+    }
+
+    @Test("Without a target nothing is offered or stored while an account is open, or none is signed in")
+    func noTarget() async throws {
+        defer { accounts.cleanUp() }
+        #expect(try await accounts.launchOnDisk().intentDestinations(for: nil, preference: .lost) == nil)
+        let launch = try await start()
+        await #expect(throws: IntentCaptureUnavailable.self) {
+            try await launch.session.intentDestinations(for: nil, preference: .ask)
+        }
+        await #expect(throws: IntentCaptureUnavailable.self) {
+            try await launch.session.store(TaskDraft(title: "Late"), in: inbox("side", launch.a), for: nil) { true }
+        }
+        #expect(try await titles(launch.a) == ["personal": [], "side": []])
     }
 
     // MARK: Protected accounts

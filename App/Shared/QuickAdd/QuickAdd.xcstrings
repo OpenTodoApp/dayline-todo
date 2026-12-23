@@ -8700,6 +8700,107 @@
           }
         }
       }
+    },
+    "The task needs a destination. Set Default for New Tasks in Dayline’s settings, or pick a project." : {
+      "comment" : "Spoken or shown when Add Task has no project and only one account is signed in, whose Default for New Tasks is missing. Default for New Tasks is a setting on the Quick Add page.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج المهمة إلى وجهة. عيّن «الافتراضي للمهام الجديدة» في إعدادات Dayline أو اختر مشروعًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe braucht ein Ziel. Lege in den Einstellungen von Dayline den „Standard für neue Aufgaben“ fest oder wähle ein Projekt aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task needs a destination. Set Default for New Tasks in Dayline’s settings, or pick a project."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarea necesita un destino. Configura “Por omisión para tareas nuevas” en los ajustes de Dayline o elige un proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche a besoin d’une destination. Réglez « Par défaut pour les nouvelles tâches » dans les réglages de Dayline ou choisissez un projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य के लिए एक गंतव्य चाहिए। Dayline की सेटिंग्ज़ में “नए कार्यों के लिए डिफ़ॉल्ट” सेट करें या कोई प्रोजेक्ट चुनें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività ha bisogno di una destinazione. Imposta “Predefinito per le nuove attività” nelle impostazioni di Dayline o scegli un progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクには追加先が必要です。Dayline の設定で「新規タスクのデフォルト」を設定するか、プロジェクトを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일을 추가할 위치가 필요합니다. Dayline 설정에서 ‘새로운 할 일의 기본값’을 설정하거나 프로젝트를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak heeft een bestemming nodig. Stel “Standaard voor nieuwe taken” in bij de instellingen van Dayline of kies een project."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie potrzebuje miejsca docelowego. Ustaw „Domyślne miejsce nowych zadań” w ustawieniach Dayline lub wybierz projekt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa precisa de um destino. Defina “Padrão para Novas Tarefas” nos ajustes do Dayline ou escolha um projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для задачи нужно место назначения. Задайте «По умолчанию для новых задач» в настройках Dayline или выберите проект."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevin bir hedefi olmalı. Dayline ayarlarında “Yeni Görevler İçin Varsayılan” ayarını yapın veya bir proje seçin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务需要一个目标位置。请在 Dayline 的设置中设置“新任务的默认位置”，或选取一个项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務需要目標位置。請在 Dayline 的設定中設定「新任務的預設位置」，或選擇一個專案。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

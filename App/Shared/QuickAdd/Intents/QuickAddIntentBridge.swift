@@ -9,16 +9,17 @@ import UIKit
 import CoreGraphics
 #endif
 
-/// What Add Task needs to find and write to an Inbox while several accounts are signed in
-/// (issue #60). The app connects the account session and its Combined Lists settings
+/// What Add Task needs to find and write to an Inbox while several accounts are signed in, or a
+/// default was set (issue #60). The target is the open account, `nil` while none is. The app
+/// connects the account session and its Combined Lists settings
 /// (``QuickAddIntentBridge/followCaptureDefault(of:views:)``).
 struct IntentCapture {
     /// The Inboxes there are now; `nil` while there is nothing to choose.
-    var options: @MainActor (IntentTarget) async throws -> IntentCaptureOptions?
+    var options: @MainActor (IntentTarget?, IntentCaptureDefault) async throws -> IntentCaptureOptions?
     /// Default for New Tasks as it is now.
     var preference: @MainActor () -> IntentCaptureDefault
     /// Stores the draft in exactly this Inbox, or throws. The last closure is asked right before.
-    var store: @MainActor (TaskDraft, IntentInbox, IntentTarget, @MainActor () -> Bool) async throws -> IntentTarget
+    var store: @MainActor (TaskDraft, IntentInbox, IntentTarget?, @MainActor () -> Bool) async throws -> IntentTarget
 }
 
 /// Connects the capture App Intents to the running app: the repository they write to,
@@ -56,7 +57,7 @@ final class QuickAddIntentBridge {
     @ObservationIgnored private var pendingOpenRequest: Moment?
 
     /// What was open when an intent started or asked for Quick Add (``isCurrent(_:)``).
-    private struct Moment {
+    struct Moment {
         /// The open account's; `nil` while none was open.
         let owner: RouteOwner?
         let closings: Int
@@ -148,9 +149,9 @@ final class QuickAddIntentBridge {
     /// changed default, a removed account or one that became encrypted counts at once.
     func followCaptureDefault(of session: AccountSession, views: ServerViewStore) {
         capture = IntentCapture(
-            options: { [weak session] target in
+            options: { [weak session] target, preference in
                 guard let session else { throw IntentCaptureUnavailable() }
-                return try await session.intentDestinations(for: target)
+                return try await session.intentDestinations(for: target, preference: preference)
             },
             preference: { [weak views] in
                 guard let views else { return .unreadable }
@@ -259,7 +260,14 @@ final class QuickAddIntentBridge {
         return target
     }
 
-    private var moment: Moment { Moment(owner: intentTarget?.owner, closings: closings) }
+    var moment: Moment { Moment(owner: intentTarget?.owner, closings: closings) }
+
+    /// Whether no account was open at `moment` and none is or was since (issue #60). Add Task may
+    /// then still store its task in an account that is signed in but not open. An intent that
+    /// started in an account never goes on without it.
+    func hasNoOpenAccount(since moment: Moment) -> Bool {
+        moment.owner == nil && intentTarget == nil && moment.closings == closings
+    }
 
     /// Whether what was asked at `moment` is still meant for what is open now (issue #60):
     /// the same account, or, when none was open yet, the first one to open since.

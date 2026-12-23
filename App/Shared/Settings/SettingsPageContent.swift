@@ -437,6 +437,7 @@ private struct QuickAddSettings: View {
             Text(verbatim: reason)
                 .keepsWordsWhole(reason)
         }
+        SingleAccountDefaultSection()
         Section {
             Toggle(isOn: $recognisesWords) {
                 Text("Recognise dates, priorities and #projects", tableName: "Settings")

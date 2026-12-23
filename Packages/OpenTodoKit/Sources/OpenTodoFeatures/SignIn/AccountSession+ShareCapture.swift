@@ -27,54 +27,57 @@ enum ShareChoicesUpdate: Hashable, Sendable {
 }
 
 extension AccountSession {
-    /// Which accounts there are and which one is open is settled. While it is not, nothing is
-    /// published and nothing is stored for an account that is not open: it may be opening.
+    /// Which accounts there are and which one is open, if any, is settled. While it is not,
+    /// nothing is published and nothing is stored for an account that is not open: it may be
+    /// opening. An open account whose database can't be opened is not settled either.
     private var isSettledForShares: Bool {
         integrationAccounts != nil && !isWaitingForAccountStore && !isChangingServer && !isInTransition
-            && !isOpeningDatabase && account != nil && repository != nil
+            && !isOpeningDatabase && (account == nil) == (repository == nil)
     }
 
     /// `stored` as an account that is not open but may be written to; `nil` for the open one, one
     /// that has to sign in again, one that is encrypted or not known to be unencrypted, and while
     /// the open account changes.
     func closedShareAccount(_ stored: StoredAccount) -> ClosedShareAccount? {
-        guard isSettledForShares, let account, stored.id != account.id, enrolledAccounts.contains(stored),
+        guard isSettledForShares, enrolledAccounts.contains(stored),
             stored.status == .active, stored.account.encryptionEnabled == false,
-            let user = stored.account.userID, !user.isEmpty,
-            // Every account's folder is next to the open one's and named after its ID.
-            let open = dataFolder?.url, open.lastPathComponent == account.id.rawValue
+            let user = stored.account.userID, !user.isEmpty, let folder = closedDataFolder(of: stored.id)
         else { return nil }
-        let folder = open.deletingLastPathComponent().appendingPathComponent(stored.id.rawValue, isDirectory: true)
-        guard folder.lastPathComponent == stored.id.rawValue else { return nil }
-        return ClosedShareAccount(account: stored, folder: AccountDataFolder(url: folder), user: user)
+        return ClosedShareAccount(account: stored, folder: folder, user: user)
     }
 
     /// The Inboxes of every unencrypted account, and the user's default among them.
     ///
     /// An encrypted account is left out and never named; while it is open, the share sheet offers
     /// it without a name (``ShareOption/sealed(_:)``). Any other account that cannot be offered now
-    /// makes the list incomplete: then no destination is taken for the only one.
+    /// makes the list incomplete: then no destination is taken for the only one. A default that is
+    /// lost or can't be read does the same.
+    ///
+    /// A single account that is open is only offered with a default, or a lost one: its share must
+    /// not go to another workspace, or to this account instead of the one that is gone. While no
+    /// account is open, the others are still offered.
     func shareChoices(
-        default captureDefault: WorkspaceRef?, isDefaultKnown: Bool, name: @MainActor (StoredAccount) -> String
+        default preference: IntentCaptureDefault, name: @MainActor (StoredAccount) -> String
     ) async -> ShareChoicesUpdate {
         guard integrationAccounts != nil, !isWaitingForAccountStore else { return .unchanged }
         let enrolled = enrolledAccounts
-        guard enrolled.count > 1 else { return .withdrawn }
-        guard isSettledForShares, let open = account?.id, let repository else { return .unchanged }
+        if enrolled.isEmpty || (enrolled.count == 1 && preference == .ask && account != nil) { return .withdrawn }
+        guard isSettledForShares else { return .unchanged }
+        let (open, repository) = (account?.id, repository)
         var choices: [ShareChoice] = []
-        var isPartial = !isDefaultKnown
+        var isPartial = preference.isMissing
         for stored in enrolled where stored.account.encryptionEnabled != true {
             var server: CombinedServer?
             if stored.id == open {
-                if contentExposure == .allowed {
-                    server = await CombinedServer.inboxes(of: repository, account: open)
+                if contentExposure == .allowed, let repository {
+                    server = await CombinedServer.inboxes(of: repository, account: stored.id)
                 }
             } else if let closed = closedShareAccount(stored) {
                 server = await CombinedServer.inboxes(of: closed)
             }
             // Another account may be open by now, or this one encrypted.
             guard isSettledForShares, account?.id == open, enrolledAccounts == enrolled,
-                self.repository as AnyObject? === repository as AnyObject
+                self.repository as AnyObject? === repository as AnyObject?
             else { return .unchanged }
             guard let server, !server.isUnavailable else {
                 isPartial = true
@@ -89,8 +92,8 @@ extension AccountSession {
             }
         }
         var preferred: ShareTarget?
-        if let captureDefault, case let .account(id) = captureDefault.owner {
-            preferred = ShareTarget(accountID: id.rawValue, workspaceID: captureDefault.value)
+        if case let .inbox(source) = preference, case let .account(id) = source.owner {
+            preferred = ShareTarget(accountID: id.rawValue, workspaceID: source.value)
         }
         let offered = ShareChoices(choices: choices, preferred: preferred, mustChoose: isPartial)
         // Only encrypted accounts: nothing to say about them, and nothing to choose.

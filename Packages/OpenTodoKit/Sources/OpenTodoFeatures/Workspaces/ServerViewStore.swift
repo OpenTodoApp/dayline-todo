@@ -32,6 +32,7 @@ public final class ServerViewStore {
 
     /// The accounts that may be a source. Empty until the first ``reconcile(accounts:)``.
     @ObservationIgnored private var allowed: Set<RouteOwner> = []
+    @ObservationIgnored private var knowsAccounts = false
     /// A change that could not be written yet; the next call tries again.
     @ObservationIgnored private var needsSave = false
     /// `nil` keeps everything in memory.
@@ -53,6 +54,20 @@ public final class ServerViewStore {
     public func reconcile(accounts: [StoredAccount]) {
         let refused = Set(accounts.filter { $0.account.encryptionEnabled != false }.map(\.id))
         allowed = Set(accounts.map(\.id).filter { !refused.contains($0) }.map(RouteOwner.account))
+        knowsAccounts = true
+        forgetRefused()
+    }
+
+    /// Reads the file again when it could not be read before: Siri and the share sheet ask for the
+    /// Default for New Tasks without the user changing anything here.
+    public func reloadIfNeeded() {
+        guard !isAvailable else { return }
+        load()
+        // The accounts may have been told while there was nothing to compare them with.
+        if isAvailable, knowsAccounts { forgetRefused() }
+    }
+
+    private func forgetRefused() {
         change { views in
             var owners = Set(views.saved.flatMap(\.sources).map(\.owner))
             if let owner = views.captureDefault?.owner { owners.insert(owner) }

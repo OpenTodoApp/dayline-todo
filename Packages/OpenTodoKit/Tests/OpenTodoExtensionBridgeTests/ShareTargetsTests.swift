@@ -111,11 +111,28 @@ struct ShareTargetsTests {
         #expect(offer(complete.container) == ShareOffer(options: [.inbox(homeWork)], preselected: nil))
     }
 
-    @Test("While nobody is open the sheet asks to sign in, also with destinations of others")
+    @Test("While nobody is open the others' Inboxes are offered, and only the user's default is preselected")
     func nobodyOpen() throws {
         let temporary = try folder(open: nil, ShareChoices(choices: [office]))
         defer { temporary.cleanUp() }
-        #expect(temporary.container.shareOpening() == .single(.signedOut))
+        let container = temporary.container
+        #expect(offer(container) == ShareOffer(options: [.inbox(office)], preselected: nil))
+        try container.publishShareChoices(ShareChoices(choices: [homeWork, office], preferred: office.target))
+        #expect(offer(container)?.preselected == .inbox(office))
+        guard case let .queued(command) = try container.queueSharedTask(draft, to: .inbox(office), at: referenceNow)
+        else {
+            Issue.record("Not queued")
+            return
+        }
+        #expect(command.accountID == "office")
+
+        // Nothing usable is published: nobody is signed in, as far as the sheet can tell.
+        try container.publishShareChoices(ShareChoices(choices: [], mustChoose: true))
+        #expect(container.shareOpening() == .single(.signedOut))
+        try Data("{".utf8).write(to: container.shareChoicesFile)
+        #expect(container.shareOpening() == .single(.signedOut))
+        try container.publishShareChoices(nil)
+        #expect(container.shareOpening() == .single(.signedOut))
     }
 
     @Test(

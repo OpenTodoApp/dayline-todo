@@ -6,8 +6,8 @@ import OpenTodoModel
 // for New Tasks", and a share bound to the one that was picked. Every write happens under the
 // queue's lock, so a sign-out and a share never interleave.
 //
-// The file exists only while several accounts are enrolled. Without it the share sheet saves to
-// the open account's Inbox, as with a single account.
+// The file exists while several accounts are enrolled, and with a single one while the user has a
+// default or lost it. Without the file the share sheet saves to the open account's Inbox.
 
 /// An Inbox a shared task can go to: an account and one of its workspaces.
 public struct ShareTarget: Hashable, Sendable, Codable {
@@ -221,20 +221,22 @@ extension SharedContainer {
 
     /// What the share sheet opens with now.
     ///
-    /// - Nobody open, or a state of another build: as with a single account.
+    /// - A state of another build: as with a single account.
+    /// - Nobody open: the published Inboxes of the accounts that are still signed in. Only the
+    ///   user's default is preselected. Without any, the share sheet says that nobody is signed in.
     /// - Several accounts: every published Inbox, and the open encrypted account's when a share can
     ///   be sealed for it. The user's default is preselected. Without one, a single destination is
     ///   only when nothing is missing from the list; else the user picks.
     public func shareOpening() -> ShareOpening {
         let open = shareDestination()
         switch open {
-        case .signedOut, .openAppFirst: return .single(open)
-        case .inbox, .sealedInbox, .appOnly: break
+        case .openAppFirst: return .single(open)
+        case .signedOut, .inbox, .sealedInbox, .appOnly: break
         }
         let published: ShareChoices
         switch shareChoices() {
         case .missing: return .single(open)
-        case .unusable: return .single(.openAppFirst)
+        case .unusable: return .single(open == .signedOut ? .signedOut : .openAppFirst)
         case let .found(choices): published = choices
         }
         var options = published.choices.map(ShareOption.inbox)
@@ -245,8 +247,9 @@ extension SharedContainer {
             return .single(open)
         }
         let preferred = published.choices.first { $0.target == published.preferred }.map(ShareOption.inbox)
-        // The open account's content stays in the app and it is not in the list.
-        let isComplete = !published.mustChoose && open != .appOnly
+        // The open account's content stays in the app and it is not in the list. While nobody is
+        // open, no account is the obvious one.
+        let isComplete = !published.mustChoose && open != .appOnly && open != .signedOut
         return .choose(
             ShareOffer(
                 options: options, preselected: preferred ?? (isComplete && options.count == 1 ? first : nil)))

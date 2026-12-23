@@ -20,11 +20,13 @@ struct ShareCaptureTests {
     private let fixture = AccountFixture()
     private let views = ServerViewStore(fileURL: nil)
 
-    private var container: SharedContainer {
-        SharedContainer(url: fixture.directory.appendingPathComponent("Group", isDirectory: true))
-    }
+    /// Next to the accounts' data, as in the app: a launch removes every folder in there that
+    /// belongs to no account.
+    private var container: SharedContainer { SharedContainer(url: fixture.directory.appendingPathExtension("group")) }
 
-    private func cleanUp() { try? FileManager.default.removeItem(at: fixture.directory) }
+    private func cleanUp() {
+        for folder in [fixture.directory, container.url] { try? FileManager.default.removeItem(at: folder) }
+    }
 
     private func manager() -> AccountManager {
         AccountManager(
@@ -175,6 +177,132 @@ struct ShareCaptureTests {
         try container.writeState(
             SharedTodayState(account: SharedAccount(id: id), today: TodaySnapshot(generatedAt: testNow, items: [])))
         #expect(container.shareOpening() == .single(.inbox(SharedAccount(id: id))))
+    }
+
+    /// One stored account, "Home", with two workspaces, open.
+    private func one() async throws -> (session: AccountSession, capture: ShareCapture, account: AccountID) {
+        var home = signInResult(token: "ot_token-a", access: nil)
+        home.account.encryptionEnabled = false
+        let id = try manager().add(home).account.id
+        try await synced([personal, work], on: id)
+        let session = await launch()
+        views.reconcile(accounts: session.enrolledAccounts)
+        let capture = ShareCapture(container: container, session: session, views: views) { _ in "Home" }
+        try container.writeState(
+            SharedTodayState(
+                account: SharedAccount(id: id.rawValue), today: TodaySnapshot(generatedAt: testNow, items: [])))
+        return (session, capture, id)
+    }
+
+    @Test("A single account with a default in another of its workspaces starts there")
+    func singleAccountDefault() async throws {
+        defer { cleanUp() }
+        let (_, capture, id) = try await one()
+        await capture.publish()
+        #expect(container.shareOpening() == .single(.inbox(SharedAccount(id: id.rawValue))))
+        views.setCaptureDefault(WorkspaceRef(work.id, owner: .account(id)))
+        await capture.publish()
+        guard case let .choose(offer) = container.shareOpening(), case let .inbox(picked)? = offer.preselected else {
+            Issue.record("The default must be preselected")
+            return
+        }
+        #expect(offer.options.count == 2)
+        #expect(picked.target == ShareTarget(accountID: id.rawValue, workspaceID: work.id))
+        // Ask Every Time again: as before.
+        views.setCaptureDefault(nil)
+        await capture.publish()
+        #expect(container.shareOpening() == .single(.inbox(SharedAccount(id: id.rawValue))))
+    }
+
+    @Test("A default that was lost with its account preselects nothing in the one that is left")
+    func singleAccountLostDefault() async throws {
+        defer { cleanUp() }
+        let (session, capture, id) = try await one()
+        var gone = signInResult(
+            token: "ot_token-b", access: nil, server: try ServerAddress(parsing: "b.example.test"))
+        gone.account.encryptionEnabled = false
+        let other = AccountFixture()
+        defer { try? FileManager.default.removeItem(at: other.directory) }
+        let stored = other.manager().store(gone).account
+        views.reconcile(accounts: session.enrolledAccounts + [stored])
+        views.setCaptureDefault(WorkspaceRef(nil, owner: .account(stored.id)))
+        views.reconcile(accounts: session.enrolledAccounts)
+        try #require(views.lostCaptureDefault)
+        await capture.publish()
+        guard case let .choose(both) = container.shareOpening() else {
+            Issue.record("The user has to pick")
+            return
+        }
+        #expect(both.options.count == 2)
+        #expect(both.preselected == nil)
+        // Still with a single Inbox: it is offered, not taken.
+        try await synced([personal], on: id)
+        await capture.publish()
+        guard case let .choose(offer) = container.shareOpening() else {
+            Issue.record("The user has to pick")
+            return
+        }
+        #expect(offer.options.count == 1)
+        #expect(offer.preselected == nil)
+        #expect(session.account?.id == id)
+    }
+
+    @Test("While the setting can't be read, a single account's Inbox is not taken either")
+    func unreadableDefault() async throws {
+        defer { cleanUp() }
+        let (session, _, _) = try await one()
+        let file = fixture.directory.appendingPathComponent("server-views.json")
+        try Data("damaged".utf8).write(to: file)
+        let views = ServerViewStore(fileURL: file)
+        await ShareCapture(container: container, session: session, views: views) { _ in "Home" }.publish()
+        guard case let .choose(offer) = container.shareOpening() else {
+            Issue.record("The user has to pick")
+            return
+        }
+        #expect(offer.options.count == 2)
+        #expect(offer.preselected == nil)
+    }
+
+    @Test("After the open account signed out, the others stay offered and take their shares")
+    func nobodyOpen() async throws {
+        defer { cleanUp() }
+        let (session, capture, a, b) = try await two()
+        views.setCaptureDefault(WorkspaceRef(work.id, owner: .account(b)))
+        session.gate.requestSignOut(unsentChangeCount: 0)
+        session.gate.confirmSignOut()
+        try #require(await eventually { !session.isInTransition && session.account == nil })
+        try container.writeState(.signedOut)
+        views.reconcile(accounts: session.enrolledAccounts)
+        await capture.publish()
+        let options = [choice(personal, on: b), choice(work, on: b)].map(ShareOption.inbox)
+        #expect(container.shareOpening() == .choose(ShareOffer(options: options, preselected: options[1])))
+
+        let command = try share("For work", to: choice(work, on: b))
+        await capture.takeIn(after: nil)
+        #expect(container.queuedCommands().isEmpty)
+        #expect(session.account == nil)
+        #expect(try await stored(command.taskID, on: b)?.workspaceID == work.id)
+        #expect(session.enrolledAccounts.map(\.id) == [b] && a != b)
+    }
+
+    @Test("What was taken in is sent once, by the account that got it, and the intake does not wait for that")
+    func sent() async throws {
+        defer { cleanUp() }
+        let (session, _, a, b) = try await two()
+        var targets: [IntentTarget] = []
+        let capture = ShareCapture(
+            container: container, session: session, views: views, name: { $0.id == a ? "Home" : "Office" },
+            send: { targets.append($0) })
+        await capture.publish()
+        await capture.takeIn(after: nil)
+        #expect(targets.isEmpty)
+        let command = try share("For work", to: choice(work, on: b))
+        await capture.takeIn(after: nil)
+        #expect(targets.map(\.owner) == [.account(b)])
+        #expect(try await targets.first?.repository.currentTask(command.taskID)?.title == "For work")
+        // Nothing new: nothing to send.
+        await capture.takeIn(after: nil)
+        #expect(targets.count == 1)
     }
 
     @Test("A share for another account is stored in its workspace while it stays closed, and waits to be sent")

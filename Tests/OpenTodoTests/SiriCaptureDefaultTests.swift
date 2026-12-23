@@ -18,8 +18,10 @@ struct SiriCaptureDefaultTests {
     @MainActor
     private final class State {
         var preference = IntentCaptureDefault.ask
-        /// `nil` as with a single account.
+        /// `nil` as with a single account and no default.
         var options: IntentCaptureOptions?
+        /// The default each read of the Inboxes was for.
+        var readFor: [IntentCaptureDefault] = []
         var fails = false
         /// Runs once the Inboxes were read, before the intent goes on.
         var afterReading: (@MainActor () -> Void)?
@@ -52,8 +54,9 @@ struct SiriCaptureDefaultTests {
         favorites.rename(b.stored, to: "Work")
         bridge.accountNames = { [favorites] in IntentAccountName(of: $0, among: stored, in: favorites) }
         bridge.capture = IntentCapture(
-            options: { _ in
+            options: { _, preference in
                 state.reads += 1
+                state.readFor.append(preference)
                 if state.fails { throw IntentCaptureUnavailable() }
                 state.afterReading?()
                 return state.options
@@ -65,8 +68,8 @@ struct SiriCaptureDefaultTests {
                 var task = TaskItem(draft: draft, id: .generate(), createdAt: Date())
                 task.workspaceID = inbox.id.value
                 try await account.base.perform(.create(id: .generate(), task: task))
-                return account.owner == target.owner
-                    ? target : IntentTarget(repository: account.base, owner: account.owner)
+                if let target, account.owner == target.owner { return target }
+                return IntentTarget(repository: account.base, owner: account.owner)
             })
         bridge.follow(a.base, owner: a.owner)
         state.options = offer(a.inboxes + b.inboxes)
@@ -126,18 +129,115 @@ struct SiriCaptureDefaultTests {
         #expect(await created(in: a).count == 1)
     }
 
-    @Test("With a single account the task goes to the open account as before, whatever the setting says")
+    @Test("With a single account and no default the task goes to the open account as before")
     func singleAccount() async throws {
         state.options = nil
-        for preference in [IntentCaptureDefault.ask, .inbox(b.first.id), .unreadable] {
-            state.preference = preference
-            #expect(try await add().target.isSame(as: bridge.intentTarget))
-        }
+        #expect(try await add().target.isSame(as: bridge.intentTarget))
         // The device may be locked, as before.
         state.deviceLocked = true
         #expect(try await add().target.owner == a.owner)
-        #expect(await created(in: a) == [nil, nil, nil, nil])
+        #expect(await created(in: a) == [nil, nil])
         #expect(await created(in: b).isEmpty)
+    }
+
+    @Test("With one account left, a lost default asks, and where nobody can be asked Settings is named")
+    func lostDefault() async throws {
+        state.options = IntentCaptureOptions(
+            openOwner: a.owner, destinations: [.inbox(a.first)], isPartial: false, isSingleAccount: true)
+        for preference in [IntentCaptureDefault.lost, .unreadable, .inbox(b.first.id)] {
+            state.preference = preference
+            state.deviceLocked = false
+            await #expect(throws: AddTaskIntentError.noDestinationChosen) { try await add { _ in nil } }
+            state.deviceLocked = true
+            await #expect(throws: AddTaskIntentError.defaultRequired) {
+                try await add { _ in
+                    Issue.record("Workspaces were shown on a locked device")
+                    return nil
+                }
+            }
+        }
+        await expectNothingWritten()
+        #expect(
+            text(AddTaskIntentError.defaultRequired.localizedStringResource)
+                == "The task needs a destination. Set Default for New Tasks in Dayline’s settings, or pick a project.")
+        state.deviceLocked = false
+        let added = try await add { page in page.rows.first.map { .destination($0.destination) } }
+        #expect(added.target.isSame(as: bridge.intentTarget))
+        #expect(await created(in: a) == ["w1"])
+    }
+
+    @Test("A default that changes while the Inboxes are read counts, not the one before")
+    func changedDefault() async throws {
+        state.preference = .inbox(a.first.id)
+        state.afterReading = { [state, b] in state.preference = .inbox(b.second.id) }
+        #expect(try await add().target.owner == b.owner)
+        #expect(state.readFor == [.inbox(a.first.id), .inbox(b.second.id)])
+        #expect(await created(in: b) == ["w2"])
+        #expect(await created(in: a).isEmpty)
+    }
+
+    // MARK: No account open
+
+    @Test("While no account is open, the default in one that is signed in still gets the task, also locked")
+    func nobodyOpenDefault() async throws {
+        closeAll()
+        state.preference = .inbox(b.second.id)
+        state.deviceLocked = true
+        let added = try await add()
+        #expect(added.target.owner == b.owner && added.isInClosedAccount)
+        #expect(said(added) == "Added “Buy milk”.")
+        #expect(await created(in: b) == ["w2"])
+        #expect(await created(in: a).isEmpty)
+        #expect(bridge.intentTarget == nil, "Nothing was opened")
+    }
+
+    @Test("Without a usable default and with no account open, the user picks, or hears that nobody is signed in")
+    func nobodyOpenQuestion() async throws {
+        closeAll()
+        for preference in [IntentCaptureDefault.ask, .lost, .unreadable, .inbox(a.first.id)] {
+            state.preference = preference
+            state.deviceLocked = false
+            await #expect(throws: AddTaskIntentError.noDestinationChosen) { try await add { _ in nil } }
+            await #expect(throws: TaskIntentError.signedOut) { try await add() }
+            state.deviceLocked = true
+            await #expect(throws: TaskIntentError.signedOut) {
+                try await add { _ in
+                    Issue.record("Accounts were shown on a locked device")
+                    return nil
+                }
+            }
+        }
+        await expectNothingWritten()
+        state.deviceLocked = false
+        let added = try await add { page in
+            page.rows.first { $0.label == "Work · Second" }.map { .destination($0.destination) }
+        }
+        #expect(added.target.owner == b.owner)
+        #expect(await created(in: b) == ["w2"])
+    }
+
+    @Test("A project, or an account whose data can't be opened, is never replaced by another account's Inbox")
+    func nobodyOpenRefusals() async throws {
+        closeAll()
+        state.preference = .inbox(b.first.id)
+        await #expect(throws: TaskIntentError.signedOut) {
+            try await add(to: ProjectRef("p1", owner: b.owner).intentIdentifier)
+        }
+        // Chosen, but its database can't be opened: only the exact default counts.
+        bridge.isAccountDataPending = { true }
+        state.preference = .ask
+        await #expect(throws: TaskIntentError.accountUnavailable) {
+            try await add { _ in
+                Issue.record("Another account was offered")
+                return nil
+            }
+        }
+        // An account opens while the Inboxes are read.
+        bridge.isAccountDataPending = nil
+        state.preference = .inbox(b.first.id)
+        state.afterReading = { open(a) }
+        await #expect(throws: AddTaskIntentError.notSaved) { try await add() }
+        await expectNothingWritten()
     }
 
     // MARK: The question
@@ -344,6 +444,13 @@ struct SiriCaptureDefaultTests {
     private func offer(_ inboxes: [IntentInbox], partial: Bool = false) -> IntentCaptureOptions {
         IntentCaptureOptions(
             openOwner: a.owner, destinations: inboxes.map(IntentDestination.inbox), isPartial: partial)
+    }
+
+    /// The open account signed out; B is still signed in.
+    private func closeAll() {
+        bridge.follow(nil)
+        state.options = IntentCaptureOptions(
+            openOwner: nil, destinations: b.inboxes.map(IntentDestination.inbox), isPartial: false)
     }
 
     private func open(_ account: Account) {

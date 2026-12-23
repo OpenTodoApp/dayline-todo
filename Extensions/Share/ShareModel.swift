@@ -17,10 +17,10 @@ import UniformTypeIdentifiers
 /// #81, ``isSealed``). While the app offers no key for that, there is no Save: the draft can be
 /// copied into a new task in the app.
 ///
-/// While several accounts are enrolled (issue #60) the sheet offers their Inboxes
-/// (``options``) and starts with the user's "Default for New Tasks", whichever account is open.
-/// Without a usable default it starts with none, and Save stays off until one is picked. The
-/// task is queued for exactly the one on screen.
+/// While several accounts are enrolled, or a single one with a default (issue #60), the sheet
+/// offers their Inboxes (``options``) and starts with the user's "Default for New Tasks",
+/// whichever account is open, and also when none is. Without a usable default it starts with none,
+/// and Save stays off until one is picked. The task is queued for exactly the one on screen.
 ///
 /// What becomes the title and the notes is ``SharedTaskDraft`` (tested on Linux). A draft too
 /// long to sync, as shared or as edited, stays whole on screen and cannot be saved until it is

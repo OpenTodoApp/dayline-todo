@@ -379,6 +379,10 @@ struct UserNotificationFollowUpPoster: ReminderFollowUpPoster, @unchecked Sendab
                 table: "Reminders")
         case .accountLocked:
             String(localized: "Unlock your account in Dayline, then complete the task there.", table: "Reminders")
+        case .accountUnavailable:
+            String(
+                localized: "This account can’t be used right now. Open it in Dayline, then complete the task there.",
+                table: "Reminders")
         case .occurrenceMoved:
             String(
                 localized:

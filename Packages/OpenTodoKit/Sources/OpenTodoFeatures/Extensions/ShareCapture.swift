@@ -11,12 +11,15 @@ import OpenTodoRepository
 ///
 /// - **Offering them** (``start()``): the unencrypted accounts' Inboxes, by the names the app
 ///   shows, and the default go to the shared folder whenever an account, a workspace, a name or
-///   the default changes, and when the app becomes active. With a single account, or only
-///   encrypted ones, the file is taken away and the share sheet works as before.
+///   the default changes, and when the app becomes active. With a single account and no default,
+///   or only encrypted ones, the file is taken away and the share sheet works as before. A lost
+///   default (``ServerViewStore/lostCaptureDefault``) keeps it, also with a single account left:
+///   the user picks, and no other Inbox takes its place.
 /// - **Taking them in** (``takeIn(after:)``): a share for the open account goes the usual way.
 ///   One for another account is stored in that account's own database while it stays closed:
 ///   the file is checked first as for the combined lists. The account shares a repository
-///   with timed reminders and capture intents until the next account switch.
+///   with timed reminders and capture intents until the next account switch. What was stored is
+///   sent by that account's own engine, and nothing here waits for the network.
 ///
 /// It never changes which account is open. While another one opens, nothing is stored for an
 /// account that is not open, and ``takeIn(after:)`` returns only once an earlier run has ended:
@@ -28,6 +31,7 @@ public final class ShareCapture {
     private let session: AccountSession
     private let views: ServerViewStore
     private let name: @MainActor (StoredAccount) -> String
+    private let send: @MainActor (IntentTarget) -> Void
 
     private var isWatching = false
     private var isPublishing = false
@@ -48,10 +52,17 @@ public final class ShareCapture {
     ///   - container: the shared folder.
     ///   - views: holds the user's "Default for New Tasks".
     ///   - name: the account's name on this device, as the app shows it.
+    ///   - send: starts sending what was just stored for an account that is not open, and returns
+    ///     at once. The app asks for background time first.
     public init(
         container: SharedContainer, session: AccountSession, views: ServerViewStore,
-        name: @escaping @MainActor (StoredAccount) -> String
+        name: @escaping @MainActor (StoredAccount) -> String,
+        send: (@MainActor (IntentTarget) -> Void)? = nil
     ) {
+        self.send =
+            send ?? { [weak session] target in
+                Task { await session?.sendInactiveCapture(target) }
+            }
         self.container = container
         self.session = session
         self.views = views
@@ -83,8 +94,7 @@ public final class ShareCapture {
         isPublishing = true
         repeat {
             publishAgain = false
-            let update = await session.shareChoices(
-                default: views.views.captureDefault, isDefaultKnown: views.isAvailable, name: name)
+            let update = await session.shareChoices(default: IntentCaptureDefault(views), name: name)
             // Read before the default changed: once more.
             guard !publishAgain else { continue }
             // No suspension since the session was looked at. A write that fails is tried again
@@ -103,7 +113,7 @@ public final class ShareCapture {
         withObservationTracking {
             _ = session.repository as AnyObject?
             _ = (session.account, session.isChangingServer, session.isInTransition, session.isOpeningDatabase)
-            _ = (views.views.captureDefault, views.isAvailable)
+            _ = (views.views.captureDefault, views.lostCaptureDefault, views.isAvailable)
             for account in session.enrolledAccounts { _ = name(account) }
         } onChange: { [weak self] in
             // Called before the change; the task runs after it.
@@ -115,7 +125,8 @@ public final class ShareCapture {
     }
 
     private func followWorkspaces() {
-        let repository = session.enrolledAccounts.count > 1 ? session.repository : nil
+        let isOffered = session.enrolledAccounts.count > 1 || IntentCaptureDefault(views) != .ask
+        let repository = isOffered ? session.repository : nil
         if let repository, followed === repository as AnyObject { return }
         workspaces?.cancel()
         workspaces = nil
@@ -174,16 +185,20 @@ public final class ShareCapture {
             session.closedShareAccount(stored) != nil
         else { return }
         let session = session
-        try? await session.withInactiveRepository(for: stored) { repository in
-            guard session.closedShareAccount(stored) != nil else { return }
+        let changed = try? await session.withInactiveRepository(for: stored) { repository -> IntentTarget? in
+            guard session.closedShareAccount(stored) != nil else { return nil }
             let intake = ExtensionCommandIntake(
                 container: container, accountID: stored.id.rawValue, repository: repository,
                 ledgerFile: closed.folder.extensionCommandLedger, after: openAccountIntake,
                 whileClosed: { [weak session] in session?.closedShareAccount(stored) != nil })
             lastIntake = intake
-            await intake.takeIn()
+            let report = await intake.takeIn()
             intake.close()
+            return report.hasChanges ? IntentTarget(repository: repository, owner: .account(stored.id)) : nil
         }
+        // Also right before a switch, which waits for the shares but never for a server: the switch
+        // ends the exchange, and what was not sent stays in the outbox.
+        if let changed { send(changed) }
     }
 
     /// The accounts with a share that was saved to a picked Inbox.

@@ -33,16 +33,31 @@ public enum IntentCaptureDefault: Hashable, Sendable {
     /// "Ask Every Time".
     case ask
     case inbox(WorkspaceRef)
+    /// There was one, and its account or workspace is gone (``ServerViewStore/lostCaptureDefault``).
+    /// Until the user chooses again, no other Inbox takes its place unasked.
+    case lost
     /// The setting can't be read, so there may be one that is not known.
     case unreadable
 
+    /// The setting as it is now. One that could not be read before is read again first.
     @MainActor
     public init(_ store: ServerViewStore) {
-        guard store.isAvailable else {
+        store.reloadIfNeeded()
+        if !store.isAvailable {
             self = .unreadable
-            return
+        } else if let source = store.views.captureDefault {
+            self = .inbox(source)
+        } else {
+            self = store.lostCaptureDefault ? .lost : .ask
         }
-        self = store.views.captureDefault.map(Self.inbox) ?? .ask
+    }
+
+    /// Whether the user has to say which Inbox is meant, even if there is only one.
+    var isMissing: Bool {
+        switch self {
+        case .ask, .inbox: false
+        case .lost, .unreadable: true
+        }
     }
 }
 
@@ -55,18 +70,24 @@ public enum IntentCaptureRoute: Hashable, Sendable {
 
 /// The destinations of the signed-in accounts at one moment.
 public struct IntentCaptureOptions: Hashable, Sendable {
-    /// The account that is open.
-    public let openOwner: RouteOwner
+    /// The account that is open; `nil` while none is, although others are signed in.
+    public let openOwner: RouteOwner?
     /// The open account's first, then the others in the order of the account list.
     public let destinations: [IntentDestination]
     /// Whether an account that may have an Inbox could not be read, has to sign in again or
     /// never said whether it is encrypted.
     public let isPartial: Bool
+    /// Whether only one account is signed in. Combined Lists is not there then, so its Default for
+    /// New Tasks is set in Settings.
+    public let isSingleAccount: Bool
 
-    public init(openOwner: RouteOwner, destinations: [IntentDestination], isPartial: Bool) {
+    public init(
+        openOwner: RouteOwner?, destinations: [IntentDestination], isPartial: Bool, isSingleAccount: Bool = false
+    ) {
         self.openOwner = openOwner
         self.destinations = destinations
         self.isPartial = isPartial
+        self.isSingleAccount = isSingleAccount
     }
 
     /// The default when it is there, exactly. A default that is not is never replaced, not even
@@ -80,7 +101,7 @@ public struct IntentCaptureOptions: Hashable, Sendable {
             if !isPartial, destinations.count == 1, let only = destinations.first, isOpen(only) {
                 return .store(only)
             }
-        case .unreadable:
+        case .lost, .unreadable:
             break
         }
         return .ask(destinations)

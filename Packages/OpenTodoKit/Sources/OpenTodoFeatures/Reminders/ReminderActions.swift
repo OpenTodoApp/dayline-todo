@@ -346,6 +346,11 @@ public final class ReminderResponseHandler {
     private var hasFollowed = false
     /// The open encrypted account that is not unlocked (``followLocked(_:isDecided:)``).
     private var lockedAccount: AccountID?
+    /// Why ``lockedAccount`` can't be used, for the follow-up.
+    private var lockedReason = ReminderFollowUpRequest.Reason.accountLocked
+    /// Stores what one button changes. An account that is not open closes for a switch only after
+    /// that (``AccountSession``).
+    var storing: @MainActor (@MainActor () async -> Void) async -> Void = { await $0() }
     /// The app has said which account is open, and whether it is unlocked.
     private var isAccountKnown = false
     /// The task to show once ``lockedAccount`` is unlocked: the last one asked for.
@@ -529,6 +534,20 @@ public final class ReminderResponseHandler {
         }
     }
 
+    /// A background button of `account`, which is connected but not open and can't be used now
+    /// (issue #60): it needs a new sign-in, it never said whether it is encrypted, an account
+    /// opens or closes at the moment, or its database can't be opened. Nothing of it is read or
+    /// written, but the system has taken the notification away: a snooze still comes back, without
+    /// a title, and is checked by the next plan that can read the account. Complete says that
+    /// nothing was completed.
+    func handleUnavailable(
+        _ response: ReminderNotificationResponse, of account: AccountID
+    ) async -> ReminderResponseOutcome {
+        lockedReason = .accountUnavailable
+        followLocked(account, isDecided: true)
+        return await handle(response)
+    }
+
     /// A button of `account` while it is not unlocked: nothing of it is read or written.
     private func handleLocked(
         _ action: ReminderNotificationAction, of request: ReminderNotificationRequest, account: AccountID,
@@ -541,7 +560,7 @@ public final class ReminderResponseHandler {
         case .complete:
             await postFollowUp(
                 ReminderFollowUpRequest(
-                    reason: .accountLocked, taskID: request.taskID, title: nil, accountID: account),
+                    reason: lockedReason, taskID: request.taskID, title: nil, accountID: account),
                 for: account)
         case .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning:
             guard let snoozedUntil else { return .ignored(.notReminder) }
@@ -561,7 +580,7 @@ public final class ReminderResponseHandler {
             await reschedule()
             return .snoozed(request.taskID, until: snoozedUntil)
         }
-        return .ignored(.accountLocked)
+        return .ignored(lockedReason == .accountLocked ? .accountLocked : .accountUnavailable)
     }
 
     /// The user confirmed `review` in a window of `owner` (issue #44). The task is read again,
@@ -757,6 +776,18 @@ public final class ReminderResponseHandler {
         }
         // Closed (or another account opened) while the task was read: nothing is written.
         guard current == opening else { return .ignored(.otherAccount) }
+        var refusal: ReminderResponseOutcome?
+        await storing { refusal = await self.store(commands, completing: task, in: repository) }
+        if let refusal { return refusal }
+        await afterCompletion(of: taskID, account: account)
+        return .completed(taskID)
+    }
+
+    /// Stores the completion of `task` and its subtasks; the outcome when the task's own was not
+    /// stored, else `nil`.
+    private func store(
+        _ commands: [Command], completing task: TaskItem, in repository: any Repository
+    ) async -> ReminderResponseOutcome? {
         // The task first; when it is not stored, none of its subtasks is completed (the
         // same rule as the list's checkmark). A subtask that fails stays open.
         for (index, command) in commands.enumerated() {
@@ -777,8 +808,7 @@ public final class ReminderResponseHandler {
                 return .ignored(.notStored)
             }
         }
-        await afterCompletion(of: taskID, account: account)
-        return .completed(taskID)
+        return nil
     }
 
     /// Asks a window about moving the task of `request` to tomorrow; nothing is written. When

@@ -88,9 +88,65 @@ struct IntentCaptureTests {
         #expect(IntentCaptureDefault(store) == .ask)
         store.setCaptureDefault(other.id)
         #expect(IntentCaptureDefault(store) == .inbox(other.id))
-        // The account is gone, so its default is too.
+        // The account is gone, so its default is too. Nobody chose Ask Every Time.
         store.reconcile(accounts: [])
+        #expect(IntentCaptureDefault(store) == .lost)
+        store.setCaptureDefault(nil)
         #expect(IntentCaptureDefault(store) == .ask)
+    }
+
+    @Test("A lost or unreadable default is asked about, also when one Inbox is left", arguments: [false, true])
+    func missingSetting(isSingle: Bool) {
+        for preference in [IntentCaptureDefault.lost, .unreadable] {
+            for destinations in [[.inbox(open)], [.openProtectedAccount], [.inbox(open), .inbox(other)], []]
+                as [[IntentDestination]]
+            {
+                let options = IntentCaptureOptions(
+                    openOwner: open.id.owner, destinations: destinations, isPartial: false, isSingleAccount: isSingle)
+                #expect(options.route(for: preference) == .ask(destinations))
+            }
+        }
+    }
+
+    @Test("While no account is open only the exact default needs no question")
+    func nobodyOpen() {
+        let options = IntentCaptureOptions(openOwner: nil, destinations: [.inbox(other)], isPartial: false)
+        #expect(options.route(for: .inbox(other.id)) == .store(.inbox(other)))
+        for preference in [IntentCaptureDefault.ask, .lost, .unreadable, .inbox(open.id)] {
+            #expect(options.route(for: preference) == .ask([.inbox(other)]))
+        }
+    }
+
+    @Test("A setting that could not be read is read again, and an account that is gone since is lost, not no choice")
+    @MainActor
+    func readAgain() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("server-views.json")
+        func account(_ id: String) throws -> StoredAccount {
+            StoredAccount(
+                id: AccountID(rawValue: id),
+                account: SignedInAccount(
+                    server: try ServerAddress(parsing: "https://\(id).example.com"), connectionMode: .tunnelOnly,
+                    userID: "user", encryptionEnabled: false),
+                signedInAt: Date(timeIntervalSince1970: 0))
+        }
+        let written = ServerViewStore(fileURL: file)
+        written.reconcile(accounts: [try account("open"), try account("other")])
+        written.setCaptureDefault(other.id)
+        let readable = try Data(contentsOf: file)
+        for (accounts, expected) in [
+            ([try account("open"), try account("other")], IntentCaptureDefault.inbox(other.id)),
+            ([try account("open")], .lost),
+        ] {
+            try Data("locked".utf8).write(to: file)
+            let store = ServerViewStore(fileURL: file)
+            store.reconcile(accounts: accounts)
+            #expect(IntentCaptureDefault(store) == .unreadable)
+            try readable.write(to: file)
+            #expect(IntentCaptureDefault(store) == expected)
+        }
     }
 
     @Test("The question gives every Inbox a text of its own, a page at a time")

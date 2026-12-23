@@ -8,8 +8,9 @@ import OpenTodoModel
 ///
 /// Posted at once, only for the outcomes the user can understand and act on: a repeating task
 /// whose occurrence needs a connection (``Reason/needsConnection``), a notification whose
-/// occurrence has moved on (``Reason/occurrenceMoved``), and an encrypted account that is not
-/// unlocked (``Reason/accountLocked``). Nothing is retried in the background: opening the task
+/// occurrence has moved on (``Reason/occurrenceMoved``), an encrypted account that is not
+/// unlocked (``Reason/accountLocked``), and an account that is not open and can't be used now
+/// (``Reason/accountUnavailable``). Nothing is retried in the background: opening the task
 /// and completing it there is the way to try again. Tapping the follow-up, or its Open
 /// button (the time reminders' Open-only category, ``category``), opens the task.
 public struct ReminderFollowUpRequest: Hashable, Sendable {
@@ -30,6 +31,10 @@ public struct ReminderFollowUpRequest: Hashable, Sendable {
         /// The account is encrypted and was not unlocked since the app started (issue #81).
         /// Nothing was read or written.
         case accountLocked = "account-locked"
+        /// The account is not open, and its data can't be used now: it needs a new sign-in, it
+        /// never said whether it is encrypted, or its database can't be opened (issue #60).
+        /// Nothing was read or written.
+        case accountUnavailable = "account-unavailable"
     }
 
     public var reason: Reason

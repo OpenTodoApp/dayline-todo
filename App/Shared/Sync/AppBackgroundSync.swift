@@ -15,6 +15,9 @@ import AppKit
 /// - **iPhone:** asks for the next background runs at launch, when an account opens and
 ///   on the way to the background, where it also sends the pending changes, if there are
 ///   any, inside `UIApplication.beginBackgroundTask` (``BackgroundFlush``).
+/// - **Accounts that are not open (issue #60):** they have no live stream. When the app
+///   becomes active, when an account opens and about every 5 minutes, all of them are refreshed
+///   while reminders are scheduled here, else only those with something to send.
 /// - **Mac:** the app keeps running when its last window closes (its app delegate does not
 ///   say otherwise), and so do the live-updates stream, the network path
 ///   observer and these two: the 5 min poll and the sync on wake from sleep.
@@ -89,12 +92,10 @@ final class AppBackgroundSync {
         guard let session, session.hasOtherReminderAccounts else { return }
         reminderRefresh = Task {
             await session.waitUntilOpened()
-            let reminders = AppReminders.shared.coordinator
-            guard !Task.isCancelled, reminders.settings.preferences.isEnabled else { return }
-            await reminders.settings.refreshAuthorization()
-            guard !Task.isCancelled, reminders.settings.schedulesReminders else { return }
-            await session.refreshConnectedReminders()
             guard !Task.isCancelled else { return }
+            let reminders = AppReminders.shared.coordinator
+            await session.refreshInactiveAccounts(for: reminders.settings)
+            guard !Task.isCancelled, reminders.settings.schedulesReminders else { return }
             await reminders.rescheduleNow()
         }
     }

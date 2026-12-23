@@ -1,3 +1,4 @@
+import OpenTodoCredentials
 import OpenTodoDesignSystem
 import OpenTodoFeatures
 import OpenTodoModel
@@ -256,7 +257,8 @@ private struct CombinedLists: View {
             visible.contains { server in
                 server.status != .active || results.answer(of: server, to: request)?.isUnavailable != false
             } || !(store.views.selectedView?.sources.isSubset(of: Set(ids)) ?? true)
-        let suggested = store.views.initialInbox(in: ids, partial: partial)
+        // A lost default says that another Inbox was meant, also when only one is left.
+        let suggested = store.lostCaptureDefault ? nil : store.views.initialInbox(in: ids, partial: partial)
         let choices = Group {
             Section {
                 ForEach(options) { option in
@@ -700,6 +702,85 @@ private struct CombinedCalendar: View {
                 }
             }
             .calendarEventDays(events, through: end)
+        }
+    }
+}
+
+/// Default for New Tasks while a single account is signed in (issue #60). Combined Lists, where it
+/// is chosen otherwise, is not there then, but Siri, Shortcuts and the share sheet still follow it:
+/// it may be another workspace of this account, or was lost with the account that signed out.
+/// Shown only then, so nothing changes for anybody who never set one.
+struct SingleAccountDefaultSection: View {
+    @Environment(\.serverAccounts) private var accounts
+    /// The account's Inboxes; `nil` until they were read, and while its data can't be.
+    @State private var inboxes: [IntentInbox]?
+    /// Keeps the section on screen after Ask Every Time was chosen in it.
+    @State private var wasNeeded = false
+
+    var body: some View {
+        if let accounts, let session = accounts.session, let account = session.account,
+            session.enrolledAccounts.count == 1
+        {
+            let store = accounts.serverViews
+            let isNeeded = store.lostCaptureDefault || store.views.captureDefault != nil
+            if isNeeded || wasNeeded {
+                Section {
+                    picker(of: store)
+                        .task(id: session.repository.map { ObjectIdentifier($0 as AnyObject) }) {
+                            wasNeeded = true
+                            inboxes = nil
+                            guard let workspaces = session.repository?.workspaces() else { return }
+                            for await _ in workspaces {
+                                inboxes = await Self.offered(by: account.id, in: session)
+                            }
+                        }
+                }
+            }
+        }
+    }
+
+    private func picker(of store: ServerViewStore) -> some View {
+        let chosen = choice(in: store)
+        return Picker(selection: Binding(get: { choice(in: store) }, set: { choose($0, in: store) })) {
+            Text("Ask Every Time", tableName: "Servers").tag(IntentCaptureDefault.ask)
+            ForEach(inboxes ?? [], id: \.id) { inbox in
+                (inbox.workspace.map { WorkspaceText.name(of: $0) } ?? Text("Inbox", tableName: "Servers"))
+                    .tag(IntentCaptureDefault.inbox(inbox.id))
+            }
+            if chosen == .lost {
+                Text("Unavailable", tableName: "Servers").tag(IntentCaptureDefault.lost)
+            } else if inboxes == nil, chosen != .ask {
+                Text(verbatim: "…").tag(chosen)
+            }
+        } label: {
+            Text("Default for New Tasks", tableName: "Servers")
+        }
+        .accessibilityIdentifier("settings-capture-default")
+    }
+
+    /// A default that is not among the Inboxes shows as unavailable, never as Ask Every Time.
+    private func choice(in store: ServerViewStore) -> IntentCaptureDefault {
+        if store.lostCaptureDefault { return .lost }
+        guard let source = store.views.captureDefault else { return .ask }
+        return inboxes?.contains { $0.id == source } ?? true ? .inbox(source) : .lost
+    }
+
+    private func choose(_ choice: IntentCaptureDefault, in store: ServerViewStore) {
+        switch choice {
+        case .ask: store.setCaptureDefault(nil)
+        case let .inbox(source): store.setCaptureDefault(source)
+        case .lost, .unreadable: break
+        }
+    }
+
+    /// The same Inboxes Add Task offers, `nil` when they can't be read now. An encrypted account
+    /// has none to choose.
+    private static func offered(by account: AccountID, in session: AccountSession) async -> [IntentInbox]? {
+        guard let repository = session.repository else { return nil }
+        let target = IntentTarget(repository: repository, owner: .account(account))
+        let options = try? await session.intentDestinations(for: target, preference: .lost)
+        return options?.destinations.compactMap { destination in
+            if case let .inbox(inbox) = destination { inbox } else { nil }
         }
     }
 }

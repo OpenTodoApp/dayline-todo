@@ -85,6 +85,12 @@ extension LiveRepository {
 }
 
 extension LiveRepository {
+    /// Whether a change waits to be sent in the database of an ordinary account that is not open.
+    /// Read-only, without opening the account (``ServerListSnapshot/hasSendableOps(fileURL:userID:)``).
+    package static func hasChangesToSend(at file: URL, user: String) async -> Bool {
+        await ServerListSnapshot.hasSendableOps(fileURL: file, userID: user)
+    }
+
     /// No live client, credentials, sync engine or writable repository is created.
     package typealias CachedQuery = ServerListQuery
 

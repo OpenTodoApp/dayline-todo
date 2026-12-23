@@ -367,6 +367,25 @@ struct ReminderAccountsTests {
 
     // MARK: - Encrypted accounts (issue #81)
 
+    @Test("The open account's database can't be opened at launch: its notifications stay, and the others are planned")
+    func openDatabaseUnavailable() async {
+        center.setPending([PendingReminderNotification(notification(of: alpha))])
+        await center.addSnooze(snooze(of: alpha))
+        session.sources = [beta: AccountCopy(copy(of: "Beta", at: [20]))]
+        // As `AppReminders.connectedAccountsChanged` does: no source, and alpha is still signed in.
+        await open(nil)
+        #expect(pending(of: alpha).map(\.reminderID) == ["r10"])
+        #expect(snoozes(of: alpha).count == 1)
+        #expect(pending(of: beta).map(\.reminderID) == ["r20"])
+
+        // It opens after a retry: its own plan replaces what was left, once.
+        await open(alpha, AccountCopy(copy(of: "Alpha", at: [10, 30])))
+        #expect(pending(of: alpha).map(\.reminderID) == ["r10", "r30"])
+        #expect(pending(of: alpha).first?.title == "Task of Alpha")
+        #expect(snoozes(of: alpha).count == 1)
+        #expect(pending(of: beta).map(\.reminderID) == ["r20"])
+    }
+
     @Test("A locked account keeps only what names nothing, and nothing new is scheduled for it")
     func locked() async {
         center.setPending([

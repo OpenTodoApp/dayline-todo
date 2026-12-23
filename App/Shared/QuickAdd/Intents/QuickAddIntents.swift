@@ -22,10 +22,9 @@ import OpenTodoRepository
 /// ("Added “Buy milk” for Friday …", ``Destination/unnamedProject``), and the project picker
 /// offers no projects (``ProjectEntityQuery/suggestions(from:)``).
 ///
-/// Without a project the task goes to the Inbox chosen as Default for New Tasks while several
-/// accounts are signed in, also to one of an account that is not open. Where nothing says which
-/// Inbox is meant it asks, or says what to set, and never picks one
-/// (``destination(of:for:through:ask:)``).
+/// Without a project the task goes to the Inbox chosen as Default for New Tasks, also to one of an
+/// account that is not open, and also while no account is. Where nothing says which Inbox is meant
+/// it asks, or says what to set, and never picks one (``destination(of:for:through:ask:)``).
 ///
 /// In an encrypted account (issue #81) it adds only while the session and the device are
 /// unlocked, and says "Task added.": the answer can stay on screen, in Siri's history or in
@@ -103,13 +102,19 @@ struct AddTaskIntent: AppIntent {
         // Signed out: no account to keep the task in. Signed in, but its data can't be
         // opened right now: Siri says that instead (December 2026 audit, D-3).
         let target: IntentTarget
+        let start = bridge.moment
         do {
             target = try await bridge.requiredTarget()
         } catch {
-            guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                throw AddTaskIntentError.emptyTitle
+            let draft = TaskDraft(title: title, due: due)
+            guard draft.canSave else { throw AddTaskIntentError.emptyTitle }
+            // Another account may still be signed in (issue #60).
+            guard projectIdentifier == nil, let capture = bridge.capture, bridge.hasNoOpenAccount(since: start),
+                let inbox = try await destinationWithoutOpenAccount(of: capture, through: bridge, ask: ask)
+            else { throw error }
+            return try await store(draft, in: inbox, of: capture, for: nil, through: bridge) {
+                bridge.hasNoOpenAccount(since: start)
             }
-            throw error
         }
         // A project picked in another account (or stored without one by an earlier build)
         // is never looked up here, where another project can have its ID (issue #60).
@@ -124,7 +129,9 @@ struct AddTaskIntent: AppIntent {
             guard draft.canSave else { throw AddTaskIntentError.emptyTitle }
             // `nil`: the open account as with a single one, which the rest of this does.
             if let inbox = try await destination(of: capture, for: target, through: bridge, ask: ask) {
-                return try await store(draft, in: inbox, of: capture, for: target, through: bridge)
+                return try await store(draft, in: inbox, of: capture, for: target, through: bridge) {
+                    target.isSame(as: bridge.intentTarget)
+                }
             }
         }
         // Issue #81: nothing is stored while the account is locked or its state unknown.
@@ -159,27 +166,43 @@ struct AddTaskIntent: AppIntent {
         return Added(target: target, draft: draft, projectName: projectName, withholdsContent: withholdsContent)
     }
 
-    /// The Inbox a task without a project goes to while several accounts are signed in (issue
-    /// #60): the default, exactly, whichever account is open; else the only one there is, if it
-    /// is the open account's (``IntentCaptureOptions/route(for:)``); else the one the user picks
-    /// now. A default whose account or workspace can't be used is never replaced silently.
+    /// The Inboxes there are, with the default they were read for. Neither is there where there is
+    /// nothing to choose.
+    @MainActor
+    private static func options(
+        of capture: IntentCapture, for target: IntentTarget?
+    ) async throws -> (IntentCaptureOptions, IntentCaptureDefault)? {
+        while true {
+            let preference = capture.preference()
+            let options: IntentCaptureOptions?
+            do {
+                options = try await capture.options(target, preference)
+            } catch {
+                throw AddTaskIntentError.notSaved
+            }
+            // The user may have changed it meanwhile.
+            guard capture.preference() == preference else { continue }
+            return options.map { ($0, preference) }
+        }
+    }
+
+    /// The Inbox a task without a project goes to while several accounts are signed in, or a
+    /// default was set (issue #60): the default, exactly, whichever account is open; else the only
+    /// one there is, if it is the open account's (``IntentCaptureOptions/route(for:)``); else the
+    /// one the user picks now. A default whose account or workspace can't be used is never
+    /// replaced silently.
     ///
     /// - Returns: `nil` for the open account's own Inbox as Add Task always used it: with a
-    ///   single account, and in a protected one (issue #81), whose session decides afterwards.
+    ///   single account and no default, and in a protected one (issue #81), whose session decides
+    ///   afterwards.
     /// - Throws: ``AddTaskIntentError/destinationRequired`` where nobody can be asked, and
     ///   ``AddTaskIntentError/noDestinationChosen`` without an answer.
     @MainActor
     private static func destination(
         of capture: IntentCapture, for target: IntentTarget, through bridge: QuickAddIntentBridge, ask: InboxQuestion?
     ) async throws -> IntentInbox? {
-        let options: IntentCaptureOptions
-        do {
-            guard let found = try await capture.options(target) else { return nil }
-            options = found
-        } catch {
-            throw AddTaskIntentError.notSaved
-        }
-        switch options.route(for: capture.preference()) {
+        guard let (options, preference) = try await options(of: capture, for: target) else { return nil }
+        switch options.route(for: preference) {
         case let .store(.inbox(inbox)):
             return inbox
         case .store(.openProtectedAccount):
@@ -188,38 +211,82 @@ struct AddTaskIntent: AppIntent {
             // While the open account can't be used, no other one is offered in its place.
             try await bridge.requireVerifiedWrites(in: target)
             guard !destinations.isEmpty else { throw AddTaskIntentError.notSaved }
-            guard let ask, bridge.mayAskForInbox else { throw AddTaskIntentError.destinationRequired }
-            for page in InboxChoicePage.pages(
-                of: destinations, avoiding: otherChoices, label: { Self.label(of: $0, through: bridge) })
-            {
-                guard bridge.mayAskForInbox else { throw AddTaskIntentError.destinationRequired }
-                switch try await ask(page) {
-                case let .destination(.inbox(inbox))?: return inbox
-                case .destination(.openProtectedAccount)?: return nil
-                case .more?: continue
-                case nil: throw AddTaskIntentError.noDestinationChosen
-                }
+            let nobodyToAsk: AddTaskIntentError =
+                options.isSingleAccount ? .defaultRequired : .destinationRequired
+            switch try await pick(from: destinations, through: bridge, ask: ask, orThrow: nobodyToAsk) {
+            case let .inbox(inbox): return inbox
+            case .openProtectedAccount: return nil
             }
-            throw AddTaskIntentError.noDestinationChosen
         }
     }
 
+    /// ``destination(of:for:through:ask:)`` while no account is open but others are signed in: the
+    /// default, exactly, or the one the user picks now. A single Inbox is not the obvious one
+    /// then. While an account is chosen whose data can't be opened, only the default counts: no
+    /// other account is offered in its place.
+    ///
+    /// - Returns: `nil` when there is none; the intent then says why no account is open.
+    @MainActor
+    private static func destinationWithoutOpenAccount(
+        of capture: IntentCapture, through bridge: QuickAddIntentBridge, ask: InboxQuestion?
+    ) async throws -> IntentInbox? {
+        guard let (options, preference) = try? await options(of: capture, for: nil) else { return nil }
+        switch options.route(for: preference) {
+        case let .store(.inbox(inbox)):
+            return inbox
+        case .store(.openProtectedAccount):
+            return nil
+        case let .ask(destinations):
+            guard bridge.isAccountDataPending?() != true, !destinations.isEmpty, ask != nil, bridge.mayAskForInbox
+            else { return nil }
+            let picked = try await pick(
+                from: destinations, through: bridge, ask: ask, orThrow: AddTaskIntentError.noDestinationChosen)
+            guard case let .inbox(inbox) = picked else { return nil }
+            return inbox
+        }
+    }
+
+    /// Asks on screen which of `destinations` is meant.
+    /// - Throws: `nobodyToAsk` where nobody can be asked, and
+    ///   ``AddTaskIntentError/noDestinationChosen`` without an answer.
+    @MainActor
+    private static func pick(
+        from destinations: [IntentDestination], through bridge: QuickAddIntentBridge, ask: InboxQuestion?,
+        orThrow nobodyToAsk: AddTaskIntentError
+    ) async throws -> IntentDestination {
+        guard let ask, bridge.mayAskForInbox else { throw nobodyToAsk }
+        for page in InboxChoicePage.pages(
+            of: destinations, avoiding: otherChoices, label: { Self.label(of: $0, through: bridge) })
+        {
+            guard bridge.mayAskForInbox else { throw nobodyToAsk }
+            switch try await ask(page) {
+            case let .destination(destination)?: return destination
+            case .more?: continue
+            case nil: throw AddTaskIntentError.noDestinationChosen
+            }
+        }
+        throw AddTaskIntentError.noDestinationChosen
+    }
+
     /// Stores `draft` in `inbox` and nowhere else. The account session checks the account, its
-    /// access and the workspace again, and the open account must still be the one the intent
-    /// started with.
+    /// access and the workspace again.
+    /// - Parameters:
+    ///   - target: The open account; `nil` while none is.
+    ///   - isUnchanged: Whether the account the intent started with is still open, or still none.
     @MainActor
     private static func store(
-        _ draft: TaskDraft, in inbox: IntentInbox, of capture: IntentCapture, for target: IntentTarget,
-        through bridge: QuickAddIntentBridge
+        _ draft: TaskDraft, in inbox: IntentInbox, of capture: IntentCapture, for target: IntentTarget?,
+        through bridge: QuickAddIntentBridge, while isUnchanged: @escaping @MainActor () -> Bool
     ) async throws -> Added {
-        let isOpen = inbox.id.owner == target.owner
+        let open = target.flatMap { $0.owner == inbox.id.owner ? $0 : nil }
         do {
             let stored = try await capture.store(draft, inbox, target) {
-                isOpen ? bridge.allowsWrites(in: target) : target.isSame(as: bridge.intentTarget)
+                open.map { bridge.allowsWrites(in: $0) } ?? isUnchanged()
             }
             return Added(
                 target: stored, draft: draft, projectName: nil,
-                withholdsContent: isOpen && bridge.withholdsContent(of: target), isInClosedAccount: !isOpen)
+                withholdsContent: open.map { bridge.withholdsContent(of: $0) } ?? false,
+                isInClosedAccount: open == nil)
         } catch {
             throw AddTaskIntentError.notSaved
         }
@@ -354,6 +421,9 @@ enum AddTaskIntentError: Error, CustomLocalizedStringResourceConvertible {
     /// Several Inboxes, or a default that can't be used, and nobody to ask: the device is locked
     /// (issue #60). It says what to set and names no account.
     case destinationRequired
+    /// ``destinationRequired`` with a single account left, where Combined Lists is not there: its
+    /// Default for New Tasks was lost, or is another workspace that can't be used.
+    case defaultRequired
     /// The question which Inbox is meant ended without an answer.
     case noDestinationChosen
 
@@ -368,6 +438,10 @@ enum AddTaskIntentError: Error, CustomLocalizedStringResourceConvertible {
         case .destinationRequired:
             LocalizedStringResource(
                 "The task needs a destination. Set Default for New Tasks in Combined Lists, or pick a project.",
+                table: "QuickAdd")
+        case .defaultRequired:
+            LocalizedStringResource(
+                "The task needs a destination. Set Default for New Tasks in Dayline’s settings, or pick a project.",
                 table: "QuickAdd")
         case .noDestinationChosen:
             LocalizedStringResource("No task was added.", table: "QuickAdd")

@@ -62,6 +62,8 @@ final class AppReminders {
 
     private let delegate: ReminderNotificationDelegate
     private var isConnected = false
+    /// The coordinator was told which account is open, or that its data can't be opened.
+    private var hasFollowed = false
     private var session: AccountSession?
     private var repository: (any Repository)?
     /// What notifications may show and do (issue #81); everything until the account session
@@ -233,7 +235,23 @@ final class AppReminders {
 
     /// Another account than the open one changed: it signed in or out, needs a new sign-in, or
     /// can or cannot be read any more. ``follow(_:session:)`` includes this.
-    func connectedAccountsChanged() { coordinator.connectedAccountsChanged() }
+    ///
+    /// The open account's database may fail to open at launch (issue #28). ``follow(_:session:)``
+    /// is not called then, because nothing of that account may be taken away. The others are
+    /// planned all the same, from here on, and the open account's own notifications stay as they
+    /// are until its database opens.
+    func connectedAccountsChanged() {
+        if !hasFollowed, let session, session.databaseUnavailable != nil, let open = session.account {
+            hasFollowed = true
+            // One without encryption keeps its titles. Of any other only what names nothing stays.
+            let kept = session.contentExposure == .allowed ? nil : open.id
+            coordinator.setHidesTitles(kept != nil, keepingContentFreeOf: kept)
+            let holders = ReminderCoordinator.snoozeHolders(in: session, disclosesOpenAccount: kept == nil)
+            coordinator.follow(
+                nil, holdingSnoozesOf: holders, heldIn: HeldSnoozeFiles(session: session), keepingContentFreeOf: kept)
+        }
+        coordinator.connectedAccountsChanged()
+    }
 
     /// The account's repository changed. The notifications of an account that is not connected
     /// any more are removed, and the time reminders of the others stay; the team notifications,
@@ -241,6 +259,7 @@ final class AppReminders {
     /// notifications went but that stays signed in gets its snoozes back once its data can be
     /// read, also after a restart of the app.
     func follow(_ repository: (any Repository)?, session: AccountSession?) {
+        hasFollowed = true
         let previous = granted
         self.repository = repository
         followedSession = session

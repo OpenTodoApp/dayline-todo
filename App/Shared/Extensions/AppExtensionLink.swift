@@ -163,9 +163,11 @@ final class AppExtensionLink {
     /// account only.
     func connect(session: AccountSession, views: ServerViewStore) {
         guard shareCapture == nil, let container = AppGroup.container else { return }
-        let capture = ShareCapture(container: container, session: session, views: views) { account in
-            ServerFavorites.shared.displayName(for: account)
-        }
+        let capture = ShareCapture(
+            container: container, session: session, views: views,
+            name: { ServerFavorites.shared.displayName(for: $0) },
+            // With background time on iPhone. A switch never waits for it.
+            send: { AppIntentBridge.shared.syncAfterWrite(to: $0) })
         shareCapture = capture
         capture.start()
     }
