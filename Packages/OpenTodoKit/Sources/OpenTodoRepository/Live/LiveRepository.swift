@@ -1312,6 +1312,10 @@ public actor LiveRepository: Repository {
             // this final check in the same transaction as the outbox write.
             switch command {
             case let .create(_, task):
+                // Undo and the Trash bring a deleted task back, and neither comes this way. A
+                // create over a deleted task was delivered again, such as a share the intake
+                // could not note as taken in (issue #81): the task stays deleted.
+                if current?.isDeleted == true { throw CommandError.taskAlreadyExists(task.id) }
                 // Without an approval the encrypted shared outbox cannot authorize a parent
                 // relationship. Refuse the entire write before a child can block the rest of
                 // the queue. An approval checks every parent again when it is recorded below.

@@ -50,8 +50,8 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
 /// - a command taken in before is recognised by the ledger and only its file is removed;
 /// - should the app stop between performing and recording, the repository recognises the
 ///   repeated command ID while its ops are queued, a created task by its task ID (generated
-///   in the extension), a completion by the task being completed already, and a reopen
-///   (audit G-3) by the task being open already;
+///   in the extension), also once the user deleted it, a completion by the task being
+///   completed already, and a reopen (audit G-3) by the task being open already;
 /// - a command that could not be stored stays queued, and so do the ones after it, so the
 ///   commands are applied in the order they were made;
 /// - the ledger lists only commands taken in completely, and the file goes only after the
@@ -425,6 +425,14 @@ public actor ExtensionCommandIntake {
             do {
                 // Created by an earlier intake (the ID was generated in the extension).
                 if try await repository.currentTask(taskID) != nil { return .nothingToDo }
+                // Created then and out of sight since: deleted by the user, or purged. Outcomes
+                // are kept for a while only; the repository itself refuses to create a task that
+                // it still holds as deleted (`taskAlreadyExists`).
+                switch try await repository.commandSyncStateSnapshot(command.id) {
+                case .pending, .sent, .confirmed, .failed, .cancelled: return .nothingToDo
+                // Refused by the server: the share may be all that is left of its text.
+                case .unknown, .rejected: break
+                }
                 if command.source == .share, !draft.fieldsTooLongToSync(maximumBytes: maximumTextBytes).isEmpty {
                     return .needsEditing
                 }
