@@ -53,8 +53,9 @@ struct SharedMove: Sendable {
 /// a pull that changed nothing about the originals. Otherwise they are dropped and the
 /// originals stay (``GuardedDeletions``).
 ///
-/// Copies whose upload got no answer stay queued. If the destination is then lost or gets another
-/// owner, they wait there alone and everything else syncs (``RevokedMoveCopies``).
+/// Copies, deletions and restored originals whose upload got no answer stay queued. If their project
+/// is then lost or gets another owner, they wait there alone and everything else syncs
+/// (``RevokedMoveCopies``).
 extension LiveRepository {
     /// Whether `command` moves a task from one shared project to another.
     static func isMoveBetweenSharedProjects(
@@ -286,6 +287,7 @@ extension LiveRepository {
             try SharedIntentLedger.record(
                 ops.map(\.id), in: move.source.projectID.rawValue, origin: .shared, account: move.account,
                 at: restoredAt, tx: tx)
+            try RevokedMoveCopies.recordStep(undo.restoreID, in: tx)
             return try tx.syncCheckpoint().generation
         }
 
@@ -401,6 +403,7 @@ extension LiveRepository {
             of: writes, command: command, from: WithdrawalSource(projectID: end.projectID, ownerID: end.ownerID),
             account: account, at: now, in: tx)
         try GuardedDeletions.record(command, keeping: kept, in: tx)
+        try RevokedMoveCopies.recordStep(command, in: tx)
         return writes
     }
 
