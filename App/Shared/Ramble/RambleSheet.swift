@@ -5,6 +5,8 @@ import SwiftUI
 
 #if os(iOS)
 import UIKit
+#elseif os(macOS)
+import AppKit
 #endif
 
 /// Ramble on iPhone, iPad and Mac (issue #11, docs/ramble.md): say or type what there is to do,
@@ -21,6 +23,7 @@ struct RambleSheet: View {
     @Environment(\.scenePhase) private var scenePhase
     #if os(macOS)
     @Environment(\.appearsActive) private var appearsActive
+    @State private var presence = RambleMacPresence()
     #endif
 
     /// The sheet at the stage `model` is in.
@@ -67,6 +70,8 @@ struct RambleSheet: View {
         #if os(macOS)
         // Back from System Settings.
         .onChange(of: appearsActive) { if appearsActive { model.readPermission() } }
+        // Locked, asleep or behind another app: the scene phase alone doesn't say so.
+        .onAppear { presence.follow(model, isActive: NSApplication.shared.isActive) }
         #endif
         #if os(iOS)
         // Talking doesn't touch the screen, and locking it ends the recording.
@@ -86,6 +91,8 @@ struct RambleSheet: View {
             model.end()
             #if os(iOS)
             UIApplication.shared.isIdleTimerDisabled = false
+            #else
+            presence.stop()
             #endif
         }
     }

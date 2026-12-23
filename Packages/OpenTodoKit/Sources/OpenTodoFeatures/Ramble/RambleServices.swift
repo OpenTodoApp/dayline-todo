@@ -1,5 +1,6 @@
 import Foundation
 import OpenTodoModel
+import Synchronization
 
 /// Turns a note into tasks, or says why it can't. The app passes one that asks the on-device
 /// model; ``linesOnly`` is for sample data and wherever there is none.
@@ -40,7 +41,8 @@ public struct RambleProposer: Sendable {
 /// Turns speech into text on the device. The app passes one over the system's on-device
 /// transcription; ``unavailable`` is for sample data, which never asks for the microphone.
 ///
-/// It keeps no audio: what the microphone hears goes to the transcription and is gone.
+/// It keeps no audio: what the microphone hears goes to the transcription and is gone. One value is
+/// one microphone: every Ramble that uses it takes turns (``record(in:waiting:sleep:)``).
 public struct RambleSpeech: Sendable {
     public enum Permission: Hashable, Sendable {
         case undetermined
@@ -68,9 +70,10 @@ public struct RambleSpeech: Sendable {
     public struct Recording: Sendable {
         /// Ends once the last words are final, or throws when the recording broke off.
         let updates: AsyncThrowingStream<Update, any Error>
-        /// Turns the microphone off and finishes what was heard; `updates` ends after it.
+        /// Turns the microphone off and finishes what was heard; `updates` ends after it. The
+        /// microphone is off when it returns, also when it was stopped or cancelled before.
         let stop: @Sendable () async -> Void
-        /// Turns the microphone off and drops everything.
+        /// Turns the microphone off and drops everything. The microphone is off when it returns.
         let cancel: @Sendable () async -> Void
 
         public init(
@@ -90,8 +93,9 @@ public struct RambleSpeech: Sendable {
     let requestPermission: @Sendable () async -> Bool
     /// Downloads the speech model when it is missing.
     let prepare: @Sendable (Locale) async throws -> Void
-    /// Turns the microphone on.
-    let start: @Sendable (Locale) async throws -> Recording
+    /// Turns the microphone on. It is off again when this throws.
+    private let start: @Sendable (Locale) async throws -> Recording
+    private let turns = RambleMicrophoneTurns()
 
     public init(
         languages: @escaping @Sendable () async -> [Locale],
@@ -114,6 +118,37 @@ public struct RambleSpeech: Sendable {
         languages: { [] }, readiness: { _ in .unsupported }, permission: { .denied }, requestPermission: { false },
         prepare: { _ in }, start: { _ in throw CancellationError() })
 
+    /// Turns the microphone on once it is off for every earlier recording, whichever sheet or
+    /// window that belongs to. One that still runs is stopped and keeps its words, as when
+    /// another app takes the microphone.
+    /// - Throws: ``RambleTimeout`` when the microphone isn't off after `limit`; this recording
+    ///   doesn't start then.
+    func record(
+        in language: Locale, waiting limit: Duration, sleep: @escaping @Sendable (Duration) async throws -> Void
+    ) async throws -> Recording {
+        let (turn, earlier) = turns.next()
+        do {
+            if let earlier {
+                try await RambleDeadline.run(limit, sleep: sleep) { await earlier.giveUp() }
+            }
+            let recording = try await start(language)
+            turn.began(stop: recording.stop)
+            return Recording(
+                updates: recording.updates,
+                stop: {
+                    await recording.stop()
+                    turn.end()
+                },
+                cancel: {
+                    await recording.cancel()
+                    turn.end()
+                })
+        } catch {
+            turn.end()
+            throw error
+        }
+    }
+
     /// The language to start with: the first of `preferred` that is offered, in its own region
     /// when there is one. `nil` when none is, so the user picks.
     static func language(for preferred: [Locale], among offered: [Locale]) -> Locale? {
@@ -124,6 +159,60 @@ public struct RambleSpeech: Sendable {
             }
         }
         return nil
+    }
+}
+
+/// Lets one recording at a time have the microphone. On iPhone and iPad they share the audio
+/// session, so a microphone that goes off late would take the next recording's with it; anywhere,
+/// two recordings would both hear what is said for one.
+private final class RambleMicrophoneTurns: Sendable {
+    /// One recording's turn, from before its microphone goes on until it is off.
+    final class Turn: Sendable {
+        /// Turns the running recording's microphone off; `nil` before it runs and after its end.
+        private let stop = Mutex<(@Sendable () async -> Void)?>(nil)
+        private let ended: AsyncStream<Void>.Continuation
+        /// Done when the microphone is off for this recording and every one before it.
+        private let isOff: Task<Void, Never>
+
+        init(after earlier: Turn?) {
+            let (end, ended) = AsyncStream.makeStream(of: Void.self)
+            self.ended = ended
+            isOff = Task {
+                await earlier?.isOff.value
+                for await _ in end {}
+            }
+        }
+
+        func began(stop: @escaping @Sendable () async -> Void) {
+            self.stop.withLock { $0 = stop }
+        }
+
+        /// The microphone is off, or never went on. More than once does nothing.
+        func end() {
+            stop.withLock { $0 = nil }
+            ended.finish()
+        }
+
+        /// Stops the recording if it runs, and returns when the microphone is off.
+        func giveUp() async {
+            if let stop = stop.withLock({ $0 }) {
+                await stop()
+                end()
+            }
+            await isOff.value
+        }
+    }
+
+    private let latest = Mutex<Turn?>(nil)
+
+    /// A new turn, and the one that has to end first.
+    func next() -> (turn: Turn, earlier: Turn?) {
+        latest.withLock { latest in
+            let earlier = latest
+            let turn = Turn(after: earlier)
+            latest = turn
+            return (turn, earlier)
+        }
     }
 }
 

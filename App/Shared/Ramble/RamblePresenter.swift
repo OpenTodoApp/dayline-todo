@@ -13,15 +13,18 @@ final class RamblePresenter {
     @ObservationIgnored var accountIsCurrent: @MainActor () -> Bool = { true }
 
     @ObservationIgnored private let lists: TaskLists
+    @ObservationIgnored private let speech: RambleSpeech
     @ObservationIgnored private var opening: Task<Void, Never>?
 
-    init(lists: TaskLists) {
+    /// - Parameter speech: Tests pass one without a microphone.
+    init(lists: TaskLists, speech: RambleSpeech = .onDevice) {
         self.lists = lists
+        self.speech = speech
     }
 
     func open() {
         guard model == nil else { return }
-        model = lists.rambleModel(speech: .onDevice, proposer: .onDevice, accountIsCurrent: accountIsCurrent)
+        model = lists.rambleModel(speech: speech, proposer: .onDevice, accountIsCurrent: accountIsCurrent)
     }
 
     /// Opens once Quick Add, which is closing, is gone: a window shows one sheet at a time.
@@ -34,10 +37,12 @@ final class RamblePresenter {
         }
     }
 
-    /// The window is gone, or its content is rebuilt for another account.
-    func cancelOpening() {
+    /// The window is gone, or its content is rebuilt for another account or locked. The microphone
+    /// goes off now: the sheet's own end comes only after it has closed.
+    func windowClosed() {
         opening?.cancel()
         opening = nil
+        model?.end()
     }
 }
 
@@ -52,6 +57,12 @@ private struct RambleSheetModifier: ViewModifier {
     @Bindable var ramble: RamblePresenter
 
     @Environment(\.serverAccounts) private var accounts
+
+    /// Another account is being opened, or this one signed out.
+    private var isAccountClosing: Bool {
+        guard let session = accounts?.session else { return false }
+        return session.isChangingServer || session.isInTransition
+    }
 
     func body(content: Content) -> some View {
         content
@@ -77,6 +88,8 @@ private struct RambleSheetModifier: ViewModifier {
                         && session?.isInTransition != true
                 }
             }
-            .onDisappear { ramble.cancelOpening() }
+            // Closing the account can take a while, and may fail: the words so far stay.
+            .onChange(of: isAccountClosing) { if isAccountClosing { ramble.model?.pause() } }
+            .onDisappear { ramble.windowClosed() }
     }
 }
