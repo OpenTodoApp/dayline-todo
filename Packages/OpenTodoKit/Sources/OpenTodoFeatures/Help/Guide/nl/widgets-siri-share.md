@@ -27,5 +27,7 @@ Je kunt tegen Siri zeggen: “Voeg een taak toe aan Dayline”. Gebruik de actie
 
 Selecteer tekst of open een webpagina, kies *Deel* en daarna *Dayline*. **Bewaar als taak** zet het in je **Inbox**. Dayline synchroniseert de taak wanneer het weer actief is. Ontgrendel bij end-to-end-versleuteling eerst je account in Dayline. Als je een taak vanuit een andere app bewaart, blijft die versleuteld op dit apparaat staan totdat Dayline hem aan het ontgrendelde account kan toevoegen. Als je uitlogt, worden wachtende taken verwijderd. Kun je niet bewaren, gebruik dan het klembord. Kies **Kopieer tekst**, open Dayline en plak de tekst in een nieuwe taak. Open je Dayline binnen een minuut en is het account ontgrendeld, dan opent Snel toevoegen vanzelf. Op de Mac opent Snelle invoer. De tekst blijft op het klembord tot je iets anders kopieert. Andere apps kunnen de tekst daar lezen.
 
+Ontbreekt er een taak nadat je je account hebt ontgrendeld? Onder **Instellingen** › **Account en server** zie je hoeveel taken Dayline niet kon toevoegen vanuit het deelmenu.
+
 > [!NOTE]
 > Open Dayline één keer en log in voordat je widgets of delen gebruikt. Tot die tijd is er niets te tonen en geen account om in te bewaren.

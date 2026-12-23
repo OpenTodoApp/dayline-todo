@@ -27,5 +27,7 @@ Você pode dizer “Adicionar uma tarefa ao Dayline” à Siri. Use as ações t
 
 Selecione um texto ou abra uma página web, escolha *Compartilhar* e depois *Dayline*. **Salvar como Tarefa** coloca o item na sua **Entrada**. O Dayline sincroniza a tarefa na próxima vez que for executado. Com a criptografia de ponta a ponta, desbloqueie primeiro a conta no Dayline. Quando você salva de outro app, a nova tarefa fica criptografada neste dispositivo até o Dayline poder adicioná-la à conta desbloqueada. Ao sair da conta, as tarefas em espera são apagadas. Se não puder salvar, use a área de transferência. Escolha **Copiar Texto**, abra o Dayline e cole o texto em uma nova tarefa. Se você abrir o Dayline em até um minuto e a conta estiver desbloqueada, a Adição Rápida se abre sozinha. No Mac, a Entrada Rápida se abre. O texto fica na área de transferência até você copiar outra coisa. Outros apps podem lê-lo ali.
 
+Se faltar uma tarefa depois de desbloquear a conta, veja em **Ajustes** › **Conta e Servidor** quantas tarefas o Dayline não conseguiu adicionar pelo menu de compartilhamento.
+
 > [!NOTE]
 > Abra o Dayline uma vez e inicie sessão antes de usar widgets ou o compartilhamento. Até lá não há nada para mostrar nem conta onde salvar.

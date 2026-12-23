@@ -55,7 +55,7 @@ After a switch away and back, sharing works again after the next unlock. The key
 | Save is tapped again after an error | Same task ID and command ID, so the file is replaced. A second task can't appear. |
 | The write fails | The error is shown, with Copy Text below it. |
 | The write is interrupted | Files are written atomically and hold only ciphertext. Leftovers are cleaned up the next time the app publishes the address or an account signs out. |
-| The same share arrives twice, or the app ends before the file is removed | The ledger knows the ID. Without the ledger, the task ID that is already in the database prevents a second task. |
+| The same share arrives twice, or the app ends before the file is removed | The intake checks the ledger, the account's task and its record of the command. A task in the Trash stays deleted even if the command has aged out. After a purge the command record can still prevent a duplicate. If all records are gone, the intake can no longer identify a retry. |
 | The account is locked, or another one opens, during the intake | The session is asked before each share. A write that already began finishes, and the rest stays sealed. |
 | The database or the ledger can't be written | The file stays and the next pass tries again. |
 | The device is locked, so the Keychain can't be read | The address stays, because the key is safe. Nothing is opened until later. |
@@ -63,7 +63,9 @@ After a switch away and back, sharing works again after the next unlock. The key
 | The text is too long | Encrypted values grow, so the limit is 49,111 bytes instead of 65,536 (`SyncValueSize.maximumBytesBeforeEncryption`). The sheet offers Shorten to Fit and Copy Text. |
 | The title or note starts with `enc:` | The app's encryption refuses such text, so the sheet offers the copy. |
 
-**Sign-out.** The question counts sealed shares without opening them. If another one is saved while the question is open, the app asks again with the new number. After confirmation the account is retired in the folder under the same lock, so no later share can land. Its shares, address and key are deleted.
+**Sign-out.** The question counts sealed shares without opening them. On confirmation, the app counts unsent changes and drafts again. If the total grew or became unreadable, it asks again. A question that warned about an unknown number still allows sign-out. The count cannot detect a change that replaces another one, or a background write after the recount.
+
+The app also checks extension saves again under the folder lock. An additional share requires a new question. After confirmation the app retires the account under the same lock, so no later share can land. Its shares, address and key are deleted.
 
 **Switching accounts.** Sealed shares don't block a switch, unlike saves in the plain queue. Only their own account can open them, so they wait for its return.
 
@@ -72,7 +74,7 @@ After a switch away and back, sharing works again after the next unlock. The key
 - **Visible in the App Group folder:** the account's random local ID, the public key, and the number, times and size of the shares. The size reveals roughly how long the text is.
 - **No proof of who sealed a share.** Anyone who can write to the App Group folder has the public key and could add an Inbox task. Such a writer could also replace the address with their own and read later shares, until the app writes its own address back. That takes code running as Dayline or one of its extensions, or other write access to the folder. The path can't read, change or complete existing tasks.
 - **One key per sign-in.** It isn't replaced over time. Someone who gets the private key can open shares that are still waiting and any copies of earlier files.
-- **A lost key can't be recovered.** Shares sealed to it stay in the folder and are counted at sign-out. After an unlocked intake, Settings → Account shows how many shares could not be opened or added. The count combines `unopened` and `needsEditing` without showing text or identifiers. Locking or switching accounts clears it. Check the Inbox and share missing tasks again from their source. A device that can't read the key at all may not know the count yet.
+- **A lost key can't be recovered.** Shares sealed to it stay in the folder and are counted at sign-out. After an unlocked intake, Settings → Account & Server shows how many shares could not be opened or added. The count combines `unopened` and `needsEditing` without showing text or identifiers. Locking or switching accounts clears it. Check the Inbox and share missing tasks again from their source. A device that can't read the key at all may not know the count yet.
 - **Encryption turned off on the server:** shares that are still sealed are not converted. They stay until sign-out.
 - **The app is closed during a switch:** the previous account's address can remain until the next launch. Shares saved then are sealed for that account, and wait for it.
 - **Memory** isn't wiped. The text is in the extension while the sheet is open and in the app during the intake.
@@ -88,6 +90,9 @@ After a switch away and back, sharing works again after the next unlock. The key
 | `ShareModelTests` | sheet: save, retry, account or address changed meanwhile, copy fallback |
 | `SealedShareIntakeTests` | intake: order, lock before and during a pass, duplicates with and without the ledger, failed writes, other accounts, lost key |
 | `EncryptedShareInboxTests` | session with real database files: address only after an unlock, restart, server switch, sign-out, Keychain errors. Every file is searched for the shared text. |
+| `SignOutRecountTests` | Confirm a question after more changes, unreadable counts, another save or a switch to another account. |
+| `LiveDeletedShareTests` | Retry after a ledger failure, deletion, a forgotten command or a purge, with the same IDs in another account. |
+| `ShareReviewTests` | Show only the count for a sealed share and clear it when the session closes. |
 | `EncryptionTests`, `CredentialStoreTests` | the size limit against the real encryption in both formats, and the protection of the new Keychain item |
 
 The Swift package suites above ran on macOS on 23 December 2026. They

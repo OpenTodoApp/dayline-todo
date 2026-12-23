@@ -27,5 +27,7 @@ Możesz powiedzieć do Siri „Dodaj zadanie w Dayline”. Używaj tych czynnoś
 
 Zaznacz tekst lub otwórz stronę internetową, wybierz *Udostępnij*, a potem *Dayline*. **Zachowaj jako zadanie** umieszcza go na liście **Skrzynka odbiorcza**. Dayline zsynchronizuje zadanie przy następnym uruchomieniu. Jeśli korzystasz z szyfrowania end-to-end, najpierw odblokuj konto w Dayline. Gdy zachowujesz zadanie z innej aplikacji, pozostaje ono zaszyfrowane na tym urządzeniu, aż Dayline doda je do odblokowanego konta. Wylogowanie usuwa oczekujące zadania. Jeśli nie możesz zachować zadania, użyj schowka. Wybierz **Kopiuj tekst**, otwórz Dayline i wklej tekst do nowego zadania. Jeśli otworzysz Dayline w ciągu minuty, a konto jest odblokowane, szybkie dodawanie otworzy się samo. Na Macu otworzy się Szybki wpis. Tekst pozostaje w schowku, dopóki nie skopiujesz czegoś innego. Inne aplikacje mogą go tam odczytać.
 
+Jeśli po odblokowaniu konta brakuje zadania, w sekcji **Ustawienia** › **Konto i serwer** sprawdzisz, ilu zadań nie udało się dodać z arkusza udostępniania.
+
 > [!NOTE]
 > Zanim użyjesz widżetów lub udostępniania, otwórz raz Dayline i zaloguj się. Do tego czasu nie ma czego pokazać ani konta, na którym można zachować.
