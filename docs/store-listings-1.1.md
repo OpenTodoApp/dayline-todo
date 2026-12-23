@@ -336,7 +336,7 @@ Counted locally with a script that reads the code blocks above. Text fields are 
 | macOS, US English | 20 | 24 | 3,034 | 1,252 | 92 |
 | macOS, German | 20 | 26 | 3,702 | 1,512 | 94 |
 
-The limits were entered from general knowledge and not looked up for this draft. Confirm them in App Store Connect before pasting. The keywords leave out words that are already in the name or subtitle and have no spaces after commas.
+Checked on 23 December 2026 against Apple's [app information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) and [platform version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/). All four drafts fit. Each comma-separated keyword has at least three characters. App Store Connect still needs to validate the final text.
 
 ## Proposed screenshots
 
