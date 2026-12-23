@@ -6517,6 +6517,208 @@
         }
       }
     },
+    "The draft could not be discarded. Try again.": {
+      "comment": "Error after Discard Draft failed for an offline note kept on this device. The draft is still there and the user can try again (issues #81, #49).",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تجاهل المسودة. حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Entwurf konnte nicht verworfen werden. Versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft could not be discarded. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido descartar el borrador. Vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de supprimer le brouillon. Réessayez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ड्राफ़्ट हटाया नहीं जा सका। फिर से कोशिश करें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile scartare la bozza. Riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下書きを破棄できませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초안을 폐기할 수 없었습니다. 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het concept kon niet worden weggegooid. Probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się odrzucić wersji roboczej. Spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível descartar o rascunho. Tente novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить черновик. Повторите попытку."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslak atılamadı. Yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法丢弃草稿。请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法捨棄草稿。請再試一次。"
+          }
+        }
+      }
+    },
+    "The web app converted this note to a document. Copy your draft to keep your changes elsewhere.": {
+      "comment": "Explains why a note saved offline was superseded: the web app converted the task’s note to a document, which is read-only in Dayline. The offline text is kept on this device, with Copy Draft and Discard Draft. “Elsewhere” means anywhere the user pastes the copied text (issues #81, #49).",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حوّل تطبيق الويب هذه الملاحظة إلى مستند. انسخ مسودتك للاحتفاظ بتغييراتك في مكان آخر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Web-App hat diese Notiz in ein Dokument umgewandelt. Kopiere deinen Entwurf, um deine Änderungen an anderer Stelle zu behalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The web app converted this note to a document. Copy your draft to keep your changes elsewhere."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app web ha convertido esta nota en un documento. Copia tu borrador para conservar tus cambios en otro lugar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app web a converti cette note en document. Copiez votre brouillon pour conserver vos modifications ailleurs."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वेब ऐप ने इस नोट को दस्तावेज़ में बदल दिया है। अपने बदलाव कहीं और रखने के लिए अपना ड्राफ़्ट कॉपी करें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’app web ha convertito questa nota in un documento. Copia la tua bozza per conservare le modifiche altrove."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメモは Web アプリでドキュメントに変換されました。変更内容を別の場所に残すには、下書きをコピーしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "웹 앱에서 이 메모를 문서로 변환했습니다. 변경 사항을 다른 곳에 보존하려면 초안을 복사하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De webapp heeft deze notitie omgezet in een document. Kopieer je concept om je wijzigingen ergens anders te bewaren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacja internetowa przekształciła tę notatkę w dokument. Skopiuj wersję roboczą, aby zachować zmiany w innym miejscu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O app web converteu esta nota em um documento. Copie seu rascunho para manter suas alterações em outro lugar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Веб-приложение преобразовало эту заметку в документ. Скопируйте черновик, чтобы сохранить изменения в другом месте."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web uygulaması bu notu bir belgeye dönüştürdü. Değişikliklerinizi başka bir yerde saklamak için taslağınızı kopyalayın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页版已将此备注转换为文档。请拷贝你的草稿，以便在其他位置保留更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網頁 App 已將此附註轉換為文件。請拷貝你的草稿，以便在其他位置保留變更。"
+          }
+        }
+      }
+    },
     "There's no copy of your tasks on this device yet. They appear as soon as your server can be reached.": {
       "localizations": {
         "ar": {
@@ -8945,6 +9147,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "你已登入"
+          }
+        }
+      }
+    },
+    "Your offline note is still on this device.": {
+      "comment": "Shown for a note saved offline that was superseded because the web app converted the task’s note to a document. The offline text is kept in the account’s data on this device, with Copy Draft and Discard Draft (issues #81, #49).",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تزال ملاحظتك المكتوبة دون اتصال على هذا الجهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine offline geschriebene Notiz ist noch auf diesem Gerät."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your offline note is still on this device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu nota escrita sin conexión sigue en este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre note rédigée hors ligne est toujours sur cet appareil."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑफ़लाइन लिखा गया आपका नोट अभी भी इस डिवाइस पर है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua nota scritta offline è ancora su questo dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフラインで書いたメモはまだこのデバイスにあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오프라인에서 작성한 메모가 아직 이 기기에 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je offline geschreven notitie staat nog op dit apparaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja notatka napisana offline nadal jest na tym urządzeniu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua nota escrita offline ainda está neste dispositivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша заметка, написанная офлайн, все еще на этом устройстве."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çevrimdışı yazdığınız not hâlâ bu aygıtta."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你离线时编写的备注仍保留在此设备上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你離線時撰寫的附註仍保留在此裝置上。"
           }
         }
       }
