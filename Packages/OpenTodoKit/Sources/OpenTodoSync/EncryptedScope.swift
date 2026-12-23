@@ -708,16 +708,10 @@ package struct EncryptedOutbox: Sendable {
     /// write it, while the project and its owner stayed the same (the role may since have
     /// been granted again: a revoked intent never authorizes anew).
     ///
-    /// Reads only. `nil` unless exactly one op of the request is refused as revoked
-    /// (``SharedScopeAuthorization/Refusal/projectRevoked``) with `observation`, it is a
-    /// title or description edit, and every condition of a revoked shared discard holds
-    /// (``BlockedTextDiscard``): `observation` is this user's, fresh and exactly what the
-    /// store applied, still listing the project with the intent's owner and a known role; the
-    /// ledger holds a matching revoked intent of origin ``SharingOrigin/shared`` for exactly
-    /// this op and nothing else for the task or command; the op is the sole queued edit of a
-    /// confirmed, live task in that project with a confirmed prior value. Nothing is sealed,
-    /// sent, approved or unrevoked. Throws like ``resolve(_:user:)`` when the request is not
-    /// exactly what the outbox holds.
+    /// Consider one direct title or note at a time, in request order. All refusals must be
+    /// revocations. Skip projects for which the owner no longer matches. The full check
+    /// still requires a fresh observation applied to this store and an independent command.
+    /// No upload or approval follows from a review. Replan after each explicit discard.
     package func prepareRevokedDiscard(
         _ request: SyncRequest, user: String, observation: MembershipObservation
     ) async throws -> BlockedTextDiscard? {
@@ -728,11 +722,23 @@ package struct EncryptedOutbox: Sendable {
             let approval = try SharedIntentLedger.authorize(
                 request.ops, resolution: verified.resolution, pending: verified.pending, account: account,
                 observation: observation, now: Date(), in: tx)
-            guard approval.resolution.isResolved, approval.refusals.count == 1 else { return nil }
-            let revoked = request.ops.filter { approval.refusal(for: $0) == .projectRevoked }
-            guard revoked.count == 1, let op = revoked.first, op.entity == "task",
-                op.field == "title" || op.field == "description"
+            guard approval.resolution.isResolved, approval.refused == [.projectRevoked],
+                let projects = observation.projects
             else { return nil }
+
+            // Inspect the outbox and seal a ticket at most once per attempt, even if a
+            // restore revoked hundreds of edits. An invalid ticket keeps the batch paused.
+            let intents = try SharedIntentLedger.intents(for: account, in: tx)
+            let eligible = Set(intents.compactMap { intent -> String? in
+                guard intent.origin == .shared, intent.revokedAt != nil,
+                    projects[intent.projectID]?.ownerID == intent.ownerID
+                else { return nil }
+                return intent.opID
+            })
+            guard let op = request.ops.first(where: {
+                $0.entity == "task" && ($0.field == "title" || $0.field == "description")
+                    && approval.refusal(for: $0) == .projectRevoked && eligible.contains($0.id)
+            }) else { return nil }
             return try BlockedTextDiscardCheck.inspect(
                 OpID(op.id), account: account, purpose: .revokedShared(observation), in: tx)
         }

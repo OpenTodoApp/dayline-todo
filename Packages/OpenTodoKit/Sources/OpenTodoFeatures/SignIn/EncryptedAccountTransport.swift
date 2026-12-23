@@ -210,7 +210,7 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
             }
             // A local recovery option must never make this request eligible for upload.
             if let observation, authorization.refused == [.projectRevoked],
-                authorization.refusals.count == 1, authorization.resolution.isResolved
+                authorization.resolution.isResolved
             {
                 if let proposal = try? await outbox.prepareRevokedDiscard(
                     request, user: user, observation: observation)
