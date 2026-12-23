@@ -81,6 +81,7 @@ struct TaskDetailTitleSelectionTests {
     @Observable
     final class Title {
         var text: String
+        var focused = true
         init(_ text: String) { self.text = text }
     }
 
@@ -90,7 +91,7 @@ struct TaskDetailTitleSelectionTests {
         let savedTitle: String
         var body: some View {
             TaskDetailTitleField(
-                text: $title.text, isFocused: true, onFocusChange: { _ in },
+                text: $title.text, isFocused: title.focused, onFocusChange: { _ in },
                 onEscape: { title.text = savedTitle }
             )
             .frame(width: 320, alignment: .topLeading)
@@ -117,6 +118,35 @@ struct TaskDetailTitleSelectionTests {
         let field = try #require(textView(in: window), "The title field holds a text view")
         try #require(field.text == text, "The host applied the title binding")
         return field
+    }
+
+    @Test("A title that takes the keyboard before its focus binding catches up keeps it until Done")
+    func delayedFocus() async throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let title = Title("Book")
+        title.focused = false
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: Host(title: title, savedTitle: title.text))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let field = try await displayedField(in: window, showing: title.text)
+        try #require(field.becomeFirstResponder())
+        // Force a representable update while the surrounding screen still has Notes focused.
+        title.text = "Book train"
+        _ = try await displayedField(in: window, showing: title.text)
+        await Task.yield()
+        try #require(field.isFirstResponder)
+        title.focused = true
+        title.text = "Book train tickets"
+        _ = try await displayedField(in: window, showing: title.text)
+        try #require(field.isFirstResponder)
+        title.focused = false
+        let deadline = ContinuousClock.now + .seconds(3)
+        while field.isFirstResponder && ContinuousClock.now < deadline {
+            window.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(!field.isFirstResponder)
     }
 
     @Test("Typing a time into the middle of a title keeps the insertion point after each keystroke")

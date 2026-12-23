@@ -474,7 +474,9 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(notes.waitForPresence(timeout: 5))
         notes.tap()
         let address = "\(scheme)://open/items/one?source=notes&mode=read#part"
-        notes.typeText("[Read the full example document](\(address))")
+        let note = "[Read the full example document](\(address))"
+        notes.typeText(note)
+        guard waitForValue(note, of: notes, "The entire note was typed") else { return }
         element("task-title-field", in: app).tap()
         let formatted = element("task-notes-formatted", in: app)
         let shown = element("app-link-address", in: app)

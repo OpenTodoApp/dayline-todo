@@ -142,10 +142,11 @@ struct TaskDetailNotesCaretTests {
 
     private struct Host: View {
         @Bindable var note: Note
+        var width: CGFloat = 320
         var body: some View {
             TaskDetailNotesField(text: $note.text, prompt: Text(verbatim: "Notes"))
                 .lineLimit(1...)
-                .frame(width: 320, alignment: .topLeading)
+                .frame(width: width, alignment: .topLeading)
         }
     }
 
@@ -246,6 +247,25 @@ struct TaskDetailNotesCaretTests {
         #expect(note.text == (example.new as NSString).replacingCharacters(in: example.expected, with: "ö"))
         #expect(field.text == note.text)
         #expect(field.selectedRange == NSRange(location: example.expected.location + 1, length: 0))
+    }
+
+    /// Exercise the narrow iPad inspector without giving SwiftUI a layout pass after each
+    /// character. Check both the text view and its binding when the note wraps (issue #120).
+    @Test("Rapid typing keeps the entire link in a narrow notes field", arguments: [false, true])
+    func rapidTyping(yieldBetweenKeys: Bool) async throws {
+        let note = Note("")
+        let hosted = try Hosted(Host(note: note, width: 236))
+        defer { hosted.close() }
+        let field = try await hosted.edit("", at: NSRange(location: 0, length: 0))
+        let link = "[Example document](exampledayline://open/items/one?source=notes&mode=read#part)"
+        for character in link {
+            field.insertText(String(character))
+            if yieldBetweenKeys { await Task.yield() }
+        }
+        try await hosted.settle()
+        #expect(field.text == link)
+        #expect(note.text == link)
+        #expect(field.selectedRange == NSRange(location: link.utf16.count, length: 0))
     }
 
     @Test("Typing in the middle and changes elsewhere take turns")

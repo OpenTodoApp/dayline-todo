@@ -37,9 +37,23 @@ final class PadAppLinkUITests: XCTestCase {
         row.staticTexts.firstMatch.tap()
         let notes = element("task-notes-field", in: app)
         guard ready(notes, "The inspector shows the empty notes", in: app) else { return }
+        // Both iPads lost the middle of a single typeText while the inspector resized.
+        // Insert the link as one edit and verify it before testing the consent sheet.
+        UIPasteboard.general.string = SampleAppLink.note
         notes.tap()
-        notes.typeText(SampleAppLink.note)
-        waitForValue(SampleAppLink.note, of: notes, "The note is typed as it stands")
+        let focused = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: notes)
+        XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "Notes has the keyboard")
+        let paste = app.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "label == 'Paste' AND (elementType == %d OR elementType == %d)",
+                XCUIElement.ElementType.menuItem.rawValue, XCUIElement.ElementType.button.rawValue)
+        ).firstMatch
+        notes.tap()
+        if !paste.waitForExistence(timeout: 3) { notes.press(forDuration: 1) }
+        guard ready(paste, "Notes offers Paste", in: app) else { return }
+        paste.tap()
+        waitForValue(SampleAppLink.note, of: notes, "The entire note was inserted")
         element("task-title-field", in: app).tap()
 
         optOutThenCancel(in: app)
