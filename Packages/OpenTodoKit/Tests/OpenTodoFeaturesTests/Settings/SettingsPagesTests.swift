@@ -76,14 +76,6 @@ struct SettingsPagesTests {
         }
     }
 
-    @Test("Ramble stays hidden until it is available")
-    func rambleHidden() {
-        for platform in [SettingsPlatform.iPhone, .mac] {
-            #expect(UnavailableSetting.ramble.presentation(on: platform) == .hidden)
-        }
-        #expect(UnavailableSetting.ramble.issue == 30)
-    }
-
     @Test("Every unavailable setting says why")
     func reasons() {
         for setting in UnavailableSetting.allCases {

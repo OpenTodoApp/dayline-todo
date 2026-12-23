@@ -262,8 +262,9 @@ struct RambleRecordingTests {
     @Test("A recording ends by itself after the longest time")
     func longestRecording() async throws {
         let microphone = FakeMicrophone()
+        let limit = RambleModel.maximumRecording
         let model = await ramble(microphone) { duration in
-            if duration != RambleModel.maximumRecording { try await RambleTest.never(duration) }
+            if duration != limit { try await RambleTest.never(duration) }
         }
         await model.record()?.value
         #expect(microphone.calls.contains("stop"))
@@ -273,8 +274,9 @@ struct RambleRecordingTests {
     @Test("Last words that never come don't hold up the note")
     func finishingTakesTooLong() async throws {
         let microphone = FakeMicrophone(ignoresStop: true)
+        let limit = RambleModel.finishingTime
         let model = await ramble(microphone) { duration in
-            if duration != RambleModel.finishingTime { try await RambleTest.never(duration) }
+            if duration != limit { try await RambleTest.never(duration) }
         }
         let run = try #require(model.record())
         #expect(await eventually { model.stage == .recording })

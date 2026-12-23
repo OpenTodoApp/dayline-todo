@@ -50,7 +50,6 @@ extension UnavailableSetting {
         switch self {
         case .locationReminders: Text("Location Reminders", tableName: "Settings")
         case .quickAddDestination: Text("New tasks go to", tableName: "Settings")
-        case .ramble: Text("Ramble", tableName: "Settings")
         case .alternateAppIcons: Text("App Icon", tableName: "Settings")
         case .dayStart: Text("Day starts at", tableName: "Settings")
         case .removeLocalCopy: Text("Remove Local Copy…", tableName: "Settings")
@@ -66,7 +65,7 @@ extension UnavailableSetting {
             Text(
                 "Quick Add starts in the list you're in: a project adds to it, Today and Upcoming set the day, everything else goes to the Inbox.",
                 tableName: "Settings")
-        case .ramble, .alternateAppIcons, .dayStart, .removeLocalCopy:
+        case .alternateAppIcons, .dayStart, .removeLocalCopy:
             // Hidden settings show no reason.
             Text(verbatim: "")
         }
@@ -76,7 +75,6 @@ extension UnavailableSetting {
     var symbol: String {
         switch self {
         case .locationReminders: "location.fill"
-        case .ramble: "waveform"
         default: "ellipsis"
         }
     }
