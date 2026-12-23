@@ -23,7 +23,7 @@ No iPhone, adicione o controle **Nova Tarefa** à Central de Controle, à Tela B
 
 Você pode dizer “Adicionar uma tarefa ao Dayline” à Siri. Use as ações também nos seus próprios atalhos.
 
-Com várias contas, **Adicionar Tarefa** sem um projeto usa **Padrão para Novas Tarefas**, mesmo quando outra conta está aberta. Você o define em **Listas Combinadas**, no menu **Nova Tarefa**. Uma conta criptografada não pode ser o padrão. Se o padrão não estiver disponível, o Dayline pergunta qual Entrada você quer ou não adiciona nada. O mesmo acontece se você não definiu um padrão e não está claro qual Entrada você quer. O Dayline nunca escolhe outra Entrada no lugar.
+Com várias contas, **Adicionar Tarefa** sem um projeto usa **Padrão para Novas Tarefas**, mesmo quando outra conta está aberta. Você o define em **Listas Combinadas**, no menu **Nova Tarefa**. Se restar só uma conta, o padrão definido antes fica em **Ajustes** › **Adição Rápida**. Se ele não estiver mais disponível, escolha ali uma Entrada ou **Perguntar Sempre**. Uma conta criptografada não pode ser o padrão. Se o padrão não estiver disponível, o Dayline pergunta qual Entrada você quer ou não adiciona nada. O mesmo acontece se você não definiu um padrão e não está claro qual Entrada você quer. O Dayline nunca escolhe outra Entrada no lugar.
 
 No iPhone e no iPad, a Siri só consegue dizer os nomes das Entradas disponíveis enquanto o Dayline está em primeiro plano no dispositivo desbloqueado. Para uma automação, defina um padrão ou escolha um projeto na ação. O projeto precisa ser da conta aberta. Uma tarefa para uma conta que não está aberta fica salva neste dispositivo até essa conta ser sincronizada.
 

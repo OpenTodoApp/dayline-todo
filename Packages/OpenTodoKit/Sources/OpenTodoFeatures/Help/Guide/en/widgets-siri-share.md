@@ -23,7 +23,7 @@ On iPhone, add the **New Task** control to Control Center, the Lock Screen or th
 
 You can say “Add a task to Dayline” to Siri. Use the actions in your own shortcuts as well.
 
-With several accounts, **Add Task** without a project uses **Default for New Tasks**, even while another account is open. You set it in **Combined Lists**, in the **New Task** menu. An encrypted account can't be the default. If the default isn't available, Dayline asks which Inbox you mean or adds nothing. The same goes if you haven't set one and it isn't clear which Inbox you mean. Dayline never picks another Inbox instead.
+With several accounts, **Add Task** without a project uses **Default for New Tasks**, even while another account is open. You set it in **Combined Lists**, in the **New Task** menu. If only one account is left, you'll find a default you set earlier under **Settings** › **Quick Add**. If it isn't available any more, choose an Inbox or **Ask Every Time** there. An encrypted account can't be the default. If the default isn't available, Dayline asks which Inbox you mean or adds nothing. The same goes if you haven't set one and it isn't clear which Inbox you mean. Dayline never picks another Inbox instead.
 
 On iPhone and iPad, Siri can name the Inboxes to choose from only while Dayline is in front on the unlocked device. For an automation, set a default or choose a project in the action. The project has to belong to the account that is open. A task for an account that isn't open is saved on this device until that account syncs.
 
