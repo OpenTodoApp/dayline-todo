@@ -130,6 +130,7 @@ public struct RefusedChangePresentation: Hashable, Sendable {
             return text(.dateAtTime, date(local.date), DueFormatting.time(time, calendar: calendar, locale: locale))
         case let .starts(day): return text(.refusedValueStarts, date(day))
         case let .day(day): return date(day)
+        case let .minutes(minutes): return duration(minutes, locale: locale)
         case let .priority(level):
             return level == TaskItem.defaultPriority ? text(.refusedValueNoPriority) : text(.priorityAccessibility, level)
         case .morning: return text(.refusedValueMorning)
@@ -150,6 +151,13 @@ public struct RefusedChangePresentation: Hashable, Sendable {
         case let .reminderDismissed(isDismissed):
             return isDismissed ? text(.refusedValueDismissed) : text(.refusedValueArmed)
         }
+    }
+
+    /// "45 min", "1 hr, 30 min", "1 Std., 30 Min.": the system's words for a duration
+    /// (issue #68), so it needs no text of its own.
+    static func duration(_ minutes: Int, locale: Locale) -> String {
+        Duration.seconds(minutes * 60).formatted(
+            .units(allowed: [.hours, .minutes], width: .abbreviated).locale(locale))
     }
 
     /// "150 m", "1 km", "1,5 km": metres below a kilometre, else kilometres, as the

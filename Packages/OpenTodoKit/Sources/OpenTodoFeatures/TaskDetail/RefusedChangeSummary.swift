@@ -74,6 +74,9 @@ public struct RefusedChangeSummary: Hashable, Sendable {
         add(.title, when: [.title]) { .text(task.title) }
         add(.notes, when: [.description]) { task.notes.map { .text($0) } ?? .none }
         add(.when, when: [.due, .start, .evening]) { whenValue(task, today: today, calendar: calendar) }
+        // Issue #68: its own row, so a refused time and duration both show. Removing a
+        // duration says "Changed", because "None" here would read as no date.
+        add(.when, when: [.estimateMinutes]) { task.estimateMinutes.map { .minutes($0) } ?? .changed }
         add(.deadline, when: [.deadline]) { task.deadline.map { .day($0) } ?? .none }
         add(.priority, when: [.priority]) {
             .priority((1...TaskItem.defaultPriority).contains(task.priority) ? task.priority : TaskItem.defaultPriority)

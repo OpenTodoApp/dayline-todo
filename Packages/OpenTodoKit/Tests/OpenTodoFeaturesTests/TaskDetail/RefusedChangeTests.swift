@@ -68,6 +68,21 @@ struct RefusedChangeTests {
             ])
     }
 
+    @Test("A refused duration has its own row under the time; a removed one says that it changed")
+    func estimate() {
+        let day = CalendarDay(year: 2026, month: 3, day: 13)
+        func items(_ minutes: Int?) -> [RefusedChangeItem] {
+            let refused = change(["estimate_minutes", "due"]) { task in
+                task.due = .floating(day, hour: 14)
+                task.estimateMinutes = minutes
+            }
+            return RefusedChangeSummary(refused, projects: [], labels: [], today: today, calendar: calendar).items
+        }
+        let time = RefusedChangeItem(field: .when, value: .due(.floating(day, hour: 14)))
+        #expect(items(45) == [time, RefusedChangeItem(field: .when, value: .minutes(45))])
+        #expect(items(nil) == [time, RefusedChangeItem(field: .when, value: .changed)])
+    }
+
     @Test("Values that were removed read as none; the plan reads as the When row says it")
     func removedValues() {
         let refused = change(["description", "project_id", "labels", "deadline", "location", "start"]) { task in

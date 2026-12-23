@@ -127,12 +127,10 @@ struct ServerListSnapshotTests {
                 row.notes = notes
                 return row
             }
-            let url = try await previousFile(rows)
+            let url = try await fileWithoutIndexes(rows)
             defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
-            for version in ["v19", "v20-index"] {
-                if version == "v20-index" {
-                    try SQLiteLocalStore(fileURL: url).closeForUpgrade()
-                }
+            for indexed in [false, true] {
+                if indexed { try SQLiteLocalStore(fileURL: url).closeForUpgrade() }
                 var durations: [Duration] = []
                 for _ in 0..<7 {
                     let start = ContinuousClock.now
@@ -142,16 +140,21 @@ struct ServerListSnapshotTests {
                     try #require(result.parents["t-0"]?.title == "Job 0")
                 }
                 let median = durations.sorted()[durations.count / 2]
-                print("Closed server search, \(version), \(count) tasks, 2 KiB per note, median of 7: \(median)")
+                print("Closed server search, \(indexed ? "indexed" : "no indexes"), \(count) tasks, 2 KiB per note, median of 7: \(median)")
             }
         }
     }
 
-    private func previousFile(_ tasks: [TaskItem]) async throws -> URL {
+    /// A closed file with every migration except the optional index-only ones, which an
+    /// ordinary open adds later (``SQLiteSchema/isIndexOnly(_:)``).
+    private func fileWithoutIndexes(_ tasks: [TaskItem]) async throws -> URL {
         let url = try TemporaryDatabase.makeURL()
         let queue = try DatabaseQueue(path: url.path)
-        try SQLiteSchema.migrator(deviceID: { "test-device" }).migrate(queue, upTo: "v19")
+        try SQLiteSchema.migrator(deviceID: { "test-device" }).migrate(queue)
         try await queue.write { db in
+            try db.execute(sql: "DROP INDEX tasks_envelope_candidates")
+            try db.execute(sql: "DROP INDEX projects_envelope_candidates")
+            try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier = 'v20-index'")
             let tx = SQLiteTransaction(db: db, faultInjector: nil)
             try tx.setSyncMetadata(Data(Self.user.utf8), for: "account_user_id")
             try tx.upsertProject(Project(id: "p", name: "Garden"))
@@ -166,7 +169,7 @@ struct ServerListSnapshotTests {
         var other = task("other", "Other")
         other.completedAt = now
         other.notes = "enc:v42:invented"
-        let url = try await previousFile([task("one", "Wisteria"), other])
+        let url = try await fileWithoutIndexes([task("one", "Wisteria"), other])
         let old = try Data(contentsOf: url)
         await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url, .search("Wisteria")) }
         #expect(try Data(contentsOf: url) == old)
@@ -191,12 +194,36 @@ struct ServerListSnapshotTests {
         try queue.close()
     }
 
-    @Test("A v19 account without any placeholders remains readable without installing indexes")
-    func previousSchema() async throws {
-        let url = try await previousFile([task("one")])
+    @Test("An account without the optional indexes and any placeholders remains readable without installing them")
+    func withoutIndexes() async throws {
+        let url = try await fileWithoutIndexes([task("one")])
         let before = try Data(contentsOf: url)
         #expect(try await read(url).tasks.map(\.id) == ["one"])
         #expect(try Data(contentsOf: url) == before)
+    }
+
+    /// The estimates of v21 (issue #68) are a column, not an index, so this version cannot
+    /// read an account's file from before it. Reading never migrates it: the account's list
+    /// is unavailable until the account itself is opened once after the update.
+    @Test("An account last opened before v21 is unavailable and unchanged until it is opened once")
+    func previousSchema() async throws {
+        let url = try TemporaryDatabase.makeURL()
+        let queue = try DatabaseQueue(path: url.path)
+        try SQLiteSchema.migrator(deviceID: { "test-device" }).migrate(queue, upTo: "v20-index")
+        let row = task("one")
+        try await queue.write { db in
+            try OlderSchema.write(db) { tx in
+                try tx.setSyncMetadata(Data(Self.user.utf8), for: "account_user_id")
+                try tx.upsertTask(row)
+            }
+        }
+        try queue.close()
+        let before = try Data(contentsOf: url)
+        await #expect(throws: DatabaseUnavailable(.openFailed)) { try await read(url) }
+        #expect(try Data(contentsOf: url) == before)
+
+        try SQLiteLocalStore(fileURL: url).closeForUpgrade()
+        #expect(try await read(url).tasks.map(\.id) == ["one"])
     }
 
     @Test("Workspaces and all ancestors come along, and place a deep subtask")

@@ -43,7 +43,7 @@ enum CommandOps {
                 : [
                     .title, .description, .due, .priority, .labels, .projectID, .sectionID, .parentID, .position,
                     .createdAt, .completedAt, .deletedAt, .deadline, .start, .evening, .location, .dayPart, .sector,
-                    .workspaceID, .assigneeID,
+                    .workspaceID, .assigneeID, .estimateMinutes,
                 ].filter { $0.isWritten(creating: task) }
         case .complete, .uncomplete:
             [.completedAt]
@@ -62,6 +62,7 @@ enum CommandOps {
                 changes.dayPart.map { _ in .dayPart },
                 changes.sector.map { _ in .sector },
                 changes.assignee.map { _ in .assigneeID },
+                changes.estimateMinutes.map { _ in .estimateMinutes },
             ].compactMap { $0 }
         case let .move(_, _, _, to):
             [.projectID, .sectionID, .parentID] + (to.workspace == nil ? [] : [.workspaceID])

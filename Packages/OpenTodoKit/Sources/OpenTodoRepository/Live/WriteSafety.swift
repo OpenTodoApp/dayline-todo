@@ -67,10 +67,11 @@ enum WriteSafety {
                 return .seriesDateTaken
             }
             // `location` since WP-45: it is in the list quoted above.
-            // `assignee` since issue #159: it is in the list quoted above.
+            // `assignee` since issue #159 and the estimate since issue #68: both are in the
+            // list quoted above.
             guard
                 changes.title != nil || changes.priority != nil || changes.labelIDs != nil || changes.location != nil
-                    || changes.assignee != nil
+                    || changes.assignee != nil || changes.estimateMinutes != nil
             else { return nil }
         case .move:
             break

@@ -59,6 +59,22 @@ struct RefusedChangePresentationTests {
         #expect(german.reason != english.reason)
     }
 
+    @Test("A refused duration is named in hours and minutes (issue #68)")
+    func duration() {
+        func value(_ minutes: Int, _ locale: Locale) -> String? {
+            RefusedChangePresentation(
+                items: [RefusedChangeItem(field: .when, value: .minutes(minutes))], reason: "forbidden", now: Self.now,
+                calendar: Self.calendar, locale: locale
+            ).rows.first?.value
+        }
+        // The words are the system's, so only the numbers are checked.
+        for locale in [Self.english, Self.german] {
+            #expect(value(45, locale)?.contains("45") == true)
+            let long = value(95, locale)
+            #expect(long?.contains("1") == true && long?.contains("35") == true && long?.contains("95") == false)
+        }
+    }
+
     @Test("Values say what the user set, removed values included")
     func values() {
         func english(_ value: RefusedChangeItem.Value) -> String {

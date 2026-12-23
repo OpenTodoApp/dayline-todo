@@ -140,6 +140,10 @@ public enum UnsupportedWrite: String, Hashable, Sendable, Codable, CaseIterable 
     /// assignments.md: "For viewers, the project is read-only"). The server would refuse
     /// the write with `forbidden`. Reminders stay the user's own and are not refused.
     case readOnlyProject
+    /// An estimate the server would refuse (issue #68): `estimate_minutes` is a whole number
+    /// from 1 to 10,080 or null (``TaskItem/estimateRange``; docs/server-contract.md, "Task
+    /// fields").
+    case invalidEstimate
 }
 
 /// End-to-end encrypted values (upstream docs/sync.md, "Encrypted values"): a content
@@ -257,6 +261,9 @@ extension TaskItem {
             if let location = changes.location {
                 if let refusal = unsupportedLocationChange(to: location.new) { return refusal }
             }
+            if let estimate = changes.estimateMinutes, !Self.isWritableEstimate(estimate.new) {
+                return .invalidEstimate
+            }
             // `deadline`, a start date and `evening` are plain writes on every task: on a
             // series "Every other edit … applies to the series, because the series is the
             // task", and they are not among the fields carried to open occurrence records
@@ -302,11 +309,17 @@ extension TaskItem {
         return Self.unsupportedLocation(new, encryptedAccount: isTitleEncrypted || areNotesEncrypted)
     }
 
-    /// Why a new task with these values cannot be created here (WP-45: its location), or
-    /// `nil`.
+    /// Why a new task with these values cannot be created here (WP-45: its location; issue
+    /// #68: its estimate), or `nil`.
     public var unsupportedNewTask: UnsupportedWrite? {
+        guard Self.isWritableEstimate(estimateMinutes) else { return .invalidEstimate }
         guard let location else { return nil }
         return Self.unsupportedLocation(location, encryptedAccount: isTitleEncrypted || areNotesEncrypted)
+    }
+
+    /// No estimate, or one the server takes (``TaskItem/estimateRange``).
+    private static func isWritableEstimate(_ minutes: Int?) -> Bool {
+        minutes == nil || validEstimate(minutes) != nil
     }
 
     private static func unsupportedLocation(_ location: TaskLocation, encryptedAccount: Bool) -> UnsupportedWrite? {

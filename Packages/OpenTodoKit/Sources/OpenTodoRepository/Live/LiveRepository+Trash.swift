@@ -127,7 +127,7 @@ extension TrashContents {
             let pending = try tx.pendingOps(.entity(sourceEntity), limit: nil)
             let winners = RowMaterializer.winners(registers: registers, pending: pending)
             // These web-client copy fields have no editable value in TaskItem.
-            for field in ["notes_doc", "estimate_minutes", "span", "energy", "origin", "completed_by"] {
+            for field in ["notes_doc", "span", "energy", "origin", "completed_by"] {
                 if let register = winners[field] {
                     ops.append(LocalOp(entity: .task(id), field: field, value: register.value))
                 }

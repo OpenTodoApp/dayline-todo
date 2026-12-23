@@ -57,7 +57,7 @@ struct SQLiteLocalStoreTests {
         #expect(try await store.appliedMigrations() == SQLiteLocalStore.knownMigrations)
         #expect(SQLiteLocalStore.knownMigrations == [
             "v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12",
-            "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20-index",
+            "v13", "v14", "v15", "v16", "v17", "v18", "v19", "v20-index", "v21",
         ])
 
         let queue = try DatabaseQueue(path: url.path)
@@ -96,7 +96,7 @@ struct SQLiteLocalStoreTests {
                 #expect(try migrator.appliedMigrations(db).last == "v12")
                 let tx = SQLiteTransaction(db: db, faultInjector: nil)
                 try tx.upsertLabel(TaskLabel(id: "synthetic-label", name: "Synthetic label"))
-                try tx.upsertTask(task)
+                try OlderSchema.write(db) { try $0.upsertTask(task) }
                 try tx.upsertReminder(reminder)
                 try tx.setSyncCheckpoint(checkpoint)
                 _ = try tx.enqueue([pending], commandID: nil, now: task.createdAt)

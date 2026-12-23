@@ -134,8 +134,8 @@ extension TimeSector.Period {
 ///   not part of the fields it syncs), so only a task parked in Someday or deferred (a
 ///   start date after today) counts as waiting here; blocked tasks and tasks waiting in a
 ///   Sequential project are listed (known gap, issue #188).
-/// - Each group also shows "the sum of known estimates" upstream; this client does not
-///   sync `estimate_minutes`, so only the count is shown (known gap).
+/// - Each group also shows "the sum of known estimates" upstream; this client shows only
+///   the count (known gap), although it knows the estimates since issue #68.
 /// - The groups are shown whether or not the account has time sectors on: "Off hides the
 ///   controls, never a sector" (docs/time-sectors.md, "Turn them on").
 ///

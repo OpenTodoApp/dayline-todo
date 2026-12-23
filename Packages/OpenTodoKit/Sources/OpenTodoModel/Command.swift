@@ -346,6 +346,21 @@ extension Command {
         return update(task, to: edited, id: id)
     }
 
+    /// Sets or clears (`nil`) the estimate of `task` in minutes (issue #68), or `nil` if it
+    /// is already that. Writes `estimate_minutes` alone: the due date, its time and the
+    /// deadline stay. A value outside ``TaskItem/estimateRange`` is refused when performed
+    /// (``UnsupportedWrite/invalidEstimate``).
+    ///
+    /// The estimate is among the fields upstream carries to a series' open occurrence
+    /// records (docs/recurrence.md v1.15.0, "Completing, skipping and editing"), which this
+    /// client does not do: with such records the repository refuses it
+    /// (``UnsupportedWrite/recurringSeriesWithOpenOccurrences``).
+    public static func setEstimate(_ task: TaskItem, to minutes: Int?, id: CommandID = .generate()) -> Command? {
+        var edited = task
+        edited.estimateMinutes = minutes
+        return update(task, to: edited, id: id)
+    }
+
     /// Sets the start of `task`: Someday (``StartValue/someday``), a start date, or none
     /// (`nil`); or `nil` if it is already that.
     ///
@@ -715,6 +730,9 @@ public struct TaskChanges: Hashable, Sendable, Codable {
     public var recurrence: FieldChange<String?>?
     /// `assignee_id` (``TaskItem/assigneeID``, issue #159): ``Command/assign(_:to:id:)``.
     public var assignee: FieldChange<UserID?>?
+    /// `estimate_minutes` (``TaskItem/estimateMinutes``, issue #68):
+    /// ``Command/setEstimate(_:to:id:)``.
+    public var estimateMinutes: FieldChange<Int?>?
 
     public init(
         title: FieldChange<String>? = nil,
@@ -730,7 +748,8 @@ public struct TaskChanges: Hashable, Sendable, Codable {
         dayPart: FieldChange<DayPart?>? = nil,
         sector: FieldChange<TimeSector?>? = nil,
         recurrence: FieldChange<String?>? = nil,
-        assignee: FieldChange<UserID?>? = nil
+        assignee: FieldChange<UserID?>? = nil,
+        estimateMinutes: FieldChange<Int?>? = nil
     ) {
         self.title = title
         self.notes = notes
@@ -746,6 +765,7 @@ public struct TaskChanges: Hashable, Sendable, Codable {
         self.sector = sector
         self.recurrence = recurrence
         self.assignee = assignee
+        self.estimateMinutes = estimateMinutes
     }
 
     /// The changes that turn `old` into `new`.
@@ -767,7 +787,8 @@ public struct TaskChanges: Hashable, Sendable, Codable {
             dayPart: change(old.dayPart, new.dayPart),
             sector: change(old.sector, new.sector),
             recurrence: change(old.serverFacts.recurrence, new.serverFacts.recurrence),
-            assignee: change(old.assigneeID, new.assigneeID)
+            assignee: change(old.assigneeID, new.assigneeID),
+            estimateMinutes: change(old.estimateMinutes, new.estimateMinutes)
         )
     }
 
@@ -775,6 +796,7 @@ public struct TaskChanges: Hashable, Sendable, Codable {
         title == nil && notes == nil && due == nil && priority == nil
             && labelIDs == nil && position == nil && deadline == nil && start == nil && evening == nil
             && location == nil && dayPart == nil && sector == nil && recurrence == nil && assignee == nil
+            && estimateMinutes == nil
     }
 
     /// Sets `evening` and `dayPart` to the pair that stands for `part` (Morning:
@@ -804,7 +826,8 @@ public struct TaskChanges: Hashable, Sendable, Codable {
             dayPart: dayPart?.inverse,
             sector: sector?.inverse,
             recurrence: recurrence?.inverse,
-            assignee: assignee?.inverse
+            assignee: assignee?.inverse,
+            estimateMinutes: estimateMinutes?.inverse
         )
     }
 
@@ -824,5 +847,6 @@ public struct TaskChanges: Hashable, Sendable, Codable {
         if let sector { task.sector = sector.new }
         if let recurrence { task.serverFacts.recurrence = recurrence.new }
         if let assignee { task.assigneeID = assignee.new }
+        if let estimateMinutes { task.estimateMinutes = estimateMinutes.new }
     }
 }

@@ -28,17 +28,19 @@ struct SyncAccessPathTests {
         try SQLiteSchema.migrator(deviceID: { "synthetic-device" }).migrate(queue, upTo: "v12")
         let now = Fixtures.referenceDate
         try await queue.write { db in
-            let tx = SQLiteTransaction(db: db, faultInjector: nil)
-            try tx.upsertLabel(TaskLabel(id: "rare", name: "Synthetic"))
-            try tx.upsertLabel(TaskLabel(id: "other", name: "Synthetic other", deletedAt: now))
-            try tx.upsertTask(TaskItem(id: "match", title: "Synthetic task", labelIDs: ["rare", "rare", "other"], createdAt: now))
-            try tx.upsertTask(TaskItem(id: "parent", title: "Synthetic parent", completedAt: now, createdAt: now))
-            try tx.upsertTask(TaskItem(
-                id: "kept", title: "Synthetic child", labelIDs: ["rare"], parentID: "parent", createdAt: now))
-            try tx.upsertTask(TaskItem(
-                id: "done", title: "Synthetic completion", labelIDs: ["rare"], completedAt: now, createdAt: now))
-            try tx.upsertTask(TaskItem(
-                id: "deleted", title: "Synthetic deleted", labelIDs: ["rare"], deletedAt: now, createdAt: now))
+            try OlderSchema.write(db) { tx in
+                try tx.upsertLabel(TaskLabel(id: "rare", name: "Synthetic"))
+                try tx.upsertLabel(TaskLabel(id: "other", name: "Synthetic other", deletedAt: now))
+                try tx.upsertTask(TaskItem(
+                    id: "match", title: "Synthetic task", labelIDs: ["rare", "rare", "other"], createdAt: now))
+                try tx.upsertTask(TaskItem(id: "parent", title: "Synthetic parent", completedAt: now, createdAt: now))
+                try tx.upsertTask(TaskItem(
+                    id: "kept", title: "Synthetic child", labelIDs: ["rare"], parentID: "parent", createdAt: now))
+                try tx.upsertTask(TaskItem(
+                    id: "done", title: "Synthetic completion", labelIDs: ["rare"], completedAt: now, createdAt: now))
+                try tx.upsertTask(TaskItem(
+                    id: "deleted", title: "Synthetic deleted", labelIDs: ["rare"], deletedAt: now, createdAt: now))
+            }
         }
         let store = try SQLiteLocalStore(writer: queue, faultInjector: nil)
         // The open subtask of a completed parent is listed like any open task (issue #408).
@@ -80,7 +82,7 @@ struct SyncAccessPathTests {
         let task = TaskItem(
             id: "synthetic", title: "Synthetic orchid", notes: String(repeating: "synthetic cactus ", count: 250),
             createdAt: Fixtures.referenceDate)
-        try await queue.write { try SQLiteTransaction(db: $0, faultInjector: nil).upsertTask(task) }
+        try await queue.write { try OlderSchema.write($0) { try $0.upsertTask(task) } }
         let store = try SQLiteLocalStore(writer: queue, faultInjector: nil)
 
         var edited = task

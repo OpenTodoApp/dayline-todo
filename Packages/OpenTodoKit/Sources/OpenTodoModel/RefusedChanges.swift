@@ -15,7 +15,8 @@ public struct RefusedChangeItem: Hashable, Sendable {
         case newTask
         case title
         case notes
-        /// The plan: due date, start (Someday, a later start day) and This Evening.
+        /// The plan: due date, start (Someday, a later start day) and This Evening, and how
+        /// long the task takes (issue #68).
         case when
         case deadline
         case priority
@@ -53,6 +54,8 @@ public struct RefusedChangeItem: Hashable, Sendable {
         case starts(CalendarDay)
         /// A day, such as a deadline.
         case day(CalendarDay)
+        /// How long the task takes, in minutes (issue #68).
+        case minutes(Int)
         /// 1 to 3, or 4 for no priority.
         case priority(Int)
         case morning

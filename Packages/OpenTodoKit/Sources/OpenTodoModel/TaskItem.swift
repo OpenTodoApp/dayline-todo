@@ -7,10 +7,11 @@ import Foundation
 /// `deadline`, `start` (Someday or a date) and `evening` are modelled since WP-27b
 /// (issue #85), the location (``location``) since WP-45 (issue #92), the part of the day
 /// (``dayPart``) and the time sector (``sector``) since WP-27c (issue #100), the assignee
-/// (``assigneeID``) since issue #159. Known server fields that are deliberately **not**
-/// modelled yet: blocked-by, estimates and custom fields. The sync
-/// engine keeps them as registers and never writes them. Recurrence bookkeeping and
-/// whether the note is a document are read, never written: ``serverFacts`` (issue #77).
+/// (``assigneeID``) since issue #159, the estimate (``estimateMinutes``) since issue #68.
+/// Known server fields that are deliberately **not** modelled yet: blocked-by and custom
+/// fields. The sync engine keeps them as registers and never writes them. Recurrence
+/// bookkeeping and whether the note is a document are read, never written:
+/// ``serverFacts`` (issue #77).
 ///
 /// Wire mapping (done by the API layer, WP-20): timestamps are Unix milliseconds as
 /// JSON numbers; `notes` is `description`; `labelIDs` is `labels`; snake_case keys.
@@ -47,6 +48,12 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
     /// `sector`: the ISO week, month or quarter the task is planned for without a date, or
     /// `nil`. See ``TimeSector``.
     public var sector: TimeSector?
+    /// `estimate_minutes`: how long the task takes, in whole minutes from 1 to 10,080 (a
+    /// week), or `nil` for no estimate (issue #68; docs/server-contract.md, "Task fields").
+    /// Today's timeline draws a timed task this long (docs/timeline.md). Independent of
+    /// ``due``: moving a task keeps its estimate, and an estimate needs no due date.
+    /// Metadata, not content: it is not encrypted on an end-to-end encrypted account.
+    public var estimateMinutes: Int?
     /// `labels`: label IDs, replaced as a whole on every change.
     public var labelIDs: [LabelID]
     /// `location`: where the task happens, or `nil` for none (WP-45). One whole value:
@@ -91,6 +98,14 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
 
     /// The server's default priority ("no priority").
     public static let defaultPriority = 4
+    /// The estimates the server takes (``estimateMinutes``): one minute to one week.
+    public static let estimateRange = 1...10_080
+
+    /// `minutes` as an estimate, or `nil` when the server would not take it: a value from
+    /// elsewhere outside ``estimateRange`` reads as no estimate.
+    public static func validEstimate(_ minutes: Int?) -> Int? {
+        minutes.flatMap { estimateRange.contains($0) ? $0 : nil }
+    }
 
     public init(
         id: TaskID,
@@ -103,6 +118,7 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
         evening: Bool = false,
         dayPart: DayPart? = nil,
         sector: TimeSector? = nil,
+        estimateMinutes: Int? = nil,
         labelIDs: [LabelID] = [],
         location: TaskLocation? = nil,
         completedAt: Date? = nil,
@@ -127,6 +143,7 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
         self.evening = evening
         self.dayPart = dayPart
         self.sector = sector
+        self.estimateMinutes = estimateMinutes
         self.labelIDs = labelIDs
         self.location = location
         self.completedAt = completedAt
