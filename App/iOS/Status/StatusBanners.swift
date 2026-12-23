@@ -14,8 +14,8 @@ import SwiftUI
 // tint and the symbol only add to it.
 
 /// The banners above a task list's rows, as the list's first section: a change that
-/// couldn't be stored, tasks with unsent changes that the server deleted, then the sync
-/// status. No section when there is none of them.
+/// couldn't be stored, shared projects lost in a server restore, tasks with unsent changes
+/// that the server deleted, then the sync status. No section when there is none of them.
 ///
 /// The failed write comes from the window's ``UndoCoordinator`` in the environment
 /// (``SwiftUI/View/writeFailureBanners(_:)``).
@@ -53,11 +53,12 @@ struct ListStatusBanners: View {
     static func isVisible(status: StatusModel, undo: UndoCoordinator?) -> Bool {
         status.banner != nil || undo?.failure != nil || status.purgeNotice != nil
             || !status.refusedStructureChanges.isEmpty || status.localDataNotice != nil
+            || status.restoreAccessNotice != nil
     }
 
     /// The failed write first (the user just did it), then what the lists can't show of the
-    /// local copy, the purge notice, the refused
-    /// changes to projects, sections and labels (issue #26), then the sync status.
+    /// local copy, the shared projects lost in a server restore (issue #81), the purge notice,
+    /// the refused changes to projects, sections and labels (issue #26), then the sync status.
     struct Stack: View {
         let status: StatusModel
         let undo: UndoCoordinator?
@@ -69,6 +70,9 @@ struct ListStatusBanners: View {
                 }
                 if let notice = status.localDataNotice {
                     LocalDataNoticeBanner(notice: notice) { status.act(on: notice) }
+                }
+                if let notice = status.restoreAccessNotice {
+                    RestoreAccessNoticeBanner { await status.dismissRestoreAccessNotice(notice) }
                 }
                 if let notice = status.purgeNotice {
                     PurgeNoticeBanner(notice: notice) { await status.dismissPurgeNotice() }
@@ -319,6 +323,47 @@ struct PurgeNoticeBanner: View {
         }
         .typesettingLanguage(locale.language)
         .accessibilityIdentifier("purge-notice-banner")
+    }
+}
+
+/// Shared projects were removed from this device because the account no longer has access to
+/// them after a server restore (issue #81). Names no project; shows until Dismiss, also
+/// after a relaunch.
+struct RestoreAccessNoticeBanner: View {
+    let dismiss: @MainActor () async -> Void
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let presentation = RestoreAccessNoticePresentation(locale: locale)
+        StatusBannerSurface {
+            Label {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: presentation.title)
+                        .font(.headline)
+                    Text(verbatim: presentation.detail)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondaryText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "person.2.slash")
+                    .foregroundStyle(StatusTint(.attention))
+                    .font(.headline)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
+        } actions: {
+            Button {
+                Task { await dismiss() }
+            } label: {
+                Text(verbatim: presentation.dismissTitle)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("restore-access-notice-dismiss")
+        }
+        .typesettingLanguage(locale.language)
+        .accessibilityIdentifier("restore-access-notice-banner")
     }
 }
 

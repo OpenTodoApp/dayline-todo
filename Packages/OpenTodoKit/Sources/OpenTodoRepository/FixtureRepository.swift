@@ -86,6 +86,7 @@ public actor FixtureRepository: Repository {
         case showsOthersTasks(AsyncStream<Bool>.Continuation)
         case dayOrder(AsyncStream<DayOrderSettings>.Continuation)
         case purgedUnsentChanges(AsyncStream<Int>.Continuation)
+        case restoreAccessNotice(AsyncStream<RestoreAccessNotice?>.Continuation)
         case refusedStructureChanges(AsyncStream<[RefusedStructureChange]>.Continuation)
     }
 
@@ -129,6 +130,8 @@ public actor FixtureRepository: Repository {
     /// Tasks with unsent changes deleted by ``simulatePurge(of:)`` since the notice was
     /// last dismissed (``purgedUnsentChanges()``).
     private var purgedUnsentCount = 0
+    /// What ``simulateRestoreAccessLoss(_:)`` scripted (``restoreAccessNotice()``, issue #81).
+    private var restoreAccess: RestoreAccessNotice?
     /// What ``simulateRefusal(_:)`` scripted (``refusedStructureChanges()``, issue #26).
     private var refusedStructure: [RefusedStructureChange] = []
     /// Final states of commands that left the outbox, or never entered it (issue #75).
@@ -814,6 +817,22 @@ public actor FixtureRepository: Repository {
 
     public func dismissPurgedUnsentChanges() async {
         purgedUnsentCount = 0
+        notify()
+    }
+
+    public nonisolated func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?> {
+        observe { .restoreAccessNotice($0) }.mapDistinct { $0 }
+    }
+
+    public func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async {
+        if restoreAccess?.id == id { restoreAccess = nil }
+        notify()
+    }
+
+    /// Warns as if the "server" had been restored without the account's access to shared
+    /// projects (issue #81); `nil` as if they were back. The rows are not touched.
+    public func simulateRestoreAccessLoss(_ notice: RestoreAccessNotice?) {
+        restoreAccess = notice
         notify()
     }
 
@@ -1621,6 +1640,7 @@ public actor FixtureRepository: Repository {
         case let .showsOthersTasks(c): result = c.yield(accountShowsOthersTasks).isLive
         case let .dayOrder(c): result = c.yield(accountDayOrder).isLive
         case let .purgedUnsentChanges(c): result = c.yield(purgedUnsentCount).isLive
+        case let .restoreAccessNotice(c): result = c.yield(restoreAccess).isLive
         case let .refusedStructureChanges(c): result = c.yield(refusedStructure).isLive
         }
         return result

@@ -390,6 +390,13 @@ public final class WorkspaceScopedRepository: Repository {
         await base.dismissPurgedUnsentChanges()
     }
 
+    /// Every workspace's: the account lost the projects, whichever workspace is chosen (issue #81).
+    public func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?> { base.restoreAccessNotice() }
+
+    public func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async {
+        await base.dismissRestoreAccessNotice(id)
+    }
+
     /// Every workspace's: the notice belongs to the account (issue #26).
     public func refusedStructureChanges() -> AsyncStream<[RefusedStructureChange]> {
         base.refusedStructureChanges()

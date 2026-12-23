@@ -425,6 +425,19 @@ struct WorkspaceSwitcherTests {
         #expect(await first(base.purgedUnsentChanges(), where: { _ in true }) == 0)
     }
 
+    @Test("The warning after a server restore is the account's, whatever workspace is chosen (#81)")
+    func restoreAccessNoticeIsForwarded() async throws {
+        let base = makeData()
+        let scoped = WorkspaceScopedRepository(
+            base: base, selection: WorkspaceSelection(account: "a", store: InMemoryWorkspaceChoiceStore(["a": "ws-work"])))
+        let notice = RestoreAccessNotice(id: UUID())
+        await base.simulateRestoreAccessLoss(notice)
+        #expect(await first(scoped.restoreAccessNotice(), where: { $0 == notice }) != nil)
+        await scoped.dismissRestoreAccessNotice(notice.id)
+        let left: RestoreAccessNotice? = await first(base.restoreAccessNotice(), where: { _ in true }) ?? notice
+        #expect(left == nil)
+    }
+
     @Test("Complete subtasks with parent is the account's: the scoped repository writes and reads it unchanged")
     func completeSubtasksIsForwarded() async throws {
         let base = makeData()

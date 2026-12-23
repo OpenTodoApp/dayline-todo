@@ -149,6 +149,45 @@ struct MacLocalLoadingList: View {
     }
 }
 
+/// Shared projects were removed from this device because the account no longer has access to
+/// them after a server restore (issue #81). Names no project; shows until Dismiss, also
+/// after a relaunch.
+struct MacRestoreAccessNoticeBanner: View {
+    let dismiss: @MainActor () async -> Void
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let presentation = RestoreAccessNoticePresentation(locale: locale)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: presentation.title).font(.headline)
+                    Text(verbatim: presentation.detail).foregroundStyle(.secondaryText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "person.2.slash")
+                    .foregroundStyle(StatusTint(.attention))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                Task { await dismiss() }
+            } label: {
+                Text(verbatim: presentation.dismissTitle)
+            }
+            .accessibilityIdentifier("restore-access-notice-dismiss")
+        }
+        .statusBannerSurface()
+        .typesettingLanguage(locale.language)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("restore-access-notice-banner")
+    }
+}
+
 /// Tasks with changes that weren't sent yet were deleted on the server: it purged them,
 /// or their shared project left the account (issue #299). Their changes are gone, so
 /// there is nothing to retry; the notice shows once, until Dismiss.

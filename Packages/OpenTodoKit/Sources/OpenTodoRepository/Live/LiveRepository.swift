@@ -272,8 +272,9 @@ public actor LiveRepository: Repository {
     /// The workspace directory and the memberships as last read (``workspaces()``, ``team()``).
     let workspaceDirectory = LastRead<[Workspace]>(empty: []) { try WorkspaceDirectory.read($0) }
     let teamDirectory = LastRead<[ProjectMembership]>(empty: []) { try TeamDirectory.read($0) }
-    /// Signals a dismissed purge notice to ``purgedUnsentChanges()`` (issue #299) and a
-    /// discarded refusal to ``refusedStructureChanges()`` (issue #26).
+    /// Signals a dismissed purge notice to ``purgedUnsentChanges()`` (issue #299), a
+    /// dismissed warning to ``restoreAccessNotice()`` (issue #81) and a discarded refusal to
+    /// ``refusedStructureChanges()`` (issue #26).
     private let noticeDismissals = ChangeSignal()
 
     /// - Parameters:
@@ -1059,6 +1060,47 @@ public actor LiveRepository: Repository {
     /// Clears the count of ``purgedUnsentChanges()``: the user has seen the notice.
     public func dismissPurgedUnsentChanges() async {
         _ = try? await store.write { tx in try PurgedUnsentChanges.dismiss(in: tx) }
+        noticeDismissals.signal()
+    }
+
+    /// The warning about shared projects lost in a server restore (``RestoreAccessLoss``,
+    /// issue #81), read after every sync activity and every dismissal, without repeats. A
+    /// failed read changes nothing.
+    public nonisolated func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?> {
+        let store = store
+        let activity = syncEngine.activity()
+        let dismissals = noticeDismissals.stream()
+        let (events, eventSink) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
+        let (stream, continuation) = AsyncStream.makeStream(
+            of: RestoreAccessNotice?.self, bufferingPolicy: .bufferingNewest(1))
+        let forwarding = Task {
+            await withDiscardingTaskGroup { group in
+                group.addTask { for await _ in activity { eventSink.yield() } }
+                group.addTask { for await _ in dismissals { eventSink.yield() } }
+            }
+            eventSink.finish()
+        }
+        let task = Task {
+            for await _ in events {
+                do {
+                    let notice = try await store.read { tx in try RestoreAccessLoss.notice(tx) }
+                    continuation.yield(notice)
+                } catch {
+                    continue
+                }
+            }
+            continuation.finish()
+        }
+        continuation.onTermination = { _ in
+            forwarding.cancel()
+            task.cancel()
+        }
+        return stream.mapDistinct { $0 }
+    }
+
+    /// Clears the warning of ``restoreAccessNotice()``: the user has seen it.
+    public func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async {
+        _ = try? await store.write { tx in try RestoreAccessLoss.dismiss(id, in: tx) }
         noticeDismissals.signal()
     }
 

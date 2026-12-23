@@ -192,6 +192,27 @@ public struct PurgeNoticePresentation: Hashable, Sendable {
     }
 }
 
+/// The words of the one-time warning that shared projects were removed from this device
+/// because the account no longer has access to them after a server restore (issue #81).
+/// Always the same words: no project is named or counted. Pure, tested on Linux.
+public struct RestoreAccessNoticePresentation: Hashable, Sendable {
+    /// "Shared projects were removed from this device."
+    public var title: String
+    /// Why, and whom to ask.
+    public var detail: String
+    /// "Dismiss".
+    public var dismissTitle: String
+    /// What VoiceOver reads: the title, then the detail.
+    public var accessibilityLabel: String { title + " " + detail }
+
+    public init(locale: Locale = .current) {
+        let text = Localizer(locale: locale)
+        title = text(.restoreAccessTitle)
+        detail = text(.restoreAccessDetail)
+        dismissTitle = text(.dismiss)
+    }
+}
+
 /// The words of the notice and the sheet for a change to a project, a section or a label
 /// that the server refused (issue #26): which item, why, what the user entered, and what
 /// they can do with it. The entered name and the item's name are shown verbatim, unless

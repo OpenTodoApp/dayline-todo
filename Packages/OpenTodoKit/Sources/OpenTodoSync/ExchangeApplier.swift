@@ -149,6 +149,8 @@ enum ExchangeApplier {
             try EncryptedRestoreReplay.withhold(
                 reemitted, known: metadata.sharedProjects, directory: earlierDirectory,
                 answered: response.memberships, in: tx)
+            // Which projects the pull from zero may remove because of the restore (issue #81).
+            try RestoreAccessLoss.expect(known: metadata.sharedProjects, answered: response.memberships, in: tx)
             metadata.backfillAck = 0
             metadata.firstCopyComplete = false
             try metadata.write(tx)
@@ -213,6 +215,8 @@ enum ExchangeApplier {
         // Issue #26: what the user entered for an item that just left the account goes too.
         try RefusedStructureChanges.changes(in: tx)
         try ConcurrentNoteEdits.settle(noteEdits, purged: purgedSet, complete: !response.hasMore, in: tx)
+        // Shared projects that a server restore took get a one-time warning (issue #81).
+        try RestoreAccessLoss.settle(response, in: tx)
 
         // Issue #159: who created which task, and what others changed. Not from a first
         // copy or a new member's catch-up pages: those replay history, not news.

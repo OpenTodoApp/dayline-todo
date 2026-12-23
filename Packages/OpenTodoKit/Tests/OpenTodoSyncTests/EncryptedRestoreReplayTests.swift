@@ -420,6 +420,9 @@ struct EncryptedRestoreReplayTests {
         let known = Set(try await device.store.fieldRegisters().map(\.entity))
         #expect(!known.contains(.project("s")))
         #expect(!known.contains(Self.team))
+        // The app says so (RestoreAccessLossTests).
+        let notice = try await device.store.read { tx in try RestoreAccessLoss.notice(tx) }
+        #expect(notice != nil)
     }
 
     @Test("A shared edit loses its approval with the restore and stays queued, unsent")

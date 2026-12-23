@@ -454,6 +454,17 @@ public protocol Repository: Sendable {
     /// next such purge. The default implementation does nothing.
     func dismissPurgedUnsentChanges() async
 
+    /// The warning that shared projects were removed from this device because a server
+    /// restore ended the account's access to them (issue #81); `nil` for none. Kept in the
+    /// account that lost them, also over a relaunch, until it is dismissed or the projects
+    /// are back. Yields the current value right away and again whenever it changes, without
+    /// repeats. The default implementation yields none once.
+    func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?>
+
+    /// Dismisses that warning. A later one, which has another ID, is not touched. The
+    /// default implementation does nothing.
+    func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async
+
     /// The changes to projects, sections and labels that the server refused for good, with
     /// what the user entered, oldest first (issue #26). The lists show the server's version
     /// again and nothing is sent a second time. A change is listed only in the account that
@@ -718,6 +729,17 @@ extension Repository {
 
     /// No notice to dismiss.
     public func dismissPurgedUnsentChanges() async {}
+
+    /// No server to restore.
+    public func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?> {
+        AsyncStream { continuation in
+            continuation.yield(nil)
+            continuation.finish()
+        }
+    }
+
+    /// No warning to dismiss.
+    public func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async {}
 
     public func refusedStructureChanges() -> AsyncStream<[RefusedStructureChange]> {
         AsyncStream { continuation in

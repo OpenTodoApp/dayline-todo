@@ -21310,6 +21310,208 @@
         }
       }
     },
+    "Shared projects were removed from this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُزيلت مشاريع مشتركة من هذا الجهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geteilte Projekte wurden von diesem Gerät entfernt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared projects were removed from this device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se han eliminado proyectos compartidos de este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des projets partagés ont été supprimés de cet appareil."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेयर किए गए प्रोजेक्ट इस डिवाइस से हटा दिए गए।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni progetti condivisi sono stati rimossi da questo dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有プロジェクトがこのデバイスから削除されました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유 프로젝트가 이 기기에서 제거되었습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedeelde projecten zijn van dit apparaat verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wspólne projekty zostały usunięte z tego urządzenia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projetos compartilhados foram removidos deste dispositivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Общие проекты удалены с этого устройства."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşılan projeler bu aygıttan kaldırıldı."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享项目已从此设备移除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享專案已從此裝置移除。"
+          }
+        }
+      }
+    },
+    "After the server was restored from a backup, you no longer have access to one or more shared projects. If you still need them, ask the project's owner or your server's owner.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد استعادة الخادم من نسخة احتياطية، لم يعد لديك حق الوصول إلى مشروع مشترك واحد أو أكثر. إذا كنت لا تزال بحاجة إليها، فتواصل مع مالك المشروع أو مالك خادمك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachdem der Server aus einem Backup wiederhergestellt wurde, hast du auf ein oder mehrere geteilte Projekte keinen Zugriff mehr. Wenn du sie noch brauchst, wende dich an den Eigentümer des Projekts oder den Betreiber deines Servers."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the server was restored from a backup, you no longer have access to one or more shared projects. If you still need them, ask the project's owner or your server's owner."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras restaurar el servidor desde una copia de seguridad, ya no tienes acceso a uno o varios proyectos compartidos. Si aún los necesitas, pregunta al propietario del proyecto o al de tu servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis la restauration du serveur à partir d’une sauvegarde, vous n’avez plus accès à un ou plusieurs projets partagés. Si vous en avez encore besoin, contactez le propriétaire du projet ou celui de votre serveur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर को बैकअप से रीस्टोर किए जाने के बाद, अब आपके पास एक या अधिक शेयर किए गए प्रोजेक्ट का ऐक्सेस नहीं है। अगर आपको उनकी अब भी ज़रूरत है, तो प्रोजेक्ट के मालिक या अपने सर्वर के मालिक से संपर्क करें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo il ripristino del server da un backup, non hai più accesso a uno o più progetti condivisi. Se ti servono ancora, chiedi al proprietario del progetto o a quello del tuo server."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバがバックアップから復元された後、1つ以上の共有プロジェクトにアクセスできなくなりました。引き続き必要な場合は、プロジェクトのオーナーまたはサーバの所有者に問い合わせてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버가 백업에서 복원된 후 하나 이상의 공유 프로젝트에 더 이상 접근할 수 없습니다. 계속 필요하다면 프로젝트 소유자 또는 서버 소유자에게 문의하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadat de server vanaf een back-up is hersteld, heb je geen toegang meer tot een of meer gedeelde projecten. Als je ze nog nodig hebt, neem dan contact op met de eigenaar van het project of van je server."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po przywróceniu serwera z kopii zapasowej nie masz już dostępu do jednego lub kilku wspólnych projektów. Jeśli nadal ich potrzebujesz, skontaktuj się z właścicielem projektu lub serwera."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois que o servidor foi restaurado de um backup, você não tem mais acesso a um ou mais projetos compartilhados. Se ainda precisar deles, fale com o proprietário do projeto ou do seu servidor."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После восстановления сервера из резервной копии у вас больше нет доступа к одному или нескольким общим проектам. Если они вам по-прежнему нужны, обратитесь к владельцу проекта или владельцу вашего сервера."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu bir yedekten geri yüklendikten sonra artık bir veya daha fazla paylaşılan projeye erişiminiz yok. Onlara hâlâ ihtiyacınız varsa projenin sahibine veya sunucunuzun sahibine başvurun."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器从备份恢复后，你无法再访问一个或多个共享项目。如果仍需要它们，请联系项目所有者或你的服务器所有者。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器從備份回復後，你無法再取用一個或多個共享專案。如果仍需要它們，請聯絡專案擁有者或你的伺服器擁有者。"
+          }
+        }
+      }
+    },
     "They were removed for good, or their shared project is no longer in your account, so their changes couldn't be kept.": {
       "extractionState": "manual",
       "localizations": {

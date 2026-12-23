@@ -122,6 +122,19 @@ struct RefusedChangePresentationTests {
         #expect(many.detail != one.detail)
     }
 
+    @Test("The warning after a server restore says what happened and whom to ask, in English and German")
+    func restoreAccessNotice() {
+        let english = RestoreAccessNoticePresentation(locale: Self.english)
+        #expect(english.title == "Shared projects were removed from this device.")
+        #expect(english.detail.contains("restored from a backup"))
+        #expect(english.dismissTitle == "Dismiss")
+        #expect(english.accessibilityLabel == english.title + " " + english.detail)
+        let german = RestoreAccessNoticePresentation(locale: Self.german)
+        #expect(german.title == "Geteilte Projekte wurden von diesem Gerät entfernt.")
+        #expect(german.detail != english.detail)
+        #expect(german.dismissTitle == "Schließen")
+    }
+
     @Test("The local data notices name the problem and the action, in English and German")
     func localDataNotice() {
         let failed = LocalDataNoticePresentation.readFailed(locale: Self.english)

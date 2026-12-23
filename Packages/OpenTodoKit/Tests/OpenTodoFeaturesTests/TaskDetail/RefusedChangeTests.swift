@@ -211,6 +211,31 @@ struct RefusedChangeTests {
         #expect(PurgeNotice(taskCount: 0) == nil)
     }
 
+    @Test("Shared projects lost in a server restore show one warning until dismissed or back (issue #81)")
+    func restoreAccessNotice() async throws {
+        let repository = makeDetailRepository()
+        let (lists, run) = makeLists(repository)
+        defer { run.cancel() }
+        #expect(await staysTrue { lists.status.restoreAccessNotice == nil })
+
+        let first = RestoreAccessNotice(id: UUID())
+        await repository.simulateRestoreAccessLoss(first)
+        #expect(await eventually { lists.status.restoreAccessNotice == first })
+        await lists.status.dismissRestoreAccessNotice(first)
+        #expect(lists.status.restoreAccessNotice == nil)
+        #expect(await staysTrue { lists.status.restoreAccessNotice == nil })
+
+        // A tap on the first one, late, does not dismiss the one that came after it.
+        let second = RestoreAccessNotice(id: UUID())
+        await repository.simulateRestoreAccessLoss(second)
+        #expect(await eventually { lists.status.restoreAccessNotice == second })
+        await lists.status.dismissRestoreAccessNotice(first)
+        #expect(await staysTrue { lists.status.restoreAccessNotice == second })
+
+        await repository.simulateRestoreAccessLoss(nil)
+        #expect(await eventually { lists.status.restoreAccessNotice == nil })
+    }
+
     // MARK: Refused changes to projects, sections and labels (issue #26)
 
     /// Two shared projects: the account administers one and only views the other.
