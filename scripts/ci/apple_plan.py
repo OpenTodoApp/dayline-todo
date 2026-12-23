@@ -144,7 +144,11 @@ REQUIRED_FLOWS = {
     ),
     "RevokedAccessUITests": ("testWorkspaceRevokedWhileEditingAViewNeverRedirectsANewTask",),
     "RevokedTaskDefaultUITests": ("testLostDefaultKeepsTheTextAndIsNeverReplaced",),
-    "SignInFlowTests": ("testLocalHTTPRequiresConsentBeforeSendingTheToken",),
+    "SignInFlowTests": (
+        "testLocalHTTPRequiresConsentBeforeSendingTheToken",
+        "testEncryptedAccountExplainsLimitsBeforeStartingSync",
+        "testEncryptedAccountCanReadTheNoticeAndReachStartAtLargestTextSize",
+    ),
     "SettingsTests": (
         "testCancellingAddServerKeepsTheRenamedAccount",
         "testExpiredTokenThenRenewalAndLastSignOut",

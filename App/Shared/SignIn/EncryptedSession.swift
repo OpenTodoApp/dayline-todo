@@ -2,13 +2,9 @@ import OpenTodoFeatures
 import OpenTodoModel
 import SwiftUI
 
-/// What the screens don't offer while the open account syncs encrypted (issue #81). The
-/// encrypted transport refuses these changes, and one that is queued pauses the account's
-/// whole sync:
-/// - a repeat rule on a task outside shared projects (removing one is sent),
-/// - every change of a reminder, and of a preference that syncs: "Show tasks assigned to
-///   others", "Complete subtasks with parent" and the order by hand of Today and Upcoming,
-/// - a new comment.
+/// The controls follow the repository's encrypted write checks (issue #81).
+/// Personal repeat rules can be removed. Shared edits require an explicit approval
+/// that covers the particular change. Neither path supports adding a rule.
 ///
 /// Completing or skipping an occurrence of a repeating task goes through the server, which
 /// an encrypted session doesn't ask; it is refused before anything is queued.
@@ -26,21 +22,18 @@ enum EncryptedSession {
         }
     }
 
-    /// Whether a repeat rule can be chosen. A subtask that is shared only through its parent
-    /// counts as not shared.
-    static func allowsRepeatRule(isEncrypted: Bool, isShared: Bool) -> Bool { !isEncrypted || isShared }
-
-    /// What the + chip of a task's detail offers of `properties`.
+    /// Of the properties in the chip menu, shared edit approval covers dates and priorities.
     static func addable(
         _ properties: [TaskDetailProperty], isEncrypted: Bool, isShared: Bool
     ) -> [TaskDetailProperty] {
-        properties.filter { property in
-            switch property {
-            case .repeat: allowsRepeatRule(isEncrypted: isEncrypted, isShared: isShared)
-            case .reminder: !isEncrypted
-            default: true
-            }
-        }
+        guard isEncrypted else { return properties }
+        if isShared { return properties.filter { $0 == .when || $0 == .priority } }
+        return properties.filter { $0 != .repeat && $0 != .reminder }
+    }
+
+    static func canChange(_ property: TaskDetailProperty, isEncrypted: Bool, isShared: Bool) -> Bool {
+        guard isEncrypted else { return true }
+        return isShared ? property == .when || property == .priority : property != .reminder
     }
 
     /// Whether a row offers `action` for `task`: never Skip in an encrypted session.
@@ -60,11 +53,11 @@ enum EncryptedSession {
 
     // MARK: - What to do instead
 
-    /// Why Quick Add can't add a personal task with a repeat rule (``allowsRepeatRule(isEncrypted:isShared:)``).
+    /// Why Quick Add cannot save a repeating task.
     static func refusedRepeatText(locale: Locale) -> String {
         String(
             localized:
-                "Dayline can’t repeat personal tasks in an encrypted account yet. Remove the repetition to add this task.",
+                "Dayline can’t repeat tasks in an encrypted account yet. Remove the repetition to add this task.",
             table: "AccountUnlock", locale: locale)
     }
 
@@ -80,22 +73,6 @@ enum EncryptedSession {
         String(
             localized: "Dayline can’t add comments in an encrypted account yet. Add them in the OpenTodo web app.",
             table: "AccountUnlock", locale: locale)
-    }
-
-    /// The VoiceOver hint of the + chip in a task's detail: what it adds there
-    /// (``addable(_:isEncrypted:isShared:)``), never a reminder.
-    static func addHint(offersRepeat: Bool, offersAssignee: Bool) -> Text {
-        switch (offersRepeat, offersAssignee) {
-        case (false, false):
-            Text("Adds a date, deadline, priority, label or location", tableName: "AccountUnlock")
-        case (false, true):
-            Text("Adds a date, deadline, priority, label, location or assignee", tableName: "AccountUnlock")
-        case (true, false):
-            Text("Adds a date, deadline, repeat rule, priority, label or location", tableName: "AccountUnlock")
-        case (true, true):
-            Text(
-                "Adds a date, deadline, repeat rule, priority, label, location or assignee", tableName: "AccountUnlock")
-        }
     }
 }
 

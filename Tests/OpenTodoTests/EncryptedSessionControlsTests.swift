@@ -57,7 +57,7 @@ struct EncryptedSessionControlsTests {
 
     // MARK: - Task detail and rows
 
-    @Test("The + chip leaves out Reminder, and Repeat outside shared projects")
+    @Test("The + chip and its hint only include supported properties")
     func addable() {
         let all = TaskDetailProperty.allCases
         for isShared in [false, true] {
@@ -66,33 +66,19 @@ struct EncryptedSessionControlsTests {
         #expect(
             EncryptedSession.addable(all, isEncrypted: true, isShared: false)
                 == all.filter { $0 != .repeat && $0 != .reminder })
-        #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: true) == all.filter { $0 != .reminder })
-        #expect(EncryptedSession.addable([.deadline], isEncrypted: true, isShared: true) == [.deadline])
+        #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: true) == [.when, .priority])
+        #expect(EncryptedSession.addable([.deadline], isEncrypted: true, isShared: true).isEmpty)
     }
 
-    @Test("The + chip's hint names Repeat and Assignee only where they are offered, and never a reminder")
-    func addHint() {
-        func text(_ key: LocalizedStringKey) -> Text { Text(key, tableName: "AccountUnlock") }
-        #expect(
-            EncryptedSession.addHint(offersRepeat: false, offersAssignee: false)
-                == text("Adds a date, deadline, priority, label or location"))
-        #expect(
-            EncryptedSession.addHint(offersRepeat: false, offersAssignee: true)
-                == text("Adds a date, deadline, priority, label, location or assignee"))
-        #expect(
-            EncryptedSession.addHint(offersRepeat: true, offersAssignee: false)
-                == text("Adds a date, deadline, repeat rule, priority, label or location"))
-        #expect(
-            EncryptedSession.addHint(offersRepeat: true, offersAssignee: true)
-                == text("Adds a date, deadline, repeat rule, priority, label, location or assignee"))
-    }
-
-    @Test("A rule can be chosen everywhere without encryption, else only in shared projects")
-    func repeatRule() {
-        #expect(EncryptedSession.allowsRepeatRule(isEncrypted: false, isShared: false))
-        #expect(EncryptedSession.allowsRepeatRule(isEncrypted: false, isShared: true))
-        #expect(!EncryptedSession.allowsRepeatRule(isEncrypted: true, isShared: false))
-        #expect(EncryptedSession.allowsRepeatRule(isEncrypted: true, isShared: true))
+    @Test("Only personal repeat rules can be removed in encrypted accounts")
+    func existingChips() {
+        for property in TaskDetailProperty.allCases {
+            #expect(EncryptedSession.canChange(property, isEncrypted: false, isShared: true))
+            #expect(
+                EncryptedSession.canChange(property, isEncrypted: true, isShared: true)
+                    == (property == .when || property == .priority))
+            #expect(EncryptedSession.canChange(property, isEncrypted: true, isShared: false) == (property != .reminder))
+        }
     }
 
     @Test("A row leaves out Skip only")

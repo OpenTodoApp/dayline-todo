@@ -41,6 +41,7 @@ struct WhereEditor: View {
     /// Called after a choice: the iPhone pops the editor, the Mac closes its sheet.
     let onFinish: () -> Void
 
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @State private var editor: LocationEditorModel
 
     init(current: TaskDetailWhere, actions: WhereActions, language: String, onFinish: @escaping () -> Void) {
@@ -174,7 +175,7 @@ struct WhereEditor: View {
                 WhereSectionHeader("Search Results")
             }
         } footer: {
-            if editor.mapsOn {
+            if editor.mapsOn && !isEncryptedSession {
                 Text(
                     "Address search sends what you type to your OpenTodo server, which looks it up with its map provider. Nothing goes to Apple, and your position is never sent.",
                     tableName: "TaskDetail")

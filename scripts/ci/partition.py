@@ -27,6 +27,7 @@ LARGEST_TEXT = tuple("OpenTodoUITests/" + case for case in (
     "LabSidebarUITests/testGermanWorkspaceCountsAtLargestTextSize",
     "LabSidebarUITests/testCombinedListsIdentifyServersAtLargestTextSize",
     "OnboardingTests/testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",
+    "SignInFlowTests/testEncryptedAccountCanReadTheNoticeAndReachStartAtLargestTextSize",
     "PhoneShellUITests/testStatusWrapsAboveTheAccessoryAtLargestTextSize",
     "QuickAddTests/testChipsVisibleAtLargestTextSize",
     "QuickAddTests/testLongTitleScrollsAtLargestTextSize",

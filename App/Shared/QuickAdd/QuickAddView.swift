@@ -96,16 +96,9 @@ struct QuickAddView: View {
         serverNavigation?.isOpeningServer == true || serverAccounts?.session?.isChangingServer == true
     }
 
-    /// Whether the task can repeat where it goes: in an encrypted session only in a shared
-    /// project (``EncryptedSession``).
-    private var allowsRepeatRule: Bool {
-        EncryptedSession.allowsRepeatRule(
-            isEncrypted: isEncryptedSession, isShared: model.team?.isShared(model.projectID) == true)
-    }
+    private var allowsRepeatRule: Bool { !isEncryptedSession }
 
-    /// The draft has a rule, typed or chosen before its project changed, that can't be saved
-    /// there. Add waits until the rule is removed or a shared project is chosen: the task is
-    /// never saved without the repetition the user asked for.
+    /// Keep a typed or previously chosen rule until the user removes it.
     private var hasRefusedRepeat: Bool { hasRepeat && !allowsRepeatRule }
 
     var body: some View {

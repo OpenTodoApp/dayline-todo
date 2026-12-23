@@ -40,7 +40,7 @@ The first case needs an upgrade from a very early TestFlight build whose draft w
 - **Exports on the Mac:** Copy, Print and Services check `MacContentExport` (`MacContentExportPrivacyTests`). Drags carry IDs only.
 - **Spotlight, widgets, Siri, the Watch and notifications:** an encrypted account stays withheld for the whole session, also after the unlock (`IntegrationPrivacyRoutingTests`, `SiriPrivacyTests`).
 - **Network cache:** requests use an ephemeral session, so no answer is cached on disk.
-- **Help, privacy and roadmap.** The roadmap and privacy guidance distinguish the released 1.0 behavior from 1.1. In all 16 Help languages, Quick Add explains that an encrypted account loses new drafts at session end. The English and German privacy page also makes this distinction. Check the published copy before distribution.
+- **Help, privacy and roadmap.** Bundled Help describes the installed version in all 16 languages. The public roadmap and privacy page distinguish 1.0 from 1.1. The English and German policy explains the local copy of an offline edit that loses to a new note document. Check the published copy before distribution.
 
 ## Tests
 

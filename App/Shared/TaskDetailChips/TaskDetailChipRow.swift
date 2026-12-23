@@ -71,7 +71,7 @@ struct TaskDetailChipRow: View {
         QuickAddChipLayout(spacing: 8) {
             ForEach(shownChips) { chip in
                 view(for: chip)
-                    .disabled(!chips.isEditable(chip))
+                    .disabled(!chips.isEditable(chip) || !canChange(chip.property))
                     #if os(iOS)
                     .pointerHighlight(cornerRadius: 22)
                     #endif
@@ -119,8 +119,8 @@ struct TaskDetailChipRow: View {
         }
     }
 
-    private var allowsRepeatRule: Bool {
-        EncryptedSession.allowsRepeatRule(isEncrypted: isEncryptedSession, isShared: model.isInSharedProject)
+    private func canChange(_ property: TaskDetailProperty) -> Bool {
+        EncryptedSession.canChange(property, isEncrypted: isEncryptedSession, isShared: model.isInSharedProject)
     }
 
     private var shownChips: [TaskDetailChips.Chip] {
@@ -245,7 +245,7 @@ struct TaskDetailChipRow: View {
 
     /// The ×, where the chip can be cleared here: "Remove Deadline", "Remove Errands".
     private func clearAction(for chip: TaskDetailChips.Chip) -> ChipClear? {
-        guard chips.canClear(chip), !(isEncryptedSession && chip.property == .reminder) else { return nil }
+        guard chips.canClear(chip), canChange(chip.property) else { return nil }
         let model = model
         let calendar = calendar
         let name: String
@@ -476,7 +476,7 @@ struct TaskDetailChipRow: View {
         let calendar = calendar
         RepeatMenuItems(
             choices: choices,
-            allowsRules: allowsRepeatRule,
+            allowsRules: !isEncryptedSession,
             onChoose: { rule in Task { await model.setRepeat(rule, calendar: calendar) } },
             onCustom: actions.customRepeat)
     }
@@ -569,19 +569,18 @@ struct TaskDetailChipRow: View {
                 .menuStyle(.button)
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Add", tableName: "TaskDetail"))
-                .accessibilityHint(addHint(offersAssignee: addable.contains(.assignee)))
+                .accessibilityHint(addHint(addable))
                 .accessibilityIdentifier("task-detail-add-property")
             }
         }
     }
 
-    /// The + chip's VoiceOver hint: what it adds, the assignee where it is offered (issue
-    /// #334). An encrypted session has its own sentences, without what it doesn't offer.
-    private func addHint(offersAssignee: Bool) -> Text {
+    /// For an encrypted account, name exactly the choices still available in the menu.
+    private func addHint(_ addable: [TaskDetailProperty]) -> Text {
         if isEncryptedSession {
-            return EncryptedSession.addHint(offersRepeat: allowsRepeatRule, offersAssignee: offersAssignee)
+            return Text(verbatim: addable.map(propertyName).formatted(.list(type: .and).locale(locale)))
         }
-        if offersAssignee {
+        if addable.contains(.assignee) {
             return Text(
                 "Adds a date, deadline, repeat rule, priority, label, location, reminder or assignee",
                 tableName: "TaskDetail")

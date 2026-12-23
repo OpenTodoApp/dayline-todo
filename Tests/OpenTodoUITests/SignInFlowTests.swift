@@ -38,6 +38,26 @@ final class SignInFlowTests: XCTestCase {
     }
 
     @MainActor
+    func testEncryptedAccountCanReadTheNoticeAndReachStartAtLargestTextSize() {
+        let app = XCUIApplication.signIn(
+            scenario: "encryptedAccount",
+            defaults: ["UIPreferredContentSizeCategoryName": "UICTContentSizeCategoryAccessibilityXXXL"])
+        app.enterServer()
+        app.enterAPIToken()
+        let notice = app.element(containing: "End-to-end encryption is on")
+        XCTAssertTrue(notice.waitForExistence(timeout: 10))
+        XCTAssertTrue(notice.label.contains("Drafts are kept in memory only"))
+        let start = app.buttons["signIn.start"]
+        for _ in 0..<12 {
+            if start.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(start.isHittable)
+        app.buttons["signIn.back"].tap()
+        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     func testSignInButtonSubmitsTokenWithoutReturn() {
         let app = XCUIApplication.signIn(scenario: "tunnelOnly")
         app.enterServer()
