@@ -491,7 +491,7 @@ public final class UndoCoordinator {
     /// What became of one command (``performOne(_:action:playsCompletionFeedback:)``).
     private enum OneOutcome {
         case stored
-        /// Not stored: a failure is kept, or the calling task was cancelled.
+        /// A failed write, a cancelled call or a declined sharing prompt.
         case failed
         /// Dropped by the repository, without a failure (``CommandError/occurrenceMoved(_:)``).
         case dropped
@@ -508,7 +508,7 @@ public final class UndoCoordinator {
             feedback.stored(action, [command], before: before)
             await offer(id, action)
             return .stored
-        } catch is CancellationError {
+        } catch is CancellationError, SharedDisclosureError.declined {
             return .failed
         } catch CommandError.occurrenceMoved {
             occurrences[command.id] = nil
@@ -613,7 +613,7 @@ public final class UndoCoordinator {
         var stored = 0
         /// Units with a command that was not stored.
         var failed = 0
-        /// Units not tried, because the calling task was cancelled.
+        /// A cancelled call or declined confirmation stopped this and later units.
         var notTried = 0
         /// Units whose first command the repository dropped, without a failure: the task as
         /// stored no longer stood on the occurrence the screen showed
@@ -697,7 +697,7 @@ public final class UndoCoordinator {
                     successful.append(command)
                     if storedUnits.last != unitIndex { storedUnits.append(unitIndex) }
                     clearFailure(ifPerformed: command)
-                } catch is CancellationError {
+                } catch is CancellationError, SharedDisclosureError.declined {
                     outcome.notTried = all.count - position
                     break units
                 } catch CommandError.occurrenceMoved {
@@ -921,7 +921,7 @@ public final class UndoCoordinator {
             }
             await offer(id, action)
             return true
-        } catch is CancellationError {
+        } catch is CancellationError, SharedDisclosureError.declined {
             return false
         } catch CommandError.occurrenceMoved {
             return false
@@ -1080,7 +1080,7 @@ public final class UndoCoordinator {
             }
             if latestUndo?.id == commandID { dismissLatestUndo() }
             return inverseID
-        } catch is CancellationError {
+        } catch is CancellationError, SharedDisclosureError.declined {
             return nil
         } catch CommandError.alreadyUndone {
             if latestUndo?.id == commandID { dismissLatestUndo() }
@@ -1111,7 +1111,7 @@ public final class UndoCoordinator {
         for member in members.reversed() {
             do {
                 inverses.append(try await repository.undo(member))
-            } catch is CancellationError {
+            } catch is CancellationError, SharedDisclosureError.declined {
                 remaining.append(member)
             } catch CommandError.alreadyUndone {
                 continue
@@ -1176,7 +1176,7 @@ public final class UndoCoordinator {
         do {
             first = try await repository.perform(command)
             clearFailure(ifPerformed: command)
-        } catch is CancellationError {
+        } catch is CancellationError, SharedDisclosureError.declined {
             return false
         } catch {
             failure = WriteFailure(reason: Self.reason(for: error), operation: .perform(command, action))
@@ -1209,7 +1209,7 @@ public final class UndoCoordinator {
                 stored.append(try await store(command))
                 successful.append(command)
                 clearFailure(ifPerformed: command)
-            } catch is CancellationError {
+            } catch is CancellationError, SharedDisclosureError.declined {
                 break
             } catch {
                 failures.append(

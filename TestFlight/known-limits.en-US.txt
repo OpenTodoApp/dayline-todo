@@ -5,7 +5,7 @@
 No push: reminders and team notifications come from synced data and are refreshed in the background.
 Apple Watch shows Today, Inbox, the next seven days and up to three favorite projects. You can add and complete tasks. Edit them on your phone.
 Completing or skipping a repeating task needs a connection.
-Unlock encrypted accounts in each new session. Notifications omit task content. Place alerts and Spotlight indexing stay off. Completing or skipping personal repeats requires OpenTodo 1.25.1 or later. Use the web app to complete or skip repeats in shared projects.
+Unlock encrypted accounts in each new session. Notifications omit task content. Place alerts and Spotlight indexing stay off. Completing or skipping repeats requires OpenTodo 1.25.1 or later. Confirm each shared occurrence in Dayline. Use the web app for personal repeats with additional encrypted details such as a place.
 If uploads pause, review unsent changes and copy your work before discarding anything. Signing out deletes unsent edits.
 Back up before restoring a server. Previously shared projects missing from the restored membership list are removed locally, even if you owned them.
 Ramble needs a supported language and device for recording. You can type instead. Review the suggestions before adding tasks.

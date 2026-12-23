@@ -19,6 +19,7 @@ struct FailingWritesRepository: Repository {
     let beforeLinkChange: @Sendable () async throws -> Void
     /// Awaited after a task was read, before the reader gets it.
     let afterRead: @Sendable (TaskID) async -> Void
+    let failsUndo: @Sendable (CommandID) -> Bool
     /// Whether reading a task fails, with `error`.
     let failsRead: @Sendable (TaskID) -> Bool
 
@@ -27,6 +28,7 @@ struct FailingWritesRepository: Repository {
         beforeWrite: @escaping @Sendable (Command) async -> Void = { _ in },
         beforeLinkChange: @escaping @Sendable () async throws -> Void = {},
         afterRead: @escaping @Sendable (TaskID) async -> Void = { _ in },
+        failsUndo: @escaping @Sendable (CommandID) -> Bool = { _ in false },
         failsRead: @escaping @Sendable (TaskID) -> Bool = { _ in false },
         fails: @escaping @Sendable (Command) -> Bool
     ) {
@@ -35,6 +37,7 @@ struct FailingWritesRepository: Repository {
         self.beforeWrite = beforeWrite
         self.beforeLinkChange = beforeLinkChange
         self.afterRead = afterRead
+        self.failsUndo = failsUndo
         self.failsRead = failsRead
         self.fails = fails
     }
@@ -93,7 +96,10 @@ struct FailingWritesRepository: Repository {
     func commandSyncStateSnapshot(_ id: CommandID) async throws -> CommandSyncState {
         await base.commandSyncStateSnapshot(id)
     }
-    func undo(_ commandID: CommandID) async throws -> CommandID { try await base.undo(commandID) }
+    func undo(_ commandID: CommandID) async throws -> CommandID {
+        if failsUndo(commandID) { throw error }
+        return try await base.undo(commandID)
+    }
     func retryFailed() async { await base.retryFailed() }
 }
 

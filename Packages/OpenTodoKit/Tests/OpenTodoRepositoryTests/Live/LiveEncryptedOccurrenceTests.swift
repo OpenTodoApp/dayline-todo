@@ -352,7 +352,7 @@ struct LiveEncryptedOccurrenceTests {
         try await expectSent(account)
     }
 
-    @Test("Undo that would have to move a reminder is made whole or not at all", arguments: StoreKind.allCases)
+    @Test("Undo sends the relative reminder together with the original date", arguments: StoreKind.allCases)
     func undoWithReminder(kind: StoreKind) async throws {
         let account = try await open(kind) {
             $0.server.write("reminder", "rem", "task_id", .string("series"), ts: 1)
@@ -363,14 +363,12 @@ struct LiveEncryptedOccurrenceTests {
         let id = try await account.repository.perform(.complete(try await series(account), at: account.h.clock.now))
         try await expectSent(account)
 
-        do {
-            try await account.repository.undo(id)
-            #expect(try await series(account).due == .allDay(Self.today))
-        } catch let error as CommandError {
-            #expect(error == .unsupported("series", .encryptedValue))
-            #expect(try await series(account).due == .allDay(Self.nextWeek))
-            #expect(try await account.h.outbox().isEmpty)
-        }
+        try await account.repository.undo(id)
+        #expect(try await series(account).due == .allDay(Self.today))
+        let queued = try await account.h.outbox()
+        let due = try #require(queued.first { $0.entity == .task("series") && $0.field == "due" })
+        let reminder = try #require(queued.first { $0.entity == .reminder("rem") && $0.field == "fire_at" })
+        #expect(reminder.commandID == due.commandID && due.commandID != nil)
         try await expectSent(account)
     }
 

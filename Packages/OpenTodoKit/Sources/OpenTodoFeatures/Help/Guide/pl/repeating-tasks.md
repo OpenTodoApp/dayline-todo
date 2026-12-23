@@ -20,7 +20,7 @@ Ukończ zadanie jak zwykle. Dayline poda datę ukończenia i następną datę. A
 > [!IMPORTANT]
 > Ukończenie lub pominięcie powtarzającego się zadania wymaga połączenia z serwerem, ponieważ to serwer wylicza następną datę. Bez połączenia nic się nie zmieni. Spróbuj ponownie, gdy znów będziesz online.
 
-Jeśli Twoje konto używa szyfrowania end-to-end, ukończenie lub pominięcie powtarzającego się zadania osobistego wymaga też OpenTodo 1.25.1 lub nowszego na serwerze. W starszej wersji nic się nie zmieni. Powtarzające się zadania we wspólnych projektach kończ lub pomijaj w aplikacji internetowej OpenTodo. To samo dotyczy zadań osobistych z innymi zaszyfrowanymi danymi, takimi jak miejsce w polu **Gdzie** lub łącze do ich źródła. Po ukończeniu zadania inne urządzenia mogą pokazywać tę datę bez tytułu, dopóki Dayline nie zsynchronizuje tekstu.
+Jeśli Twoje konto używa szyfrowania end-to-end, ukończenie lub pominięcie powtarzającego się zadania wymaga też OpenTodo 1.25.1 lub nowszego na serwerze. W starszej wersji nic się nie zmieni. W projektach wspólnych Dayline prosi o potwierdzenie przed ukończeniem lub pominięciem wystąpienia albo cofnięciem tego kroku. W przypadku zadań osobistych z innymi zaszyfrowanymi danymi, takimi jak miejsce w sekcji **Gdzie** lub link do źródła, użyj aplikacji internetowej OpenTodo. Po ukończeniu zadania inne urządzenia mogą pokazywać tę datę bez tytułu, dopóki Dayline nie zsynchronizuje tekstu.
 
 ## Zatrzymaj powtarzanie
 

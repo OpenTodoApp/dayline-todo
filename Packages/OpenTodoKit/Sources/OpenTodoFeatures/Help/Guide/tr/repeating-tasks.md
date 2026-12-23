@@ -20,7 +20,7 @@ Görevi her zamanki gibi tamamlayın. Dayline bitirdiğiniz tarihi ve bir sonrak
 > [!IMPORTANT]
 > Yinelenen bir görevi tamamlamak ya da atlamak sunucunuza bağlantı gerektirir, çünkü bir sonraki tarihi sunucu hesaplar. Çevrimdışıysanız hiçbir şey değişmez. Yeniden çevrimiçi olduğunuzda tekrar deneyin.
 
-Hesabınız uçtan uca şifreleme kullanıyorsa yinelenen kişisel bir görevi tamamlamak ya da atlamak için sunucunuzda ayrıca OpenTodo 1.25.1 veya daha yeni bir sürüm gerekir. Daha eski bir sürümde hiçbir şey değişmez. Paylaşılan projelerdeki yinelenen görevleri OpenTodo web uygulamasında tamamlayın veya atlayın. Aynısı, **Nerede** altında bir yer veya kaynağına bir bağlantı gibi başka şifreli bilgiler içeren kişisel görevler için de geçerlidir. Bir görevi tamamladıktan sonra, Dayline metni eşzamanlayana kadar diğer aygıtlar o tarihi başlıksız gösterebilir.
+Hesabınız uçtan uca şifreleme kullanıyorsa yinelenen bir görevi tamamlamak ya da atlamak için sunucunuzda ayrıca OpenTodo 1.25.1 veya daha yeni bir sürüm gerekir. Daha eski bir sürümde hiçbir şey değişmez. Paylaşılan projelerde Dayline, dizideki bir görevi tamamlamadan, atlamadan veya bu işlemi geri almadan önce onay ister. **Nerede** altında bir yer veya kaynağına bir bağlantı gibi başka şifreli bilgiler içeren kişisel görevler için OpenTodo web uygulamasını kullanın. Bir görevi tamamladıktan sonra, Dayline metni eşzamanlayana kadar diğer aygıtlar o tarihi başlıksız gösterebilir.
 
 ## Yinelemeyi durdurun
 

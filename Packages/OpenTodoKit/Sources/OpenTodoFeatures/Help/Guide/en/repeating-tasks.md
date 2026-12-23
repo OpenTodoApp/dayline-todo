@@ -20,7 +20,7 @@ Complete the task as usual. Dayline names the date you finished and the next one
 > [!IMPORTANT]
 > Completing or skipping a repeating task needs a connection to your server, because the server works out the next date. If you're offline, nothing changes. Try again when you're back online.
 
-If your account uses end-to-end encryption, completing or skipping a personal repeating task also needs OpenTodo 1.25.1 or later on your server. On an older version, nothing changes. Use the OpenTodo web app to complete or skip repeating tasks in shared projects. The same applies to personal tasks with other encrypted details, such as a place under **Where** or a link to their origin. After you complete a task, other devices may show that date without a title until Dayline has synced the text.
+If your account uses end-to-end encryption, completing or skipping a repeating task also needs OpenTodo 1.25.1 or later on your server. On an older version, nothing changes. In shared projects, Dayline asks before you complete or skip a date in the series or undo that step. Use the OpenTodo web app for personal tasks with other encrypted details, such as a place under **Where** or a link to their origin. After you complete a task, other devices may show that date without a title until Dayline has synced the text.
 
 ## Stop repeating
 

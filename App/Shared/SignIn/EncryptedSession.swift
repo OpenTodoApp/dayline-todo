@@ -15,7 +15,7 @@ enum EncryptedSession {
     }
 
     /// Why an encrypted account did not complete or skip a repeating task that has a date: it
-    /// is in a shared project, or has other encrypted details, such as a place. `nil` for
+    /// needs a confirmation that can't be shown, or has other encrypted details such as a place. `nil` for
     /// every other failure, also a server that is too old for it, which has a text of its own
     /// (`AppError.contract`).
     static func refusedOccurrence(in failure: WriteFailure, isEncrypted: Bool) -> Text? {

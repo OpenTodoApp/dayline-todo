@@ -66,10 +66,8 @@ Refs [#81](https://github.com/OpenTodoApp/dayline-todo/issues/81). An unlocked e
 | Series in a shared project | Dayline asks before setting, changing or removing a rule, moving the whole series, or [completing, skipping or undoing an occurrence](#shared-projects-of-an-encrypted-account). Repair and changes that would also update separate open occurrences remain unavailable |
 | Series with a location, an app link (`origin`), a requester, calendar extras or text in a custom field or appended note | Complete and Skip are refused. Upstream documents only title and notes as left out. If the server copied another ciphertext, no device could open it, and Dayline's sync would stop |
 | Server older than 1.25.1, or of unknown version | Complete and Skip are refused with the version needed. Older servers were not checked |
-| Undo of a series or record with relative or deadline reminders | Refused as a whole. The encrypted transport doesn't write reminders yet |
-| Repair of a series with such reminders | Writes nothing and tries again after the next pull |
-| Undo while the encrypted transport doesn't write `skipped` | The record goes to the Trash and stays listed there. Upstream's marker would hide it |
-| Undo that has to restore or clear `skipped` on a record that existed before | Refused |
+| Undo that moves relative or deadline reminders | The date and the user's reminder changes belong to one command. If the firing time cannot be determined, the change is refused as a whole |
+| Undo that restores or clears `skipped` | The transport accepts the Boolean and null forms. A restored date and its occurrence record are checked together |
 
 ### Shared projects of an encrypted account
 

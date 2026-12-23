@@ -107,6 +107,20 @@ struct EncryptedLoopbackTests {
             }
             guard request.taskCount == 1 else { return false }
             if request.taskID == undoTask {
+                if case let .occurrence(action) = request.operation {
+                    guard request.title == "Temporary", request.sourceProjectID?.rawValue == destination,
+                        request.keptRule == "every day", action.due == .allDay(Self.day)
+                    else { return false }
+                    switch action.kind {
+                    case .complete, .skip:
+                        return action.notes == "Temporary note" && !action.passesOn && request.contentRevision.isEmpty
+                    case .undo:
+                        let record = TaskID.occurrenceRecord(of: undoTask, on: Self.day)
+                        return !request.contentRevision.isEmpty && request.contentRevision.allSatisfy {
+                            $0.id == undoTask.rawValue || $0.id == record.rawValue
+                        }
+                    }
+                }
                 if request.operation == .deleteTask(notes: "Temporary note")
                     || (request.operation == .createSharedTask(notes: "Temporary note")
                         && !request.contents.isEmpty)
@@ -975,6 +989,39 @@ struct EncryptedLoopbackTests {
         }
         try #require(try await owner.task(id: task.id).notes == task.notes)
         try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        try await checkSharedOccurrence(task.id, owner: owner, member: member)
+    }
+
+    /// Skip first so the same date can be completed after undo. A regular skip makes no record.
+    private func checkSharedOccurrence(_ id: TaskID, owner: OpenTodoClient, member: Device) async throws {
+        let day = ConfirmFixture.day
+        let unscheduled = try #require(try await member.database.task(id))
+        let rule = try RepeatRule(parsing: "every day")
+        let change = try #require(Command.setRepeat(unscheduled, to: rule, today: day))
+        try await member.repository.perform(change)
+        try #require(await member.engine.sync().outcome == .completed)
+        for completing in [false, true] {
+            let series = try #require(try await member.database.task(id))
+            let command: CommandID
+            if completing {
+                command = try await member.repository.perform(.complete(series, at: Date()))
+            } else {
+                let skip = try #require(OccurrenceAction.skip(series, at: Date()))
+                command = try await member.repository.actOnOccurrence(skip)
+            }
+            try #require(await member.engine.sync().outcome == .completed)
+            try #require(try await owner.task(id: id).due?.date == day.adding(days: 1))
+            if completing {
+                let record = try await owner.task(id: .occurrenceRecord(of: id, on: day))
+                try #require(record.projectID == series.projectID)
+                try #require(record.completedAt != nil)
+                try #require(record.title == series.title && record.notes == series.notes)
+            }
+            _ = try await member.repository.undo(command)
+            try #require(await member.engine.sync().outcome == .completed)
+            try #require(try await owner.task(id: id).due?.date == day)
+            try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        }
     }
 
     private func checkPrivateMove(
