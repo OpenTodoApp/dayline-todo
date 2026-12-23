@@ -92,7 +92,7 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         # Signing (docs/release.md): automatic, team and bundle ID prefix from the untracked
         # Config/Local.xcconfig. The entitlements file holds the App Group shared with the
-        # widget extension (WP-51): App/OpenTodo.entitlements, or the Keychain-sharing variant
+        # widget extension (WP-51). iOS uses App/OpenTodo-iOS.entitlements or the Keychain-sharing variant
         # when Local.xcconfig names it (Config/Base.xcconfig). XcodeGen's iOS default identity
         # ("iPhone Developer") does not name a Mac certificate.
         CODE_SIGN_ENTITLEMENTS: $(OPENTODO_APP_ENTITLEMENTS_FILE)

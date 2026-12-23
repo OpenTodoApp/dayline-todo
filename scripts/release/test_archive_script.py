@@ -275,6 +275,25 @@ fi
         # Every check runs before the first upload.
         self.assertLess(result.stdout.index("[macos] Checking the archive"), result.stdout.index("Uploading"))
 
+    def test_local_archives_use_only_installed_profiles_and_never_export(self) -> None:
+        result = self.run_script("--local-archives-only", "--build-number", BUILD,
+                                 OPENTODO_ASC_ISSUER_ID_FILE="/does/not/exist")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(self.xcodebuild_calls("archive")), 2)
+        self.assertTrue((self.out() / "revision").is_file())
+        for platform in ("ios", "macos"):
+            self.assertTrue((self.out() / f"{platform}-checks.txt").is_file())
+        for flag in ("-allowProvisioningUpdates", "-authenticationKeyPath", "-exportArchive"):
+            self.assertFalse(self.xcodebuild_calls(flag))
+        self.assertIn("Distribution signing remains unverified", result.stdout)
+
+    def test_local_archives_refuse_upload_in_either_argument_order(self) -> None:
+        for arguments in (("--local-archives-only", "--upload-only"), ("--upload-only", "--local-archives-only")):
+            result = self.run_script(*arguments, "--build-number", BUILD)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("exclude each other", result.stderr)
+        self.assertFalse(self.calls.exists())
+
     def test_missing_mac_framework_prevents_upload(self) -> None:
         result = self.run_script("--build-number", BUILD, FAKE_MISSING_SQLCIPHER="1")
         self.assertNotEqual(result.returncode, 0)
