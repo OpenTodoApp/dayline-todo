@@ -33,8 +33,9 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         case placeTask(Placement)
     }
 
-    /// Where a task stands in its shared project after the change. ``contentRevision`` holds the
-    /// exact values, old and new. The dialog shows the section, so its name binds the answer.
+    /// Where a task stands in its shared project after the change, and the tasks above it before
+    /// and after. ``contentRevision`` holds the exact values, old and new. The dialog shows the
+    /// section, so its name binds the answer.
     package struct Placement: Hashable, Sendable {
         /// Only the position changes. The section and parent then say where the task stands
         /// while the user is asked, which the answer is bound to as well.
@@ -42,13 +43,23 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         package var sectionID: SectionID?
         /// The section's name; `nil` for no section.
         package var section: String?
-        package var parentID: TaskID?
+        /// Every task above it after the change, from its parent up; empty at the top level.
+        /// One that gets another place while the user is asked changes the answer, too.
+        package var parents: [TaskID]
+        /// The same before the change.
+        package var previousParents: [TaskID]
+        /// Whether the task gets another parent, leaves its parent or goes back under it.
+        package var changesParent: Bool { parents.first != previousParents.first }
 
-        package init(isReorder: Bool, sectionID: SectionID? = nil, section: String? = nil, parentID: TaskID? = nil) {
+        package init(
+            isReorder: Bool, sectionID: SectionID? = nil, section: String? = nil, parents: [TaskID] = [],
+            previousParents: [TaskID] = []
+        ) {
             self.isReorder = isReorder
             self.sectionID = sectionID
             self.section = section
-            self.parentID = parentID
+            self.parents = parents
+            self.previousParents = previousParents
         }
     }
 
@@ -92,6 +103,9 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     package struct Names: Hashable, Sendable {
         /// The title of the task above a subtask that is new, deleted, restored or placed.
         package var parent: String?
+        /// The title of the task a placed subtask leaves; `nil` when it keeps its parent or had
+        /// none.
+        package var previousParent: String?
         /// The labels the task has after the change, when the change writes them.
         package var labels: [String] = []
         /// The member the task is assigned to; `nil` for nobody, or for the user when the
@@ -101,9 +115,11 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         package var mentions: [String] = []
 
         package init(
-            parent: String? = nil, labels: [String] = [], assignee: String? = nil, mentions: [String] = []
+            parent: String? = nil, previousParent: String? = nil, labels: [String] = [], assignee: String? = nil,
+            mentions: [String] = []
         ) {
             self.parent = parent
+            self.previousParent = previousParent
             self.labels = labels
             self.assignee = assignee
             self.mentions = mentions

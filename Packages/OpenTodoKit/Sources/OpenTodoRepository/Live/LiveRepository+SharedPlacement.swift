@@ -49,17 +49,18 @@ extension SharedTextApproval {
     /// - the project is deleted, archived or not known here,
     /// - the section is deleted, belongs to another project, or has no name to show, or
     /// - a parent, before or after the change, is not known here as a task of the project
-    ///   (``hasSharedParents(_:in:allowingDeleted:tx:)``). A parent the task doesn't have yet
-    ///   must also be live. The old one can be in the Trash: the task leaves it, or stays.
+    ///   (``sharedParents(of:in:allowingDeleted:tx:)``), or the task would be under itself. A
+    ///   parent the task doesn't have yet must also be live. The old one can be in the Trash:
+    ///   the task leaves it, or stays.
     static func placement(
         of change: Change, in project: ProjectID, tx: any LocalStoreTransaction
     ) throws -> SharedDisclosureRequest.Placement? {
         let updated = change.updated
         guard let previous = change.previous, previous.projectID == project, updated.projectID == project,
             try tx.projectDeletedAt(project) == nil, let row = try tx.project(project), !row.isArchived,
-            try hasSharedParents(previous, in: project, allowingDeleted: true, tx: tx),
-            try hasSharedParents(
-                updated, in: project, allowingDeleted: updated.parentID == previous.parentID, tx: tx)
+            let previousParents = try sharedParents(of: previous, in: project, allowingDeleted: true, tx: tx),
+            let parents = try sharedParents(
+                of: updated, in: project, allowingDeleted: updated.parentID == previous.parentID, tx: tx)
         else { return nil }
         var section: String?
         if let id = updated.sectionID {
@@ -70,7 +71,7 @@ extension SharedTextApproval {
         }
         return SharedDisclosureRequest.Placement(
             isReorder: change.command.kind == .update, sectionID: updated.sectionID, section: section,
-            parentID: updated.parentID)
+            parents: parents, previousParents: previousParents)
     }
 }
 #endif

@@ -894,12 +894,25 @@ private struct DisclosureOccurrenceEffect: View {
     }
 }
 
-/// The section a shared task goes to, or a new order in the section it stays in. Which tasks it
-/// ends up between is not shown: that depends on the order of the list it was moved in.
+/// The parent a shared task had when that changes, and the section it goes to or a new order in the
+/// section it stays in. Which tasks it ends up between is not shown: that depends on the order of
+/// the list it was moved in.
 private struct DisclosurePlacement: View {
     let placement: SharedDisclosurePrompt.Placement
 
     var body: some View {
+        if placement.changesParent {
+            LabeledContent {
+                if let parent = placement.previousParent {
+                    Text(verbatim: parent).privacySensitive()
+                } else {
+                    Text("None", tableName: "TaskDetail")
+                }
+            } label: {
+                Text("Previous parent task", tableName: "AccountUnlock")
+            }
+            .accessibilityIdentifier("accountDisclosure.previousParent")
+        }
         if placement.isReorder {
             Text("Reorder", tableName: "Ordering")
                 .accessibilityIdentifier("accountDisclosure.reorder")

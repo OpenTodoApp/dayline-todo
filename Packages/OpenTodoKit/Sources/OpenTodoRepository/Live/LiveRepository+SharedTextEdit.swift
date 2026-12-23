@@ -66,7 +66,8 @@ extension LiveRepository {
                 updatedComment: plan.comments.first, ops: plan.ops)
             if SharedTextApproval.isPlacement(resolved) {
                 guard try SharedTextApproval.placement(of: change, in: project, tx: tx) != nil else { return nil }
-                // Only an undo or redo puts a task under a parent again.
+                // Only an undo or redo puts a task under a parent again. No list, menu or
+                // Shortcut gives an existing task another parent, so no command here should.
                 if resolving, let parent = plan.updated.parentID, parent != current?.parentID { return nil }
             }
             try EncryptedWriteGuard.check(resolved, ops: plan.ops, approved: [change.entity], in: tx)
@@ -83,7 +84,8 @@ extension LiveRepository {
 /// comment in one shared project. Other commands, moves, copies and undo never inherit it. The
 /// sync engine independently checks current access.
 ///
-/// A new order or section is bound to the task's stored place, too (``placement(of:in:tx:)``).
+/// A new order or section is bound to the task's stored place and to every task above it, too
+/// (``placement(of:in:tx:)``).
 ///
 /// A deletion and the undo of one write only `deleted_at`, which says nothing about the task.
 /// They are bound to all of it (``SharedDisclosureRequest/contents``), so a task that anybody
@@ -300,15 +302,25 @@ struct SharedTextApproval: Sendable {
     static func hasSharedParents(
         _ task: TaskItem, in project: ProjectID, allowingDeleted: Bool = false, tx: any LocalStoreTransaction
     ) throws -> Bool {
+        try sharedParents(of: task, in: project, allowingDeleted: allowingDeleted, tx: tx) != nil
+    }
+
+    /// Every task above `task`, from its parent up, or `nil` when one of them doesn't count
+    /// (``hasSharedParents(_:in:allowingDeleted:tx:)``) or `task` would be under itself.
+    static func sharedParents(
+        of task: TaskItem, in project: ProjectID, allowingDeleted: Bool = false, tx: any LocalStoreTransaction
+    ) throws -> [TaskID]? {
+        var parents: [TaskID] = []
         var seen: Set<TaskID> = [task.id]
         var next = task.parentID
         while let id = next {
             guard seen.insert(id).inserted, let parent = try tx.task(id), allowingDeleted || !parent.isDeleted,
                 parent.projectID == project, !parent.isTitleEncrypted
-            else { return false }
+            else { return nil }
+            parents.append(id)
             next = parent.parentID
         }
-        return true
+        return parents
     }
 
     static func request(
@@ -492,6 +504,10 @@ struct SharedTextApproval: Sendable {
         {
             guard let title = try tx.task(parent)?.title else { return nil }
             names.parent = title
+        }
+        if isPlacement(change.command), let parent = change.previous?.parentID, parent != change.updated.parentID {
+            guard let title = try tx.task(parent)?.title else { return nil }
+            names.previousParent = title
         }
         guard change.command.commentID == nil else {
             guard let op = change.covered.first(where: { $0.field == mentions }) else { return names }

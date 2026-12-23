@@ -67,6 +67,11 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let isReorder: Bool
         /// The name of the section the task is in after the change; `nil` for no section.
         public let section: String?
+        /// Whether the task leaves its parent or goes back under one. ``Presentation/parent`` is
+        /// the parent it has after that.
+        public let changesParent: Bool
+        /// The parent before a change of it; `nil` for none.
+        public let previousParent: String?
     }
 
     /// One date of a repeating shared task is completed or skipped, or that is taken back.
@@ -166,7 +171,9 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             occurrence = shared
         case .placeTask(let place):
             (editedNotes, isTextEdit, isCreation) = (nil, true, false)
-            placement = Placement(isReorder: place.isReorder, section: place.section)
+            placement = Placement(
+                isReorder: place.isReorder, section: place.section, changesParent: place.changesParent,
+                previousParent: request.names.previousParent)
         }
         // Preview only fields bound to this approval. A move can contain many
         // different tasks and has a separate summary.

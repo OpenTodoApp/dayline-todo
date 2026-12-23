@@ -9,8 +9,10 @@ import Testing
 @testable import OpenTodoRepository
 
 /// Issue #81: a new order and another section for a task of a shared project, from an encrypted
-/// account. Every command asks for itself, with the exact values it replaces and the section the
-/// task ends up in. A place that isn't wholly in the same live project is refused before asking.
+/// account. Every command asks for itself, with the exact values it replaces, the section the task
+/// ends up in and the tasks above it before and after. A place that isn't wholly in the same live
+/// project is refused before asking, and so is a parent the task didn't have: no action in the app
+/// gives it one. Only an undo or redo puts a subtask back under its parent.
 extension LiveSharedEditApprovalTests {
     // MARK: - Setup
 
@@ -106,9 +108,11 @@ extension LiveSharedEditApprovalTests {
         var target: Placement {
             switch self {
             case .order: Placement(isReorder: true, sectionID: "kitchen", section: "Kitchen")
-            case .subtaskOrder: Placement(isReorder: true, parentID: "theirs")
-            case .section, .sectionWithOrder, .outOfParent, .series:
+            case .subtaskOrder: Placement(isReorder: true, parents: ["theirs"], previousParents: ["theirs"])
+            case .section, .sectionWithOrder, .series:
                 Placement(isReorder: false, sectionID: "hall", section: "Hall")
+            case .outOfParent:
+                Placement(isReorder: false, sectionID: "hall", section: "Hall", previousParents: ["theirs"])
             case .noSection: Placement(isReorder: false)
             }
         }
@@ -119,7 +123,7 @@ extension LiveSharedEditApprovalTests {
             case .order, .subtaskOrder: target
             case .section, .noSection, .sectionWithOrder:
                 Placement(isReorder: false, sectionID: "kitchen", section: "Kitchen")
-            case .outOfParent: Placement(isReorder: false, parentID: "theirs")
+            case .outOfParent: Placement(isReorder: false, parents: ["theirs"])
             case .series: Placement(isReorder: false)
             }
         }
@@ -173,7 +177,11 @@ extension LiveSharedEditApprovalTests {
         #expect(request.commandID == command.id && request.taskID == place.taskID && request.title == before.title)
         #expect(request.sourceProjectID == "renovation" && request.destinationProjectID == "renovation")
         #expect(request.ownerID == "u-alex" && request.destinationName == "Renovation" && request.taskCount == 1)
-        #expect(request.names == .init(parent: place.target.parentID == nil ? nil : "Paint"))
+        #expect(
+            request.names
+                == .init(
+                    parent: place == .subtaskOrder ? "Paint" : nil,
+                    previousParent: place == .outOfParent ? "Paint" : nil))
         #expect(request.keptRule == nil && request.contents.isEmpty)
         #expect(request.contentRevision.count == place.fields.count)
         #expect(Set(request.contentRevision.map(\.field)) == place.fields)
@@ -198,7 +206,7 @@ extension LiveSharedEditApprovalTests {
         let back = try #require(await confirmer.requests.last)
         #expect(await confirmer.requests.count == 2)
         #expect(back.operation == .placeTask(place.origin) && back.commandID == undo)
-        #expect(back.names == .init(parent: place.origin.parentID == nil ? nil : "Paint"))
+        #expect(back.names == .init(parent: [Place.subtaskOrder, .outOfParent].contains(place) ? "Paint" : nil))
         #expect(Set(back.contentRevision.map(\.field)) == place.fields)
         #expect(try await task(h, place.taskID) == before)
         try await sent(h)
@@ -362,6 +370,54 @@ extension LiveSharedEditApprovalTests {
     }
 
     @Test(
+        "A parent that is renamed or moved while the user is asked refuses its subtask's new place",
+        arguments: [Shift.title, .parent], [Place.subtaskOrder, .outOfParent])
+    func parentInterrupted(_ shift: Shift, _ place: Place) async throws {
+        let box = StoreBox()
+        let confirmer = interrupted(box) { tx in try shift.apply(in: tx) }
+        let (h, repository) = try await placed(confirmer)
+        let before = try await task(h, "prime")
+        let command = try place.command(before)
+        box.store = h.store
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.perform(command) }
+        #expect(await confirmer.requests.count == 1)
+        #expect(try await task(h, "prime") == before)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h).isEmpty)
+    }
+
+    @Test("A subtask goes back only under the parents the user was shown, and a new question shows the others")
+    func parentMovedDuringUndo() async throws {
+        let box = StoreBox()
+        let confirmer = Confirmer { _ in
+            // Set only for the first undo: the move before it is confirmed undisturbed.
+            guard let store = box.store else { return true }
+            box.store = nil
+            try? await store.write { tx in try Shift.parent.apply(in: tx) }
+            return true
+        }
+        let (h, repository) = try await placed(confirmer)
+        let before = try await task(h, "prime")
+        let command = try Place.outOfParent.command(before)
+        try await repository.perform(command)
+        try await attempt(h, command.id)
+        let moved = try await task(h, "prime")
+        let queued = try await h.outbox()
+
+        box.store = h.store
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.undo(command.id) }
+        #expect(await confirmer.requests.last?.operation == .placeTask(Place.outOfParent.origin))
+        #expect(try await task(h, "prime") == moved)
+        #expect(try await h.outbox() == queued)
+
+        try await repository.undo(command.id)
+        #expect(await confirmer.requests.count == 3)
+        let asked = SharedDisclosureRequest.Placement(isReorder: false, parents: ["theirs", "weekly"])
+        #expect(await confirmer.requests.last?.operation == .placeTask(asked))
+        #expect(try await task(h, "prime") == before)
+    }
+
+    @Test(
         "A change that is not about the place stays, and doesn't refuse it",
         arguments: [Interference.notes, .priority], [Place.order, .section])
     func unrelatedWhileAsked(_ interference: Interference, _ place: Place) async throws {
@@ -397,7 +453,7 @@ extension LiveSharedEditApprovalTests {
 
     /// What keeps a task from going back to its old place.
     enum Obstacle: String, CaseIterable, Sendable, CustomTestStringConvertible {
-        case reordered, movedOn, sectionDeleted, parentDeleted, parentMoved, projectArchived
+        case reordered, movedOn, sectionDeleted, parentDeleted, parentMoved, parentBelow, projectArchived
 
         var testDescription: String { rawValue }
 
@@ -405,7 +461,7 @@ extension LiveSharedEditApprovalTests {
             switch self {
             case .reordered: .order
             case .movedOn, .sectionDeleted, .projectArchived: .section
-            case .parentDeleted, .parentMoved: .outOfParent
+            case .parentDeleted, .parentMoved, .parentBelow: .outOfParent
             }
         }
 
@@ -419,6 +475,8 @@ extension LiveSharedEditApprovalTests {
             case .parentDeleted:
                 try Tests.write(.deletedAt, of: "theirs", in: tx) { $0.deletedAt = Fixtures.referenceDate }
             case .parentMoved: try Tests.write(.projectID, of: "theirs", in: tx) { $0.projectID = "loft" }
+            // Its old parent became its subtask: going back would put it under itself.
+            case .parentBelow: try Tests.write(.parentID, of: "theirs", in: tx) { $0.parentID = "prime" }
             }
         }
     }
