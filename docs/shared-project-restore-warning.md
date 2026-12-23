@@ -19,7 +19,7 @@ The banner has one button, **Dismiss**. It appears above the lists with the othe
 
 The warning never delays a removal. It only records why the project went.
 
-It stays until **Dismiss**, also after a relaunch, or until the projects are back, shared or personal. Further syncs don't repeat it. A later restore that takes more projects replaces it with a new one.
+It stays until **Dismiss**, also after a relaunch, or until the server lists the projects as shared again. Further syncs don't repeat it. A later restore that takes more projects replaces it with a new one.
 
 The notice about deleted tasks with unsent changes (issue #299) can appear next to it. It says something else: that changes were lost.
 
@@ -34,15 +34,26 @@ The state is one value in `sync_meta` of the account's own store: project IDs an
 
 `Repository.restoreAccessNotice()` passes the warning to `StatusModel`, which the banners read. Dismissing names the warning's ID, so a late tap in another window cannot hide a newer one.
 
+## What keeps the projects away
+
+The pull from zero can have more pages after the one that decides, and another device can send its copy back weeks later. Either can hold ops of a project that was just removed. `RestoreAccessGuard` (OpenTodoSync) removes them in the transaction that stores the answer, so nothing of them is kept, shown or announced, and the warning stays.
+
+- **Which projects.** Every project that leaves `memberships` between the restore and the end of the pull from zero (or the first answer that lists memberships, if that comes later). This includes a project whose access ended while the pull was running, which gets no warning. Access that ends after that is an ordinary revocation, handled as before.
+- **What is dropped.** The project, its tasks, sections and notes, and comments on those tasks and notes. An op names only its own item, so a task's title can come on another page than its project. The guard therefore keeps the IDs of what went with the project and adds the ones it finds later.
+- **Tasks that name no project yet.** While pages are missing, a new task without a `project_id` is stored but not shown. A later page can put it in a removed project, and then it is deleted. Otherwise it appears with the last page.
+- **How long.** Until an answer lists the project in `memberships`. Nothing else ends it: not **Dismiss**, a relaunch, another restore or returned content. Ops from the answer that lists it onwards are stored normally.
+
+The state is one value in `sync_meta` of the account's own store, separate from the warning's: IDs of projects, tasks, sections, notes and comments, no names or content. If it cannot be read, the sync fails instead of going on without it. Purge markers work as before.
+
 ## When the account owns the project
 
-**Open gap.** The backup can be from before the account shared its own project. The restored server then holds it as a personal project, so `memberships` does not list it. Dayline removes it like any other project that left the list, together with what the same answer returned of it, and moves the cursor on. The owner sees the warning, although the project is still theirs.
+**Open gap.** The backup can be from before the account shared its own project. The restored server then holds it as a personal project, so `memberships` does not list it. Dayline removes it like any other project that left the list, together with what the same answer returned of it, and moves the cursor on. The owner sees the warning, although the project is still theirs. Later changes to it don't bring it back to this device either, because the guard above waits for `memberships`.
 
 This is not changed for now. A device cannot tell this case from lost access, and it cannot fetch the project again completely:
 
 - **Returned content proves nothing.** After a restore every device sends back what it stored, with the original clocks and device IDs ([server-contract.md](server-contract.md#cursor-semantics)). If the backup does not have the project at all, what a pull returns can be what another device of a former member sent back. The contract does not say that the server refuses that. Keeping it would keep content after access ended.
 - **The old owner entry proves nothing.** The stored list is from before the restore. The new answer has no entry for a personal project.
-- **A second pull from zero is incomplete.** The server never returns a device's own ops, and removing the project deletes the only local copy of them. A task trashed on this device would come back as open, and a repeating task could come back without its rule. Nothing would say so, because the warning goes when the project is back.
+- **A second pull from zero is incomplete.** The server never returns a device's own ops, and removing the project deletes the only local copy of them. A task trashed on this device would come back as open, and a repeating task could come back without its rule.
 - **Not sending the project back costs changes.** It would keep a former member's copy out of the pull. For the owner it would also drop every change made after the backup.
 
 What the owner still has:
@@ -55,10 +66,16 @@ Closing the gap needs one of these first:
 - The server says that a project is now personal, or why it left `memberships`, and can return a device's own ops in a pull from zero.
 - The owner of Dayline decides that content the server returns outside `memberships` counts as the account's own, also when another device sent it back. A complete pull would then still need a new device ID, which the contract keeps for the lifetime of an installation.
 
-`RestoreAccessLossTests` covers this: `ownersProject`, `pullLeavesOutOwnChanges` and `replayOfAnotherDevice`.
+`RestoreAccessLossTests` covers this: `ownersProject`, `pullLeavesOutOwnChanges`, `replayOfAnotherDevice` and `accessBack`.
 
 ## Limits
 
-- Only the answer that decides removes the project. If the pull from zero has more pages, later ones can bring parts of the project back as a personal one, and the warning goes. For an owner such a project can be incomplete. For a former member it can be the copy this device sent back, if the server accepted it.
+- A project that is personal on the restored server stays away from this device until it is shared again or the owner signs out and in again. So does a task that the owner moves into it, or that was in it when it was removed and is moved out later.
+- When a project is listed again, the ops dropped before are not requested again. The project is complete only if the server sends its content to the account again.
+- Until a page says where it belongs, the text of a new task, section, note or comment is in the local database, though not shown. If no page ever says so, a task appears in the Inbox when the pull is complete. It is deleted when a later answer puts it in a removed project.
+- A new task that the server first returns with another project, or with none, is shown there until a later page puts it in a removed project.
+- The removal itself is the ordinary one: the project, its tasks and their comments. Sections and notes that were already on the device stay in the database, not shown, until an answer touches them. Every revocation leaves them there.
+- Reminders and other items that only refer to a removed task are not covered.
+- The guard starts with a restore that this version processes. A project that an earlier version removed is not guarded.
 - If the restored server lists no memberships for a while, access that is revoked in that time counts as lost in the restore.
 - A restore that an older version of the app had already processed gives no warning after the update.

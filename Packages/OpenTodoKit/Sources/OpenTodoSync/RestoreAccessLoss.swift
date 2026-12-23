@@ -17,7 +17,8 @@ import OpenTodoPersistence
 ///
 /// Kept in `sync_meta` of the account's own store, in the transaction that removes the
 /// projects: their IDs, never a name or anything they held. The IDs keep one loss from being
-/// reported twice and withdraw the warning when the projects come back. They go with it.
+/// reported twice and withdraw the warning when an answer lists the projects again. They go
+/// with it. What keeps the projects away does not depend on them (``RestoreAccessGuard``).
 package enum RestoreAccessLoss {
     /// The `sync_meta` key.
     static let key = "restore_access_loss"
@@ -25,7 +26,7 @@ package enum RestoreAccessLoss {
     struct Record: Codable, Hashable, Sendable {
         /// Shared before a restore and not listed since; still on this device.
         var awaited: [String] = []
-        /// Removed after a restore and not back since the user last dismissed the warning.
+        /// Removed after a restore and not listed again since the user last dismissed the warning.
         var removed: [String] = []
         /// The warning's identity while ``removed`` is not empty.
         var notice: UUID?
@@ -80,10 +81,9 @@ package enum RestoreAccessLoss {
                 next.removed = (next.removed + lost).sorted()
                 next.notice = UUID()
             }
+            // Only this proves access. What a later page holds of a project does not.
             next.removed.removeAll { listed.contains($0) }
         }
-        // Back without being shared: the backup is from before the project was shared.
-        next.removed = try next.removed.filter { try tx.project(ProjectID($0)) == nil }
         if next.removed.isEmpty { next.notice = nil }
         try replace(record, with: next, in: tx)
     }
