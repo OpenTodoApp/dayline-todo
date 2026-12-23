@@ -163,6 +163,10 @@ if bundle.name in os.environ.get("FAKE_TIME_SENSITIVE", "Dayline.app").split():
     entitlements["com.apple.developer.usernotifications.time-sensitive"] = True
 if is_mac:
     entitlements["com.apple.security.app-sandbox"] = True
+    # The microphone (issue #11): only the app has it. FAKE_AUDIO_INPUT names the bundles that get it
+    # instead.
+    if bundle.name in os.environ.get("FAKE_AUDIO_INPUT", "Dayline.app").split():
+        entitlements["com.apple.security.device.audio-input"] = True
     if bundle.suffix == ".app":
         entitlements["com.apple.security.network.client"] = True
         # No application identifier: like a real archive made with automatic signing, the app is
@@ -361,6 +365,20 @@ fi
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
                 self.assertIn(f"FAIL  {platform}: {label} has no Time Sensitive Notifications", result.stdout)
+                self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+
+    def test_a_mac_archive_with_the_wrong_microphone_entitlements_uploads_nothing(self) -> None:
+        # Issue #11: the app needs audio input for Ramble, and no extension may have it.
+        for build, bundles, line in (
+            (BUILD, "", "app may use the microphone"),
+            ("43", "Dayline.app OpenTodoShare.appex", "Share extension has no microphone entitlement"),
+        ):
+            with self.subTest(bundles=bundles):
+                result = self.run_script("--build-number", build, "--platform", "macos", FAKE_AUDIO_INPUT=bundles)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+                self.assertIn(f"FAIL  macos: {line}", result.stdout)
+                self.assertIn("nothing was uploaded", result.stderr)
                 self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
 
     def test_without_an_expected_bundle_id_the_comparison_is_reported_as_skipped(self) -> None:

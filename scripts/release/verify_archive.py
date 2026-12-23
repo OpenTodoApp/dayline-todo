@@ -13,8 +13,11 @@ Called by scripts/release/archive.sh after each `xcodebuild archive`, and again 
 - test code, which belongs to Debug builds only, left a trace in any file of the app: the fake
   sign-in service or the launch arguments and defaults the UI tests start the app with (audit
   I-14);
-- the Ramble placeholder, which shows a Debug build where Ramble will start (WP-52, U7), left its
-  view in any file of the app. Its texts stay in the String Catalogs and do not count;
+- the placeholder that Debug builds had before Ramble (WP-52, U7) is back in any file of the app.
+  Ramble itself (issue #11) replaced it and ships in every build;
+- the iPhone or Mac app's Info.plist has no real text for the microphone question
+  (`NSMicrophoneUsageDescription`), which Ramble needs, or an extension has one. Ramble transcribes
+  with SpeechAnalyzer on the device, which needs no `NSSpeechRecognitionUsageDescription`;
 - the app, the Watch app or an extension is not named Dayline (`CFBundleDisplayName`);
 - a text of an App Intent (a title, a description, a parameter or a phrase, in
   `Metadata.appintents` and its translations in the bundle's `.lproj` tables) contains
@@ -55,6 +58,9 @@ Called by scripts/release/archive.sh after each `xcodebuild archive`, and again 
   export signs the app again but keeps the archive's entitlements, adding only the application
   identifier, so an archive without the group ships without it, whatever the export method and
   whether or not a profile is embedded (TestFlight build 20261213.904, audit I-2);
+- given the Mac app's signed entitlements: they lack audio input
+  (`com.apple.security.device.audio-input`, issue #11). Without it App Sandbox and the hardened
+  runtime keep the microphone from Ramble. The export adds none either;
 - the Mac app's signed entitlements hold neither an application identifier nor a Keychain
   access group (its Keychain would not work, security review S10) although this signature is
   the one that ships. That is the case when the archive embeds a provisioning profile, or when
@@ -66,15 +72,15 @@ Called by scripts/release/archive.sh after each `xcodebuild archive`, and again 
   this script sees the archive, not the exported package, so it cannot confirm it there.
   Where the distributed app itself can be read (Xcode Cloud, ci_scripts/ci_post_xcodebuild.sh),
   `--signed-app-entitlements <plist>` checks its entitlements for this, the Keychain access
-  group and Time Sensitive Notifications, and nothing else;
+  group, Time Sensitive Notifications and audio input, and nothing else;
 - given the widget or Share extension's signed entitlements: it lacks the App Group, has a push
-  entitlement, Time Sensitive Notifications (only the app schedules reminders) or the app's
-  Keychain access group (it holds no credentials), or on the Mac is not sandboxed or may make
-  outgoing connections (it never uses the network);
+  entitlement, Time Sensitive Notifications (only the app schedules reminders), the microphone
+  (only the app records) or the app's Keychain access group (it holds no credentials), or on the
+  Mac is not sandboxed or may make outgoing connections (it never uses the network);
 - given the Watch app's signed entitlements: they lack the Watch's App Group;
 - given the Watch complication's signed entitlements: it lacks the Watch's App Group, or has a
-  push entitlement, Time Sensitive Notifications or a Keychain access group (it holds no
-  credentials).
+  push entitlement, Time Sensitive Notifications, the microphone or a Keychain access group (it
+  holds no credentials).
 
 Prints the result of each check. Signing identifiers and hostnames stay out of the report.
 """
@@ -126,10 +132,9 @@ TEST_MARKERS = (
     b"--revocable-alpha-launch", b"--profile-from-1.0", b"--hold-alpha-save",
     b"--long-inbox", b"--enrol-server",
 )
-# The Ramble placeholder (App/Shared/QuickAdd/RamblePlaceholderView.swift) belongs to Debug builds
-# only (U7): the view's type name and its accessibility identifier. Not the word "Ramble": the
-# String Catalogs keep the placeholder's, the chip's and the menu's texts, and Settings keeps its
-# hidden Ramble row.
+# The placeholder that stood in for Ramble in Debug builds (U7) was removed when Ramble shipped
+# (issue #11). A regression check that it stays out: its view's type name and accessibility
+# identifier. Not the word "Ramble", which the real feature's code and texts use.
 RAMBLE_PLACEHOLDER_MARKERS = (b"RamblePlaceholderView", b"ramble-placeholder")
 USER_DEFAULTS_API = "NSPrivacyAccessedAPICategoryUserDefaults"
 USER_DEFAULTS_REASON = "CA92.1"
@@ -141,6 +146,12 @@ PUSH_ENTITLEMENTS = ("aps-environment", "com.apple.developer.aps-environment")
 # (App/OpenTodo-iOS.entitlements, App/OpenTodo-Mac.entitlements and, when Local.xcconfig names it,
 # App/OpenTodo-KeychainSharing.entitlements); no extension may have it.
 TIME_SENSITIVE = "com.apple.developer.usernotifications.time-sensitive"
+# Ramble records speech in the iPhone and Mac app (issue #11, docs/ramble.md): the text of the
+# system's microphone question and, on the Mac, the audio input entitlement
+# (ENABLE_RESOURCE_ACCESS_AUDIO_INPUT in project.yml). No extension records.
+MICROPHONE_PURPOSE = "NSMicrophoneUsageDescription"
+AUDIO_INPUT = "com.apple.security.device.audio-input"
+MICROPHONE_ENTITLEMENTS = (AUDIO_INPUT, "com.apple.security.device.microphone")
 # What gives a Mac app the data protection keychain: the application identifier of a
 # provisioning profile, or a Keychain access group.
 APP_IDENTIFIER_ENTITLEMENTS = (
@@ -234,6 +245,17 @@ def check_local_networking(report: Report, info: dict, label: str) -> None:
     report.check(isinstance(purpose, str) and bool(purpose.strip()), f"{label}: local network purpose set")
 
 
+def check_microphone_purpose(report: Report, info: dict, label: str) -> None:
+    """Fails an app without a real text for the microphone question: the system ends an app that
+    asks without one. An empty text, a single word ("TODO") and a build setting that was not
+    filled in are no explanation."""
+    purpose = info.get(MICROPHONE_PURPOSE)
+    report.check(
+        isinstance(purpose, str) and len(purpose.split()) > 1 and "$(" not in purpose,
+        f"{label}: microphone purpose set",
+        f"{MICROPHONE_PURPOSE} in Config/OpenTodo-Info.plist must say what Ramble records for")
+
+
 def check_no_labs(report: Report, app: Path, platform: str) -> None:
     hits = set(files_containing(app, list(LABS_MARKERS)))
     hits.update(path.relative_to(app) for path in app.rglob("*") if LABS_FILES.fullmatch(path.name))
@@ -255,7 +277,7 @@ def check_no_ramble_placeholder(report: Report, app: Path, platform: str) -> Non
     report.check(
         not hits, f"{platform}: the Ramble placeholder is not in the app",
         "found in " + ", ".join(str(path) for path in hits)
-        + " (Debug builds only: App/Shared/QuickAdd/RamblePlaceholderView.swift)")
+        + " (Ramble replaced it, issue #11)")
 
 
 def load_strings(path: Path) -> dict:
@@ -391,6 +413,7 @@ def check_entitlements(
         report.check(
             entitlements.get("com.apple.security.network.client") is True,
             f"{label} may make outgoing connections", "com.apple.security.network.client missing")
+        check_mac_audio_input(report, entitlements, label)
     if requires_app_identifier:
         check_app_identifier(report, entitlements, label)
     elif requires_app_identifier is False:
@@ -418,6 +441,19 @@ def check_time_sensitive(report: Report, entitlements: dict, label: str) -> None
         entitlements.get(TIME_SENSITIVE) is True,
         f"{label} has Time Sensitive Notifications",
         f"the Release entitlements need {TIME_SENSITIVE} (docs/reminder-actions-1.1.md, \"Entitlement\")")
+
+
+def check_mac_audio_input(report: Report, entitlements: dict, label: str) -> None:
+    """Fails a Mac app, archived or distributed, that may not use the microphone (issue #11).
+
+    Only a Boolean true grants it. The export keeps the archive's entitlements, so an archive
+    without it ships without it.
+    """
+    report.check(
+        entitlements.get(AUDIO_INPUT) is True,
+        f"{label} may use the microphone",
+        f"{AUDIO_INPUT} missing (ENABLE_RESOURCE_ACCESS_AUDIO_INPUT in project.yml, then generate the "
+        "Xcode project again)")
 
 
 def check_app_identifier(report: Report, entitlements: dict, label: str) -> None:
@@ -448,6 +484,7 @@ def verify_signed_app(entitlements_path: Path) -> int:
         check_app_identifier(report, entitlements, label)
         check_mac_keychain_group(report, entitlements, label)
         check_time_sensitive(report, entitlements, label)
+        check_mac_audio_input(report, entitlements, label)
     return report.failures
 
 
@@ -549,6 +586,9 @@ def check_extension(
             report.check(
                 bool(app_group) and info.get("OpenTodoAppGroup") == app_group,
                 f"{platform}: {label} uses the {container_label}'s App Group")
+        report.check(
+            MICROPHONE_PURPOSE not in info,
+            f"{platform}: {label} has no microphone purpose", "only the app records (Ramble)")
     check_privacy_manifest(
         report, extension_resources / "PrivacyInfo.xcprivacy", f"{platform}: {label}",
         uses_defaults=name == WIDGETS_NAME)
@@ -569,6 +609,9 @@ def check_extension(
     report.check(
         TIME_SENSITIVE not in values,
         f"{label} has no Time Sensitive Notifications", "only the app schedules reminders")
+    # A Boolean false grants nothing.
+    microphone = [key for key in MICROPHONE_ENTITLEMENTS if values.get(key, False) is not False]
+    report.check(not microphone, f"{label} has no microphone entitlement", ", ".join(microphone))
     if app_group is None or holds_no_keychain:
         report.check(
             not values.get("keychain-access-groups"),
@@ -629,6 +672,7 @@ def verify(
     check_no_ramble_placeholder(report, app, platform)
     check_intent_texts(report, app, platform)
     check_local_networking(report, info, platform)
+    check_microphone_purpose(report, info, platform)
 
     server = info.get("OpenTodoDefaultServerURL", "")
     report.check(
@@ -744,8 +788,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--signed-app-entitlements", type=Path,
         help="the signed entitlements (plist) of the Mac app as distributed; checks only their "
-             "application identifier, Keychain access group and Time Sensitive Notifications, "
-             "without an archive")
+             "application identifier, Keychain access group, Time Sensitive Notifications and audio "
+             "input, without an archive")
     parser.add_argument("--app-entitlements", type=Path, help="the app's signed entitlements (plist)")
     parser.add_argument("--watch-entitlements", type=Path, help="the Watch app's signed entitlements (plist)")
     parser.add_argument(

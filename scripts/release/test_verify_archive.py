@@ -31,6 +31,8 @@ MAC_GROUP = "ABCDE12345.org.sample.todo"
 MAC_KEYCHAIN = {"keychain-access-groups": ["ABCDE12345.org.sample.todo"]}
 # Time Sensitive Notifications, which every signed Release app has and no extension (issue #44).
 TIME_SENSITIVE = {verify_archive.TIME_SENSITIVE: True}
+# The microphone, for Ramble (issue #11): the signed Mac app may use it, no extension.
+AUDIO_INPUT = {verify_archive.AUDIO_INPUT: True}
 PRIVACY = {
     "NSPrivacyTracking": False,
     "NSPrivacyTrackingDomains": [],
@@ -68,6 +70,7 @@ def app_info(**overrides) -> dict:
         "OpenTodoDefaultServerURL": "",
         "OpenTodoKeychainAccessGroup": "",
         "NSLocalNetworkUsageDescription": "Sync tasks with your local server.",
+        "NSMicrophoneUsageDescription": "Records a note while you speak.",
         "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True},
         "OpenTodoAppGroup": IOS_GROUP,
     }
@@ -236,6 +239,11 @@ class VerifyArchiveTests(unittest.TestCase):
             self.assertIn(f"ok    ios: {extension} has no Time Sensitive Notifications", output)
         self.assertNotIn("Watch app has Time Sensitive", output, "the Watch app is not asked")
         self.assertIn("ok    ios: Watch complication has no Keychain access group", output)
+        self.assertIn("ok    ios: microphone purpose set", output)
+        self.assertNotIn("ios: app may use the microphone", output, "iOS has no entitlement for it")
+        for extension in ("widget extension", "Share extension", "Watch complication"):
+            self.assertIn(f"ok    ios: {extension} has no microphone purpose", output)
+            self.assertIn(f"ok    ios: {extension} has no microphone entitlement", output)
         self.assertIn("ok    ios: Watch app has the Watch's App Group (OpenTodoAppGroup)", output)
         self.assertIn("ok    ios: Watch app entitlements contain the App Group", output)
         self.assertIn("ok    ios: Watch complication uses the Watch app's App Group", output)
@@ -261,6 +269,7 @@ class VerifyArchiveTests(unittest.TestCase):
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
             "com.apple.application-identifier": "X.y", GROUPS: [MAC_GROUP], **MAC_KEYCHAIN, **TIME_SENSITIVE,
+            **AUDIO_INPUT,
         }
         failures, output = self.run_verify(
             "macos", app_entitlements=self.entitlements("app", mac),
@@ -273,6 +282,10 @@ class VerifyArchiveTests(unittest.TestCase):
         self.assertIn("ok    macos: app has Time Sensitive Notifications", output)
         for extension in ("widget extension", "Share extension"):
             self.assertIn(f"ok    macos: {extension} has no Time Sensitive Notifications", output)
+            self.assertIn(f"ok    macos: {extension} has no microphone purpose", output)
+            self.assertIn(f"ok    macos: {extension} has no microphone entitlement", output)
+        self.assertIn("ok    macos: microphone purpose set", output)
+        self.assertIn("ok    macos: app may use the microphone", output)
         self.assertIn("ok    macos: OpenTodoWidgets.appex embedded in the app", output)
         self.assertIn("ok    macos: Share extension makes no outgoing connections", output)
         self.assertNotIn("Watch complication", output, "the Mac app has no Watch app")
@@ -395,9 +408,9 @@ class VerifyArchiveTests(unittest.TestCase):
             self.assertEqual(failures, 0, output)
             self.assertIn(f"ok    {platform}: test code is not in the app", output)
 
-    def test_ramble_placeholder_code_fails_but_its_catalog_texts_pass(self) -> None:
-        # The Ramble placeholder shows a Debug build where Ramble will start (WP-52, U7): its view
-        # must not be in an archive. Its texts stay in the String Catalogs and are no sign of code.
+    def test_the_removed_ramble_placeholder_fails_but_ramble_itself_passes(self) -> None:
+        # Debug builds had a placeholder (WP-52, U7) until Ramble shipped (issue #11): its view must
+        # not come back. Ramble's own code and texts are no sign of it.
         for platform, binary, resources in (
             ("ios", "Dayline", ""), ("macos", "Contents/MacOS/Dayline", "Contents/Resources/"),
         ):
@@ -409,13 +422,11 @@ class VerifyArchiveTests(unittest.TestCase):
                     failures, output = self.run_verify(platform)
                     self.assertEqual(failures, 1, output)
                     self.assertIn(f"FAIL  {platform}: the Ramble placeholder is not in the app", output)
-                    self.assertIn(f"found in {binary} (Debug builds only", output)
-            (self.app / binary).write_bytes(b"\x00binary\x00")
+                    self.assertIn(f"found in {binary} (Ramble replaced it, issue #11)", output)
+            (self.app / binary).write_bytes(b"\x00RamblePresenter\x00RambleSheet\x00ramble-add-task\x00")
             for table, texts in (
-                ("QuickAdd", (
-                    "Ramble", "Ramble is coming",
-                    "Speak several tasks at once and review them before they're saved. This placeholder "
-                    "only shows where Ramble will start.")),
+                ("Ramble", ("Ramble", "Start Recording", "Find Tasks")),
+                ("QuickAdd", ("Ramble",)),
                 ("Settings", ("Ramble",)),
                 ("Mac", ("New Task with Ramble…",)),
             ):
@@ -684,7 +695,7 @@ class VerifyArchiveTests(unittest.TestCase):
             "macos", app_entitlements=self.entitlements(
                 "app", {
                     "com.apple.application-identifier": "X.y", GROUPS: [MAC_GROUP], **MAC_KEYCHAIN,
-                    **TIME_SENSITIVE}))
+                    **TIME_SENSITIVE, **AUDIO_INPUT}))
         self.assertEqual(failures, 2)
 
     def test_mac_app_needs_an_application_identifier_for_its_keychain(self) -> None:
@@ -693,7 +704,7 @@ class VerifyArchiveTests(unittest.TestCase):
         self.make_mac()
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
-            GROUPS: [MAC_GROUP], **TIME_SENSITIVE,
+            GROUPS: [MAC_GROUP], **TIME_SENSITIVE, **AUDIO_INPUT,
         }
         for method in ("", "developer-id", "debugging"):
             failures, output = self.run_verify(
@@ -721,7 +732,7 @@ class VerifyArchiveTests(unittest.TestCase):
         self.make_mac()
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
-            GROUPS: [MAC_GROUP], **TIME_SENSITIVE,
+            GROUPS: [MAC_GROUP], **TIME_SENSITIVE, **AUDIO_INPUT,
         }
         failures, output = self.run_verify(
             "macos", app_entitlements=self.entitlements("app", {**mac, **MAC_KEYCHAIN}),
@@ -732,7 +743,8 @@ class VerifyArchiveTests(unittest.TestCase):
         # The other entitlement checks still run.
         self.assertIn("ok    macos: app is sandboxed", output)
         failures, output = self.run_verify(
-            "macos", app_entitlements=self.entitlements("app", {GROUPS: [MAC_GROUP], **MAC_KEYCHAIN, **TIME_SENSITIVE}),
+            "macos", app_entitlements=self.entitlements(
+                "app", {GROUPS: [MAC_GROUP], **MAC_KEYCHAIN, **TIME_SENSITIVE, **AUDIO_INPUT}),
             export_method="app-store-connect")
         self.assertEqual(failures, 2, output)
 
@@ -743,7 +755,7 @@ class VerifyArchiveTests(unittest.TestCase):
         (self.app / "Contents" / "embedded.provisionprofile").write_bytes(b"profile")
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
-            GROUPS: [MAC_GROUP], **TIME_SENSITIVE,
+            GROUPS: [MAC_GROUP], **TIME_SENSITIVE, **AUDIO_INPUT,
         }
         failures, output = self.run_verify(
             "macos", app_entitlements=self.entitlements("app", mac), export_method="app-store-connect")
@@ -768,7 +780,7 @@ class VerifyArchiveTests(unittest.TestCase):
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
             "com.apple.application-identifier": "ABCDE12345.org.sample.todo", GROUPS: [MAC_GROUP],
-            **TIME_SENSITIVE,
+            **TIME_SENSITIVE, **AUDIO_INPUT,
         }
         group_line = "macos: app declares a Keychain access group (data protection keychain)"
         for method in ("app-store-connect", "developer-id", ""):
@@ -798,7 +810,7 @@ class VerifyArchiveTests(unittest.TestCase):
         self.make_mac()
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
-            GROUPS: [MAC_GROUP], **TIME_SENSITIVE,
+            GROUPS: [MAC_GROUP], **TIME_SENSITIVE, **AUDIO_INPUT,
         }
         arguments = [
             "--archive", str(self.archive), "--platform", "macos", "--build-number", BUILD,
@@ -821,7 +833,8 @@ class VerifyArchiveTests(unittest.TestCase):
     def test_signed_app_entitlements_need_an_application_identifier_or_keychain_group(self) -> None:
         # The app as distributed (Xcode Cloud): only these checks, without an archive.
         sandbox = {
-            "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True, **TIME_SENSITIVE}
+            "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
+            **TIME_SENSITIVE, **AUDIO_INPUT}
         for index, key in enumerate(verify_archive.APP_IDENTIFIER_ENTITLEMENTS):
             value = ["ABCDE12345.org.sample.todo"] if key == "keychain-access-groups" else "ABCDE12345.org.sample.todo"
             path = self.entitlements(f"signed{index}", {**sandbox, key: value})
@@ -892,6 +905,7 @@ class VerifyArchiveTests(unittest.TestCase):
         return {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
             "com.apple.application-identifier": "X.y", GROUPS: [MAC_GROUP], **MAC_KEYCHAIN, **TIME_SENSITIVE,
+            **AUDIO_INPUT,
         }
 
     def test_an_app_without_time_sensitive_notifications_fails(self) -> None:
@@ -953,6 +967,108 @@ class VerifyArchiveTests(unittest.TestCase):
                 path = self.entitlements(name, entitlements)
                 self.assertEqual(verify_archive.main(["--signed-app-entitlements", str(path)]), code)
             self.assertIn(marker + "macos: distributed app has Time Sensitive Notifications", output.getvalue())
+            self.assertEqual(output.getvalue().count("FAIL"), code, output.getvalue())
+
+    # The microphone, for Ramble (issue #11)
+
+    def test_an_app_without_a_real_microphone_purpose_fails(self) -> None:
+        purposes = (None, "", " \n", "TODO", "$(MICROPHONE_PURPOSE)", "$(APP NAME) records.", True, ["Records a note."])
+        for platform, make, base in (("ios", self.make_ios, app_info), ("macos", self.make_mac, mac_info)):
+            for index, purpose in enumerate(purposes):
+                with self.subTest(platform=platform, purpose=purpose):
+                    self.archive = self.root / f"{platform}{index}.xcarchive"
+                    info = base()
+                    del info["NSMicrophoneUsageDescription"]
+                    if purpose is not None:
+                        info["NSMicrophoneUsageDescription"] = purpose
+                    make(info)
+                    failures, output = self.run_verify(platform)
+                    self.assertEqual(failures, 1, output)
+                    self.assertIn(f"FAIL  {platform}: microphone purpose set: NSMicrophoneUsageDescription", output)
+
+    def test_the_app_plist_in_the_repository_has_the_microphone_purpose(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        info = verify_archive.load_plist(root / "Config/OpenTodo-Info.plist")
+        # SpeechAnalyzer's transcribers need no permission for speech recognition.
+        self.assertNotIn("NSSpeechRecognitionUsageDescription", info)
+        self.make_mac(mac_info(NSMicrophoneUsageDescription=info["NSMicrophoneUsageDescription"]))
+        failures, output = self.run_verify("macos")
+        self.assertEqual(failures, 0, output)
+        self.assertNotIn("SpeechRecognition", output)
+
+    def test_an_extension_with_a_microphone_purpose_fails(self) -> None:
+        purpose = {"NSMicrophoneUsageDescription": "Records a note while you speak."}
+        ios, mac = app_info(), mac_info()
+        for platform, make, argument, label, info in (
+            ("ios", self.make_ios, "widgets", "widget extension", widgets_info(ios, **purpose)),
+            ("ios", self.make_ios, "share", "Share extension", share_info(ios, **purpose)),
+            ("ios", self.make_ios, "complication", "Watch complication", complication_info(watch_info(), **purpose)),
+            ("macos", self.make_mac, "widgets", "widget extension", widgets_info(mac, **purpose)),
+            ("macos", self.make_mac, "share", "Share extension", share_info(mac, **purpose)),
+        ):
+            with self.subTest(platform=platform, label=label):
+                self.archive = self.root / f"{platform}-{argument}.xcarchive"
+                make(**{argument: info})
+                failures, output = self.run_verify(platform)
+                self.assertEqual(failures, 1, output)
+                self.assertIn(f"FAIL  {platform}: {label} has no microphone purpose", output)
+
+    def test_a_mac_app_without_audio_input_fails(self) -> None:
+        self.make_mac()
+        # Only a Boolean true grants it, and no export adds it.
+        for value in (None, False, "true", 1):
+            for method in ("app-store-connect", ""):
+                with self.subTest(value=value, method=method):
+                    entitlements = self.app_entitlements("macos")
+                    del entitlements[verify_archive.AUDIO_INPUT]
+                    if value is not None:
+                        entitlements[verify_archive.AUDIO_INPUT] = value
+                    failures, output = self.run_verify(
+                        "macos", app_entitlements=self.entitlements("app", entitlements), export_method=method)
+                    self.assertEqual(failures, 1, output)
+                    self.assertIn(
+                        "FAIL  macos: app may use the microphone: com.apple.security.device.audio-input missing",
+                        output)
+
+    def test_an_unsigned_mac_archive_is_not_asked_for_audio_input(self) -> None:
+        # The release rehearsal archives without signing; the text is still checked.
+        self.make_mac()
+        failures, output = self.run_verify("macos")
+        self.assertEqual(failures, 0, output)
+        self.assertIn("ok    macos: microphone purpose set", output)
+        self.assertNotIn("may use the microphone", output)
+
+    def test_an_extension_with_a_microphone_entitlement_fails(self) -> None:
+        sandbox = {"com.apple.security.app-sandbox": True}
+        for platform, make, argument, label, clean in (
+            ("ios", self.make_ios, "widgets_entitlements", "widget extension", {GROUPS: [IOS_GROUP]}),
+            ("ios", self.make_ios, "share_entitlements", "Share extension", {GROUPS: [IOS_GROUP]}),
+            ("ios", self.make_ios, "complication_entitlements", "Watch complication", {GROUPS: [WATCH_GROUP]}),
+            ("macos", self.make_mac, "widgets_entitlements", "widget extension", {GROUPS: [MAC_GROUP], **sandbox}),
+            ("macos", self.make_mac, "share_entitlements", "Share extension", {GROUPS: [MAC_GROUP], **sandbox}),
+        ):
+            self.archive = self.root / f"{platform}-{argument}.xcarchive"
+            make()
+            app = self.entitlements("app", self.app_entitlements(platform))
+            for key in ("com.apple.security.device.audio-input", "com.apple.security.device.microphone"):
+                # An explicit false grants nothing.
+                for value, expected in ((False, 0), (True, 1), ("true", 1)):
+                    with self.subTest(platform=platform, label=label, key=key, value=value):
+                        extension = self.entitlements("extension", {**clean, key: value})
+                        failures, output = self.run_verify(platform, app_entitlements=app, **{argument: extension})
+                        self.assertEqual(failures, expected, output)
+                        line = f"{platform}: {label} has no microphone entitlement"
+                        self.assertIn(f"FAIL  {line}: {key}" if expected else f"ok    {line}", output)
+
+    def test_a_distributed_mac_app_without_audio_input_fails(self) -> None:
+        signed = self.app_entitlements("macos")
+        lacking = {key: value for key, value in signed.items() if key != verify_archive.AUDIO_INPUT}
+        for name, entitlements, code, marker in (("with", signed, 0, "ok    "), ("without", lacking, 1, "FAIL  ")):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                path = self.entitlements(name, entitlements)
+                self.assertEqual(verify_archive.main(["--signed-app-entitlements", str(path)]), code)
+            self.assertIn(marker + "macos: distributed app may use the microphone", output.getvalue())
             self.assertEqual(output.getvalue().count("FAIL"), code, output.getvalue())
 
     # App Group and the widget extension (WP-51)

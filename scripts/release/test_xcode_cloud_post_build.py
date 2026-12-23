@@ -22,8 +22,9 @@ SCRIPT = RELEASE.parent.parent / "ci_scripts" / "ci_post_xcodebuild.sh"
 BUILD = fixtures.BUILD
 IDENTIFIER = "ABCDE12345." + fixtures.BUNDLE_ID
 # What the Mac app's signature holds besides its identifier and groups: App Sandbox, outgoing
-# connections and Time Sensitive Notifications (issue #44).
-SANDBOX = {"com.apple.security.app-sandbox": True, "com.apple.security.network.client": True}
+# connections, the microphone (issue #11) and Time Sensitive Notifications (issue #44).
+NETWORK = {"com.apple.security.app-sandbox": True, "com.apple.security.network.client": True}
+SANDBOX = {**NETWORK, **fixtures.AUDIO_INPUT}
 MAC_APP = {**SANDBOX, **fixtures.TIME_SENSITIVE}
 SKIP = "skip  macos: distributed app is signed with an application identifier"
 
@@ -152,6 +153,27 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
         self.assertIn("FAIL  macos: distributed app has Time Sensitive Notifications", result.stdout)
+        self.assertIn("must not reach TestFlight", result.stderr)
+
+    def test_an_archive_without_audio_input_fails_the_action(self) -> None:
+        # Issue #11: the export never adds it, and Ramble could not record.
+        self.sign(self.app, {
+            **NETWORK, **fixtures.TIME_SENSITIVE, fixtures.GROUPS: [fixtures.MAC_GROUP],
+            "keychain-access-groups": [IDENTIFIER]})
+        result = self.run_script()
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+        self.assertIn("FAIL  macos: app may use the microphone", result.stdout)
+        self.assertIn("failed its release checks", result.stdout + result.stderr)
+
+    def test_a_distributed_app_without_audio_input_fails_the_action(self) -> None:
+        app = self.distributed_app(self.root / "export", {
+            **NETWORK, **fixtures.TIME_SENSITIVE, "com.apple.application-identifier": IDENTIFIER,
+            "keychain-access-groups": [IDENTIFIER]})
+        result = self.run_script(app)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+        self.assertIn("FAIL  macos: distributed app may use the microphone", result.stdout)
         self.assertIn("must not reach TestFlight", result.stderr)
 
     def test_a_path_that_does_not_exist_or_holds_no_app_is_reported_as_skipped(self) -> None:
