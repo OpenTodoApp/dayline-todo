@@ -1105,6 +1105,55 @@ struct EncryptedAccountSessionTests {
         }
     }
 
+    @Test("An edit from before encryption gets a review after an empty pull", arguments: [false, true])
+    func olderSharedEdit(_ withApprovedNote: Bool) async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let title = "Shared title from before encryption"
+        let note = "Later approved note"
+        let personal = "Private title"
+        let first = try await queueApprovedEdit(of: .title, title, personal: personal, in: database, account: account)
+        // The old client saved the command and already knew the project, but kept no approval.
+        try await database.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9, generation: "new"))
+            try tx.setSyncMetadata(nil, for: SharedIntentLedger.key)
+        }
+        if withApprovedNote {
+            _ = try await queueApprovedNote(note, commandID: "later", in: database, account: account)
+        }
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        wire.on(Self.sync, restoredPage(cursor: 10, owner: "creator"), restoredPage(cursor: 11, owner: "creator"))
+        var offers: [UUID] = []
+        for cursor in [10, 11] {
+            let result = await repository.syncEngine.sync()
+            #expect(result.outcome == .transferPaused)
+            #expect(result.opsSent == 0)
+            #expect(try await database.syncCheckpoint().cursor == cursor)
+            let offer = try #require(session.reviewableGroup)
+            offers.append(offer.id)
+            let review = try #require(try await transport.reviewBlockedGroup(offer.id))
+            #expect(review.reason == .sharingNotApproved)
+            #expect(review.isShared)
+            let values = review.edits.flatMap(\.items).flatMap(\.changes).map(\.value)
+            #expect(values == [.text(title)])
+        }
+        let stale = try await transport.discardBlockedGroup(offers[0])
+        #expect(!stale)
+        let pending = try await database.pendingOps(.all, limit: nil)
+        #expect(pending.first?.register == first.register)
+        try #require(try await transport.discardBlockedGroup(offers[1]))
+        let remaining = try await database.pendingOps(.all, limit: nil)
+        #expect(remaining == Array(pending.dropFirst()))
+        let task = try #require(try await database.task("t1"))
+        #expect(task.title == "Shared")
+        #expect(task.notes == (withApprovedNote ? note : "Agreed"))
+        let sent = try sentExchanges(withholding: title, note, personal)
+        #expect(sent.map(\.cursor) == [9, 10])
+        #expect(sent.allSatisfy { $0.ops.isEmpty })
+    }
+
     @Test("One command for two shared fields is reviewed whole and discarded only with the latest review")
     func restoredCommandDiscardedWhole() async throws {
         let database = try SQLiteLocalStore.inMemory()

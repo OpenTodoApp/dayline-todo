@@ -256,10 +256,13 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         let authorization = try await outbox.authorizeShared(request, user: user, observation: observation)
         try check(ticket)
         guard authorization.isAuthorized else {
-            // An already revoked edit may never leave the device, but a subsequent
-            // membership removal must still reach the store and purge the lost project.
-            let needsRevocationPull = observation == nil && authorization.refused.contains(.projectRevoked)
-            if needsRevocationPull || authorization.refused == [.membershipsStale]
+            // Both a revoked approval and a shared edit predating approvals require
+            // fresh memberships for local review. A pull can also reveal lost access.
+            // It never supplies the missing consent, even for an editor.
+            let needsReviewPull =
+                observation == nil
+                && !authorization.refused.isDisjoint(with: [.projectRevoked, .intentMissing])
+            if needsReviewPull || authorization.refused == [.membershipsStale]
                 || authorization.resolution.blocked == [.membershipsUnknown]
             {
                 throw SyncPreflightError.refreshMemberships

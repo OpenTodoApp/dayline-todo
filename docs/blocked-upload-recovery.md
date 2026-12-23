@@ -21,6 +21,8 @@ A change that is proven unsendable by the parts that decide on sending:
 
 A change that waits for evidence is not proven unsendable: stale memberships, a role that is missing for now, an unconfirmed owner or a changed scope never start a group.
 
+An older shared edit without an approval starts a pull with no outgoing changes, even when another edit already has approval. The fresh membership list lets Dayline check whether the old edit can be reviewed locally. It never grants permission to send that edit. If access was lost, the normal removal rules apply.
+
 ## What belongs to it
 
 The group is the smallest set that can leave alone:

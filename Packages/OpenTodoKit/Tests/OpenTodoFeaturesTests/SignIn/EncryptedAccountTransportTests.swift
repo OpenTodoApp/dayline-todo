@@ -482,7 +482,7 @@ struct EncryptedAccountTransportTests {
         let database = try await planned(request, shared: true)
         let transport = try session(owner, database: database)
         try await transport.unlock(recovery)
-        await #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
+        await #expect(throws: SyncPreflightError.refreshMemberships) {
             _ = try await transport.exchange(request)
         }
         #expect(wire.requests(to: "/api/v1/sync").isEmpty)
