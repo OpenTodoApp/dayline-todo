@@ -93,8 +93,10 @@ struct RestoreAccessGuard: Codable, Hashable, Sendable {
     /// - Parameters:
     ///   - pulled: the answer's ops, and `received` the same ops as the store takes them.
     ///   - left: the projects that left `memberships` with this answer.
+    ///   - acceptedPlacements: this device's task placements acknowledged in this answer.
     mutating func removals(
-        pulled: [SyncOp], received: [ReceivedOp], left: Set<String>, in tx: any LocalStoreTransaction
+        pulled: [SyncOp], received: [ReceivedOp], left: Set<String>, acceptedPlacements: [PendingOp],
+        in tx: any LocalStoreTransaction
     ) throws -> Set<EntityRef> {
         guard !projects.isEmpty else { return [] }
         let touched = Set(received.map(\.entity))
@@ -103,7 +105,9 @@ struct RestoreAccessGuard: Codable, Hashable, Sendable {
         // The tasks that go with a project now, and those a page now shows to be in it.
         var tasks: [String: Set<String>] = [:]
         for project in left where projects[project] != nil {
-            tasks[project] = Set(try ExchangeApplier.tasks(inProjects: [project], pulled: pulled, in: tx).map(\.id))
+            let members = try ExchangeApplier.tasks(
+                inProjects: [project], pulled: pulled, acceptedPlacements: acceptedPlacements, in: tx)
+            tasks[project] = Set(members.map(\.id))
         }
         let placements = Self.placements(in: received)
         for entity in touched where Self.projectContents.contains(entity.kind) {

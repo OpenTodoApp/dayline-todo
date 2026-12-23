@@ -394,6 +394,15 @@ struct LiveEncryptedProjectMoveTests {
         #expect(s.wire.uploads.count == 1)
         #expect(copies(s).count == 2)
         try await expectApplied(change, s)
+        if change == .gone {
+            // This device's own writes are acknowledged but never echoed back as pulled ops.
+            for id in copies(s) {
+                let task = TaskID(id)
+                #expect(try await s.h.task(task) == nil)
+                let fields = try await s.h.store.read { try $0.fieldRegisters(of: .task(task)) }
+                #expect(fields.isEmpty)
+            }
+        }
         try await expectOriginalsKept(s)
 
         try await expectPrivateTitleArrivesSealed(s)

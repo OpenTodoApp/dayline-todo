@@ -59,6 +59,29 @@ struct PurgedUnsentChangesTests {
         #expect(try await count(device) == 2, "each task once, however many changes it had")
     }
 
+    @Test("A rejected placement does not purge a task in a different project")
+    func rejectedPlacement() async throws {
+        let server = FakeSyncServer()
+        server.update { $0.memberships = ["shared"] }
+        server.write("project", "shared", "name", .string("Shared"), ts: 2)
+        server.write("project", "private", "name", .string("Private"), ts: 2)
+        server.write("task", "t", "title", .string("Keep this"), ts: 3)
+        server.write("task", "t", "project_id", .string("private"), ts: 3)
+        let device = Device("opentodo-apple:device-a")
+        await device.engine(server).sync()
+        try await device.edit("t", .projectID, JSONCoding.encode("shared"))
+        server.update {
+            $0.memberships = []
+            $0.refuse = { $0.field == "project_id" ? "scope_change" : nil }
+        }
+        let report = await device.engine(server).sync()
+        #expect(report.opsSent == 1)
+        let kept = try #require(try await device.store.task("t"))
+        #expect(kept.projectID == "private")
+        #expect(kept.title == "Keep this")
+        #expect(try await count(device) == 0)
+    }
+
     @Test("An unsent change of one of its reminders counts for the purged task")
     func reminderChange() async throws {
         let server = FakeSyncServer()
