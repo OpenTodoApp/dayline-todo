@@ -9,7 +9,15 @@ public struct BlockedEditReview: Identifiable, Sendable, CustomReflectable, Cust
     public let title: String
     public let isTitle: Bool
     public let isRevokedShared: Bool
-    public let preview: String
+    /// Only the open review can display or copy the unabridged value.
+    public let text: String
+    public var preview: String { Self.preview(of: text) }
+
+    public static func preview(of text: String) -> String {
+        let excerpt = text.prefix(512)
+        return excerpt.endIndex == text.endIndex ? text : String(excerpt) + "…"
+    }
+
     public var description: String { "BlockedEditReview(redacted)" }
     public var customMirror: Mirror { Mirror(self, children: [:]) }
 }

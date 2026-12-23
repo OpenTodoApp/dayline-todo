@@ -35,7 +35,7 @@ Bu, uçtan uca şifreleme kullanan hesaplar için geçerlidir. Dayline bir deği
 
 1. İletideki nedeni okuyun. Neden proje erişimiyse OpenTodo web uygulamasında rolünüzü kontrol edin. Bir değişiklik çok büyükse görevin başlığını veya notlarını kısaltın.
 2. **Yeniden Dene**’yi seçin.
-3. **Eşzamanlanmamış Düzenlemeyi İncele** hâlâ sunuluyorsa önce tam metni görevden kopyalayın. İnceleme yalnızca metnin başını gösterebilir.
+3. **Eşzamanlanmamış Düzenlemeyi İncele** hâlâ görünüyorsa bu seçeneği seçin. Uzun bir metnin devamını okumak için **Tam Metni Göster** seçeneğini kullanın. **Metni Kopyala** metnin tamamını yalnızca bu aygıtta kopyalar.
 4. İncelemede, düzenlemeyi korumak için **Vazgeç**’i ya da son eşzamanlanan değeri geri getirmek için **Düzenlemeden Vazgeç**’i seçin. İkincisi geri alınamaz ve zaten paylaşılmış bir sürümü geri çekmez.
 
 İletide bunun yerine **Eşzamanlanmamış Değişiklikleri İncele** sunuluyorsa sonraki bölümdeki adımları izleyin. Her değişiklik incelenemez. Eşzamanlama duraklatılmış kalırsa çıkış yapmadan ya da uygulamayı silmeden önce [destek alın](get-support.md).

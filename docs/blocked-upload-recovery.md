@@ -40,7 +40,13 @@ Every other change stays queued as it is.
 - The review lists every change with its complete value and what the field holds after the discard. Long texts are folded, not cut. Fields this app has no name for appear under their protocol name.
 - **Copy All Changes** copies the text for this device only, without Universal Clipboard. A queued value beginning with `enc:` is shown and copied literally because the old client could store those words. The check on iOS requires the pasteboard to change and contain text. It never reads back the contents. A failed copy leaves the review open.
 - The only action is to discard the whole group. Nothing can be sent, approved or approved again from the review. To keep a revoked shared edit, copy it, discard it and enter it again: the new edit asks for approval like any other.
-- Closing the review changes nothing. A retry, lock, account change or sign-out closes it and makes it invalid. Moving the app to the background only closes it.
+- In a single-edit review, **Copy Text** uses the same device-only clipboard. **Show Full Text** expands values longer than 512 characters in either review. Copying always uses the complete value.
+
+### While a review is open
+
+Automatic sync waits while a window reads, displays or discards an edit or group. Incoming changes wait too. When the last review closes, pending triggers cause one catch-up run. A sync already serving a request from Siri, a notification action or background refresh can still finish.
+
+Closing or backgrounding the review leaves the edits queued. A manual retry, a sync requested by another user action, a lock, an account change or sign-out can invalidate the offer. A refused discard leaves an error until the next review or retry. The hold does not extend the five-minute limit on membership evidence.
 
 **Discard All Changes** finds the group again inside the write transaction and compares it with the reviewed one. The comparison is a keyed digest over the account, device, cursor and server generation, every change in the group with its attempts, the registers, rows and remaining changes of the items it touches, the sharing records and the memberships. Any difference discards nothing. The key exists only in memory, so a review never survives a restart.
 

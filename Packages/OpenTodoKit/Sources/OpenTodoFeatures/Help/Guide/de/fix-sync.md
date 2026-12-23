@@ -35,7 +35,7 @@ Das betrifft Konten mit Ende-zu-Ende-Verschlüsselung. Kann Dayline eine Änderu
 
 1. Lies den Grund in der Meldung. Geht es um den Projektzugriff, prüfe deine Rolle in der OpenTodo-Web-App. Ist eine Änderung zu groß, kürze den Titel oder die Notizen der Aufgabe.
 2. Wähle **Erneut versuchen**.
-3. Wird weiterhin **Nicht synchronisierte Änderung prüfen** angeboten, kopiere zuerst den vollständigen Text aus der Aufgabe. Die Prüfung zeigt manchmal nur den Anfang.
+3. Falls **Nicht synchronisierte Änderung prüfen** weiterhin angeboten wird, öffne die Prüfung. Mit **Ganzen Text anzeigen** liest du den Rest eines langen Textes. Mit **Text kopieren** kopierst du den gesamten Text nur auf diesem Gerät.
 4. Wähle dort **Abbrechen**, um die Änderung zu behalten, oder **Änderung verwerfen**, um den zuletzt synchronisierten Stand wiederherzustellen. Das Verwerfen lässt sich nicht rückgängig machen und nimmt keine bereits geteilte Version zurück.
 
 Bietet die Meldung stattdessen **Nicht synchronisierte Änderungen prüfen** an, folge den Schritten im nächsten Abschnitt. Nicht jede Änderung lässt sich prüfen. Bleibt die Synchronisierung pausiert, [hol dir Hilfe](get-support.md), bevor du dich abmeldest oder die App löschst.

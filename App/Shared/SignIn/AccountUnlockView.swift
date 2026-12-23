@@ -616,7 +616,10 @@ private struct BlockedEditButton: View {
                         Text("Unsynced text", tableName: "AccountUnlock")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Text(verbatim: edit.preview)
+                        BlockedReviewCopy(identifier: "blockedEdit", text: { edit.text }) {
+                            Text("Copy Text", tableName: "Settings")
+                        }
+                        BlockedReviewText(text: edit.text)
                     }
                     .privacySensitive()
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -457,6 +457,7 @@ struct EncryptedAccountSessionTests {
         #expect(old.title == task.title && !old.isTitle)
         #expect(!old.isRevokedShared)
         #expect(old.preview == String(huge.prefix(512)) + "…")
+        #expect(old.text == huge)
         #expect(!String(reflecting: old).contains(task.title))
         #expect(!String(reflecting: old).contains("abcde"))
         #expect(try await store.task(task.id)?.notes == huge)

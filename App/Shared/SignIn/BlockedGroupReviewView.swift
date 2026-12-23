@@ -98,8 +98,6 @@ struct BlockedGroupSheet: View {
     let discard: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
-    @State private var copied = false
-    @State private var copyFailed = false
     @State private var confirming = false
 
     var body: some View {
@@ -126,19 +124,10 @@ struct BlockedGroupSheet: View {
                     }
                 }
                 Section {
-                    Button {
-                        copy()
-                    } label: {
-                        if copied {
-                            Text("Copied", tableName: "Settings")
-                        } else {
-                            Text("Copy All Changes", tableName: "BlockedUploads")
-                        }
-                    }
-                    .accessibilityIdentifier("blockedGroup.copy")
-                    if copyFailed {
-                        Text("Couldn’t copy the text. Try again.", tableName: "BlockedUploads")
-                            .accessibilityIdentifier("blockedGroup.copyFailure")
+                    BlockedReviewCopy(
+                        identifier: "blockedGroup", text: { BlockedGroupText.plainText(review, locale) }
+                    ) {
+                        Text("Copy All Changes", tableName: "BlockedUploads")
                     }
                     Button(role: .destructive) {
                         confirming = true
@@ -195,9 +184,36 @@ struct BlockedGroupSheet: View {
                 tableName: "BlockedUploads")
         }
     }
+}
+
+/// Both types of review copy the complete value, even while the preview is folded.
+struct BlockedReviewCopy: View {
+    let identifier: String
+    let text: () -> String
+    let label: () -> Text
+    @Environment(\.locale) private var locale
+    @State private var copied = false
+    @State private var copyFailed = false
+
+    var body: some View {
+        Button {
+            copy()
+        } label: {
+            if copied {
+                Text("Copied", tableName: "Settings")
+            } else {
+                label()
+            }
+        }
+        .accessibilityIdentifier("\(identifier).copy")
+        if copyFailed {
+            Text("Couldn’t copy the text. Try again.", tableName: "BlockedUploads")
+                .accessibilityIdentifier("\(identifier).copyFailure")
+        }
+    }
 
     private func copy() {
-        copied = BlockedGroupText.copyLocally(BlockedGroupText.plainText(review, locale))
+        copied = BlockedGroupText.copyLocally(text())
         copyFailed = !copied
         let label =
             copied
@@ -243,33 +259,36 @@ private struct BlockedItemView: View {
     }
 }
 
-private struct BlockedChangeView: View {
-    /// Laid out at once. The rest of a very long text shows on request.
-    private static let excerptLength = 512
-
-    let change: BlockedGroupReview.Change
-    let showsRestored: Bool
-    @Environment(\.locale) private var locale
+/// Keep large values out of the initial layout until the user asks for the rest.
+struct BlockedReviewText: View {
+    let text: String
     @State private var showsAll = false
 
     var body: some View {
-        let text = BlockedGroupText.value(change.value, locale)
-        let excerpt = text.prefix(Self.excerptLength)
-        let isLong = excerpt.endIndex != text.endIndex
+        let preview = BlockedEditReview.preview(of: text)
+        Text(verbatim: showsAll ? text : preview)
+        if !showsAll && preview != text {
+            Button {
+                showsAll = true
+            } label: {
+                Text("Show Full Text", tableName: "BlockedUploads")
+            }
+            .buttonStyle(.borderless)
+        }
+    }
+}
+
+private struct BlockedChangeView: View {
+    let change: BlockedGroupReview.Change
+    let showsRestored: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: BlockedGroupText.name(change.field, locale))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Text(verbatim: isLong && !showsAll ? String(excerpt) + "…" : text)
-            if isLong && !showsAll {
-                Button {
-                    showsAll = true
-                } label: {
-                    Text("Show Full Text", tableName: "BlockedUploads")
-                }
-                // Otherwise the whole row of the form is the button.
-                .buttonStyle(.borderless)
-            }
+            BlockedReviewText(text: BlockedGroupText.value(change.value, locale))
             if showsRestored {
                 Text(verbatim: BlockedGroupText.restored(change, locale))
                     .font(.footnote)

@@ -35,7 +35,7 @@ This applies to accounts with end-to-end encryption. If Dayline can't send a cha
 
 1. Read the reason in the message. If it's about project access, check your role in the OpenTodo web app. If a change is too large, shorten the task's title or notes.
 2. Choose **Try Again**.
-3. If **Review Unsynced Edit** is still offered, copy the full text from the task first. The review may show only the beginning.
+3. If **Review Unsynced Edit** is still available, open it. For long edits, choose **Show Full Text** to read the rest. **Copy Text** copies the entire edit on this device.
 4. In the review, choose **Cancel** to keep the edit, or **Discard Edit** to restore the last synced value. Discarding can't be undone and doesn't take back a version that was already shared.
 
 If the message offers **Review Unsynced Changes** instead, follow the steps in the next section. Not every change can be reviewed. If sync stays paused, [get support](get-support.md) before you sign out or delete the app.

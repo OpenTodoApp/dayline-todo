@@ -35,7 +35,7 @@ Cela concerne les comptes avec chiffrement de bout en bout. Si Dayline ne peut p
 
 1. Lisez la raison dans le message. S’il s’agit de l’accès au projet, vérifiez votre rôle dans l’app web OpenTodo. Si une modification est trop volumineuse, raccourcissez le titre ou les notes de la tâche.
 2. Choisissez **Réessayer**.
-3. Si **Vérifier la modification non synchronisée** est toujours proposé, copiez d’abord le texte complet depuis la tâche. La vérification n’en montre parfois que le début.
+3. Si **Vérifier la modification non synchronisée** est toujours proposé, sélectionnez cette option. Pour lire la suite d’un texte long, choisissez **Afficher le texte complet**. Avec **Copier le texte**, vous copiez le texte entier sur cet appareil uniquement.
 4. Choisissez ensuite **Annuler** pour garder la modification, ou **Abandonner la modification** pour rétablir la dernière valeur synchronisée. L’abandon est définitif et ne retire pas une version déjà partagée.
 
 Si le message propose plutôt **Vérifier les modifications non synchronisées**, suivez les étapes de la section suivante. Toutes les modifications ne peuvent pas être vérifiées. Si la synchronisation reste en pause, [obtenez de l’aide](get-support.md) avant de vous déconnecter ou de supprimer l’app.

@@ -35,7 +35,7 @@ Dit geldt voor accounts met end-to-end-versleuteling. Kan Dayline een wijziging 
 
 1. Lees de reden in het bericht. Gaat het om toegang tot het project, controleer dan je rol in de OpenTodo-webapp. Is een wijziging te groot, kort dan de titel of de notities van de taak in.
 2. Kies **Probeer opnieuw**.
-3. Wordt **Niet-gesynchroniseerde wijziging bekijken** nog steeds aangeboden, kopieer dan eerst de volledige tekst uit de taak. Het overzicht toont soms alleen het begin.
+3. Kies **Niet-gesynchroniseerde wijziging bekijken** als die optie nog beschikbaar is. Met **Toon volledige tekst** lees je de rest van een lange tekst. Met **Kopieer tekst** kopieer je de hele tekst alleen op dit apparaat.
 4. Kies daar **Annuleer** om de wijziging te houden, of **Wijziging weggooien** om de laatst gesynchroniseerde waarde te herstellen. Weggooien kan niet ongedaan worden gemaakt en trekt een al gedeelde versie niet in.
 
 Biedt het bericht in plaats daarvan **Niet-gesynchroniseerde wijzigingen bekijken** aan, volg dan de stappen in het volgende gedeelte. Niet elke wijziging kan worden bekeken. Blijft de synchronisatie gepauzeerd, [vraag dan om hulp](get-support.md) voordat je uitlogt of de app verwijdert.

@@ -1294,12 +1294,9 @@ extension AccountSession {
             task.id == offer.proposal.taskID, opened?.encryptedSession === gate, gate.reviewableEdit?.id == id
         else { return nil }
         let text = offer.proposal.isTitle ? task.title : (task.notes ?? "")
-        // Bound the text laid out by SwiftUI even when encryption rejected a very large field.
-        let excerpt = text.prefix(512)
-        let preview = String(excerpt) + (excerpt.endIndex == text.endIndex ? "" : "…")
         return BlockedEditReview(
             id: id, title: String(task.title.prefix(160)), isTitle: offer.proposal.isTitle,
-            isRevokedShared: offer.proposal.isRevokedShared, preview: preview)
+            isRevokedShared: offer.proposal.isRevokedShared, text: text)
     }
 
     /// The button confirms a specific, previously reviewed edit, never the latest one.
