@@ -130,6 +130,10 @@ enum ExchangeApplier {
             try TeamDirectory.store(memberships, in: tx)
         }
 
+        // Before the acknowledged ops leave the outbox: note edits that may turn out to have
+        // lost to the note's new document (issues #81, #49).
+        let noteEdits = try ConcurrentNoteEdits.collect(answer.acknowledged, sent: answer.sentByID, in: tx)
+
         // "The only stale-cursor case is a changed generation": re-emit every stored field
         // with its stored clock, keep the outbox, cursor 0, pull from zero (Log generation).
         let generation = response.generation.isEmpty ? nil : response.generation
@@ -144,6 +148,8 @@ enum ExchangeApplier {
             result.diagnostics = try materialize(
                 answer.touched(), purged: [], refusedFields: answer.refusedFields, in: tx)
             try RefusedStructureChanges.changes(in: tx)
+            // Judged once the pull from zero is complete.
+            try ConcurrentNoteEdits.settle(noteEdits, purged: [], complete: false, in: tx)
             result.regenerated = true
             result.restamped = answer.clockSkew.count
             return result
@@ -198,6 +204,7 @@ enum ExchangeApplier {
         result.diagnostics = try materialize(touched, purged: purgedSet, refusedFields: answer.refusedFields, in: tx)
         // Issue #26: what the user entered for an item that just left the account goes too.
         try RefusedStructureChanges.changes(in: tx)
+        try ConcurrentNoteEdits.settle(noteEdits, purged: purgedSet, complete: !response.hasMore, in: tx)
 
         // Issue #159: who created which task, and what others changed. Not from a first
         // copy or a new member's catch-up pages: those replay history, not news.

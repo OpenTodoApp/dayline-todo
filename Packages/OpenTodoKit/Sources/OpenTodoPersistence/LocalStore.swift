@@ -498,12 +498,14 @@ extension LocalStoreTransaction {
     }
 
     /// Removes an entity for good: its row (tasks, projects, sections, labels, saved
-    /// locations, reminders and comments; a task's author too), its registers and its outbox ops.
+    /// locations, reminders and comments; a task's author and its recovered note texts too),
+    /// its registers and its outbox ops.
     public func purge(_ entity: EntityRef) throws {
         switch entity.kind {
         case .task:
             try removeTask(TaskID(entity.id))
             try setTaskAuthor(TaskID(entity.id), nil)
+            try removeRecoveredNotes(for: TaskID(entity.id))
         case .project: try removeProject(ProjectID(entity.id))
         case .section: try removeSection(SectionID(entity.id))
         case .label: try removeLabel(LabelID(entity.id))
