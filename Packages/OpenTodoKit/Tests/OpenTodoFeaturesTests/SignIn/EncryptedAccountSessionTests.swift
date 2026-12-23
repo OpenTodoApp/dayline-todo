@@ -162,12 +162,12 @@ struct EncryptedAccountSessionTests {
     }
 
     /// A store with one planned private title change, as the sync planner leaves it.
-    private func plannedStore(user: String? = "u") async throws -> (SQLiteLocalStore, SyncRequest) {
+    private func plannedStore(user: String? = "u", at url: URL? = nil) async throws -> (SQLiteLocalStore, SyncRequest) {
         let op = SyncOp(
             id: "op-title", entity: "task", entityId: "t1", field: "title",
             value: .string("Private dentist visit"), ts: 1, device: "d")
         let request = SyncRequest(device: "d", cursor: 9, ops: [op])
-        let store = try SQLiteLocalStore.inMemory()
+        let store = try url.map { try SQLiteLocalStore(fileURL: $0) } ?? SQLiteLocalStore.inMemory()
         try await store.write { tx in
             try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9))
             if let user { try tx.setSyncMetadata(Data(user.utf8), for: "account_user_id") }
@@ -279,10 +279,13 @@ struct EncryptedAccountSessionTests {
 
     @Test("An unsupported older edit still lets the account receive every page without sending part of a command")
     func pullWithOlderChanges() async throws {
-        let (database, _) = try await plannedStore()
-        let (repository, session) = try openSession(database)
-        try await #require(session.unlocking).unlock(recovery)
-        let pending = try await database.write { tx in
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let folder = root.appendingPathComponent(owner.rawValue)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = folder.appendingPathComponent("store.sqlite")
+        let (ordinary, _) = try await plannedStore(at: url)
+        let pending = try await ordinary.write { tx in
             _ = try tx.enqueue(
                 [
                     LocalOp(entity: .task("t1"), field: "due", value: JSONCoding.encode(["date": "2032-03-15"])),
@@ -294,6 +297,17 @@ struct EncryptedAccountSessionTests {
             return try tx.pendingOps(.all, limit: nil)
         }
         try #require(pending.count == 4)
+        try ordinary.closeForUpgrade()
+        var localKey: Data?
+        func openStore(upgrade: Bool) throws -> SQLiteLocalStore {
+            try SQLiteLocalStore.sealed(
+                at: url, accountID: owner.rawValue, server: liveServer.url, expectedUser: "u", upgradeAccount: upgrade,
+                loadKey: { localKey }, saveKey: { localKey = $0 })
+        }
+        let database = try openStore(upgrade: true)
+        try #require(try await database.pendingOps(.all, limit: nil) == pending)
+        let (repository, session) = try openSession(database)
+        try await #require(session.unlocking).unlock(recovery)
         wire.on(
             Self.sync,
             Answer.json(
@@ -323,6 +337,10 @@ struct EncryptedAccountSessionTests {
         // Replanning counts as another attempt, even before the transport accepts a batch.
         let after = try await database.pendingOps(.all, limit: nil)
         #expect(after.count == pending.count)
+        let reopened = try openStore(upgrade: false)
+        #expect(try await reopened.pendingOps(.all, limit: nil) == after)
+        #expect(try await reopened.syncCheckpoint().cursor == 11)
+        #expect(try Data(contentsOf: url).range(of: Data("Private dentist visit".utf8)) == nil)
         for (var before, kept) in zip(pending, after) {
             before.attempts = kept.attempts
             #expect(before == kept)
