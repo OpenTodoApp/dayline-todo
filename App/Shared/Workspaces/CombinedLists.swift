@@ -225,6 +225,29 @@ private struct CombinedLists: View {
         }
     }
 
+    /// What Default for New Tasks shows as chosen.
+    private enum DefaultChoice: Hashable {
+        case ask
+        case inbox(WorkspaceRef)
+        /// There is a default that is not offered here, or it was lost. Showing Ask Every Time
+        /// as chosen would be wrong, and choosing the row that is already chosen may do nothing.
+        case unavailable
+    }
+
+    private func defaultChoice(among options: [Destination]) -> DefaultChoice {
+        if store.lostCaptureDefault { return .unavailable }
+        guard let source = store.views.captureDefault else { return .ask }
+        return options.contains { $0.id == source } ? .inbox(source) : .unavailable
+    }
+
+    private func setDefault(_ choice: DefaultChoice) {
+        switch choice {
+        case .ask: store.setCaptureDefault(nil)
+        case let .inbox(source): store.setCaptureDefault(source)
+        case .unavailable: break
+        }
+    }
+
     private var captureMenu: some View {
         let options = destinations
         let ids = options.map(\.id)
@@ -248,13 +271,14 @@ private struct CombinedLists: View {
             }
             Menu {
                 Picker(
-                    selection: Binding(
-                        get: { options.first { $0.id == store.views.captureDefault }?.id },
-                        set: { store.setCaptureDefault($0) })
+                    selection: Binding(get: { defaultChoice(among: options) }, set: { setDefault($0) })
                 ) {
-                    Text("Ask Every Time", tableName: "Servers").tag(WorkspaceRef?.none)
+                    Text("Ask Every Time", tableName: "Servers").tag(DefaultChoice.ask)
                     ForEach(options) { option in
-                        option.label.tag(Optional(option.id))
+                        option.label.tag(DefaultChoice.inbox(option.id))
+                    }
+                    if defaultChoice(among: options) == .unavailable {
+                        Text("Unavailable", tableName: "Servers").tag(DefaultChoice.unavailable)
                     }
                 } label: {
                     Text("Default for New Tasks", tableName: "Servers")
