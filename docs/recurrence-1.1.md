@@ -63,7 +63,7 @@ Refs [#81](https://github.com/OpenTodoApp/dayline-todo/issues/81). An unlocked e
 
 | Case | Result |
 | --- | --- |
-| Series in a shared project | Complete, Skip and repair are refused. Writes to shared projects need an approval that doesn't cover repeating tasks |
+| Series in a shared project | Dayline asks before setting, changing or removing a rule or moving the whole series. Complete, Skip, repair and changes that would also update separate open occurrences remain unavailable |
 | Series with a location, an app link (`origin`), a requester, calendar extras or text in a custom field or appended note | Complete and Skip are refused. Upstream documents only title and notes as left out. If the server copied another ciphertext, no device could open it, and Dayline's sync would stop |
 | Server older than 1.25.1, or of unknown version | Complete and Skip are refused with the version needed. Older servers were not checked |
 | Undo of a series or record with relative or deadline reminders | Refused as a whole. The encrypted transport doesn't write reminders yet |

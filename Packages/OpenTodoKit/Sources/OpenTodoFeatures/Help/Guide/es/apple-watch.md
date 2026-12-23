@@ -4,7 +4,7 @@
 
 La app del reloj muestra **Hoy** y recoge tareas nuevas por dictado. Funciona junto con Dayline en tu iPhone.
 
-Si tu cuenta usa cifrado de extremo a extremo, el reloj puede mostrar sus tareas mientras la cuenta esté desbloqueada en Dayline en tu iPhone y el iPhone esté a su alcance, aunque el propio iPhone esté bloqueado. El reloj no las guarda ni las muestra en complicaciones. Los cambios y las tareas que dictas van enseguida al iPhone o no se guardan. Los proyectos favoritos no aparecen, y en el reloj no puedes modificar tareas repetidas ni tareas de proyectos compartidos.
+Si tu cuenta usa cifrado de extremo a extremo, el reloj puede mostrar sus tareas mientras la cuenta esté desbloqueada en Dayline en tu iPhone y el iPhone esté a su alcance, aunque el propio iPhone esté bloqueado. El reloj no las guarda ni las muestra en complicaciones. Los cambios y las tareas que dictas van enseguida al iPhone o no se guardan. En el reloj no puedes modificar tareas repetidas ni tareas de proyectos compartidos.
 
 ## Configúralo
 
@@ -23,7 +23,7 @@ Abre **Listas** para ver la entrada, los próximos siete días y hasta tres proy
 
 ## Cuando el iPhone no está cerca
 
-Los cambios se quedan en tu reloj y se envían cuando el iPhone vuelve a estar a su alcance. **Hoy** se mantiene correcto hasta una semana. La fecha encima de la lista indica cuándo llegó por última vez desde tu iPhone.
+En las cuentas sin cifrado de extremo a extremo, los cambios se quedan en tu reloj y se envían cuando el iPhone vuelve a estar a su alcance. **Hoy** se mantiene correcto hasta una semana. La fecha encima de la lista indica cuándo llegó por última vez desde tu iPhone.
 
 ## Aún sin asignar
 

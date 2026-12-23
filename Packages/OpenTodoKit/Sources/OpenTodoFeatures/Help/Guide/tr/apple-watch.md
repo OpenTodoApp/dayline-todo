@@ -4,7 +4,7 @@
 
 Watch uygulaması **Bugün**’ü gösterir ve dikteyle yeni görevler alır. iPhone’unuzdaki Dayline ile birlikte çalışır.
 
-Hesabınız uçtan uca şifreleme kullanıyorsa saat, hesabın kilidi iPhone’unuzdaki Dayline’da açık ve iPhone erişilebilir olduğu sürece, iPhone’un kendisi kilitli olsa bile hesabın görevlerini gösterebilir. Saat bunları kaydetmez ve komplikasyonlarda göstermez. Değişiklikler ve dikte ettiğiniz görevler hemen iPhone’a gider ya da kaydedilmez. Favori projeler gösterilmez, yinelenen görevler ile paylaşılan projelerdeki görevler saatte değiştirilemez.
+Hesabınız uçtan uca şifreleme kullanıyorsa saat, hesabın kilidi iPhone’unuzdaki Dayline’da açık ve iPhone erişilebilir olduğu sürece, iPhone’un kendisi kilitli olsa bile hesabın görevlerini gösterebilir. Saat bunları kaydetmez ve komplikasyonlarda göstermez. Değişiklikler ve dikte ettiğiniz görevler hemen iPhone’a gider ya da kaydedilmez. Yinelenen görevler ile paylaşılan projelerdeki görevler saatte değiştirilemez.
 
 ## Kurun
 
@@ -23,7 +23,7 @@ Gelen kutusunu, gelecek yedi günü ve en fazla üç favori projeyi görmek içi
 
 ## iPhone yakında değilken
 
-Değişiklikler saatinizde kalır ve iPhone yeniden erişilebilir olduğunda gönderilir. **Bugün** bir haftaya kadar doğru kalır. Listenin üstündeki tarih, listenin iPhone’unuzdan en son ne zaman geldiğini gösterir.
+Uçtan uca şifreleme kullanmayan hesaplarda değişiklikler saatinizde kalır ve iPhone yeniden erişilebilir olduğunda gönderilir. **Bugün** bir haftaya kadar doğru kalır. Listenin üstündeki tarih, listenin iPhone’unuzdan en son ne zaman geldiğini gösterir.
 
 ## Henüz atanmadı
 

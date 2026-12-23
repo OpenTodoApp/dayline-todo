@@ -4,7 +4,7 @@
 
 L’app de la montre affiche **Aujourd’hui** et prend de nouvelles tâches par dictée. Elle fonctionne avec Dayline sur votre iPhone.
 
-Si votre compte utilise le chiffrement de bout en bout, la montre peut afficher ses tâches tant que le compte est déverrouillé dans Dayline sur votre iPhone et que l’iPhone est à portée, même si l’iPhone lui-même est verrouillé. La montre ne les enregistre pas et ne les affiche pas dans les complications. Les modifications et les tâches dictées partent aussitôt vers l’iPhone ou ne sont pas enregistrées. Les projets favoris n’apparaissent pas, et les tâches récurrentes ou celles des projets partagés ne peuvent pas être modifiées sur la montre.
+Si votre compte utilise le chiffrement de bout en bout, la montre peut afficher ses tâches tant que le compte est déverrouillé dans Dayline sur votre iPhone et que l’iPhone est à portée, même si l’iPhone lui-même est verrouillé. La montre ne les enregistre pas et ne les affiche pas dans les complications. Les modifications et les tâches dictées partent aussitôt vers l’iPhone ou ne sont pas enregistrées. Les tâches récurrentes ou celles des projets partagés ne peuvent pas être modifiées sur la montre.
 
 ## La configurer
 
@@ -23,7 +23,7 @@ Ouvre **Listes** pour voir la boîte de réception, les sept prochains jours et 
 
 ## Quand l’iPhone n’est pas à proximité
 
-Les modifications restent sur votre montre et sont envoyées quand l’iPhone est de nouveau à portée. **Aujourd’hui** reste juste jusqu’à une semaine. La date au-dessus de la liste indique quand elle est arrivée pour la dernière fois de votre iPhone.
+Pour les comptes sans chiffrement de bout en bout, les modifications restent sur votre montre et sont envoyées quand l’iPhone est de nouveau à portée. **Aujourd’hui** reste juste jusqu’à une semaine. La date au-dessus de la liste indique quand elle est arrivée pour la dernière fois de votre iPhone.
 
 ## Pas encore attribuée
 
