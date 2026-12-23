@@ -23,9 +23,15 @@ On iPhone, add the **New Task** control to Control Center, the Lock Screen or th
 
 You can say “Add a task to Dayline” to Siri. Use the actions in your own shortcuts as well.
 
+With several accounts, **Add Task** without a project uses **Default for New Tasks**, even while another account is open. You set it in **Combined Lists**, in the **New Task** menu. An encrypted account can't be the default. If the default isn't available, Dayline asks which Inbox you mean or adds nothing. The same goes if you haven't set one and it isn't clear which Inbox you mean. Dayline never picks another Inbox instead.
+
+On iPhone and iPad, Siri can name the Inboxes to choose from only while Dayline is in front on the unlocked device. For an automation, set a default or choose a project in the action. The project has to belong to the account that is open. A task for an account that isn't open is saved on this device until that account syncs.
+
 ## Save from other apps
 
 Select text or open a web page, choose *Share* and then *Dayline*. **Save as Task** puts it into your **Inbox**. Dayline syncs the task the next time it runs. For accounts with end-to-end encryption, unlock the account in Dayline once before sharing. When you save from another app, the new task waits encrypted on this device until Dayline can add it to the unlocked account. Signing out deletes waiting tasks. If you can't save, you can use the clipboard. Choose **Copy Text**, open Dayline and paste the text into a new task. If you open Dayline within a minute and the account is unlocked, Quick Add opens by itself. On the Mac, Quick Entry opens. The text stays on the clipboard until you copy something else. Other apps can read it there.
+
+With several accounts, **Save to** starts with **Default for New Tasks**, and you can choose another Inbox there. If Dayline can't tell which Inbox you mean, for example because the default isn't available, **Choose Destination** appears instead. You can then save only after you choose one. A task for an account that isn't open is saved on this device until that account syncs. An encrypted account is offered only while it is the open one. It appears as **Encrypted Account** and can't be the default.
 
 If a task is missing after you unlock the account, **Settings** › **Account & Server** shows how many tasks Dayline couldn’t add from the share sheet.
 

@@ -18,6 +18,8 @@ Dayline comunica con il server che colleghi e con nessun servizio proprio. Non e
 
 Se il tuo server è dietro Cloudflare, la connessione passa per Cloudflare. Chi gestisce il tuo server può avere accesso a ciò che vi è salvato.
 
+Con più account, il menu di condivisione deve sapere dove può salvare. Per questo Dayline conserva i nomi dei tuoi account non crittografati, i loro spazi di lavoro e **Predefinito per le nuove attività** in una cartella di questo dispositivo che solo Dayline e le sue estensioni possono leggere. Quando Siri chiede quale casella In arrivo intendi, riceve a sua volta questi nomi. Gli account crittografati non vengono mai nominati in nessuno dei due casi.
+
 ## Account crittografati
 
 Se il tuo account usa la crittografia end-to-end, Dayline mostra le tue attività solo dopo lo sblocco. Una nuova sessione inizia, per esempio, quando esci da Dayline e lo riapri o quando cambi server. Dayline non salva la tua passphrase né la tua chiave di recupero.

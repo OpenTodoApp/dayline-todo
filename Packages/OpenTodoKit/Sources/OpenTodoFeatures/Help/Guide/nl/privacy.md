@@ -18,6 +18,8 @@ Dayline praat met de server die je verbindt, en met geen eigen dienst. Er is gee
 
 Staat je server achter Cloudflare, dan loopt de verbinding via Cloudflare. Wie je server beheert, kan toegang hebben tot wat erop is opgeslagen.
 
+Bij meerdere accounts moet het deelmenu weten waar het kan bewaren. Daarvoor bewaart Dayline de namen van je onversleutelde accounts, hun werkruimtes en de **Standaard voor nieuwe taken** in een map op dit apparaat die alleen Dayline en zijn extensies kunnen lezen. Als Siri vraagt welke Inbox je bedoelt, krijgt Siri deze namen ook. Versleutelde accounts worden in geen van beide gevallen bij naam genoemd.
+
 ## Versleutelde accounts
 
 Gebruikt je account end-to-end-versleuteling, dan toont Dayline je taken pas nadat je het hebt ontgrendeld. Een nieuwe sessie begint bijvoorbeeld wanneer je Dayline stopt en weer opent of van server wisselt. Dayline bewaart je wachtwoordzin en herstelsleutel niet.

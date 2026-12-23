@@ -6,7 +6,7 @@ Dayline bewaart op elk apparaat een kopie van je taken. Je kunt taken lezen, toe
 
 ## Wanneer Dayline synchroniseert
 
-Dayline synchroniseert wanneer je het opent, wanneer je iets wijzigt en regelmatig terwijl je het gebruikt. Met live-updates komen wijzigingen van andere apparaten binnen enkele seconden binnen. Terwijl de app gesloten is, bepaalt het systeem wanneer ze mag vernieuwen.
+Dayline synchroniseert wanneer je het opent, wanneer je iets wijzigt en regelmatig terwijl je het gebruikt. Met live-updates komen wijzigingen van andere apparaten binnen enkele seconden binnen. Terwijl de app gesloten is, bepaalt het systeem wanneer ze mag vernieuwen. Bij meerdere servers geldt dit voor de geselecteerde. In [Verbind je server](connect-server.md) lees je wanneer de andere synchroniseren.
 
 Om meteen te synchroniseren kies je **Instellingen** › **Synchronisatie** › **Synchroniseer nu**, of druk je op de Mac op `⌘R`.
 

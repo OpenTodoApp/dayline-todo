@@ -181,9 +181,7 @@ private struct ShareForm: View {
                                 .foregroundStyle(ErrorText())
                         }
                     } else if case .inbox = model.selection {
-                        Text(
-                            "Dayline adds it to this Inbox and syncs it the next time it runs with this server selected.",
-                            tableName: "Share")
+                        Text("The task stays on this device until Dayline syncs this server.", tableName: "Share")
                     } else if model.isSealed {
                         Text(
                             "Dayline encrypts it on this device and adds it to your Inbox the next time the app is open and unlocked.",

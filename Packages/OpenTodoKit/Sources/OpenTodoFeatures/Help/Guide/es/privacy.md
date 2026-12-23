@@ -18,6 +18,8 @@ Dayline se comunica con el servidor que conectas y con ningún servicio propio. 
 
 Si tu servidor está detrás de Cloudflare, la conexión pasa por Cloudflare. Quien gestiona tu servidor puede tener acceso a lo que se guarda en él.
 
+Con varias cuentas, el menú Compartir tiene que saber dónde puede guardar. Para ello, Dayline conserva los nombres de tus cuentas no cifradas, sus espacios de trabajo y **Por omisión para tareas nuevas** en una carpeta de este dispositivo que solo pueden leer Dayline y sus extensiones. Cuando Siri pregunta a qué Entrada te refieres, también recibe esos nombres. Las cuentas cifradas nunca se nombran en ninguno de los dos casos.
+
 ## Cuentas cifradas
 
 Si tu cuenta usa cifrado de extremo a extremo, Dayline solo muestra tus tareas después de desbloquearla. Una nueva sesión empieza, por ejemplo, cuando sales de Dayline y vuelves a abrirlo o cuando cambias de servidor. Dayline no guarda tu frase de contraseña ni tu clave de recuperación.

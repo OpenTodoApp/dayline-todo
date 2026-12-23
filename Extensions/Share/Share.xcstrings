@@ -504,106 +504,6 @@
         }
       }
     },
-    "Dayline adds it to this Inbox and syncs it the next time it runs with this server selected." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يضيفها Dayline إلى صندوق الوارد هذا ويزامنها عند تشغيله في المرة القادمة مع تحديد هذا الخادم."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline legt sie in diesem Eingang ab und synchronisiert sie, sobald die App läuft und dieser Server ausgewählt ist."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline adds it to this Inbox and syncs it the next time it runs with this server selected."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline la añade a esta Entrada y la sincroniza la próxima vez que se ejecute con este servidor seleccionado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline l’ajoute à cette boîte de réception et la synchronise à sa prochaine exécution avec ce serveur sélectionné."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline इसे इस इनबॉक्स में जोड़ता है और अगली बार इस सर्वर को चुनकर चलने पर सिंक करता है।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline la aggiunge a questa casella In arrivo e la sincronizza alla prossima esecuzione con questo server selezionato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline はこの受信箱に追加し、次回このサーバを選択した状態で起動したときに同期します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline이 이 수신함에 추가하고, 다음에 이 서버를 선택한 상태로 실행될 때 동기화합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline voegt het toe aan deze Inbox en synchroniseert het wanneer het weer actief is met deze server geselecteerd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline doda je do tej Skrzynki odbiorczej i zsynchronizuje przy następnym uruchomieniu z wybranym tym serwerem."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Dayline a adiciona a esta Entrada e a sincroniza na próxima vez que for executado com este servidor selecionado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline добавит ее в эту папку «Входящие» и синхронизирует при следующем запуске, когда выбран этот сервер."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline bunu bu Gelen Kutusuna ekler ve bir sonraki çalıştığında bu sunucu seçiliyse eşzamanlar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline 会将其添加到此收件箱，并在下次运行且选中此服务器时同步。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dayline 會將它加入此收件匣，並在下次執行且選取此伺服器時同步。"
-          }
-        }
-      }
-    },
     "Dayline can't add this from here right now. Copy the text, then open Dayline and paste it into a new task." : {
       "comment" : "Footer under Copy Text: the signed-in account's content stays in the app (an encrypted account).",
       "localizations" : {
@@ -2912,6 +2812,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法儲存任務。請再試一次。"
+          }
+        }
+      }
+    },
+    "The task stays on this device until Dayline syncs this server." : {
+      "comment" : "Footer under Save to: the Inbox of one of several servers. Different things can start its sync, so the text names no time and no condition.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى المهمة على هذا الجهاز حتى يزامن Dayline هذا الخادم."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe bleibt auf diesem Gerät, bis Dayline diesen Server synchronisiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task stays on this device until Dayline syncs this server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarea se queda en este dispositivo hasta que Dayline sincronice este servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche reste sur cet appareil jusqu’à ce que Dayline synchronise ce serveur."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य इस डिवाइस पर तब तक रहता है, जब तक Dayline इस सर्वर को सिंक न कर ले।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività resta su questo dispositivo finché Dayline non sincronizza questo server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline がこのサーバを同期するまで、タスクはこのデバイスに保管されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline이 이 서버를 동기화할 때까지 할 일은 이 기기에 저장되어 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak blijft op dit apparaat totdat Dayline deze server synchroniseert."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie pozostaje na tym urządzeniu, dopóki Dayline nie zsynchronizuje tego serwera."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa fica neste dispositivo até o Dayline sincronizar este servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача остается на этом устройстве, пока Dayline не синхронизирует этот сервер."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline bu sunucuyu eşzamanlayana kadar görev bu aygıtta kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 同步此服务器之前，任务会保留在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 同步此伺服器之前，任務會保留在此裝置上。"
           }
         }
       }

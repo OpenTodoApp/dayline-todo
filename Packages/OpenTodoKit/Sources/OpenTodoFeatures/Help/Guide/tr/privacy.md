@@ -18,6 +18,8 @@ Dayline bağladığınız sunucuyla konuşur, kendine ait hiçbir hizmetle konu�
 
 Sunucunuz Cloudflare’in arkasındaysa bağlantı Cloudflare üzerinden geçer. Sunucunuzu çalıştıran kişi, üzerinde saklananlara erişebilir.
 
+Birden fazla hesabınız varsa paylaşım menüsünün nereye kaydedebileceğini bilmesi gerekir. Bunun için Dayline, şifreli olmayan hesaplarınızın adlarını, çalışma alanlarını ve **Yeni Görevler İçin Varsayılan** ayarını bu aygıtta yalnızca Dayline’ın ve uzantılarının okuyabildiği bir klasörde tutar. Siri hangi Gelen Kutusu’nu istediğinizi sorduğunda bu adları o da alır. Şifreli hesapların adı iki durumda da asla verilmez.
+
 ## Şifreli hesaplar
 
 Hesabınız uçtan uca şifreleme kullanıyorsa Dayline görevlerinizi yalnızca hesabın kilidini açtıktan sonra gösterir. Yeni bir oturum, örneğin Dayline’dan çıkıp yeniden açtığınızda veya sunucu değiştirdiğinizde başlar. Dayline parola ifadenizi veya kurtarma anahtarınızı kaydetmez.

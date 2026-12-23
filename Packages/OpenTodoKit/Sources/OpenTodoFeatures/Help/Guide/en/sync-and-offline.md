@@ -6,7 +6,7 @@ Dayline keeps a copy of your tasks on each device. You can read, add and edit ta
 
 ## When Dayline syncs
 
-Dayline syncs when you open it, when you change something and regularly while you use it. With live updates, changes from other devices arrive within seconds. While the app is closed, the system decides when it may refresh.
+Dayline syncs when you open it, when you change something and regularly while you use it. With live updates, changes from other devices arrive within seconds. While the app is closed, the system decides when it may refresh. With several servers, this applies to the selected one. [Connect your server](connect-server.md) explains when the others sync.
 
 To sync at once, choose **Settings** › **Sync** › **Sync Now**, or press `⌘R` on the Mac.
 

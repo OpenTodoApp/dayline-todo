@@ -29,9 +29,9 @@ Dayline detecta la protección y te pregunta cómo superarla. **Continuar en el 
 
 ## Usa varios servidores
 
-En **Ajustes** › **Cuenta y servidor**, elige “Añadir servidor” e inicia sesión de la misma forma. Al cambiar de servidor, cambian todas las ventanas. Solo se sincroniza el servidor seleccionado. Las tareas sin sincronizar se quedan con su servidor y se envían cuando vuelves a seleccionarlo.
+En **Ajustes** › **Cuenta y servidor**, elige “Añadir servidor” e inicia sesión de la misma forma. Al cambiar de servidor, cambian todas las ventanas. Los cambios sin sincronizar siguen perteneciendo a su servidor. Se quedan en este dispositivo hasta que Dayline sincronice ese servidor, por ejemplo, cuando vuelvas a seleccionarlo.
 
-Solo el servidor seleccionado puede enviarte notificaciones. Los recordatorios de los demás servidores se pausan. Cuando vuelves a seleccionar un servidor, se reanudan sus recordatorios futuros, también los pospuestos. Los que ya han pasado no avisan.
+Los recordatorios a una hora pueden llegar de todos tus servidores, sea cual sea el seleccionado. Si **Recordatorios** está activado y las notificaciones están permitidas, Dayline también sincroniza los demás servidores cuando la abres y cuando el sistema le permite actualizarse en segundo plano, pero no de forma continua. Esto solo se aplica a cuentas sin cifrado con la sesión aún iniciada. Consulta [Recibe recordatorios](reminders.md) para saber más.
 
 Puedes dar a cada servidor un nombre propio. Estos nombres se quedan en este dispositivo y no cambian nada en el servidor.
 

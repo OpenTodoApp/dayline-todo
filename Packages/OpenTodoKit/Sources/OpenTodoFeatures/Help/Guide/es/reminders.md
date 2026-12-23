@@ -35,12 +35,22 @@ Si estas notificaciones están desactivadas para Dayline en los ajustes del sist
 
 También puedes configurar estos recordatorios en el Mac. Se activan en tu iPhone.
 
+## Recordatorios de varios servidores
+
+Si usas varios servidores, los recordatorios a una hora, también los pospuestos, pueden llegar de todos, no solo del seleccionado.
+
+- El servidor seleccionado se sincroniza como siempre. Para los recordatorios, Dayline sincroniza los demás cuando la abres y cuando el sistema le permite actualizarse en segundo plano, pero no de forma continua. Entonces también se pueden enviar los cambios pendientes de esos servidores. Esto solo se aplica a cuentas sin cifrado con la sesión aún iniciada.
+- Al abrir un recordatorio, Dayline cambia a su servidor. El trabajo sin guardar puede impedirlo, y una cuenta cifrada debe desbloquearse antes de que se abra la tarea. **Completar** y posponer funcionan sin cambiar de servidor.
+- El sistema guarda como máximo 64 notificaciones programadas para Dayline. Los recordatorios de todos los servidores, también los pospuestos, comparten ese límite. Los más lejanos se añaden cuando hay sitio.
+- Las notificaciones sobre tareas compartidas, los recordatorios en un lugar y el número en el icono de la app solo proceden del servidor seleccionado.
+
 ## Cuentas cifradas
 
 Si tu cuenta usa cifrado de extremo a extremo, desbloquéala cada vez que inicies Dayline. Entonces recibes recordatorios, puedes posponerlos y ves el número en el icono de la app. Hay algunas diferencias:
 
 - Las notificaciones nunca muestran un título, un proyecto, una fecha de vencimiento, un comentario ni un nombre, aunque **Mostrar títulos de las tareas** esté activado. Un recordatorio solo muestra su propia hora.
 - Hasta que desbloquees la cuenta no se programan recordatorios nuevos y el icono de la app no muestra ningún número. Los recordatorios ya programados pueden llegar igualmente, aunque hayas completado la tarea en otro dispositivo. **Completar** en una notificación no cambia nada hasta que desbloquees la cuenta.
+- Mientras haya otro servidor seleccionado, tu cuenta cifrada sigue bloqueada. Los recordatorios programados tras un desbloqueo anterior pueden llegar igualmente, sin datos de la tarea. Pueden mantenerse hasta que vuelvas a desbloquear la cuenta y Dayline los haya comprobado.
 - En las tareas de proyectos compartidos, la notificación no ofrece **Completar**, porque Dayline te pregunta antes de enviar algo a los miembros. Completa estas tareas en la app.
 - Puedes cambiar fechas y fechas límite en Dayline. Los recordatorios que dependen de ellas se mueven también.
 - Los recordatorios en un lugar no se activan, aunque una tarea tenga uno. De lo contrario, el sistema guardaría las coordenadas de tus lugares.

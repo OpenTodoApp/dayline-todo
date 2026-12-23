@@ -23,9 +23,15 @@ Na iPhonie dodaj element **Nowe zadanie** do centrum sterowania, ekranu blokady 
 
 Możesz powiedzieć do Siri „Dodaj zadanie w Dayline”. Używaj tych czynności także we własnych skrótach.
 
+Przy kilku kontach **Dodaj zadanie** bez projektu korzysta z ustawienia **Domyślne miejsce nowych zadań**, nawet gdy otwarte jest inne konto. Znajdziesz je w sekcji **Połączone listy**, w menu **Nowe zadanie**. Zaszyfrowane konto nie może być miejscem domyślnym. Jeśli miejsce domyślne jest niedostępne, Dayline pyta, o którą Skrzynkę odbiorczą chodzi, albo niczego nie dodaje. Tak samo dzieje się, gdy go nie ustawisz i nie wiadomo, o którą Skrzynkę odbiorczą chodzi. Dayline nigdy nie wybiera w zamian innej Skrzynki odbiorczej.
+
+Na iPhonie i iPadzie Siri może wymienić dostępne Skrzynki odbiorcze tylko wtedy, gdy Dayline jest na pierwszym planie na odblokowanym urządzeniu. W przypadku automatyzacji ustaw miejsce domyślne lub wybierz projekt w czynności. Projekt musi należeć do otwartego konta. Zadanie dla konta, które nie jest otwarte, pozostaje zachowane na tym urządzeniu do czasu synchronizacji tego konta.
+
 ## Zachowuj z innych aplikacji
 
 Zaznacz tekst lub otwórz stronę internetową, wybierz *Udostępnij*, a potem *Dayline*. **Zachowaj jako zadanie** umieszcza go na liście **Skrzynka odbiorcza**. Dayline zsynchronizuje zadanie przy następnym uruchomieniu. Jeśli korzystasz z szyfrowania end-to-end, najpierw odblokuj konto w Dayline. Gdy zachowujesz zadanie z innej aplikacji, pozostaje ono zaszyfrowane na tym urządzeniu, aż Dayline doda je do odblokowanego konta. Wylogowanie usuwa oczekujące zadania. Jeśli nie możesz zachować zadania, użyj schowka. Wybierz **Kopiuj tekst**, otwórz Dayline i wklej tekst do nowego zadania. Jeśli otworzysz Dayline w ciągu minuty, a konto jest odblokowane, szybkie dodawanie otworzy się samo. Na Macu otworzy się Szybki wpis. Tekst pozostaje w schowku, dopóki nie skopiujesz czegoś innego. Inne aplikacje mogą go tam odczytać.
+
+Przy kilku kontach w polu **Zachowaj w** na początku wybrane jest **Domyślne miejsce nowych zadań**. Możesz tam wybrać inną Skrzynkę odbiorczą. Jeśli Dayline nie wie, o którą chodzi, na przykład dlatego, że miejsce domyślne jest niedostępne, pojawia się **Wybierz miejsce docelowe**. Zadanie zachowasz wtedy dopiero po dokonaniu wyboru. Zadanie dla konta, które nie jest otwarte, pozostaje zachowane na tym urządzeniu do czasu synchronizacji tego konta. Zaszyfrowane konto można wybrać tylko wtedy, gdy to ono jest otwarte. Pojawia się jako **Zaszyfrowane konto** i nie może być miejscem domyślnym.
 
 Jeśli po odblokowaniu konta brakuje zadania, w sekcji **Ustawienia** › **Konto i serwer** sprawdzisz, ilu zadań nie udało się dodać z arkusza udostępniania.
 

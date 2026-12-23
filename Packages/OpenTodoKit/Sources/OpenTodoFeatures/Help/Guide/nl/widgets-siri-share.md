@@ -23,9 +23,15 @@ Voeg op de iPhone de regelaar **Nieuwe taak** toe aan het bedieningspaneel, het 
 
 Je kunt tegen Siri zeggen: “Voeg een taak toe aan Dayline”. Gebruik de acties ook in je eigen opdrachten.
 
+Bij meerdere accounts gebruikt **Voeg taak toe** zonder project de **Standaard voor nieuwe taken**, ook als er een ander account open is. Je stelt die in bij **Gecombineerde lijsten**, in het menu **Nieuwe taak**. Een versleuteld account kan niet de standaard zijn. Is de standaard niet beschikbaar, dan vraagt Dayline welke Inbox je bedoelt of wordt er niets toegevoegd. Dat geldt ook als je geen standaard hebt ingesteld en niet duidelijk is welke Inbox je bedoelt. Dayline kiest nooit zelf een andere Inbox.
+
+Op iPhone en iPad kan Siri de mogelijke Inboxen alleen noemen terwijl Dayline op het ontgrendelde apparaat op de voorgrond staat. Stel voor een automatisering een standaard in of kies in de actie een project. Het project moet bij het geopende account horen. Een taak voor een account dat niet open is, blijft op dit apparaat bewaard totdat dat account synchroniseert.
+
 ## Bewaar vanuit andere apps
 
 Selecteer tekst of open een webpagina, kies *Deel* en daarna *Dayline*. **Bewaar als taak** zet het in je **Inbox**. Dayline synchroniseert de taak wanneer het weer actief is. Ontgrendel bij end-to-end-versleuteling eerst je account in Dayline. Als je een taak vanuit een andere app bewaart, blijft die versleuteld op dit apparaat staan totdat Dayline hem aan het ontgrendelde account kan toevoegen. Als je uitlogt, worden wachtende taken verwijderd. Kun je niet bewaren, gebruik dan het klembord. Kies **Kopieer tekst**, open Dayline en plak de tekst in een nieuwe taak. Open je Dayline binnen een minuut en is het account ontgrendeld, dan opent Snel toevoegen vanzelf. Op de Mac opent Snelle invoer. De tekst blijft op het klembord tot je iets anders kopieert. Andere apps kunnen de tekst daar lezen.
+
+Bij meerdere accounts begint **Bewaar in** met de **Standaard voor nieuwe taken**, en je kunt daar een andere Inbox kiezen. Weet Dayline niet welke Inbox je bedoelt, bijvoorbeeld omdat de standaard niet beschikbaar is, dan staat er **Kies bestemming**. Je kunt dan pas bewaren nadat je er een hebt gekozen. Een taak voor een account dat niet open is, blijft op dit apparaat bewaard totdat dat account synchroniseert. Een versleuteld account wordt alleen aangeboden als het zelf open is. Het verschijnt als **Versleuteld account** en kan niet de standaard zijn.
 
 Ontbreekt er een taak nadat je je account hebt ontgrendeld? Onder **Instellingen** › **Account en server** zie je hoeveel taken Dayline niet kon toevoegen vanuit het deelmenu.
 

@@ -18,6 +18,8 @@ Dayline spricht mit dem Server, den du verbindest, und mit keinem eigenen Dienst
 
 Steht dein Server hinter Cloudflare, läuft die Verbindung über Cloudflare. Wer deinen Server betreibt, kann Zugriff auf das haben, was dort gespeichert ist.
 
+Bei mehreren Konten muss das Teilen-Menü wissen, wohin es sichern kann. Dafür legt Dayline die Namen deiner unverschlüsselten Konten, ihre Arbeitsbereiche und den **Standard für neue Aufgaben** in einem Ordner auf diesem Gerät ab, den nur Dayline und seine Erweiterungen lesen können. Wenn Siri fragt, welchen Eingang du meinst, bekommt auch Siri diese Namen. Verschlüsselte Konten werden in beiden Fällen nie mit Namen genannt.
+
 ## Verschlüsselte Konten
 
 Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt Dayline deine Aufgaben erst nach dem Entsperren. Eine neue Sitzung beginnt zum Beispiel, wenn du Dayline beendest und wieder öffnest oder den Server wechselst. Dayline speichert weder deine Passphrase noch deinen Wiederherstellungsschlüssel.

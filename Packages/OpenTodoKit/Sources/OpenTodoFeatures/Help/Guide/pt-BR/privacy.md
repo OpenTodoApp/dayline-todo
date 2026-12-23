@@ -18,6 +18,8 @@ O Dayline conversa com o servidor que você conecta e com nenhum serviço própr
 
 Se o seu servidor estiver atrás do Cloudflare, a conexão passa pelo Cloudflare. Quem mantém o seu servidor pode ter acesso ao que está guardado nele.
 
+Com várias contas, o menu de compartilhamento precisa saber onde pode salvar. Para isso, o Dayline mantém os nomes das suas contas não criptografadas, os espaços de trabalho delas e **Padrão para Novas Tarefas** em uma pasta neste dispositivo que só o Dayline e suas extensões podem ler. Quando a Siri pergunta qual Entrada você quer, ela também recebe esses nomes. Contas criptografadas nunca são citadas pelo nome em nenhum dos dois casos.
+
 ## Contas criptografadas
 
 Se a sua conta usa criptografia de ponta a ponta, o Dayline só mostra as suas tarefas depois que você a desbloqueia. Uma nova sessão começa, por exemplo, quando você encerra e reabre o Dayline ou troca de servidor. O Dayline não salva a sua frase-senha nem a sua chave de recuperação.

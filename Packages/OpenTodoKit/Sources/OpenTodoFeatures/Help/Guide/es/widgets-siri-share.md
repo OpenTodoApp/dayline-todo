@@ -23,9 +23,15 @@ En el iPhone, añade el control **Nueva tarea** al centro de control, a la panta
 
 Puedes decirle a Siri «Añadir una tarea a Dayline». Usa también las acciones en tus propios atajos.
 
+Con varias cuentas, **Añadir tarea** sin proyecto usa **Por omisión para tareas nuevas**, aunque esté abierta otra cuenta. Se configura en **Listas combinadas**, en el menú **Nueva tarea**. Una cuenta cifrada no puede ser el destino por omisión. Si ese destino no está disponible, Dayline te pregunta a qué Entrada te refieres o no añade nada. Lo mismo ocurre si no has configurado ninguno y no está claro a qué Entrada te refieres. Dayline nunca elige otra Entrada en su lugar.
+
+En el iPhone y el iPad, Siri solo puede nombrar las Entradas disponibles mientras Dayline está en primer plano en el dispositivo desbloqueado. Para una automatización, configura un destino por omisión o elige un proyecto en la acción. El proyecto tiene que ser de la cuenta abierta. Una tarea para una cuenta que no está abierta queda guardada en este dispositivo hasta que esa cuenta se sincronice.
+
 ## Guarda desde otras apps
 
 Selecciona texto o abre una página web, elige *Compartir* y luego *Dayline*. **Guardar como tarea** lo pone en tu **Entrada**. Dayline sincroniza la tarea la próxima vez que se ejecute. Con el cifrado de extremo a extremo, desbloquea primero la cuenta en Dayline. Cuando guardas desde otra app, la nueva tarea se queda cifrada en este dispositivo hasta que Dayline pueda añadirla a la cuenta desbloqueada. Al cerrar sesión se eliminan las tareas en espera. Si no puedes guardar, usa el portapapeles. Elige **Copiar texto**, abre Dayline y pega el texto en una tarea nueva. Si abres Dayline antes de que pase un minuto y la cuenta está desbloqueada, el Añadido rápido se abre solo. En el Mac se abre la Entrada rápida. El texto se queda en el portapapeles hasta que copies otra cosa. Otras apps pueden leerlo allí.
+
+Con varias cuentas, **Guardar en** empieza con **Por omisión para tareas nuevas**, y ahí puedes elegir otra Entrada. Si Dayline no sabe a qué Entrada te refieres, por ejemplo porque el destino por omisión no está disponible, aparece **Elegir destino**. Entonces solo puedes guardar después de elegir una. Una tarea para una cuenta que no está abierta queda guardada en este dispositivo hasta que esa cuenta se sincronice. Una cuenta cifrada solo se ofrece mientras es la que está abierta. Aparece como **Cuenta cifrada** y no puede ser el destino por omisión.
 
 Si falta alguna tarea después de desbloquear la cuenta, en **Ajustes** › **Cuenta y servidor** puedes ver cuántas tareas no se han podido añadir desde el menú Compartir.
 

@@ -15,7 +15,7 @@ Erinnerungen brauchen die Erlaubnis des Systems und eine aktuelle Synchronisieru
 3. Prüfe, ob ein Fokus sie unterdrückt.
 4. Öffne Dayline einmal, damit es synchronisieren kann.
 
-Dayline plant die Erinnerungen der nächsten sieben Tage auf diesem Gerät. Wurde es lange nicht geöffnet, können neuere fehlen.
+Dayline plant die Erinnerungen der nächsten sieben Tage auf diesem Gerät. Wurde es lange nicht geöffnet, können neuere fehlen. Fehlen nur Erinnerungen eines anderen Servers, wähle ihn aus, damit er synchronisiert wird. Melde dich neu an oder entsperre das Konto, wenn Dayline danach fragt.
 
 ## Eine Erinnerung kam spät oder nur auf einem Gerät
 

@@ -126,7 +126,7 @@ private struct CombinedLists: View {
                     }
                 }
                 if session.canShowCombinedLists && visible.contains(where: { $0.id != session.account?.id }) {
-                    Text("Only the selected server syncs. Refresh reads the local copies.", tableName: "Servers")
+                    Text("Refresh reads the local copies.", tableName: "Servers")
                         .font(.footnote)
                         .foregroundStyle(.secondaryText)
                 }

@@ -23,9 +23,15 @@ Sur l’iPhone, ajoutez la commande **Nouvelle tâche** au centre de contrôle, 
 
 Vous pouvez dire à Siri « Ajouter une tâche à Dayline ». Utilisez aussi ces actions dans vos propres raccourcis.
 
+Avec plusieurs comptes, **Ajouter une tâche** sans projet utilise **Par défaut pour les nouvelles tâches**, même si un autre compte est ouvert. Ce réglage se trouve dans **Listes combinées**, dans le menu **Nouvelle tâche**. Un compte chiffré ne peut pas être la destination par défaut. Si cette destination n’est pas disponible, Dayline vous demande quelle boîte de réception choisir ou n’ajoute rien. Il en va de même si vous n’en avez pas défini et que la boîte de réception voulue n’est pas claire. Dayline ne choisit jamais une autre boîte de réception à la place.
+
+Sur l’iPhone et l’iPad, Siri ne peut nommer les boîtes de réception possibles que lorsque Dayline est au premier plan sur l’appareil déverrouillé. Pour une automatisation, définissez une destination par défaut ou choisissez un projet dans l’action. Le projet doit appartenir au compte ouvert. Une tâche destinée à un compte qui n’est pas ouvert reste enregistrée sur cet appareil jusqu’à la synchronisation de ce compte.
+
 ## Enregistrer depuis d’autres apps
 
 Sélectionnez du texte ou ouvrez une page web, choisissez *Partager* puis *Dayline*. **Enregistrer comme tâche** la place dans votre **Boîte de réception**. Dayline synchronise la tâche la prochaine fois qu’il s’exécute. Avec le chiffrement de bout en bout, déverrouillez d’abord votre compte dans Dayline. Quand vous enregistrez une tâche depuis une autre app, elle reste chiffrée sur cet appareil jusqu’à ce que Dayline puisse l’ajouter au compte déverrouillé. La déconnexion supprime les tâches en attente. Si l’enregistrement est indisponible, utilisez le presse-papiers. Choisissez **Copier le texte**, ouvrez Dayline et collez le texte dans une nouvelle tâche. Si vous ouvrez Dayline dans la minute qui suit et que le compte est déverrouillé, l’ajout rapide s’ouvre tout seul. Sur le Mac, c’est la saisie rapide qui s’ouvre. Le texte reste dans le presse-papiers jusqu’à ce que vous copiiez autre chose. D’autres apps peuvent l’y lire.
+
+Avec plusieurs comptes, **Enregistrer dans** propose d’abord **Par défaut pour les nouvelles tâches**, et vous pouvez y choisir une autre boîte de réception. Si Dayline ne sait pas laquelle vous voulez, par exemple parce que la destination par défaut n’est pas disponible, **Choisir la destination** s’affiche. Vous ne pouvez alors enregistrer qu’après en avoir choisi une. Une tâche destinée à un compte qui n’est pas ouvert reste enregistrée sur cet appareil jusqu’à la synchronisation de ce compte. Un compte chiffré n’est proposé que s’il est le compte ouvert. Il apparaît sous le nom **Compte chiffré** et ne peut pas être la destination par défaut.
 
 S’il manque une tâche après le déverrouillage du compte, **Réglages** › **Compte et serveur** indique combien de tâches Dayline n’a pas pu ajouter depuis la feuille de partage.
 

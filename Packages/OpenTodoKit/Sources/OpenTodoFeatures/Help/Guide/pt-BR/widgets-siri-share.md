@@ -23,9 +23,15 @@ No iPhone, adicione o controle **Nova Tarefa** à Central de Controle, à Tela B
 
 Você pode dizer “Adicionar uma tarefa ao Dayline” à Siri. Use as ações também nos seus próprios atalhos.
 
+Com várias contas, **Adicionar Tarefa** sem um projeto usa **Padrão para Novas Tarefas**, mesmo quando outra conta está aberta. Você o define em **Listas Combinadas**, no menu **Nova Tarefa**. Uma conta criptografada não pode ser o padrão. Se o padrão não estiver disponível, o Dayline pergunta qual Entrada você quer ou não adiciona nada. O mesmo acontece se você não definiu um padrão e não está claro qual Entrada você quer. O Dayline nunca escolhe outra Entrada no lugar.
+
+No iPhone e no iPad, a Siri só consegue dizer os nomes das Entradas disponíveis enquanto o Dayline está em primeiro plano no dispositivo desbloqueado. Para uma automação, defina um padrão ou escolha um projeto na ação. O projeto precisa ser da conta aberta. Uma tarefa para uma conta que não está aberta fica salva neste dispositivo até essa conta ser sincronizada.
+
 ## Salve de outros apps
 
 Selecione um texto ou abra uma página web, escolha *Compartilhar* e depois *Dayline*. **Salvar como Tarefa** coloca o item na sua **Entrada**. O Dayline sincroniza a tarefa na próxima vez que for executado. Com a criptografia de ponta a ponta, desbloqueie primeiro a conta no Dayline. Quando você salva de outro app, a nova tarefa fica criptografada neste dispositivo até o Dayline poder adicioná-la à conta desbloqueada. Ao sair da conta, as tarefas em espera são apagadas. Se não puder salvar, use a área de transferência. Escolha **Copiar Texto**, abra o Dayline e cole o texto em uma nova tarefa. Se você abrir o Dayline em até um minuto e a conta estiver desbloqueada, a Adição Rápida se abre sozinha. No Mac, a Entrada Rápida se abre. O texto fica na área de transferência até você copiar outra coisa. Outros apps podem lê-lo ali.
+
+Com várias contas, **Salvar em** começa com **Padrão para Novas Tarefas**, e ali você pode escolher outra Entrada. Se o Dayline não souber qual Entrada você quer, por exemplo porque o padrão não está disponível, aparece **Escolher Destino**. Nesse caso, você só pode salvar depois de escolher uma. Uma tarefa para uma conta que não está aberta fica salva neste dispositivo até essa conta ser sincronizada. Uma conta criptografada só é oferecida enquanto for a conta aberta. Ela aparece como **Conta Criptografada** e não pode ser o padrão.
 
 Se faltar uma tarefa depois de desbloquear a conta, veja em **Ajustes** › **Conta e Servidor** quantas tarefas o Dayline não conseguiu adicionar pelo menu de compartilhamento.
 

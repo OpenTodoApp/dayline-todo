@@ -23,9 +23,15 @@ Su iPhone, aggiungi il controllo **Nuova attività** al Centro di Controllo, all
 
 Puoi dire a Siri «Aggiungi un’attività a Dayline». Usa queste azioni anche nei tuoi comandi rapidi.
 
+Con più account, **Aggiungi attività** senza un progetto usa **Predefinito per le nuove attività**, anche quando è aperto un altro account. Lo imposti in **Elenchi combinati**, nel menu **Nuova attività**. Un account crittografato non può essere la destinazione predefinita. Se quella destinazione non è disponibile, Dayline ti chiede quale casella In arrivo intendi o non aggiunge nulla. Lo stesso vale se non ne hai impostata una e non è chiaro quale casella In arrivo intendi. Dayline non ne sceglie mai un’altra al suo posto.
+
+Su iPhone e iPad, Siri può nominare le caselle In arrivo disponibili solo mentre Dayline è in primo piano sul dispositivo sbloccato. Per un’automazione, imposta una destinazione predefinita o scegli un progetto nell’azione. Il progetto deve appartenere all’account aperto. Un’attività per un account che non è aperto resta salvata su questo dispositivo finché quell’account non viene sincronizzato.
+
 ## Salva da altre app
 
 Seleziona del testo o apri una pagina web, scegli *Condividi* e poi *Dayline*. **Salva come attività** lo mette in **In arrivo**. Dayline sincronizza l’attività la prossima volta che è in esecuzione. Con la crittografia end-to-end, sblocca prima l’account in Dayline. Quando salvi da un’altra app, la nuova attività resta crittografata su questo dispositivo finché Dayline non può aggiungerla all’account sbloccato. Uscendo dall’account elimini le attività in attesa. Se non puoi salvare, usa gli appunti. Scegli **Copia testo**, apri Dayline e incolla il testo in una nuova attività. Se apri Dayline entro un minuto e l’account è sbloccato, l’aggiunta rapida si apre da sola. Su Mac si apre l’Inserimento rapido. Il testo resta negli appunti finché non copi qualcos’altro. Altre app possono leggerlo lì.
+
+Con più account, **Salva in** parte da **Predefinito per le nuove attività** e lì puoi scegliere un’altra casella In arrivo. Se Dayline non può sapere quale intendi, per esempio perché la destinazione predefinita non è disponibile, appare **Scegli destinazione**. In quel caso puoi salvare solo dopo averne scelta una. Un’attività per un account che non è aperto resta salvata su questo dispositivo finché quell’account non viene sincronizzato. Un account crittografato viene proposto solo mentre è quello aperto. Appare come **Account crittografato** e non può essere la destinazione predefinita.
 
 Se manca un’attività dopo aver sbloccato l’account, in **Impostazioni** › **Account e server** trovi il numero di attività che Dayline non ha potuto aggiungere dal menu di condivisione.
 

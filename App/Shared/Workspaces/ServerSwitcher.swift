@@ -2,8 +2,8 @@ import OpenTodoFeatures
 import OpenTodoModel
 import SwiftUI
 
-/// The regular account session has one active server. Offline edits stay in
-/// the previous account's store and resume when it is selected again.
+/// The regular account session has one active server. Offline edits stay in the previous
+/// account's store until that account syncs, for example when it is selected again (issue #60).
 struct ServerSwitcher: View {
     @Environment(\.serverAccounts) private var accounts
     @Environment(\.serverNavigation) private var navigation
@@ -89,7 +89,7 @@ struct ServerSwitcher: View {
             .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
             .accessibilityHint(
                 Text(
-                    "Switching changes all windows. Only the selected server syncs and can notify you.",
+                    "Switching changes all windows. Dayline can also sync your other servers and, with reminders on, show their timed reminders.",
                     tableName: "Servers")
             )
             .accessibilityIdentifier("server-switcher")
@@ -213,7 +213,7 @@ struct ServerSettings: View {
                 Text("Servers", tableName: "Servers")
             } footer: {
                 Text(
-                    "Switching changes all windows. Only the selected server syncs and can notify you.",
+                    "Switching changes all windows. Dayline can also sync your other servers and, with reminders on, show their timed reminders.",
                     tableName: "Servers")
             }
             .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)

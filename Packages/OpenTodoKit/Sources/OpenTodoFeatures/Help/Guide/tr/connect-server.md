@@ -29,9 +29,9 @@ Dayline korumayı fark eder ve nasıl geçileceğini sorar. **Tarayıcıda Devam
 
 ## Birden fazla sunucu kullanın
 
-**Ayarlar** › **Hesap ve Sunucu** altında “Sunucu Ekle”yi seçin ve aynı şekilde giriş yapın. Başka bir sunucuya geçmek tüm pencereleri değiştirir. Yalnızca seçili sunucu eşzamanlanır. Henüz eşzamanlanmamış görevler kendi sunucusunda kalır ve o sunucuyu yeniden seçtiğinizde gönderilir.
+**Ayarlar** › **Hesap ve Sunucu** altında “Sunucu Ekle”yi seçin ve aynı şekilde giriş yapın. Başka bir sunucuya geçmek tüm pencereleri değiştirir. Henüz eşzamanlanmamış değişiklikler kendi sunucusuna ait kalır. Dayline o sunucuyu eşzamanlayana kadar bu aygıtta kalırlar. Örneğin o sunucuyu yeniden seçtiğinizde eşzamanlanırlar.
 
-Yalnızca seçili sunucu size bildirim gönderebilir. Diğer sunucularınızın hatırlatıcıları duraklatılır. Bir sunucuyu yeniden seçtiğinizde, ertelenenler dahil, zamanı henüz gelmemiş hatırlatıcıları devam eder. Zamanı geçmiş olanlar sessiz kalır.
+Belirli bir saatteki hatırlatıcılar, hangisi seçili olursa olsun tüm sunucularınızdan gelebilir. **Hatırlatıcılar** açıksa ve bildirimlere izin verildiyse Dayline, onu açtığınızda ve sistem arka planda yenilenmesine izin verdiğinde diğer sunucularınızı da eşzamanlar, ama sürekli değil. Bu yalnızca oturumunuzun hâlâ açık olduğu, şifreleme kullanmayan hesaplar için geçerlidir. Daha fazla bilgi için [Hatırlatıcı alın](reminders.md) makalesine bakın.
 
 Her sunucuya kendi istediğiniz adı verebilirsiniz. Bu adlar bu aygıtta kalır ve sunucuda hiçbir şeyi değiştirmez.
 

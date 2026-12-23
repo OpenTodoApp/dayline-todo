@@ -29,9 +29,9 @@ Dayline détecte la protection et vous demande comment la franchir. **Continuer 
 
 ## Utiliser plusieurs serveurs
 
-Dans **Réglages** › **Compte et serveur**, choisissez « Ajouter un serveur » et connectez-vous de la même façon. Le changement de serveur s’applique à toutes les fenêtres. Seul le serveur sélectionné se synchronise. Les tâches non synchronisées restent associées à leur serveur et sont envoyées lorsque vous le sélectionnez à nouveau.
+Dans **Réglages** › **Compte et serveur**, choisissez « Ajouter un serveur » et connectez-vous de la même façon. Le changement de serveur s’applique à toutes les fenêtres. Les modifications non synchronisées restent associées à leur serveur. Elles restent sur cet appareil jusqu’à ce que Dayline synchronise ce serveur, par exemple lorsque vous le sélectionnez à nouveau.
 
-Seul le serveur sélectionné peut vous envoyer des notifications. Les rappels des autres serveurs sont suspendus. Lorsque vous sélectionnez à nouveau un serveur, ses rappels encore à venir reprennent, y compris ceux que vous avez reportés. Ceux dont l’heure est passée restent silencieux.
+Les rappels à une heure peuvent venir de tous vos serveurs, quel que soit celui qui est sélectionné. Si **Rappels** est activé et que les notifications sont autorisées, Dayline synchronise aussi vos autres serveurs quand vous l’ouvrez et quand le système lui permet de s’actualiser en arrière-plan, mais pas en continu. Cela ne concerne que les comptes sans chiffrement dont la session est toujours ouverte. Pour en savoir plus, consultez [Recevoir des rappels](reminders.md).
 
 Vous pouvez donner à chaque serveur un nom de votre choix. Ces noms restent sur cet appareil et ne changent rien sur le serveur.
 

@@ -23,9 +23,15 @@ Auf dem iPhone kannst du das Steuerelement **Neue Aufgabe** ins Kontrollzentrum,
 
 Sage zu Siri zum Beispiel „Aufgabe zu Dayline hinzufügen“. Die Aktionen lassen sich auch in eigenen Kurzbefehlen verwenden.
 
+Bei mehreren Konten nutzt **Aufgabe hinzufügen** ohne Projekt den **Standard für neue Aufgaben**, auch wenn gerade ein anderes Konto geöffnet ist. Du legst ihn unter **Kombinierte Listen** im Menü **Neue Aufgabe** fest. Ein verschlüsseltes Konto kann nicht der Standard sein. Ist der Standard nicht verfügbar, fragt Dayline, welchen Eingang du meinst, oder fügt nichts hinzu. Das gilt auch, wenn du keinen festgelegt hast und nicht klar ist, welchen Eingang du meinst. Dayline weicht nie auf einen anderen Eingang aus.
+
+Auf iPhone und iPad kann Siri die möglichen Eingänge nur nennen, während Dayline auf dem entsperrten Gerät im Vordergrund ist. Lege für eine Automation einen Standard fest oder wähle in der Aktion ein Projekt aus. Das Projekt muss zum geöffneten Konto gehören. Eine Aufgabe für ein Konto, das nicht geöffnet ist, bleibt auf diesem Gerät gesichert, bis dieses Konto synchronisiert wird.
+
 ## Aus anderen Apps sichern
 
 Markiere Text oder öffne eine Webseite, wähle *Teilen* und dann *Dayline*. **Als Aufgabe sichern** legt sie in deinen **Eingang**. Dayline synchronisiert sie, sobald es das nächste Mal läuft. Wenn dein Konto Ende-zu-Ende-verschlüsselt ist, entsperre es zuerst einmal in Dayline. Beim Sichern aus einer anderen App bleibt die neue Aufgabe verschlüsselt auf diesem Gerät, bis Dayline sie im entsperrten Konto ablegen kann. Beim Abmelden werden wartende Aufgaben gelöscht. Falls du nicht sichern kannst, nutze die Zwischenablage. Wähle **Text kopieren**, öffne Dayline und füge den Text in eine neue Aufgabe ein. Öffnest du Dayline innerhalb einer Minute und ist das Konto entsperrt, erscheint die Schnelleingabe von selbst, auf dem Mac als kleines Fenster. Der Text bleibt in der Zwischenablage, bis du etwas anderes kopierst. Andere Apps können ihn dort lesen.
+
+Bei mehreren Konten ist unter **Sichern in** zuerst der **Standard für neue Aufgaben** ausgewählt. Du kannst dort einen anderen Eingang wählen. Weiß Dayline nicht, welchen Eingang du meinst, etwa weil der Standard nicht verfügbar ist, steht dort **Ziel auswählen**. Sichern kannst du dann erst, wenn du einen Eingang gewählt hast. Eine Aufgabe für ein Konto, das nicht geöffnet ist, bleibt auf diesem Gerät gesichert, bis dieses Konto synchronisiert wird. Ein verschlüsseltes Konto steht nur zur Auswahl, während es das geöffnete ist. Es erscheint als **Verschlüsseltes Konto** und kann nicht der Standard sein.
 
 Fehlt nach dem Entsperren eine Aufgabe, siehst du unter **Einstellungen** › **Konto & Server**, wie viele Aufgaben Dayline aus dem Teilen-Menü nicht übernehmen konnte.
 

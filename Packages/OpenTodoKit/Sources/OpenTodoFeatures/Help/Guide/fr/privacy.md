@@ -18,6 +18,8 @@ Dayline communique avec le serveur que vous connectez, et avec aucun service qui
 
 Si votre serveur est derrière Cloudflare, la connexion passe par Cloudflare. La personne qui gère votre serveur peut avoir accès à ce qui y est stocké.
 
+Avec plusieurs comptes, la feuille de partage doit savoir où elle peut enregistrer. Pour cela, Dayline conserve les noms de vos comptes non chiffrés, leurs espaces de travail et **Par défaut pour les nouvelles tâches** dans un dossier de cet appareil que seuls Dayline et ses extensions peuvent lire. Quand Siri demande quelle boîte de réception choisir, Siri reçoit aussi ces noms. Les comptes chiffrés ne sont jamais nommés, dans un cas comme dans l’autre.
+
 ## Comptes chiffrés
 
 Si votre compte utilise le chiffrement de bout en bout, Dayline n’affiche vos tâches qu’après le déverrouillage. Une nouvelle session commence, par exemple, lorsque vous quittez puis rouvrez Dayline ou changez de serveur. Dayline n’enregistre ni votre phrase secrète ni votre clé de secours.

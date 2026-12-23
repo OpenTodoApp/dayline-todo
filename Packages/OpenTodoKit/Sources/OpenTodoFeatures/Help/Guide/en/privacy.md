@@ -18,6 +18,8 @@ Dayline talks to the server you connect, and to no service of its own. There is 
 
 If your server is behind Cloudflare, the connection runs through Cloudflare. Whoever runs your server can have access to what is stored on it.
 
+With several accounts, the share sheet has to know where it can save. For that, Dayline keeps the names of your unencrypted accounts, their workspaces and **Default for New Tasks** in a folder on this device that only Dayline and its extensions can read. When Siri asks which Inbox you mean, it gets these names too. Encrypted accounts are never named in either case.
+
 ## Encrypted accounts
 
 If your account uses end-to-end encryption, Dayline shows your tasks only after you unlock it. A new session starts, for example, when you quit and reopen Dayline or switch servers. Dayline doesn't save your passphrase or recovery key.
