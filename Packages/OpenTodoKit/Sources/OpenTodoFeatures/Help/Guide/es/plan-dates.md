@@ -1,4 +1,4 @@
-<!-- keywords: programar, planificar, fecha de vencimiento, fecha límite, algún día, esta noche, fin de semana, reprogramar, vencidas, eventos del calendario, franjas de tiempo, posponer -->
+<!-- keywords: programar, planificar, fecha de vencimiento, fecha límite, algún día, esta noche, fin de semana, reprogramar, vencidas, eventos del calendario, franjas de tiempo, posponer, línea de tiempo, duración, tiempo libre -->
 
 # Planifica con fechas y fechas límite
 
@@ -33,3 +33,20 @@ Cada día tiene su propio sitio para añadir una tarea, y puedes arrastrar una t
 Activa **Mostrar eventos del calendario** en **Ajustes** › **Hoy y Próximo**. Los eventos de los calendarios de este dispositivo aparecen encima de tus tareas. Dayline solo los lee y nunca los envía a tu servidor.
 
 En Hoy, elige **Planificar hoy…** para buscar un hueco. Confirma una tarea para programarla. Sin acceso al calendario puedes ver la carga de trabajo.
+
+## Mira Hoy como línea de tiempo
+
+En el iPhone y el iPad, abre **Hoy** y elige **Línea de tiempo** en el menú **Más** de arriba. En el Mac, haz clic en **Línea de tiempo** en la barra de herramientas. Verás tus tareas, los eventos del calendario y el tiempo libre hora por hora. Las tareas sin hora están arriba.
+
+- Para dar una hora a una tarea, selecciona un hueco libre y elige la tarea. También puedes arrastrar la tarea a una hora.
+- Para mover una tarea, arrástrala a otra hora. En el iPhone y el iPad, mantenla pulsada primero.
+- Para cambiar cuánto dura, arrastra el tirador de su borde inferior.
+- Para hacerlo sin arrastrar, abre el menú de la tarea y elige **Editar hora y duración…**. El menú también tiene pasos rápidos, como **Empezar más tarde** y **Alargar**. VoiceOver los ofrece como acciones.
+- En el Mac, pulsa `⌥↑` o `⌥↓` para mover la tarea seleccionada. Pulsa `⌥⇧↑` o `⌥⇧↓` para acortarla o alargarla.
+
+Puedes deshacer todos los cambios. La fecha límite no cambia. Solo si das una hora a una tarea repetitiva vencida, su fecha límite se mueve junto con su fecha.
+
+Para volver, elige **Lista** en el mismo menú. En el Mac, haz clic de nuevo en **Línea de tiempo**.
+
+> [!NOTE]
+> Si tu cuenta usa cifrado de extremo a extremo, es posible que todavía no puedas cambiar la duración de las tareas en proyectos compartidos.

@@ -1,4 +1,4 @@
-<!-- keywords: planowanie, termin, ostateczny termin, kiedyś, dziś wieczorem, weekend, zmień termin, zaległe, wydarzenia z kalendarza, przedziały czasu, odłóż -->
+<!-- keywords: planowanie, termin, ostateczny termin, kiedyś, dziś wieczorem, weekend, zmień termin, zaległe, wydarzenia z kalendarza, przedziały czasu, odłóż, oś czasu, czas trwania, wolny czas -->
 
 # Planuj z datami i ostatecznymi terminami
 
@@ -33,3 +33,20 @@ Każdy dzień ma własne miejsce na dodanie zadania, a zadanie możesz przeciąg
 Włącz **Pokazuj wydarzenia z kalendarza** w sekcji **Ustawienia** › **Dzisiaj i Nadchodzące**. Wydarzenia z kalendarzy tego urządzenia pojawią się nad Twoimi zadaniami. Dayline tylko je odczytuje i nigdy nie wysyła ich na Twój serwer.
 
 W widoku Dzisiaj wybierz **Zaplanuj dzisiaj…**, aby znaleźć wolny czas. Potwierdź jedno zadanie, aby je zaplanować. Nawet bez dostępu do kalendarza możesz sprawdzić ilość pracy.
+
+## Zobacz Dzisiaj na osi czasu
+
+Na iPhonie i iPadzie otwórz **Dzisiaj** i wybierz **Oś czasu** z menu **Więcej** na górze. Na Macu kliknij **Oś czasu** na pasku narzędzi. Zobaczysz zadania, wydarzenia z kalendarza i wolny czas godzina po godzinie. Zadania bez godziny są na górze.
+
+- Aby nadać zadaniu godzinę, zaznacz wolny czas i wybierz zadanie. Możesz też przeciągnąć zadanie na wybraną godzinę.
+- Aby przenieść zadanie, przeciągnij je na inną godzinę. Na iPhonie i iPadzie najpierw dotknij zadania i przytrzymaj je.
+- Aby zmienić czas trwania, przeciągnij uchwyt na dolnej krawędzi zadania.
+- Aby zrobić to bez przeciągania, otwórz menu zadania i wybierz **Edytuj godzinę i czas trwania…**. W menu są też szybkie kroki, takie jak **Zacznij później** i **Wydłuż**. VoiceOver udostępnia je jako czynności.
+- Na Macu naciśnij `⌥↑` lub `⌥↓`, aby przenieść zaznaczone zadanie. Naciśnij `⌥⇧↑` lub `⌥⇧↓`, aby je skrócić lub wydłużyć.
+
+Każdą zmianę możesz cofnąć. Ostateczny termin się nie zmienia. Tylko gdy nadasz godzinę zaległemu powtarzanemu zadaniu, jego ostateczny termin przesunie się razem z datą.
+
+Aby wrócić, wybierz **Lista** z tego samego menu. Na Macu ponownie kliknij **Oś czasu**.
+
+> [!NOTE]
+> Jeśli Twoje konto używa szyfrowania end-to-end, zmiana czasu trwania zadań we wspólnych projektach może nie być jeszcze możliwa.

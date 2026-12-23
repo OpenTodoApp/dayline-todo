@@ -1,4 +1,4 @@
-<!-- keywords: schedule, due date, deadline, someday, this evening, weekend, reschedule, overdue, calendar events, time sectors, postpone -->
+<!-- keywords: schedule, due date, deadline, someday, this evening, weekend, reschedule, overdue, calendar events, time sectors, postpone, timeline, duration, free time -->
 
 # Plan with dates and deadlines
 
@@ -33,3 +33,20 @@ Each day has its own place to add a task, and you can drag a task to another day
 Turn on **Show Calendar Events** under **Settings** › **Today & Upcoming**. Events from this device's calendars appear above your tasks. Dayline only reads them and never sends them to your server.
 
 In Today, choose **Plan Today…** to find a free time. Confirm one task to schedule it. Without calendar access you can still review your workload.
+
+## See Today as a timeline
+
+On iPhone and iPad, open **Today** and choose **Timeline** from the **More** menu at the top. On the Mac, click **Timeline** in the toolbar. You then see your tasks, calendar events and free time hour by hour. Tasks without a time are at the top.
+
+- To give a task a time, select a free time and choose the task. You can also drag the task to an hour.
+- To move a task, drag it to another time. On iPhone and iPad, touch and hold it first.
+- To change how long it takes, drag the handle at its lower edge.
+- To do this without dragging, open the task's menu and choose **Edit Time and Duration…**. The menu also has quick steps such as **Move Later** and **Make Longer**. VoiceOver offers them as actions.
+- On the Mac, press `⌥↑` or `⌥↓` to move the selected task. Press `⌥⇧↑` or `⌥⇧↓` to make it shorter or longer.
+
+You can undo every change. The deadline stays the same. Only when you give an overdue repeating task a time does its deadline move along with its date.
+
+To go back, choose **List** from the same menu. On the Mac, click **Timeline** again.
+
+> [!NOTE]
+> If your account uses end-to-end encryption, you may not be able to change how long a task takes in shared projects yet.
