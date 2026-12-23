@@ -27,11 +27,11 @@ enum AppIntegrationPrivacy {
             notifications: session?.notificationPrivacy ?? .unencrypted)
     }
 
-    /// Hands `notifications` to the notifications and `privacy` to every other integration. The
-    /// others are left alone while `privacy` is the policy in force.
+    /// Unlock can change access to notifications and the count while the list stays withheld.
     static func apply(_ privacy: IntegrationPrivacy, notifications: NotificationPrivacy) {
         // Notifications first: they can be on screen right now.
         AppReminders.shared.applyPrivacy(notifications)
+        AppExtensionLink.shared.applyCountPrivacy(notifications)
         guard privacy != current else { return }
         current = privacy
         AppExtensionLink.shared.applyPrivacy(privacy)

@@ -39,7 +39,7 @@ struct AppleWatchSettings: View {
         }
 
         Section {
-            if status.isSignedIn, status.isWatchAppInstalled {
+            if status.isSignedIn, status.isWatchAppInstalled, !isEncryptedSession {
                 LabeledContent {
                     SettingsLastSynced(date: status.todaySentAt)
                 } label: {
@@ -60,7 +60,7 @@ struct AppleWatchSettings: View {
                     Text("Send Today Now", tableName: "Settings")
                 }
             }
-            .disabled(!status.canSendToday || isSending)
+            .disabled(isEncryptedSession || !status.canSendToday || isSending)
             .accessibilityIdentifier("settings-watch-send-today")
         } header: {
             Text("Today on Apple Watch", tableName: "Settings")
@@ -96,10 +96,12 @@ struct AppleWatchSettings: View {
     }
 
     private func sendToday() async {
+        guard !isEncryptedSession else { return }
         isSending = true
         defer { isSending = false }
         // "Sent" only for what WatchConnectivity took (audit G-9); otherwise it goes out later.
         let isSent = await link.sendTodayNow()
+        guard !isEncryptedSession else { return }
         let message =
             isSent
             ? String(localized: "Today sent to Apple Watch", table: "Settings")

@@ -84,8 +84,10 @@ struct ProtectedWatchPortTests {
     func reads() async throws {
         let content = try #require(try await ask().content)
         #expect(content.snapshot.items.map(\.id) == ["t4"])
-        let inbox = content.snapshot.lists?.lists.first { $0.id == .inbox }
-        #expect(inbox?.openCount == 2)
+        // The dated t4 is on Today. Only t1 is both unplanned and outside a project.
+        let inbox = try #require(content.snapshot.lists?.lists.first { $0.id == .inbox })
+        #expect(inbox.openCount == 1)
+        #expect(inbox.groups.flatMap(\.taskIDs) == ["t1"])
         expectNothingSent()
     }
 

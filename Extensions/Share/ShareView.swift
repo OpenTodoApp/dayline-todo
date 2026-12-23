@@ -3,6 +3,7 @@ import OpenTodoModel
 import SwiftUI
 #if os(iOS)
 import UIKit
+import UniformTypeIdentifiers
 #else
 import AppKit
 #endif
@@ -232,7 +233,7 @@ private struct NotSavedSection: View {
 
     var body: some View {
         Section {
-            CopyTextButton(text: model.draftText) { model.draftCopied() }
+            CopyTextButton(text: model.draftText, localOnly: model.phase == .appOnly) { model.draftCopied() }
         } header: {
             Text("Not Saved", tableName: "Share")
         } footer: {
@@ -252,6 +253,7 @@ private struct NotSavedSection: View {
 /// Copy Text: the title and the notes on the clipboard, then Copied until the text changes.
 private struct CopyTextButton: View {
     let text: String
+    var localOnly = false
     var onCopy: () -> Void = {}
 
     @State private var isCopied = false
@@ -276,9 +278,17 @@ private struct CopyTextButton: View {
 
     private func copy() {
         #if os(iOS)
-        UIPasteboard.general.string = text
+        if localOnly {
+            UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: [.localOnly: true])
+        } else {
+            UIPasteboard.general.string = text
+        }
         #else
-        NSPasteboard.general.clearContents()
+        if localOnly {
+            NSPasteboard.general.prepareForNewContents(with: .currentHostOnly)
+        } else {
+            NSPasteboard.general.clearContents()
+        }
         NSPasteboard.general.setString(text, forType: .string)
         #endif
         isCopied = true
