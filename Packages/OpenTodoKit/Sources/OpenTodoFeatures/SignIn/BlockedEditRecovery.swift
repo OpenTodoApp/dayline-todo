@@ -23,14 +23,25 @@ final class BlockedEditRecovery: Sendable {
         let version: Int
     }
 
+    /// Only when an attempt has no ``Offer``: changes that go together or not at all.
+    struct GroupOffer: Sendable {
+        let id: UUID
+        let group: BlockedUploadGroup
+        /// The status this group explains. Under any other it is not offered.
+        let pause: EncryptedSessionStatus.Pause
+        let version: Int
+    }
+
     private struct State {
         var attempt = UUID()
         var offer: Offer?
+        var group: GroupOffer?
     }
 
     private let state = Mutex(State())
 
     var current: Offer? { state.withLock { $0.offer } }
+    var currentGroup: GroupOffer? { state.withLock { $0.group } }
 
     @discardableResult
     func invalidate() -> UUID {
@@ -47,6 +58,13 @@ final class BlockedEditRecovery: Sendable {
         }
     }
 
+    func offer(_ group: BlockedUploadGroup, pausing pause: EncryptedSessionStatus.Pause, attempt: UUID, version: Int) {
+        state.withLock {
+            guard $0.attempt == attempt, $0.offer == nil else { return }
+            $0.group = GroupOffer(id: attempt, group: group, pause: pause, version: version)
+        }
+    }
+
     func finish(_ id: UUID) {
         state.withLock {
             if $0.attempt == id { $0 = State() }
@@ -59,6 +77,11 @@ extension EncryptedSessionTransport {
         guard let offer = unlocking?.recovery.current else { return nil }
         let reason: EncryptedSessionStatus.Pause = offer.proposal.isRevokedShared ? .unconfirmedScope : .valueTooLarge
         return currentStatus == .transferPaused(reason) ? offer : nil
+    }
+
+    nonisolated var reviewableGroup: BlockedEditRecovery.GroupOffer? {
+        guard let offer = unlocking?.recovery.currentGroup else { return nil }
+        return currentStatus == .transferPaused(offer.pause) ? offer : nil
     }
 }
 #endif

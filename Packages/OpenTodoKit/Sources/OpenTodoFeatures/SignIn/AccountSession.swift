@@ -222,6 +222,8 @@ public final class AccountSession {
     public private(set) var disclosurePrompt: SharedDisclosurePrompt?
     /// Presentation identity only. No account data is displayed in the paused banner.
     public private(set) var blockedEditID: UUID?
+    /// The same for changes that can only be reviewed and discarded together.
+    public private(set) var blockedGroupID: UUID?
     #endif
     @ObservationIgnored private var encryptedStatusObservation: Task<Void, Never>?
     /// Set when the Keychain or the account list could not be written at sign-in: the
@@ -1220,6 +1222,7 @@ public final class AccountSession {
         #if canImport(CryptoKit) && canImport(CommonCrypto)
         opened?.encryptedSession?.unlocking?.recovery.invalidate()
         blockedEditID = nil
+        blockedGroupID = nil
         disclosurePrompt?.close()
         disclosurePrompt = nil
         #endif
@@ -1291,9 +1294,38 @@ extension AccountSession {
         else { return false }
         let discarded = (try? await transport.discardBlockedEdit(review.id)) == true
         guard opened?.encryptedSession === gate else { return false }
-        blockedEditID = gate.reviewableEdit?.id
+        showBlockedChanges(of: gate)
         if discarded { await sync.refresh() }
         return discarded
+    }
+
+    /// Everything that would be discarded with the group `id`, read only once the user asks.
+    public func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview? {
+        guard let gate = opened?.encryptedSession, gate.owner == account?.id, gate.reviewableGroup?.id == id,
+            let transport = gate.unlocking,
+            let review = try? await transport.reviewBlockedGroup(id), !Task.isCancelled,
+            opened?.encryptedSession === gate, gate.reviewableGroup?.id == id
+        else { return nil }
+        return review
+    }
+
+    /// Discards exactly the group the user reviewed, or nothing.
+    public func discardBlockedGroup(_ review: BlockedGroupReview) async -> Bool {
+        guard let gate = opened?.encryptedSession, gate.owner == account?.id,
+            gate.reviewableGroup?.id == review.id, let transport = gate.unlocking
+        else { return false }
+        let discarded = (try? await transport.discardBlockedGroup(review.id)) == true
+        guard opened?.encryptedSession === gate else { return false }
+        showBlockedChanges(of: gate)
+        if discarded { await sync.refresh() }
+        return discarded
+    }
+
+    private func showBlockedChanges(of gate: EncryptedSessionTransport) {
+        let edit = gate.reviewableEdit?.id
+        let group = gate.reviewableGroup?.id
+        if blockedEditID != edit { blockedEditID = edit }
+        if blockedGroupID != group { blockedGroupID = group }
     }
 
     /// A model that unlocks the open account through its own encrypted session, the same
@@ -1335,13 +1367,13 @@ extension AccountSession {
             return
         }
         encryptedSessionStatus = gate.currentStatus
-        blockedEditID = gate.reviewableEdit?.id
+        showBlockedChanges(of: gate)
         let statuses = gate.statuses()
         encryptedStatusObservation = Task { [weak self] in
             for await status in statuses {
                 guard !Task.isCancelled, let self, self.running === session else { return }
                 if !self.contentExposure.showsAccountContent(at: status) { self.disclosurePrompt?.cancel() }
-                self.blockedEditID = gate.reviewableEdit?.id
+                self.showBlockedChanges(of: gate)
                 if self.encryptedSessionStatus != status { self.encryptedSessionStatus = status }
             }
         }

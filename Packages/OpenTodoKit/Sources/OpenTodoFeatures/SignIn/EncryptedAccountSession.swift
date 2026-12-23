@@ -332,10 +332,9 @@ private final class StatusChannel: Sendable {
     func publish(_ status: EncryptedSessionStatus) {
         state.withLock { state in
             // A retry can invalidate a pending review even when the pause reason is unchanged.
-            guard state.current != .blocked(.closed),
-                state.current != status || status == .transferPaused(.valueTooLarge)
-                    || status == .transferPaused(.unconfirmedScope)
-            else { return }
+            var isPaused = false
+            if case .transferPaused = status { isPaused = true }
+            guard state.current != .blocked(.closed), state.current != status || isPaused else { return }
             state.current = status
             for observer in state.observers.values { observer.yield(status) }
         }

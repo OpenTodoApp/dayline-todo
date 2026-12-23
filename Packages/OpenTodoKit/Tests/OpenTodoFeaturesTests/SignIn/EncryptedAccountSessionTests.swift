@@ -1105,6 +1105,143 @@ struct EncryptedAccountSessionTests {
         }
     }
 
+    @Test("One command for two shared fields is reviewed whole and discarded only with the latest review")
+    func restoredCommandDiscardedWhole() async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let title = "Shared title before restore"
+        let note = "Local shared note"
+        let personal = "Private title"
+        let first = try await queueApprovedEdit(of: .title, title, personal: personal, in: database, account: account)
+        let command = try #require(first.commandID)
+        let second = try await queueApprovedNote(note, commandID: command, in: database, account: account)
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        wire.on(
+            Self.sync, restoredPage(cursor: 1, owner: "creator"), restoredPage(cursor: 2, owner: "creator"))
+        var offers: [UUID] = []
+        for _ in 0..<2 {
+            let result = await repository.syncEngine.sync()
+            #expect(result.outcome == .transferPaused)
+            #expect(result.opsSent == 0)
+            #expect(session.reviewableEdit == nil)
+            offers.append(try #require(session.reviewableGroup).id)
+        }
+        // A retry replaces the offer: the earlier one shows and discards nothing.
+        #expect(try await transport.reviewBlockedGroup(offers[0]) == nil)
+        let superseded = try await transport.discardBlockedGroup(offers[0])
+        #expect(!superseded)
+        try await expectWaitingUnapproved(first, second, in: database, account: account)
+
+        let review = try #require(try await transport.reviewBlockedGroup(offers[1]))
+        #expect(review.reason == .sharingNotApproved)
+        #expect(review.isShared)
+        #expect(review.edits.count == 1)
+        let item = try #require(review.edits.first?.items.first)
+        #expect(item.name == title)
+        #expect(item.changes.map(\.value) == [.text(title), .text(note)])
+        #expect(item.changes.map(\.restored) == [.text("Shared"), .text("Agreed")])
+        #expect(!String(describing: session.currentStatus).contains(title))
+        try await expectWaitingUnapproved(first, second, in: database, account: account)
+
+        try #require(try await transport.discardBlockedGroup(offers[1]))
+        #expect(session.reviewableGroup == nil)
+        let repeated = try await transport.discardBlockedGroup(offers[1])
+        #expect(!repeated)
+        let row = try #require(try await database.task("t1"))
+        #expect(row.title == "Shared")
+        #expect(row.notes == "Agreed")
+        #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        let left = try await database.pendingOps(.all, limit: nil)
+        #expect(left.allSatisfy { $0.entity == .task("p1") })
+        #expect(left.contains { $0.commandID == "private-edit" })
+        #expect(wire.requests(to: Self.sync).count == 3, "Discarding sends nothing")
+
+        // The private edit was held back only by the group.
+        wire.on(Self.sync, restoredPage(applied: 2, cursor: 3, owner: "creator"))
+        let resumed = await repository.syncEngine.sync()
+        #expect(resumed.outcome == .completed)
+        #expect(session.currentStatus == .unlocked)
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        let sent = try sentExchanges(withholding: title, note, personal)
+        try #require(sent.count == 4)
+        #expect(sent[3].ops.allSatisfy { $0["entityId"] as? String == "p1" })
+    }
+
+    @MainActor
+    @Test("A setting without a command is reviewed on demand; a retry or sign-out invalidates the review")
+    func settingReview() async throws {
+        let fixture = AccountFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let manager = fixture.manager()
+        let stored = manager.store(signInResult(access: nil, userID: "u")).account
+        let (store, _) = try await plannedStore()
+        func queueSetting(_ value: String) async throws {
+            // No version of the server has this field, so the transport never learns to write it.
+            let edit = LocalOp(
+                entity: UserPreferences.entity, field: "future_layout", value: JSONCoding.encode(value))
+            try await store.write { tx in _ = try tx.enqueue([edit], commandID: nil, now: Date()) }
+        }
+        func isQueued() async throws -> Bool {
+            try await store.pendingOps(.all, limit: nil).contains { $0.entity == UserPreferences.entity }
+        }
+        try await queueSetting("secret board")
+        let (repository, gate) = try openSession(store, stored: stored)
+        let session = AccountSession(
+            manager: manager,
+            signInService: LiveSignInService(
+                transport: fixture.transport, presenter: fixture.presenter, environment: testEnvironment),
+            transport: PausableTransport(fixture.transport), defaultServer: liveHost, contentExposure: .restricted,
+            openRepository: { _, _, _ in
+                var opened = OpenedRepository(repository: repository, close: { await gate.close() })
+                opened.encryptedSession = gate
+                return opened
+            })
+        try await #require(gate.unlocking).unlock(recovery)
+        wire.on(Self.sync, Answer.json(200, #"{"applied":0,"cursor":10,"serverTime":100,"ops":[]}"#))
+        let pause = await repository.syncEngine.sync()
+        try #require(pause.outcome == .transferPaused)
+        #expect(gate.currentStatus == .transferPaused(.unsupportedWrite))
+        try #require(await eventually { session.blockedGroupID != nil })
+        #expect(session.blockedEditID == nil)
+        let id = try #require(session.blockedGroupID)
+        let old = try #require(await session.reviewBlockedGroup(id))
+        #expect(old.reason == .unsupported && !old.isShared)
+        let item = try #require(old.edits.first?.items.first)
+        #expect(item.kind == .setting)
+        #expect(item.changes.map(\.field) == [.other("future_layout")])
+        #expect(item.changes.map(\.value) == [.text("secret board")])
+        #expect(!String(reflecting: old).contains("secret board"))
+
+        // Paused for the same reason again, and still a new review.
+        _ = await repository.syncEngine.sync()
+        try #require(await eventually { session.blockedGroupID != nil && session.blockedGroupID != id })
+        #expect(await session.reviewBlockedGroup(id) == nil)
+        let refused = await session.discardBlockedGroup(old)
+        #expect(!refused)
+        #expect(try await isQueued())
+
+        let latest = try #require(session.blockedGroupID)
+        let review = try #require(await session.reviewBlockedGroup(latest))
+        #expect(await session.discardBlockedGroup(review))
+        #expect(try await !isQueued())
+
+        try await queueSetting("secret list")
+        _ = await repository.syncEngine.sync()
+        try #require(await eventually { session.blockedGroupID != nil })
+        let finalID = try #require(session.blockedGroupID)
+        let beforeClose = try #require(await session.reviewBlockedGroup(finalID))
+        session.gate.requestSignOut(unsentChangeCount: 1)
+        session.gate.confirmSignOut()
+        #expect(session.blockedGroupID == nil)
+        let discarded = await session.discardBlockedGroup(beforeClose)
+        #expect(!discarded)
+        #expect(try await isQueued())
+        _ = try sentExchanges(withholding: "secret board", "secret list", "future_layout", "Private dentist visit")
+        #expect(await eventually { !session.isInTransition })
+    }
+
     // MARK: - No fallback to plaintext
 
     @Test("The account screen stays covered until a verified session can show content")

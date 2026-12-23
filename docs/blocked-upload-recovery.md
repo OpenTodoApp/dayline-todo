@@ -1,0 +1,63 @@
+# Recovery of blocked encrypted uploads
+
+An encrypted account sends a request whole or not at all. One queued change that can never be sent therefore holds back every other upload (issue #81). This page describes how a user gets out of that state without losing content unseen, and what the recovery refuses to do.
+
+## Two reviews
+
+| Review | Covers | Code |
+|---|---|---|
+| Review Unsynced Edit | One title or note, alone in its command ([rules](encrypted-shared-intent.md#integration), "Explicit local discard") | `BlockedTextDiscard` |
+| Review Unsynced Changes | Changes that can only leave the outbox together | `BlockedUploadGroup` |
+
+The single review is tried first, and its rules are unchanged. The group review is offered only when the single one is not. A pause offers at most one of them, for one edit or one group. After a discard, sync runs again and may offer the next group.
+
+## What starts a group
+
+A change that is proven unsendable by the parts that decide on sending:
+
+- the resolver or the writer doesn't support its entity, field or value (for example a setting queued before the account was encrypted);
+- its value is too large after encryption;
+- it belongs to a shared project and its approval was revoked, or was never recorded.
+
+A change that waits for evidence is not proven unsendable: stale memberships, a role that is missing for now, an unconfirmed owner or a changed scope never start a group.
+
+## What belongs to it
+
+The group is the smallest set that can leave alone:
+
+- **Commands stay whole.** All queued changes of a command go or none do. Changes without a command, such as settings, are grouped by entity and moment.
+- **Earlier edits of the same field go too.** Otherwise a text the user already replaced would show again and be uploaded.
+- **Later edits of the same field stay** if they can be sent, keep their approval and keep showing. A later edit that is blocked as well joins the group.
+- **An item created offline goes with everything that refers to it.** If its creation is in the group, so are its other changes, its subtasks, reminders and comments, and each of their commands.
+
+Every other change stays queued as it is.
+
+## What the review guarantees
+
+- Nothing about the changes shows until the user asks. The sync status, logs and descriptions never contain content.
+- The review lists every change with its complete value and what the field holds after the discard. Long texts are folded, not cut. Fields this app has no name for appear under their protocol name.
+- **Copy All Changes** copies the text for this device only, without Universal Clipboard.
+- The only action is to discard the whole group. Nothing can be sent, approved or approved again from the review. To keep a revoked shared edit, copy it, discard it and enter it again: the new edit asks for approval like any other.
+- Closing the review changes nothing. A retry, lock, account change or sign-out closes it and makes it invalid. Moving the app to the background only closes it.
+
+**Discard All Changes** finds the group again inside the write transaction and compares it with the reviewed one. The comparison is a keyed digest over the account, device, cursor and server generation, every change in the group with its attempts, the registers, rows and remaining changes of the items it touches, the sharing records and the memberships. Any difference discards nothing. The key exists only in memory, so a review never survives a restart.
+
+On success the same transaction removes the group, marks its commands as cancelled, rebuilds the rows from the last synced values and the remaining changes, removes items the group created and drops the group's sharing records, and only those. The cursor stays put, nothing is acknowledged and nothing is sent.
+
+## When no group is offered
+
+Everything stays queued and the pause remains when:
+
+- a change in the group failed or was refused earlier. Retry or dismiss it first;
+- a change comes from another device and is not a copy of the last synced value;
+- a shared change has no fresh memberships (from this session, at most five minutes old and applied to the store), the project's owner changed, the role is unknown, or the change reaches more than one shared project;
+- a change was approved for sharing and is personal now, or crosses a sharing boundary;
+- a required value, such as a title, was never synced or cannot be decrypted, so there is nothing to go back to;
+- none of the first 16 candidate groups of the request qualifies.
+
+## Limits
+
+- A discard is local. It cannot recall what the server or other members already received. If an earlier attempt reached the server but its answer was lost, the next pull brings that change back.
+- If part of a command was acknowledged before, only the rest of it can be discarded.
+- A transferred project keeps its revoked edits blocked, as in the single review.
+- A shared edit without any approval gets a review only if the same sync run received memberships.
