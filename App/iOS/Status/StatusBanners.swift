@@ -245,6 +245,8 @@ struct WriteFailureBanner: View {
             Text("Your role in this shared project doesn't allow this change.", tableName: "Status")
         case .storage:
             Text(verbatim: StorageFailurePresentation.detail(locale: locale))
+        case .transferPaused:
+            Text("Encrypted sync paused", tableName: "AccountUnlock")
         case .incompleteMove:
             Text(
                 "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again.",

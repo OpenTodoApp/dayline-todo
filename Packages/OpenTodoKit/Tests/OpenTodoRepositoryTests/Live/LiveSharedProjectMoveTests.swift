@@ -287,6 +287,42 @@ struct LiveSharedProjectMoveTests {
         #expect(try await s.h.outbox().isEmpty)
     }
 
+    @Test("An unmerged note on any original stays visible and prevents copying", arguments: ["theirs", "primer"])
+    func unmergedNote(id: String) async throws {
+        let s = try await setUp()
+        s.h.server.write("task", id, "appends.a1", .string("Bring the key"), ts: 4)
+        await s.h.repository.refresh()
+        let command = try await move(s.h)
+        await #expect(throws: StructureError.cannotMoveTask) { try await s.repository.perform(command) }
+        #expect(await s.asked.requests.isEmpty)
+        #expect(try await s.h.outbox().isEmpty)
+        #expect(copies(s.h).isEmpty)
+        #expect(sentDeletions(s.h).isEmpty)
+        let appends = try await s.h.store.read { try LocalStructure.noteAppends(of: TaskID(id), in: $0) }
+        #expect(appends.map(\.text) == ["Bring the key"])
+    }
+
+    @Test("Deleting a copy locally before the final check preserves the originals")
+    func copyDeletedHere() async throws {
+        let s = try await setUp()
+        let h = s.h
+        await s.session.at(.beforeDeletion) {
+            let copied = h.server.taskIDs.first { h.server.task(TaskID($0))?["project_id"] == .string("loft") }
+            let id = try #require(copied)
+            let now = h.clock.now
+            try await h.store.write { tx in
+                let deletion = FieldWrite(.task, id, "deleted_at", .date(now), previous: .null)
+                try LocalStructure.apply([deletion], commandID: .generate(), now: now, in: tx)
+            }
+        }
+        let command = try await move(h)
+        await #expect(throws: SharedDisclosureError.incompleteMove) { try await s.repository.perform(command) }
+        #expect(try await queuedDeletions(h).isDisjoint(with: ["theirs", "primer"]))
+        #expect(try await h.task("theirs")?.isDeleted == false)
+        #expect(try await h.task("primer")?.isDeleted == false)
+        #expect(sentDeletions(h).isEmpty)
+    }
+
     /// What can happen once the copies are queued.
     enum Doubt: CaseIterable {
         case lostAnswers, connectionLost, refusedField, editedElsewhere, newSubtask, newTargetOwner, newSourceOwner

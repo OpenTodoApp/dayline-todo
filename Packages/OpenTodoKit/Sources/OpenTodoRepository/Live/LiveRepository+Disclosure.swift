@@ -259,6 +259,8 @@ package enum SharedDisclosureError: Error, Hashable, Sendable {
     /// A move between two shared projects needs a complete sync before it starts, and that
     /// failed. Nothing was changed, so the same move can be tried again.
     case unreachable(AppError)
+    /// An existing encrypted upload needs attention before the move can start.
+    case transferPaused
     /// A move between two shared projects, or its undo, stopped halfway: new or restored tasks
     /// may have reached the server, but it was not proven that all of them did. Nothing was
     /// deleted, so the task can be in both projects. Trying again could add another copy.

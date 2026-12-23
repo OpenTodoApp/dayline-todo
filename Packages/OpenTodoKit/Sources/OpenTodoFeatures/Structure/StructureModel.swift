@@ -62,7 +62,7 @@ public enum StructureFailure: Hashable, Sendable, Error {
             case .declined: self = .declined
             case .changed, .inverseUnsupported: self = .changed
             // Task moves report these through WriteFailure. Structure editors never start them.
-            case .unreachable, .incompleteMove: self = .notSaved
+            case .unreachable, .incompleteMove, .transferPaused: self = .notSaved
             }
         case is CancellationError:
             self = .declined

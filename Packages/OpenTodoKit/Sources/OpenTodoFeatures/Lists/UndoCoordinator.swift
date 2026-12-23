@@ -198,6 +198,8 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         /// halfway (issue #81): the task can be in both projects, and nothing was deleted.
         /// Not retryable: another attempt could add a second copy.
         case incompleteMove
+        /// A move needs a successful sync, but an encrypted change is blocking uploads.
+        case transferPaused
 
         /// How a failed write is reported: an ``AppError`` as it is, or as
         /// ``needsConnection(_:)`` when the server could not be reached;
@@ -223,6 +225,8 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
                 self = .error(error)
             case SharedDisclosureError.incompleteMove:
                 self = .incompleteMove
+            case SharedDisclosureError.transferPaused:
+                self = .transferPaused
             case let error where StorageFailure.isCause(of: error):
                 self = .storage
             default:
@@ -234,7 +238,7 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         public var isRetryable: Bool {
             switch self {
             case .error, .needsConnection, .storage: true
-            case .conflict, .unsupported, .readOnly, .incompleteMove: false
+            case .conflict, .unsupported, .readOnly, .incompleteMove, .transferPaused: false
             }
         }
     }

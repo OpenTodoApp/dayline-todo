@@ -113,7 +113,12 @@ extension LiveRepository {
                     try SharedMovePlan(command, gate: gate, me: me, in: tx) == asked,
                     try asked.originals.map({ try WithdrawalSnapshot.Original($0, in: tx) }) == copied.originals
                 else { throw SharedDisclosureError.changed }
-                try Self.requireSettled(asked.originals, in: tx)
+                try Self.requireSettled(asked.originals + copied.copies, in: tx)
+                for id in copied.copies {
+                    guard let row = try WriteSafety.current(id, in: tx), !row.isDeleted,
+                        row.projectID == asked.destination.projectID
+                    else { throw SharedDisclosureError.changed }
+                }
                 try Self.requireAccepted(copied.writes, of: command.id, in: tx)
                 let deletions = try Self.delete(
                     asked.originals, from: asked.source, command: deletionID, account: account, at: deletedAt, in: tx)
@@ -292,8 +297,10 @@ extension LiveRepository {
     /// Sends everything that waits and pulls everything new, or throws.
     private func exchangeCompletely() async throws {
         do {
-            guard case .completed = try await syncEngine.syncForOccurrence() else {
-                throw syncEngine.currentActivity.lastError ?? AppError.offline
+            switch try await syncEngine.syncForOccurrence() {
+            case .completed: return
+            case .transferPaused: throw SharedDisclosureError.transferPaused
+            default: throw syncEngine.currentActivity.lastError ?? AppError.offline
             }
         } catch let error as AppError {
             throw SharedDisclosureError.unreachable(error)
@@ -407,6 +414,10 @@ struct SharedMovePlan: Sendable, Equatable {
         let contents = try originals.map { id in
             guard let row = try WriteSafety.current(id, in: tx), !row.isDeleted, row.projectID == origin else {
                 throw SharedDisclosureError.changed
+            }
+            // ScopeCopy includes the notes field but not separate appends awaiting a merge.
+            guard try LocalStructure.noteAppends(of: id, in: tx).isEmpty else {
+                throw StructureError.cannotMoveTask
             }
             return SharedDisclosureRequest.Contents(row)
         }

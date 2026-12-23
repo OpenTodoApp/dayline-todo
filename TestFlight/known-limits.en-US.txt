@@ -4,6 +4,7 @@
 # with # are left out.
 # Put data-loss warnings first. Very long releases may need to omit later lines.
 If uploads pause, review unsent changes and copy your work before discarding anything. Signing out deletes unsent edits and waiting shares.
+If a move between shared projects stops halfway, check both projects before retrying. Comments, reminders and places stay with the original.
 Back up before restoring a server. Previously shared projects missing from the restored membership list are removed locally, even if you owned them.
 Dayline 1.0 cannot open a database upgraded to 1.1. Reinstall the latest build without deleting the app.
 Reminders and team notifications use synced data from the open account. Background refresh can be delayed.

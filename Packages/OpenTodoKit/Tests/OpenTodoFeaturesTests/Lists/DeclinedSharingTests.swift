@@ -9,6 +9,13 @@ import OpenTodoRepository
 @Suite("Declining a shared change")
 @MainActor
 struct DeclinedSharingTests {
+    @Test("A paused transfer cannot be solved by retrying the move")
+    func transferPaused() {
+        let reason = WriteFailure.Reason(SharedDisclosureError.transferPaused)
+        #expect(reason == .transferPaused)
+        #expect(!reason.isRetryable)
+    }
+
     @Test("Cancel leaves the task and previous undo offer alone")
     func cancel() async throws {
         let base = makeRepository()
