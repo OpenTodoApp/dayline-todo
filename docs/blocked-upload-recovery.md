@@ -38,7 +38,7 @@ Every other change stays queued as it is.
 
 - Nothing about the changes shows until the user asks. The sync status, logs and descriptions never contain content.
 - The review lists every change with its complete value and what the field holds after the discard. Long texts are folded, not cut. Fields this app has no name for appear under their protocol name.
-- **Copy All Changes** copies the text for this device only, without Universal Clipboard.
+- **Copy All Changes** copies the text for this device only, without Universal Clipboard. A queued value beginning with `enc:` is shown and copied literally because the old client could store those words. The check on iOS requires the pasteboard to change and contain text. It never reads back the contents. A failed copy leaves the review open.
 - The only action is to discard the whole group. Nothing can be sent, approved or approved again from the review. To keep a revoked shared edit, copy it, discard it and enter it again: the new edit asks for approval like any other.
 - Closing the review changes nothing. A retry, lock, account change or sign-out closes it and makes it invalid. Moving the app to the background only closes it.
 

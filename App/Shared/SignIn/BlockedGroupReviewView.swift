@@ -397,11 +397,25 @@ enum BlockedGroupText {
     /// from an encrypted account stays on this device until they paste it.
     static func copyLocally(_ text: String) -> Bool {
         #if os(iOS)
-        UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: [.localOnly: true])
-        return true
+        let board = UIPasteboard.general
+        return checkedCopy(
+            changeCount: { board.changeCount }, hasText: { board.hasStrings },
+            write: {
+                board.setItems([[UTType.utf8PlainText.identifier: text]], options: [.localOnly: true])
+            })
         #elseif os(macOS)
         NSPasteboard.general.prepareForNewContents(with: .currentHostOnly)
         return NSPasteboard.general.setString(text, forType: .string)
         #endif
     }
+
+    #if os(iOS)
+    /// UIKit gives no write result. Check that the pasteboard changed and now has
+    /// text without reading back anything copied in another app.
+    static func checkedCopy(changeCount: () -> Int, hasText: () -> Bool, write: () -> Void) -> Bool {
+        let before = changeCount()
+        write()
+        return changeCount() != before && hasText()
+    }
+    #endif
 }

@@ -60,7 +60,10 @@ struct BlockedGroupReviewTests {
         #expect(try shown(change("priority", .number(9))).value == .text("9"))
         #expect(try shown(change("evening", .bool(false))).value == .flag(false))
         #expect(try shown(change("description", .string(""))).value == .none)
-        #expect(try shown(change("title", .string("enc:v1:abc"))).value == .encrypted)
+        let literal = try shown(change("title", .string("enc: call Bob"), restored: .string("enc:v1:abc")))
+        #expect(literal.value == .text("enc: call Bob"))
+        #expect(literal.restored == .encrypted)
+        #expect(try shown(change("description", .string("enc:v1:abc"))).value == .text("enc:v1:abc"))
         let labels = change(
             "labels", .array([.string("l1"), .string("l2")]), names: ["Home", "Health"], restored: .array([]))
         #expect(try shown(labels).value == .text("Home, Health"))

@@ -801,6 +801,25 @@ struct BlockedUploadGroupTests {
         #expect(try await store.task("m")?.due == .allDay(year: 2032, month: 3, day: 15))
     }
 
+    @Test("An older literal with the reserved prefix is readable before a local discard")
+    func literalPrefix() async throws {
+        let store = try await makeStore()
+        let title = "enc: call Bob"
+        let ids = try await queue(
+            [Edit(id: "old", entity: personal, field: "title", value: .string(title))], command: "edit", in: store)
+        try await show("m", in: store) { $0.title = title }
+        let request = try await plan(ids, in: store)
+        let ticket = try #require(try await prepare(request, store: store))
+        #expect(ticket.reason == .unsupported)
+        let change = try #require(try await review(ticket, store: store)?.edits.first?.changes.first)
+        #expect(change.value == .string(title))
+        #expect(change.restored == .string("Personal task"))
+        #expect(try await pending(store) == ids)
+        #expect(try await discard(ticket, store: store))
+        #expect(try await store.task("m")?.title == "Personal task")
+        #expect(try await pending(store).isEmpty)
+    }
+
     // MARK: - Not offered
 
     @Test("A request that can be sent offers nothing")
