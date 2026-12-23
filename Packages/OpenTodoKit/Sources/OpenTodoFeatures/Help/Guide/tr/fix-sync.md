@@ -31,7 +31,7 @@ Bu, paylaşılan bir projedeki rolünüz değiştiğinde olabilir. Değişikliğ
 
 ## Şifreli eşzamanlama duraklatılmış
 
-Bu, uçtan uca şifreleme kullanan hesaplar için geçerlidir. Dayline bir değişikliği gönderemezse eşzamanlama tüm hesap için durur ve altta **Şifreli eşzamanlama duraklatıldı** görünür. Değişiklikleriniz bu aygıtta kalır.
+Bu, uçtan uca şifreleme kullanan hesaplar için geçerlidir. Dayline bir değişikliği gönderemezse tüm hesap için değişiklik göndermeyi durdurur ve altta **Şifreli eşzamanlama duraklatıldı** görünür. Değişiklikleriniz bu aygıtta kalır. Neden, şifreli eşzamanlamanın desteklemediği daha eski bir düzenlemeyse Dayline sunucudan değişiklik almaya devam edebilir. Diğer nedenlerde bu her zaman mümkün değildir.
 
 1. İletideki nedeni okuyun. Neden proje erişimiyse OpenTodo web uygulamasında rolünüzü kontrol edin. Bir değişiklik çok büyükse görevin başlığını veya notlarını kısaltın.
 2. **Yeniden Dene**’yi seçin.

@@ -31,7 +31,7 @@ Dat kan gebeuren wanneer je rol in een gedeeld project is gewijzigd. Open het be
 
 ## Versleutelde synchronisatie is gepauzeerd
 
-Dit geldt voor accounts met end-to-end-versleuteling. Kan Dayline een wijziging niet versturen, dan stopt de synchronisatie voor het hele account en verschijnt onderaan **Versleutelde synchronisatie gepauzeerd**. Je wijzigingen blijven op dit apparaat.
+Dit geldt voor accounts met end-to-end-versleuteling. Kan Dayline een wijziging niet versturen, dan verstuurt de app voor het hele account geen wijzigingen meer en verschijnt onderaan **Versleutelde synchronisatie gepauzeerd**. Je wijzigingen blijven op dit apparaat. Ligt het aan een oudere wijziging die versleutelde synchronisatie niet ondersteunt, dan kan Dayline nog wel wijzigingen van de server ontvangen. Bij andere oorzaken kan dat niet altijd.
 
 1. Lees de reden in het bericht. Gaat het om toegang tot het project, controleer dan je rol in de OpenTodo-webapp. Is een wijziging te groot, kort dan de titel of de notities van de taak in.
 2. Kies **Probeer opnieuw**.

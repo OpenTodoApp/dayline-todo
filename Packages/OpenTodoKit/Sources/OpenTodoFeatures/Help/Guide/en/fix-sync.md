@@ -31,7 +31,7 @@ This can happen when your role in a shared project changed. Open the message to 
 
 ## Encrypted sync is paused
 
-This applies to accounts with end-to-end encryption. If Dayline can't send a change, sync stops for the whole account and **Encrypted sync paused** appears at the bottom. Your changes stay on this device.
+This applies to accounts with end-to-end encryption. If Dayline can't send a change, it stops sending changes for the whole account and **Encrypted sync paused** appears at the bottom. Your changes stay on this device. If the cause is an older edit that encrypted sync doesn't support, Dayline can still receive changes from the server. With other causes, that isn't always possible.
 
 1. Read the reason in the message. If it's about project access, check your role in the OpenTodo web app. If a change is too large, shorten the task's title or notes.
 2. Choose **Try Again**.

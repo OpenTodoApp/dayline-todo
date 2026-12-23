@@ -31,7 +31,7 @@ Das passiert zum Beispiel, wenn sich deine Rolle in einem geteilten Projekt geä
 
 ## Verschlüsselte Synchronisierung ist pausiert
 
-Das betrifft Konten mit Ende-zu-Ende-Verschlüsselung. Kann Dayline eine Änderung nicht senden, hält die Synchronisierung für das ganze Konto an und unten erscheint **Verschlüsselte Synchronisierung pausiert**. Deine Änderungen bleiben auf diesem Gerät.
+Das betrifft Konten mit Ende-zu-Ende-Verschlüsselung. Kann Dayline eine Änderung nicht senden, sendet die App für das ganze Konto keine Änderungen mehr und unten erscheint **Verschlüsselte Synchronisierung pausiert**. Deine Änderungen bleiben auf diesem Gerät. Liegt es an einer älteren Änderung, die die verschlüsselte Synchronisierung nicht unterstützt, kann Dayline weiterhin Änderungen vom Server empfangen. Bei anderen Ursachen ist das nicht immer möglich.
 
 1. Lies den Grund in der Meldung. Geht es um den Projektzugriff, prüfe deine Rolle in der OpenTodo-Web-App. Ist eine Änderung zu groß, kürze den Titel oder die Notizen der Aufgabe.
 2. Wähle **Erneut versuchen**.

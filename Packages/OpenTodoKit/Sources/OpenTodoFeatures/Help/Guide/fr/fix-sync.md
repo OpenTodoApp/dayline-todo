@@ -31,7 +31,7 @@ Cela peut arriver quand votre rôle dans un projet partagé a changé. Ouvrez le
 
 ## La synchronisation chiffrée est en pause
 
-Cela concerne les comptes avec chiffrement de bout en bout. Si Dayline ne peut pas envoyer une modification, la synchronisation s’arrête pour tout le compte et **Synchronisation chiffrée en pause** apparaît en bas. Vos modifications restent sur cet appareil.
+Cela concerne les comptes avec chiffrement de bout en bout. Si Dayline ne peut pas envoyer une modification, l’app cesse d’envoyer les modifications de tout le compte et **Synchronisation chiffrée en pause** apparaît en bas. Vos modifications restent sur cet appareil. Si la cause est une ancienne modification que la synchronisation chiffrée ne prend pas en charge, Dayline peut encore recevoir des modifications du serveur. Pour d’autres causes, ce n’est pas toujours possible.
 
 1. Lisez la raison dans le message. S’il s’agit de l’accès au projet, vérifiez votre rôle dans l’app web OpenTodo. Si une modification est trop volumineuse, raccourcissez le titre ou les notes de la tâche.
 2. Choisissez **Réessayer**.

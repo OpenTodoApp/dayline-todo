@@ -31,7 +31,7 @@ Puede ocurrir cuando ha cambiado tu rol en un proyecto compartido. Abre el mensa
 
 ## La sincronización cifrada está en pausa
 
-Esto afecta a las cuentas con cifrado de extremo a extremo. Si Dayline no puede enviar un cambio, la sincronización se detiene para toda la cuenta y abajo aparece **Sincronización cifrada en pausa**. Tus cambios se quedan en este dispositivo.
+Esto afecta a las cuentas con cifrado de extremo a extremo. Si Dayline no puede enviar un cambio, deja de enviar los cambios de toda la cuenta y abajo aparece **Sincronización cifrada en pausa**. Tus cambios se quedan en este dispositivo. Si la causa es un cambio anterior que la sincronización cifrada no admite, Dayline aún puede recibir cambios del servidor. Con otras causas, no siempre es posible.
 
 1. Lee el motivo en el mensaje. Si se trata del acceso al proyecto, comprueba tu rol en la app web de OpenTodo. Si un cambio es demasiado grande, acorta el título o las notas de la tarea.
 2. Elige **Reintentar**.

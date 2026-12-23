@@ -31,7 +31,7 @@ Può succedere quando è cambiato il tuo ruolo in un progetto condiviso. Apri il
 
 ## La sincronizzazione crittografata è in pausa
 
-Riguarda gli account con crittografia end-to-end. Se Dayline non può inviare una modifica, la sincronizzazione si ferma per tutto l’account e in basso compare **Sincronizzazione crittografata in pausa**. Le tue modifiche restano su questo dispositivo.
+Riguarda gli account con crittografia end-to-end. Se Dayline non può inviare una modifica, smette di inviare le modifiche di tutto l’account e in basso compare **Sincronizzazione crittografata in pausa**. Le tue modifiche restano su questo dispositivo. Se la causa è una vecchia modifica che la sincronizzazione crittografata non supporta, Dayline può ancora ricevere modifiche dal server. Con altre cause, non è sempre possibile.
 
 1. Leggi il motivo nel messaggio. Se riguarda l’accesso al progetto, controlla il tuo ruolo nell’app web di OpenTodo. Se una modifica è troppo grande, abbrevia il titolo o le note dell’attività.
 2. Scegli **Riprova**.

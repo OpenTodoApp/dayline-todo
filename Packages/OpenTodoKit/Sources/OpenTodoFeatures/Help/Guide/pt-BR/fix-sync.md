@@ -31,7 +31,7 @@ Isso pode acontecer quando a sua função em um projeto compartilhado mudou. Abr
 
 ## A sincronização criptografada está pausada
 
-Isso vale para contas com criptografia de ponta a ponta. Se o Dayline não consegue enviar uma alteração, a sincronização para na conta inteira e **Sincronização criptografada pausada** aparece na parte de baixo. As suas alterações ficam neste dispositivo.
+Isso vale para contas com criptografia de ponta a ponta. Se o Dayline não consegue enviar uma alteração, ele para de enviar as alterações da conta inteira e **Sincronização criptografada pausada** aparece na parte de baixo. As suas alterações ficam neste dispositivo. Se a causa for uma alteração antiga que a sincronização criptografada não suporta, o Dayline ainda pode receber alterações do servidor. Com outras causas, isso nem sempre é possível.
 
 1. Leia o motivo na mensagem. Se for sobre o acesso ao projeto, verifique a sua função no app web do OpenTodo. Se uma alteração for grande demais, encurte o título ou as notas da tarefa.
 2. Escolha **Tentar Novamente**.

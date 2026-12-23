@@ -31,7 +31,7 @@ Może się tak zdarzyć, gdy zmieniła się Twoja rola we wspólnym projekcie. O
 
 ## Szyfrowana synchronizacja jest wstrzymana
 
-Dotyczy to kont z szyfrowaniem end-to-end. Jeśli Dayline nie może wysłać zmiany, synchronizacja zatrzymuje się dla całego konta, a na dole pojawia się **Wstrzymano szyfrowaną synchronizację**. Twoje zmiany zostają na tym urządzeniu.
+Dotyczy to kont z szyfrowaniem end-to-end. Jeśli Dayline nie może wysłać zmiany, przestaje wysyłać zmiany z całego konta, a na dole pojawia się **Wstrzymano szyfrowaną synchronizację**. Twoje zmiany zostają na tym urządzeniu. Jeśli przyczyną jest starsza zmiana, której szyfrowana synchronizacja nie obsługuje, Dayline nadal może odbierać zmiany z serwera. Przy innych przyczynach nie zawsze jest to możliwe.
 
 1. Przeczytaj powód w komunikacie. Jeśli chodzi o dostęp do projektu, sprawdź swoją rolę w aplikacji internetowej OpenTodo. Jeśli zmiana jest za duża, skróć tytuł lub notatki zadania.
 2. Wybierz **Spróbuj ponownie**.
