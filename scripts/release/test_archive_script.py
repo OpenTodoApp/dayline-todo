@@ -99,12 +99,11 @@ if "archive" in args:
             "NSExtension": {"NSExtensionPointIdentifier": "com.apple.share-services"},
         },
     }
+    if not os.getenv("FAKE_MISSING_SQLCIPHER_" + ("MAC" if mac else "IOS")):
+        from sqlcipher_fixture import embed
+        embed(app, mac)
     if mac:
         write(app / "Contents" / "Info.plist", info)
-        if not os.getenv("FAKE_MISSING_SQLCIPHER"):
-            library = app / "Contents/Frameworks/SQLCipher.framework/Versions/A/SQLCipher"
-            library.parent.mkdir(parents=True, exist_ok=True)
-            library.touch()
         write(app / "Contents" / "Resources" / "PrivacyInfo.xcprivacy", app_privacy)
         for name, extension_info in extensions.items():
             extension = app / "Contents" / "PlugIns" / name / "Contents"
@@ -200,7 +199,7 @@ class ArchiveScriptTests(unittest.TestCase):
         self.outside.mkdir()
         release = self.repo / "scripts" / "release"
         release.mkdir(parents=True)
-        for name in ("archive.sh", "check-mac-frameworks.sh", "verify_archive.py", "ExportOptions.plist"):
+        for name in ("archive.sh", "check_sqlcipher.py", "verify_archive.py", "ExportOptions.plist"):
             shutil.copy2(RELEASE / name, release / name)
         (release / "release_gate.py").write_text(
             "import os, sys\nif '--revision' in sys.argv: print('a' * 40)\n"
@@ -211,13 +210,16 @@ class ArchiveScriptTests(unittest.TestCase):
 
         self.bin = base / "bin"
         self.bin.mkdir()
+        shutil.copy2(RELEASE / "sqlcipher_fixture.py", self.bin)
         for name, body in (("xcodebuild", FAKE_XCODEBUILD), ("codesign", FAKE_CODESIGN), ("plutil", FAKE_PLUTIL)):
             self.write_tool(name, f"#!{sys.executable}\n{body}")
         self.write_tool("uname", "#!/bin/sh\necho Darwin\n")
         self.write_tool("lipo", '#!/bin/sh\nif [ "$1" = -archs ]; then echo "arm64 x86_64"; fi\n')
         self.write_tool("otool", """#!/bin/sh
 echo 'cmd LC_RPATH'
-echo 'path @executable_path/Frameworks (offset 12)'
+if [ "$2" != "$FAKE_MISSING_IOS_RPATH" ]; then
+    echo 'path @executable_path/Frameworks (offset 12)'
+fi
 if [ "$2" != "$FAKE_MISSING_RPATH" ]; then
     echo 'cmd LC_RPATH'
     echo 'path @executable_path/../Frameworks (offset 12)'
@@ -298,10 +300,18 @@ fi
             self.assertIn("exclude each other", result.stderr)
         self.assertFalse(self.calls.exists())
 
-    def test_missing_mac_framework_prevents_upload(self) -> None:
-        result = self.run_script("--build-number", BUILD, FAKE_MISSING_SQLCIPHER="1")
+    def test_missing_framework_prevents_upload(self) -> None:
+        for build, platform in ((BUILD, "IOS"), ("43", "MAC")):
+            with self.subTest(platform=platform):
+                result = self.run_script("--build-number", build, **{"FAKE_MISSING_SQLCIPHER_" + platform: "1"})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("missing the embedded SQLCipher", result.stderr)
+        self.assertFalse(self.xcodebuild_calls("-exportArchive"))
+
+    def test_mac_runpath_on_ios_is_not_enough(self) -> None:
+        result = self.run_script("--build-number", BUILD, FAKE_MISSING_IOS_RPATH="arm64")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("missing the embedded SQLCipher", result.stderr)
+        self.assertIn("arm64) lacks the iOS runpath", result.stderr)
         self.assertFalse(self.xcodebuild_calls("-exportArchive"))
 
     def test_ios_runpath_alone_on_one_mac_architecture_prevents_upload(self) -> None:

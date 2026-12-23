@@ -118,7 +118,7 @@ build() {
     fi
     rm -f "$log"
     if [[ "$status" -ne 0 ]]; then return "$status"; fi
-    bash scripts/release/check-mac-frameworks.sh "$DERIVED_DATA/Build/Products/Debug/Dayline.app"
+    python3 scripts/release/check_sqlcipher.py "$DERIVED_DATA/Build/Products/Debug/Dayline.app" macos
 }
 
 lock_info() { cat "$LOCK_DIR/owner" 2>/dev/null || echo "unknown holder"; }

@@ -287,6 +287,7 @@ for p in "${platforms[@]}"; do
 
     echo "[$p] Checking the archive..."
     app="$archive/Products/Applications/Dayline.app"
+    python3 scripts/release/check_sqlcipher.py "$app" "$p" || fail "[$p] the app failed its SQLCipher checks"
     verify_args=(--archive "$archive" --platform "$p" --build-number "$build_number")
     verify_args+=(--export-method "$export_method")
     if [[ -n "$expected_bundle_id" ]]; then
@@ -305,7 +306,6 @@ for p in "${platforms[@]}"; do
             verify_args+=(--complication-entitlements "$work/$p-complication.entitlements.plist")
         fi
     else
-        bash scripts/release/check-mac-frameworks.sh "$app" || fail "[$p] the app cannot load SQLCipher"
         plugins="$app/Contents/PlugIns"
     fi
     # The widget and Share extensions (WP-51); verify_archive.py reports one that is missing.

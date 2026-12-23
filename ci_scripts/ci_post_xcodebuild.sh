@@ -149,6 +149,7 @@ if [[ -d "$plugins/OpenTodoShare.appex" ]]; then
 fi
 
 echo "Checking the $platform archive (build $build_number)..."
+python3 scripts/release/check_sqlcipher.py "$app" "$platform" || fail "SQLCipher failed its release checks."
 python3 scripts/release/verify_archive.py "${verify_args[@]}" \
     || fail "The $platform archive failed its release checks; it must not reach TestFlight."
 if [[ "$platform" == macos ]]; then
