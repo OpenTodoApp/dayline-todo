@@ -79,3 +79,30 @@ measurement.
 
 Collect two more complete first attempts before comparing medians. Keep
 retries, reused statuses and public runs separate from these measurements.
+
+## GitHub-hosted baseline
+
+These are the last three scheduled Full CI runs on main before the change.
+Each first attempt started nine Apple jobs. All times are in seconds.
+Elapsed runs from creation of the first Apple job to the last completion.
+Queue and work sum all nine jobs. The two longest columns measure execution
+on the runner. Bytes sum the run's uploaded artifacts as reported by Actions.
+
+| Revision | Run | Elapsed | Queue | Work | Longest Apple | Longest iPhone | Failed | Cancelled | Bytes |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 6c4d4004 | [51279486559](https://github.com/OpenTodoApp/dayline-todo/actions/runs/51279486559/attempts/1) | 10625 | 3348 | 32808 | 9264 | 7620 | 3 | 4 | 169198 |
+| 1be2186b | [51004907269](https://github.com/OpenTodoApp/dayline-todo/actions/runs/51004907269/attempts/1) | 10551 | 13480 | 39146 | 9910 | 5835 | 2 | 3 | 589576 |
+| 65eb69cb | [50754521223](https://github.com/OpenTodoApp/dayline-todo/actions/runs/50754521223/attempts/1) | 10601 | 17378 | 38401 | 10137 | 4633 | 2 | 2 | 681645 |
+| Median | | 10601 | 13480 | 38401 | 9910 | 5835 | 2 | 3 | 589576 |
+
+Seven of 27 jobs failed (26%) and nine were cancelled (33%). Execution
+times include work until cancellation. On 6c4d4004 the remaining iPhone
+group hit the 80-minute main step limit and the 20-minute largest-text
+limit. German screen comparisons hit 90 minutes. The navigation group
+timed out querying the UI in the privacy settings test. A redistribution
+of phone tests cannot address the snapshot timeout alone.
+
+Keep the next three scheduled runs together for the hosted comparison.
+These nightly figures measure the whole release workload and leave the
+isolated scheduling experiment in [the plan](ci-throughput-1.1.md#benchmark)
+open.
