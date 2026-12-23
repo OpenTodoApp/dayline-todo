@@ -4,11 +4,11 @@
 
 Consulta **Hoy** sin abrir Dayline y añade tareas estés donde estés.
 
-Si tu cuenta usa cifrado de extremo a extremo, desbloquéala primero en Dayline. Entonces **Añadir tarea**, **Completar tarea** y la Entrada rápida del Mac funcionan mientras tu dispositivo también esté desbloqueado. Con Siri y Atajos no funcionan los proyectos compartidos ni las tareas repetidas, y las respuestas no nombran ninguna tarea. Cada vez eliges en pantalla la tarea que quieres completar. Los widgets, compartir y Spotlight no reciben texto de tus tareas. Abre Dayline en su lugar.
+Si tu cuenta usa cifrado de extremo a extremo, desbloquéala primero en Dayline. Entonces **Añadir tarea**, **Completar tarea** y la Entrada rápida del Mac funcionan mientras tu dispositivo también esté desbloqueado. Con Siri y Atajos no funcionan los proyectos compartidos ni las tareas repetidas, y las respuestas no nombran ninguna tarea. Cada vez eliges en pantalla la tarea que quieres completar. Los widgets y Spotlight no reciben texto de tus tareas, y al compartir no se guarda nada. Más abajo se explica qué puedes hacer en su lugar.
 
 ## Widget Hoy
 
-Añade el widget **Hoy** a tu pantalla de inicio o, en el Mac, al escritorio o al centro de notificaciones. Selecciona un círculo para completar una tarea y vuelve a seleccionarlo para deshacerlo mientras la tarea siga en la lista. El cambio se envía la próxima vez que se ejecute Dayline. Las tareas que se repiten muestran un símbolo de repetición y se completan en la app.
+Añade el widget **Hoy** a tu pantalla de inicio o, en el Mac, al escritorio o al centro de notificaciones. Selecciona un círculo para completar una tarea y vuelve a seleccionarlo para deshacerlo mientras la tarea siga en la lista. El cambio se envía la próxima vez que se ejecute Dayline. Las tareas que se repiten muestran un símbolo de repetición y se completan en la app. Con el cifrado de extremo a extremo, el widget no muestra tus tareas, así que no puedes completar ninguna allí. Después de desbloquear la cuenta en Dayline, solo muestra cuántas tareas hay en **Hoy**. Ese número puede quedarse hasta que termine tu día, aunque Dayline esté cerrado. Selecciona el widget para abrir **Hoy**, o «+» en los tamaños mediano y grande para abrir el Añadido rápido. En el Mac, «+» abre la Entrada rápida. En ambos casos, la cuenta debe estar desbloqueada.
 
 ## Centro de control y botón de acción
 
@@ -25,7 +25,7 @@ Puedes decirle a Siri «Añadir una tarea a Dayline». Usa también las acciones
 
 ## Guarda desde otras apps
 
-Selecciona texto o abre una página web, elige *Compartir* y luego *Dayline*. **Guardar como tarea** lo pone en tu **Entrada**. Dayline sincroniza la tarea la próxima vez que se ejecute.
+Selecciona texto o abre una página web, elige *Compartir* y luego *Dayline*. **Guardar como tarea** lo pone en tu **Entrada**. Dayline sincroniza la tarea la próxima vez que se ejecute. Con el cifrado de extremo a extremo no aparece **Guardar**, y Dayline no guarda nada de lo que compartes. Elige **Copiar texto**, abre Dayline y pega el texto en una tarea nueva. Si abres Dayline antes de que pase un minuto y la cuenta está desbloqueada, el Añadido rápido se abre solo. En el Mac se abre la Entrada rápida. El texto se queda en el portapapeles hasta que copies otra cosa. Otras apps pueden leerlo allí, y puede llegar a tus otros dispositivos.
 
 > [!NOTE]
 > Abre Dayline una vez e inicia sesión antes de usar los widgets o compartir. Hasta entonces no hay nada que mostrar ni ninguna cuenta en la que guardar.

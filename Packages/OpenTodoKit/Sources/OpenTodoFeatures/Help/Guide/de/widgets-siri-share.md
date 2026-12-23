@@ -4,11 +4,11 @@
 
 Sieh **Heute**, ohne Dayline zu öffnen, und füge Aufgaben hinzu, wo du gerade bist.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, entsperre es zuerst in Dayline. **Aufgabe hinzufügen**, **Aufgabe erledigen** und die Schnelleingabe über anderen Mac-Apps funktionieren dann, solange auch dein Gerät entsperrt ist. Mit Siri und Kurzbefehlen gehen geteilte Projekte und wiederkehrende Aufgaben nicht, und die Antworten nennen keine Aufgabe. Welche Aufgabe du erledigst, wählst du jedes Mal auf dem Bildschirm. Widgets, Teilen und Spotlight bekommen keinen Text deiner Aufgaben. Öffne stattdessen Dayline.
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, entsperre es zuerst in Dayline. **Aufgabe hinzufügen**, **Aufgabe erledigen** und die Schnelleingabe über anderen Mac-Apps funktionieren dann, solange auch dein Gerät entsperrt ist. Mit Siri und Kurzbefehlen gehen geteilte Projekte und wiederkehrende Aufgaben nicht, und die Antworten nennen keine Aufgabe. Welche Aufgabe du erledigst, wählst du jedes Mal auf dem Bildschirm. Widgets und Spotlight bekommen keinen Text deiner Aufgaben, und beim Teilen wird nichts gesichert. Was stattdessen geht, steht weiter unten.
 
 ## Das Widget „Heute“
 
-Lege das Widget **Heute** auf deinen Home-Bildschirm, auf dem Mac auf den Schreibtisch oder in die Mitteilungszentrale. Wähle einen Kreis, um eine Aufgabe zu erledigen, und wähle ihn noch einmal, um das zurückzunehmen, solange die Aufgabe noch da steht. Gesendet wird die Änderung, sobald Dayline das nächste Mal läuft. Wiederkehrende Aufgaben haben ein Wiederholungssymbol und werden in der App erledigt.
+Lege das Widget **Heute** auf deinen Home-Bildschirm, auf dem Mac auf den Schreibtisch oder in die Mitteilungszentrale. Wähle einen Kreis, um eine Aufgabe zu erledigen, und wähle ihn noch einmal, um das zurückzunehmen, solange die Aufgabe noch da steht. Gesendet wird die Änderung, sobald Dayline das nächste Mal läuft. Wiederkehrende Aufgaben haben ein Wiederholungssymbol und werden in der App erledigt. Mit Ende-zu-Ende-Verschlüsselung zeigt das Widget deine Aufgaben nicht, du kannst dort also auch keine erledigen. Nachdem du das Konto in Dayline entsperrt hast, zeigt es nur, wie viele Aufgaben in **Heute** stehen. Diese Zahl kann bis zum Ende deines Tages bleiben, auch wenn Dayline beendet ist. Wähle das Widget, um **Heute** zu öffnen, oder „+“ in der mittleren und großen Größe, um die Schnelleingabe zu öffnen. Auf dem Mac öffnet „+“ sie als kleines Fenster über der aktuellen App. In beiden Fällen muss das Konto entsperrt sein.
 
 ## Kontrollzentrum und Aktionstaste
 
@@ -25,7 +25,7 @@ Sage zu Siri zum Beispiel „Aufgabe zu Dayline hinzufügen“. Die Aktionen las
 
 ## Aus anderen Apps sichern
 
-Markiere Text oder öffne eine Webseite, wähle *Teilen* und dann *Dayline*. **Als Aufgabe sichern** legt sie in deinen **Eingang**. Dayline synchronisiert sie, sobald es das nächste Mal läuft.
+Markiere Text oder öffne eine Webseite, wähle *Teilen* und dann *Dayline*. **Als Aufgabe sichern** legt sie in deinen **Eingang**. Dayline synchronisiert sie, sobald es das nächste Mal läuft. Mit Ende-zu-Ende-Verschlüsselung gibt es kein **Sichern**, und Dayline speichert nichts von dem, was du teilst. Wähle **Text kopieren**, öffne Dayline und füge den Text in eine neue Aufgabe ein. Öffnest du Dayline innerhalb einer Minute und ist das Konto entsperrt, erscheint die Schnelleingabe von selbst, auf dem Mac als kleines Fenster. Der Text bleibt in der Zwischenablage, bis du etwas anderes kopierst. Andere Apps können ihn dort lesen, und er kann auf deine anderen Geräte gelangen.
 
 > [!NOTE]
 > Öffne Dayline einmal und melde dich an, bevor du Widgets oder das Teilen nutzt. Vorher gibt es nichts zu zeigen und kein Konto, in dem gesichert werden kann.
