@@ -192,8 +192,12 @@ struct PhoneShell: View {
             }
         }
         // Every way the workspace changes: the switcher of either layout, another window,
-        // a workspace that is gone, and the first one known after restoring.
-        .onChange(of: lists.workspaces.scopeID) { enterWorkspace() }
+        // a workspace that is gone, and the first one known after restoring. One known sooner
+        // is left to `restore()`: entering it here would store the default navigation over the
+        // place that is still to be read.
+        .onChange(of: lists.workspaces.scopeID) {
+            if hasRestored { enterWorkspace() }
+        }
         .followsServerNavigation(lists) { request in
             pendingStartProject = nil
             requestedTask = nil
