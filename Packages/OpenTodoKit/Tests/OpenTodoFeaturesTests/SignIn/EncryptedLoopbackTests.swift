@@ -470,7 +470,9 @@ struct EncryptedLoopbackTests {
         let note = try #require(personal.notes)
         try #require(!log.contains { excluded.contains($0.entityId) })
         try #require(try await member.database.task(recurringID) == saved)
-        for secret in [personal.title, note, next, approved] { try #require(!text.contains(secret)) }
+        for secret in [personal.title, note, next, approved, "Held shared note"] {
+            try #require(!text.contains(secret))
+        }
         for (field, count) in [("title", 2), ("description", 1)] {
             let values = log.filter { $0.entityId == personal.id.rawValue && $0.field == field }.map(\.value)
             let sealed = values.filter { value in
@@ -481,6 +483,30 @@ struct EncryptedLoopbackTests {
         }
         try #require(try await serverOps(owner).map(\.id) == visible)
         try #require(try await owner.task(id: shared).title == original.title)
+
+        // Simulate a preference already waiting when the second client enabled encryption.
+        // Its old queue must not prevent a later encrypted pull or be reported as sent.
+        let legacy = try await fresh.database.write { tx in
+            try tx.enqueue(
+                [LocalOp(entity: UserPreferences.entity, field: "today_assignees", value: JSONCoding.encode("all"))],
+                commandID: nil, now: Date())
+        }
+        try #require(legacy.count == 1)
+        let latest = "Received during pause " + UUID().uuidString
+        let update = TaskChanges(title: .init(old: next, new: latest))
+        try await member.repository.perform(.update(id: .generate(), taskID: personal.id, changes: update))
+        let uploaded = await member.engine.sync()
+        try #require(uploaded.outcome == .completed && uploaded.opsAcknowledged == 1)
+        let beforePause = try await serverOps(raw)
+        let blocked = await fresh.engine.sync()
+        try #require(blocked.outcome == .transferPaused && blocked.opsSent == 0 && blocked.opsPulled > 0)
+        try #require(fresh.session.currentStatus == .transferPaused(.unsupportedWrite))
+        try #require(try await fresh.database.task(personal.id)?.title == latest)
+        let kept = try await fresh.database.pendingOps(.all, limit: nil)
+        try #require(kept.map(\.id) == legacy.map(\.id) && kept.first?.value == legacy.first?.value)
+        try #require(try await serverOps(raw).map(\.id) == beforePause.map(\.id))
+        try #require(!String(decoding: try JSONEncoder().encode(beforePause), as: UTF8.self).contains(latest))
+
     }
 
     /// A rejected local change must not strand the next ordinary upload. The peer must

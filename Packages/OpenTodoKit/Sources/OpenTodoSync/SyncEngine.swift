@@ -982,6 +982,15 @@ public actor SyncEngine {
                     // Only a reply failure follows a POST. Neither an outgoing refusal
                     // nor an unreadable reply may acknowledge the planned operations.
                     if failure != .invalidResponse { report.opsSent -= plan.sent.count }
+                    // A change queued before encryption can block every upload. Receive
+                    // current permissions and remote changes without sending any part
+                    // of the batch. Replan once after the last page so the session
+                    // still reports the pause if the old change remains.
+                    if failure == .unsupportedWrite, !refreshed, !plan.sent.isEmpty {
+                        pullOnly = true
+                        refreshed = true
+                        continue
+                    }
                     report.outcome = .transferPaused
                     return (report, nil)
                 }

@@ -729,16 +729,19 @@ package struct EncryptedOutbox: Sendable {
             // Inspect the outbox and seal a ticket at most once per attempt, even if a
             // restore revoked hundreds of edits. An invalid ticket keeps the batch paused.
             let intents = try SharedIntentLedger.intents(for: account, in: tx)
-            let eligible = Set(intents.compactMap { intent -> String? in
-                guard intent.origin == .shared, intent.revokedAt != nil,
-                    projects[intent.projectID]?.ownerID == intent.ownerID
-                else { return nil }
-                return intent.opID
-            })
-            guard let op = request.ops.first(where: {
-                $0.entity == "task" && ($0.field == "title" || $0.field == "description")
-                    && approval.refusal(for: $0) == .projectRevoked && eligible.contains($0.id)
-            }) else { return nil }
+            let eligible = Set(
+                intents.compactMap { intent -> String? in
+                    guard intent.origin == .shared, intent.revokedAt != nil,
+                        projects[intent.projectID]?.ownerID == intent.ownerID
+                    else { return nil }
+                    return intent.opID
+                })
+            guard
+                let op = request.ops.first(where: {
+                    $0.entity == "task" && ($0.field == "title" || $0.field == "description")
+                        && approval.refusal(for: $0) == .projectRevoked && eligible.contains($0.id)
+                })
+            else { return nil }
             return try BlockedTextDiscardCheck.inspect(
                 OpID(op.id), account: account, purpose: .revokedShared(observation), in: tx)
         }

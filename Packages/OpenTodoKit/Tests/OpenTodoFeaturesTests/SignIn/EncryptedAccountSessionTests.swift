@@ -277,6 +277,58 @@ struct EncryptedAccountSessionTests {
         }
     }
 
+    @Test("An unsupported older edit still lets the account receive every page without sending part of a command")
+    func pullWithOlderChanges() async throws {
+        let (database, _) = try await plannedStore()
+        let (repository, session) = try openSession(database)
+        try await #require(session.unlocking).unlock(recovery)
+        let pending = try await database.write { tx in
+            _ = try tx.enqueue(
+                [
+                    LocalOp(entity: .task("t1"), field: "due", value: JSONCoding.encode(["date": "2032-03-15"])),
+                    LocalOp(entity: .reminder("r1"), field: "fire_at", value: JSONCoding.encode(1_962_960_000_000)),
+                ], commandID: "move-both", now: Date())
+            _ = try tx.enqueue(
+                [LocalOp(entity: UserPreferences.entity, field: "today_assignees", value: JSONCoding.encode("all"))],
+                commandID: nil, now: Date())
+            return try tx.pendingOps(.all, limit: nil)
+        }
+        try #require(pending.count == 4)
+        wire.on(
+            Self.sync,
+            Answer.json(
+                200,
+                """
+                {"applied":0,"cursor":10,"hasMore":true,"serverTime":100,"ops":[
+                {"id":"a","entity":"task","entityId":"t1","field":"priority","value":2,"device":"other","ts":3}]}
+                """),
+            Answer.json(
+                200,
+                """
+                {"applied":0,"cursor":11,"serverTime":101,"ops":[
+                {"id":"b","entity":"task","entityId":"t1","field":"priority","value":3,"device":"other","ts":4}]}
+                """))
+        let report = await repository.syncEngine.sync()
+        #expect(report.outcome == .transferPaused)
+        #expect(report.opsSent == 0 && report.opsAcknowledged == 0)
+        #expect(report.opsPulled == 2)
+        #expect(session.currentStatus == .transferPaused(.unsupportedWrite))
+        #expect(session.reviewableEdit == nil)
+        let exchanges = try sentExchanges(withholding: "Private dentist visit", "2032-03-15", "today_assignees")
+        #expect(exchanges.map(\.cursor) == [9, 10])
+        #expect(exchanges.allSatisfy { $0.ops.isEmpty })
+        #expect(try await database.syncCheckpoint().cursor == 11)
+        let received = try await database.read { try $0.fieldRegister(.task("t1"), field: "priority") }
+        #expect(received?.value == JSONCoding.encode(3))
+        // Replanning counts as another attempt, even before the transport accepts a batch.
+        let after = try await database.pendingOps(.all, limit: nil)
+        #expect(after.count == pending.count)
+        for (var before, kept) in zip(pending, after) {
+            before.attempts = kept.attempts
+            #expect(before == kept)
+        }
+    }
+
     @Test("An unconfirmed change pauses transfer without locking or sending, then a valid retry clears it")
     func pausedTransfer() async throws {
         let (store, request) = try await plannedStore()
