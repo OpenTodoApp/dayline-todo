@@ -162,6 +162,63 @@ struct RambleModelTests {
         #expect(model.notice == nil, "Lines were asked for")
     }
 
+    @Test("Stopped or closed while the projects are read, the note never reaches the model", arguments: [false, true])
+    func stopBeforeTheModel(closes: Bool) async throws {
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        let (reading, started) = AsyncStream.makeStream(of: Void.self)
+        let calls = Mutex(0)
+        let slow = FailingWritesRepository(
+            base: repository,
+            afterProjects: {
+                started.yield()
+                // Answers although the reader was cancelled, like a read that had already finished.
+                await Task.detached { for await _ in gate { break } }.value
+            }, fails: { _ in false })
+        let (model, _) = ramble(
+            Self.english,
+            proposer: RambleProposer(unavailable: { _ in nil }) { _ in
+                calls.withLock { $0 += 1 }
+                return []
+            }, in: slow)
+        let run = try #require(model.propose())
+        for await _ in reading { break }
+        if closes { model.end() } else { model.cancelProposing() }
+        open.finish()
+        await run.value
+        // The model is asked in a task of its own, which the run doesn't wait for.
+        #expect(await staysTrue { calls.withLock { $0 } == 0 })
+        #expect(model.stage == .transcript)
+        #expect(model.proposals.isEmpty)
+        #expect(model.transcript == Self.english)
+    }
+
+    @Test("Projects that can't be read leave the note or the tasks as they are, with the reason")
+    func projectsNotRead() async throws {
+        let isUnreadable = Mutex(true)
+        let failing = FailingWritesRepository(
+            base: repository, afterProjects: { if isUnreadable.withLock({ $0 }) { throw AppError.offline } },
+            fails: { _ in false })
+        let (model, _) = ramble(Self.english, in: failing)
+        await model.propose()?.value
+        #expect(model.stage == .transcript)
+        #expect(model.problem == .notChecked)
+        #expect(model.transcript == Self.english)
+        #expect(model.canPropose)
+
+        isUnreadable.withLock { $0 = false }
+        await model.propose()?.value
+        #expect(model.stage == .review)
+        #expect(model.problem == nil)
+        let reviewed = model.proposals
+        #expect(reviewed.count == 3)
+
+        isUnreadable.withLock { $0 = true }
+        #expect(await model.save() == false)
+        #expect(model.problem == .notChecked)
+        #expect(model.proposals == reviewed)
+        #expect(await repository.pendingCommands().isEmpty)
+    }
+
     @Test("When Try Again fails too, the edited tasks stay with their IDs")
     func tryAgainFails() async throws {
         let (model, _) = ramble(
@@ -305,6 +362,32 @@ struct RambleModelTests {
         #expect(Set(stored.map(\.id)) == Set(ids))
     }
 
+    @Test("Declining to share one task keeps it and the ones after it, with their IDs, for the next Add")
+    func declinedSharing() async throws {
+        let declined = Mutex<TaskID?>(nil)
+        let writes = Mutex<[TaskID]>([])
+        let asking = FailingWritesRepository(
+            base: repository, error: SharedDisclosureError.declined,
+            beforeWrite: { command in writes.withLock { $0.append(command.taskID) } },
+            fails: { command in declined.withLock { $0 == command.taskID } })
+        let (model, undo) = ramble(Self.english, in: asking)
+        await model.propose()?.value
+        let ids = model.proposals.map(\.id)
+        declined.withLock { $0 = ids[1] }
+        #expect(await model.save() == false)
+        #expect(writes.withLock { $0 } == [ids[0], ids[1]], "The third isn't tried")
+        #expect(model.problem == .notStored(saved: 1, failed: 2))
+        #expect(model.proposals.map(\.id) == [ids[1], ids[2]])
+        #expect(undo.failure == nil)
+
+        declined.withLock { $0 = nil }
+        #expect(await model.save())
+        #expect(model.savedCount == 3)
+        let stored = await repository.allTasks()
+        #expect(stored.count == 3)
+        #expect(Set(stored.map(\.id)) == Set(ids))
+    }
+
     @Test("A task stored although its write reported an error isn't created again")
     func storedWithoutHearing() async throws {
         let base = repository
@@ -394,6 +477,31 @@ struct RambleModelTests {
         #expect(model.problem == .accountChanged)
         #expect(await repository.allTasks().map(\.id) == [ids[0]])
         #expect(model.proposals.map(\.id) == [ids[1], ids[2]])
+    }
+
+    @Test("Closed while a task is being written, only that one is stored")
+    func closedWhileSaving() async throws {
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        let (writing, started) = AsyncStream.makeStream(of: Void.self)
+        let slow = FailingWritesRepository(
+            base: repository,
+            beforeWrite: { _ in
+                started.yield()
+                for await _ in gate { break }
+            }, fails: { _ in false })
+        let (model, undo) = ramble(Self.english, in: slow)
+        await model.propose()?.value
+        let ids = model.proposals.map(\.id)
+        let saving = Task { await model.save() }
+        for await _ in writing { break }
+        #expect(model.stage == .saving)
+        model.end()
+        open.finish()
+        #expect(await saving.value == false)
+        #expect(await repository.allTasks().map(\.id) == [ids[0]])
+        #expect(model.savedCount == 1)
+        #expect(undo.failure == nil, "Its Retry would write without the checks")
+        #expect(undo.latestUndo?.action == .tasksAdded(title: "Buy milk"))
     }
 
     @Test("A project that was archived or turned view-only stops the save until another is chosen")

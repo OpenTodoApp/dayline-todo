@@ -410,8 +410,10 @@ public final class RambleModel: Identifiable {
     private func propose(for text: String, usingModel: Bool, run: Int) async {
         // Stopped before it began: the model isn't asked.
         guard run == self.run else { return }
-        guard let place = try? await currentPlace() else {
-            guard run == self.run else { return }
+        let found = try? await currentPlace()
+        // Stopped, or the sheet closed, while the projects were read: the model isn't asked either.
+        guard run == self.run else { return }
+        guard let place = found else {
             work = nil
             stage = stageBefore
             problem = .notChecked

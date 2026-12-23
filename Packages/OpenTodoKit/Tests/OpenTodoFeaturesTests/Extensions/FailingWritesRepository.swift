@@ -19,6 +19,9 @@ struct FailingWritesRepository: Repository {
     let beforeLinkChange: @Sendable () async throws -> Void
     /// Awaited after a task was read, before the reader gets it.
     let afterRead: @Sendable (TaskID) async -> Void
+    /// Awaited after the projects were read once, before the reader gets them; what it throws
+    /// fails the read.
+    let afterProjects: @Sendable () async throws -> Void
     let failsUndo: @Sendable (CommandID) -> Bool
     /// Whether reading a task fails, with `error`.
     let failsRead: @Sendable (TaskID) -> Bool
@@ -28,6 +31,7 @@ struct FailingWritesRepository: Repository {
         beforeWrite: @escaping @Sendable (Command) async -> Void = { _ in },
         beforeLinkChange: @escaping @Sendable () async throws -> Void = {},
         afterRead: @escaping @Sendable (TaskID) async -> Void = { _ in },
+        afterProjects: @escaping @Sendable () async throws -> Void = {},
         failsUndo: @escaping @Sendable (CommandID) -> Bool = { _ in false },
         failsRead: @escaping @Sendable (TaskID) -> Bool = { _ in false },
         fails: @escaping @Sendable (Command) -> Bool
@@ -37,6 +41,7 @@ struct FailingWritesRepository: Repository {
         self.beforeWrite = beforeWrite
         self.beforeLinkChange = beforeLinkChange
         self.afterRead = afterRead
+        self.afterProjects = afterProjects
         self.failsUndo = failsUndo
         self.failsRead = failsRead
         self.fails = fails
@@ -57,6 +62,12 @@ struct FailingWritesRepository: Repository {
         let task = try await base.currentTask(id)
         await afterRead(id)
         return task
+    }
+
+    func currentProjects() async throws -> [Project] {
+        let projects = try await base.currentProjects()
+        try await afterProjects()
+        return projects
     }
 
     func currentAppLinks() async throws -> AppLinkSettings { try await base.currentAppLinks() }

@@ -433,8 +433,16 @@ private struct RambleNote: View {
     @Bindable var model: RambleModel
 
     @FocusState private var isEditing: Bool
+    @Environment(\.locale) private var locale
 
     var body: some View {
+        // Looking for tasks came back here without a list.
+        if let problem = model.problem {
+            Section {
+                RambleMessage(text: RambleWording.problem(problem, locale: locale), isProblem: true)
+                    .accessibilityIdentifier("ramble-problem")
+            }
+        }
         if let problem = model.speechProblem {
             Section { RambleSpeechProblemRow(problem: problem) }
         }
