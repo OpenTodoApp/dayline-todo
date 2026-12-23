@@ -89,12 +89,12 @@ def selectors(platform, suites):
     if "QuickAddTests" in suites:
         chosen.add("MacQuickEntryRecoveryUITests" if platform == "Mac" else "QuickAddRecoveryUITests")
     if platform == "Mac" and {"SettingsTests", "QuickAddTests"}.intersection(suites):
-        chosen.add("MacQuickEntryAccountSwitchUITests")
+        chosen.update({"MacQuickEntryAccountSwitchUITests", "MacKeyboardCaptureUITests"})
     if "ProjectsTests" in suites:
         chosen.add("MacProjectOverviewUITests" if platform == "Mac" else "ProjectOverviewUITests")
     if "SettingsTests" in suites:
         if platform == "Mac":
-            chosen.add("MacWindowAccountUITests")
+            chosen.update({"MacWindowAccountUITests", "MacAppLinkUITests"})
         chosen.add("MacHelpUITests" if platform == "Mac" else "HelpUITests")
     return ["OpenTodoTests"] + ["OpenTodoUITests/" + name for name in sorted(chosen)]
 
@@ -228,6 +228,12 @@ REQUIRED_FLOWS = {
         "testSwitchingInOneWindowNeverOpensTheMatchingTaskInTheOther",
         "testReopenedWindowTakesNothingFromTheClosedOne",
         "testTaskPickedOnAnotherServerOpensOnlyInItsWindow",
+    ),
+    "MacAppLinkUITests": ("testAppLinkShowsTheFullAddressAndCancelNeverRemembersTheChoice",),
+    "MacKeyboardCaptureUITests": tuple(
+        "test" + start + "In" + language
+        for start in ("NewTaskInInbox", "NewTaskInToday", "NewTaskInUpcoming", "NewTaskInProject", "QuickEntry")
+        for language in ("English", "German")
     ),
     "MacQuickEntryAccountSwitchUITests": (
         "testSaveThatEndsAfterTheSwitchStaysOnItsServer",

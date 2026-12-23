@@ -106,6 +106,18 @@ class PartitionTests(unittest.TestCase):
         text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
         self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
 
+    def test_mac_keyboard_languages_and_app_link_confirmation_are_required(self):
+        full = Path("scripts/ci/mac-ui-tests.sh").read_text().split("local required=(", 1)[1].split(")", 1)[0].split()
+        for suite, count in (("MacKeyboardCaptureUITests", 10), ("MacAppLinkUITests", 1)):
+            selector = "OpenTodoUITests/" + suite
+            self.assertIn(selector, full)
+            self.assertIn(selector, selectors("Mac", ["SettingsTests"]))
+            self.assertNotIn(selector, selectors("iPhone", ["SettingsTests"]))
+            text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
+            self.assertEqual(len(REQUIRED_FLOWS[suite]), count)
+            self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
+        self.assertIn("OpenTodoUITests/MacKeyboardCaptureUITests", selectors("Mac", ["QuickAddTests"]))
+
     def test_interrupted_capture_is_required_on_both_platforms(self):
         for platform, suite in (("iPhone", "QuickAddRecoveryUITests"), ("Mac", "MacQuickEntryRecoveryUITests")):
             selector = "OpenTodoUITests/" + suite
