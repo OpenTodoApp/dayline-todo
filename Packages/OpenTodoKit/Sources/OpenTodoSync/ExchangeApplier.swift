@@ -212,26 +212,6 @@ enum ExchangeApplier {
             metadata.sharedProjects = listed
             access.judge(listed: listed, left: left)
         }
-        // The server does not echo this device's writes. A new task can first acquire
-        // a confirmed project in the same answer that withdraws access to it. Its
-        // registers have not been applied yet. Ignore rejected placement changes.
-        let acceptedPlacements: [PendingOp] = purgedProjects.isEmpty ? [] : answer.acknowledged.compactMap { id in
-            guard let op = answer.sentByID[id], op.entity.kind == .task,
-                op.field == TaskField.projectID.rawValue
-            else { return nil }
-            return op
-        }
-        if !purgedProjects.isEmpty {
-            purged += try tasks(
-                inProjects: purgedProjects, pulled: response.ops, acceptedPlacements: acceptedPlacements, in: tx)
-        }
-        // "Purging a task purges its comments" (docs/sync.md, "Comments"), here also for the
-        // tasks of a shared project this account left (issue #159).
-        let markedComments = Set(purged.filter { $0.kind == .comment })
-        purged += try comments(
-            ofTasks: Set(purged.filter { $0.kind == .task }.map(\.id)), pulled: response.ops, in: tx
-        ).filter { !markedComments.contains($0) }
-
         let received = response.ops.map { op in
             ReceivedOp(
                 id: OpID(op.id), entity: EntityRef(kind: EntityKind(rawValue: op.entity), id: op.entityId),
@@ -239,11 +219,26 @@ enum ExchangeApplier {
         }
         result.pulled = received.count
 
+        // The server does not echo this device's writes, and none of this answer is stored yet.
+        // So where a task is now depends on the accepted ops too: a new one can get its first
+        // confirmed project in the answer that removes the project, and a move can have left the
+        // removed project again. Refused ops place nothing.
+        let accepted = answer.acknowledged.compactMap { answer.sentByID[$0] }
+        let placements = RestoreAccessGuard.placements(accepted: accepted, received: received)
+        let members = try tasks(inProjects: purgedProjects, placements: placements, in: tx)
+        purged += members
+        // "Purging a task purges its comments" (docs/sync.md, "Comments"), here also for the
+        // tasks of a shared project this account left (issue #159).
+        let markedComments = Set(purged.filter { $0.kind == .comment })
+        purged += try comments(
+            ofTasks: Set(purged.filter { $0.kind == .task }.map(\.id)), pulled: response.ops, in: tx
+        ).filter { !markedComments.contains($0) }
+
         // What this answer, a later page of the pull from zero for example, still holds of a
         // project whose access ended in a restore (issue #81).
         purged += try access.removals(
-            pulled: response.ops, received: received, left: left, acceptedPlacements: acceptedPlacements, in: tx)
-            .subtracting(purged).sorted()
+            pulled: response.ops, received: received, left: left, placements: placements, in: tx
+        ).subtracting(purged).sorted()
         let purgedSet = Set(purged)
         #if canImport(CryptoKit)
         try GuardedDeletions.beforePurge(purgedSet, in: tx)
@@ -251,7 +246,7 @@ enum ExchangeApplier {
 
         // Before the purge removes them: purged tasks with changes not sent yet get a
         // one-time notice (issue #299).
-        try PurgedUnsentChanges.record(purged: purged, in: tx)
+        try PurgedUnsentChanges.record(purged: purged, members: members, accepted: accepted, in: tx)
 
         // A stale answer (another request on the same store got further) never moves the
         // cursor back; its ops are a subset of what is applied, and LWW is idempotent.
@@ -378,28 +373,27 @@ enum ExchangeApplier {
     /// Tasks the server purges with a purged project: "Purging a project purges every
     /// task … that references it in the same scope" (docs/sync.md, "Purge"); and "a device
     /// purges a project (and its tasks) that it knew as shared and that is no longer
-    /// listed" (docs/sync.md, "Sharing scopes"). Found by their confirmed `project_id`.
+    /// listed" (docs/sync.md, "Sharing scopes").
+    ///
+    /// Only the project a task is in once the answer is applied counts, by the winner rule. One
+    /// that an accepted or pulled op moved on, or that a refused or older op names, does not.
+    ///
+    /// - Parameter placements: the answer's winners (``RestoreAccessGuard/placements(accepted:received:)``).
     static func tasks(
-        inProjects projects: Set<String>, pulled: [SyncOp], acceptedPlacements: [PendingOp],
-        in tx: any LocalStoreTransaction
+        inProjects projects: Set<String>, placements: [EntityRef: FieldRegister], in tx: any LocalStoreTransaction
     ) throws -> [EntityRef] {
-        var tasks = Set<String>()
-        for op in acceptedPlacements {
-            if let project = try? JSONDecoder().decode(String.self, from: op.value), projects.contains(project) {
-                tasks.insert(op.entity.id)
-            }
+        guard !projects.isEmpty else { return [] }
+        let stored = try tx.fieldRegisters(kind: .task, field: TaskField.projectID.rawValue)
+        let naming = (stored + placements.values).filter { register in
+            guard register.entity.kind == .task, let project = RestoreAccessGuard.string(register.value)
+            else { return false }
+            return projects.contains(project)
         }
-        for register in try tx.fieldRegisters(kind: .task, field: TaskField.projectID.rawValue) {
-            if let project = (try? JSONDecoder().decode(String?.self, from: register.value)) ?? nil,
-                projects.contains(project)
-            {
-                tasks.insert(register.entity.id)
-            }
-        }
-        for op in pulled where op.entity == EntityKind.task.rawValue && op.field == TaskField.projectID.rawValue {
-            if case let .string(project) = op.value, projects.contains(project) { tasks.insert(op.entityId) }
-        }
-        return tasks.sorted().map { EntityRef(kind: .task, id: $0) }
+        return try Set(naming.map(\.entity)).filter { task in
+            guard let project = try RestoreAccessGuard.project(of: task, placements: placements, in: tx)
+            else { return false }
+            return projects.contains(project)
+        }.sorted()
     }
 
     /// Comment ownership is immutable. A local edit made during the exchange may have

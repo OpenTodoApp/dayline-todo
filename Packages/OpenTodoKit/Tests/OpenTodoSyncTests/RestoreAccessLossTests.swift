@@ -118,6 +118,35 @@ struct RestoreAccessLossTests {
         #expect(try await setup.notice() == notice)
     }
 
+    /// The first answer after the restore takes the moves, then this device sends back every
+    /// stored field with its old clock. The old `project_id` is accepted too, but it wins nothing.
+    @Test("A task moved right before the restore goes with the project it is in now", arguments: [false, true])
+    func movedBeforeRestore(sqlite: Bool) async throws {
+        let setup = try await makeSetup(sqlite: sqlite)
+        setup.server.write("task", "chore", "title", .string("Water the plants"), ts: 3)
+        setup.server.write("task", "chore", "project_id", .string("home"), ts: 3)
+        await setup.sync()
+        try await setup.device.edit("reno-task", .projectID, JSONCoding.encode("home"))
+        try await setup.device.edit("chore", .projectID, JSONCoding.encode("reno"))
+        setup.restore(memberships: [])
+
+        await setup.sync()
+
+        #expect(try await setup.has("reno") == false)
+        #expect(try await setup.notice() != nil)
+        #expect(try await setup.device.store.task("reno-task")?.projectID == "home")
+        #expect(try await setup.device.store.task("chore") == nil)
+        #expect(try await setup.traces(of: "chore").isEmpty)
+        let guarded = String(decoding: try #require(try await setup.guarded()), as: UTF8.self)
+        #expect(guarded.contains("chore"))
+        #expect(!guarded.contains("reno-task"))
+
+        // So later changes of the kept task still arrive.
+        setup.server.write("task", "reno-task", "title", .string("Revised step"), ts: 60)
+        await setup.sync()
+        #expect(try await setup.device.store.task("reno-task")?.title == "Revised step")
+    }
+
     @Test("The warning waits for the pull that removes the project, also over a relaunch", arguments: [false, true])
     func delayedPull(sqlite: Bool) async throws {
         let setup = try await makeSetup(sqlite: sqlite)

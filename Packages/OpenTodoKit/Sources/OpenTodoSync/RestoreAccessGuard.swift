@@ -93,9 +93,9 @@ struct RestoreAccessGuard: Codable, Hashable, Sendable {
     /// - Parameters:
     ///   - pulled: the answer's ops, and `received` the same ops as the store takes them.
     ///   - left: the projects that left `memberships` with this answer.
-    ///   - acceptedPlacements: this device's task placements acknowledged in this answer.
+    ///   - placements: the answer's winners (``placements(accepted:received:)``).
     mutating func removals(
-        pulled: [SyncOp], received: [ReceivedOp], left: Set<String>, acceptedPlacements: [PendingOp],
+        pulled: [SyncOp], received: [ReceivedOp], left: Set<String>, placements: [EntityRef: FieldRegister],
         in tx: any LocalStoreTransaction
     ) throws -> Set<EntityRef> {
         guard !projects.isEmpty else { return [] }
@@ -105,11 +105,9 @@ struct RestoreAccessGuard: Codable, Hashable, Sendable {
         // The tasks that go with a project now, and those a page now shows to be in it.
         var tasks: [String: Set<String>] = [:]
         for project in left where projects[project] != nil {
-            let members = try ExchangeApplier.tasks(
-                inProjects: [project], pulled: pulled, acceptedPlacements: acceptedPlacements, in: tx)
+            let members = try ExchangeApplier.tasks(inProjects: [project], placements: placements, in: tx)
             tasks[project] = Set(members.map(\.id))
         }
-        let placements = Self.placements(in: received)
         for entity in touched where Self.projectContents.contains(entity.kind) {
             guard let project = try Self.project(of: entity, placements: placements, in: tx),
                 let contents = projects[project], contents[entity.kind.rawValue]?.contains(entity.id) != true
@@ -201,28 +199,30 @@ struct RestoreAccessGuard: Codable, Hashable, Sendable {
 
     // MARK: - Reading ops
 
-    /// The winning `project_id` op of each task, section and note in one answer.
-    private static func placements(in received: [ReceivedOp]) -> [EntityRef: FieldRegister] {
+    /// The winning `project_id` op of each task, section and note in one answer: among the ops of
+    /// this device that it `accepted`, which the server does not echo, and those it brought.
+    static func placements(accepted: [PendingOp], received: [ReceivedOp]) -> [EntityRef: FieldRegister] {
         var winners: [EntityRef: FieldRegister] = [:]
-        for op in received where op.field == projectField && projectContents.contains(op.entity.kind) {
-            if let winner = winners[op.entity], !op.register.wins(over: winner) { continue }
-            winners[op.entity] = op.register
+        for register in accepted.map(\.register) + received.map(\.register)
+        where register.field == projectField && projectContents.contains(register.entity.kind) {
+            if let winner = winners[register.entity], !register.wins(over: winner) { continue }
+            winners[register.entity] = register
         }
         return winners
     }
 
     /// The project an entity is in once the answer is applied, by the winner rule: an older op
     /// from the server's history moves nothing.
-    private static func project(
+    static func project(
         of entity: EntityRef, placements: [EntityRef: FieldRegister], in tx: any LocalStoreTransaction
     ) throws -> String? {
         let stored = try tx.fieldRegister(entity, field: projectField)
-        guard let pulled = placements[entity] else { return stored.flatMap { string($0.value) } }
-        if let stored, !pulled.wins(over: stored) { return string(stored.value) }
-        return string(pulled.value)
+        guard let answered = placements[entity] else { return stored.flatMap { string($0.value) } }
+        if let stored, !answered.wins(over: stored) { return string(stored.value) }
+        return string(answered.value)
     }
 
-    private static func string(_ value: Data) -> String? {
+    static func string(_ value: Data) -> String? {
         try? JSONDecoder().decode(String.self, from: value)
     }
 }
