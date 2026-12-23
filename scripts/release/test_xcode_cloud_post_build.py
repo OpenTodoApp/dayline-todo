@@ -21,7 +21,10 @@ RELEASE = Path(__file__).resolve().parent
 SCRIPT = RELEASE.parent.parent / "ci_scripts" / "ci_post_xcodebuild.sh"
 BUILD = fixtures.BUILD
 IDENTIFIER = "ABCDE12345." + fixtures.BUNDLE_ID
+# What the Mac app's signature holds besides its identifier and groups: App Sandbox, outgoing
+# connections and Time Sensitive Notifications (issue #44).
 SANDBOX = {"com.apple.security.app-sandbox": True, "com.apple.security.network.client": True}
+MAC_APP = {**SANDBOX, **fixtures.TIME_SENSITIVE}
 SKIP = "skip  macos: distributed app is signed with an application identifier"
 
 # Prints the entitlements kept next to the bundle (<bundle>.entitlements), as
@@ -65,7 +68,7 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
         (contents / "MacOS").mkdir(parents=True)
         (contents / "MacOS" / "Dayline").write_bytes(b"\x00binary\x00")
         group = {fixtures.GROUPS: [fixtures.MAC_GROUP]}
-        self.sign(self.app, {**SANDBOX, **group, "keychain-access-groups": [IDENTIFIER]})
+        self.sign(self.app, {**MAC_APP, **group, "keychain-access-groups": [IDENTIFIER]})
         for name, extension_info in (
             ("OpenTodoWidgets.appex", fixtures.widgets_info(info)), ("OpenTodoShare.appex", fixtures.share_info(info)),
         ):
@@ -114,7 +117,7 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
     def test_an_archive_without_a_keychain_access_group_fails_even_when_the_distributed_app_is_not_found(self) -> None:
         # Audit I-2: the export keeps the archive's entitlements, so the archive check fails the
         # action itself; it does not depend on finding the distributed app.
-        self.sign(self.app, {**SANDBOX, fixtures.GROUPS: [fixtures.MAC_GROUP]})
+        self.sign(self.app, {**MAC_APP, fixtures.GROUPS: [fixtures.MAC_GROUP]})
         for signed in (None, self.root / "missing"):
             with self.subTest(signed=signed):
                 result = self.run_script(signed)
@@ -122,6 +125,34 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
                 self.assertIn("FAIL  macos: app declares a Keychain access group", result.stdout)
                 self.assertIn("failed its release checks", result.stdout + result.stderr)
                 self.assertNotIn(IDENTIFIER, result.stdout + result.stderr)
+
+    def test_an_archive_without_time_sensitive_notifications_fails_the_action(self) -> None:
+        # Issue #44: like the Keychain access group, the export never adds them.
+        self.sign(self.app, {
+            **SANDBOX, fixtures.GROUPS: [fixtures.MAC_GROUP], "keychain-access-groups": [IDENTIFIER]})
+        result = self.run_script()
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+        self.assertIn("FAIL  macos: app has Time Sensitive Notifications", result.stdout)
+        self.assertIn("failed its release checks", result.stdout + result.stderr)
+
+    def test_an_extension_with_time_sensitive_notifications_fails_the_action(self) -> None:
+        extension = self.app / "Contents" / "PlugIns" / "OpenTodoWidgets.appex"
+        self.sign(extension, {
+            "com.apple.security.app-sandbox": True, fixtures.GROUPS: [fixtures.MAC_GROUP], **fixtures.TIME_SENSITIVE})
+        result = self.run_script()
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+        self.assertIn("FAIL  macos: widget extension has no Time Sensitive Notifications", result.stdout)
+
+    def test_a_distributed_app_without_time_sensitive_notifications_fails_the_action(self) -> None:
+        app = self.distributed_app(self.root / "export", {
+            **SANDBOX, "com.apple.application-identifier": IDENTIFIER, "keychain-access-groups": [IDENTIFIER]})
+        result = self.run_script(app)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+        self.assertIn("FAIL  macos: distributed app has Time Sensitive Notifications", result.stdout)
+        self.assertIn("must not reach TestFlight", result.stderr)
 
     def test_a_path_that_does_not_exist_or_holds_no_app_is_reported_as_skipped(self) -> None:
         result = self.run_script(self.root / "missing")
@@ -139,7 +170,7 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
     def test_the_app_itself_and_a_directory_with_it_pass_with_an_application_identifier(self) -> None:
         export = self.root / "export"
         app = self.distributed_app(export, {
-            **SANDBOX, "com.apple.application-identifier": IDENTIFIER, "keychain-access-groups": [IDENTIFIER]})
+            **MAC_APP, "com.apple.application-identifier": IDENTIFIER, "keychain-access-groups": [IDENTIFIER]})
         for signed in (app, export):
             result = self.run_script(signed)
             self.assert_passes(result)
@@ -147,7 +178,7 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
             self.assertNotIn(SKIP, result.stdout)
 
     def test_a_keychain_access_group_counts_as_well(self) -> None:
-        app = self.distributed_app(self.root / "export", {**SANDBOX, "keychain-access-groups": [IDENTIFIER]})
+        app = self.distributed_app(self.root / "export", {**MAC_APP, "keychain-access-groups": [IDENTIFIER]})
         result = self.run_script(app)
         self.assert_passes(result)
         self.assertIn("ok    macos: distributed app is signed with an application identifier", result.stdout)
@@ -155,7 +186,7 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
 
     def test_an_application_identifier_without_a_keychain_access_group_fails_the_action(self) -> None:
         # Build 20261213.904: identifier and profile, no keychain-access-groups, keychain -34018.
-        app = self.distributed_app(self.root / "export", {**SANDBOX, "com.apple.application-identifier": IDENTIFIER})
+        app = self.distributed_app(self.root / "export", {**MAC_APP, "com.apple.application-identifier": IDENTIFIER})
         result = self.run_script(app)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("ok    macos: distributed app is signed with an application identifier", result.stdout)
@@ -164,7 +195,7 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
 
     def test_a_distributed_app_without_an_application_identifier_fails_the_action(self) -> None:
         export = self.root / "export"
-        app = self.distributed_app(export, SANDBOX)
+        app = self.distributed_app(export, MAC_APP)
         for signed in (app, export):
             result = self.run_script(signed)
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -179,8 +210,8 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
 
     def test_a_package_is_expanded_and_its_app_checked(self) -> None:
         for index, (entitlements, code) in enumerate((
-            ({**SANDBOX, "application-identifier": IDENTIFIER, "keychain-access-groups": [IDENTIFIER]}, 0),
-            (SANDBOX, 1),
+            ({**MAC_APP, "application-identifier": IDENTIFIER, "keychain-access-groups": [IDENTIFIER]}, 0),
+            (MAC_APP, 1),
         )):
             export = self.root / f"export{index}"
             package = export / "OpenTodo.pkg"

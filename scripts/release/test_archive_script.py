@@ -157,6 +157,10 @@ info = plistlib.loads((bundle / "Contents" / "Info.plist" if is_mac else bundle 
 entitlements = {}
 if "OpenTodoAppGroup" in info:
     entitlements["com.apple.security.application-groups"] = [info["OpenTodoAppGroup"]]
+# Time Sensitive Notifications (issue #44): the iPhone and Mac app have them, the Watch app and the
+# extensions don't. FAKE_TIME_SENSITIVE names the bundles that get them instead.
+if bundle.name in os.environ.get("FAKE_TIME_SENSITIVE", "Dayline.app").split():
+    entitlements["com.apple.developer.usernotifications.time-sensitive"] = True
 if is_mac:
     entitlements["com.apple.security.app-sandbox"] = True
     if bundle.suffix == ".app":
@@ -313,6 +317,32 @@ fi
         self.assertIn("FAIL  macos: app declares a Keychain access group", result.stdout)
         self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
         self.assert_signing_values_hidden(result)
+
+    def test_archives_without_time_sensitive_notifications_upload_nothing(self) -> None:
+        # Issue #44: the export keeps the archive's entitlements, so nothing adds them later.
+        for build, platform in ((BUILD, "ios"), ("43", "macos")):
+            with self.subTest(platform=platform):
+                result = self.run_script("--build-number", build, "--platform", platform, FAKE_TIME_SENSITIVE="")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+                self.assertIn(f"FAIL  {platform}: app has Time Sensitive Notifications", result.stdout)
+                self.assertIn("nothing was uploaded", result.stderr)
+                self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+                self.assert_signing_values_hidden(result)
+
+    def test_an_extension_with_time_sensitive_notifications_uploads_nothing(self) -> None:
+        for build, platform, bundle, label in (
+            (BUILD, "ios", "OpenTodoWidgets.appex", "widget extension"),
+            ("43", "ios", "OpenTodoWatchComplication.appex", "Watch complication"),
+            ("44", "macos", "OpenTodoShare.appex", "Share extension"),
+        ):
+            with self.subTest(platform=platform, bundle=bundle):
+                result = self.run_script(
+                    "--build-number", build, "--platform", platform, FAKE_TIME_SENSITIVE=f"Dayline.app {bundle}")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout.count("FAIL"), 1, result.stdout)
+                self.assertIn(f"FAIL  {platform}: {label} has no Time Sensitive Notifications", result.stdout)
+                self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
 
     def test_without_an_expected_bundle_id_the_comparison_is_reported_as_skipped(self) -> None:
         result = self.run_script("--build-number", BUILD, "--platform", "macos")

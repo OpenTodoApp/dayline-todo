@@ -47,6 +47,9 @@ Called by scripts/release/archive.sh after each `xcodebuild archive`, and again 
   not sandboxed or cannot make outgoing connections, a configured Keychain access group is
   missing from `keychain-access-groups`, or the App Group is missing from
   `com.apple.security.application-groups`;
+- given the iPhone or Mac app's signed entitlements: they lack Time Sensitive Notifications
+  (`com.apple.developer.usernotifications.time-sensitive`, issue #44). Without it the system
+  treats the reminders like any other;
 - given the Mac app's signed entitlements: they declare no Keychain access group at all
   (`keychain-access-groups`, App/OpenTodo-Mac.entitlements in Release). The App Store Connect
   export signs the app again but keeps the archive's entitlements, adding only the application
@@ -62,13 +65,16 @@ Called by scripts/release/archive.sh after each `xcodebuild archive`, and again 
   profile, which adds one. For such an archive the check is reported as left to the export:
   this script sees the archive, not the exported package, so it cannot confirm it there.
   Where the distributed app itself can be read (Xcode Cloud, ci_scripts/ci_post_xcodebuild.sh),
-  `--signed-app-entitlements <plist>` runs this one check on its entitlements and nothing else;
+  `--signed-app-entitlements <plist>` checks its entitlements for this, the Keychain access
+  group and Time Sensitive Notifications, and nothing else;
 - given the widget or Share extension's signed entitlements: it lacks the App Group, has a push
-  entitlement or the app's Keychain access group (it holds no credentials), or on the Mac is not
-  sandboxed or may make outgoing connections (it never uses the network);
+  entitlement, Time Sensitive Notifications (only the app schedules reminders) or the app's
+  Keychain access group (it holds no credentials), or on the Mac is not sandboxed or may make
+  outgoing connections (it never uses the network);
 - given the Watch app's signed entitlements: they lack the Watch's App Group;
 - given the Watch complication's signed entitlements: it lacks the Watch's App Group, or has a
-  push entitlement or a Keychain access group (it holds no credentials).
+  push entitlement, Time Sensitive Notifications or a Keychain access group (it holds no
+  credentials).
 
 Prints the result of each check. Signing identifiers and hostnames stay out of the report.
 """
@@ -131,6 +137,10 @@ FILE_TIMESTAMP_API = "NSPrivacyAccessedAPICategoryFileTimestamp"
 FILE_TIMESTAMP_REASON = "C617.1"
 FORBIDDEN_TEXT_ENV = "OPENTODO_RELEASE_FORBIDDEN_TEXT"
 PUSH_ENTITLEMENTS = ("aps-environment", "com.apple.developer.aps-environment")
+# Lets a reminder break through a Focus (issue #44). The app has it in every Release build
+# (App/OpenTodo-iOS.entitlements, App/OpenTodo-Mac.entitlements and, when Local.xcconfig names it,
+# App/OpenTodo-KeychainSharing.entitlements); no extension may have it.
+TIME_SENSITIVE = "com.apple.developer.usernotifications.time-sensitive"
 # What gives a Mac app the data protection keychain: the application identifier of a
 # provisioning profile, or a Keychain access group.
 APP_IDENTIFIER_ENTITLEMENTS = (
@@ -347,6 +357,7 @@ def check_privacy_manifest(
 def check_entitlements(
     report: Report, path: Path | None, label: str, *, is_mac: bool, keychain_group: str, app_group: str = "",
     requires_app_identifier: bool | None = None, requires_keychain_group: bool = False,
+    requires_time_sensitive: bool = False,
 ) -> None:
     """Checks a bundle's signed entitlements.
 
@@ -356,6 +367,8 @@ def check_entitlements(
     `requires_keychain_group`, also for the Mac app only, fails entitlements that declare no
     Keychain access group (`check_mac_keychain_group`). Unlike the application identifier, no
     export adds one, so it is checked on every archive.
+    `requires_time_sensitive` is for the iPhone and the Mac app, not the Watch app
+    (`check_time_sensitive`).
     """
     if path is None:
         return
@@ -369,6 +382,8 @@ def check_entitlements(
             "register the App Group (docs/release.md, \"App Group\")")
     present = [key for key in PUSH_ENTITLEMENTS if key in entitlements]
     report.check(not present, f"{label} has no push entitlement", ", ".join(present))
+    if requires_time_sensitive:
+        check_time_sensitive(report, entitlements, label)
     if is_mac:
         report.check(
             entitlements.get("com.apple.security.app-sandbox") is True,
@@ -393,6 +408,18 @@ def check_entitlements(
             "set OPENTODO_APP_ENTITLEMENTS in Config/Local.xcconfig (docs/release.md)")
 
 
+def check_time_sensitive(report: Report, entitlements: dict, label: str) -> None:
+    """Fails an app, archived or distributed, without Time Sensitive Notifications (issue #44).
+
+    Only a Boolean true grants it. The export keeps the archive's entitlements, so an archive
+    without it ships without it.
+    """
+    report.check(
+        entitlements.get(TIME_SENSITIVE) is True,
+        f"{label} has Time Sensitive Notifications",
+        f"the Release entitlements need {TIME_SENSITIVE} (docs/reminder-actions-1.1.md, \"Entitlement\")")
+
+
 def check_app_identifier(report: Report, entitlements: dict, label: str) -> None:
     """Fails entitlements with neither an application identifier nor a Keychain access group.
 
@@ -408,7 +435,7 @@ def check_app_identifier(report: Report, entitlements: dict, label: str) -> None
 
 
 def verify_signed_app(entitlements_path: Path) -> int:
-    """The one check of the Mac app as it is distributed; returns the number of failures.
+    """The checks of the Mac app as it is distributed; returns the number of failures.
 
     `entitlements_path` holds the signed entitlements of the app in the exported package (what
     `codesign -d --entitlements - --xml` prints). An app without readable entitlements fails:
@@ -420,6 +447,7 @@ def verify_signed_app(entitlements_path: Path) -> int:
     if report.check(entitlements is not None, f"{label} entitlements readable"):
         check_app_identifier(report, entitlements, label)
         check_mac_keychain_group(report, entitlements, label)
+        check_time_sensitive(report, entitlements, label)
     return report.failures
 
 
@@ -538,6 +566,9 @@ def check_extension(
             "register the App Group (docs/release.md, \"App Group\")")
     present = [key for key in PUSH_ENTITLEMENTS if key in values]
     report.check(not present, f"{label} has no push entitlement", ", ".join(present))
+    report.check(
+        TIME_SENSITIVE not in values,
+        f"{label} has no Time Sensitive Notifications", "only the app schedules reminders")
     if app_group is None or holds_no_keychain:
         report.check(
             not values.get("keychain-access-groups"),
@@ -642,7 +673,7 @@ def verify(
         report, app_entitlements, f"{platform}: app", is_mac=is_mac, keychain_group=keychain_group,
         app_group=app_group,
         requires_app_identifier=mac_signature_ships(contents, export_method) if is_mac else None,
-        requires_keychain_group=is_mac)
+        requires_keychain_group=is_mac, requires_time_sensitive=True)
     # The extensions embedded in the app (WP-51): they share the app's App Group and hold no
     # credentials.
     for name, label, kind, point, suffix, extension_entitlements in (
@@ -712,8 +743,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--build-number")
     parser.add_argument(
         "--signed-app-entitlements", type=Path,
-        help="the signed entitlements (plist) of the Mac app as distributed; checks only that they "
-             "hold an application identifier or a Keychain access group, without an archive")
+        help="the signed entitlements (plist) of the Mac app as distributed; checks only their "
+             "application identifier, Keychain access group and Time Sensitive Notifications, "
+             "without an archive")
     parser.add_argument("--app-entitlements", type=Path, help="the app's signed entitlements (plist)")
     parser.add_argument("--watch-entitlements", type=Path, help="the Watch app's signed entitlements (plist)")
     parser.add_argument(

@@ -29,6 +29,8 @@ WATCH_GROUP = f"{IOS_GROUP}.watch"
 MAC_GROUP = "ABCDE12345.org.sample.todo"
 # The Mac app's own Keychain access group in Release (App/OpenTodo-Mac.entitlements).
 MAC_KEYCHAIN = {"keychain-access-groups": ["ABCDE12345.org.sample.todo"]}
+# Time Sensitive Notifications, which every signed Release app has and no extension (issue #44).
+TIME_SENSITIVE = {verify_archive.TIME_SENSITIVE: True}
 PRIVACY = {
     "NSPrivacyTracking": False,
     "NSPrivacyTrackingDomains": [],
@@ -218,7 +220,7 @@ class VerifyArchiveTests(unittest.TestCase):
         failures, output = self.run_verify(
             "ios",
             app_entitlements=self.entitlements(
-                "app", {"application-identifier": "X.y", GROUPS: [IOS_GROUP]}),
+                "app", {"application-identifier": "X.y", GROUPS: [IOS_GROUP], **TIME_SENSITIVE}),
             watch_entitlements=self.entitlements("watch", {GROUPS: [WATCH_GROUP]}),
             widgets_entitlements=self.entitlements("widgets", {GROUPS: [IOS_GROUP]}),
             share_entitlements=self.entitlements("share", {GROUPS: [IOS_GROUP]}),
@@ -229,6 +231,10 @@ class VerifyArchiveTests(unittest.TestCase):
         self.assertIn("ok    ios: OpenTodoShare.appex embedded in the app", output)
         self.assertIn("ok    ios: OpenTodoWatchComplication.appex embedded in the Watch app", output)
         self.assertIn("ok    ios: Share extension has no push entitlement", output)
+        self.assertIn("ok    ios: app has Time Sensitive Notifications", output)
+        for extension in ("widget extension", "Share extension", "Watch complication"):
+            self.assertIn(f"ok    ios: {extension} has no Time Sensitive Notifications", output)
+        self.assertNotIn("Watch app has Time Sensitive", output, "the Watch app is not asked")
         self.assertIn("ok    ios: Watch complication has no Keychain access group", output)
         self.assertIn("ok    ios: Watch app has the Watch's App Group (OpenTodoAppGroup)", output)
         self.assertIn("ok    ios: Watch app entitlements contain the App Group", output)
@@ -254,7 +260,7 @@ class VerifyArchiveTests(unittest.TestCase):
         self.make_mac()
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
-            "com.apple.application-identifier": "X.y", GROUPS: [MAC_GROUP], **MAC_KEYCHAIN,
+            "com.apple.application-identifier": "X.y", GROUPS: [MAC_GROUP], **MAC_KEYCHAIN, **TIME_SENSITIVE,
         }
         failures, output = self.run_verify(
             "macos", app_entitlements=self.entitlements("app", mac),
@@ -264,6 +270,9 @@ class VerifyArchiveTests(unittest.TestCase):
                 "share", {"com.apple.security.app-sandbox": True, GROUPS: [MAC_GROUP]}))
         self.assertEqual(failures, 0, output)
         self.assertIn("ok    macos: app declares a Keychain access group (data protection keychain)", output)
+        self.assertIn("ok    macos: app has Time Sensitive Notifications", output)
+        for extension in ("widget extension", "Share extension"):
+            self.assertIn(f"ok    macos: {extension} has no Time Sensitive Notifications", output)
         self.assertIn("ok    macos: OpenTodoWidgets.appex embedded in the app", output)
         self.assertIn("ok    macos: Share extension makes no outgoing connections", output)
         self.assertNotIn("Watch complication", output, "the Mac app has no Watch app")
@@ -499,7 +508,7 @@ class VerifyArchiveTests(unittest.TestCase):
         failures, output = self.run_verify(
             "ios", expected_bundle_id=BUNDLE_ID,
             app_entitlements=self.entitlements(
-                "sentinel", {"keychain-access-groups": [f"{team}.{old}"], GROUPS: [IOS_GROUP]}))
+                "sentinel", {"keychain-access-groups": [f"{team}.{old}"], GROUPS: [IOS_GROUP], **TIME_SENSITIVE}))
         self.assertEqual(failures, 2, output)
         self.assertIn("FAIL  ios: app bundle ID matches the expected ID", output)
         self.assertIn("FAIL  ios: Watch bundle ID matches the expected ID", output)
@@ -665,14 +674,17 @@ class VerifyArchiveTests(unittest.TestCase):
     def test_push_entitlement_fails(self) -> None:
         self.make_ios()
         failures, _ = self.run_verify(
-            "ios", app_entitlements=self.entitlements("app", {"aps-environment": "production", GROUPS: [IOS_GROUP]}))
+            "ios", app_entitlements=self.entitlements(
+                "app", {"aps-environment": "production", GROUPS: [IOS_GROUP], **TIME_SENSITIVE}))
         self.assertEqual(failures, 1)
 
     def test_mac_without_sandbox_or_network_fails(self) -> None:
         self.make_mac()
         failures, _ = self.run_verify(
             "macos", app_entitlements=self.entitlements(
-                "app", {"com.apple.application-identifier": "X.y", GROUPS: [MAC_GROUP], **MAC_KEYCHAIN}))
+                "app", {
+                    "com.apple.application-identifier": "X.y", GROUPS: [MAC_GROUP], **MAC_KEYCHAIN,
+                    **TIME_SENSITIVE}))
         self.assertEqual(failures, 2)
 
     def test_mac_app_needs_an_application_identifier_for_its_keychain(self) -> None:
@@ -681,7 +693,7 @@ class VerifyArchiveTests(unittest.TestCase):
         self.make_mac()
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
-            GROUPS: [MAC_GROUP],
+            GROUPS: [MAC_GROUP], **TIME_SENSITIVE,
         }
         for method in ("", "developer-id", "debugging"):
             failures, output = self.run_verify(
@@ -697,7 +709,8 @@ class VerifyArchiveTests(unittest.TestCase):
         self.assertIn("ok    macos: app is signed with an application identifier", output)
         # The iPhone app is not asked: iOS has no other keychain.
         self.make_ios()
-        failures, output = self.run_verify("ios", app_entitlements=self.entitlements("app", {GROUPS: [IOS_GROUP]}))
+        failures, output = self.run_verify(
+            "ios", app_entitlements=self.entitlements("app", {GROUPS: [IOS_GROUP], **TIME_SENSITIVE}))
         self.assertNotIn("application identifier", output)
 
     def test_mac_archive_without_a_profile_is_left_to_the_app_store_connect_export(self) -> None:
@@ -708,7 +721,7 @@ class VerifyArchiveTests(unittest.TestCase):
         self.make_mac()
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
-            GROUPS: [MAC_GROUP],
+            GROUPS: [MAC_GROUP], **TIME_SENSITIVE,
         }
         failures, output = self.run_verify(
             "macos", app_entitlements=self.entitlements("app", {**mac, **MAC_KEYCHAIN}),
@@ -719,7 +732,7 @@ class VerifyArchiveTests(unittest.TestCase):
         # The other entitlement checks still run.
         self.assertIn("ok    macos: app is sandboxed", output)
         failures, output = self.run_verify(
-            "macos", app_entitlements=self.entitlements("app", {GROUPS: [MAC_GROUP], **MAC_KEYCHAIN}),
+            "macos", app_entitlements=self.entitlements("app", {GROUPS: [MAC_GROUP], **MAC_KEYCHAIN, **TIME_SENSITIVE}),
             export_method="app-store-connect")
         self.assertEqual(failures, 2, output)
 
@@ -730,7 +743,7 @@ class VerifyArchiveTests(unittest.TestCase):
         (self.app / "Contents" / "embedded.provisionprofile").write_bytes(b"profile")
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
-            GROUPS: [MAC_GROUP],
+            GROUPS: [MAC_GROUP], **TIME_SENSITIVE,
         }
         failures, output = self.run_verify(
             "macos", app_entitlements=self.entitlements("app", mac), export_method="app-store-connect")
@@ -755,6 +768,7 @@ class VerifyArchiveTests(unittest.TestCase):
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
             "com.apple.application-identifier": "ABCDE12345.org.sample.todo", GROUPS: [MAC_GROUP],
+            **TIME_SENSITIVE,
         }
         group_line = "macos: app declares a Keychain access group (data protection keychain)"
         for method in ("app-store-connect", "developer-id", ""):
@@ -775,7 +789,8 @@ class VerifyArchiveTests(unittest.TestCase):
         self.assertIn("ok    " + group_line, output)
         # The iPhone app is not asked: its default group needs no entitlement.
         self.make_ios()
-        failures, output = self.run_verify("ios", app_entitlements=self.entitlements("app", {GROUPS: [IOS_GROUP]}))
+        failures, output = self.run_verify(
+            "ios", app_entitlements=self.entitlements("app", {GROUPS: [IOS_GROUP], **TIME_SENSITIVE}))
         self.assertEqual(failures, 0, output)
         self.assertNotIn("declares a Keychain access group", output)
 
@@ -783,7 +798,7 @@ class VerifyArchiveTests(unittest.TestCase):
         self.make_mac()
         mac = {
             "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
-            GROUPS: [MAC_GROUP],
+            GROUPS: [MAC_GROUP], **TIME_SENSITIVE,
         }
         arguments = [
             "--archive", str(self.archive), "--platform", "macos", "--build-number", BUILD,
@@ -804,8 +819,9 @@ class VerifyArchiveTests(unittest.TestCase):
             self.assertEqual(verify_archive.main([*arguments, "--export-method", "app-store-connect"]), 0)
 
     def test_signed_app_entitlements_need_an_application_identifier_or_keychain_group(self) -> None:
-        # The app as distributed (Xcode Cloud): this one check, without an archive.
-        sandbox = {"com.apple.security.app-sandbox": True, "com.apple.security.network.client": True}
+        # The app as distributed (Xcode Cloud): only these checks, without an archive.
+        sandbox = {
+            "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True, **TIME_SENSITIVE}
         for index, key in enumerate(verify_archive.APP_IDENTIFIER_ENTITLEMENTS):
             value = ["ABCDE12345.org.sample.todo"] if key == "keychain-access-groups" else "ABCDE12345.org.sample.todo"
             path = self.entitlements(f"signed{index}", {**sandbox, key: value})
@@ -856,15 +872,88 @@ class VerifyArchiveTests(unittest.TestCase):
     def test_keychain_group_must_be_in_the_entitlements(self) -> None:
         group = "ABCDE12345.org.sample.todo"
         self.make_ios(app_info(OpenTodoKeychainAccessGroup=group))
-        failures, output = self.run_verify("ios", app_entitlements=self.entitlements("app", {GROUPS: [IOS_GROUP]}))
+        failures, output = self.run_verify(
+            "ios", app_entitlements=self.entitlements("app", {GROUPS: [IOS_GROUP], **TIME_SENSITIVE}))
         self.assertEqual(failures, 1)
         self.assertIn("OPENTODO_APP_ENTITLEMENTS", output)
         self.assertNotIn(group, output)
 
         failures, _ = self.run_verify(
             "ios", app_entitlements=self.entitlements(
-                "app2", {"keychain-access-groups": [group], GROUPS: [IOS_GROUP]}))
+                "app2", {"keychain-access-groups": [group], GROUPS: [IOS_GROUP], **TIME_SENSITIVE}))
         self.assertEqual(failures, 0)
+
+    # Time Sensitive Notifications (issue #44)
+
+    def app_entitlements(self, platform: str) -> dict:
+        """The complete entitlements of a signed Release app, with Time Sensitive Notifications."""
+        if platform == "ios":
+            return {"application-identifier": "X.y", GROUPS: [IOS_GROUP], **TIME_SENSITIVE}
+        return {
+            "com.apple.security.app-sandbox": True, "com.apple.security.network.client": True,
+            "com.apple.application-identifier": "X.y", GROUPS: [MAC_GROUP], **MAC_KEYCHAIN, **TIME_SENSITIVE,
+        }
+
+    def test_an_app_without_time_sensitive_notifications_fails(self) -> None:
+        for platform, make in (("ios", self.make_ios), ("macos", self.make_mac)):
+            self.archive = self.root / f"{platform}.xcarchive"
+            make()
+            # Only a Boolean true grants it.
+            for value in (None, False, "true", 1):
+                # An export keeps the archive's entitlements, so its method makes no difference.
+                for method in ("app-store-connect", ""):
+                    with self.subTest(platform=platform, value=value, method=method):
+                        entitlements = self.app_entitlements(platform)
+                        del entitlements[verify_archive.TIME_SENSITIVE]
+                        if value is not None:
+                            entitlements[verify_archive.TIME_SENSITIVE] = value
+                        failures, output = self.run_verify(
+                            platform, app_entitlements=self.entitlements("app", entitlements), export_method=method)
+                        self.assertEqual(failures, 1, output)
+                        self.assertIn(
+                            f"FAIL  {platform}: app has Time Sensitive Notifications: the Release entitlements need "
+                            "com.apple.developer.usernotifications.time-sensitive", output)
+
+    def test_an_unsigned_archive_is_not_asked_for_time_sensitive_notifications(self) -> None:
+        # The release rehearsal (scripts/ci/rehearse.sh) archives without signing: no entitlements.
+        self.make_ios()
+        failures, output = self.run_verify("ios")
+        self.assertEqual(failures, 0, output)
+        self.assertNotIn("Time Sensitive", output)
+
+    def test_an_extension_with_time_sensitive_notifications_fails(self) -> None:
+        sandbox = {"com.apple.security.app-sandbox": True}
+        for platform, make, argument, label, clean in (
+            ("ios", self.make_ios, "widgets_entitlements", "widget extension", {GROUPS: [IOS_GROUP]}),
+            ("ios", self.make_ios, "share_entitlements", "Share extension", {GROUPS: [IOS_GROUP]}),
+            ("ios", self.make_ios, "complication_entitlements", "Watch complication", {GROUPS: [WATCH_GROUP]}),
+            ("macos", self.make_mac, "widgets_entitlements", "widget extension", {GROUPS: [MAC_GROUP], **sandbox}),
+            ("macos", self.make_mac, "share_entitlements", "Share extension", {GROUPS: [MAC_GROUP], **sandbox}),
+        ):
+            self.archive = self.root / f"{platform}-{argument}.xcarchive"
+            make()
+            app = self.entitlements("app", self.app_entitlements(platform))
+            # The key alone is a mistake in the extension's file, whatever its value.
+            for value, expected in ((None, 0), (True, 1), (False, 1)):
+                with self.subTest(platform=platform, label=label, value=value):
+                    entitlements = clean if value is None else {**clean, verify_archive.TIME_SENSITIVE: value}
+                    failures, output = self.run_verify(
+                        platform, app_entitlements=app, **{argument: self.entitlements("extension", entitlements)})
+                    self.assertEqual(failures, expected, output)
+                    self.assertIn(
+                        ("FAIL  " if expected else "ok    ")
+                        + f"{platform}: {label} has no Time Sensitive Notifications", output)
+
+    def test_a_distributed_mac_app_without_time_sensitive_notifications_fails(self) -> None:
+        signed = self.app_entitlements("macos")
+        lacking = {key: value for key, value in signed.items() if key != verify_archive.TIME_SENSITIVE}
+        for name, entitlements, code, marker in (("with", signed, 0, "ok    "), ("without", lacking, 1, "FAIL  ")):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
+                path = self.entitlements(name, entitlements)
+                self.assertEqual(verify_archive.main(["--signed-app-entitlements", str(path)]), code)
+            self.assertIn(marker + "macos: distributed app has Time Sensitive Notifications", output.getvalue())
+            self.assertEqual(output.getvalue().count("FAIL"), code, output.getvalue())
 
     # App Group and the widget extension (WP-51)
 
@@ -889,7 +978,7 @@ class VerifyArchiveTests(unittest.TestCase):
 
     def test_app_group_must_be_in_the_app_entitlements(self) -> None:
         self.make_ios()
-        failures, output = self.run_verify("ios", app_entitlements=self.entitlements("app", {}))
+        failures, output = self.run_verify("ios", app_entitlements=self.entitlements("app", {**TIME_SENSITIVE}))
         self.assertEqual(failures, 1)
         self.assertIn("FAIL  ios: app entitlements contain the App Group", output)
 
