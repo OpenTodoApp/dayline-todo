@@ -21714,204 +21714,204 @@
         }
       }
     },
-    "Dayline stopped a move between shared projects.": {
+    "A move between shared projects may be incomplete.": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أوقف Dayline عملية نقل بين مشاريع مشتركة."
+            "value": "ربما لم تكتمل عملية نقل بين مشاريع مشتركة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline hat eine Verschiebung zwischen geteilten Projekten gestoppt."
+            "value": "Eine Verschiebung zwischen geteilten Projekten ist möglicherweise unvollständig."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline stopped a move between shared projects."
+            "value": "A move between shared projects may be incomplete."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline ha detenido un traslado entre proyectos compartidos."
+            "value": "Un traslado entre proyectos compartidos puede estar incompleto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline a interrompu un déplacement entre des projets partagés."
+            "value": "Un déplacement entre des projets partagés est peut-être incomplet."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline ने शेयर किए गए प्रोजेक्ट के बीच कार्य ले जाना रोक दिया।"
+            "value": "हो सकता है कि शेयर किए गए प्रोजेक्ट के बीच कार्य ले जाना पूरा न हुआ हो।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline ha interrotto uno spostamento tra progetti condivisi."
+            "value": "Uno spostamento tra progetti condivisi potrebbe essere incompleto."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline は共有プロジェクト間の移動を中止しました。"
+            "value": "共有プロジェクト間の移動が完了していない可能性があります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline이 공유 프로젝트 간 이동을 중단했습니다."
+            "value": "공유 프로젝트 간 이동이 완료되지 않았을 수 있습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline heeft een verplaatsing tussen gedeelde projecten gestopt."
+            "value": "Een verplaatsing tussen gedeelde projecten is mogelijk onvolledig."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline zatrzymał przenoszenie między wspólnymi projektami."
+            "value": "Przenoszenie między wspólnymi projektami mogło się nie zakończyć."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Dayline interrompeu uma movimentação entre projetos compartilhados."
+            "value": "Uma movimentação entre projetos compartilhados pode estar incompleta."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline остановил перемещение между общими проектами."
+            "value": "Возможно, перемещение между общими проектами не завершено."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline, paylaşılan projeler arasındaki bir taşımayı durdurdu."
+            "value": "Paylaşılan projeler arasındaki bir taşıma tamamlanmamış olabilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline 停止了一次共享项目之间的移动。"
+            "value": "共享项目之间的一次移动可能未完成。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dayline 停止了一次共享專案之間的移動。"
+            "value": "共享專案之間的一次移動可能未完成。"
           }
         }
       }
     },
-    "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again.": {
+    "The task may be in both projects, or one copy may already be in Trash. Check both projects and Trash before you try the move or undo again.": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قد تكون المهمة في كلا المشروعين. لم يحذف Dayline شيئًا. تحقق من المشروعين قبل المحاولة مجددًا."
+            "value": "قد تكون المهمة في كلا المشروعين، أو قد تكون نسخة منها في سلة المهملات بالفعل. تحقق من المشروعين وسلة المهملات قبل إعادة محاولة النقل أو التراجع."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Aufgabe ist möglicherweise in beiden Projekten. Dayline hat nichts gelöscht. Prüfe beide Projekte, bevor du es erneut versuchst."
+            "value": "Die Aufgabe ist möglicherweise in beiden Projekten, oder eine Kopie liegt bereits im Papierkorb. Prüfe beide Projekte und den Papierkorb, bevor du das Verschieben oder Widerrufen erneut versuchst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again."
+            "value": "The task may be in both projects, or one copy may already be in Trash. Check both projects and Trash before you try the move or undo again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es posible que la tarea esté en ambos proyectos. Dayline no ha eliminado nada. Comprueba los dos proyectos antes de volver a intentarlo."
+            "value": "Puede que la tarea esté en ambos proyectos o que una copia ya esté en la Papelera. Comprueba los dos proyectos y la Papelera antes de volver a mover la tarea o a deshacer el traslado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tâche se trouve peut-être dans les deux projets. Dayline n’a rien supprimé. Vérifiez les deux projets avant de réessayer."
+            "value": "La tâche se trouve peut-être dans les deux projets, ou une copie est peut-être déjà dans la corbeille. Vérifiez les deux projets et la corbeille avant de réessayer le déplacement ou son annulation."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "हो सकता है कि कार्य दोनों प्रोजेक्ट में हो। Dayline ने कुछ भी नहीं हटाया। फिर से कोशिश करने से पहले दोनों प्रोजेक्ट जाँचें।"
+            "value": "हो सकता है कि कार्य दोनों प्रोजेक्ट में हो या उसकी एक कॉपी पहले से ट्रैश में हो। फिर से ले जाने या पूर्ववत् करने की कोशिश से पहले दोनों प्रोजेक्ट और ट्रैश जाँचें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’attività potrebbe trovarsi in entrambi i progetti. Dayline non ha eliminato nulla. Controlla entrambi i progetti prima di riprovare."
+            "value": "Forse l’attività è in entrambi i progetti o una copia è già nel Cestino. Controlla entrambi i progetti e il Cestino prima di ripetere lo spostamento o annullarlo di nuovo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "タスクが両方のプロジェクトにある可能性があります。Dayline は何も削除していません。もう一度試す前に、両方のプロジェクトを確認してください。"
+            "value": "タスクが両方のプロジェクトにあるか、一方のコピーがすでにゴミ箱にある可能性があります。移動または取り消しをもう一度試す前に、両方のプロジェクトとゴミ箱を確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "할 일이 두 프로젝트에 모두 있을 수 있습니다. Dayline은 아무것도 삭제하지 않았습니다. 다시 시도하기 전에 두 프로젝트를 모두 확인하세요."
+            "value": "할 일이 두 프로젝트에 모두 있거나 사본이 휴지통에 있을 수 있습니다. 두 프로젝트와 휴지통을 확인한 후 다시 이동하거나 실행 취소하세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De taak staat mogelijk in beide projecten. Dayline heeft niets verwijderd. Controleer beide projecten voordat je het opnieuw probeert."
+            "value": "De taak staat mogelijk in beide projecten, of er staat al een kopie in de prullenmand. Controleer beide projecten en de prullenmand voordat je opnieuw verplaatst of herstelt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zadanie może być w obu projektach. Dayline niczego nie usunął. Sprawdź oba projekty, zanim spróbujesz ponownie."
+            "value": "Zadanie może być w obu projektach albo jedna kopia może już być w Koszu. Sprawdź oba projekty i Kosz, zanim ponownie spróbujesz przenieść zadanie lub cofnąć przeniesienie."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A tarefa pode estar nos dois projetos. O Dayline não apagou nada. Verifique os dois projetos antes de tentar novamente."
+            "value": "A tarefa pode estar nos dois projetos, ou uma cópia já pode estar na Lixeira. Verifique os dois projetos e a Lixeira antes de tentar mover ou desfazer novamente."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Возможно, задача есть в обоих проектах. Dayline ничего не удалил. Проверьте оба проекта, прежде чем повторить попытку."
+            "value": "Возможно, задача есть в обоих проектах или одна из копий уже в корзине. Проверьте оба проекта и корзину, прежде чем снова перемещать задачу или отменять перемещение."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Görev her iki projede de olabilir. Dayline hiçbir şey silmedi. Yeniden denemeden önce iki projeyi de kontrol edin."
+            "value": "Görev her iki projede de olabilir veya bir kopyası zaten Çöp Kutusu’nda olabilir. Yeniden taşımadan veya geri almadan önce iki projeyi ve Çöp Kutusu’nu kontrol edin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "任务可能同时存在于两个项目中。Dayline 没有删除任何内容。请先检查这两个项目，然后再重试。"
+            "value": "任务可能在两个项目中，也可能有一份已在废纸篓中。重试移动或撤销前，请检查这两个项目和废纸篓。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "任務可能同時存在於兩個專案中。Dayline 沒有刪除任何內容。請先檢查這兩個專案，然後再試一次。"
+            "value": "任務可能在兩個專案中，也可能有一份已在垃圾桶中。重試移動或還原前，請檢查這兩個專案和垃圾桶。"
           }
         }
       }

@@ -417,11 +417,13 @@ enum DesignString: String, CaseIterable, Sendable {
     case restoreAccessDetail =
         "After the server was restored from a backup, you no longer have access to one or more shared projects. If you still need them, ask the project's owner or your server's owner."
 
-    // MARK: A stopped move between shared projects (issue #81)
-    case stoppedMoveTitle = "Dayline stopped a move between shared projects."
-    /// The words the app's AccountUnlock catalog has for a move that fails while it runs.
+    // MARK: A move between shared projects that may be incomplete (issue #81)
+    /// Also said when the move or its undo has an unknown outcome, so it doesn't say who stopped it.
+    case stoppedMoveTitle = "A move between shared projects may be incomplete."
+    /// Never says that nothing was deleted: a deletion without an answer may have reached the
+    /// server. The app's AccountUnlock catalog has other words for a move that fails while it runs.
     case stoppedMoveDetail =
-        "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again."
+        "The task may be in both projects, or one copy may already be in Trash. Check both projects and Trash before you try the move or undo again."
 
     // MARK: Note drafts and other devices (issue #27)
     /// The notice under the notes while a draft and a newer saved version both wait.

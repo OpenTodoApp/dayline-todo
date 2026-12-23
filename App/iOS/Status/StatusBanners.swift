@@ -384,9 +384,9 @@ struct RestoreAccessNoticeBanner: View {
     }
 }
 
-/// Dayline stopped a move between two shared projects before it deleted the originals, so the
-/// task may be in both (issue #81). Names no task or project; shows until Dismiss, also after a
-/// relaunch.
+/// A move between two shared projects, or its undo, was stopped or has an unknown outcome, so the
+/// task may be in both, or one copy already in the Trash (issue #81). Names no task or project;
+/// shows until Dismiss, also after a relaunch.
 struct StoppedMoveNoticeBanner: View {
     let dismiss: @MainActor () async -> Void
 
