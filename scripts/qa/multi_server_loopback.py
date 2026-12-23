@@ -10,6 +10,9 @@ same time on 127.0.0.1, on different ports, so user and task IDs really are iden
 API tokens are created after the copy: each server knows only its own. The Swift test signs in
 to both, queues offline edits, reopens the accounts and reconnects one after the other.
 It also checks an offline Quick Add and completion on a second client, then revokes one token.
+A second test keeps one account open and checks the other one, which is not (issue #60): tasks from
+Siri and the share sheet with reminders off, one plan for the time reminders of both with identical
+IDs, the notification buttons, and a revoked token. Its notification centre is in memory.
 With --recurrence, server A runs a day ahead of the client calendar for completion and skip.
 They repair a split across a two-year interval, then recover a lost completion reply for a split weekly series and an annual one.
 No token, cookie or password is printed. The servers and their data are removed.
@@ -150,8 +153,11 @@ def provision(browser, port):
         "token": token("Dayline"),
         "renewalToken": token("Dayline renewal"),
         "auditToken": token("Audit"),
+        "captureToken": token("Dayline capture"),
     }
-    created["tokenID"] = token_ids(browser, port)["Dayline"]
+    ids = token_ids(browser, port)
+    created["tokenID"] = ids["Dayline"]
+    created["captureTokenID"] = ids["Dayline capture"]
     created["cookie"] = browser.cookie_header()
     return created
 
@@ -197,13 +203,15 @@ def run(binary, folder, skip_build, second_binary=None, recurrence=False):
             }, status=201)["id"]
             if not all((series, relative_series, root, piece, long_root, long_piece)):
                 raise RuntimeError("The test series was not created")
+        # Only on A, beside its default workspace: new tasks go to its Inbox while B is open.
+        workspace = browser.request(ports[0], "POST", "workspaces", {"name": "Side"}, status=201)["id"]
         fixture = folder / "fixture.json"
         with fixture.open("x", encoding="utf-8") as handle:
             os.fchmod(handle.fileno(), 0o600)
             json.dump({
                 "user": user, "task": task, "title": SEEDED_TITLE, "series": series,
                 "relativeSeries": relative_series, "root": root, "piece": piece,
-                "longRoot": long_root, "longPiece": long_piece,
+                "longRoot": long_root, "longPiece": long_piece, "workspace": workspace,
                 "a": provision(browser, ports[0]), "b": provision(browser, ports[1]),
             }, handle)
         command = [
@@ -217,11 +225,16 @@ def run(binary, folder, skip_build, second_binary=None, recurrence=False):
             command, cwd=ROOT, check=True, timeout=1200, env=dict(os.environ, **{FIXTURE_VARIABLE: str(fixture)}),
         )
         # Distinguishes success from a skipped suite or a filter that matches no test.
-        result = folder / "fixture.json.result"
-        expected = b"passed-with-split-series" if recurrence else b"passed"
-        if not result.is_file() or result.read_bytes() != expected:
-            raise RuntimeError("The Swift test did not complete the two-server run")
+        results = {
+            "fixture.json.result": b"passed-with-split-series" if recurrence else b"passed",
+            "fixture.json.closed-account.result": b"passed",
+        }
+        for name, expected in results.items():
+            result = folder / name
+            if not result.is_file() or result.read_bytes() != expected:
+                raise RuntimeError("The Swift tests did not complete the two-server run")
         print("Two-server isolation, offline Quick Add and completion, reconnect and token revocation passed.")
+        print("Capture and sharing into the workspace of an account that is not open, and reminders of both, passed.")
         if recurrence:
             print("Weekly and biennial split repairs, leap-year projection, lost reply, retry, Undo, and cross-zone skip and completion passed.")
 
