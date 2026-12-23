@@ -17,8 +17,9 @@ import AppKit
 /// sits at those insets. On the Mac the text view was centred in the line's minimum
 /// height, below the placeholder.
 ///
-/// Quick Add is drawn in a real window (iPhone and Mac), in its popover layout, which puts
-/// the title editor 20 points from the top and leading edges.
+/// Quick Add is drawn in a real window (iPhone, iPad and Mac), in its popover layout, which
+/// puts the title editor 20 points from the top and leading edges. iPhone and iPad also draw
+/// the form between the rows of a project, in a list as there.
 @MainActor
 @Suite("Quick Add title layout", .serialized)
 struct QuickAddTitleLayoutTests {
@@ -33,13 +34,29 @@ struct QuickAddTitleLayoutTests {
         #expect(abs(start.x - (Self.editorOrigin.x + insets.leading)) < 0.5, "Start of the first line: \(start.x)")
     }
 
-    @Test("Typed text starts where the empty title's placeholder does", arguments: TextSize.allCases)
-    func typedTextStaysOnThePlaceholderLine(_ size: TextSize) async throws {
+    /// Two and three lines at the largest text size. Which of them moved the title depended on
+    /// the chips' height, which is not the same on iPhone and iPad: the shorter one did on
+    /// iPad, the longer one on iPhone.
+    nonisolated private static let titles = ["Water the herbs", "Water the herbs in the garden"]
+
+    @Test("Typed text starts where the empty title's placeholder does", arguments: TextSize.allCases, titles)
+    func typedTextStaysOnThePlaceholderLine(_ size: TextSize, _ title: String) async throws {
         let empty = try await firstCharacterOrigin(size: size, title: "")
-        let typed = try await firstCharacterOrigin(size: size, title: "Water the herbs")
+        let typed = try await firstCharacterOrigin(size: size, title: title)
         #expect(abs(empty.y - typed.y) < 0.5)
         #expect(abs(empty.x - typed.x) < 0.5)
     }
+
+    #if os(iOS)
+    // The Mac's inline title is a plain text field.
+    @Test("Typed text stays on its line between the rows of a project", arguments: TextSize.allCases, titles)
+    func typedTextStaysOnItsLineInAList(_ size: TextSize, _ title: String) async throws {
+        let empty = try await firstCharacterOrigin(size: size, title: "", style: .inline)
+        let typed = try await firstCharacterOrigin(size: size, title: title, style: .inline)
+        #expect(abs(empty.y - typed.y) < 0.5)
+        #expect(abs(empty.x - typed.x) < 0.5)
+    }
+    #endif
 
     // MARK: Drawing
 
@@ -57,16 +74,24 @@ struct QuickAddTitleLayoutTests {
     /// Where the title's text view draws its first character, in the window's coordinates
     /// (points from the top leading corner): the text view's position plus its text
     /// container's inset and line fragment padding.
-    private func firstCharacterOrigin(size: TextSize, title: String) async throws -> CGPoint {
+    private func firstCharacterOrigin(
+        size: TextSize, title: String, style: QuickAddView.Style = .popover
+    ) async throws -> CGPoint {
         let repository = FixtureRepository()
         let lists = TaskLists(repository: repository)
         let model = QuickAddModel(
             repository: repository, projects: lists.projects, store: InMemoryQuickAddDraftStore())
         model.present(in: .inbox)
         model.title = title
-        let content = QuickAddView(model: model, style: .popover)
+        let form = QuickAddView(model: model, style: style)
             .environment(\.quickAddFocusesTitle, false)
             .dynamicTypeSize(size.dynamicTypeSize)
+        if style == .inline {
+            let list = List { form.padding(12) }.listStyle(.plain)
+            return try await TitleWindow.firstCharacterOrigin(of: list, size: size, title: title)
+        }
+        let content =
+            form
             .frame(width: 400, alignment: .topLeading)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         return try await TitleWindow.firstCharacterOrigin(of: content, size: size, title: title)
