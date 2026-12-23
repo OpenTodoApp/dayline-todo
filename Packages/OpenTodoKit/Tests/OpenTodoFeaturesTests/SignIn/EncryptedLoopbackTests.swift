@@ -516,7 +516,7 @@ struct EncryptedLoopbackTests {
         try await device.repository.perform(.create(id: .generate(), task: task))
         let created = await device.engine.sync()
         try #require(created.outcome == .completed)
-        for step in 0..<4 {
+        for step in 0..<5 {
             let current = try #require(try await device.database.task(task.id))
             switch step {
             case 0:
@@ -526,6 +526,10 @@ struct EncryptedLoopbackTests {
                 try await device.repository.perform(change)
             case 1: try await device.repository.setKeepsOpenSubtasks(true)
             case 2: try await device.repository.setShowsOthersTasks(false)
+            case 4:
+                let entry = try #require(AppLinkEntry("obsidian:open"))
+                try await device.repository.changeAppLinks(.allow(entry))
+                try await device.repository.changeAppLinks(.stopAsking(entry))
             default:
                 try await device.repository.perform(.addLocationReminder(to: current, kind: .arrive, at: Date()))
             }
@@ -538,11 +542,18 @@ struct EncryptedLoopbackTests {
             try #require(pull.outcome == .completed)
             let received = try #require(try await peer.database.task(task.id))
             try #require(received.title == title)
-            try #require(received.serverFacts.recurrence == "every 2 weeks on friday")
+            let day = try #require(received.due?.date)
+            try #require(day.isoWeekday == 5)
+            try #require(received.serverFacts.recurrence == "every 2 weeks")
             if step == 1 || step == 2 {
                 let field = step == 1 ? "complete_subtasks" : "today_assignees"
                 let register = try await peer.database.read { try $0.fieldRegister(UserPreferences.entity, field: field) }
                 try #require(register?.value == JSONCoding.encode(step == 1 ? "keep" : "mine"))
+            }
+            if step == 4 {
+                let links = try await peer.repository.currentAppLinks()
+                #expect(links.entries.map(\.scheme) == ["obsidian"])
+                #expect(links.trusted.isEmpty)
             }
             if step == 3 {
                 let reminders = try await peer.database.read { try $0.reminders(ofTask: task.id) }

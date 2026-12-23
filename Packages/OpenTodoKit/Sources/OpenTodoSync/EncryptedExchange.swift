@@ -36,7 +36,8 @@ package struct EncryptedExchange: Sendable {
                 ("place", "name"), ("place", "address"), ("time_entry", "note"), ("view", "name"), ("view", "query"):
                 self = .text
             case ("user_prefs", "priority_name_1"), ("user_prefs", "priority_name_2"),
-                ("user_prefs", "priority_name_3"), ("user_prefs", "priority_name_4"):
+                ("user_prefs", "priority_name_3"), ("user_prefs", "priority_name_4"),
+                ("user_prefs", "app_link_schemes"):
                 self = .text
             case ("task", let field) where field.hasPrefix("fields.") && field.count > 7:
                 self = .custom
@@ -133,7 +134,8 @@ package struct EncryptedExchange: Sendable {
         case "task":
             switch (op.field, op.value) {
             case ("estimate_minutes", .number(let n)): return integer(n, in: 1...10080)
-            case ("estimate_minutes", .null), ("span", .bool), ("recurrence", .null),
+            case ("skipped", .bool), ("skipped", .null), ("estimate_minutes", .null), ("span", .bool),
+                ("recurrence", .null),
                 ("series_id", .null), ("completed_by", .null), ("energy", .null):
                 return true
             case ("recurrence", .string(let rule)):
@@ -166,11 +168,6 @@ package struct EncryptedExchange: Sendable {
         case ("today_sort_dir", .string(let v)), ("upcoming_sort_dir", .string(let v)):
             return ["", "asc", "desc"].contains(v)
         case ("today_manual_order", .array(let ids)): return ids.count <= 500 && ids.allSatisfy(identifier)
-        case ("app_link_schemes", .array(let schemes)):
-            return schemes.count <= 20 && schemes.allSatisfy { item in
-                guard case .string(let s) = item, identifier(item) else { return false }
-                return s.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || [43, 45, 46, 58].contains($0) }
-            }
         default: return false
         }
     }

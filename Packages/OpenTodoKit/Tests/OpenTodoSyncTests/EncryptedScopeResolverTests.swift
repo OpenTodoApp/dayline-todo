@@ -428,27 +428,29 @@ struct EncryptedScopeResolverTests {
             op("user_prefs", "me", "complete_subtasks", .string("keep")),
             op("user_prefs", "me", "today_assignees", .string("mine")),
             op("user_prefs", "me", "today_manual_order", .array([.string("x")])),
-            op("user_prefs", "me", "app_link_schemes", .array([.string("obsidian:open")])),
+            create("task", "t"), op("task", "t", "project_id", .null), op("task", "t", "skipped", .bool(true)),
             op("reminder", "r", "task_id", .string("shared-task")),
             op("reminder", "r", "kind", .string("absolute")),
             op("reminder", "r", "fire_at", .number(1000)),
         ]
         let name = op("user_prefs", "me", "priority_name_2", .string("Private priority"))
-        let request = SyncRequest(device: "test", cursor: 0, ops: plain + [name])
+        let list = op("user_prefs", "me", "app_link_schemes", .string(#"["obsidian:open"]"#))
+        let request = SyncRequest(device: "test", cursor: 0, ops: plain + [name, list])
         let resolution = try resolve(request.ops, known)
         #expect(request.ops.allSatisfy { resolution.decision(for: $0) == .personal })
         let sent = try exchange.sending(request) { _ in .personal }
-        #expect(Array(sent.ops.dropLast()) == plain)
-        let sealed = try #require(sent.ops.last)
-        #expect(sealed.value != name.value)
-        #expect(try exchange.openValue(sealed) == name)
+        #expect(Array(sent.ops.dropLast(2)) == plain)
+        for (sealed, original) in zip(sent.ops.suffix(2), [name, list]) {
+            #expect(sealed.value != original.value)
+            #expect(try exchange.openValue(sealed) == original)
+        }
         #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
             try exchange.sending(request) { _ in .shared }
         }
         for bad in [
             op("user_prefs", "me", "future_field", .string("Secret")),
             op("user_prefs", "me", "today_assignees", .string("Secret")),
-            op("user_prefs", "me", "app_link_schemes", .array([.string("mail://private")])),
+            op("task", "t", "skipped", .string("Secret")),
             op("reminder", "r", "kind", .string("unrecognized")),
             op("reminder", "r", "fire_at", .string("Secret")),
             op("comment", "c", "mentions", .array([.string("enc:v1:data")])),

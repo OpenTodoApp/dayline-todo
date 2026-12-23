@@ -53,7 +53,7 @@ Displayed text never carries an app's real address as its link. It carries `open
 
 ## Encrypted accounts
 
-The field is content, so it is encrypted on an end-to-end encrypted account. While `EncryptedWriteGuard` refuses `user_prefs`, the list can be read when it is readable but not changed: Settings says so and turns off adding and removing. The section asks the guard, so it becomes editable by itself once the guard and the encrypted transport support the field. **Don't ask again** is local and works either way.
+An end-to-end encrypted account sends the entire JSON string as encrypted content. An unlocked client can edit the list. **Don't ask again** stays on this device for this account, even when the list syncs to another device.
 
 ## Tests
 

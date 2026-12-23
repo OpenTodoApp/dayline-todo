@@ -27,7 +27,7 @@ struct AppLinksSettingsSection: View {
             }
             if !model.settings.isEditable {
                 // The account's list still shows and applies (``EncryptedSession``).
-                EncryptedSession.unsupportedChange
+                Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
                     .font(.footnote)
                     .foregroundStyle(.secondaryText)
                     .accessibilityIdentifier("settings-app-links-unavailable")
