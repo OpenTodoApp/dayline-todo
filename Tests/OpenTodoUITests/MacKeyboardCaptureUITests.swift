@@ -201,14 +201,16 @@ final class MacKeyboardCaptureUITests: XCTestCase {
         }
         let target = language.formTarget + (project ?? language.inbox)
         waitForText("Beta", of: "capture-destination", in: app, file: file, line: line)
-        waitForText(target, of: "quick-add-target", in: app, file: file, line: line)
-        waitForText(language.formDate + language.name(of: day), of: "quick-add-date", in: app, file: file, line: line)
+        waitForExactText(target, of: "quick-add-target", in: app, file: file, line: line)
+        waitForExactText(
+            language.formDate + language.name(of: day), of: "quick-add-date", in: app, file: file, line: line)
 
         let text = language.title + " " + (typed == .today ? language.typedToday : language.typedTomorrow)
         app.typeText(text)
         waitForValue(text, of: title, "The typed text is in the title", file: file, line: line)
-        waitForText(language.formDate + language.name(of: typed), of: "quick-add-date", in: app, file: file, line: line)
-        waitForText(target, of: "quick-add-target", in: app, file: file, line: line)
+        waitForExactText(
+            language.formDate + language.name(of: typed), of: "quick-add-date", in: app, file: file, line: line)
+        waitForExactText(target, of: "quick-add-target", in: app, file: file, line: line)
         waitForText("Beta", of: "capture-destination", in: app, file: file, line: line)
 
         app.pressKey(.return, modifierFlags: [])
@@ -409,18 +411,43 @@ final class MacKeyboardCaptureUITests: XCTestCase {
         return Dictionary(grouping: shown, by: { $0.identifier }).mapValues { row in row.map { $0.label } }
     }
 
-    /// Waits until the control says `text`. Which of the three holds it depends on the element the
-    /// Mac makes of the control.
+    /// Waits until the control says `text`, alone or with more: the destination can add the
+    /// server's workspace.
     @MainActor
     private func waitForText(
         _ text: String, of identifier: String, in app: XCUIApplication, file: StaticString, line: UInt
     ) {
+        waitForTexts(of: identifier, "“\(text)”", in: app, file: file, line: line) { shown in
+            shown.contains { $0.contains(text) }
+        }
+    }
+
+    /// Waits until the control says `text` and nothing else. A name or a symbol without the words
+    /// that explain it ("Launch", "move") is what VoiceOver would read of a control that lost its
+    /// label.
+    @MainActor
+    private func waitForExactText(
+        _ text: String, of identifier: String, in app: XCUIApplication, file: StaticString, line: UInt
+    ) {
+        waitForTexts(of: identifier, "only “\(text)”", in: app, file: file, line: line) { shown in
+            !shown.isEmpty && shown.allSatisfy { $0 == text }
+        }
+    }
+
+    /// What the control says is in its label, its title or its value, depending on the element the
+    /// Mac makes of it. `matches` gets those that are not empty.
+    @MainActor
+    private func waitForTexts(
+        of identifier: String, _ what: String, in app: XCUIApplication, file: StaticString, line: UInt,
+        _ matches: ([String]) -> Bool
+    ) {
         let control = element(identifier, in: app)
         var shown: [String] = []
-        waitUntil("\(identifier) says “\(text)”, last read: \(shown)", in: app, file: file, line: line) {
+        waitUntil("\(identifier) says \(what), last read: \(shown)", in: app, file: file, line: line) {
+            shown = []
             guard control.exists, let read = try? control.snapshot() else { return false }
-            shown = [read.label, read.title, read.value as? String ?? ""]
-            return shown.contains { $0.contains(text) }
+            shown = [read.label, read.title, read.value as? String ?? ""].filter { !$0.isEmpty }
+            return matches(shown)
         }
     }
 

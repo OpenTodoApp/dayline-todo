@@ -737,9 +737,20 @@ struct QuickAddView: View {
             .font(.subheadline.weight(.medium))
             .frame(minHeight: ControlMetrics.height)
             .contentShape(.rect)
+            #if os(macOS)
+            // Otherwise the Mac makes a menu button of the symbol, the name and the chevron each.
+            .accessibilityElement(children: .ignore)
+            #endif
         }
         .menuStyle(.button)
+        #if os(macOS)
+        // Not borderless, which makes an `NSPopUpButton` of the menu. That one loses the label
+        // below, for example when the form is enabled again after a change of server. VoiceOver
+        // then read its own title and symbol, "Launch, move", without "Add to" (issue #59).
+        .buttonStyle(.plain)
+        #else
         .buttonStyle(.borderless)
+        #endif
         .tint(Color.primary)
         .accessibilityLabel(Text("Add to: \(targetName)", tableName: "QuickAdd"))
         // Voice Control: the name as shown ("Inbox"), then the menu's title (issue #413).
