@@ -407,7 +407,17 @@ struct SharedTextApproval: Sendable {
         return names
     }
 
-    /// The caller is still in the transaction that changed the row and enqueued its ops.
+    /// Repeat the entire check inside the write transaction, before queuing anything.
+    /// The pending operations participate in the lookup of the previous repeat rule.
+    /// After enqueueing, that lookup would see our own change and reject the approval.
+    func validate(_ change: Change, in tx: any LocalStoreTransaction) throws {
+        guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
+            change.command.id == confirmed.commandID,
+            try Self.request(change, gate: gate, in: tx) == confirmed
+        else { throw SharedDisclosureError.changed }
+    }
+
+    /// The caller is still in the transaction that validated the change and enqueued its ops.
     /// Any disagreement rolls back both. Never authorize older operations for this entity.
     func record(
         _ change: Change, queued: [PendingOp], at date: Date, in tx: any LocalStoreTransaction
@@ -415,10 +425,7 @@ struct SharedTextApproval: Sendable {
         // A date change can also move a personal reminder. It belongs in the transaction and
         // the upload, never in the consent for the shared task.
         let covered = queued.filter { $0.entity.kind != .reminder }
-        guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
-            change.command.id == confirmed.commandID,
-            try Self.request(change, gate: gate, in: tx) == confirmed,
-            covered.count == confirmed.contentRevision.count
+        guard change.command.id == confirmed.commandID, covered.count == confirmed.contentRevision.count
         else { throw SharedDisclosureError.changed }
         var writes = Dictionary(confirmed.contentRevision.map { ($0.field, $0) }, uniquingKeysWith: { a, _ in a })
         guard writes.count == covered.count else { throw SharedDisclosureError.changed }

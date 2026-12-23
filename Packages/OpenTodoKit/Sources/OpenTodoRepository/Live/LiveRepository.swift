@@ -1341,6 +1341,7 @@ public actor LiveRepository: Repository {
                 command: resolved, previous: current, updated: plan.updated,
                 previousComment: try resolved.commentID.flatMap { try tx.comment($0) },
                 updatedComment: plan.comments.first, ops: plan.ops)
+            try approval?.validate(change, in: tx)
             let approved: Set<EntityRef> = approval == nil ? [] : [change.entity]
             #else
             let approved: Set<EntityRef> = []
@@ -1629,6 +1630,7 @@ public actor LiveRepository: Repository {
                         updated: plan.updated,
                         previousComment: try inverse.commentID.flatMap { try tx.comment($0) },
                         updatedComment: plan.comments.first, ops: plan.ops)
+                    try approval?.validate(change, in: tx)
                     let approved: Set<EntityRef> =
                         approval == nil && !deletesAttemptedCreation ? [] : [change.entity]
                     #else
