@@ -25,7 +25,7 @@ Puoi dire a Siri «Aggiungi un’attività a Dayline». Usa queste azioni anche 
 
 Con più account, **Aggiungi attività** senza un progetto usa **Predefinito per le nuove attività**, anche quando è aperto un altro account. Lo imposti in **Elenchi combinati**, nel menu **Nuova attività**. Se resta un solo account, trovi la destinazione predefinita impostata in precedenza in **Impostazioni** › **Aggiunta rapida**. Se non è più disponibile, scegli lì una casella In arrivo o **Chiedi ogni volta**. Un account crittografato non può essere la destinazione predefinita. Se quella destinazione non è disponibile, Dayline ti chiede quale casella In arrivo intendi o non aggiunge nulla. Lo stesso vale se non ne hai impostata una e non è chiaro quale casella In arrivo intendi. Dayline non ne sceglie mai un’altra al suo posto.
 
-Su iPhone e iPad, Siri può nominare le caselle In arrivo disponibili solo mentre Dayline è in primo piano sul dispositivo sbloccato. Per un’automazione, imposta una destinazione predefinita o scegli un progetto nell’azione. Il progetto deve appartenere all’account aperto. Un’attività per un account che non è aperto resta salvata su questo dispositivo finché quell’account non viene sincronizzato.
+Su iPhone e iPad, Siri può nominare le caselle In arrivo disponibili solo mentre Dayline è in primo piano sul dispositivo sbloccato. Per un’automazione, imposta una destinazione predefinita o scegli un progetto nell’azione. Il progetto deve appartenere all’account aperto. Un’attività per un account che non è aperto resta salvata su questo dispositivo finché quell’account non viene sincronizzato. Se nel frattempo lo spazio di lavoro è stato eliminato, le attività da Siri, Comandi Rapidi o altre app potrebbero essere in attesa di un’altra casella In arrivo. Apri allora quell’account e guarda in **Controlla attività condivisa** sotto **Impostazioni** › **Account e server**. Un’attività che il server ha già accettato appare in un’altra casella In arrivo di quell’account.
 
 ## Salva da altre app
 
@@ -40,7 +40,7 @@ Se manca un’attività dopo aver sbloccato l’account, in **Impostazioni** ›
 
 ## Attività salvate prima della crittografia
 
-Se hai attivato la crittografia end-to-end solo in seguito, su questo dispositivo potrebbero essere ancora in attesa attività salvate in precedenza da altre app. Dayline non le aggiunge da solo. Il loro testo resta non crittografato nella cartella che Dayline condivide con le sue estensioni finché non le aggiungi, le scarti o esci dall’account.
+Se hai attivato la crittografia end-to-end solo in seguito, su questo dispositivo potrebbero essere ancora in attesa attività salvate in precedenza da altre app o aggiunte con Siri o Comandi Rapidi. Dayline non le aggiunge da solo. Il loro testo resta non crittografato nella cartella che Dayline condivide con le sue estensioni finché non le aggiungi, le scarti o esci dall’account.
 
 Sblocca l’account e apri **Impostazioni** › **Account e server**. Controlla il testo in **Controlla attività condivisa**, poi scegli **Salva in In arrivo** o **Scarta…**. Ciò che modifichi lì resta solo in memoria. Salvalo prima che l’account si blocchi e prima di cambiare server o uscire da Dayline.
 

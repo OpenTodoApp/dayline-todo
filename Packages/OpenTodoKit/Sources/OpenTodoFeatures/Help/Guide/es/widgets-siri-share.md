@@ -25,7 +25,7 @@ Puedes decirle a Siri «Añadir una tarea a Dayline». Usa también las acciones
 
 Con varias cuentas, **Añadir tarea** sin proyecto usa **Por omisión para tareas nuevas**, aunque esté abierta otra cuenta. Se configura en **Listas combinadas**, en el menú **Nueva tarea**. Si solo queda una cuenta, encuentras el destino por omisión que configuraste antes en **Ajustes** › **Añadido rápido**. Si ya no está disponible, elige allí una Entrada o **Preguntar cada vez**. Una cuenta cifrada no puede ser el destino por omisión. Si ese destino no está disponible, Dayline te pregunta a qué Entrada te refieres o no añade nada. Lo mismo ocurre si no has configurado ninguno y no está claro a qué Entrada te refieres. Dayline nunca elige otra Entrada en su lugar.
 
-En el iPhone y el iPad, Siri solo puede nombrar las Entradas disponibles mientras Dayline está en primer plano en el dispositivo desbloqueado. Para una automatización, configura un destino por omisión o elige un proyecto en la acción. El proyecto tiene que ser de la cuenta abierta. Una tarea para una cuenta que no está abierta queda guardada en este dispositivo hasta que esa cuenta se sincronice.
+En el iPhone y el iPad, Siri solo puede nombrar las Entradas disponibles mientras Dayline está en primer plano en el dispositivo desbloqueado. Para una automatización, configura un destino por omisión o elige un proyecto en la acción. El proyecto tiene que ser de la cuenta abierta. Una tarea para una cuenta que no está abierta queda guardada en este dispositivo hasta que esa cuenta se sincronice. Si entretanto se ha eliminado el espacio de trabajo, puede que las tareas de Siri, Atajos u otras apps estén esperando otra Entrada. Abre entonces esa cuenta y mira en **Revisar tarea compartida**, dentro de **Ajustes** › **Cuenta y servidor**. Una tarea que el servidor ya haya aceptado aparece en otra Entrada de esa cuenta.
 
 ## Guarda desde otras apps
 
@@ -40,7 +40,7 @@ Si falta alguna tarea después de desbloquear la cuenta, en **Ajustes** › **Cu
 
 ## Tareas guardadas antes del cifrado
 
-Si activaste el cifrado de extremo a extremo más tarde, puede que en este dispositivo sigan en espera tareas que guardaste antes desde otras apps. Dayline no las añade por su cuenta. Su texto permanece sin cifrar en la carpeta que Dayline comparte con sus extensiones hasta que las añadas o las descartes, o cierres sesión.
+Si activaste el cifrado de extremo a extremo más tarde, puede que en este dispositivo sigan en espera tareas que guardaste antes desde otras apps o añadiste con Siri o Atajos. Dayline no las añade por su cuenta. Su texto permanece sin cifrar en la carpeta que Dayline comparte con sus extensiones hasta que las añadas o las descartes, o cierres sesión.
 
 Desbloquea la cuenta y abre **Ajustes** › **Cuenta y servidor**. Comprueba el texto en **Revisar tarea compartida** y elige **Guardar en la Entrada** o **Descartar…**. Lo que edites ahí se queda solo en la memoria. Guárdalo antes de que se bloquee la cuenta, de cambiar de servidor o de salir de Dayline.
 

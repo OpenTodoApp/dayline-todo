@@ -25,7 +25,7 @@ Você pode dizer “Adicionar uma tarefa ao Dayline” à Siri. Use as ações t
 
 Com várias contas, **Adicionar Tarefa** sem um projeto usa **Padrão para Novas Tarefas**, mesmo quando outra conta está aberta. Você o define em **Listas Combinadas**, no menu **Nova Tarefa**. Se restar só uma conta, o padrão definido antes fica em **Ajustes** › **Adição Rápida**. Se ele não estiver mais disponível, escolha ali uma Entrada ou **Perguntar Sempre**. Uma conta criptografada não pode ser o padrão. Se o padrão não estiver disponível, o Dayline pergunta qual Entrada você quer ou não adiciona nada. O mesmo acontece se você não definiu um padrão e não está claro qual Entrada você quer. O Dayline nunca escolhe outra Entrada no lugar.
 
-No iPhone e no iPad, a Siri só consegue dizer os nomes das Entradas disponíveis enquanto o Dayline está em primeiro plano no dispositivo desbloqueado. Para uma automação, defina um padrão ou escolha um projeto na ação. O projeto precisa ser da conta aberta. Uma tarefa para uma conta que não está aberta fica salva neste dispositivo até essa conta ser sincronizada.
+No iPhone e no iPad, a Siri só consegue dizer os nomes das Entradas disponíveis enquanto o Dayline está em primeiro plano no dispositivo desbloqueado. Para uma automação, defina um padrão ou escolha um projeto na ação. O projeto precisa ser da conta aberta. Uma tarefa para uma conta que não está aberta fica salva neste dispositivo até essa conta ser sincronizada. Se o espaço de trabalho tiver sido apagado nesse meio-tempo, tarefas da Siri, do app Atalhos ou de outros apps podem estar à espera de outra Entrada. Nesse caso, abra essa conta e veja **Revisar Tarefa Compartilhada** em **Ajustes** › **Conta e Servidor**. Uma tarefa que o servidor já aceitou aparece em outra Entrada dessa conta.
 
 ## Salve de outros apps
 
@@ -40,7 +40,7 @@ Se faltar uma tarefa depois de desbloquear a conta, veja em **Ajustes** › **Co
 
 ## Tarefas salvas antes da criptografia
 
-Se você só ativou a criptografia de ponta a ponta mais tarde, tarefas que já tinha salvado de outros apps ainda podem estar em espera neste dispositivo. O Dayline não as adiciona por conta própria. O texto delas fica sem criptografia na pasta que o Dayline compartilha com suas extensões até você adicioná-las, descartá-las ou sair da conta.
+Se você só ativou a criptografia de ponta a ponta mais tarde, tarefas que já tinha salvado de outros apps ou adicionado com a Siri ou o app Atalhos ainda podem estar em espera neste dispositivo. O Dayline não as adiciona por conta própria. O texto delas fica sem criptografia na pasta que o Dayline compartilha com suas extensões até você adicioná-las, descartá-las ou sair da conta.
 
 Desbloqueie a conta e abra **Ajustes** › **Conta e Servidor**. Confira o texto em **Revisar Tarefa Compartilhada** e escolha **Salvar na Entrada** ou **Descartar…**. O que você editar ali fica só na memória. Salve antes que a conta seja bloqueada e antes de trocar de servidor ou encerrar o Dayline.
 

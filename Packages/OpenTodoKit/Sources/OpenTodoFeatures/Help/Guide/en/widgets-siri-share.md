@@ -25,7 +25,7 @@ You can say “Add a task to Dayline” to Siri. Use the actions in your own sho
 
 With several accounts, **Add Task** without a project uses **Default for New Tasks**, even while another account is open. You set it in **Combined Lists**, in the **New Task** menu. If only one account is left, you'll find a default you set earlier under **Settings** › **Quick Add**. If it isn't available any more, choose an Inbox or **Ask Every Time** there. An encrypted account can't be the default. If the default isn't available, Dayline asks which Inbox you mean or adds nothing. The same goes if you haven't set one and it isn't clear which Inbox you mean. Dayline never picks another Inbox instead.
 
-On iPhone and iPad, Siri can name the Inboxes to choose from only while Dayline is in front on the unlocked device. For an automation, set a default or choose a project in the action. The project has to belong to the account that is open. A task for an account that isn't open is saved on this device until that account syncs.
+On iPhone and iPad, Siri can name the Inboxes to choose from only while Dayline is in front on the unlocked device. For an automation, set a default or choose a project in the action. The project has to belong to the account that is open. A task for an account that isn't open is saved on this device until that account syncs. If the workspace has been deleted by then, tasks from Siri, Shortcuts or other apps may be waiting for another Inbox. Open that account and look for **Review Shared Task** under **Settings** › **Account & Server**. A task the server has already accepted appears in another Inbox of that account.
 
 ## Save from other apps
 
@@ -40,7 +40,7 @@ If a task is missing after you unlock the account, **Settings** › **Account & 
 
 ## Saved before encryption
 
-If you turned on end-to-end encryption later, tasks you saved from other apps before that may still be waiting on this device. Dayline doesn't add them by itself. Their text stays unencrypted in the folder Dayline shares with its extensions until you add or discard them, or sign out.
+If you turned on end-to-end encryption later, tasks you saved from other apps or added with Siri or Shortcuts before that may still be waiting on this device. Dayline doesn't add them by itself. Their text stays unencrypted in the folder Dayline shares with its extensions until you add or discard them, or sign out.
 
 Unlock the account and open **Settings** › **Account & Server**. Check the text under **Review Shared Task**, then choose **Save to Inbox** or **Discard…**. Your edits are kept only in memory, so save them before the account locks, you switch servers or quit Dayline.
 

@@ -25,7 +25,7 @@ Je kunt tegen Siri zeggen: “Voeg een taak toe aan Dayline”. Gebruik de actie
 
 Bij meerdere accounts gebruikt **Voeg taak toe** zonder project de **Standaard voor nieuwe taken**, ook als er een ander account open is. Je stelt die in bij **Gecombineerde lijsten**, in het menu **Nieuwe taak**. Is er nog maar één account over, dan vind je een eerder ingestelde standaard onder **Instellingen** › **Snel toevoegen**. Is die niet meer beschikbaar, kies daar dan een Inbox of **Vraag elke keer**. Een versleuteld account kan niet de standaard zijn. Is de standaard niet beschikbaar, dan vraagt Dayline welke Inbox je bedoelt of wordt er niets toegevoegd. Dat geldt ook als je geen standaard hebt ingesteld en niet duidelijk is welke Inbox je bedoelt. Dayline kiest nooit zelf een andere Inbox.
 
-Op iPhone en iPad kan Siri de mogelijke Inboxen alleen noemen terwijl Dayline op het ontgrendelde apparaat op de voorgrond staat. Stel voor een automatisering een standaard in of kies in de actie een project. Het project moet bij het geopende account horen. Een taak voor een account dat niet open is, blijft op dit apparaat bewaard totdat dat account synchroniseert.
+Op iPhone en iPad kan Siri de mogelijke Inboxen alleen noemen terwijl Dayline op het ontgrendelde apparaat op de voorgrond staat. Stel voor een automatisering een standaard in of kies in de actie een project. Het project moet bij het geopende account horen. Een taak voor een account dat niet open is, blijft op dit apparaat bewaard totdat dat account synchroniseert. Is de werkruimte intussen verwijderd, dan wachten taken van Siri, Opdrachten of andere apps mogelijk op een andere Inbox. Open dan dat account en kijk bij **Controleer gedeelde taak** onder **Instellingen** › **Account en server**. Een taak die de server al heeft geaccepteerd, verschijnt in een andere Inbox van dat account.
 
 ## Bewaar vanuit andere apps
 
@@ -40,7 +40,7 @@ Ontbreekt er een taak nadat je je account hebt ontgrendeld? Onder **Instellingen
 
 ## Bewaard vóór de versleuteling
 
-Heb je end-to-end-versleuteling pas later ingeschakeld, dan kunnen op dit apparaat nog taken wachten die je eerder vanuit andere apps hebt bewaard. Dayline voegt ze niet uit zichzelf toe. Hun tekst blijft onversleuteld in de map die Dayline met zijn extensies deelt, totdat je ze toevoegt of weggooit of uitlogt.
+Heb je end-to-end-versleuteling pas later ingeschakeld, dan kunnen op dit apparaat nog taken wachten die je eerder vanuit andere apps hebt bewaard of met Siri of Opdrachten hebt toegevoegd. Dayline voegt ze niet uit zichzelf toe. Hun tekst blijft onversleuteld in de map die Dayline met zijn extensies deelt, totdat je ze toevoegt of weggooit of uitlogt.
 
 Ontgrendel het account en open **Instellingen** › **Account en server**. Bekijk de tekst onder **Controleer gedeelde taak** en kies dan **Bewaar in Inbox** of **Gooi weg…**. Wat je daar aanpast, blijft alleen in het geheugen. Bewaar het voordat het account wordt vergrendeld, je van server wisselt of Dayline stopt.
 

@@ -20,6 +20,8 @@ Se o seu servidor estiver atrás do Cloudflare, a conexão passa pelo Cloudflare
 
 Com várias contas, o menu de compartilhamento precisa saber onde pode salvar. Para isso, o Dayline mantém os nomes das suas contas não criptografadas, os espaços de trabalho delas e **Padrão para Novas Tarefas** em uma pasta neste dispositivo que só o Dayline e suas extensões podem ler. Quando a Siri pergunta qual Entrada você quer, ela também recebe esses nomes. Contas criptografadas nunca são citadas pelo nome em nenhum dos dois casos.
 
+Uma tarefa adicionada com a Siri ou o app Atalhos também pode ficar em espera nessa pasta. Isso acontece se a conta dela não estiver aberta e o Dayline não conseguir confirmar a tempo com o servidor que o espaço de trabalho ainda existe. O título da tarefa e a data, se houver, ficam ali sem criptografia até a tarefa ser adicionada à conta ou você sair dessa conta.
+
 ## Contas criptografadas
 
 Se a sua conta usa criptografia de ponta a ponta, o Dayline só mostra as suas tarefas depois que você a desbloqueia. Uma nova sessão começa, por exemplo, quando você encerra e reabre o Dayline ou troca de servidor. O Dayline não salva a sua frase-senha nem a sua chave de recuperação.

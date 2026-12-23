@@ -20,6 +20,8 @@ Si votre serveur est derrière Cloudflare, la connexion passe par Cloudflare. La
 
 Avec plusieurs comptes, la feuille de partage doit savoir où elle peut enregistrer. Pour cela, Dayline conserve les noms de vos comptes non chiffrés, leurs espaces de travail et **Par défaut pour les nouvelles tâches** dans un dossier de cet appareil que seuls Dayline et ses extensions peuvent lire. Quand Siri demande quelle boîte de réception choisir, Siri reçoit aussi ces noms. Les comptes chiffrés ne sont jamais nommés, dans un cas comme dans l’autre.
 
+Une tâche ajoutée avec Siri ou Raccourcis peut elle aussi attendre dans ce dossier. Cela arrive si son compte n’est pas ouvert et que Dayline ne parvient pas à confirmer à temps auprès du serveur que l’espace de travail existe encore. Le titre de la tâche et son éventuelle date y restent alors non chiffrés jusqu’à ce que la tâche soit ajoutée au compte ou que vous vous déconnectiez de ce compte.
+
 ## Comptes chiffrés
 
 Si votre compte utilise le chiffrement de bout en bout, Dayline n’affiche vos tâches qu’après le déverrouillage. Une nouvelle session commence, par exemple, lorsque vous quittez puis rouvrez Dayline ou changez de serveur. Dayline n’enregistre ni votre phrase secrète ni votre clé de secours.

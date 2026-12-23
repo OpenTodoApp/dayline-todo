@@ -25,7 +25,7 @@ Możesz powiedzieć do Siri „Dodaj zadanie w Dayline”. Używaj tych czynnoś
 
 Przy kilku kontach **Dodaj zadanie** bez projektu korzysta z ustawienia **Domyślne miejsce nowych zadań**, nawet gdy otwarte jest inne konto. Znajdziesz je w sekcji **Połączone listy**, w menu **Nowe zadanie**. Jeśli zostało tylko jedno konto, ustawione wcześniej miejsce domyślne znajdziesz w sekcji **Ustawienia** › **Szybkie dodawanie**. Jeśli nie jest już dostępne, wybierz tam Skrzynkę odbiorczą lub **Pytaj za każdym razem**. Zaszyfrowane konto nie może być miejscem domyślnym. Jeśli miejsce domyślne jest niedostępne, Dayline pyta, o którą Skrzynkę odbiorczą chodzi, albo niczego nie dodaje. Tak samo dzieje się, gdy go nie ustawisz i nie wiadomo, o którą Skrzynkę odbiorczą chodzi. Dayline nigdy nie wybiera w zamian innej Skrzynki odbiorczej.
 
-Na iPhonie i iPadzie Siri może wymienić dostępne Skrzynki odbiorcze tylko wtedy, gdy Dayline jest na pierwszym planie na odblokowanym urządzeniu. W przypadku automatyzacji ustaw miejsce domyślne lub wybierz projekt w czynności. Projekt musi należeć do otwartego konta. Zadanie dla konta, które nie jest otwarte, pozostaje zachowane na tym urządzeniu do czasu synchronizacji tego konta.
+Na iPhonie i iPadzie Siri może wymienić dostępne Skrzynki odbiorcze tylko wtedy, gdy Dayline jest na pierwszym planie na odblokowanym urządzeniu. W przypadku automatyzacji ustaw miejsce domyślne lub wybierz projekt w czynności. Projekt musi należeć do otwartego konta. Zadanie dla konta, które nie jest otwarte, pozostaje zachowane na tym urządzeniu do czasu synchronizacji tego konta. Jeśli obszar roboczy został w tym czasie usunięty, zadania z Siri, Skrótów lub innych aplikacji mogą czekać na wybór innej Skrzynki odbiorczej. Otwórz wtedy to konto i w sekcji **Ustawienia** › **Konto i serwer** sprawdź **Przejrzyj wspólne zadanie**. Zadanie, które serwer już przyjął, pojawia się w innej Skrzynce odbiorczej tego konta.
 
 ## Zachowuj z innych aplikacji
 
@@ -40,7 +40,7 @@ Jeśli po odblokowaniu konta brakuje zadania, w sekcji **Ustawienia** › **Kont
 
 ## Zadania zachowane przed szyfrowaniem
 
-Jeśli szyfrowanie end-to-end zostało włączone dopiero później, na tym urządzeniu mogą jeszcze czekać zadania zachowane wcześniej z innych aplikacji. Dayline nie dodaje ich automatycznie. Ich tekst pozostaje niezaszyfrowany w folderze, który Dayline współdzieli ze swoimi rozszerzeniami, dopóki nie dodasz lub nie odrzucisz tych zadań albo się nie wylogujesz.
+Jeśli szyfrowanie end-to-end zostało włączone dopiero później, na tym urządzeniu mogą jeszcze czekać zadania zachowane wcześniej z innych aplikacji lub dodane przez Siri albo Skróty. Dayline nie dodaje ich automatycznie. Ich tekst pozostaje niezaszyfrowany w folderze, który Dayline współdzieli ze swoimi rozszerzeniami, dopóki nie dodasz lub nie odrzucisz tych zadań albo się nie wylogujesz.
 
 Odblokuj konto i otwórz **Ustawienia** › **Konto i serwer**. Sprawdź tekst w sekcji **Przejrzyj wspólne zadanie**, a potem wybierz **Zachowaj w Skrzynce odbiorczej** lub **Odrzuć…**. Wprowadzone tam zmiany pozostają tylko w pamięci. Zachowaj je, zanim konto zostanie zablokowane, zmienisz serwer lub zakończysz Dayline.
 

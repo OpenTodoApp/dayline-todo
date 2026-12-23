@@ -20,6 +20,8 @@ Se il tuo server è dietro Cloudflare, la connessione passa per Cloudflare. Chi 
 
 Con più account, il menu di condivisione deve sapere dove può salvare. Per questo Dayline conserva i nomi dei tuoi account non crittografati, i loro spazi di lavoro e **Predefinito per le nuove attività** in una cartella di questo dispositivo che solo Dayline e le sue estensioni possono leggere. Quando Siri chiede quale casella In arrivo intendi, riceve a sua volta questi nomi. Gli account crittografati non vengono mai nominati in nessuno dei due casi.
 
+Anche un’attività aggiunta con Siri o Comandi Rapidi può restare in attesa in questa cartella. Succede se il suo account non è aperto e Dayline non riesce a confermare in tempo con il server che lo spazio di lavoro esiste ancora. Il titolo dell’attività e l’eventuale data restano lì non crittografati finché l’attività non viene aggiunta all’account o non esci da quell’account.
+
 ## Account crittografati
 
 Se il tuo account usa la crittografia end-to-end, Dayline mostra le tue attività solo dopo lo sblocco. Una nuova sessione inizia, per esempio, quando esci da Dayline e lo riapri o quando cambi server. Dayline non salva la tua passphrase né la tua chiave di recupero.

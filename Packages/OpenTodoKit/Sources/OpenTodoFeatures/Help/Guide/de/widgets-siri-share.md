@@ -25,7 +25,7 @@ Sage zu Siri zum Beispiel „Aufgabe zu Dayline hinzufügen“. Die Aktionen las
 
 Bei mehreren Konten nutzt **Aufgabe hinzufügen** ohne Projekt den **Standard für neue Aufgaben**, auch wenn gerade ein anderes Konto geöffnet ist. Du legst ihn unter **Kombinierte Listen** im Menü **Neue Aufgabe** fest. Ist nur noch ein Konto übrig, findest du einen früher festgelegten Standard unter **Einstellungen** › **Schnelleingabe**. Ist er nicht mehr verfügbar, wähle dort einen Eingang oder **Jedes Mal fragen**. Ein verschlüsseltes Konto kann nicht der Standard sein. Ist der Standard nicht verfügbar, fragt Dayline, welchen Eingang du meinst, oder fügt nichts hinzu. Das gilt auch, wenn du keinen festgelegt hast und nicht klar ist, welchen Eingang du meinst. Dayline weicht nie auf einen anderen Eingang aus.
 
-Auf iPhone und iPad kann Siri die möglichen Eingänge nur nennen, während Dayline auf dem entsperrten Gerät im Vordergrund ist. Lege für eine Automation einen Standard fest oder wähle in der Aktion ein Projekt aus. Das Projekt muss zum geöffneten Konto gehören. Eine Aufgabe für ein Konto, das nicht geöffnet ist, bleibt auf diesem Gerät gesichert, bis dieses Konto synchronisiert wird.
+Auf iPhone und iPad kann Siri die möglichen Eingänge nur nennen, während Dayline auf dem entsperrten Gerät im Vordergrund ist. Lege für eine Automation einen Standard fest oder wähle in der Aktion ein Projekt aus. Das Projekt muss zum geöffneten Konto gehören. Eine Aufgabe für ein Konto, das nicht geöffnet ist, bleibt auf diesem Gerät gesichert, bis dieses Konto synchronisiert wird. Wurde der Arbeitsbereich bis dahin gelöscht, warten Aufgaben aus Siri, Kurzbefehlen oder anderen Apps möglicherweise auf einen anderen Eingang. Öffne dann dieses Konto und sieh unter **Einstellungen** › **Konto & Server** bei **Geteilte Aufgabe prüfen** nach. Eine Aufgabe, die der Server schon angenommen hat, erscheint in einem anderen Eingang dieses Kontos.
 
 ## Aus anderen Apps sichern
 
@@ -40,7 +40,7 @@ Fehlt nach dem Entsperren eine Aufgabe, siehst du unter **Einstellungen** › **
 
 ## Vor der Verschlüsselung gesichert
 
-Hast du die Ende-zu-Ende-Verschlüsselung erst später eingeschaltet, können auf diesem Gerät noch Aufgaben warten, die du vorher aus anderen Apps gesichert hast. Dayline übernimmt sie nicht von selbst. Ihr Text bleibt unverschlüsselt in dem Ordner, den Dayline mit seinen Erweiterungen teilt, bis du sie übernimmst oder verwirfst oder dich abmeldest.
+Hast du die Ende-zu-Ende-Verschlüsselung erst später eingeschaltet, können auf diesem Gerät noch Aufgaben warten, die du vorher aus anderen Apps gesichert oder mit Siri oder Kurzbefehlen hinzugefügt hast. Dayline übernimmt sie nicht von selbst. Ihr Text bleibt unverschlüsselt in dem Ordner, den Dayline mit seinen Erweiterungen teilt, bis du sie übernimmst oder verwirfst oder dich abmeldest.
 
 Entsperre das Konto und öffne **Einstellungen** › **Konto & Server**. Sieh dir den Text unter **Geteilte Aufgabe prüfen** an und wähle dann **Im Eingang sichern** oder **Verwerfen …**. Was du dort änderst, bleibt nur im Arbeitsspeicher. Sichere es, bevor das Konto gesperrt wird, du den Server wechselst oder Dayline beendest.
 

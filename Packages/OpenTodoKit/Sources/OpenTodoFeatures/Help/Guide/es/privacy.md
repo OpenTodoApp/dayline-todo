@@ -20,6 +20,8 @@ Si tu servidor está detrás de Cloudflare, la conexión pasa por Cloudflare. Qu
 
 Con varias cuentas, el menú Compartir tiene que saber dónde puede guardar. Para ello, Dayline conserva los nombres de tus cuentas no cifradas, sus espacios de trabajo y **Por omisión para tareas nuevas** en una carpeta de este dispositivo que solo pueden leer Dayline y sus extensiones. Cuando Siri pregunta a qué Entrada te refieres, también recibe esos nombres. Las cuentas cifradas nunca se nombran en ninguno de los dos casos.
 
+Una tarea que añadas con Siri o Atajos también puede quedar en espera en esta carpeta. Ocurre si su cuenta no está abierta y Dayline no puede confirmar a tiempo con el servidor que el espacio de trabajo sigue existiendo. El título de la tarea y su fecha, si la tiene, permanecen ahí sin cifrar hasta que la tarea se añada a la cuenta o cierres sesión en esa cuenta.
+
 ## Cuentas cifradas
 
 Si tu cuenta usa cifrado de extremo a extremo, Dayline solo muestra tus tareas después de desbloquearla. Una nueva sesión empieza, por ejemplo, cuando sales de Dayline y vuelves a abrirlo o cuando cambias de servidor. Dayline no guarda tu frase de contraseña ni tu clave de recuperación.

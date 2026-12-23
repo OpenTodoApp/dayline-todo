@@ -20,6 +20,8 @@ Steht dein Server hinter Cloudflare, läuft die Verbindung über Cloudflare. Wer
 
 Bei mehreren Konten muss das Teilen-Menü wissen, wohin es sichern kann. Dafür legt Dayline die Namen deiner unverschlüsselten Konten, ihre Arbeitsbereiche und den **Standard für neue Aufgaben** in einem Ordner auf diesem Gerät ab, den nur Dayline und seine Erweiterungen lesen können. Wenn Siri fragt, welchen Eingang du meinst, bekommt auch Siri diese Namen. Verschlüsselte Konten werden in beiden Fällen nie mit Namen genannt.
 
+Auch eine Aufgabe, die du mit Siri oder Kurzbefehlen hinzufügst, kann in diesem Ordner warten. Das passiert, wenn ihr Konto nicht geöffnet ist und Dayline beim Server nicht rechtzeitig klären kann, ob es den Arbeitsbereich noch gibt. Der Titel und ein eventuelles Fälligkeitsdatum liegen dann unverschlüsselt dort, bis die Aufgabe in das Konto übernommen ist oder du dich von diesem Konto abmeldest.
+
 ## Verschlüsselte Konten
 
 Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt Dayline deine Aufgaben erst nach dem Entsperren. Eine neue Sitzung beginnt zum Beispiel, wenn du Dayline beendest und wieder öffnest oder den Server wechselst. Dayline speichert weder deine Passphrase noch deinen Wiederherstellungsschlüssel.

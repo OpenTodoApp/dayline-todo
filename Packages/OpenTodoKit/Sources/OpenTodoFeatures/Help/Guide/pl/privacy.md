@@ -20,6 +20,8 @@ Jeśli serwer działa za Cloudflare, połączenie przechodzi przez Cloudflare. O
 
 Przy kilku kontach arkusz udostępniania musi wiedzieć, gdzie może zachować zadanie. Dlatego Dayline przechowuje nazwy Twoich niezaszyfrowanych kont, ich obszary robocze i **Domyślne miejsce nowych zadań** w folderze na tym urządzeniu, który mogą odczytać tylko Dayline i jego rozszerzenia. Gdy Siri pyta, o którą Skrzynkę odbiorczą chodzi, też dostaje te nazwy. W obu przypadkach zaszyfrowane konta nigdy nie są wymieniane z nazwy.
 
+W tym folderze może też czekać zadanie dodane przez Siri lub Skróty. Dzieje się tak, gdy jego konto nie jest otwarte, a Dayline nie zdąży potwierdzić na serwerze, że obszar roboczy nadal istnieje. Tytuł zadania i ewentualny termin pozostają tam wtedy niezaszyfrowane, dopóki zadanie nie zostanie dodane do konta albo nie wylogujesz się z tego konta.
+
 ## Zaszyfrowane konta
 
 Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pokazuje zadania dopiero po jego odblokowaniu. Nowa sesja zaczyna się na przykład wtedy, gdy zakończysz Dayline i otworzysz go ponownie albo zmienisz serwer. Dayline nie zapisuje frazy hasła ani klucza odzyskiwania.
