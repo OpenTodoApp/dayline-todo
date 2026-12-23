@@ -219,7 +219,9 @@ public struct SyncRunReport: Hashable, Sendable {
         case stalled
         /// A ``SyncTrigger/pushHint(cursor:)`` for a cursor already reached, or an
         /// automatic run before the server's `Retry-After` has passed (the retry armed for
-        /// that time sends the changes), or a run superseded by a reconnect before sending.
+        /// that time sends the changes), one kept back while the user reviews blocked changes
+        /// (``SyncEngine/setAutomaticRunsHeld(_:)``), or a run superseded by a reconnect before
+        /// sending.
         case skipped
         /// Stopped with this failure; sendable ops stay queued (transient) or were
         /// marked failed (sign-in, access, challenge, contract). Those a blocked request

@@ -57,6 +57,10 @@ import OpenTodoPersistence
 /// a monotonic clock, so setting the device's clock neither ends nor stretches it, and is
 /// kept for the next launch (`sync_meta`), no longer than the server asked for.
 ///
+/// **Held runs** (issue #81): while the user reviews changes that block an encrypted upload,
+/// ``setAutomaticRunsHeld(_:)`` keeps every automatic run from starting, whatever asked for
+/// it. One run follows for all of them once the review is over.
+///
 /// **A blocked request** (issues #31 and #14): a failure that is neither transient nor a
 /// verdict of OpenTodo on the ops (a Cloudflare challenge, an HTML or proxy answer, a server
 /// below the supported version, Access, a rejected token) marks the sent ops failed and
@@ -128,6 +132,10 @@ public actor SyncEngine {
     /// the next release (`HeldOps`).
     private var blockedReleases = 0
     private var releaseNotBefore: ContinuousClock.Instant?
+    /// Whether automatic runs wait for ``setAutomaticRunsHeld(_:)`` with `false`.
+    private var automaticRunsAreHeld = false
+    /// Whether a run was kept back or stopped by that: one is due when it ends.
+    private var heldRunIsDue = false
     /// The server's `Retry-After` while it lasts (issue #31). Automatic triggers before it
     /// wait for the scheduled retry instead of sending; ``sync(manual:)`` with `true`,
     /// `.manual` and ``resetFailures()`` are the user's own request.
@@ -393,6 +401,27 @@ public actor SyncEngine {
         owners.releaseEngine()
     }
 
+    /// Holds automatic runs back, or lets them start again (issue #81). An exchange withdraws
+    /// the offer an open review of blocked changes stands for, so while one is open nothing
+    /// syncs that the user did not ask for: no trigger but ``SyncTrigger/manual``, no edit
+    /// timer, retry or rest of a yielded run, and no ``sync(manual:)`` with `false`, which
+    /// reports ``SyncRunReport/Outcome/skipped``. A run on its way that no caller waits for
+    /// stops as in ``cancelScheduledRuns()``. The user's own request runs as always.
+    ///
+    /// Letting them start again queues one run at once if any was kept back or stopped,
+    /// unless a request of the user's own has started since.
+    package func setAutomaticRunsHeld(_ isHeld: Bool) {
+        guard isHeld != automaticRunsAreHeld else { return }
+        automaticRunsAreHeld = isHeld
+        if isHeld {
+            // Timers go on: the runs they start are kept back like any other.
+            if owners.releaseEngine() { heldRunIsDue = true }
+        } else if heldRunIsDue {
+            heldRunIsDue = false
+            trigger(.periodic)
+        }
+    }
+
     /// The callers of the run queued now and whether the engine wants it itself (tests).
     func queuedRunOwners() -> (callers: Int, engine: Bool)? {
         queued.flatMap { owners.owners(of: $0.handle.id) }
@@ -472,6 +501,13 @@ public actor SyncEngine {
             // Only the rest of a yielded run counts against the continuations allowed in a
             // row; one stopped by cancelScheduledRuns() was abandoned unless a caller follows it.
             if !run.continuation { continuations = 0 }
+            if manual {
+                // It covers what was kept back until now.
+                heldRunIsDue = false
+            } else if automaticRunsAreHeld {
+                heldRunIsDue = true
+                return endWithoutExchange(.skipped)
+            }
             // A preceding exchange may have received a 429 after this run was queued.
             if !run.manual, deferredForServerRetryHint() { return endWithoutExchange(.skipped) }
         }

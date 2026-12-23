@@ -374,6 +374,8 @@ protocol PausedSyncSession: AnyObject {
     var blockedEditID: UUID? { get }
     func reviewBlockedEdit(_ id: UUID) async -> BlockedEditReview?
     func discardBlockedEdit(_ review: BlockedEditReview) async -> Bool
+    /// Sync starts nothing by itself while the changes offered as `id` are reviewed.
+    func holdAutomaticSync(reviewing id: UUID) async -> SyncHold?
     var blockedGroupID: UUID? { get }
     func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview?
     func discardBlockedGroup(_ review: BlockedGroupReview) async -> Bool
@@ -430,6 +432,8 @@ struct EncryptedSyncPausedBanner: View {
     let session: any PausedSyncSession
 
     let maximumHeight: CGFloat
+    /// How often Try Again was tapped: a message that asks for it has done its work then.
+    @State private var retries = 0
 
     var body: some View {
         BannerLayout(maximumHeight: maximumHeight) {
@@ -460,7 +464,7 @@ struct EncryptedSyncPausedBanner: View {
                 } else {
                     Text("Check project access before sharing these changes.", tableName: "AccountUnlock")
                 }
-                BlockedEditButton(session: session)
+                BlockedEditButton(session: session, retries: retries)
             case .unsupportedWrite:
                 Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
             case .invalidContent, .invalidResponse:
@@ -468,10 +472,11 @@ struct EncryptedSyncPausedBanner: View {
             case .valueTooLarge:
                 Text("A change is too large to sync after encryption.", tableName: "AccountUnlock")
                 Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
-                BlockedEditButton(session: session)
+                BlockedEditButton(session: session, retries: retries)
             }
-            BlockedGroupButton(session: session)
+            BlockedGroupButton(session: session, retries: retries)
             Button {
+                retries += 1
                 Task { await session.retryPausedSync() }
             } label: {
                 Text("Try Again", tableName: "AccountUnlock")
@@ -513,6 +518,13 @@ extension View {
 enum BlockedEditFailure {
     case load, discard
 
+    init(_ failure: BlockedReviewFailure) {
+        switch failure {
+        case .load: self = .load
+        case .discard: self = .discard
+        }
+    }
+
     func message(locale: Locale) -> String {
         // The formatting locale alone doesn't select the language of the announcement.
         func message(_ key: String, table: String) -> String {
@@ -528,55 +540,60 @@ enum BlockedEditFailure {
 }
 
 /// Only a deliberate review reveals the affected task. A different retry, account
-/// or lock dismisses the dialog. Cancelling leaves the local text intact.
+/// or lock dismisses the dialog. Cancelling leaves the local text intact. While it is open,
+/// sync starts nothing by itself (``BlockedReviewPresentation``).
 private struct BlockedEditButton: View {
     let session: any PausedSyncSession
+    /// How often the user tapped Try Again.
+    let retries: Int
     @Environment(\.scenePhase) private var phase
-    @State private var review: BlockedEditReview?
-    @State private var busy = false
     @Environment(\.locale) private var locale
-    @State private var failure: BlockedEditFailure?
+    @State private var presentation = BlockedReviewPresentation<BlockedEditReview>()
 
-    private func report(_ problem: BlockedEditFailure) {
-        failure = problem
-        AccessibilityNotification.Announcement(problem.message(locale: locale)).post()
+    private var source: BlockedReviewPresentation<BlockedEditReview>.Source {
+        let session = session
+        return .init(
+            offered: { session.blockedEditID },
+            hold: { await session.holdAutomaticSync(reviewing: $0) },
+            load: { await session.reviewBlockedEdit($0) },
+            discard: { await session.discardBlockedEdit($0) })
+    }
+
+    private func announce(_ failure: BlockedReviewFailure?) {
+        guard let failure else { return }
+        AccessibilityNotification.Announcement(BlockedEditFailure(failure).message(locale: locale)).post()
     }
 
     var body: some View {
         VStack {
             // Above the button: the message then starts where the button was tapped, also
             // where large text makes the banner scroll.
-            if let failure {
-                Text(verbatim: failure.message(locale: locale))
+            if let failure = presentation.failure {
+                Text(verbatim: BlockedEditFailure(failure).message(locale: locale))
                     .accessibilityIdentifier("accountUnlock.editFailure")
             }
             if let id = session.blockedEditID {
                 Button {
-                    busy = true
-                    failure = nil
-                    Task {
-                        defer { busy = false }
-                        let result = await session.reviewBlockedEdit(id)
-                        guard phase == .active, session.blockedEditID == id else { return }
-                        review = result
-                        if result == nil { report(.load) }
-                    }
+                    Task { announce(await presentation.open(id, from: source)) }
                 } label: {
                     Text("Review Unsynced Edit", tableName: "AccountUnlock")
                         .pausedBannerHitArea()
                 }
-                .disabled(busy)
+                .disabled(presentation.isBusy)
                 .accessibilityIdentifier("accountUnlock.reviewEdit")
             }
         }
-        .onChange(of: session.blockedEditID) { _, id in
-            review = nil
-            if id != nil { failure = nil }
-        }
+        .onChange(of: session.blockedEditID) { _, id in presentation.offerChanged(to: id) }
+        .onChange(of: retries) { presentation.clearFailure() }
         .onChange(of: phase) { _, phase in
-            if phase == .background { review = nil }
+            if phase == .background { presentation.close() }
         }
-        .sheet(item: $review) { edit in
+        .onDisappear { presentation.close() }
+        .sheet(
+            item: Binding(
+                get: { presentation.review },
+                set: { if $0 == nil { presentation.close() } })
+        ) { edit in
             VStack(alignment: .leading, spacing: 16) {
                 Group {
                     if edit.isTitle {
@@ -625,22 +642,13 @@ private struct BlockedEditButton: View {
 
     @ViewBuilder private func actions(_ edit: BlockedEditReview) -> some View {
         Button(role: .cancel) {
-            review = nil
+            presentation.close()
         } label: {
             Text("Cancel", tableName: "AccountUnlock")
         }
         .keyboardShortcut(.cancelAction)
         Button(role: .destructive) {
-            review = nil
-            busy = true
-            Task {
-                defer { busy = false }
-                let discarded = await session.discardBlockedEdit(edit)
-                guard !discarded, phase == .active,
-                    session.blockedEditID == nil || session.blockedEditID == edit.id
-                else { return }
-                report(.discard)
-            }
+            Task { announce(await presentation.discard(edit, from: source)) }
         } label: {
             Text("Discard Edit", tableName: "AccountUnlock")
         }

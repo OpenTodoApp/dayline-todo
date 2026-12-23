@@ -193,6 +193,8 @@ private final class PausedSession: PausedSyncSession {
         return false
     }
 
+    func holdAutomaticSync(reviewing id: UUID) async -> SyncHold? { nil }
+
     func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview? {
         reviewed.append(id)
         return nil

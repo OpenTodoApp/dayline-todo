@@ -66,19 +66,23 @@ final class TargetLog: Sendable {
         case automatic
     }
 
-    private let state = Mutex<(triggers: [SyncTrigger], refreshes: [Refresh], cancels: Int)>(([], [], 0))
+    private let state = Mutex<(triggers: [SyncTrigger], refreshes: [Refresh], cancels: Int, holds: [Bool])>(
+        ([], [], 0, []))
 
     var triggers: [SyncTrigger] { state.withLock { $0.triggers } }
     var refreshes: Int { state.withLock { $0.refreshes.count } }
     /// Every refresh, in order.
     var refreshKinds: [Refresh] { state.withLock { $0.refreshes } }
     var cancels: Int { state.withLock { $0.cancels } }
+    /// Whether automatic runs were to be held, each time the target was told.
+    var holds: [Bool] { state.withLock { $0.holds } }
 
     var target: SyncTarget {
         SyncTarget(
             trigger: { [self] trigger in state.withLock { $0.triggers.append(trigger) } },
             refresh: { [self] manual in state.withLock { $0.refreshes.append(manual ? .manual : .automatic) } },
-            cancelScheduledRuns: { [self] in state.withLock { $0.cancels += 1 } })
+            cancelScheduledRuns: { [self] in state.withLock { $0.cancels += 1 } },
+            setAutomaticRunsHeld: { [self] isHeld in state.withLock { $0.holds.append(isHeld) } })
     }
 }
 
@@ -260,6 +264,78 @@ struct SyncSchedulerTests {
         sleeper.fire()
         try await waitUntil { second.triggers == [.launch, .periodic] }
         #expect(log.triggers == [.launch])
+    }
+
+    // MARK: - Holding automatic runs during a review (issue #81)
+
+    @Test("Automatic runs stay held until the last of several windows is done")
+    func holdsOfSeveralWindows() async throws {
+        let scheduler = scheduler()
+        #expect(await scheduler.hold() == nil, "Nothing syncs, so nothing is held")
+        scheduler.attach(log.target)
+        let first = try #require(await scheduler.hold())
+        #expect(log.holds == [true], "Held once the call returns")
+        let second = try #require(await scheduler.hold())
+        first.end()
+        first.end()
+        await scheduler.waitUntilTriggersSent()
+        #expect(log.holds == [true])
+        second.end()
+        await scheduler.waitUntilTriggersSent()
+        #expect(log.holds == [true, false])
+    }
+
+    @Test("A window that goes away without a word leaves nothing held")
+    func abandonedHold() async throws {
+        let scheduler = scheduler()
+        scheduler.attach(log.target)
+        var hold = await scheduler.hold()
+        #expect(hold != nil)
+        #expect(log.holds == [true])
+        hold = nil
+        try await waitUntil { log.holds == [true, false] }
+    }
+
+    @Test("Ending every hold leaves later ones alone, and holds end while paused too")
+    func endingEveryHold() async throws {
+        let scheduler = scheduler()
+        scheduler.attach(log.target)
+        let first = try #require(await scheduler.hold())
+        let second = try #require(await scheduler.hold())
+        scheduler.endHolds()
+        let next = try #require(await scheduler.hold())
+        #expect(log.holds == [true, false, true])
+        first.end()
+        second.end()
+        await scheduler.waitUntilTriggersSent()
+        #expect(log.holds == [true, false, true])
+        scheduler.setPaused(true)
+        next.end()
+        await scheduler.waitUntilTriggersSent()
+        #expect(log.holds == [true, false, true, false])
+    }
+
+    @Test("Another account starts without the holds of the one before, which catches up on nothing")
+    func holdsEndWithTheirAccount() async throws {
+        let scheduler = scheduler()
+        scheduler.attach(log.target)
+        let old = try #require(await scheduler.hold())
+        scheduler.detach()
+        let other = TargetLog()
+        scheduler.attach(other.target)
+        old.end()
+        await scheduler.waitUntilTriggersSent()
+        #expect(log.holds == [true])
+        #expect(other.holds.isEmpty)
+        #expect(other.triggers == [.launch])
+
+        let hold = try #require(await scheduler.hold())
+        old.end()
+        await scheduler.waitUntilTriggersSent()
+        #expect(other.holds == [true])
+        hold.end()
+        await scheduler.waitUntilTriggersSent()
+        #expect(other.holds == [true, false])
     }
 }
 

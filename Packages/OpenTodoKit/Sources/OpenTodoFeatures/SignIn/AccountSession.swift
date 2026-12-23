@@ -1314,6 +1314,20 @@ extension AccountSession {
         return discarded
     }
 
+    /// Keeps sync from starting anything by itself while the changes offered as `id` are
+    /// reviewed. Every exchange withdraws the offer (``BlockedEditRecovery``), so the poll
+    /// alone would close the review after 30 s. The user's own sync still runs and still
+    /// invalidates the review, and nothing about the checks before a discard changes.
+    ///
+    /// Lasts until the returned hold ends, and in every window only while `id` is offered:
+    /// another offer, a discard, a lock or closing the account ends it too. Unless the account
+    /// closed, sync then catches up at once.
+    /// - Returns: `nil` when `id` is not offered or nothing syncs.
+    public func holdAutomaticSync(reviewing id: UUID) async -> SyncHold? {
+        guard blockedEditID == id || blockedGroupID == id else { return nil }
+        return await sync.hold()
+    }
+
     /// Everything that would be discarded with the group `id`, read only once the user asks.
     public func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview? {
         guard let gate = opened?.encryptedSession, gate.owner == account?.id, gate.reviewableGroup?.id == id,
@@ -1339,8 +1353,11 @@ extension AccountSession {
     private func showBlockedChanges(of gate: EncryptedSessionTransport) {
         let edit = gate.reviewableEdit?.id
         let group = gate.reviewableGroup?.id
+        guard blockedEditID != edit || blockedGroupID != group else { return }
         if blockedEditID != edit { blockedEditID = edit }
         if blockedGroupID != group { blockedGroupID = group }
+        // A pause offers one edit or one group: any open review was of what is gone now.
+        sync.endHolds()
     }
 
     /// A model that unlocks the open account through its own encrypted session, the same

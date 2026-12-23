@@ -7,78 +7,75 @@ import UniformTypeIdentifiers
 /// docs/blocked-upload-recovery.md). ``BlockedEditButton`` covers a single title or note.
 ///
 /// Nothing about the changes shows before the user asks. Another retry, account, lock or the
-/// background closes the review, and closing it changes nothing.
+/// background closes the review, and closing it changes nothing. While it is open, sync starts
+/// nothing by itself (``BlockedReviewPresentation``).
 struct BlockedGroupButton: View {
     let session: any PausedSyncSession
+    /// How often the user tapped Try Again.
+    let retries: Int
     @Environment(\.scenePhase) private var phase
     @Environment(\.locale) private var locale
-    @State private var review: BlockedGroupReview?
-    @State private var busy = false
-    @State private var failure: BlockedGroupFailure?
+    @State private var presentation = BlockedReviewPresentation<BlockedGroupReview>()
 
     var body: some View {
         VStack {
-            if let failure {
-                Text(verbatim: failure.message(locale: locale))
+            if let failure = presentation.failure {
+                Text(verbatim: BlockedGroupFailure(failure).message(locale: locale))
                     .accessibilityIdentifier("accountUnlock.groupFailure")
             }
             if let id = session.blockedGroupID {
                 Text("These changes can’t be uploaded. They are still on this device.", tableName: "BlockedUploads")
                 Button {
-                    load(id)
+                    Task { announce(await presentation.open(id, from: source)) }
                 } label: {
                     Text("Review Unsynced Changes", tableName: "BlockedUploads")
                         .pausedBannerHitArea()
                 }
-                .disabled(busy)
+                .disabled(presentation.isBusy)
                 .accessibilityIdentifier("accountUnlock.reviewGroup")
             }
         }
-        .onChange(of: session.blockedGroupID) { _, id in
-            review = nil
-            if id != nil { failure = nil }
-        }
+        .onChange(of: session.blockedGroupID) { _, id in presentation.offerChanged(to: id) }
+        .onChange(of: retries) { presentation.clearFailure() }
         .onChange(of: phase) { _, phase in
-            if phase == .background { review = nil }
+            if phase == .background { presentation.close() }
         }
-        .sheet(item: $review) { group in
-            BlockedGroupSheet(review: group) { discard(group) }
-        }
-    }
-
-    private func load(_ id: UUID) {
-        busy = true
-        failure = nil
-        Task {
-            defer { busy = false }
-            let result = await session.reviewBlockedGroup(id)
-            guard phase == .active, session.blockedGroupID == id else { return }
-            review = result
-            if result == nil { report(.load) }
+        .onDisappear { presentation.close() }
+        .sheet(
+            item: Binding(
+                get: { presentation.review },
+                set: { if $0 == nil { presentation.close() } })
+        ) { group in
+            BlockedGroupSheet(review: group) {
+                Task { announce(await presentation.discard(group, from: source)) }
+            }
         }
     }
 
-    private func discard(_ group: BlockedGroupReview) {
-        review = nil
-        busy = true
-        Task {
-            defer { busy = false }
-            let discarded = await session.discardBlockedGroup(group)
-            guard !discarded, phase == .active,
-                session.blockedGroupID == nil || session.blockedGroupID == group.id
-            else { return }
-            report(.discard)
-        }
+    private var source: BlockedReviewPresentation<BlockedGroupReview>.Source {
+        let session = session
+        return .init(
+            offered: { session.blockedGroupID },
+            hold: { await session.holdAutomaticSync(reviewing: $0) },
+            load: { await session.reviewBlockedGroup($0) },
+            discard: { await session.discardBlockedGroup($0) })
     }
 
-    private func report(_ problem: BlockedGroupFailure) {
-        failure = problem
-        AccessibilityNotification.Announcement(problem.message(locale: locale)).post()
+    private func announce(_ failure: BlockedReviewFailure?) {
+        guard let failure else { return }
+        AccessibilityNotification.Announcement(BlockedGroupFailure(failure).message(locale: locale)).post()
     }
 }
 
 private enum BlockedGroupFailure {
     case load, discard
+
+    init(_ failure: BlockedReviewFailure) {
+        switch failure {
+        case .load: self = .load
+        case .discard: self = .discard
+        }
+    }
 
     func message(locale: Locale) -> String {
         switch self {
