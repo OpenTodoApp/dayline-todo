@@ -715,8 +715,8 @@ struct EncryptedSharedIntentTests {
         #expect(try await authorize(request, store: store).isAuthorized)
     }
 
-    @Test("A server restore revokes every approval even when the owner and role stay the same")
-    func restoredApproval() async throws {
+    @Test("A server restore revokes every approval even when the owner and role stay the same", arguments: [5.0, -5.0])
+    func restoredApproval(offset: TimeInterval) async throws {
         let store = try await makeStore()
         let ids = try await enqueue(newSharedTask(), in: store)
         try await record(ids, store: store)
@@ -724,7 +724,7 @@ struct EncryptedSharedIntentTests {
         #expect(try await authorize(request, store: store).isAuthorized)
 
         let account = account
-        let restored = edited.addingTimeInterval(5)
+        let restored = edited.addingTimeInterval(offset)
         let result = try await store.write { tx in
             try SharedIntentLedger.reconcile(account: account, observation: nil, restoredAt: restored, in: tx)
         }
@@ -738,7 +738,8 @@ struct EncryptedSharedIntentTests {
         }
         let records = try await intents(store)
         #expect(records.count == ids.count)
-        #expect(records.allSatisfy { $0.revokedAt == JSONCoding.milliseconds(restored) })
+        let expected = JSONCoding.milliseconds(max(restored, edited))
+        #expect(records.allSatisfy { $0.revokedAt == expected })
         let blocked = try await authorize(request, store: store)
         #expect(blocked.refused == [.projectRevoked])
         #expect(blocked.refusals.count == ids.count)

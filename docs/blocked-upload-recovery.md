@@ -73,5 +73,6 @@ Everything stays queued and the pause remains when:
 - If part of a command was acknowledged before, only the rest of it can be discarded.
 - A transferred project keeps its revoked edits blocked, as in the single review.
 - The copies and recorded deletion and restore steps of a move between two shared projects are an exception. If their project is gone or has another owner, they and the changes that depend on them are left out of each request, so they don't pause other uploads ([Shared projects in encrypted accounts](encrypted-shared-intent.md#integration)). No review is offered for them until the project is back with the same owner.
-- After a lost reply to a deletion, a later edit can invalidate that deletion. The group review can discard the local request. The server may already have the deletion. Check both projects and the Trash before retrying the move or Undo.
+- After a lost reply to a deletion, a later edit or a change of ownership of the project keeping the other copy can invalidate that deletion. The group review can discard the local request. The server may already have the deletion. Check both projects and the Trash before retrying the move or Undo.
+- If the device clock goes back, review waits for a fresh membership check dated at least as late as the original approval. The old request stays revoked as the clock catches up.
 - A shared edit without any approval gets a review only if the same sync run received memberships.

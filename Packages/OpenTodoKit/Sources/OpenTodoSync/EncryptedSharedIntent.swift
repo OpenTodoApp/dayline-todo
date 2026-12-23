@@ -324,7 +324,9 @@ package enum SharedIntentLedger {
         for op in ops {
             let id = op.id.rawValue
             guard let intent = stored.intents[id], intent.matches(op), intent.revokedAt == nil else { continue }
-            stored.intents[id]?.revokedAt = revokedAt
+            // A clock correction must not leave the revocation dated before the grant.
+            // Review still waits for a membership observation at or after this time.
+            stored.intents[id]?.revokedAt = max(revokedAt, intent.recordedAt)
         }
         try write(stored, tx)
     }
@@ -689,7 +691,7 @@ package enum SharedIntentLedger {
             }
             guard intent.revokedAt == nil else { continue }
             if let restoredAt {
-                stored.intents[id]?.revokedAt = JSONCoding.milliseconds(restoredAt)
+                stored.intents[id]?.revokedAt = max(JSONCoding.milliseconds(restoredAt), intent.recordedAt)
                 result.revoked += 1
                 continue
             }

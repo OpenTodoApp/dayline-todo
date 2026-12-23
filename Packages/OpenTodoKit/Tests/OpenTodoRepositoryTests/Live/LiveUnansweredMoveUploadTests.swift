@@ -127,6 +127,36 @@ extension LiveEncryptedProjectMoveTests {
     }
 
     @Test(
+        "A transfer of the kept project blocks an unanswered deletion even after a clock correction",
+        arguments: LostUpload.all.filter { $0.upload != .undoRestoration }, StoreKind.allCases)
+    func keptProjectTransferred(lost: LostUpload, kind: StoreKind) async throws {
+        let s = try await setUp(kind)
+        let interrupted = try await interrupt(lost, s)
+        let uploads = s.wire.uploads.count
+        let onServer = interrupted.map { s.server.task(TaskID($0.entity.id))?["deleted_at"] }
+        changeOwner(of: lost.upload == .deletion ? "loft" : "renovation", s)
+
+        // The pull sees the transfer before the clock catches up to the original approval.
+        s.h.clock.advance(by: -5)
+        let reopened = try await open(s.h, s.wire)
+        await reopened.repository.refresh()
+        #expect(try await stoppedMove(reopened) != nil)
+        #expect(s.wire.uploads.count == uploads)
+        #expect(reopened.unlocking.recovery.currentGroup == nil)
+
+        // A fresh observation can now support a local discard, never another send.
+        s.h.clock.advance(by: 5)
+        await reopened.repository.refresh()
+        let offer = try #require(reopened.unlocking.recovery.currentGroup)
+        #expect(offer.group.isShared)
+        #expect(try await reopened.unlocking.discardBlockedGroup(offer.id))
+        #expect(try await s.h.outbox().isEmpty)
+        try await expectPrivateTitleArrivesSealed(reopened)
+        #expect(s.wire.uploads.dropFirst(uploads).flatMap(\.ops).allSatisfy { $0.entityId == "errand" })
+        #expect(interrupted.map { s.server.task(TaskID($0.entity.id))?["deleted_at"] } == onServer)
+    }
+
+    @Test(
         "A deletion or restore without an answer never goes to a new owner and holds nothing else back",
         arguments: LostUpload.all, StoreKind.allCases)
     func newOwnerAfterLostUpload(lost: LostUpload, kind: StoreKind) async throws {
