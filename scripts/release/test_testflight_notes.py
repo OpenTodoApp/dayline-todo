@@ -115,15 +115,27 @@ class NotesTests(unittest.TestCase):
     def test_short_notes_are_kept(self) -> None:
         self.assertEqual(tn.trim_notes(NOTES, 4000), (NOTES, 0))
 
-    def test_known_limits_go_first_then_please_test_then_changes(self) -> None:
-        without_limits = NOTES.replace("KNOWN LIMITS\n- No widgets yet.\n- No push yet.\n\n", "")
-        text, dropped = tn.trim_notes(NOTES, tn.text_length(without_limits))
-        self.assertEqual((text, dropped), (without_limits, 2))
+    def test_long_build_keeps_test_steps_and_data_loss_warning(self) -> None:
+        changes = "\n".join(f"- Change {i} to the task editor." for i in range(150))
+        notes = NOTES.replace("- Fixed: The app could crash.", changes).replace(
+            "- No push yet.", "- Signing out deletes unsent edits."
+        )
+        text, dropped = tn.trim_notes(notes, tn.DEFAULT_MAX_LENGTH)
+        self.assertLessEqual(tn.text_length(text), tn.DEFAULT_MAX_LENGTH)
+        self.assertGreater(dropped, 0)
+        self.assertEqual(text.count(tn.CHANGELOG_POINTER), 1)
+        self.assertTrue(text.endswith(tn.CHANGELOG_POINTER + "\n\nPLEASE TEST" + notes.split("PLEASE TEST")[1]))
+        self.assertEqual(tn.trim_notes(text, tn.DEFAULT_MAX_LENGTH), (text, 0))
 
-        text, dropped = tn.trim_notes(NOTES, tn.text_length(NOTES) - 5)
-        self.assertIn("KNOWN LIMITS\n- No widgets yet.\n\nFeedback", text)
-        self.assertEqual(dropped, 1)
+    def test_short_changes_keep_their_text_when_the_pointer_would_cost_more(self) -> None:
+        shorter = NOTES.replace("2. Leave the app often.\n", "")
+        self.assertEqual(tn.trim_notes(NOTES, tn.text_length(shorter)), (shorter, 1))
+        without_tests = shorter.replace("PLEASE TEST\n1. Snooze a task until tonight.\n\n", "")
+        self.assertEqual(tn.trim_notes(NOTES, tn.text_length(without_tests)), (without_tests, 2))
+        one_limit = without_tests.replace("- No push yet.\n", "")
+        self.assertEqual(tn.trim_notes(NOTES, tn.text_length(one_limit)), (one_limit, 3))
 
+    def test_keep_first_change_and_feedback_until_a_hard_cut_is_needed(self) -> None:
         long_change = "- " + "A long line about a change. " * 4
         notes = NOTES.replace("- Fixed: The app could crash.", long_change)
         expected = (

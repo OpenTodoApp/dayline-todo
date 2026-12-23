@@ -4,7 +4,7 @@
 
 Veja **Hoje** sem abrir o Dayline e adicione tarefas de onde você estiver.
 
-Se a sua conta usa criptografia de ponta a ponta, desbloqueie-a primeiro no Dayline. **Adicionar Tarefa**, **Concluir Tarefa** e a Entrada Rápida no Mac funcionam então enquanto o seu dispositivo também estiver desbloqueado. Com a Siri e o app Atalhos, projetos compartilhados e tarefas repetidas não funcionam, e as respostas não dizem o nome da tarefa. A cada vez, você escolhe na tela a tarefa a concluir. Widgets e Spotlight não recebem texto das suas tarefas, e o compartilhamento não salva nada. Veja mais abaixo o que fazer em vez disso.
+Se a sua conta usa criptografia de ponta a ponta, desbloqueie-a primeiro no Dayline. **Adicionar Tarefa**, **Concluir Tarefa** e a Entrada Rápida no Mac funcionam então enquanto o seu dispositivo também estiver desbloqueado. Com a Siri e o app Atalhos, projetos compartilhados e tarefas repetidas não funcionam, e as respostas não dizem o nome da tarefa. A cada vez, você escolhe na tela a tarefa a concluir. Widgets e Spotlight não recebem texto das suas tarefas.
 
 ## Widget Hoje
 
@@ -25,7 +25,9 @@ Você pode dizer “Adicionar uma tarefa ao Dayline” à Siri. Use as ações t
 
 ## Salve de outros apps
 
-Selecione um texto ou abra uma página web, escolha *Compartilhar* e depois *Dayline*. **Salvar como Tarefa** coloca o item na sua **Entrada**. O Dayline sincroniza a tarefa na próxima vez que for executado. Com criptografia de ponta a ponta, não há **Salvar**, e o Dayline não guarda nada do que você compartilha. Escolha **Copiar Texto**, abra o Dayline e cole o texto em uma nova tarefa. Se você abrir o Dayline em até um minuto e a conta estiver desbloqueada, a Adição Rápida se abre sozinha. No Mac, a Entrada Rápida se abre. O texto fica na área de transferência até você copiar outra coisa. Outros apps podem lê-lo ali.
+Selecione um texto ou abra uma página web, escolha *Compartilhar* e depois *Dayline*. **Salvar como Tarefa** coloca o item na sua **Entrada**. O Dayline sincroniza a tarefa na próxima vez que for executado. Com a criptografia de ponta a ponta, desbloqueie primeiro a conta no Dayline. Quando você salva de outro app, a nova tarefa fica criptografada neste dispositivo até o Dayline poder adicioná-la à conta desbloqueada. Ao sair da conta, as tarefas em espera são apagadas. Se não puder salvar, use a área de transferência. Escolha **Copiar Texto**, abra o Dayline e cole o texto em uma nova tarefa. Se você abrir o Dayline em até um minuto e a conta estiver desbloqueada, a Adição Rápida se abre sozinha. No Mac, a Entrada Rápida se abre. O texto fica na área de transferência até você copiar outra coisa. Outros apps podem lê-lo ali.
+
+Se faltar uma tarefa depois de desbloquear a conta, veja em **Ajustes** › **Conta e Servidor** quantas tarefas o Dayline não conseguiu adicionar pelo menu de compartilhamento.
 
 > [!NOTE]
 > Abra o Dayline uma vez e inicie sessão antes de usar widgets ou o compartilhamento. Até lá não há nada para mostrar nem conta onde salvar.

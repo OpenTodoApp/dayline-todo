@@ -10,9 +10,15 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 >
 > Next to everyday tasks, the demo holds a sample project, "Caschys Blog". Its tasks link to that blog (stadt-bremerhaven.de) and to its pages on social networks; a link opens in the browser only when tapped. Dayline's developer writes for Caschys Blog, and the idea for Dayline came from articles about OpenTodo there.
 >
-> To try Ramble, open Quick Add in the main window and choose Ramble. Type a short note with one task per line, review the suggestions and select Add. Recording on supported devices requires microphone permission. Speech recognition and task suggestions run on the device. Dayline keeps no recording.
+> To try the timeline, go to Today and choose Timeline. Use a task’s menu to move it or change its duration. Undo reverses the last change.
+>
+> To try Ramble, open Quick Add in the main window and choose Ramble. Type a short note with one task per line, review the suggestions and select Add. Demo data supports typing only. To record, use a signed-in account on a supported device and allow microphone access. Speech recognition and task suggestions run on the device. Dayline keeps no recording.
 >
 > Widgets, the Share extension, Siri and Shortcuts, Spotlight, reminder notifications and the Apple Watch app follow a signed-in account only. On the demo data they show a signed-out or empty state.
+>
+> To test sharing with an encrypted account, sign in and unlock it once. Share a short note from another app to Dayline and choose “Save as Task”. The extension encrypts the note on this device. Open Dayline and unlock the same account to see it in the Inbox. The extension cannot read existing tasks. If saving is unavailable, “Copy Text” uses the device clipboard, where other apps may read the text.
+>
+> Links to other apps start disabled. Settings › Privacy lets you allow an app or action. Dayline asks before opening it for the first time on each device and shows the full address. Cancel leaves the link unopened.
 >
 > Dayline has no accounts of its own, no ads, no analytics and no tracking. People sign in to a server that they or someone they trust runs.
 >
@@ -43,6 +49,7 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 | Privacy manifests | Every bundle has one and declares no tracking. |
 | Required-reason API | The app, the Watch app and the widgets declare UserDefaults with CA92.1. |
 | Sign-in on the Mac | The Mac app's entitlements declare its Keychain access group, which the App Store Connect export keeps as archived. |
+| Signed archives | The iOS and Mac apps declare Time Sensitive Notifications. The Mac app also declares audio input for Ramble. The unsigned rehearsal cannot check signed entitlements. |
 
 ## Privacy manifests
 
@@ -52,6 +59,7 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 | App | [C617.1](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons) | Detect a replaced or modified database in the app container before writing to it |
 | Watch app, widgets | CA92.1 | They link `OpenTodoDesignSystem`, whose accent setting takes the app's own defaults. Release contains that type but doesn't call it there today, so this is the cautious declaration |
 | Share extension, Watch complication | None | They don't link the design system |
+| SQLCipher framework | E174.1, C617.1, 3B52.1 | Check the framework's own manifest in each archive using the [distribution checklist](1.1-distribution.md#signing-and-distribution-gates) |
 
 Checked the app, extensions, Watch and package sources on 23 December 2026. `SealedSQLiteStore` reads file identity, size and modification time to reject stale writers. The archive check verifies the app’s declaration on both platforms. The App Group queue requests only directory and symbolic link flags. The search found no use of system boot time, disk space or active keyboard APIs in Dayline’s own sources. The Mac Debug app contained separate manifests for GRDB and SQLCipher. Repeat the check on the signed archives.
 

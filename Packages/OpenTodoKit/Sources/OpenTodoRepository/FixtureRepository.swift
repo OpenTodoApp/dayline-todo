@@ -88,6 +88,7 @@ public actor FixtureRepository: Repository {
         case dayOrder(AsyncStream<DayOrderSettings>.Continuation)
         case purgedUnsentChanges(AsyncStream<Int>.Continuation)
         case restoreAccessNotice(AsyncStream<RestoreAccessNotice?>.Continuation)
+        case stoppedMoveNotice(AsyncStream<StoppedMoveNotice?>.Continuation)
         case refusedStructureChanges(AsyncStream<[RefusedStructureChange]>.Continuation)
     }
 
@@ -133,6 +134,8 @@ public actor FixtureRepository: Repository {
     private var purgedUnsentCount = 0
     /// What ``simulateRestoreAccessLoss(_:)`` scripted (``restoreAccessNotice()``, issue #81).
     private var restoreAccess: RestoreAccessNotice?
+    /// What ``simulateStoppedMove(_:)`` scripted (``stoppedMoveNotice()``, issue #81).
+    private var stoppedMove: StoppedMoveNotice?
     /// What ``simulateRefusal(_:)`` scripted (``refusedStructureChanges()``, issue #26).
     private var refusedStructure: [RefusedStructureChange] = []
     /// Final states of commands that left the outbox, or never entered it (issue #75).
@@ -856,6 +859,22 @@ public actor FixtureRepository: Repository {
     /// projects (issue #81); `nil` as if they were back. The rows are not touched.
     public func simulateRestoreAccessLoss(_ notice: RestoreAccessNotice?) {
         restoreAccess = notice
+        notify()
+    }
+
+    public nonisolated func stoppedMoveNotice() -> AsyncStream<StoppedMoveNotice?> {
+        observe { .stoppedMoveNotice($0) }.mapDistinct { $0 }
+    }
+
+    public func dismissStoppedMoveNotice(_ id: StoppedMoveNotice.ID) async {
+        if stoppedMove?.id == id { stoppedMove = nil }
+        notify()
+    }
+
+    /// Tells the user as if a move between two shared projects had been stopped before its
+    /// deletions were sent (issue #81). The rows are not touched.
+    public func simulateStoppedMove(_ notice: StoppedMoveNotice) {
+        stoppedMove = notice
         notify()
     }
 
@@ -1670,6 +1689,7 @@ public actor FixtureRepository: Repository {
         case let .dayOrder(c): result = c.yield(accountDayOrder).isLive
         case let .purgedUnsentChanges(c): result = c.yield(purgedUnsentCount).isLive
         case let .restoreAccessNotice(c): result = c.yield(restoreAccess).isLive
+        case let .stoppedMoveNotice(c): result = c.yield(stoppedMove).isLive
         case let .refusedStructureChanges(c): result = c.yield(refusedStructure).isLive
         }
         return result

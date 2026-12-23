@@ -11,6 +11,11 @@ import OpenTodoWatchBridge
 // | app → extensions | `today.json` (latest wins)        | ``SharedTodayState``             |
 // | extension → app  | `queue/<command id>.json` (each)  | ``ExtensionCommand``             |
 // | extension → app  | `open-request.json` (latest wins) | ``SharedOpenRequest``            |
+// | app → extension  | `share-inbox.json` (latest wins)  | ``ShareInboxAddress``            |
+// | extension → app  | `sealed/<command id>.json` (each) | ``SealedShare``                  |
+//
+// The last two are for an encrypted account only (issue #81): the Share extension seals a new
+// task to the app's public key instead of queueing it as plain text (`SealedShare.swift`).
 //
 // The app writes the Today state and sends every change to the server. An extension only
 // reads that state and queues commands; it holds no credentials and never talks to the

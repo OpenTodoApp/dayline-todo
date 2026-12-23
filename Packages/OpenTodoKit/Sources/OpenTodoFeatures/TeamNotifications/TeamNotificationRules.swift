@@ -95,8 +95,16 @@ public struct TeamNotificationRequest: Hashable, Sendable {
         return request
     }
 
-    /// `opentodo.team.<kind>.<task id>.<time in Unix ms>`.
+    /// ``localIdentifier`` with the account (``AccountNotificationIdentifier``, issue #60):
+    /// `opentodo.team.a1/<account>.<kind>.<task id>.<time in Unix ms>`.
     public var identifier: String {
+        AccountNotificationIdentifier.owned(localIdentifier, prefix: Self.identifierPrefix, by: accountID)
+    }
+
+    /// `opentodo.team.<kind>.<task id>.<time in Unix ms>`: names the change within its account.
+    /// The notifications bell keeps it (``NotificationEvent/id``), and up to Dayline 1.0 it was
+    /// the notification's identifier, so it must not change.
+    public var localIdentifier: String {
         let milliseconds = Int64((at.timeIntervalSince1970 * 1_000).rounded())
         return "\(Self.identifierPrefix)\(kind.rawValue).\(taskID.rawValue).\(milliseconds)"
     }

@@ -217,7 +217,7 @@ struct LiveEncryptedWriteGuardTests {
         case dueWithReminder, deadlineWithReminder
         case createRepeating, startRepeating, changeRepeat
         case addComment, reservedTitle
-        case sharedDelete, sharedPosition, sharedSection, sharedMixed, sharedRepeat
+        case sharedForeignSection, sharedNewParent, sharedMixed, sharedRepeat
         case intoSharedParent
 
         var personal: Bool {
@@ -270,19 +270,25 @@ struct LiveEncryptedWriteGuardTests {
         case .reservedTitle:
             // Not an encrypted value, but the transport refuses the prefix.
             return (update("own", TaskChanges(title: .init(old: own.title, new: "enc: cables"))), .encryptedValue)
-        case .sharedDelete:
-            return (.delete(theirs), .readOnlyProject)
-        case .sharedPosition:
-            return (update("theirs", TaskChanges(position: .init(old: theirs.position, new: 5))), .readOnlyProject)
-        case .sharedSection:
-            return (try #require(Command.move(theirs, toProject: "renovation")), .readOnlyProject)
+        case .sharedForeignSection:
+            // Order and section alone ask (LiveSharedPlacementApprovalTests.swift). This section
+            // belongs to another project.
+            let move = Command.move(theirs, to: TaskPlacement(projectID: "renovation", sectionID: "beds"))
+            return (try #require(move), .readOnlyProject)
+        case .sharedNewParent:
+            let move = Command.move(theirs, to: TaskPlacement(projectID: "renovation", parentID: "call"))
+            return (try #require(move), .readOnlyProject)
         case .sharedMixed:
             let changes = TaskChanges(
                 title: .init(old: theirs.title, new: "Paint door"), position: .init(old: theirs.position, new: 5))
             return (update("theirs", changes), .readOnlyProject)
         case .sharedRepeat:
-            let rule = try RepeatRule(parsing: "every week")
-            return (try #require(Command.setRepeat(theirs, to: rule, today: Self.day)), .readOnlyProject)
+            // A rule alone asks (LiveSharedRepeatApprovalTests.swift), and so does the order; not both.
+            let weekly = try #require(try await h.task("weekly"))
+            let changes = TaskChanges(
+                position: .init(old: weekly.position, new: 5),
+                recurrence: .init(old: "every week", new: "every month"))
+            return (update("weekly", changes), .readOnlyProject)
         case .intoSharedParent:
             // The parent alone leads into the shared project.
             let move = Command.move(own, to: TaskPlacement(projectID: own.projectID, parentID: "theirs"))
@@ -379,19 +385,57 @@ struct LiveEncryptedWriteGuardTests {
             case .deleteLabel: .deleteLabel("home")
             }
         }
+
+        /// Sent once the user confirms it (LiveSharedSectionApprovalTests.swift and
+        /// LiveSharedProjectApprovalTests.swift).
+        var asks: Bool {
+            switch self {
+            case .renameProject, .archiveProject, .createSection, .renameSection, .deleteSection: true
+            default: false
+            }
+        }
+
+        /// The role allows a sub-project of loft. It would lie in two projects.
+        var refusal: StructureError { self == .subproject ? .unsupported : .notAllowed }
     }
 
     @Test(
-        "A structure change that cannot be sent is refused whole", arguments: BlockedStructure.allCases.filter { $0 != .dayOrder },
-        StoreKind.allCases)
+        "A structure change that cannot be sent is refused whole",
+        arguments: BlockedStructure.allCases.filter { $0 != .dayOrder && !$0.asks }, StoreKind.allCases)
     func refusedStructure(_ blocked: BlockedStructure, kind: StoreKind) async throws {
-        let (h, repository, _) = try await session(kind)
+        let (h, repository, asked) = try await session(kind)
         let before = try await stored(h)
-        await #expect(throws: StructureError.notAllowed) {
+        await #expect(throws: blocked.refusal) {
             try await repository.perform(StructureCommand(blocked.intent))
         }
+        #expect(await asked.requests.isEmpty)
         #expect(try await stored(h) == before)
         try await expectSafeTitle(h, repository)
+    }
+
+    @Test(
+        "A change of a shared project or its sections is only queued with the approval it asks for",
+        arguments: BlockedStructure.allCases.filter(\.asks), StoreKind.allCases)
+    func confirmedStructure(_ change: BlockedStructure, kind: StoreKind) async throws {
+        let (h, repository, asked) = try await session(kind)
+        let id = try await repository.perform(StructureCommand(change.intent))
+        #expect(await asked.requests.map(\.commandID) == [id])
+        let after = try await stored(h)
+        #expect(!after.ops.isEmpty && after.ops.allSatisfy { $0.commandID == id })
+        #expect(Set(after.intents.map(\.opID)) == Set(after.ops.map(\.id.rawValue)))
+        try await expectSafeTitle(h, repository)
+
+        // The same change without a session that can ask is still refused whole.
+        let (other, _, _) = try await session(kind)
+        let plain = LiveRepository(
+            store: other.store, transport: other.client, clock: other.clock.clock,
+            calendar: Fixtures.referenceCalendar,
+            options: LiveRepository.Options(autoSync: false, jitter: { 0.5 }), dayChanges: .never, userID: Self.me)
+        let before = try await stored(other)
+        await #expect(throws: StructureError.notAllowed) {
+            try await plain.perform(StructureCommand(change.intent))
+        }
+        #expect(try await stored(other) == before)
     }
 
     @Test("An ordinary account still queues every one of these changes", arguments: BlockedStructure.allCases)
@@ -420,20 +464,26 @@ struct LiveEncryptedWriteGuardTests {
         #expect(try await sent(h).contains { $0.field == "today_manual_order" })
     }
 
-    @Test("A note append and a restore from the Trash are refused in a shared project only")
+    @Test("A note append is refused in a shared project only, where a restore from the Trash asks")
     func appendAndRestore() async throws {
-        let (h, repository, _) = try await session()
+        let (h, repository, asked) = try await session()
         let before = try await stored(h)
         await #expect(throws: NoteAppendError.notAllowed) {
             try await repository.appendToNote("theirs", text: "Two coats", appendID: UUID().uuidString.lowercased())
         }
-        await #expect(throws: TrashRestoreError.forbidden) { try await repository.restore(.task("gone")) }
         #expect(try await stored(h) == before)
 
         try await repository.appendToNote("own", text: "Bring the card", appendID: UUID().uuidString.lowercased())
         try await repository.restore(.task("binned"))
         #expect(try await h.task("binned")?.isDeleted == false)
         #expect(try await sent(h).count == 2)
+        #expect(await asked.requests.isEmpty)
+
+        try await repository.restore(.task("gone"))
+        #expect(try await h.task("gone")?.isDeleted == false)
+        #expect(await asked.requests.map(\.taskID) == ["gone"])
+        #expect(try await stored(h).intents.map(\.entity.id) == ["gone"])
+        #expect(try await sent(h).count == 3)
 
         let (ordinary, plain, _) = try await session(encrypted: false)
         try await plain.appendToNote("theirs", text: "Two coats", appendID: UUID().uuidString.lowercased())
@@ -443,7 +493,8 @@ struct LiveEncryptedWriteGuardTests {
 
     // MARK: - Moves across sharing scopes
 
-    @Test("A move between two shared projects is refused before anyone is asked")
+    /// ``LiveSharedProjectMoveTests`` has the move in an unlocked session.
+    @Test("Without an unlocked session, a move between two shared projects is refused before anyone is asked")
     func betweenSharedProjects() async throws {
         let (h, repository, asked) = try await session()
         let theirs = try #require(try await h.task("theirs"))

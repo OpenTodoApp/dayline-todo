@@ -242,6 +242,63 @@ struct ProtectedWatchStoreTests {
         #expect(open.takeRequest(for: foreign, isPhoneReachable: true) == nil)
     }
 
+    // MARK: Projects
+
+    /// An answer with a project whose one task is open, or was completed on the Watch.
+    private func projectContent(isCompleted: Bool = false) -> ProtectedWatchReply.Content {
+        var content = content()
+        let item = TodaySnapshot.Item(
+            Tasks.task("glaze", due: nil, completedAt: isCompleted ? Times.now : nil), isOverdue: false)
+        content.snapshot.setLists(
+            WatchLists(
+                tasks: [item],
+                lists: [
+                    WatchLists.List(
+                        id: .project("pottery"), name: "Pottery", groups: [WatchLists.Group(taskIDs: [item.id])],
+                        openCount: isCompleted ? 0 : 1)
+                ]))
+        return content
+    }
+
+    @Test("A project shows with the tasks, goes with them, and does not come back with a late answer")
+    func project() throws {
+        let store = makeStore()
+        let request = try #require(store.takeRequest(isPhoneReachable: true))
+        store.receive(ProtectedWatchReply(request, content: projectContent()), to: request)
+        #expect(store.lists()?.list(.project("pottery"))?.name == "Pottery")
+        instants.advance(by: 30)
+        let renewal = try #require(store.takeRequest(isPhoneReachable: true))
+        store.receive(ProtectedWatchNotice(accountKey: fixtureAccountKey, event: .ended))
+        #expect(store.lists() == nil)
+        store.receive(ProtectedWatchReply(renewal, content: projectContent()), to: renewal)
+        #expect(store.lists() == nil)
+        #expect(store.state == .unavailable(.locked))
+    }
+
+    @Test("Reopened from a project: open while on its way, and completed again when it was not stored")
+    func reopening() throws {
+        let store = makeStore()
+        let request = try #require(store.takeRequest(isPhoneReachable: true))
+        store.receive(ProtectedWatchReply(request, content: projectContent(isCompleted: true)), to: request)
+        let id = Tasks.task("glaze", due: nil).id
+        func row() -> WatchListsContent.Row? { store.lists()?.list(.project("pottery"))?.row(for: id) }
+        #expect(row()?.isCompleted == true)
+
+        let undo = WatchCommand.uncomplete(id, id: "c2", issuedAt: Times.now, accountKey: fixtureAccountKey)
+        let lost = try #require(store.takeRequest(for: undo, isPhoneReachable: true))
+        #expect(lost.sessionID == "s1")
+        #expect(row()?.isCompleted == false)
+        #expect(row()?.change == .notSynced)
+        #expect(store.receive(nil, to: lost) == .notStored)
+        #expect(row()?.isCompleted == true)
+
+        let again = try #require(store.takeRequest(for: undo, isPhoneReachable: true))
+        let reply = ProtectedWatchReply(again, content: projectContent(), outcome: .stored)
+        #expect(store.receive(reply, to: again) == .stored)
+        #expect(row()?.isCompleted == false)
+        #expect(row()?.change == nil)
+    }
+
     // MARK: Dictation
 
     private func command(_ capture: ProtectedWatchStore.Capture) throws -> WatchCommand {

@@ -1,6 +1,7 @@
 import Foundation
 import OpenTodoFeatures
 import OpenTodoModel
+import Synchronization
 import UserNotifications
 
 /// ``ReminderNotificationCenter`` on the system's `UNUserNotificationCenter` (issue #156):
@@ -17,14 +18,75 @@ import UserNotifications
 /// interruption level (issue #44); every other notification keeps the system's default. It needs
 /// the entitlement of App/OpenTodo-iOS.entitlements and App/OpenTodo-Mac.entitlements. The system
 /// applies the user's choice in its Settings when the notification shows.
-struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Sendable {
+final class UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Sendable {
     // UNUserNotificationCenter is thread-safe; it is not marked Sendable.
     private let center: UNUserNotificationCenter
     private let now: @Sendable () -> Date
+    private let needsEarlierLookup = Mutex(false)
 
     init(center: UNUserNotificationCenter = .current(), now: @escaping @Sendable () -> Date = { Date() }) {
         self.center = center
         self.now = now
+    }
+
+    /// The content is the one the system holds, so nothing an earlier build wrote is read or
+    /// written anew. A notification the system refuses to add, because the user turned the
+    /// app's notifications off, stays as it was until a later call.
+    func adoptEarlierReminders() async -> Bool {
+        let pending = await center.pendingNotificationRequests()
+        let adoption = EarlierReminderAdoption(
+            pending.map { (identifier: $0.identifier, userInfo: $0.content.userInfo) }, at: now())
+        var isDone = !adoption.leavesSome
+        let canAdd = adoption.steps.contains { !$0.isScheduled } ? await authorization() == .authorized : false
+        for step in adoption.steps {
+            if !step.isScheduled {
+                guard let earlier = pending.first(where: { $0.identifier == step.earlierIdentifier }) else { continue }
+                // Permission and the preceding additions can take time.
+                let instant = now()
+                guard canAdd, step.fireAt.timeIntervalSince(instant) > EarlierReminderAdoption.margin else {
+                    isDone = false
+                    continue
+                }
+                do {
+                    try await center.add(Self.adopted(earlier.content, by: step, at: instant))
+                } catch {
+                    isDone = false
+                    continue
+                }
+            }
+            center.removePendingNotificationRequests(withIdentifiers: [step.earlierIdentifier])
+        }
+        needsEarlierLookup.withLock { $0 = !isDone }
+        return isDone
+    }
+
+    /// Only during an incomplete upgrade. Re-read before writing so that an already
+    /// delivered or removed request cannot make a new snooze reuse a legacy identifier.
+    private func earlierIdentifiers() async -> [String: String] {
+        guard needsEarlierLookup.withLock({ $0 }) else { return [:] }
+        return Self.earlierIdentifiers(in: await center.pendingNotificationRequests())
+    }
+
+    static func earlierIdentifiers(in pending: [UNNotificationRequest]) -> [String: String] {
+        // Include requests about to fire. Replace them in place, never alongside the original.
+        let all = EarlierReminderAdoption(
+            pending.map { (identifier: $0.identifier, userInfo: $0.content.userInfo) }, at: .distantPast)
+        var result: [String: String] = [:]
+        for step in all.steps where !step.isScheduled {
+            result[step.identifier] = step.earlierIdentifier
+        }
+        return result
+    }
+
+    /// The same notification under the identifier of `step`, at the time it had. Its own trigger
+    /// would count its interval from now.
+    static func adopted(
+        _ content: UNNotificationContent, by step: EarlierReminderAdoption.Step, at now: Date
+    ) -> UNNotificationRequest {
+        UNNotificationRequest(
+            identifier: step.identifier, content: content,
+            trigger: UNTimeIntervalNotificationTrigger(
+                timeInterval: max(1, step.fireAt.timeIntervalSince(now)), repeats: false))
     }
 
     func pendingReminders() async -> [PendingReminderNotification] {
@@ -38,14 +100,16 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
         return (pending.compactMap(Self.pendingReminder), pending.compactMap(Self.pendingSnooze))
     }
 
-    private static func pendingReminder(_ request: UNNotificationRequest) -> PendingReminderNotification? {
+    static func pendingReminder(_ request: UNNotificationRequest) -> PendingReminderNotification? {
         guard ReminderNotificationRequest.isReminderIdentifier(request.identifier) else { return nil }
-        let parsed = ReminderNotificationRequest(userInfo: request.content.userInfo)
-        return PendingReminderNotification(
-            identifier: request.identifier, request: parsed?.identifier == request.identifier ? parsed : nil)
+        guard let parsed = ReminderNotificationRequest(userInfo: request.content.userInfo),
+            [parsed.identifier, parsed.localIdentifier].contains(request.identifier)
+        else { return PendingReminderNotification(identifier: request.identifier, request: nil) }
+        return PendingReminderNotification(parsed)
     }
 
     func add(_ requests: [ReminderNotificationRequest]) async {
+        let earlier = await earlierIdentifiers()
         let now = now()
         for request in requests {
             let trigger = UNTimeIntervalNotificationTrigger(
@@ -53,7 +117,8 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
             // A failure (the system refused one notification) leaves it out until the next
             // reschedule tries again.
             let notification = UNNotificationRequest(
-                identifier: request.identifier, content: Self.content(of: request), trigger: trigger)
+                identifier: earlier[request.identifier] ?? request.identifier,
+                content: Self.content(of: request), trigger: trigger)
             try? await center.add(notification)
         }
     }
@@ -72,7 +137,8 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
     }
 
     func removePending(_ identifiers: [String]) async {
-        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        let earlier = await earlierIdentifiers()
+        center.removePendingNotificationRequests(withIdentifiers: identifiers.map { earlier[$0] ?? $0 })
     }
 
     func removeAllReminders() async { await removeReminders(unless: { _ in false }) }
@@ -109,10 +175,12 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
         await center.pendingNotificationRequests().compactMap(Self.pendingSnooze)
     }
 
-    private static func pendingSnooze(_ request: UNNotificationRequest) -> SnoozedReminderRequest? {
+    /// An earlier build's snooze that ``adoptEarlierReminders()`` had to leave counts too: it
+    /// exists nowhere else, and an account that closes must be able to keep it.
+    static func pendingSnooze(_ request: UNNotificationRequest) -> SnoozedReminderRequest? {
         guard SnoozedReminderRequest.isSnoozeIdentifier(request.identifier),
             let snooze = SnoozedReminderRequest(userInfo: request.content.userInfo),
-            snooze.identifier == request.identifier
+            [snooze.identifier, snooze.localIdentifier].contains(request.identifier)
         else { return nil }
         return snooze
     }
@@ -127,11 +195,14 @@ struct UserNotificationReminderCenter: ReminderNotificationCenter, @unchecked Se
 
     /// The snoozed reminder at the snoozed time. Nothing is written anywhere else (issue #336).
     func addSnooze(_ request: SnoozedReminderRequest) async {
+        let earlier = await earlierIdentifiers()
         let trigger = UNTimeIntervalNotificationTrigger(
             timeInterval: max(1, request.fireAt.timeIntervalSince(now())), repeats: false)
         // A failure (the system refused it) leaves the reminder as it was: delivered once.
         try? await center.add(
-            UNNotificationRequest(identifier: request.identifier, content: Self.content(of: request), trigger: trigger))
+            UNNotificationRequest(
+                identifier: earlier[request.identifier] ?? request.identifier,
+                content: Self.content(of: request), trigger: trigger))
     }
 
     /// The same title, second line (the task's due time, not the snooze's), buttons and user info
@@ -263,6 +334,15 @@ struct UserNotificationFollowUpPoster: ReminderFollowUpPoster, @unchecked Sendab
         content.categoryIdentifier = followUp.category.rawValue
         // A failure (the system refused it) leaves the user where they were without it.
         try? await center.add(UNNotificationRequest(identifier: followUp.identifier, content: content, trigger: nil))
+        // One per task, also when the one before is an earlier build's (issue #60).
+        let replaced = Self.replaced(by: followUp, among: await center.deliveredNotifications().map(\.request))
+        if !replaced.isEmpty { center.removeDeliveredNotifications(withIdentifiers: replaced) }
+    }
+
+    /// The identifiers of the earlier build's follow-ups that `followUp` takes the place of.
+    static func replaced(by followUp: ReminderFollowUpRequest, among requests: [UNNotificationRequest]) -> [String] {
+        requests.filter { followUp.replaces(identifier: $0.identifier, userInfo: $0.content.userInfo) }
+            .map(\.identifier)
     }
 
     func removeAllFollowUps() async {

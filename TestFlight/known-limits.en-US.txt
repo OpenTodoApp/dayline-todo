@@ -2,13 +2,15 @@
 # build's tester notes (scripts/release/changelog.py; docs/release.md, "Builds without a tag").
 # Edit this file in the pull request that changes what the limit is about. Lines starting
 # with # are left out.
-No push: reminders and team notifications come from synced data and are refreshed in the background.
-Apple Watch shows Today, Inbox, the next seven days and up to three favorite projects. You can add and complete tasks. Edit them on your phone.
-Completing or skipping a repeating task needs a connection.
-Unlock encrypted accounts in each new session. Notifications omit task content. Place alerts and Spotlight indexing stay off. Completing or skipping personal repeats requires OpenTodo 1.25.1 or later. Use the web app for shared repeats.
-If uploads pause, review unsent changes and copy your work before discarding anything. Signing out deletes unsent edits.
+# Put data-loss warnings first. Very long releases may need to omit later lines.
+If uploads pause, copy your work before discarding changes. Discarding affects only this device. Signing out deletes unsent edits and waiting shares.
+If a move between shared projects or its Undo stops halfway, check both projects and Trash before retrying. Comments, reminders and places stay with the original.
 Back up before restoring a server. Previously shared projects missing from the restored membership list are removed locally, even if you owned them.
+Dayline 1.0 cannot open a database upgraded to 1.1. Reinstall the latest build without deleting the app.
+Reminders and team notifications use synced data from the open account. Background refresh can be delayed.
+Unlock encrypted accounts in each new session. Notifications omit task content. Place alerts and Spotlight indexing stay off.
+Completing or skipping a repeat needs a connection. Encrypted accounts need OpenTodo 1.25.1 or later. Confirm shared occurrences in Dayline. Use the web app for personal repeats with extra encrypted details such as a place.
+Apple Watch shows Today, Inbox, the next seven days and up to three favorite projects. For encrypted accounts, keep your iPhone nearby with the account unlocked.
 Ramble needs a supported language and device for recording. You can type instead. Review the suggestions before adding tasks.
-Local http servers: only addresses on your own network (localhost, .local, private IP ranges).
-Apple Watch at the largest text sizes: only a word wider than a whole line is split with a hyphen; shorter words stay whole.
-Going back to an earlier build: if it says your tasks were saved by a newer version of Dayline, install the newest build again.
+Use HTTP only on your own network (localhost, .local or private IP ranges).
+On Apple Watch at the largest text sizes, only words wider than a line are split with a hyphen.

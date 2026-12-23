@@ -35,7 +35,7 @@ Isso vale para contas com criptografia de ponta a ponta. Se o Dayline não conse
 
 1. Leia o motivo na mensagem. Se for sobre o acesso ao projeto, verifique a sua função no app web do OpenTodo. Se uma alteração for grande demais, encurte o título ou as notas da tarefa.
 2. Escolha **Tentar Novamente**.
-3. Se **Revisar alteração não sincronizada** ainda aparecer, copie primeiro o texto completo da tarefa. A revisão pode mostrar só o começo.
+3. Se **Revisar alteração não sincronizada** ainda aparecer, selecione essa opção. Para ler o restante de um texto longo, escolha **Mostrar texto completo**. Com **Copiar Texto**, você copia o texto inteiro apenas neste dispositivo.
 4. Na revisão, escolha **Cancelar** para manter a alteração ou **Descartar alteração** para restaurar o último valor sincronizado. O descarte não pode ser desfeito e não retira uma versão que já foi compartilhada.
 
 Se, em vez disso, a mensagem oferecer **Revisar alterações não sincronizadas**, siga os passos da próxima seção. Nem toda alteração pode ser revisada. Se a sincronização continuar pausada, [obtenha suporte](get-support.md) antes de sair da conta ou apagar o app.

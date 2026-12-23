@@ -35,7 +35,7 @@ Riguarda gli account con crittografia end-to-end. Se Dayline non può inviare un
 
 1. Leggi il motivo nel messaggio. Se riguarda l’accesso al progetto, controlla il tuo ruolo nell’app web di OpenTodo. Se una modifica è troppo grande, abbrevia il titolo o le note dell’attività.
 2. Scegli **Riprova**.
-3. Se viene ancora proposto **Rivedi modifica non sincronizzata**, copia prima il testo completo dall’attività. La revisione potrebbe mostrarne solo l’inizio.
+3. Se vedi ancora **Rivedi modifica non sincronizzata**, selezionalo. Per leggere il resto di un testo lungo, scegli **Mostra testo completo**. Con **Copia testo** copi tutto il testo solo su questo dispositivo.
 4. Nella revisione, scegli **Annulla** per conservare la modifica o **Scarta modifica** per ripristinare l’ultimo valore sincronizzato. Una modifica scartata non si può recuperare, e una versione già condivisa resta condivisa.
 
 Se invece il messaggio propone **Rivedi modifiche non sincronizzate**, segui i passaggi della sezione successiva. Non tutte le modifiche si possono rivedere. Se la sincronizzazione resta in pausa, [ottieni assistenza](get-support.md) prima di uscire dall’account o eliminare l’app.

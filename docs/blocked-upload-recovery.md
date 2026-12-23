@@ -21,6 +21,8 @@ A change that is proven unsendable by the parts that decide on sending:
 
 A change that waits for evidence is not proven unsendable: stale memberships, a role that is missing for now, an unconfirmed owner or a changed scope never start a group.
 
+An older shared edit without an approval starts a pull with no outgoing changes, even when another edit already has approval. The fresh membership list lets Dayline check whether the old edit can be reviewed locally. It never grants permission to send that edit. If access was lost, the normal removal rules apply.
+
 ## What belongs to it
 
 The group is the smallest set that can leave alone:
@@ -28,7 +30,7 @@ The group is the smallest set that can leave alone:
 - **Commands stay whole.** All queued changes of a command go or none do. Changes without a command, such as settings, are grouped by entity and moment.
 - **Earlier edits of the same field go too.** Otherwise a text the user already replaced would show again and be uploaded.
 - **Later edits of the same field stay** if they can be sent, keep their approval and keep showing. A later edit that is blocked as well joins the group.
-- **An item created offline goes with everything that refers to it.** If its creation is in the group, so are its other changes, its subtasks, reminders and comments, and each of their commands.
+- **An item created offline goes with everything that refers to it.** If its creation is in the group, so are its other changes, its subtasks, reminders and comments, and each of their commands. This includes the manual order for Today if it mentions the new task, even when the order was queued after the current upload was planned. Adding such a reference invalidates an open review.
 
 Every other change stays queued as it is.
 
@@ -36,13 +38,21 @@ Every other change stays queued as it is.
 
 - Nothing about the changes shows until the user asks. The sync status, logs and descriptions never contain content.
 - The review lists every change with its complete value and what the field holds after the discard. Long texts are folded, not cut. Fields this app has no name for appear under their protocol name.
-- **Copy All Changes** copies the text for this device only, without Universal Clipboard.
+- **Copy All Changes** copies the text for this device only, without Universal Clipboard. A queued value beginning with `enc:` is shown and copied literally because the old client could store those words. The check on iOS requires the pasteboard to change and contain text. It never reads back the contents. A failed copy leaves the review open.
 - The only action is to discard the whole group. Nothing can be sent, approved or approved again from the review. To keep a revoked shared edit, copy it, discard it and enter it again: the new edit asks for approval like any other.
-- Closing the review changes nothing. A retry, lock, account change or sign-out closes it and makes it invalid. Moving the app to the background only closes it.
+- In a single-edit review, **Copy Text** uses the same device-only clipboard. **Show Full Text** expands values longer than 512 characters in either review. Copying always uses the complete value.
+
+### While a review is open
+
+Automatic sync waits while a window reads, displays or discards an edit or group. Incoming changes wait too. When the last review closes, pending triggers cause one catch-up run. A sync already serving a request from Siri, a notification action or background refresh can still finish.
+
+Closing or backgrounding the review leaves the edits queued. A manual retry, a sync requested by another user action, a lock, an account change or sign-out can invalidate the offer. A refused discard leaves an error until the next review or retry. The hold does not extend the five-minute limit on membership evidence.
 
 **Discard All Changes** finds the group again inside the write transaction and compares it with the reviewed one. The comparison is a keyed digest over the account, device, cursor and server generation, every change in the group with its attempts, the registers, rows and remaining changes of the items it touches, the sharing records and the memberships. Any difference discards nothing. The key exists only in memory, so a review never survives a restart.
 
 On success the same transaction removes the group, marks its commands as cancelled, rebuilds the rows from the last synced values and the remaining changes, removes items the group created and drops the group's sharing records, and only those. The cursor stays put, nothing is acknowledged and nothing is sent.
+
+One kind of command is marked as refused instead of cancelled: a copy into a shared project that the user confirmed and that has at least one upload attempt, or was refused before. Dayline performs a cancelled command again when the same command is delivered again. The server may already have the copy, so that could create a second one. Every other command is still marked as cancelled, including a confirmed copy that was never attempted.
 
 ## When no group is offered
 
@@ -50,14 +60,19 @@ Everything stays queued and the pause remains when:
 
 - a change in the group failed or was refused earlier. Retry or dismiss it first;
 - a change comes from another device and is not a copy of the last synced value;
-- a shared change has no fresh memberships (from this session, at most five minutes old and applied to the store), the project's owner changed, the role is unknown, or the change reaches more than one shared project;
+- a shared change has no fresh memberships (from this session, at most five minutes old and applied to the store), the project's owner changed, the role is unknown, or the group reaches more than one shared project across its changes;
 - a change was approved for sharing and is personal now, or crosses a sharing boundary;
 - a required value, such as a title, was never synced or cannot be decrypted, so there is nothing to go back to;
 - none of the first 16 candidate groups of the request qualifies.
 
 ## Limits
 
-- A discard is local. It cannot recall what the server or other members already received. If an earlier attempt reached the server but its answer was lost, the next pull brings that change back.
+- A discard is local. It cannot recall what the server or other members already received. If an earlier attempt reached the server but its answer was lost, the change stays there. The next pull doesn't bring it back to this device, because the server leaves out a device's own changes ([server contract](server-contract.md)). Other devices may show an item that is gone here. The review therefore says that a discarded item stays on the server if it already arrived there, never that it exists only on this device.
+- Dayline counts an attempt before the encrypted transport checks the request, and the count doesn't show whether anything was posted. A discarded copy with an attempt counts as possibly posted even if it never left the device.
+- Only the same command is kept from copying twice. If the user moves the task again after the discard, that is a new command. It asks again and creates another copy, even if the first one arrived.
 - If part of a command was acknowledged before, only the rest of it can be discarded.
 - A transferred project keeps its revoked edits blocked, as in the single review.
+- The copies and recorded deletion and restore steps of a move between two shared projects are an exception. If their project is gone or has another owner, they and the changes that depend on them are left out of each request, so they don't pause other uploads ([Shared projects in encrypted accounts](encrypted-shared-intent.md#integration)). No review is offered for them until the project is back with the same owner.
+- After a lost reply to a deletion, a later edit or a change of ownership of the project keeping the other copy can invalidate that deletion. The group review can discard the local request. The server may already have the deletion. Check both projects and the Trash before retrying the move or Undo.
+- If the device clock goes back, review waits for a fresh membership check dated at least as late as the original approval. The old request stays revoked as the clock catches up.
 - A shared edit without any approval gets a review only if the same sync run received memberships.

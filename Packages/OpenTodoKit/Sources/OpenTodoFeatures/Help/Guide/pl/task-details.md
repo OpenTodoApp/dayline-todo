@@ -8,7 +8,7 @@ Otwórz zadanie, aby zobaczyć wszystko na jego temat. Zmiany są zachowywane na
 
 Pod notatkami widać to, co już ustawiono. Zaznacz znak plus, aby dodać więcej: datę, **Ostateczny termin**, **Powtarzaj**, **Priorytet**, **Etykiety**, miejsce w polu **Gdzie** lub **Przypomnienie**. We wspólnych projektach możesz też przypisać osobę.
 
-Jeśli Twoje konto używa szyfrowania end-to-end, wszystko to możesz dodać do zadań osobistych, ale przypomnienia w danym miejscu się nie włączają. We wspólnych projektach nie można ustawić powtarzania ani użyć opcji **Dodaj do notatki…**, a Dayline pyta, zanim udostępni zmianę. Zobacz [Pracuj we wspólnych projektach](shared-projects.md).
+Jeśli Twoje konto używa szyfrowania end-to-end, wszystko to możesz dodać do zadań osobistych, ale przypomnienia w danym miejscu się nie włączają. We wspólnych projektach nie można użyć opcji **Dodaj do notatki…**, a Dayline pyta, zanim udostępni zmianę. Zobacz [Pracuj we wspólnych projektach](shared-projects.md).
 
 ## Pisz notatki
 

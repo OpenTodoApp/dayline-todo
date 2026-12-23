@@ -35,6 +35,8 @@ public final class TaskLists {
     /// "Complete the parent too?" after a list completed a parent's last open subtask
     /// (issue #148).
     public let parentOffer: ParentCompletionOffer
+    /// "Nothing was moved" after a drop of another account's tasks into this window (issue #54).
+    public let refusedDrop = RefusedDropNotice()
     /// The account's shared projects, roles and assignees, and "Show tasks assigned to
     /// others" (issue #159).
     public let team: TeamModel

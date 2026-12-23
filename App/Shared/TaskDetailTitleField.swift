@@ -96,6 +96,7 @@ private struct TitleTextView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: EscapableTextView, context: Context) {
+        let lostFocus = context.coordinator.field.isFocused && !isFocused
         context.coordinator.field = self
         view.onEscape = onEscape
         let environment = context.environment
@@ -125,7 +126,19 @@ private struct TitleTextView: UIViewRepresentable {
         if view.typingAttributes[.paragraphStyle] as? NSParagraphStyle != Self.paragraph {
             view.typingAttributes[.paragraphStyle] = Self.paragraph
         }
-        if view.isFirstResponder && !isFocused { view.resignFirstResponder() }
+        // While a tap transfers focus from Notes, UIKit already has the title as first
+        // responder before SwiftUI reports that focus. Resigning during that render can
+        // re-enter SwiftUI's responder graph. Only act on a transition out of the title,
+        // after the update, and never dismiss a newer edit.
+        if lostFocus, view.isFirstResponder {
+            let edit = context.coordinator.edit
+            Task { @MainActor [weak view, weak coordinator = context.coordinator] in
+                guard let view, let coordinator, coordinator.edit == edit,
+                    !coordinator.field.isFocused, view.isFirstResponder
+                else { return }
+                view.resignFirstResponder()
+            }
+        }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: EscapableTextView, context: Context) -> CGSize? {
@@ -162,6 +175,7 @@ private struct TitleTextView: UIViewRepresentable {
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var field: TitleTextView
+        private(set) var edit = 0
 
         init(_ field: TitleTextView) { self.field = field }
 
@@ -175,7 +189,10 @@ private struct TitleTextView: UIViewRepresentable {
 
         func textViewDidChange(_ textView: UITextView) { field.text = textView.text }
 
-        func textViewDidBeginEditing(_ textView: UITextView) { field.onFocusChange(true) }
+        func textViewDidBeginEditing(_ textView: UITextView) {
+            edit += 1
+            field.onFocusChange(true)
+        }
 
         func textViewDidEndEditing(_ textView: UITextView) { field.onFocusChange(false) }
     }

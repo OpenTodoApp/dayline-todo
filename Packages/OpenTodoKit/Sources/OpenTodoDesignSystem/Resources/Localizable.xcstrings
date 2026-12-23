@@ -11917,6 +11917,107 @@
         }
       }
     },
+    "Widgets and sharing may be unavailable. Choose Retry to review what signing out would remove.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد لا تتوفر الأدوات والمشاركة. اختر «إعادة المحاولة» لمعرفة ما سيُحذف عند تسجيل الخروج."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets und Teilen sind möglicherweise nicht verfügbar. Wähle „Erneut versuchen“, um zu prüfen, was beim Abmelden entfernt würde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets and sharing may be unavailable. Choose Retry to review what signing out would remove."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que los widgets y la opción de compartir no estén disponibles. Selecciona «Reintentar» para consultar qué se eliminaría al cerrar sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les widgets et le partage risquent d’être indisponibles. Choisissez « Réessayer » pour voir ce qui serait supprimé lors de la déconnexion."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो सकता है कि विजेट और शेयर करने की सुविधा उपलब्ध न हों। साइन आउट करने पर क्या हटेगा, यह देखने के लिए “फिर से कोशिश करें” चुनें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I widget e la condivisione potrebbero non essere disponibili. Scegli “Riprova” per vedere cosa verrebbe eliminato uscendo dall’account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィジェットや共有が使えない場合があります。「再試行」を選ぶと、サインアウト時に削除される内容を確認できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위젯 및 공유 기능을 사용하지 못할 수 있습니다. 로그아웃하면 어떤 항목이 삭제되는지 확인하려면 ‘재시도’를 선택하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets en delen zijn mogelijk niet beschikbaar. Kies ‘Probeer opnieuw’ om te zien wat er bij het uitloggen zou worden verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widżety i udostępnianie mogą być niedostępne. Wybierz „Ponów”, aby sprawdzić, co zostanie usunięte po wylogowaniu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os widgets e o compartilhamento podem estar indisponíveis. Escolha “Tentar Novamente” para ver o que seria removido ao encerrar a sessão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виджеты и функция «Поделиться» могут быть недоступны. Выберите «Повторить», чтобы узнать, что будет удалено при выходе."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Araç takımları ve paylaşım kullanılamayabilir. Çıkış yaptığınızda nelerin silineceğini görmek için “Yeniden Dene”yi seçin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小组件和共享功能可能不可用。选择“重试”可查看退出登录时会移除哪些内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小工具和分享功能可能無法使用。選擇「重試」來查看登出時會移除哪些內容。"
+          }
+        }
+      }
+    },
     "Works offline": {
       "extractionState": "manual",
       "localizations": {
@@ -12418,6 +12519,107 @@
           "stringUnit": {
             "state": "translated",
             "value": "你目前離線"
+          }
+        }
+      }
+    },
+    "You're still signed in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما زلت مسجل الدخول"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist noch angemeldet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're still signed in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu sesión sigue abierta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre session est toujours ouverte"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप अभी भी साइन इन हैं"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione è ancora attiva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインしたままです"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 로그인되어 있습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je bent nog ingelogd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja jest nadal aktywna"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua sessão continua ativa"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы всё ещё в системе"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturumunuz hâlâ açık"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你仍处于登录状态"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你仍處於登入狀態"
           }
         }
       }
@@ -21508,6 +21710,208 @@
           "stringUnit": {
             "state": "translated",
             "value": "伺服器從備份回復後，你無法再取用一個或多個共享專案。如果仍需要它們，請聯絡專案擁有者或你的伺服器擁有者。"
+          }
+        }
+      }
+    },
+    "A move between shared projects may be incomplete.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ربما لم تكتمل عملية نقل بين مشاريع مشتركة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Verschiebung zwischen geteilten Projekten ist möglicherweise unvollständig."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A move between shared projects may be incomplete."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un traslado entre proyectos compartidos puede estar incompleto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un déplacement entre des projets partagés est peut-être incomplet."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो सकता है कि शेयर किए गए प्रोजेक्ट के बीच कार्य ले जाना पूरा न हुआ हो।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno spostamento tra progetti condivisi potrebbe essere incompleto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有プロジェクト間の移動が完了していない可能性があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유 프로젝트 간 이동이 완료되지 않았을 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een verplaatsing tussen gedeelde projecten is mogelijk onvolledig."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenoszenie między wspólnymi projektami mogło się nie zakończyć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma movimentação entre projetos compartilhados pode estar incompleta."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, перемещение между общими проектами не завершено."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşılan projeler arasındaki bir taşıma tamamlanmamış olabilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享项目之间的一次移动可能未完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享專案之間的一次移動可能未完成。"
+          }
+        }
+      }
+    },
+    "The task may be in both projects, or one copy may already be in Trash. Check both projects and Trash before you try the move or undo again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد تكون المهمة في كلا المشروعين، أو قد تكون نسخة منها في سلة المهملات بالفعل. تحقق من المشروعين وسلة المهملات قبل إعادة محاولة النقل أو التراجع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufgabe ist möglicherweise in beiden Projekten, oder eine Kopie liegt bereits im Papierkorb. Prüfe beide Projekte und den Papierkorb, bevor du das Verschieben oder Widerrufen erneut versuchst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The task may be in both projects, or one copy may already be in Trash. Check both projects and Trash before you try the move or undo again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede que la tarea esté en ambos proyectos o que una copia ya esté en la Papelera. Comprueba los dos proyectos y la Papelera antes de volver a mover la tarea o a deshacer el traslado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tâche se trouve peut-être dans les deux projets, ou une copie est peut-être déjà dans la corbeille. Vérifiez les deux projets et la corbeille avant de réessayer le déplacement ou son annulation."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो सकता है कि कार्य दोनों प्रोजेक्ट में हो या उसकी एक कॉपी पहले से ट्रैश में हो। फिर से ले जाने या पूर्ववत् करने की कोशिश से पहले दोनों प्रोजेक्ट और ट्रैश जाँचें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forse l’attività è in entrambi i progetti o una copia è già nel Cestino. Controlla entrambi i progetti e il Cestino prima di ripetere lo spostamento o annullarlo di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクが両方のプロジェクトにあるか、一方のコピーがすでにゴミ箱にある可能性があります。移動または取り消しをもう一度試す前に、両方のプロジェクトとゴミ箱を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일이 두 프로젝트에 모두 있거나 사본이 휴지통에 있을 수 있습니다. 두 프로젝트와 휴지통을 확인한 후 다시 이동하거나 실행 취소하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De taak staat mogelijk in beide projecten, of er staat al een kopie in de prullenmand. Controleer beide projecten en de prullenmand voordat je opnieuw verplaatst of herstelt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie może być w obu projektach albo jedna kopia może już być w Koszu. Sprawdź oba projekty i Kosz, zanim ponownie spróbujesz przenieść zadanie lub cofnąć przeniesienie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tarefa pode estar nos dois projetos, ou uma cópia já pode estar na Lixeira. Verifique os dois projetos e a Lixeira antes de tentar mover ou desfazer novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, задача есть в обоих проектах или одна из копий уже в корзине. Проверьте оба проекта и корзину, прежде чем снова перемещать задачу или отменять перемещение."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev her iki projede de olabilir veya bir kopyası zaten Çöp Kutusu’nda olabilir. Yeniden taşımadan veya geri almadan önce iki projeyi ve Çöp Kutusu’nu kontrol edin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务可能在两个项目中，也可能有一份已在废纸篓中。重试移动或撤销前，请检查这两个项目和废纸篓。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務可能在兩個專案中，也可能有一份已在垃圾桶中。重試移動或還原前，請檢查這兩個專案和垃圾桶。"
           }
         }
       }

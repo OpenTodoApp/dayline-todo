@@ -118,7 +118,7 @@ build() {
     fi
     rm -f "$log"
     if [[ "$status" -ne 0 ]]; then return "$status"; fi
-    bash scripts/release/check-mac-frameworks.sh "$DERIVED_DATA/Build/Products/Debug/Dayline.app"
+    python3 scripts/release/check_sqlcipher.py "$DERIVED_DATA/Build/Products/Debug/Dayline.app" macos
 }
 
 lock_info() { cat "$LOCK_DIR/owner" 2>/dev/null || echo "unknown holder"; }
@@ -297,7 +297,8 @@ run_tests() {
         # The full selection also contains opt-in performance tests. Require the
         # bundle flows explicitly without turning their unrelated skips into failures.
         local required=(OpenTodoUITests/MacFocusTests OpenTodoUITests/MacProjectSectionCaptureUITests OpenTodoUITests/MacLabSidebarUITests OpenTodoUITests/MacNotificationBellUITests
-                        OpenTodoUITests/MacProjectOverviewUITests OpenTodoUITests/MacHelpUITests)
+                        OpenTodoUITests/MacProjectOverviewUITests OpenTodoUITests/MacHelpUITests
+                        OpenTodoUITests/MacKeyboardCaptureUITests OpenTodoUITests/MacAppLinkUITests)
         if [[ -n "${ONLY_TESTING:-}" ]]; then required=("${only[@]}"); fi
         xcrun xcresulttool get test-results tests --path "$RESULT_BUNDLE" |
             python3 scripts/ci/apple_plan.py /dev/stdin "${required[@]}" || status=$?

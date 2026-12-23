@@ -188,6 +188,45 @@ struct MacRestoreAccessNoticeBanner: View {
     }
 }
 
+/// A move between two shared projects, or its undo, was stopped or has an unknown outcome, so the
+/// task may be in both, or one copy already in the Trash (issue #81). Names no task or project;
+/// shows until Dismiss, also after a relaunch.
+struct MacStoppedMoveNoticeBanner: View {
+    let dismiss: @MainActor () async -> Void
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let presentation = StoppedMoveNoticePresentation(locale: locale)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: presentation.title).font(.headline)
+                    Text(verbatim: presentation.detail).foregroundStyle(.secondaryText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+                    .foregroundStyle(StatusTint(.attention))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                Task { await dismiss() }
+            } label: {
+                Text(verbatim: presentation.dismissTitle)
+            }
+            .accessibilityIdentifier("stopped-move-notice-dismiss")
+        }
+        .statusBannerSurface()
+        .typesettingLanguage(locale.language)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stopped-move-notice-banner")
+    }
+}
+
 /// Tasks with changes that weren't sent yet were deleted on the server: it purged them,
 /// or their shared project left the account (issue #299). Their changes are gone, so
 /// there is nothing to retry; the notice shows once, until Dismiss.
@@ -363,6 +402,16 @@ struct MacWriteFailureBanner: View {
             Text("Your role in this shared project doesn't allow this change.", tableName: "Mac")
         case .storage:
             Text(verbatim: StorageFailurePresentation.detail(locale: locale))
+        case .unmergedNote:
+            Text(
+                "Some note text would be left behind. Open the task and its subtasks in the OpenTodo web app, then sync before moving them.",
+                tableName: "AccountUnlock")
+        case .transferPaused:
+            Text("Encrypted sync paused", tableName: "AccountUnlock")
+        case .incompleteMove:
+            Text(
+                "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again.",
+                tableName: "AccountUnlock")
         }
     }
 

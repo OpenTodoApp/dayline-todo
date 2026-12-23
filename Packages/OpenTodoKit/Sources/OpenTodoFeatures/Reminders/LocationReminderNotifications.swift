@@ -102,10 +102,15 @@ public struct LocationNotificationRequest: Hashable, Sendable {
         isDefaultAction || actionIdentifier == ReminderNotificationAction.open.rawValue
     }
 
-    /// `opentodo.location.<reminder id>.<fired in Unix ms>`: each firing is its own
-    /// notification.
+    /// `opentodo.location.a1/<account>.<reminder id>.<fired in Unix ms>`
+    /// (``AccountNotificationIdentifier``, issue #60): each firing is its own notification. Up
+    /// to Dayline 1.0, and without an account, `opentodo.location.<reminder id>.<fired in Unix
+    /// ms>`.
     public var identifier: String {
-        "\(Self.identifierPrefix)\(reminderID.rawValue).\(Int64((firedAt.timeIntervalSince1970 * 1_000).rounded()))"
+        let milliseconds = Int64((firedAt.timeIntervalSince1970 * 1_000).rounded())
+        return AccountNotificationIdentifier.owned(
+            "\(Self.identifierPrefix)\(reminderID.rawValue).\(milliseconds)", prefix: Self.identifierPrefix,
+            by: accountID)
     }
 
     public static func isLocationIdentifier(_ identifier: String) -> Bool {
@@ -141,6 +146,13 @@ public struct LocationNotificationRequest: Hashable, Sendable {
             return nil
         }
         return AccountID(rawValue: id)
+    }
+
+    /// The account a delivered notification belongs to: the one in its user info. `nil` also
+    /// when its identifier is damaged or names another account, so no action or tap may do
+    /// anything (issue #60).
+    public static func owner(of identifier: String, userInfo: [AnyHashable: Any]) -> AccountID? {
+        AccountNotificationIdentifier.owner(owner(in: userInfo), of: identifier, prefix: identifierPrefix)
     }
 
     /// The reminder and task a delivered notification names, for its actions.

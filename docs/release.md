@@ -19,8 +19,17 @@ If interrupted, inspect the diff and rerun the same command with the original in
 Compare the entries in `website/changelog.html`, `website/changelog.xml` and `TestFlight/WhatToTest.en-US.txt`. Check the tester instructions against the PRs in that range. Commit the three reviewed files together, push the branch and open a draft PR against main with the build number and source commit. Leave the local PR descriptions and generated social drafts out of the commit.
 
 See the [1.1 distribution review](1.1-distribution.md) and [historical evidence](1.0-evidence-review.md).
+
+## Local archive signing
+
 For local signing with existing profiles, use `scripts/release/archive.sh --local-archives-only`.
 It stops after verification without export, upload or provisioning updates.
+Only when the maintainer has approved Xcode provisioning for Dayline, add
+`--update-profiles --expect-bundle-id "$OPENTODO_EXPECT_BUNDLE_ID"` to
+`--local-archives-only`. This checks the selected app and extension IDs
+and requires successful Release CI on the clean revision before archiving.
+Confirm the selected team and existing signing identity in Xcode first.
+Automatic provisioning can change capabilities and signing profiles.
 The separate `--no-upload` mode allows provisioning updates and exports signed packages.
 
 ## TestFlight approval
@@ -79,6 +88,7 @@ The decision above covers the 1.0 release. The 1.1 source tree adds encryption o
 | Bind a discard confirmation to one unchanged private or revoked shared edit | `BlockedTextDiscard.swift` | Apple CryptoKit HMAC-SHA256 with a random, process-local key. No ticket is persisted or sent. |
 | Match an offline change to the original sharing decision | `EncryptedSharedIntent.swift` | Apple CryptoKit SHA-256 digest of the queued value for local comparison |
 | Encrypt the account database page by page (Apple builds) | `SealedSQLiteStore.swift`, `LegacySQLiteImport.swift` (both `import SQLCipher`), GRDB 7.12.1 vendored in `Packages/OpenTodoKit/Vendor/GRDB.swift` | The app bundles SQLCipher 4.22.0 (`SQLCipher.swift`, pinned `exact` in the vendored GRDB manifest under `#if os(macOS)`, so on Apple build hosts) replaces the system SQLite. `SealedSQLiteStore.swift` derives an account-bound raw database key with CryptoKit HKDF-SHA256 and passes it to GRDB's `usePassphrase`. A Linux build keeps GRDB's system SQLite without encryption |
+| Save an Inbox task from the Share extension for an encrypted account | `SealedShare.swift` | Apple CryptoKit HPKE with X25519, HKDF-SHA256 and ChaCha20-Poly1305. The app alone holds the device-specific private key in its Keychain. See [encrypted shares](encrypted-share-inbox-1.1.md). |
 | Protect local server favorites | `ServerFavorites.swift` | System file protection until first authentication on iOS, with backup exclusion. The file contains local aliases and cached pins for accounts verified as unencrypted. |
 | Protect encrypted accounts and drafts | `EncryptedSessionStorage.swift` | Owner-only permissions, backup exclusion and system file protection until first authentication on iOS. The registry and folder names remain outside the sealed database. |
 | Keep snoozes for inactive ordinary accounts | `HeldSnoozeFiles.swift` | System file protection until first authentication on iOS. The file holds reminder and task IDs and times. It contains no task text. |

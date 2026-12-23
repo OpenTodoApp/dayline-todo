@@ -52,6 +52,31 @@ struct SessionOccurrences: OccurrenceTransport {
         try await send(to: Self.minimumServer) { client in try await client.actOnWatchOccurrence(action) }
     }
 
+    /// ``actOnOccurrence(_:taskID:date:completedAt:)`` for an action the user approved
+    /// (``SharedOccurrenceApproval``): `check` runs once the session has passed its own checks,
+    /// right before the request leaves.
+    ///
+    /// - Throws: ``OccurrenceNotSent`` when `check` fails. Any other error is one of the request.
+    func actOnOccurrence(
+        _ action: OccurrenceAction, checking check: @escaping @Sendable () async throws -> Void
+    ) async throws -> OccurrenceAnswer {
+        try await send(to: Self.minimumServer) { client in
+            do {
+                try await check()
+            } catch {
+                throw OccurrenceNotSent(reason: error)
+            }
+            return try await client.actOnOccurrence(
+                action.kind, taskID: action.seriesID, date: action.date, completedAt: action.at)
+        }
+    }
+
+    /// Whether an action could be sent now, so that nobody is asked about one that can't: the
+    /// session is open and the server is one that gets occurrence actions. Sends no action.
+    func requireOpen() async throws {
+        try await send(to: Self.minimumServer) { _ in }
+    }
+
     func seriesOccurrences(of taskID: TaskID, from: CalendarDay, to: CalendarDay) async throws -> SeriesOccurrences {
         // Reads dates only, so any server will do.
         try await send(to: nil) { client in try await client.seriesOccurrences(of: taskID, from: from, to: to) }
@@ -69,12 +94,20 @@ struct SessionOccurrences: OccurrenceTransport {
             throw error
         } catch let refusal as OpenTodoRefusal {
             throw refusal
+        } catch let error as OccurrenceNotSent {
+            throw error
         } catch is CancellationError {
             throw CancellationError()
         } catch {
             throw AppError.offline
         }
     }
+}
+
+/// The last check before an approved action failed: the request never left this device, unlike
+/// one that got no answer.
+struct OccurrenceNotSent: Error {
+    let reason: any Error
 }
 
 /// What an encrypted account may do with its repeating tasks (issues #81 and #10).
@@ -93,8 +126,9 @@ struct SessionOccurrences: OccurrenceTransport {
 ///   could never be opened, and an exchange with a value that cannot be opened is not
 ///   applied, so the account would stop syncing. An action on a series that holds such a
 ///   field is therefore refused (``eligibility(of:in:)``).
-/// - **Shared projects.** Their content is plaintext and every write to them needs the user's
-///   approval in ``SharedIntentLedger``, which covers no repeating task. Actions and repairs
+/// - **Shared projects.** Their content is plaintext, and nothing is written to them that the
+///   user did not approve for the project's members. An action or its undo is asked about each
+///   time (``SharedOccurrenceApproval``). A repair, and an action nobody can be asked about,
 ///   stay within the account's personal scope.
 ///
 /// Accounts without the encryption marker are never affected.
@@ -102,7 +136,10 @@ enum EncryptedOccurrences {
     /// Whether an occurrence of a series can be completed or skipped.
     enum Eligibility: Hashable, Sendable {
         case allowed
-        /// The store cannot tell yet whether the series is personal; a sync run can.
+        /// The series is in one shared project: only with the user's approval of this one
+        /// action (``SharedOccurrenceApproval``).
+        case shared
+        /// The store cannot tell yet where the series belongs; a sync run can.
         case unproven
         case refused
     }
@@ -124,8 +161,17 @@ enum EncryptedOccurrences {
     static func eligibility(of series: TaskID, in tx: any LocalStoreTransaction) throws -> Eligibility {
         guard try isEncrypted(tx) else { return .allowed }
         let scope = try eligibility(ofScopeOf: [series], in: tx)
-        guard scope == .allowed else { return scope }
-        return try holdsOtherContent(series, in: tx) ? .refused : .allowed
+        switch scope {
+        case .allowed: return try holdsOtherContent(series, in: tx) ? .refused : .allowed
+        case .shared: return try holdsCiphertext(series, in: tx) ? .refused : .shared
+        case .unproven, .refused: return scope
+        }
+    }
+
+    /// The one shared project that every task of `tasks` belongs to, by the same evidence as on
+    /// sending; `nil` when one of them is personal, in another project or not proven.
+    static func sharedProject(of tasks: Set<TaskID>, in tx: any LocalStoreTransaction) throws -> ProjectID? {
+        try scopes(of: tasks, in: tx).sharedProject
     }
 
     /// `true` for a series the account may move to a free date by itself: always in an
@@ -151,20 +197,29 @@ enum EncryptedOccurrences {
         _ ops: [LocalOp], of series: TaskID, in tx: any LocalStoreTransaction
     ) throws -> [LocalOp] {
         guard try isEncrypted(tx) else { return ops }
-        var ops = ops
-        if try EncryptedWriteGuard.refusal(of: ops, in: tx) != nil {
-            let all = ops
-            ops = try all.filter { try !isSpareSkip($0, among: all, in: tx) }
-            guard try EncryptedWriteGuard.refusal(of: ops, in: tx) == nil else {
-                throw CommandError.unsupported(series, .encryptedValue)
-            }
-        }
+        let ops = try sendable(ops, of: series, in: tx)
         let tasks = Set(ops.map(\.entity).filter { $0.kind == .task }.map { TaskID($0.id) })
         switch try eligibility(ofScopeOf: tasks, in: tx) {
         case .allowed: return ops
         case .unproven: throw AppError.offline
-        case .refused: throw CommandError.unsupported(series, .encryptedValue)
+        case .shared, .refused: throw CommandError.unsupported(series, .encryptedValue)
         }
+    }
+
+    /// `ops` without a `skipped` the transport does not write and the undo does not need, or the
+    /// refusal of the whole undo.
+    ///
+    /// - Parameter approved: the tasks of a shared project whose ops the caller records in
+    ///   ``SharedIntentLedger`` in this same transaction.
+    static func sendable(
+        _ ops: [LocalOp], of series: TaskID, approved: Set<EntityRef> = [], in tx: any LocalStoreTransaction
+    ) throws -> [LocalOp] {
+        guard try EncryptedWriteGuard.refusal(of: ops, approved: approved, in: tx) != nil else { return ops }
+        let needed = try ops.filter { try !isSpareSkip($0, among: ops, in: tx) }
+        guard try EncryptedWriteGuard.refusal(of: needed, approved: approved, in: tx) == nil else {
+            throw CommandError.unsupported(series, .encryptedValue)
+        }
+        return needed
     }
 
     /// Gives every live occurrence record without a title the title and the note of its series,
@@ -192,37 +247,58 @@ enum EncryptedOccurrences {
             untitled.append((record, TaskID(series)))
         }
         guard !untitled.isEmpty else { return [] }
-        let scopes = try scopes(of: Set(untitled.flatMap { [$0.record.id, $0.series] }), in: tx)
+        let scopes = try scopes(of: Set(untitled.flatMap { [$0.record.id, $0.series] }), in: tx).decisions
         var rows: [TaskItem] = []
         var ops: [LocalOp] = []
         for (record, series) in untitled.sorted(by: { $0.record.id < $1.record.id })
         where scopes[record.id] == .personal && scopes[series] == .personal {
             guard let title = try text(.title, of: series, in: tx) else { continue }
-            var texts = [(TaskField.title, title)]
-            if let note = try text(.description, of: series, in: tx) { texts.append((.description, note)) }
-            var row = record
-            var own: [LocalOp] = []
-            for (field, text) in texts {
-                let value = JSONCoding.encode(text)
-                try field.apply(value, to: &row)
-                own.append(LocalOp(entity: .task(record.id), field: field.rawValue, value: value))
-            }
-            guard try EncryptedWriteGuard.refusal(of: own, in: tx) == nil else { continue }
-            rows.append(row)
-            ops += own
+            let filled = try fill(record, title: title, note: try text(.description, of: series, in: tx))
+            guard try EncryptedWriteGuard.refusal(of: filled.ops, in: tx) == nil else { continue }
+            rows.append(filled.row)
+            ops += filled.ops
         }
         guard !ops.isEmpty else { return [] }
         try tx.applyLocalChange(LocalChange(tasks: rows, ops: ops, now: now))
         return Set(rows.map(\.id))
     }
 
+    /// `record` with the text of its series, and the ops that write it.
+    static func fill(_ record: TaskItem, title: String, note: String?) throws -> (row: TaskItem, ops: [LocalOp]) {
+        var row = record
+        var ops: [LocalOp] = []
+        let texts: [(TaskField, String?)] = [(.title, title), (.description, note)]
+        for (field, text) in texts {
+            guard let text else { continue }
+            let value = JSONCoding.encode(text)
+            try field.apply(value, to: &row)
+            ops.append(LocalOp(entity: .task(record.id), field: field.rawValue, value: value))
+        }
+        return (row, ops)
+    }
+
     // MARK: - Scope
+
+    /// Where tasks belong: the decision for each, and the shared projects it leads to.
+    private struct Scopes {
+        var decisions: [TaskID: ScopeResolution.Decision] = [:]
+        var projects: [TaskID: Set<String>] = [:]
+
+        /// The one shared project all of the tasks are in.
+        var sharedProject: ProjectID? {
+            guard !decisions.isEmpty, decisions.values.allSatisfy({ $0 == .shared }) else { return nil }
+            let all = projects.values.reduce(into: Set<String>()) { $0.formUnion($1) }
+            return all.count == 1 ? all.first.map { ProjectID($0) } : nil
+        }
+    }
 
     private static func eligibility(
         ofScopeOf tasks: Set<TaskID>, in tx: any LocalStoreTransaction
     ) throws -> Eligibility {
+        let scopes = try scopes(of: tasks, in: tx)
+        if scopes.sharedProject != nil { return .shared }
         var result = Eligibility.allowed
-        for decision in try scopes(of: tasks, in: tx).values where decision != .personal {
+        for decision in scopes.decisions.values where decision != .personal {
             guard case let .blocked(reason) = decision, missingEvidence.contains(reason) else { return .refused }
             result = .unproven
         }
@@ -231,9 +307,7 @@ enum EncryptedOccurrences {
 
     /// Where each task belongs, by the evidence the encrypted transport asks for on sending.
     /// Reads the whole outbox.
-    private static func scopes(
-        of tasks: Set<TaskID>, in tx: any LocalStoreTransaction
-    ) throws -> [TaskID: ScopeResolution.Decision] {
+    private static func scopes(of tasks: Set<TaskID>, in tx: any LocalStoreTransaction) throws -> Scopes {
         let evidence = try StoreScopeEvidence(tx)
         // Only asks: none of these ops is stored or sent.
         let probes = tasks.map { id in
@@ -243,7 +317,13 @@ enum EncryptedOccurrences {
         }
         let owner = try evidence.storeAccountUserID() ?? ""
         let resolution = try EncryptedScopeResolver.resolve(probes, owner: owner, evidence: evidence)
-        return Dictionary(uniqueKeysWithValues: probes.map { (TaskID($0.entityId), resolution.decision(for: $0)) })
+        var scopes = Scopes()
+        for probe in probes {
+            let id = TaskID(probe.entityId)
+            scopes.decisions[id] = resolution.decision(for: probe)
+            scopes.projects[id] = resolution.sharedProjects(for: ScopeEntity(probe))
+        }
+        return scopes
     }
 
     // MARK: - Values
@@ -258,6 +338,15 @@ enum EncryptedOccurrences {
             case .null, .string(""), .number, .bool: return false
             default: return true
             }
+        }
+    }
+
+    /// Any encrypted value, which a shared project never has ("Shared projects are never
+    /// encrypted", upstream docs/e2ee.md): the task is not what the user could be shown.
+    private static func holdsCiphertext(_ id: TaskID, in tx: any LocalStoreTransaction) throws -> Bool {
+        try winners(of: id, in: tx).values.contains { register in
+            guard case let .string(text) = json(register.value) else { return false }
+            return EncryptedValue.isEncrypted(text)
         }
     }
 
@@ -277,7 +366,7 @@ enum EncryptedOccurrences {
 
     /// The live record `id` of `series` when it has no title and no title is waiting to be
     /// sent, or was refused, for it.
-    private static func untitledRecord(
+    static func untitledRecord(
         _ id: TaskID, of series: TaskID, in tx: any LocalStoreTransaction
     ) throws -> TaskItem? {
         let title = try tx.fieldRegister(.task(id), field: TaskField.title.rawValue).map { json($0.value) }
@@ -308,14 +397,14 @@ enum EncryptedOccurrences {
         2 + 7 + (text.utf8.count + 28 + 2) / 3 * 4
     }
 
-    private static func winners(of id: TaskID, in tx: any LocalStoreTransaction) throws -> [String: FieldRegister] {
+    static func winners(of id: TaskID, in tx: any LocalStoreTransaction) throws -> [String: FieldRegister] {
         let entity = EntityRef.task(id)
         return RowMaterializer.winners(
             registers: try tx.fieldRegisters(of: entity), pending: try tx.pendingOps(.entity(entity), limit: nil))
     }
 
     /// A raw value as JSON. One that does not decode is no text and no empty value.
-    private static func json(_ data: Data) -> JSONValue {
+    static func json(_ data: Data) -> JSONValue {
         (try? JSONDecoder().decode(JSONValue.self, from: data)) ?? .array([])
     }
 }

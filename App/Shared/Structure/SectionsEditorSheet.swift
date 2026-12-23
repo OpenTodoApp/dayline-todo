@@ -23,6 +23,7 @@ struct SectionsEditorSheet: View {
     @State private var failure: StructureFailure?
     @FocusState private var isNewNameFocused: Bool
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.serverAccounts) private var accounts
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(project: Project, lists: TaskLists) {
@@ -108,6 +109,8 @@ struct SectionsEditorSheet: View {
         #if os(macOS)
             .frame(minWidth: 380, minHeight: 360)
         #endif
+        // Issue #81: the sections of a shared project of an encrypted account ask here.
+        .asksBeforeSharingTasks(accounts?.session?.disclosurePrompt)
         .task { await model.run() }
     }
 
@@ -182,7 +185,10 @@ struct SectionsEditorSheet: View {
         guard !name.isEmpty else { return }
         newName = ""
         Task {
-            failure = await structure.createSection(in: project.id, name: name)
+            let refusal = await structure.createSection(in: project.id, name: name)
+            // Not shared after all: the name stays to be changed or added later.
+            if refusal == .declined, newName.isEmpty { newName = name }
+            failure = refusal
             isNewNameFocused = true
         }
     }

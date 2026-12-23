@@ -221,6 +221,33 @@ public struct RestoreAccessNoticePresentation: Hashable, Sendable {
     }
 }
 
+/// The words of the one-time notice that a move between two shared projects may be incomplete
+/// (issue #81). One text for every case, because the notice doesn't say which one it is:
+/// - Dayline stopped the move before it deleted the originals;
+/// - Dayline stopped the undo before it deleted the copies;
+/// - the outcome is unknown: a deletion may have reached the server, but its answer was lost,
+///   and it isn't sent again blindly when someone edited the task in the meantime.
+///
+/// So the words never promise that nothing was deleted, and they point to both projects and to
+/// the Trash. No task or project is named or counted. Pure, tested on Linux.
+public struct StoppedMoveNoticePresentation: Hashable, Sendable {
+    /// "A move between shared projects may be incomplete."
+    public var title: String
+    /// Where the task may be, and what to check before trying the move or its undo again.
+    public var detail: String
+    /// "Dismiss".
+    public var dismissTitle: String
+    /// What VoiceOver reads: the title, then the detail.
+    public var accessibilityLabel: String { title + " " + detail }
+
+    public init(locale: Locale = .current) {
+        let text = Localizer(locale: locale)
+        title = text(.stoppedMoveTitle)
+        detail = text(.stoppedMoveDetail)
+        dismissTitle = text(.dismiss)
+    }
+}
+
 /// The words of the notice and the sheet for a change to a project, a section or a label
 /// that the server refused (issue #26): which item, why, what the user entered, and what
 /// they can do with it. The entered name and the item's name are shown verbatim, unless

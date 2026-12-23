@@ -449,6 +449,9 @@ extension LocalStoreTransaction {
             return false
         }
         try writeFieldRegister(register)
+        if register.field == AppLinkTrust.field, register.entity == .userPreferences {
+            try AppLinkTrust.reconcile(register.value, in: self)
+        }
         return true
     }
 
@@ -483,8 +486,12 @@ extension LocalStoreTransaction {
     public func markOpsRejected(_ rejections: [OpRejection]) throws {
         var outcomes: [(CommandID, CommandOutcome)] = []
         for rejection in rejections {
-            if let command = try pendingOp(rejection.opID)?.commandID {
+            let op = try pendingOp(rejection.opID)
+            if let command = op?.commandID {
                 outcomes.append((command, .rejected(reason: rejection.reason)))
+            }
+            if let op, op.field == AppLinkTrust.field, op.entity == .userPreferences {
+                try AppLinkTrust.reconcile(fieldRegister(op.entity, field: op.field)?.value, in: self)
             }
             try setStatus(.rejected(reason: rejection.reason), ofOps: [rejection.opID])
         }
@@ -512,6 +519,8 @@ extension LocalStoreTransaction {
         case .place: try removePlace(PlaceID(entity.id))
         case .reminder: try removeReminder(ReminderID(entity.id))
         case .comment: try removeComment(CommentID(entity.id))
+        case EntityRef.userPreferences.kind where entity == .userPreferences:
+            try setSyncMetadata(nil, for: AppLinkTrust.key)
         default: break
         }
         try removeFieldRegisters(of: entity)

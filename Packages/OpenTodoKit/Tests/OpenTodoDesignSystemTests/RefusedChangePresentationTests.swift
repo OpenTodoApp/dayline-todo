@@ -151,6 +151,51 @@ struct RefusedChangePresentationTests {
         #expect(german.dismissTitle == "Schließen")
     }
 
+    @Test("The notice about an incomplete move says where the task may be, in English and German")
+    func stoppedMoveNotice() {
+        let english = StoppedMoveNoticePresentation(locale: Self.english)
+        #expect(english.title == "A move between shared projects may be incomplete.")
+        #expect(
+            english.detail
+                == "The task may be in both projects, or one copy may already be in Trash. Check both projects and Trash before you try the move or undo again."
+        )
+        #expect(english.dismissTitle == "Dismiss")
+        #expect(english.accessibilityLabel == english.title + " " + english.detail)
+        let german = StoppedMoveNoticePresentation(locale: Self.german)
+        #expect(german.title == "Eine Verschiebung zwischen geteilten Projekten ist möglicherweise unvollständig.")
+        #expect(
+            german.detail
+                == "Die Aufgabe ist möglicherweise in beiden Projekten, oder eine Kopie liegt bereits im Papierkorb. Prüfe beide Projekte und den Papierkorb, bevor du das Verschieben oder Widerrufen erneut versuchst."
+        )
+        #expect(german.dismissTitle == "Schließen")
+    }
+
+    /// The Trash as each language's text names it, in the form every case ending shares.
+    static let trashWords = [
+        "ar": "سلة المهملات", "de": "Papierkorb", "en": "Trash", "es": "Papelera", "fr": "corbeille",
+        "hi": "ट्रैश", "it": "Cestino", "ja": "ゴミ箱", "ko": "휴지통", "nl": "prullenmand", "pl": "Kosz",
+        "pt-BR": "Lixeira", "ru": "корзин", "tr": "Çöp Kutusu", "zh-Hans": "废纸篓", "zh-Hant": "垃圾桶",
+    ]
+
+    @Test("The notice about an incomplete move covers an unknown outcome in every language (issue #81)")
+    func stoppedMoveNoticeInEveryLanguage() {
+        #expect(Set(Self.trashWords.keys) == LocalizationTests.languages)
+        for (language, trash) in Self.trashWords {
+            let locale = Locale(identifier: language)
+            let notice = StoppedMoveNoticePresentation(locale: locale)
+            // A copy may be in the Trash, and the Trash is to be checked too.
+            #expect(notice.detail.components(separatedBy: trash).count == 3, "\(language): \(notice.detail)")
+            // Two sentences: a third one said that Dayline deleted nothing.
+            let sentences = notice.detail.split { ".。।".contains($0) }
+            #expect(sentences.count == 2, "\(language): \(notice.detail)")
+            // It takes no more room than the warning after a server restore, which has the same layout.
+            let restore = RestoreAccessNoticePresentation(locale: locale)
+            #expect(
+                notice.accessibilityLabel.count <= restore.accessibilityLabel.count,
+                "\(language): \(notice.accessibilityLabel)")
+        }
+    }
+
     @Test("The local data notices name the problem and the action, in English and German")
     func localDataNotice() {
         let failed = LocalDataNoticePresentation.readFailed(locale: Self.english)

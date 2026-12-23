@@ -110,9 +110,11 @@ struct LiveAppLinksTests {
         await h.repository.refresh()
         h.server.update { state in state.refuse = { $0.field == "app_link_schemes" ? "invalid" : nil } }
         try await h.repository.changeAppLinks(.allow(open))
+        try await h.repository.changeAppLinks(.stopAsking(open))
         #expect(try await h.repository.currentAppLinks().entries == [things, open])
         await h.repository.flush()
         #expect(try await h.repository.currentAppLinks().entries == [things])
+        #expect(try await choices(h) == nil)
     }
 
     @Test("\"Don't ask again\" stays on this device and is followed at once", arguments: StoreKind.allCases)
@@ -160,10 +162,29 @@ struct LiveAppLinksTests {
         let later = Int64(h.clock.now.timeIntervalSince1970 * 1_000) + 60_000
         h.server.write("user_prefs", "me", Self.field, .string(""), ts: later)
         await h.repository.refresh()
-        #expect(try await h.repository.currentAppLinks().hasOutdatedChoices)
-        try await h.repository.changeAppLinks(.forgetRemoved)
         #expect(try await choices(h) == nil)
         #expect(try await h.outbox().isEmpty, "The list is not written")
+        h.server.write("user_prefs", "me", Self.field, .string(#"["things"]"#), ts: later + 1)
+        await h.repository.refresh()
+        #expect(try await !h.repository.currentAppLinks().opensWithoutAsking(things))
+    }
+
+    @Test("A removal and return in the same pull drop only the removed choice", arguments: StoreKind.allCases)
+    func samePage(kind: StoreKind) async throws {
+        let h = try await Harness(kind)
+        for entry in [things, open] {
+            try await h.repository.changeAppLinks(.allow(entry))
+            try await h.repository.changeAppLinks(.stopAsking(entry))
+        }
+        await h.repository.flush()
+        let later = Int64(h.clock.now.timeIntervalSince1970 * 1_000) + 60_000
+        h.server.write("user_prefs", "me", Self.field, .string(#"["obsidian:open"]"#), ts: later)
+        h.server.write("user_prefs", "me", Self.field, .string(#"["things","obsidian:open"]"#), ts: later + 1)
+        await h.repository.refresh()
+        let settings = try await h.repository.currentAppLinks()
+        #expect(settings.entries == [things, open])
+        #expect(settings.trusted == [open])
+        #expect(try await h.outbox().isEmpty)
     }
 
     @Test("A twenty-first app is refused and changes nothing", arguments: StoreKind.allCases)

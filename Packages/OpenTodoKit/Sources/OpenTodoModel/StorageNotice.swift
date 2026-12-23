@@ -14,6 +14,8 @@ public enum StorageNotice: String, Hashable, Sendable, CaseIterable {
     /// A signed-out account's credentials or data could not be deleted yet (security
     /// review S02). Trying again deletes them.
     case signOutUnfinished
+    /// This account is still open. Retry asks for confirmation with a fresh count.
+    case signOutInterrupted
     /// The build is signed without the Keychain's entitlements (a Mac Release build
     /// without a provisioning profile, security review S10): the sign-in lasts for this
     /// launch only, and trying again cannot help.
@@ -25,7 +27,7 @@ public enum StorageNotice: String, Hashable, Sendable, CaseIterable {
     /// Whether "Retry" can change anything.
     public var canRetry: Bool {
         switch self {
-        case .storeUnavailable, .credentialsUnavailable, .signOutUnfinished: true
+        case .storeUnavailable, .credentialsUnavailable, .signOutUnfinished, .signOutInterrupted: true
         case .signingProblem, .signInNotSaved: false
         }
     }

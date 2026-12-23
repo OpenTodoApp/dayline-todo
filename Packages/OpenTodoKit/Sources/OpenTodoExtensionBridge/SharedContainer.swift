@@ -19,6 +19,10 @@ import Glibc
 ///   widget (audit R7). Kept apart from the shares and their notes, so the widget reads what it
 ///   checked off without opening a share (``queuedCompletions()``). Both folders are one queue
 ///   for the app and for sign-out.
+/// - `share-inbox.json` and `sealed/<command id>.json`: the public key of an encrypted account
+///   and the shares sealed to it, which only the app can open (issue #81, `SealedShare.swift`).
+///   They wait for their account across restarts and locks, and sign-out counts and removes
+///   them like the queue.
 /// - `queue-layout.json`: written once the completions an earlier build kept in `queue/` are
 ///   in `completions/` (``moveLegacyCompletions()``); until then the widget also looks for
 ///   them in `queue/`.
@@ -117,6 +121,9 @@ public struct SharedContainer: Hashable, Sendable {
     /// found in one of them.
     private var queueFolders: [URL] { [queueFolder, completionsFolder] }
 
+    /// Every folder with something waiting for an account, the sealed shares last.
+    private var waitingFolders: [URL] { queueFolders + [sealedFolder] }
+
     // MARK: - Today (app → extensions)
 
     /// The latest Today state, as the extensions may show it; `nil` when the app has not
@@ -196,12 +203,22 @@ public struct SharedContainer: Hashable, Sendable {
             {
                 return false
             }
+            try removeShareInbox(exceptFor: account)
             return try storeState(.withheld)
         }
     }
 
     /// ``writeState(_:)`` for a caller that holds the queue's lock.
+    ///
+    /// The address for sealed shares (``shareInbox()``) goes first when `state` shows an account's
+    /// tasks, nobody or another withheld account: it must not come back into use when a later
+    /// state is withheld without a name. If it can't be removed, the old state stays.
     private func storeState(_ state: SharedTodayState) throws -> Bool {
+        if !state.isWithheld {
+            try removeShareInbox(exceptFor: nil)
+        } else if let account = state.withheldAccount {
+            try removeShareInbox(exceptFor: account.id)
+        }
         if let stored = storedState(), stored.hasSameContent(as: state) { return false }
         try write(ExtensionCoder.encode(state), to: stateFile)
         return true
@@ -427,14 +444,25 @@ public struct SharedContainer: Hashable, Sendable {
     /// those of this schema version, and those of another version whose file names the
     /// account (another build may still take them in). Damaged files and files named after
     /// another ID are left out, as they can never be applied; nothing is removed here.
+    /// Sealed shares count too (issue #81), without being opened.
     ///
     /// - Returns: `nil` when the queue could not be read: a folder or file that cannot be
     ///   read, or a file of another version that does not say whose it is, may hold the
-    ///   account's saves, which is not the same as nothing waiting. Both folders count
+    ///   account's saves, which is not the same as nothing waiting. Every folder counts
     ///   (audit R7).
     public func queuedCommandIDs(for account: String) -> Set<CommandID>? {
+        commandIDs(for: account, in: waitingFolders)
+    }
+
+    /// ``queuedCommandIDs(for:)`` without the sealed shares: what only an open account can
+    /// take in. A sealed share waits for its account however often another one opens.
+    package func unsealedCommandIDs(for account: String) -> Set<CommandID>? {
+        commandIDs(for: account, in: queueFolders)
+    }
+
+    private func commandIDs(for account: String, in folders: [URL]) -> Set<CommandID>? {
         var ids: Set<CommandID> = []
-        for folder in queueFolders {
+        for folder in folders {
             // Some Foundation implementations return an empty listing for a regular file.
             // Only a missing queue or a readable directory can establish that no saves exist.
             guard let files = Self.listing(of: folder) else { return nil }
@@ -448,7 +476,7 @@ public struct SharedContainer: Hashable, Sendable {
                     if Self.isMissing(error) { continue }
                     return nil
                 }
-                switch Self.owner(of: data, in: file) {
+                switch Self.owner(of: data, in: file, sealed: folder == sealedFolder) {
                 case let .account(owner, id):
                     if owner == account { ids.insert(id) }
                 case .unknown:
@@ -484,7 +512,7 @@ public struct SharedContainer: Hashable, Sendable {
 
     /// Removes every queued command (sign-out: nothing is kept for a later account).
     public func removeAllCommands() {
-        for folder in queueFolders { try? FileManager.default.removeItem(at: folder) }
+        for folder in waitingFolders { try? FileManager.default.removeItem(at: folder) }
     }
 
     // MARK: - Open requests (extensions → app)
@@ -521,10 +549,12 @@ public struct SharedContainer: Hashable, Sendable {
     ///    says no, nothing changes;
     /// 2. the account is recorded as retired: from now on ``enqueue(_:)`` refuses its
     ///    commands and ``writeState(_:)`` its Today state, in every process;
-    /// 3. the signed-out state is written, and the account's commands and the open request
-    ///    are removed. Other accounts' commands stay.
+    /// 3. the signed-out state is written, and the account's commands (sealed shares too), the
+    ///    address for sealed shares and the open request are removed. Other accounts' commands
+    ///    stay.
     ///
-    /// - Parameter confirm: runs under the lock; it must not use this container.
+    /// - Parameter confirm: runs under the lock; it must not change this container, which would
+    ///   wait for the lock forever.
     /// - Returns: `true` once the account is retired; `false` when `confirm` said no.
     /// - Throws: when the account could not be recorded as retired (the folder cannot be
     ///   written): then nothing was removed, and it can still be saved for.
@@ -546,6 +576,29 @@ public struct SharedContainer: Hashable, Sendable {
     /// Also block access if the retirement record exists but cannot be verified.
     public func isRetired(_ account: String) -> Bool {
         (try? retiredAccounts().contains(account)) ?? true
+    }
+
+    /// What the retirement record says about an account (``retirement(of:)``).
+    public enum Retirement: Hashable, Sendable {
+        case retired
+        case notRetired
+        /// The record exists but cannot be read now (before the first unlock after a restart,
+        /// an I/O error): look again later.
+        case unreadable
+        /// Nothing will say: the record is damaged, or there is no shared folder to look in.
+        case unknown
+    }
+
+    /// Whether `account` is retired, for a decision that must not take "cannot say" for an
+    /// answer. ``isRetired(_:)`` blocks access in that case, which is no proof of a sign-out.
+    public func retirement(of account: String) -> Retirement {
+        do {
+            return try retiredAccounts().contains(account) ? .retired : .notRetired
+        } catch is DecodingError {
+            return .unknown
+        } catch {
+            return .unreadable
+        }
     }
 
     /// What sign-out leaves, once the account closed in the app: the signed-out state and no
@@ -646,15 +699,17 @@ public struct SharedContainer: Hashable, Sendable {
         try write(ExtensionCoder.encode(RetiredAccounts(accounts: accounts)), to: retiredFile)
     }
 
-    /// Removes the commands of `account`, of any schema version and in both folders, and
+    /// Removes the commands of `account`, of any schema version and in every folder, and
     /// leaves the others. For a caller that holds the queue's lock.
     private func removeCommands(of account: String) {
-        for folder in queueFolders {
+        removeInterruptedSeals()
+        for folder in waitingFolders {
             let files =
                 (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
             for file in files where file.pathExtension == "json" {
                 guard let data = try? Data(contentsOf: file),
-                    case let .account(owner, _) = Self.owner(of: data, in: file), owner == account
+                    case let .account(owner, _) = Self.owner(of: data, in: file, sealed: folder == sealedFolder),
+                    owner == account
                 else { continue }
                 try? FileManager.default.removeItem(at: file)
             }
@@ -670,7 +725,8 @@ public struct SharedContainer: Hashable, Sendable {
         case neverApplied
     }
 
-    private static func owner(of data: Data, in file: URL) -> Owner {
+    /// - Parameter sealed: `file` holds a ``SealedShare``, whose envelope says whose it is.
+    private static func owner(of data: Data, in file: URL, sealed: Bool) -> Owner {
         struct Envelope: Decodable {
             var version: Int
             var accountID: String?
@@ -680,14 +736,18 @@ public struct SharedContainer: Hashable, Sendable {
             return envelope.accountID.map { .account($0, CommandID(file.deletingPathExtension().lastPathComponent)) }
                 ?? .unknown
         }
-        guard let command = try? ExtensionCoder.decode(ExtensionCommand.self, from: data),
-            file.lastPathComponent == fileName(command.id)
-        else { return .neverApplied }
-        return .account(command.accountID, command.id)
+        let named: (account: String, id: CommandID)?
+        if sealed {
+            named = (try? ExtensionCoder.decode(SealedShare.self, from: data)).map { ($0.accountID, $0.id) }
+        } else {
+            named = (try? ExtensionCoder.decode(ExtensionCommand.self, from: data)).map { ($0.accountID, $0.id) }
+        }
+        guard let named, file.lastPathComponent == fileName(named.id) else { return .neverApplied }
+        return .account(named.account, named.id)
     }
 
     /// Whether `error` says that a file or folder does not exist.
-    private static func isMissing(_ error: any Error) -> Bool {
+    static func isMissing(_ error: any Error) -> Bool {
         let error = error as NSError
         if error.domain == NSCocoaErrorDomain, [NSFileNoSuchFileError, NSFileReadNoSuchFileError].contains(error.code) {
             return true
@@ -722,7 +782,7 @@ public struct SharedContainer: Hashable, Sendable {
 
     /// The files in `folder`; empty when there is no such folder, `nil` when it cannot be
     /// listed (also a file in its place).
-    private static func listing(of folder: URL) -> [URL]? {
+    static func listing(of folder: URL) -> [URL]? {
         let manager = FileManager.default
         do {
             // Query only the file kind, without requesting timestamps or assuming a trailing slash.
@@ -808,7 +868,7 @@ public struct SharedContainer: Hashable, Sendable {
         "\(id.rawValue).json"
     }
 
-    private func write(_ data: Data, to file: URL) throws {
+    func write(_ data: Data, to file: URL) throws {
         try FileManager.default.createDirectory(
             at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: file, options: Self.writingOptions)
@@ -830,6 +890,9 @@ public enum SharedContainerError: Error, Hashable, Sendable {
     /// The open account's content stays in the app (issue #81): nothing is queued for it as
     /// plain text.
     case contentWithheld
+    /// A share cannot be sealed (issue #81): the address is damaged or another account's, or
+    /// this system has no CryptoKit.
+    case shareInboxUnavailable
     /// The queue's lock could not be taken.
     case lockUnavailable
 }

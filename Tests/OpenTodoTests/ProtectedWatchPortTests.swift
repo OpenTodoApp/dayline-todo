@@ -31,6 +31,8 @@ struct ProtectedWatchPortTests {
     @MainActor
     private final class State {
         var status = ProtectedWatchAccess.Status.unlocked
+        /// The projects chosen for the Watch.
+        var projects: [ProjectID] = []
     }
 
     private static let account = "account-a"
@@ -57,7 +59,8 @@ struct ProtectedWatchPortTests {
         link.withhold(
             accountKey: Self.account,
             protected: ProtectedWatchAccess.Port(
-                status: { state.status }, reading: repository, accountKey: Self.account))
+                status: { state.status }, projects: { state.projects }, reading: repository,
+                accountKey: Self.account))
     }
 
     private func ask(_ command: WatchCommand? = nil, session: String? = nil) async throws -> ProtectedWatchReply {
@@ -114,6 +117,42 @@ struct ProtectedWatchPortTests {
             #expect(try await ask(complete(id), session: session).outcome == .refused)
             #expect(await repository.task(id)?.isCompleted == false)
         }
+        expectNothingSent()
+    }
+
+    private func names(_ reply: ProtectedWatchReply) throws -> [String] {
+        try #require(reply.content?.snapshot.lists).lists.compactMap(\.name)
+    }
+
+    @Test("The chosen projects come by name while unlocked, in the reply only")
+    func projects() async throws {
+        #expect(try names(try await ask()).isEmpty, "None chosen")
+        // A project that is gone is skipped.
+        state.projects = ["team", "gone", "own"]
+        let reply = try await ask()
+        #expect(try names(reply) == ["MARKER team", "MARKER own"])
+        let own = try #require(reply.content?.snapshot.lists?.lists.first { $0.id == .project("own") })
+        #expect(own.groups.flatMap(\.taskIDs) == ["t2"])
+        state.status = .locked
+        #expect(try await ask().content == nil)
+        expectNothingSent()
+    }
+
+    @Test("A task completed from a project is reopened there; a shared project's is refused")
+    func reopening() async throws {
+        state.projects = ["own", "team"]
+        let session = try #require(try await ask().content?.sessionID)
+        let completed = try await ask(complete("t2"), session: session)
+        #expect(completed.outcome == .stored)
+        #expect(completed.content?.snapshot.lists?.tasks.first { $0.id == "t2" }?.isCompleted == true)
+        let reopened = try await ask(.uncomplete("t2", accountKey: Self.account), session: session)
+        #expect(reopened.outcome == .stored)
+        #expect(reopened.content?.snapshot.lists?.tasks.first { $0.id == "t2" }?.isCompleted == false)
+        #expect(await repository.task("t2")?.isCompleted == false)
+
+        let shared = try await ask(complete("t3"), session: session)
+        #expect(shared.outcome == .refused)
+        #expect(shared.content?.snapshot.lists?.tasks.first { $0.id == "t3" }?.isCompleted == false)
         expectNothingSent()
     }
 }

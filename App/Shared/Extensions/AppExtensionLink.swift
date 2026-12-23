@@ -34,15 +34,22 @@ import WidgetKit
 ///   ``IntegrationPrivacy``. While it withholds the open account's lists (locked, unknown,
 ///   or encrypted without an export grant) the folder holds ``SharedTodayState/withheld``
 ///   instead of the list: no titles, no account, so the widgets and the share sheet queue
-///   nothing. While it refuses writes, the queue is not taken in and stays for later. A
-///   change of either is applied at once: the previous publisher stops before the withheld
-///   state replaces its list. ``IntegrationPrivacy/legacy`` (the default) keeps the 1.0
-///   behavior.
+///   nothing as plain text. While it refuses writes, the queue is not taken in and stays for
+///   later. A change of either is applied at once: the previous publisher stops before the
+///   withheld state replaces its list. ``IntegrationPrivacy/legacy`` (the default) keeps the
+///   1.0 behavior.
 /// - **The number of an encrypted account (issue #81):** a withheld widget may say how many
 ///   tasks Today holds, under the same rule as the app icon's badge
 ///   (``applyCountPrivacy(_:)``, ``NotificationPrivacy``): only while the session is
 ///   unlocked. The list is counted in the app and never written. Tapping the widget or its
 ///   "+" opens Today or Quick Add in the app, where the request waits for the unlock.
+///
+/// - **Shares for an encrypted account (issue #81):** once such an account was unlocked, the
+///   share sheet seals a new task to a public key the session published
+///   (``AccountSession/settleShareInbox()``), and it waits in the folder, also while the account
+///   is locked and across restarts. ``applyShareInbox(_:)`` says when it can be opened: the
+///   intake then takes in this account's sealed shares and nothing else, and it closes at once
+///   when the account is locked or no longer the open one.
 ///
 /// Only ever started for a live account (`AppLaunchMode.sharesDataWithExtensions`):
 /// fixture data and the fake sign-in never read or write the shared folder, so demo tasks
@@ -87,6 +94,11 @@ final class AppExtensionLink {
     /// the account session connects a policy, none is shown for a withheld account:
     /// ``NotificationPrivacy/unencrypted`` never says ``NotificationPrivacy/Access/contentFree``.
     private(set) var countPrivacy = NotificationPrivacy.unencrypted
+    /// What opens the sealed shares of the open encrypted account while it is verified and
+    /// unlocked (issue #81); `nil` in every other state.
+    private var sealedShares: SealedShareReader?
+    /// ``intake`` takes in sealed shares, so it lasts only as long as ``sealedShares``.
+    private var isTakingInSealedShares = false
     /// The last ``follow(_:account:ledger:)``, followed again when ``privacy`` changes what
     /// it allows for that account.
     private var followed: (repository: (any Repository)?, account: String?, ledger: URL?)?
@@ -118,6 +130,23 @@ final class AppExtensionLink {
             previous.access(forAccountID: account) != countPrivacy.access(forAccountID: account)
         else { return }
         follow(followed.repository, account: account, ledger: followed.ledger)
+    }
+
+    /// Whether, and with what, the open account's sealed shares can be opened now
+    /// (``AccountSession/sealedShareReader()``, issue #81). Call it before the other policies are
+    /// applied and before ``follow(_:account:ledger:)``: a locked account's intake stops first.
+    func applyShareInbox(_ sealedShares: SealedShareReader?) {
+        self.sealedShares = sealedShares
+        guard let followed, let account = followed.account, let repository = followed.repository,
+            let sealedShares, sealedShares.accountID == account
+        else {
+            guard isTakingInSealedShares else { return }
+            closeIntake()
+            return
+        }
+        // Unlocked while it stays open. Already taking in: the same session goes on.
+        guard intake == nil else { return }
+        openIntake(repository, account: account, ledger: followed.ledger)
     }
 
     /// Lets the New Task control's intent hand its request over directly when the system runs
@@ -166,9 +195,7 @@ final class AppExtensionLink {
         publishing?.cancel()
         publishing = nil
         // Before anything else: a late pass of the previous account writes nothing more.
-        intake?.close()
-        intake = nil
-        shareReview.show(nil)
+        closeIntake()
         self.repository = nil
         guard let container, let cleanup else { return }
         let previous = publisher
@@ -187,16 +214,7 @@ final class AppExtensionLink {
             }
             return
         }
-        // Issue #81: queued commands are taken in only while the account accepts writes;
-        // otherwise they stay queued for later.
-        if privacy.allowsWrites(for: account) {
-            let next = ExtensionCommandIntake(
-                container: container, accountID: account, repository: repository, ledgerFile: ledger,
-                after: lastIntake)
-            intake = next
-            lastIntake = next
-            Task { await takeIn() }
-        }
+        openIntake(repository, account: account, ledger: ledger)
         let showsLists = privacy.showsLists(for: account)
         let countAccess = countPrivacy.access(forAccountID: account)
         guard showsLists || countAccess == .contentFree else {
@@ -236,6 +254,29 @@ final class AppExtensionLink {
         }
         // A New Task request that waited for the account's database opens Quick Add now (the
         // deferred `accountChanged`).
+    }
+
+    /// Starts taking in what waits for `account`. Issue #81: queued commands only while the
+    /// account accepts writes, and an encrypted account's sealed shares only while it is unlocked;
+    /// otherwise they stay queued for later.
+    private func openIntake(_ repository: any Repository, account: String, ledger: URL?) {
+        guard let container else { return }
+        let sealed = privacy.allowsWrites(for: account) ? nil : sealedShares
+        guard privacy.allowsWrites(for: account) || sealed?.accountID == account else { return }
+        let next = ExtensionCommandIntake(
+            container: container, accountID: account, repository: repository, ledgerFile: ledger,
+            sealedShares: sealed, after: lastIntake)
+        intake = next
+        lastIntake = next
+        isTakingInSealedShares = sealed != nil
+        Task { await takeIn() }
+    }
+
+    private func closeIntake() {
+        intake?.close()
+        intake = nil
+        isTakingInSealedShares = false
+        shareReview.show(nil)
     }
 
     /// What becomes of the folder while no repository is open: `retiring` signed out, or the
@@ -278,7 +319,7 @@ final class AppExtensionLink {
         let report = await intake.takeIn()
         let draft = await intake.shareForReview
         guard self.intake === intake else { return }
-        shareReview.show(draft)
+        shareReview.show(draft, sealedReport: isTakingInSealedShares ? report : nil)
         if report.hasChanges, sendsChanges {
             AppIntentBridge.shared.syncAfterWrite()
         }

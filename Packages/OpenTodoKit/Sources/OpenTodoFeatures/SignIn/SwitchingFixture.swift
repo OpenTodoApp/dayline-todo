@@ -42,6 +42,10 @@ public enum SwitchingFixture {
     /// Whether the held task is to be stored.
     private nonisolated static let heldSave = AsyncStream.makeStream(of: Bool.self)
 
+    /// With `--encrypted-beta`, Beta uses end-to-end encryption. It stays enrolled, so Alpha still
+    /// offers Combined Lists, but they leave Beta out. Never open it: its data is not encrypted.
+    private static var encryptsBeta: Bool { ProcessInfo.processInfo.arguments.contains("--encrypted-beta") }
+
     /// `accounts.json` as 1.0.0 writes it after a sign-in: one account, and no
     /// `encryptionEnabled`. With `--profile-from-1.0`, the app's own registry reads this file, as
     /// in the first launch after the update, and its Alpha is the only account. The name tells
@@ -91,7 +95,8 @@ public enum SwitchingFixture {
                 id: id,
                 account: SignedInAccount(
                     server: try ServerAddress(parsing: name.lowercased() + ".example.test"),
-                    connectionMode: .tunnelOnly, accountName: name, userID: "user", encryptionEnabled: false),
+                    connectionMode: .tunnelOnly, accountName: name, userID: "user",
+                    encryptionEnabled: name == "Beta" && encryptsBeta),
                 signedInAt: Date())
         }
         var registry: any AccountRegistry = InMemoryAccountRegistry(

@@ -26,10 +26,15 @@ public enum CredentialKind: String, Hashable, Sendable, Codable, CaseIterable {
     case contentKey = "content-key"
     /// Per-installation key for an opt-in account's sealed local database. Never sent to a server.
     case databaseKey = "database-key"
+    /// The private key that opens what the Share extension sealed for an encrypted account
+    /// (issue #81). Random, made on this device for this alone, and never sent anywhere.
+    case shareInboxKey = "share-inbox-key"
 
     var requiresUnlockedDevice: Bool {
-        if self == .databaseKey { return true }
-        return self == .contentKey
+        switch self {
+        case .contentKey, .databaseKey, .shareInboxKey: true
+        case .openTodoToken, .accessToken: false
+        }
     }
 
     // Mode C (a user-entered service token) is designed but not built (decision D4); it
@@ -83,6 +88,10 @@ public enum CredentialStoreError: Error, Hashable, Sendable {
     case keychain(status: Int32)
     /// An item exists but does not decode (written by an incompatible version).
     case unreadable
+
+    /// The item is there or not, but the device is locked, so nobody can say
+    /// (`errSecInteractionNotAllowed`). It says nothing against the item itself.
+    public var isDeviceLocked: Bool { self == .keychain(status: -25308) }
 }
 
 /// Stores the credentials of each account. Implementations must be safe to call from any

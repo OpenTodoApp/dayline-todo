@@ -65,6 +65,69 @@ final class QuickAddTests: XCTestCase {
         XCTAssertFalse(taskRows(titled: "Water the ferns", in: app).firstMatch.exists, "The other one isn't added")
     }
 
+    /// Ramble in German (issue #11): "morgen" becomes the date, a proposal's title is corrected
+    /// before anything is saved, and only the selected task is added, as corrected.
+    @MainActor
+    func testRambleAddsOnlyTheCorrectedTaskInGerman() {
+        let app = XCUIApplication.launchWithFixtures(defaults: AuditLanguage.german.launchDefaults)
+        proposeRambleTasksInGerman(in: app)
+
+        let include = app.buttons.matching(identifier: "ramble-include")
+        include.element(boundBy: 1).tap()
+        waitUntil("The second task is deselected", in: app) { !include.element(boundBy: 1).isSelected }
+
+        // Put the cursor after the first title, then replace its city.
+        let title = element("ramble-title", in: app)
+        title.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        waitUntil("The first title has the keyboard", in: app) {
+            (title.value(forKey: "hasKeyboardFocus") as? Bool) == true
+        }
+        title.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Berlin".count))
+        title.typeText("Hamburg")
+        waitForValue("Hotel Hamburg", of: title)
+        let add = app.buttons["ramble-add"].firstMatch
+        waitUntil("The corrected task is the one to add", in: app) {
+            include.element(boundBy: 0).label == "Aufgabe übernehmen: Hotel Hamburg" && add.isEnabled
+        }
+        add.tap()
+
+        // The status counts further tasks, "(+1)": without a count, only this one was added.
+        let undo = app.buttons["undo-button"].firstMatch
+        waitUntil("Ramble closes and the addition can be undone", in: app) { !add.exists && undo.exists }
+        checkUndoStatus("Hinzugefügt: Hotel Hamburg", undo: undo, in: app)
+        guard openForAudit(.upcoming, in: app, language: .german) else { return }
+        waitUntil("The corrected task is in Upcoming", in: app) {
+            taskRows(titled: "Hotel Hamburg", in: app).firstMatch.exists
+        }
+        for other in ["Hotel Berlin", "Taxi Berlin"] {
+            XCTAssertFalse(taskRows(titled: other, in: app).firstMatch.exists, "\(other) isn't added")
+        }
+    }
+
+    /// Cancelling the German review asks first; discarding adds none of the proposals.
+    @MainActor
+    func testRambleCancelAddsNothingInGerman() {
+        let app = XCUIApplication.launchWithFixtures(defaults: AuditLanguage.german.launchDefaults)
+        proposeRambleTasksInGerman(in: app)
+
+        let cancel = app.buttons["ramble-cancel"].firstMatch
+        cancel.tap()
+        XCTAssertTrue(
+            app.staticTexts["Diese Notiz verwerfen?"].firstMatch.waitForPresence(timeout: 5), "Cancel asks first")
+        app.buttons["Verwerfen"].firstMatch.tap()
+        waitUntil("Discarding closes Ramble", in: app) { !cancel.exists }
+
+        guard openForAudit(.upcoming, in: app, language: .german) else { return }
+        // A sample task of the same day: the list has loaded, so a missing row is not a slow one.
+        waitUntil("Upcoming shows tomorrow's tasks", in: app) {
+            element(AuditLanguage.german.row("prepare-slides"), in: app).exists
+        }
+        for title in ["Hotel Berlin", "Taxi Berlin"] {
+            XCTAssertFalse(taskRows(titled: title, in: app).firstMatch.exists, "\(title) isn't added")
+        }
+        XCTAssertFalse(app.buttons["undo-button"].exists, "Nothing was added that could be undone")
+    }
+
     // Parser tests reset the draft in teardown. The discard flow has its own UI test.
     @MainActor
     func testRecognisesPriorityOffline() {
@@ -421,6 +484,38 @@ final class QuickAddTests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// Opens Ramble from Quick Add, types a German note and waits for its two proposals, "Hotel
+    /// Berlin" and "Taxi Berlin", both for tomorrow. Sample data has no speech and no model, so
+    /// the lines become the tasks. Names and "morgen" are typed, so that autocorrection has
+    /// nothing to change on an English keyboard either.
+    @MainActor
+    private func proposeRambleTasksInGerman(
+        in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let title = openQuickAdd(in: app, file: file, line: line)
+        let chip = app.buttons["quick-add-ramble"].firstMatch
+        guard waitForStableControl(chip, "The Ramble chip settles in Quick Add", in: app, file: file, line: line)
+        else { return }
+        chip.tap()
+        let note = app.textViews["ramble-note"].firstMatch
+        waitUntil("Ramble replaces Quick Add", in: app, file: file, line: line) { note.exists && !title.exists }
+        XCTAssertFalse(app.buttons["ramble-record-more"].exists, "Sample data never records", file: file, line: line)
+
+        let typed = "Hotel Berlin morgen\nTaxi Berlin morgen"
+        note.tap()
+        app.typeText(typed)
+        waitForValue(typed, of: note, file: file, line: line)
+        let find = app.buttons["ramble-propose"].firstMatch
+        waitUntil("The note can be read", in: app, file: file, line: line) { find.exists && find.isEnabled }
+        XCTAssertEqual(find.label, "Aufgaben finden", "Ramble is in German", file: file, line: line)
+        find.tap()
+
+        let planned = app.buttons.matching(
+            NSPredicate(
+                format: "identifier == 'ramble-details' AND label == %@", "Projekt und Datum: Eingang · Morgen"))
+        waitUntil("Each line is a task for tomorrow", in: app, file: file, line: line) { planned.count == 2 }
+    }
 
     /// Types `typed` at the largest text size in `language`, offline, so the device reads
     /// `p1` and explains `unknownProject`. Then it checks what

@@ -35,7 +35,7 @@ Esto afecta a las cuentas con cifrado de extremo a extremo. Si Dayline no puede 
 
 1. Lee el motivo en el mensaje. Si se trata del acceso al proyecto, comprueba tu rol en la app web de OpenTodo. Si un cambio es demasiado grande, acorta el título o las notas de la tarea.
 2. Elige **Reintentar**.
-3. Si sigue apareciendo **Revisar cambio sin sincronizar**, copia primero el texto completo desde la tarea. Es posible que la revisión solo muestre el principio.
+3. Si aún aparece **Revisar cambio sin sincronizar**, selecciónalo. Para leer el resto de un texto largo, elige **Mostrar texto completo**. Con **Copiar texto** copias el texto completo solo en este dispositivo.
 4. En la revisión, elige **Cancelar** para conservar el cambio o **Descartar cambio** para restaurar el último valor sincronizado. Descartarlo no se puede deshacer y no retira una versión ya compartida.
 
 Si el mensaje ofrece en su lugar **Revisar cambios sin sincronizar**, sigue los pasos de la sección siguiente. No todos los cambios se pueden revisar. Si la sincronización sigue en pausa, [obtén ayuda](get-support.md) antes de cerrar sesión o eliminar la app.

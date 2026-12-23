@@ -32,6 +32,11 @@ struct EncryptedLoopbackTests {
         let restore: Bool?
         let lostProject: String?
         let lostTask: String?
+        /// Absent with `restore`: a second shared project, and a task with a subtask in the first
+        /// one that moves there and back.
+        let moveProject: String?
+        let moveTask: String?
+        let moveChild: String?
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
@@ -83,7 +88,7 @@ struct EncryptedLoopbackTests {
         }
     }
 
-    /// Only authorize this fixture's explicit move and two named edits. No general auto-confirmation.
+    /// Only authorize the named changes to this fixture's tasks.
     private struct ConfirmFixture: SharedDisclosureConfirming {
         let task: TaskID
         let destination: String
@@ -94,11 +99,18 @@ struct EncryptedLoopbackTests {
         let tree: String
         let child: String
         let titles: Set<String>
+        let sections = SectionQuestions()
+        let moves = MoveQuestions()
 
         func confirm(_ request: SharedDisclosureRequest) async -> Bool {
+            if case .moveTaskBetweenSharedProjects = request.operation { return await moves.answer(request) }
             guard request.user == user, request.destinationProjectID.rawValue == destination,
                 request.destinationName == "Synthetic shared project"
             else { return false }
+            switch request.operation {
+            case .changeSection, .placeTask: return sections.answer(request)
+            default: break
+            }
             if request.taskID.rawValue == tree {
                 return request.taskCount == 2 && request.title == "Shared parent"
                     && request.sourceProjectID == nil && request.operation == .createSharedTask(notes: nil)
@@ -107,6 +119,49 @@ struct EncryptedLoopbackTests {
             }
             guard request.taskCount == 1 else { return false }
             if request.taskID == undoTask {
+                if case let .occurrence(action) = request.operation {
+                    guard request.title == "Temporary", request.sourceProjectID?.rawValue == destination,
+                        request.keptRule == "every day", action.due == .allDay(Self.day)
+                    else { return false }
+                    switch action.kind {
+                    case .complete, .skip:
+                        return action.notes == "Temporary note" && !action.passesOn && request.contentRevision.isEmpty
+                    case .undo:
+                        let record = TaskID.occurrenceRecord(of: undoTask, on: Self.day)
+                        return !request.contentRevision.isEmpty
+                            && request.contentRevision.allSatisfy {
+                                $0.id == undoTask.rawValue || $0.id == record.rawValue
+                            }
+                    }
+                }
+                if request.operation == .deleteTask(notes: "Temporary note")
+                    || (request.operation == .createSharedTask(notes: "Temporary note")
+                        && !request.contents.isEmpty)
+                {
+                    return request.title == "Temporary" && request.sourceProjectID?.rawValue == destination
+                        && request.contentRevision.map(\.field) == ["deleted_at"]
+                        && request.contentRevision.first?.id == undoTask.rawValue
+                }
+                if request.operation == .editTaskText(notes: nil), request.title == "Temporary" {
+                    let revision = request.contentRevision
+                    guard request.sourceProjectID?.rawValue == destination, revision.count == 2,
+                        Set(revision.map(\.field)) == ["recurrence", "due"]
+                    else { return false }
+                    var scheduled = TaskItem(id: undoTask, title: "Temporary", createdAt: Date())
+                    let empty = FieldValue.json(TaskField.due.value(of: scheduled))
+                    scheduled.due = .allDay(Self.day)
+                    let due = FieldValue.json(TaskField.due.value(of: scheduled))
+                    let rule = FieldValue.json(JSONCoding.encode("every day"))
+                    let none = FieldValue.json(JSONCoding.encode(String?.none))
+                    return [true, false].contains { adding in
+                        revision.allSatisfy { field in
+                            let old = field.field == "due" ? empty : none
+                            let new = field.field == "due" ? due : rule
+                            return field.id == undoTask.rawValue && field.value == (adding ? new : old)
+                                && field.previous == (adding ? old : new)
+                        }
+                    }
+                }
                 return request.operation == .createSharedTask(notes: "Temporary note") && request.title == "Temporary"
             }
             if request.taskID == createdTask {
@@ -125,6 +180,152 @@ struct EncryptedLoopbackTests {
             }
             let move = request.operation == .moveTaskAcrossScopes || request.operation == .redoMoveTaskAcrossScopes
             return move && request.taskID == task && request.sourceProjectID == nil
+        }
+
+        static let day = CalendarDay(year: 2032, month: 3, day: 15)
+    }
+
+    /// Answers the questions about the project's sections and about a task's place in them. The
+    /// test announces each change first. One announcement approves one question, and only if it
+    /// shows exactly that change. Every other question is declined and counted.
+    private final class SectionQuestions: Sendable {
+        struct Change: Sendable {
+            let operation: SharedDisclosureRequest.Operation
+            /// The section's name after the change, or the title of the task that is moved.
+            let title: String
+            /// Empty for a change of a section.
+            let task: TaskID
+            let count: Int
+            let account: SharedIntentAccount
+            let owner: String
+            /// All writes with their old values, for the time in milliseconds the change was planned at.
+            let writes: @Sendable (Int64) -> [FieldWrite]
+
+            func matches(_ request: SharedDisclosureRequest) -> Bool {
+                guard request.operation == operation, request.title == title, request.taskID == task,
+                    request.taskCount == count, request.ownerID == owner
+                else { return false }
+                guard request.accountID == account.accountID, request.server == account.server,
+                    request.user == account.user, request.sourceProjectID == request.destinationProjectID
+                else { return false }
+                guard request.names == .init(), request.contents.isEmpty, request.keptRule == nil else { return false }
+                let shown = request.contentRevision
+                let times = shown.compactMap { write -> Int64? in
+                    guard case .milliseconds(let time) = write.value else { return nil }
+                    return time
+                }
+                let now = JSONCoding.milliseconds(Date())
+                guard times.allSatisfy({ abs(now - $0) < 300_000 }) else { return false }
+                let expected = writes(times.first ?? now)
+                return shown.count == expected.count && Set(shown) == Set(expected)
+            }
+        }
+
+        private struct State: Sendable {
+            var announced: Change?
+            var approved: [SharedDisclosureRequest] = []
+            var declined = 0
+        }
+
+        private let state = Mutex(State())
+
+        func announce(_ change: Change) { state.withLock { $0.announced = change } }
+
+        func answer(_ request: SharedDisclosureRequest) -> Bool {
+            state.withLock { current in
+                guard let change = current.announced, change.matches(request) else {
+                    current.declined += 1
+                    return false
+                }
+                current.announced = nil
+                current.approved.append(request)
+                return true
+            }
+        }
+
+        /// The answers since the last call. An announcement nobody asked about is dropped.
+        func take() -> (approved: [SharedDisclosureRequest], declined: Int) {
+            state.withLock { current in
+                let answers = (approved: current.approved, declined: current.declined)
+                current = State()
+                return answers
+            }
+        }
+    }
+
+    /// Answers the questions about a task that goes from one shared project to the other, or back.
+    /// The test announces each one first. One announcement gives one answer, and only to a
+    /// question that shows exactly that move. Every other question is declined and counted.
+    private final class MoveQuestions: Sendable {
+        enum Answer: Sendable {
+            case no, yes
+            /// The question stays open until the move is cancelled. Only then the answer is yes.
+            case yesOnceCancelled
+        }
+
+        struct Question: Sendable {
+            /// Without the command's ID, which the test compares afterwards, and without the
+            /// writes, which `writes` judges.
+            let request: SharedDisclosureRequest
+            let writes: @Sendable ([FieldWrite]) -> Bool
+
+            func matches(_ shown: SharedDisclosureRequest) -> Bool {
+                var expected = request
+                expected.commandID = shown.commandID
+                expected.contentRevision = shown.contentRevision
+                return expected == shown && writes(shown.contentRevision)
+            }
+        }
+
+        private struct State: Sendable {
+            var announced: Question?
+            var answer = Answer.no
+            var answered: [SharedDisclosureRequest] = []
+            var unexpected = 0
+            var isOpen = false
+        }
+
+        private let state = Mutex(State())
+
+        /// Whether a question is open that waits for the move to be cancelled.
+        var isOpen: Bool { state.withLock { $0.isOpen } }
+
+        func announce(_ question: Question, answer: Answer) {
+            state.withLock { current in
+                current.announced = question
+                current.answer = answer
+            }
+        }
+
+        func answer(_ request: SharedDisclosureRequest) async -> Bool {
+            let answer = state.withLock { current -> Answer in
+                guard let question = current.announced, question.matches(request) else {
+                    current.unexpected += 1
+                    return .no
+                }
+                current.announced = nil
+                current.answered.append(request)
+                current.isOpen = current.answer == .yesOnceCancelled
+                return current.answer
+            }
+            switch answer {
+            case .no: return false
+            case .yes: return true
+            case .yesOnceCancelled:
+                // The cancellation ends the wait. Without one the answer is no.
+                try? await Task.sleep(for: .seconds(30))
+                state.withLock { $0.isOpen = false }
+                return Task.isCancelled
+            }
+        }
+
+        /// The questions since the last call. An announcement nobody asked about is dropped.
+        func take() -> (answered: [SharedDisclosureRequest], unexpected: Int) {
+            state.withLock { current in
+                let questions = (answered: current.answered, unexpected: current.unexpected)
+                current = State()
+                return questions
+            }
         }
     }
 
@@ -321,6 +522,10 @@ struct EncryptedLoopbackTests {
         try await checkSharedUndo(confirmation, owner: owner, member: first)
         try await checkPrivateMove(confirmation, owner: owner, member: first, second: second, rawClient: secondClient)
         try await checkTree(fixture, owner: owner, member: first, second: second)
+        try await checkSections(
+            fixture, questions: confirmation.sections, owner: owner, member: first, second: second)
+        try await checkMoveBetweenProjects(
+            fixture, questions: confirmation.moves, owner: owner, member: first, second: second)
         try await checkSharing(fixture, owner: owner, member: first, shared: shared, offline: offline)
         if let web = fixture.web {
             try await checkBrowser(web, raw: secondClient, member: first, other: second, file: file)
@@ -560,7 +765,9 @@ struct EncryptedLoopbackTests {
             if step == 0 { try await checkOccurrence(of: task.id, device: device, peer: peer) }
             if step == 1 || step == 2 {
                 let field = step == 1 ? "complete_subtasks" : "today_assignees"
-                let register = try await peer.database.read { try $0.fieldRegister(UserPreferences.entity, field: field) }
+                let register = try await peer.database.read {
+                    try $0.fieldRegister(UserPreferences.entity, field: field)
+                }
                 try #require(register?.value == JSONCoding.encode(step == 1 ? "keep" : "mine"))
             }
             if step == 4 {
@@ -573,6 +780,36 @@ struct EncryptedLoopbackTests {
                 try #require(reminders.contains { $0.kind == .arrive })
             }
             try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+        }
+        try await checkLinkRemoval(device, peer: peer)
+    }
+
+    /// A second device can withdraw a scheme while the confirmation sheet is on screen.
+    /// When it returns it must ask again, even on the device that trusted it originally.
+    @MainActor
+    private func checkLinkRemoval(_ device: Device, peer: Device) async throws {
+        let entry = try #require(AppLinkEntry("obsidian:open"))
+        let link = try #require(AppLink("obsidian://open?vault=Example"))
+        let model = AppLinksModel(repository: device.repository)
+        let other = AppLinksModel(repository: peer.repository)
+        try #require(await model.activate(link) == .open(link))
+        guard case let .ask(question) = await other.activate(link) else {
+            Issue.record("Trust must stay on the original device")
+            return
+        }
+        try await peer.repository.changeAppLinks(.remove(entry))
+        try #require(await peer.engine.sync().outcome == .completed)
+        try #require(await device.engine.sync().outcome == .completed)
+        try #require(await model.activate(link) == .refused)
+        try #require(await other.confirm(question, stopsAsking: true) == .refused)
+        try await peer.repository.changeAppLinks(.allow(entry))
+        try #require(await peer.engine.sync().outcome == .completed)
+        try #require(await device.engine.sync().outcome == .completed)
+        for current in [model, other] {
+            guard case .ask = await current.activate(link) else {
+                Issue.record("An app added again needs a new confirmation")
+                return
+            }
         }
     }
 
@@ -876,7 +1113,76 @@ struct EncryptedLoopbackTests {
             if restoring { try #require(try await owner.task(id: task.id).notes == task.notes) }
             cursor = after.cursor
         }
+        let current = try #require(try await member.database.task(task.id))
+        let rule = try RepeatRule(parsing: "every day")
+        let change = try #require(Command.setRepeat(current, to: rule, today: ConfirmFixture.day))
+        let edit = try await member.repository.perform(change)
+        try #require(await member.engine.sync().outcome == .completed)
+        // The REST task model omits recurrence. Check the actual registers received by the owner.
+        let daily = try await owner.sync(SyncRequest(device: device, cursor: cursor, ops: []))
+        let added = daily.ops.filter { $0.entityId == task.id.rawValue }
+        try #require(!daily.hasMore && added.count == 2)
+        try #require(added.contains { $0.field == "recurrence" && $0.value == .string("every day") })
+        try #require(try await owner.task(id: task.id).due?.date == ConfirmFixture.day)
+        _ = try await member.repository.undo(edit)
+        try #require(await member.engine.sync().outcome == .completed)
+        let restored = try await owner.sync(SyncRequest(device: device, cursor: daily.cursor, ops: []))
+        let cleared = restored.ops.filter { $0.entityId == task.id.rawValue }
+        try #require(!restored.hasMore && cleared.count == 2)
+        try #require(cleared.contains { $0.field == "recurrence" && $0.value == .null })
+        try #require(try await owner.task(id: task.id).due == nil)
+        // A direct deletion and a restore from Trash use different approvals from undoing creation.
+        cursor = restored.cursor
+        let unscheduled = try #require(try await member.database.task(task.id))
+        for restoring in [false, true] {
+            if restoring {
+                try await member.repository.restore(.task(task.id))
+            } else {
+                try await member.repository.perform(.delete(unscheduled))
+            }
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.opsSent == 1)
+            let page = try await owner.sync(SyncRequest(device: device, cursor: cursor, ops: []))
+            let changes = page.ops.filter { $0.entityId == task.id.rawValue }
+            try #require(!page.hasMore && changes.count == 1)
+            try #require(changes[0].field == "deleted_at" && (changes[0].value == .null) == restoring)
+            cursor = page.cursor
+        }
+        try #require(try await owner.task(id: task.id).notes == task.notes)
         try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        try await checkSharedOccurrence(task.id, owner: owner, member: member)
+    }
+
+    /// Skip first so the same date can be completed after undo. A regular skip makes no record.
+    private func checkSharedOccurrence(_ id: TaskID, owner: OpenTodoClient, member: Device) async throws {
+        let day = ConfirmFixture.day
+        let unscheduled = try #require(try await member.database.task(id))
+        let rule = try RepeatRule(parsing: "every day")
+        let change = try #require(Command.setRepeat(unscheduled, to: rule, today: day))
+        try await member.repository.perform(change)
+        try #require(await member.engine.sync().outcome == .completed)
+        for completing in [false, true] {
+            let series = try #require(try await member.database.task(id))
+            let command: CommandID
+            if completing {
+                command = try await member.repository.perform(.complete(series, at: Date()))
+            } else {
+                let skip = try #require(OccurrenceAction.skip(series, at: Date()))
+                command = try await member.repository.actOnOccurrence(skip)
+            }
+            try #require(await member.engine.sync().outcome == .completed)
+            try #require(try await owner.task(id: id).due?.date == day.adding(days: 1))
+            if completing {
+                let record = try await owner.task(id: .occurrenceRecord(of: id, on: day))
+                try #require(record.projectID == series.projectID)
+                try #require(record.completedAt != nil)
+                try #require(record.title == series.title && record.notes == series.notes)
+            }
+            _ = try await member.repository.undo(command)
+            try #require(await member.engine.sync().outcome == .completed)
+            try #require(try await owner.task(id: id).due?.date == day)
+            try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        }
     }
 
     private func checkPrivateMove(
@@ -982,6 +1288,542 @@ struct EncryptedLoopbackTests {
         }
         try #require(try await owner.task(id: child.id).parentID == root.id)
         for id in privateIDs { try #require(try await member.database.task(TaskID(id))?.isDeleted == true) }
+    }
+
+    /// The member who changes sections, and the two clients that must see each change: the
+    /// project's owner, an ordinary account, and the member's other encrypted device.
+    private struct SectionRun {
+        typealias Item = SharedDisclosureRequest.SectionChange.Item
+        typealias Kind = SharedDisclosureRequest.SectionChange.Kind
+
+        let questions: SectionQuestions
+        let project: ProjectID
+        let task: TaskItem
+        let ownerID: String
+        let owner: OpenTodoClient
+        let member: Device
+        let second: Device
+        let reader = UUID().uuidString
+        var cursor: Int64 = 0
+
+        /// Announces one change of a section. `writes` gets the time the change is planned at.
+        func expect(
+            _ kind: Kind, _ section: SectionID, title: String, order: [Item] = [], tasks: [Item] = [],
+            writes: @escaping @Sendable (Int64) -> [FieldWrite]
+        ) {
+            let change = SharedDisclosureRequest.SectionChange(
+                kind: kind, sectionID: section, order: order, tasks: tasks)
+            announce(.changeSection(change), title: title, task: TaskID(""), count: tasks.count, writes: writes)
+        }
+
+        /// Announces a new section, after the one at `last` or as the first of the project.
+        func expectCreation(of section: SectionID, name: String, after last: Double?) {
+            let id = section.rawValue
+            let project = project.rawValue
+            expect(.create, section, title: name) { time in
+                let position = last.map { $0 + 1_000 } ?? Double(time)
+                return [
+                    FieldWrite(.section, id, "name", .string(name), previous: nil),
+                    FieldWrite(.section, id, "project_id", .string(project), previous: nil),
+                    FieldWrite(.section, id, "position", .number(position), previous: nil),
+                    FieldWrite(.section, id, "created_at", .milliseconds(time), previous: nil),
+                    FieldWrite(.section, id, "deleted_at", .null, previous: nil),
+                ]
+            }
+        }
+
+        /// Announces that the task leaves `from` for `to`, both sections of its project or none.
+        func expectMove(from: Item?, to: Item?) {
+            var before = task
+            before.sectionID = from.map { SectionID($0.id) }
+            var after = task
+            after.sectionID = to.map { SectionID($0.id) }
+            let writes = [TaskField.projectID, .sectionID, .parentID].map { field in
+                FieldWrite(
+                    .task, task.id.rawValue, field.rawValue, .json(field.value(of: after)),
+                    previous: .json(field.value(of: before)))
+            }
+            let place = SharedDisclosureRequest.Placement(
+                isReorder: false, sectionID: after.sectionID, section: to?.name)
+            announce(.placeTask(place), title: task.title, task: task.id, count: 1) { _ in writes }
+        }
+
+        private func announce(
+            _ operation: SharedDisclosureRequest.Operation, title: String, task: TaskID, count: Int,
+            writes: @escaping @Sendable (Int64) -> [FieldWrite]
+        ) {
+            questions.announce(
+                SectionQuestions.Change(
+                    operation: operation, title: title, task: task, count: count,
+                    account: member.session.intentAccount, owner: ownerID, writes: writes))
+        }
+
+        /// Sends the one change that was just approved as `command`. The owner must receive each
+        /// approved value once, readable, and nothing else from this member.
+        @discardableResult
+        mutating func deliver(
+            _ command: CommandID, sections: [Item], section: Item?
+        ) async throws -> SharedDisclosureRequest {
+            let answers = questions.take()
+            try #require(answers.declined == 0 && answers.approved.map(\.commandID) == [command])
+            let request = answers.approved[0]
+            let approved = try request.contentRevision.map { write in
+                let value = try JSONDecoder().decode(JSONValue.self, from: LocalStructure.value(write.value))
+                return Self.content(write.entity.rawValue, write.id, write.field, value)
+            }
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.refused.isEmpty)
+            try #require(sent.opsSent == approved.count && sent.opsAcknowledged == approved.count)
+            let changes = try await ownerChanges()
+            try #require(changes.count == approved.count && Set(changes) == Set(approved))
+            try await checkClients(sections, section: section)
+            return request
+        }
+
+        /// Checks that nothing left the device, and that nobody was asked since the last answers.
+        mutating func expectNothingSent(sections: [Item], section: Item?) async throws {
+            let answers = questions.take()
+            try #require(answers.approved.isEmpty && answers.declined == 0)
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.opsSent == 0)
+            let changes = try await ownerChanges()
+            try #require(changes.isEmpty)
+            try await checkClients(sections, section: section)
+        }
+
+        /// What this member wrote that reached the owner since the last call, from the server's log.
+        mutating func ownerChanges() async throws -> [SyncOp] {
+            var next = cursor
+            var ops: [SyncOp] = []
+            var hasMore = true
+            while hasMore {
+                let page = try await owner.sync(SyncRequest(device: reader, cursor: next, ops: []))
+                try #require(!page.hasMore || page.cursor > next)
+                ops += page.ops
+                next = page.cursor
+                hasMore = page.hasMore
+            }
+            cursor = next
+            let author = member.session.intentAccount.user
+            return ops.filter { $0.actor == author }
+                .map { Self.content($0.entity, $0.entityId, $0.field, $0.value) }
+        }
+
+        /// The sections in their order and the task's place, as the server answers the owner and as
+        /// both encrypted devices store them. Nothing waits, and no approval is left.
+        func checkClients(_ sections: [Item], section: Item?) async throws {
+            let place = section.map { SectionID($0.id) }
+            let served = try await owner.sectionList().items
+                .filter { $0.projectID == project.rawValue && $0.deletedAt == nil }
+            let listed = Self.ordered(served.map { (id: $0.id, name: $0.name ?? "", position: $0.position ?? 0) })
+            try #require(listed == sections)
+            let shown = try await owner.task(id: task.id)
+            try #require(shown.sectionID == place && shown.projectID == project && shown.title == task.title)
+
+            let pulled = await second.engine.sync()
+            try #require(pulled.outcome == .completed && pulled.opsSent == 0)
+            for device in [member, second] {
+                let all = try await device.database.read { try $0.allSections() }
+                let live = all.filter { $0.projectID == project && $0.deletedAt == nil }
+                let stored = Self.ordered(live.map { (id: $0.id.rawValue, name: $0.name, position: $0.position) })
+                try #require(stored == sections)
+                let local = try #require(try await device.database.task(task.id))
+                try #require(local.sectionID == place && local.projectID == project && local.title == task.title)
+                try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+            }
+            try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        }
+
+        private static func ordered(_ rows: [(id: String, name: String, position: Double)]) -> [Item] {
+            rows.sorted { ($0.position, $0.id) < ($1.position, $1.id) }.map { Item(id: $0.id, name: $0.name) }
+        }
+
+        /// An op without its ID, clock, device, author and place in the log.
+        private static func content(_ entity: String, _ id: String, _ field: String, _ value: JSONValue) -> SyncOp {
+            SyncOp(id: "", entity: entity, entityId: id, field: field, value: value, ts: 0, device: "")
+        }
+    }
+
+    /// Creates, renames, reorders, deletes and restores sections of the shared project, and moves
+    /// the owner's task into a section and out of it. Each change is approved on its own and
+    /// checked on all three clients before the next one. Leaves the project without sections.
+    private func checkSections(
+        _ fixture: Fixture, questions: SectionQuestions, owner: OpenTodoClient, member: Device, second: Device
+    ) async throws {
+        typealias Item = SectionRun.Item
+        let project = ProjectID(fixture.sharedProject)
+        let repository = member.repository
+        try #require(await member.engine.sync().outcome == .completed)
+        let task = try #require(try await member.database.task(TaskID(fixture.sharedTask)))
+        let ownerID = try #require(try await owner.me().user?.id)
+        var run = SectionRun(
+            questions: questions, project: project, task: task, ownerID: ownerID, owner: owner, member: member,
+            second: second)
+        _ = try await run.ownerChanges()
+        try await run.checkClients([], section: nil)
+
+        let kitchenID = SectionID.generate()
+        let hallID = SectionID.generate()
+        let kitchen = Item(id: kitchenID.rawValue, name: "Kitchen")
+        let scullery = Item(id: kitchenID.rawValue, name: "Scullery")
+        let hall = Item(id: hallID.rawValue, name: "Hall")
+        run.expectCreation(of: kitchenID, name: "Kitchen", after: nil)
+        let first = try await repository.perform(
+            StructureCommand(.createSection(kitchenID, projectID: project, name: "Kitchen")))
+        try await run.deliver(first, sections: [kitchen], section: nil)
+
+        let row = try #require(try await member.database.read { try $0.section(kitchenID) })
+        let top = row.position
+        run.expectCreation(of: hallID, name: "Hall", after: top)
+        let creation = try await repository.perform(
+            StructureCommand(.createSection(hallID, projectID: project, name: "Hall")))
+        try await run.deliver(creation, sections: [kitchen, hall], section: nil)
+
+        run.expect(.rename(from: "Kitchen"), kitchenID, title: "Scullery") { _ in
+            [FieldWrite(.section, kitchenID.rawValue, "name", .string("Scullery"), previous: .string("Kitchen"))]
+        }
+        let rename = try await repository.perform(StructureCommand(.renameSection(kitchenID, name: "Scullery")))
+        try await run.deliver(rename, sections: [scullery, hall], section: nil)
+
+        run.expect(.reorder, hallID, title: "Hall", order: [hall, scullery]) { _ in
+            [FieldWrite(.section, hallID.rawValue, "position", .number(top - 1_000), previous: .number(top + 1_000))]
+        }
+        let reorder = try await repository.perform(StructureCommand(.moveSection(hallID, .up)))
+        let sections = [hall, scullery]
+        try await run.deliver(reorder, sections: sections, section: nil)
+
+        // Into the section, out of it, and back in by undoing the last move.
+        let inside = TaskPlacement(projectID: project, sectionID: kitchenID)
+        let outside = TaskPlacement(projectID: project)
+        run.expectMove(from: nil, to: scullery)
+        let entering = try await repository.perform(
+            .move(id: .generate(), taskID: task.id, from: outside, to: inside))
+        try await run.deliver(entering, sections: sections, section: scullery)
+        run.expectMove(from: scullery, to: nil)
+        let leaving = try await repository.perform(
+            .move(id: .generate(), taskID: task.id, from: inside, to: outside))
+        try await run.deliver(leaving, sections: sections, section: nil)
+        run.expectMove(from: nil, to: scullery)
+        let returning = try await repository.undo(leaving)
+        try await run.deliver(returning, sections: sections, section: scullery)
+
+        // The deletion takes the open task out. Its undo and redo each need an approval of their own.
+        let content = [Item(id: task.id.rawValue, name: task.title)]
+        let filed = FieldValue.string(kitchenID.rawValue)
+        run.expect(.delete, kitchenID, title: "Scullery", tasks: content) { time in
+            [
+                FieldWrite(.section, kitchenID.rawValue, "deleted_at", .milliseconds(time), previous: .null),
+                FieldWrite(.task, task.id.rawValue, "section_id", .null, previous: filed),
+            ]
+        }
+        let deletion = try await repository.perform(StructureCommand(.deleteSection(kitchenID)))
+        let deleted = try await run.deliver(deletion, sections: [hall], section: nil)
+        let deletedAt = try #require(deleted.contentRevision.first { $0.field == "deleted_at" }).value
+        run.expect(.restore, kitchenID, title: "Scullery", tasks: content) { _ in
+            [
+                FieldWrite(.task, task.id.rawValue, "section_id", filed, previous: .null),
+                FieldWrite(.section, kitchenID.rawValue, "deleted_at", .null, previous: deletedAt),
+            ]
+        }
+        let restoration = try await repository.undo(deletion)
+        try await run.deliver(restoration, sections: sections, section: scullery)
+        run.expect(.delete, kitchenID, title: "Scullery", tasks: content) { _ in
+            [
+                FieldWrite(.section, kitchenID.rawValue, "deleted_at", deletedAt, previous: .null),
+                FieldWrite(.task, task.id.rawValue, "section_id", .null, previous: filed),
+            ]
+        }
+        let redo = try await repository.undo(restoration)
+        try await run.deliver(redo, sections: [hall], section: nil)
+
+        // An approved rename that is taken back before it is sent never reaches anyone.
+        run.expect(.rename(from: "Hall"), hallID, title: "Attic") { _ in
+            [FieldWrite(.section, hallID.rawValue, "name", .string("Attic"), previous: .string("Hall"))]
+        }
+        let unsent = try await repository.perform(StructureCommand(.renameSection(hallID, name: "Attic")))
+        var answers = questions.take()
+        try #require(answers.declined == 0 && answers.approved.map(\.commandID) == [unsent])
+        _ = try await repository.undo(unsent)
+        try await run.expectNothingSent(sections: [hall], section: nil)
+
+        // That approval does not cover the same rename again, nor any other change.
+        await #expect(throws: SharedDisclosureError.declined) {
+            _ = try await repository.perform(StructureCommand(.renameSection(hallID, name: "Attic")))
+        }
+        await #expect(throws: SharedDisclosureError.declined) {
+            _ = try await repository.perform(
+                .move(
+                    id: .generate(), taskID: task.id, from: outside,
+                    to: TaskPlacement(projectID: project, sectionID: hallID)))
+        }
+        answers = questions.take()
+        try #require(answers.approved.isEmpty && answers.declined == 2)
+        try await run.expectNothingSent(sections: [hall], section: nil)
+
+        // Undoing a creation that was sent deletes the section for everybody.
+        run.expect(.delete, hallID, title: "Hall") { time in
+            [FieldWrite(.section, hallID.rawValue, "deleted_at", .milliseconds(time), previous: .null)]
+        }
+        let removal = try await repository.undo(creation)
+        try await run.deliver(removal, sections: [], section: nil)
+    }
+
+    /// One move and its Undo share the same view of the owner's log.
+    private struct MoveRun {
+        typealias Shared = SharedDisclosureRequest.SharedProject
+
+        let suite: EncryptedLoopbackTests
+        let user: String
+        let owner: OpenTodoClient
+        let member: Device
+        let second: Device
+        let questions: MoveQuestions
+        let source: Shared
+        let originals: [TaskID]
+        let move: Command
+        var seen: Set<String>
+
+        /// What this member wrote that reached the owner since the last call, by task and field.
+        mutating func ownerChanges() async throws -> [String: [String: JSONValue]] {
+            let log = try await suite.serverOps(owner)
+            let new = log.filter { !seen.contains($0.id) && $0.actor == user }
+            seen = Set(log.map(\.id))
+            var changes: [String: [String: JSONValue]] = [:]
+            for op in new {
+                let earlier = changes[op.entityId, default: [:]].updateValue(op.value, forKey: op.field)
+                try #require(op.entity == "task" && earlier == nil)
+            }
+            return changes
+        }
+
+        /// The question about `tasks`, the root first, going from one project to the other.
+        func question(
+            _ tasks: [TaskItem], from: Shared, to: Shared, writes: @escaping @Sendable ([FieldWrite]) -> Bool
+        ) -> MoveQuestions.Question {
+            let account = member.session.intentAccount
+            let request = SharedDisclosureRequest(
+                operation: .moveTaskBetweenSharedProjects(from: from), accountID: account.accountID,
+                server: account.server, user: account.user, commandID: .generate(), taskID: tasks[0].id,
+                sourceProjectID: from.projectID, destinationProjectID: to.projectID, ownerID: to.ownerID,
+                title: tasks[0].title, taskCount: tasks.count, destinationName: to.name, contentRevision: [],
+                contents: tasks.map { SharedDisclosureRequest.Contents($0) })
+            return MoveQuestions.Question(request: request, writes: writes)
+        }
+
+        /// The question about the move was asked once, and nothing was written or sent.
+        mutating func expectNothingMoved() async throws {
+            let asked = questions.take()
+            try #require(asked.unexpected == 0 && asked.answered.map(\.commandID) == [move.id])
+            try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.opsSent == 0)
+            let changes = try await ownerChanges()
+            try #require(changes.isEmpty)
+            let copy = await member.repository.replacement(of: originals[0])
+            try #require(copy == nil)
+            try await suite.checkMovedTask(
+                originals, in: source.projectID, deleted: [], owner: owner, member: member, second: second)
+        }
+
+        /// The deletions of `leaving` wait here, and everybody else still has both trees.
+        func expectBothTrees(_ staying: [TaskID], leaving: [TaskID], after command: CommandID) async throws {
+            let waiting = try await member.database.pendingOps(.all, limit: nil)
+            try #require(waiting.count == leaving.count)
+            try #require(Set(waiting.map(\.entity)) == Set(leaving.map { EntityRef.task($0) }))
+            for op in waiting {
+                let value = try JSONDecoder().decode(JSONValue.self, from: op.value)
+                try #require(op.field == "deleted_at" && value != .null && op.commandID != command)
+            }
+            let pulled = await second.engine.sync()
+            try #require(pulled.outcome == .completed && pulled.opsSent == 0)
+            let received = try await suite.storedTasks(staying + leaving, on: second)
+            try #require(received.count == staying.count + leaving.count)
+            try #require(received.allSatisfy { !$0.isDeleted })
+            for id in staying + leaving {
+                let shown = try await owner.task(id: id)
+                try #require(!shown.isDeleted)
+            }
+        }
+
+        /// Sends the waiting deletions of `tasks`. One run pulls first and then sends them. The
+        /// owner receives them and nothing else.
+        mutating func sendDeletions(of tasks: [TaskID]) async throws {
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.refused.isEmpty && sent.exchanges > 1)
+            try #require(sent.opsSent == tasks.count && sent.opsAcknowledged == tasks.count)
+            let changes = try await ownerChanges()
+            try #require(Set(changes.keys) == Set(tasks.map(\.rawValue)))
+            for change in changes.values {
+                let deletedAt = try #require(change["deleted_at"])
+                try #require(change.count == 1 && deletedAt != .null)
+            }
+        }
+    }
+
+    /// Moves the owner's task with its subtask to the second shared project and back. A declined
+    /// question and a move cancelled while it is asked copy nothing. After that the owner must have
+    /// every copy before an original is deleted, and every original again before a copy is. The
+    /// member's other encrypted client must see the same. Ends the sharing of the second project,
+    /// so that the later checks start with a single one, as before.
+    private func checkMoveBetweenProjects(
+        _ fixture: Fixture, questions: MoveQuestions, owner: OpenTodoClient, member: Device, second: Device
+    ) async throws {
+        typealias Shared = SharedDisclosureRequest.SharedProject
+        let repository = member.repository
+        let ownerID = try #require(try await owner.me().user?.id)
+        let targetID = ProjectID(try #require(fixture.moveProject))
+        let source = Shared(
+            projectID: ProjectID(fixture.sharedProject), ownerID: ownerID, name: "Synthetic shared project")
+        let target = Shared(projectID: targetID, ownerID: ownerID, name: "Synthetic second project")
+        let originals = [TaskID(try #require(fixture.moveTask)), TaskID(try #require(fixture.moveChild))]
+        try #require(await member.engine.sync().outcome == .completed)
+        try await checkMovedTask(
+            originals, in: source.projectID, deleted: [], owner: owner, member: member, second: second)
+        let before = try await storedTasks(originals, on: member)
+        let move = try #require(Command.move(before[0], toProject: target.projectID))
+
+        var run = MoveRun(
+            suite: self, user: fixture.user, owner: owner, member: member, second: second, questions: questions,
+            source: source, originals: originals, move: move, seen: Set(try await serverOps(owner).map(\.id)))
+
+        // The question shows a new copy of each task and the deletion of each original.
+        let moving = originals.map(\.rawValue)
+        let there = run.question(before, from: source, to: target) { writes in
+            let copied = Set(writes.filter { $0.previous == nil }.map(\.id))
+            let deletions = writes.filter { $0.previous != nil }
+            guard writes.allSatisfy({ $0.entity == .task }), copied.count == moving.count,
+                copied.isDisjoint(with: moving), deletions.map(\.id) == moving
+            else { return false }
+            return deletions.allSatisfy { $0.field == "deleted_at" && $0.previous == .null && $0.value != .null }
+        }
+        questions.announce(there, answer: .no)
+        await #expect(throws: SharedDisclosureError.declined) {
+            _ = try await repository.perform(move)
+        }
+        try await run.expectNothingMoved()
+
+        // Cancelled while the question is open. A yes that comes after that counts for nothing.
+        questions.announce(there, answer: .yesOnceCancelled)
+        let cancelled = Task { try await repository.perform(move) }
+        let wasAsked = await eventually { questions.isOpen }
+        cancelled.cancel()
+        try #require(wasAsked)
+        await #expect(throws: CancellationError.self) {
+            _ = try await cancelled.value
+        }
+        try await run.expectNothingMoved()
+
+        // The same command again, now confirmed. The copies arrive first and as they were approved.
+        questions.announce(there, answer: .yes)
+        try await repository.perform(move)
+        var asked = questions.take()
+        try #require(asked.unexpected == 0 && asked.answered.map(\.commandID) == [move.id])
+        let root = try #require(await repository.replacement(of: originals[0]))
+        let child = try #require(await repository.replacement(of: originals[1]))
+        let copies = [root, child]
+        try #require(Set(copies + originals).count == 4)
+        let approved = asked.answered[0].contentRevision
+        let planned = StructurePlanner.taskCopies(in: approved)
+        var copyOf: [String: String] = [:]
+        for (original, copy) in zip(originals, copies) {
+            let id = try #require(planned[original.rawValue])
+            copyOf[id] = copy.rawValue
+        }
+        var expected: [String: [String: JSONValue]] = [:]
+        for write in approved where write.previous == nil {
+            let copy = try #require(copyOf[write.id])
+            var value = try JSONDecoder().decode(JSONValue.self, from: LocalStructure.value(write.value))
+            if write.field == "parent_id", case .string(let parent) = value {
+                value = .string(try #require(copyOf[parent]))
+            }
+            expected[copy, default: [:]][write.field] = value
+        }
+        let uploaded = try await run.ownerChanges()
+        let parent = try #require(uploaded[root.rawValue])
+        let subtask = try #require(uploaded[child.rawValue])
+        // The moved task is placed by the time of the move, which the question can't know.
+        let position: JSONValue = try #require(parent["position"])
+        try #require(position != .null)
+        expected[root.rawValue]?["position"] = position
+        try #require(uploaded == expected)
+        try #require(parent["title"] == .string("Moved parent"))
+        try #require(parent["description"] == .string("Moved shared note"))
+        try #require(subtask["title"] == .string("Moved child"))
+        try #require(subtask["parent_id"] == .string(root.rawValue))
+        for copy in [parent, subtask] {
+            try #require(copy["project_id"] == .string(target.projectID.rawValue))
+        }
+        try await run.expectBothTrees(copies, leaving: originals, after: move.id)
+        try await run.sendDeletions(of: originals)
+        try await checkMovedTask(
+            copies, in: target.projectID, deleted: originals, owner: owner, member: member, second: second)
+
+        // The undo asks again. The originals come back before the copies go.
+        let trashed = try await storedTasks(originals, on: member)
+        let restores = trashed.map { task in
+            FieldWrite(
+                .task, task.id.rawValue, "deleted_at", .null, previous: .json(TaskField.deletedAt.value(of: task)))
+        }
+        let back = run.question(trashed, from: target, to: source) { $0 == restores }
+        questions.announce(back, answer: .yes)
+        let undone = try await repository.undo(move.id)
+        asked = questions.take()
+        try #require(asked.unexpected == 0 && asked.answered.map(\.commandID) == [undone])
+        let restored = try await run.ownerChanges()
+        try #require(Set(restored.keys) == Set(moving))
+        try #require(restored.values.allSatisfy { $0 == ["deleted_at": .null] })
+        try await run.expectBothTrees(originals, leaving: copies, after: undone)
+        try await run.sendDeletions(of: copies)
+        try await checkMovedTask(
+            originals, in: source.projectID, deleted: copies, owner: owner, member: member, second: second)
+        let contents = before.map { SharedDisclosureRequest.Contents($0) }
+        for device in [member, second] {
+            let after = try await storedTasks(originals, on: device)
+            try #require(after.map { SharedDisclosureRequest.Contents($0) } == contents)
+        }
+
+        let path = "/api/v1/projects/\(target.projectID.rawValue)/members/\(fixture.user)"
+        try await owner.send(Endpoint(method: .delete, path: path, expectsJSON: false, decode: { _ in }))
+        for device in [member, second] {
+            let removed = await device.engine.sync()
+            try #require(removed.outcome == .completed && removed.opsSent == 0)
+            try #require(try await device.database.read { try $0.project(targetID) } == nil)
+            try #require(try await storedTasks(copies, on: device).isEmpty)
+            try #require(try await storedTasks(originals, on: device).count == originals.count)
+        }
+    }
+
+    /// The task and its subtask `live` are in `project` and `deleted` are in the Trash, on both
+    /// encrypted clients. The owner reads the live ones. Nothing waits, and no approval is left.
+    private func checkMovedTask(
+        _ live: [TaskID], in project: ProjectID, deleted: [TaskID], owner: OpenTodoClient, member: Device,
+        second: Device
+    ) async throws {
+        let pulled = await second.engine.sync()
+        try #require(pulled.outcome == .completed && pulled.opsSent == 0)
+        for device in [member, second] {
+            let tasks = try await storedTasks(live, on: device)
+            try #require(tasks.map(\.id) == live && tasks.map(\.title) == ["Moved parent", "Moved child"])
+            try #require(tasks[0].notes == "Moved shared note" && tasks[1].parentID == live[0])
+            try #require(tasks.allSatisfy { !$0.isDeleted && $0.projectID == project })
+            let trashed = try await storedTasks(deleted, on: device)
+            try #require(trashed.map(\.id) == deleted && trashed.allSatisfy(\.isDeleted))
+            try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+        }
+        let shown = try await owner.task(id: live[0])
+        try #require(shown.title == "Moved parent" && shown.notes == "Moved shared note")
+        try #require(!shown.isDeleted && shown.projectID == project)
+        let subtask = try await owner.task(id: live[1])
+        try #require(subtask.title == "Moved child" && subtask.parentID == live[0])
+        try #require(!subtask.isDeleted && subtask.projectID == project)
+        try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+    }
+
+    /// The tasks as the repository reads them, deleted ones included. Unknown ones are left out.
+    private func storedTasks(_ ids: [TaskID], on device: Device) async throws -> [TaskItem] {
+        try await device.database.read { tx in
+            try ids.compactMap { try WriteSafety.current($0, in: tx) }
+        }
     }
 
     private func checkSharing(

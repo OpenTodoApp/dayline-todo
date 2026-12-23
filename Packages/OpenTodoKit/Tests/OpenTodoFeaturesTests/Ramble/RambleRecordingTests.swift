@@ -11,6 +11,22 @@ import Testing
 @Suite("Ramble recording", .timeLimit(.minutes(1)))
 @MainActor
 struct RambleRecordingTests {
+    /// The ways to leave a recording without Stop.
+    enum Leaving: CaseIterable {
+        case cancel
+        case background
+        case close
+
+        @MainActor
+        func leave(_ model: RambleModel) {
+            switch self {
+            case .cancel: model.cancelRecording()
+            case .background: model.pause()
+            case .close: model.end()
+            }
+        }
+    }
+
     private func ramble(
         _ microphone: FakeMicrophone, sleep: @escaping @Sendable (Duration) async throws -> Void = RambleTest.never
     ) async -> RambleModel {
@@ -42,6 +58,26 @@ struct RambleRecordingTests {
         #expect(model.hasWork)
         model.cancelRecording()
         await run.value
+    }
+
+    @Test("Allowed only after the user left, nothing is prepared or recorded", arguments: Leaving.allCases)
+    func allowedTooLate(way: Leaving) async throws {
+        let (gate, open) = AsyncStream.makeStream(of: Void.self)
+        let microphone = FakeMicrophone(
+            permission: .undetermined,
+            // The system's question stays open when the task is cancelled.
+            beforeAnswer: { await Task.detached { for await _ in gate { break } }.value })
+        let model = await ramble(microphone)
+        let run = try #require(model.record())
+        #expect(await eventually { microphone.calls == ["ask"] })
+        way.leave(model)
+        #expect(model.stage == .start)
+        open.finish()
+        await run.value
+        #expect(microphone.calls == ["ask"])
+        #expect(model.stage == .start)
+        #expect(model.speechProblem == nil)
+        #expect(!model.hasWork)
     }
 
     @Test("Denied: nothing is recorded, typing works, and Settings can change it")
@@ -148,15 +184,39 @@ struct RambleRecordingTests {
         #expect(model.transcript == "Milch kaufen\nAnna anrufen")
     }
 
-    @Test("Cancelled while it gets ready, the microphone never goes on")
-    func cancelWhilePreparing() async throws {
+    @Test(
+        "Cancelled or closed while the last words are transcribed, none reach the note",
+        arguments: [Leaving.cancel, .close])
+    func leaveWhileFinishing(way: Leaving) async throws {
+        let microphone = FakeMicrophone(ignoresStop: true)
+        let model = await ramble(microphone)
+        model.typeInstead()
+        model.transcript = "Milch kaufen"
+        let run = try #require(model.record())
+        #expect(await eventually { model.stage == .recording })
+        microphone.hear(.final("Geheimnis"))
+        #expect(await eventually { model.heard == "Geheimnis" })
+        model.stopRecording()
+        #expect(model.stage == .finishing)
+        #expect(await eventually { microphone.calls.last == "stop" })
+        way.leave(model)
+        microphone.hear(.final(" verraten"))
+        await run.value
+        #expect(model.stage == .transcript)
+        #expect(model.transcript == "Milch kaufen")
+        #expect(model.heard.isEmpty)
+        #expect(await eventually { microphone.calls.last == "cancel" })
+    }
+
+    @Test("Left while it gets ready, the microphone never goes on", arguments: Leaving.allCases)
+    func leaveWhilePreparing(way: Leaving) async throws {
         let (gate, open) = AsyncStream.makeStream(of: Void.self)
         let microphone = FakeMicrophone(beforePrepare: { for await _ in gate { break } })
         let model = await ramble(microphone)
         let run = try #require(model.record())
         #expect(await eventually { microphone.calls == ["prepare"] })
         #expect(model.stage == .preparing)
-        model.cancelRecording()
+        way.leave(model)
         #expect(model.stage == .start)
         open.yield()
         await run.value
@@ -211,6 +271,22 @@ struct RambleRecordingTests {
     }
 
     // MARK: What goes wrong
+
+    @Test("The transcriber ends normally before Stop, turning capture off and keeping the note")
+    func endsWithoutStop() async throws {
+        let microphone = FakeMicrophone()
+        let model = await ramble(microphone)
+        let run = try #require(model.record())
+        try #require(await eventually { model.stage == .recording })
+        microphone.hear(.final("Call Anna"))
+        microphone.finish()
+        await run.value
+        #expect(microphone.calls == ["prepare", "start de_DE", "cancel"])
+        #expect(model.stage == .transcript)
+        #expect(model.transcript == "Call Anna")
+        #expect(model.speechProblem == nil)
+        #expect(model.canRecord)
+    }
 
     @Test("A recording that breaks off keeps the words and says so")
     func breaksOff() async throws {
@@ -319,15 +395,18 @@ final class FakeMicrophone: Sendable {
     private let isAllowed: Bool
     private let readiness: RambleSpeech.Readiness
     private let ignoresStop: Bool
+    private let beforeAnswer: @Sendable () async -> Void
     private let beforePrepare: @Sendable () async throws -> Void
     private let beforeStart: @Sendable () async throws -> Void
 
     /// - Parameters:
     ///   - isAllowed: What the user answers when asked.
     ///   - ignoresStop: The words never end after Stop.
+    ///   - beforeAnswer: Awaited while the system's question is open.
     init(
         permission: RambleSpeech.Permission = .granted, isAllowed: Bool = true,
         readiness: RambleSpeech.Readiness = .ready, ignoresStop: Bool = false,
+        beforeAnswer: @escaping @Sendable () async -> Void = {},
         beforePrepare: @escaping @Sendable () async throws -> Void = {},
         beforeStart: @escaping @Sendable () async throws -> Void = {}
     ) {
@@ -335,6 +414,7 @@ final class FakeMicrophone: Sendable {
         self.isAllowed = isAllowed
         self.readiness = readiness
         self.ignoresStop = ignoresStop
+        self.beforeAnswer = beforeAnswer
         self.beforePrepare = beforePrepare
         self.beforeStart = beforeStart
     }
@@ -348,6 +428,8 @@ final class FakeMicrophone: Sendable {
 
     func breakOff() { state.withLock { $0.words }?.finish(throwing: AppError.offline) }
 
+    func finish() { state.withLock { $0.words }?.finish() }
+
     private func note(_ call: String) { state.withLock { $0.calls.append(call) } }
 
     var speech: RambleSpeech {
@@ -357,6 +439,7 @@ final class FakeMicrophone: Sendable {
             permission: { self.state.withLock { $0.permission } },
             requestPermission: {
                 self.note("ask")
+                await self.beforeAnswer()
                 self.setPermission(self.isAllowed ? .granted : .denied)
                 return self.isAllowed
             },

@@ -101,8 +101,9 @@ other, so a task moves twice.
 
 - In the user's own projects, moves and durations work as on any account.
 - In a **shared project of an encrypted account**, setting or removing a duration requires
-  confirmation. The prompt shows the duration, or None when removing it. Moving a repeating
-  task in a shared project still requires the web app.
+  confirmation. The prompt shows the duration, or None when removing it. Moving a shared
+  series asks about the repeat rule and any resulting changes to the start and deadline.
+  A move that would also change open occurrences is [refused](encrypted-shared-intent.md).
 - A move is refused when it would have to move a reminder that can't be worked out there, as for every
   due date.
 

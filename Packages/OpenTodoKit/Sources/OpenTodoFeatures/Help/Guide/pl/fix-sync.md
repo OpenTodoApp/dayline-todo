@@ -35,7 +35,7 @@ Dotyczy to kont z szyfrowaniem end-to-end. Jeśli Dayline nie może wysłać zmi
 
 1. Przeczytaj powód w komunikacie. Jeśli chodzi o dostęp do projektu, sprawdź swoją rolę w aplikacji internetowej OpenTodo. Jeśli zmiana jest za duża, skróć tytuł lub notatki zadania.
 2. Wybierz **Spróbuj ponownie**.
-3. Jeśli nadal widać **Przejrzyj niezsynchronizowaną zmianę**, najpierw skopiuj pełny tekst z zadania. Podgląd może pokazać tylko jego początek.
+3. Jeśli nadal widzisz **Przejrzyj niezsynchronizowaną zmianę**, wybierz tę opcję. Aby przeczytać resztę długiego tekstu, wybierz **Pokaż pełny tekst**. Opcja **Kopiuj tekst** kopiuje cały tekst tylko na tym urządzeniu.
 4. W podglądzie wybierz **Anuluj**, aby zachować zmianę, lub **Odrzuć zmianę**, aby przywrócić ostatnią zsynchronizowaną wartość. Odrzucenia nie można cofnąć i nie usuwa ono wersji, która została już udostępniona.
 
 Jeśli komunikat proponuje zamiast tego **Przejrzyj niezsynchronizowane zmiany**, wykonaj kroki z następnej części. Nie każdą zmianę można przejrzeć. Jeśli synchronizacja pozostaje wstrzymana, [uzyskaj pomoc](get-support.md), zanim się wylogujesz lub usuniesz aplikację.

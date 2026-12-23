@@ -8,7 +8,7 @@ Bir görevle ilgili her şeyi görmek için görevi açın. Değişiklikler siz 
 
 Notların altında zaten ayarlanmış olanları görürsünüz. Daha fazlasını eklemek için artı işaretini seçin: bir tarih, **Son Tarih**, **Yinele**, **Öncelik**, **Etiketler**, **Nerede** altında bir yer ya da bir **Hatırlatıcı**. Paylaşılan projelerde bir kişi de atayabilirsiniz.
 
-Hesabınız uçtan uca şifreleme kullanıyorsa bunların hepsini kişisel görevlere ekleyebilirsiniz, ama bir yerdeki hatırlatıcılar çalmaz. Paylaşılan projelerde yineleme ayarlayamaz ve **Nota Ekle…**’yi kullanamazsınız. Dayline da bir değişikliği paylaşmadan önce sorar. [Paylaşılan projelerde çalışın](shared-projects.md) makalesine bakın.
+Hesabınız uçtan uca şifreleme kullanıyorsa bunların hepsini kişisel görevlere ekleyebilirsiniz, ama bir yerdeki hatırlatıcılar çalmaz. Paylaşılan projelerde **Nota Ekle…**’yi kullanamazsınız. Dayline da bir değişikliği paylaşmadan önce sorar. [Paylaşılan projelerde çalışın](shared-projects.md) makalesine bakın.
 
 ## Not yazın
 

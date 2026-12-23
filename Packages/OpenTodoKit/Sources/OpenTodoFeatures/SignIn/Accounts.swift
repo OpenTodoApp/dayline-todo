@@ -130,6 +130,10 @@ public struct PendingSignOut: Hashable, Sendable, Codable {
 ///   nor the Keychain. Every account is intact when a build that reads the format runs
 ///   again.
 ///
+/// A list with a confirmed sign-out (``AccountList/confirmedSignOuts``) is written as `version`
+/// 3 in either format, which it then names: a build that doesn't know the confirmation must
+/// not open the account and let the user go on working in it.
+///
 /// A file with a version this build does not know fails to decode in the same way
 /// (``AccountListError/unsupportedVersion(_:)``).
 public enum AccountListFormat: Hashable, Sendable {
@@ -142,6 +146,8 @@ public enum AccountListFormat: Hashable, Sendable {
 
     /// The `version` a ``multiple`` file carries. A ``single`` file has none.
     public static let multipleVersion = 2
+    /// The `version` of a file with a confirmed sign-out, in either format.
+    public static let confirmedSignOutVersion = 3
 }
 
 /// Why a stored ``AccountList`` could not be decoded although the file is intact.
@@ -164,25 +170,34 @@ public struct AccountList: Hashable, Sendable, Codable {
     /// Signed-out accounts whose deletion is not finished (``PendingSignOut``). None of
     /// them is in ``accounts``. A file written by an earlier build has no such entry.
     public var pendingSignOuts: [PendingSignOut]
+    /// Accounts the user confirmed signing out, written before they are retired for the
+    /// extensions for good (`SharedContainer.retire(_:if:)`) and cleared when they come off
+    /// ``accounts`` (issue #81). One that is still here at a launch was interrupted in between.
+    /// It says what the user wanted, not that it happened: only together with the retirement
+    /// does it let a launch finish the sign-out (``AccountManager``).
+    public var confirmedSignOuts: [AccountID]
     /// How the list was read and is written. ``AccountManager`` sets it from the number of
     /// accounts before every write.
     public var format: AccountListFormat
 
     public init(
         accounts: [StoredAccount] = [], currentID: AccountID? = nil, pendingSignOuts: [PendingSignOut] = [],
-        format: AccountListFormat = .single
+        confirmedSignOuts: [AccountID] = [], format: AccountListFormat = .single
     ) {
         self.accounts = accounts
         self.currentID = currentID
         self.pendingSignOuts = pendingSignOuts
+        self.confirmedSignOuts = confirmedSignOuts
         self.format = format
     }
 
     private enum CodingKeys: String, CodingKey {
         case accounts, currentID, pendingSignOuts
+        /// Only in a file with ``AccountListFormat/confirmedSignOutVersion``.
+        case confirmedSignOuts, isMultiple
     }
 
-    /// The keys of a ``AccountListFormat/multiple`` file. Deliberately none of
+    /// The keys of a file with a version (``AccountListFormat``). Deliberately none of
     /// ``CodingKeys``: an older build must fail to decode it.
     private enum VersionedKeys: String, CodingKey {
         case version, registry
@@ -191,10 +206,10 @@ public struct AccountList: Hashable, Sendable, Codable {
     public init(from decoder: any Decoder) throws {
         let versioned = try decoder.container(keyedBy: VersionedKeys.self)
         let container: KeyedDecodingContainer<CodingKeys>
-        if let version = try versioned.decodeIfPresent(Int.self, forKey: .version) {
-            guard version == AccountListFormat.multipleVersion else {
-                throw AccountListError.unsupportedVersion(version)
-            }
+        let version = try versioned.decodeIfPresent(Int.self, forKey: .version)
+        if let version {
+            guard [AccountListFormat.multipleVersion, AccountListFormat.confirmedSignOutVersion].contains(version)
+            else { throw AccountListError.unsupportedVersion(version) }
             container = try versioned.nestedContainer(keyedBy: CodingKeys.self, forKey: .registry)
             format = .multiple
         } else {
@@ -204,21 +219,46 @@ public struct AccountList: Hashable, Sendable, Codable {
         accounts = try container.decode([StoredAccount].self, forKey: .accounts)
         currentID = try container.decodeIfPresent(AccountID.self, forKey: .currentID)
         pendingSignOuts = try container.decodeIfPresent([PendingSignOut].self, forKey: .pendingSignOuts) ?? []
+        // Only the format that fences older builds may authorize a sign-out on launch.
+        // Never reinterpret a version 2 multi-account list as a single-account list.
+        guard version == AccountListFormat.confirmedSignOutVersion else {
+            guard !container.contains(.confirmedSignOuts), !container.contains(.isMultiple) else {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .confirmedSignOuts, in: container, debugDescription: "Unexpected sign-out fields")
+            }
+            confirmedSignOuts = []
+            return
+        }
+        let multiple = try container.decode(Bool.self, forKey: .isMultiple)
+        let confirmations = try container.decode([AccountID].self, forKey: .confirmedSignOuts)
+        let enrolled = Set(accounts.map(\.id))
+        guard multiple || accounts.count <= 1, !confirmations.isEmpty,
+              Set(confirmations).isSubset(of: enrolled) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .confirmedSignOuts, in: container, debugDescription: "Inconsistent sign-out record")
+        }
+        format = multiple ? .multiple : .single
+        confirmedSignOuts = confirmations
     }
 
     public func encode(to encoder: any Encoder) throws {
         var container: KeyedEncodingContainer<CodingKeys>
-        switch format {
-        case .single:
-            container = encoder.container(keyedBy: CodingKeys.self)
-        case .multiple:
+        if format == .multiple || !confirmedSignOuts.isEmpty {
             var versioned = encoder.container(keyedBy: VersionedKeys.self)
-            try versioned.encode(AccountListFormat.multipleVersion, forKey: .version)
+            try versioned.encode(
+                confirmedSignOuts.isEmpty
+                    ? AccountListFormat.multipleVersion : AccountListFormat.confirmedSignOutVersion,
+                forKey: .version)
             container = versioned.nestedContainer(keyedBy: CodingKeys.self, forKey: .registry)
+        } else {
+            container = encoder.container(keyedBy: CodingKeys.self)
         }
         try container.encode(accounts, forKey: .accounts)
         try container.encodeIfPresent(currentID, forKey: .currentID)
         try container.encode(pendingSignOuts, forKey: .pendingSignOuts)
+        guard !confirmedSignOuts.isEmpty else { return }
+        try container.encode(confirmedSignOuts, forKey: .confirmedSignOuts)
+        try container.encode(format == .multiple, forKey: .isMultiple)
     }
 
     /// The account the UI shows; `nil` after sign-out, and while none is selected. Never

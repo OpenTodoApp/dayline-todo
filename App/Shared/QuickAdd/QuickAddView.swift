@@ -86,7 +86,6 @@ struct QuickAddView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.serverNavigation) private var serverNavigation
     @Environment(\.serverAccounts) private var serverAccounts
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     @AppStorage(FeedbackPreference.haptics) private var haptics = true
 
@@ -228,12 +227,6 @@ struct QuickAddView: View {
                 if failure.isAboutWorkspace {
                     DraftWorkspaceActions(model: model)
                 }
-            }
-            if hasRepeat && !canStartSeries {
-                Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
-                    .font(.footnote)
-                Button { model.clear(.recurrence) } label: { clearLabel(.recurrence) }
-                    .accessibilityIdentifier("quick-add-clear-recurrence")
             }
             if let problem = model.draftProblem {
                 draftProblemMessage(problem)
@@ -557,17 +550,9 @@ struct QuickAddView: View {
         return text.characters.distance(from: text.startIndex, to: index)
     }
 
-    /// Consent for one shared task cannot authorize a whole series.
-    private var canStartSeries: Bool {
-        guard isEncryptedSession, let project = model.projectID, let team = model.team?.team else { return true }
-        return !team.sharesTasks(of: project, in: model.projects.rows.map(\.project))
-    }
-
-    private var canSubmit: Bool { model.canSave && (!hasRepeat || canStartSeries) }
-
     private func submit() {
         guard !changingServer else { return }
-        guard canSubmit else {
+        guard model.canSave else {
             isTitleFocused = true
             return
         }
@@ -674,7 +659,7 @@ struct QuickAddView: View {
             .onAccentLabel()
         }
         .keyboardShortcut(.defaultAction)
-        .disabled(!canSubmit)
+        .disabled(!model.canSave)
         .accessibilityIdentifier("quick-add-save")
         #if os(macOS)
         .background { commandReturn }
@@ -752,9 +737,20 @@ struct QuickAddView: View {
             .font(.subheadline.weight(.medium))
             .frame(minHeight: ControlMetrics.height)
             .contentShape(.rect)
+            #if os(macOS)
+            // Otherwise the Mac makes a menu button of the symbol, the name and the chevron each.
+            .accessibilityElement(children: .ignore)
+            #endif
         }
         .menuStyle(.button)
+        #if os(macOS)
+        // Not borderless, which makes an `NSPopUpButton` of the menu. That one loses the label
+        // below, for example when the form is enabled again after a change of server. VoiceOver
+        // then read its own title and symbol, "Launch, move", without "Add to" (issue #59).
+        .buttonStyle(.plain)
+        #else
         .buttonStyle(.borderless)
+        #endif
         .tint(Color.primary)
         .accessibilityLabel(Text("Add to: \(targetName)", tableName: "QuickAdd"))
         // Voice Control: the name as shown ("Inbox"), then the menu's title (issue #413).
@@ -1030,7 +1026,7 @@ struct QuickAddView: View {
         return layout {
             dateChip
             priorityChip
-            if canStartSeries { repeatChip }
+            repeatChip
             if model.isRecognised(.project) {
                 recognisedProjectChip
             }

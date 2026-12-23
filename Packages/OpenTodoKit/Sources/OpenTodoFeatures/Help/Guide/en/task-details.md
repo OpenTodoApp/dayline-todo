@@ -8,7 +8,7 @@ Open a task to see everything about it. Changes are saved as you make them, so t
 
 Below the notes you see what is already set. Select the plus sign to add more: a date, **Deadline**, **Repeat**, **Priority**, **Labels**, a place under **Where**, or a **Reminder**. In shared projects you can also assign a person.
 
-If your account uses end-to-end encryption, you can add all of this to personal tasks, but reminders at a place don't go off. In shared projects, you can't set a repetition or use **Add to Note…**, and Dayline asks before it shares a change. See [Work in shared projects](shared-projects.md).
+If your account uses end-to-end encryption, you can add all of this to personal tasks, but reminders at a place don't go off. In shared projects, you can't use **Add to Note…**, and Dayline asks before it shares a change. See [Work in shared projects](shared-projects.md).
 
 ## Write notes
 

@@ -20,8 +20,8 @@ struct AccountSwitchConfirmation: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        // Confirming can put a new question in place (something was saved meanwhile, audit
-        // 1); the dialog closing after the button must not cancel that one.
+        // Confirming can put a new question in place (something was edited or saved meanwhile,
+        // audit 1); the dialog closing after the button must not cancel that one.
         let presented = gate.accountSwitchRequest
         content.confirmationDialog(
             Text("Switch to another account?", tableName: "SignIn"),
@@ -36,7 +36,7 @@ struct AccountSwitchConfirmation: ViewModifier {
             presenting: presented
         ) { request in
             Button(role: .destructive) {
-                gate.confirmAccountSwitch()
+                gate.recountAndConfirmAccountSwitch(request)
             } label: {
                 if request.warnsAboutUnsentChanges {
                     Text("Switch and Discard Changes", tableName: "SignIn")

@@ -8,6 +8,29 @@ import Testing
 struct WatchReminderResponseTests {
     let clock = TestClock()
 
+    @Test("The account on a mirrored notification must agree with the one in its user info")
+    func mirroredAccount() {
+        for prefix in ["opentodo.reminder.", "opentodo.snooze.", "opentodo.location.", "opentodo.followup."] {
+            let identifier = prefix + "a1/YQ==.item"
+            let info = ["opentodo.taskID": "t1", "opentodo.accountID": "a"]
+            func response(_ id: String, _ payload: [String: String], complete: Bool = false) -> WatchReminderResponse? {
+                WatchReminderResponse(
+                    identifier: id, actionIdentifier: WatchReminderResponse.completeAction,
+                    isDefaultAction: !complete, userInfo: payload)
+            }
+            #expect(response(identifier, info) == .open(TaskID("t1")))
+            #expect(response(prefix + "item", info) == .open(TaskID("t1")))
+            #expect(response(identifier, ["opentodo.taskID": "t1"]) == nil)
+            #expect(response(prefix + "a1/YQ==.", info) == nil)
+            #expect(response(prefix + "a1/YQ==.a1/Yg==.item", info) == nil)
+            let other = ["opentodo.taskID": "t1", "opentodo.accountID": "b"]
+            #expect(response(identifier, other) == nil)
+            #expect(response(identifier, other, complete: true) == nil)
+            let canComplete = prefix == "opentodo.reminder." || prefix == "opentodo.snooze."
+            #expect(response(identifier, info, complete: true) == (canComplete ? .complete(TaskID("t1")) : nil))
+        }
+    }
+
     private let info: [AnyHashable: Any] = ["opentodo.taskID": "t1", "opentodo.reminderID": "r"]
 
     @Test("A tap or Open shows the task; Complete completes it; anything else is ignored")

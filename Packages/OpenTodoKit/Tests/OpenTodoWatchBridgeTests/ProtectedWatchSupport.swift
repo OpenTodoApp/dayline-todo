@@ -35,7 +35,13 @@ final class FakeEncryptedAccount: Sendable {
         var failure: (any Error & Sendable)?
         /// Runs once, at the first look at a task or at Today.
         var onRead: (@Sendable (FakeEncryptedAccount) -> Void)?
+        /// Runs once, right after a change was stored.
+        var onStored: (@Sendable (FakeEncryptedAccount) -> Void)?
         var checks = 0
+        /// The projects chosen for the Watch.
+        var projects: [WatchListSource.Project] = []
+        /// Answers the lists as they were, as a list that follows the account a moment late.
+        var lateLists: WatchListSource?
     }
 
     private let state = Mutex(State())
@@ -65,6 +71,32 @@ final class FakeEncryptedAccount: Sendable {
         state.withLock { $0.onRead = action }
     }
 
+    func onStored(_ action: @escaping @Sendable (FakeEncryptedAccount) -> Void) {
+        state.withLock { $0.onStored = action }
+    }
+
+    /// Chooses projects for the Watch; their tasks are the account's own.
+    func choose(_ projects: (id: ProjectID, name: String)...) {
+        state.withLock { state in
+            state.projects = projects.map { WatchListSource.Project(id: $0.id, name: $0.name, tasks: []) }
+        }
+    }
+
+    /// From now on the lists stay as they are at this moment; `false` ends that.
+    func holdLists(_ isHeld: Bool) {
+        let lists = isHeld ? self.lists : nil
+        state.withLock { $0.lateLists = lists }
+    }
+
+    /// Changes a task on the iPhone.
+    func change(_ id: TaskID, _ apply: @Sendable (inout TaskItem) -> Void) {
+        state.withLock { state in
+            guard var task = state.tasks[id] else { return }
+            apply(&task)
+            state.tasks[id] = task
+        }
+    }
+
     private func noteRead() {
         let action = state.withLock { state in
             defer { state.onRead = nil }
@@ -79,6 +111,16 @@ final class FakeEncryptedAccount: Sendable {
     }
 
     private func perform(_ command: Command) throws -> CommandID {
+        let id = try store(command)
+        let action = state.withLock { state in
+            defer { state.onStored = nil }
+            return state.onStored
+        }
+        action?(self)
+        return id
+    }
+
+    private func store(_ command: Command) throws -> CommandID {
         try state.withLock { state in
             if let failure = state.failure { throw failure }
             state.performed.append(command)
@@ -93,7 +135,20 @@ final class FakeEncryptedAccount: Sendable {
     }
 
     private var openTasks: [TaskItem] {
-        state.withLock { $0.tasks.values.filter { !$0.isCompleted } }.sorted { $0.id < $1.id }
+        state.withLock { $0.tasks.values.filter { !$0.isCompleted && !$0.isDeleted } }.sorted { $0.id < $1.id }
+    }
+
+    /// The Inbox, the days after today and the chosen projects.
+    private var lists: WatchListSource {
+        let open = openTasks
+        let days = Set(open.compactMap { $0.due?.date }.filter { $0 > Times.today }).sorted()
+        return WatchListSource(
+            inbox: open.filter { $0.due == nil && $0.projectID == nil },
+            upcoming: days.map { day in UpcomingDay(day: day, tasks: open.filter { $0.due?.date == day }) },
+            projects: state.withLock { $0.projects }.map { project in
+                WatchListSource.Project(
+                    id: project.id, name: project.name, tasks: open.filter { $0.projectID == project.id })
+            })
     }
 
     private var today: TodayAhead {
@@ -109,7 +164,7 @@ final class FakeEncryptedAccount: Sendable {
                 return Self.stream(self.today)
             },
             completedToday: { Self.stream(self.state.withLock { $0.tasks.values.filter(\.isCompleted) }) },
-            lists: { Self.stream(WatchListSource(inbox: self.openTasks.filter { $0.due == nil }, upcoming: [])) },
+            lists: { Self.stream(self.state.withLock { $0.lateLists } ?? self.lists) },
             task: { self.task($0) },
             allowsChange: { task in !self.state.withLock { $0.shared.contains(task.id) } },
             perform: { try self.perform($0) })

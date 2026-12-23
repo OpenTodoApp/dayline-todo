@@ -435,13 +435,7 @@ final class SettingsTests: XCTestCase {
     @MainActor
     func testAppsForLinksCanBeAddedAndRemovedOnThePrivacyPage() {
         let app = launch(resettingSettings: true)
-        openSettings(in: app)
-        open(page: "privacy", in: app)
-        let location = element("settings-privacy-location", in: app)
-        XCTAssertTrue(location.waitForExistence(timeout: 5))
-        let field = app.textFields["settings-app-links-field"].firstMatch
-        for _ in 0..<4 where !field.isHittable { app.swipeUp() }
-        guard waitForStableControl(field, "The field for an app's scheme is shown", in: app) else { return }
+        guard let field = openAppLinkField(in: app) else { return }
         XCTAssertFalse(element("settings-app-link-zotero", in: app).exists, "No app is allowed at first")
 
         field.tap()
@@ -460,6 +454,60 @@ final class SettingsTests: XCTestCase {
 
         app.buttons["settings-app-link-remove-zotero"].firstMatch.tap()
         XCTAssertTrue(element("settings-app-link-zotero", in: app).waitForNonExistence(timeout: 5))
+    }
+
+    /// Use a made-up scheme and cancel both times. No app needs to be installed.
+    @MainActor
+    func testAppLinkShowsTheFullAddressAndCancelNeverRemembersTheChoice() {
+        let app = launch(resettingSettings: true)
+        guard let field = openAppLinkField(in: app) else { return }
+        let scheme = "exampledayline"
+        field.tap()
+        field.typeText(scheme + "\n")
+        XCTAssertTrue(element("settings-app-link-\(scheme)", in: app).waitForPresence(timeout: 5))
+        app.buttons["settings-close"].firstMatch.tap()
+
+        let row = element("task-row-fixture-en-call-plumber", in: app)
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
+        row.tap()
+        let notes = element("task-notes-field", in: app)
+        XCTAssertTrue(notes.waitForPresence(timeout: 5))
+        notes.tap()
+        let address = "\(scheme)://open/items/one?source=notes&mode=read#part"
+        let note = "[Read the full example document](\(address))"
+        notes.typeText(note)
+        guard waitForValue(note, of: notes, "The entire note was typed") else { return }
+        element("task-title-field", in: app).tap()
+        let formatted = element("task-notes-formatted", in: app)
+        let shown = element("app-link-address", in: app)
+        let remember = element("app-link-stop-asking", in: app)
+        for _ in 0..<2 {
+            XCTAssertTrue(formatted.waitForPresence(timeout: 5))
+            formatted.tap()
+            XCTAssertTrue(shown.waitForExistence(timeout: 5))
+            XCTAssertEqual(shown.label, address)
+            XCTAssertTrue(remember.waitForPresence(timeout: 5))
+            XCTAssertEqual(remember.value as? String, "0")
+            turnOn(remember, in: app)
+            waitForScreen("The device choice is on before cancelling", in: app) { screen in
+                screen["app-link-stop-asking"]?.value as? String == "1"
+            }
+            app.buttons["app-link-cancel"].firstMatch.tap()
+            XCTAssertTrue(shown.waitForNonExistence(timeout: 5))
+        }
+    }
+
+    @MainActor
+    private func openAppLinkField(in app: XCUIApplication) -> XCUIElement? {
+        openSettings(in: app)
+        open(page: "privacy", in: app)
+        // The form creates the scheme field only after its section scrolls into view.
+        let location = element("settings-privacy-location", in: app)
+        XCTAssertTrue(location.waitForExistence(timeout: 5))
+        let field = app.textFields["settings-app-links-field"].firstMatch
+        for _ in 0..<4 where !field.exists || !field.isHittable { app.swipeUp() }
+        guard waitForStableControl(field, "The field for an app's scheme is shown", in: app) else { return nil }
+        return field
     }
 
     @MainActor
@@ -561,7 +609,7 @@ final class SettingsTests: XCTestCase {
         _ row: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
         let control = row.switches.firstMatch
-        guard waitForStableControl(control, "The location switch settles", in: app, file: file, line: line)
+        guard waitForStableControl(control, "The switch settles", in: app, file: file, line: line)
         else { return }
         XCTAssertEqual(
             control.value as? String, "0", "The switch is off before it is turned on", file: file, line: line)

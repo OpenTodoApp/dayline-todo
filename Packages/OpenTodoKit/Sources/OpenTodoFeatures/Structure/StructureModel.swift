@@ -11,6 +11,8 @@ public enum StructureFailure: Hashable, Sendable, Error {
     case labelExists(name: String)
     /// The user's role in the shared project does not allow it.
     case notAllowed
+    /// The user's role allows it, but this app cannot make it (``StructureError/unsupported``).
+    case unsupported
     /// A task cannot move there (issue #334).
     case cannotMoveTask
     /// The item is already at that edge.
@@ -26,6 +28,12 @@ public enum StructureFailure: Hashable, Sendable, Error {
     case reservedName
     /// The change could not be stored on this device.
     case notSaved
+    /// The user was asked about a change of a shared project (issue #81), and what it is about
+    /// is not what they were asked about any more. Nothing was written.
+    case changed
+    /// The user was asked about a change of a shared project and said no, or closed the
+    /// question. Nothing was written and there is nothing to tell them.
+    case declined
 
     public init(_ error: any Error, labels: [TaskLabel] = []) {
         switch error {
@@ -36,6 +44,7 @@ public enum StructureFailure: Hashable, Sendable, Error {
             case let .labelExists(id): self = .labelExists(name: labels.first { $0.id == id }?.name ?? "")
             case .cannotMove: self = .cannotMove
             case .notAllowed: self = .notAllowed
+            case .unsupported: self = .unsupported
             case .protectedName: self = .encrypted
             case .reservedName: self = .reservedName
             case .cannotMoveTask: self = .cannotMoveTask
@@ -48,6 +57,16 @@ public enum StructureFailure: Hashable, Sendable, Error {
             case .encrypted: self = .encrypted
             case .notAllowed: self = .notAllowed
             }
+        case let error as SharedDisclosureError:
+            switch error {
+            case .declined: self = .declined
+            case .changed, .inverseUnsupported: self = .changed
+            // Task moves report these through WriteFailure. Structure editors never start them.
+            case .unreachable, .incompleteMove, .transferPaused: self = .notSaved
+            case .unmergedNote: self = .cannotMoveTask
+            }
+        case is CancellationError:
+            self = .declined
         default:
             self = .notSaved
         }

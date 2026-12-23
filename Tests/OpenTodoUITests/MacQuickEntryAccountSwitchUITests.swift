@@ -221,17 +221,11 @@ final class MacQuickEntryAccountSwitchUITests: XCTestCase {
 
     // MARK: Servers and lists
 
-    /// View › Favorites › Launch of `server`. Both servers have the same project and task IDs, so
-    /// the task's title says which of them is open.
+    /// View › Favorites › Launch of `server`, with the keyboard. Both servers have the same project
+    /// and task IDs, so the task's title says which of them is open.
     @MainActor
     private func openLaunch(on server: String, in app: XCUIApplication) {
-        app.menuBars.menuBarItems["View"].click()
-        let favorites = app.menuItems["Favorites"].firstMatch
-        waitUntil("The View menu has Favorites", in: app) { favorites.exists }
-        favorites.hover()
-        let item = app.menuItems["Launch · " + server].firstMatch
-        waitUntil("Favorites lists Launch on \(server)", in: app) { item.exists }
-        item.click()
+        openFavoriteFromMenuBar(on: server, in: app)
         let row = element("task-row-one", in: app)
         waitUntil("Launch on \(server) opens", in: app) { row.exists && row.label.contains(server + " only") }
     }

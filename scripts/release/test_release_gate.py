@@ -7,6 +7,16 @@ import release_gate as gate
 
 
 class ReleaseGateTests(unittest.TestCase):
+    def test_only_the_revision_selected_before_checking_settings_can_pass(self):
+        sha = "a" * 40
+        with patch.object(gate, "revision", return_value=sha), patch.object(gate, "require_green") as check:
+            for args in (["--expect-revision", "b" * 40], ["--expect-revision"], ["--typo", sha]):
+                with self.assertRaises(ValueError):
+                    gate.main(args)
+            check.assert_not_called()
+            gate.main(["--expect-revision", sha])
+            check.assert_called_once_with(sha)
+
     def test_exact_latest_main_dispatch_only(self):
         sha = "a" * 40
         green = dict(head_sha=sha, head_branch="main", event="workflow_dispatch",

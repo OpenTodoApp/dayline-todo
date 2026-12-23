@@ -130,7 +130,7 @@ TEST_MARKERS = (
     b"OpenTodoQuickAction", b"--quick-actions-fixture-count",
     b"--quick-add-recovery", b"--switching-fixture", b"--revocable-alpha-team",
     b"--revocable-alpha-launch", b"--profile-from-1.0", b"--hold-alpha-save",
-    b"--long-inbox", b"--enrol-server",
+    b"--long-inbox", b"--enrol-server", b"--encrypted-beta",
 )
 # The placeholder that stood in for Ramble in Debug builds (U7) was removed when Ramble shipped
 # (issue #11). A regression check that it stays out: its view's type name and accessibility

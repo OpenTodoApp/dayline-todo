@@ -452,6 +452,19 @@ struct WorkspaceSwitcherTests {
         #expect(left == nil)
     }
 
+    @Test("The notice about a stopped move is the account's, whatever workspace is chosen (#81)")
+    func stoppedMoveNoticeIsForwarded() async throws {
+        let base = makeData()
+        let scoped = WorkspaceScopedRepository(
+            base: base, selection: WorkspaceSelection(account: "a", store: InMemoryWorkspaceChoiceStore(["a": "ws-work"])))
+        let notice = StoppedMoveNotice(id: UUID())
+        await base.simulateStoppedMove(notice)
+        #expect(await first(scoped.stoppedMoveNotice(), where: { $0 == notice }) != nil)
+        await scoped.dismissStoppedMoveNotice(notice.id)
+        let left: StoppedMoveNotice? = await first(base.stoppedMoveNotice(), where: { _ in true }) ?? notice
+        #expect(left == nil)
+    }
+
     @Test("Complete subtasks with parent is the account's: the scoped repository writes and reads it unchanged")
     func completeSubtasksIsForwarded() async throws {
         let base = makeData()

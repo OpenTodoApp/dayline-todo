@@ -63,16 +63,27 @@ public enum WatchReminderResponse: Hashable, Sendable {
     /// Done and Dismiss run on the iPhone).
     /// - Parameter isDefaultAction: The notification itself was tapped.
     public init?(identifier: String, actionIdentifier: String, isDefaultAction: Bool, userInfo: [AnyHashable: Any]) {
-        guard let kind = Kind(identifier: identifier), let taskID = userInfo[Self.taskIDKey] as? String,
-            !taskID.isEmpty
+        // A mirrored notification can outlive the account that scheduled it. Check the
+        // identifier against the payload before the delegate checks the open account.
+        guard let prefix = Self.prefix(of: identifier),
+            NotificationIdentifier.local(identifier, prefix: prefix, of: Self.accountKey(fromUserInfo: userInfo))
+                != nil,
+            let taskID = userInfo[Self.taskIDKey] as? String, !taskID.isEmpty
         else { return nil }
         if isDefaultAction || actionIdentifier == Self.openAction {
             self = .open(TaskID(taskID))
-        } else if actionIdentifier == Self.completeAction, kind == .reminder {
+        } else if actionIdentifier == Self.completeAction,
+            prefix == Self.identifierPrefix || prefix == Self.snoozeIdentifierPrefix
+        {
             self = .complete(TaskID(taskID))
         } else {
             return nil
         }
+    }
+
+    private static func prefix(of identifier: String) -> String? {
+        [identifierPrefix, snoozeIdentifierPrefix, followUpIdentifierPrefix, locationIdentifierPrefix]
+            .first { identifier.hasPrefix($0) }
     }
 
     /// Which of the iPhone's notifications the Watch app reads.
@@ -88,16 +99,11 @@ public enum WatchReminderResponse: Hashable, Sendable {
         /// The kind of a notification, or `nil` for one the Watch app does not read
         /// (another app's).
         public init?(identifier: String) {
-            if identifier.hasPrefix(WatchReminderResponse.identifierPrefix)
-                || identifier.hasPrefix(WatchReminderResponse.snoozeIdentifierPrefix)
-            {
-                self = .reminder
-            } else if identifier.hasPrefix(WatchReminderResponse.followUpIdentifierPrefix) {
-                self = .followUp
-            } else if identifier.hasPrefix(WatchReminderResponse.locationIdentifierPrefix) {
-                self = .location
-            } else {
-                return nil
+            switch WatchReminderResponse.prefix(of: identifier) {
+            case WatchReminderResponse.followUpIdentifierPrefix: self = .followUp
+            case WatchReminderResponse.locationIdentifierPrefix: self = .location
+            case .some: self = .reminder
+            case nil: return nil
             }
         }
 

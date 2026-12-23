@@ -8,7 +8,7 @@ Ouvrez une tâche pour tout voir à son sujet. Les modifications sont enregistr�
 
 Sous les notes, vous voyez ce qui est déjà défini. Sélectionnez le signe plus pour en ajouter : une date, **Échéance**, **Répéter**, **Priorité**, **Étiquettes**, un lieu sous **Où** ou un **Rappel**. Dans les projets partagés, vous pouvez aussi attribuer la tâche à une personne.
 
-Si votre compte utilise le chiffrement de bout en bout, vous pouvez ajouter tout cela à vos tâches personnelles, mais les rappels à un endroit ne se déclenchent pas. Dans les projets partagés, vous ne pouvez ni définir de répétition ni utiliser **Ajouter à la note…**, et Dayline demande avant de partager une modification. Consultez [Travailler dans des projets partagés](shared-projects.md).
+Si votre compte utilise le chiffrement de bout en bout, vous pouvez ajouter tout cela à vos tâches personnelles, mais les rappels à un endroit ne se déclenchent pas. Dans les projets partagés, vous ne pouvez pas utiliser **Ajouter à la note…**, et Dayline demande avant de partager une modification. Consultez [Travailler dans des projets partagés](shared-projects.md).
 
 ## Écrire des notes
 

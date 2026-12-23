@@ -45,7 +45,7 @@ Die Erkennung schaltest du unter **Einstellungen** › **Schnelleingabe** mit **
 Ramble findet mehrere Aufgaben in einer gesprochenen oder getippten Notiz. Wähle **Ramble** in der Schnelleingabe oder auf dem Mac *Ablage* › **Neue Aufgabe mit Ramble …** (`⌥⌘N`). Die Schnelleingabe schließt sich dann. Was du dort geschrieben hast, bleibt als Entwurf erhalten und wird nicht übernommen.
 
 1. Wähle die Sprache, in der du sprichst, und dann **Aufnahme starten**. Beim ersten Mal fragt das System, ob Dayline das Mikrofon verwenden darf. Vorher wird nichts aufgenommen. Möchtest du die Notiz selbst schreiben, wähle **Stattdessen tippen**.
-2. Wähle **Stoppen**, wenn du alles gesagt hast. **Aufnahme abbrechen** verwirft die Wörter dieser Aufnahme und lässt die Notiz, wie sie war.
+2. Wähle **Stoppen**, wenn du alles gesagt hast. **Aufnahme abbrechen** verwirft die Wörter dieser Aufnahme und lässt die Notiz, wie sie war. Die Aufnahme stoppt auch, wenn du auf dem Mac zu einer anderen App wechselst oder in einem anderen Fenster eine neue Aufnahme startest. Die bisherigen Wörter bleiben in der Notiz erhalten. Wähle **Mehr aufnehmen**, um weiterzumachen.
 3. Lies die Notiz und korrigiere sie mit der Tastatur. Wähle dann **Aufgaben finden**.
 4. Prüfe bei jeder Aufgabe Titel, Projekt, Datum und Uhrzeit. Wähle Aufgaben ab, die du nicht willst.
 5. Mit **Hinzufügen** sicherst du die ausgewählten Aufgaben. Vorher wird nichts gesichert, und **Abbrechen** schließt Ramble, ohne etwas hinzuzufügen.

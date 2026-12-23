@@ -12,6 +12,21 @@ import UIKit
 @Suite("Encrypted sync paused layout", .serialized)
 @MainActor
 struct EncryptedSyncPausedLayoutTests {
+    @Test("Copying a review requires a new pasteboard entry with text")
+    func copyingReview() {
+        var revision = 2
+        let refused = BlockedGroupText.checkedCopy(changeCount: { revision }, hasText: { true }, write: {})
+        #expect(!refused)
+        let empty = BlockedGroupText.checkedCopy(
+            changeCount: { revision }, hasText: { false }, write: { revision += 1 })
+        #expect(!empty)
+        let written = BlockedGroupText.checkedCopy(
+            changeCount: { revision }, hasText: { true }, write: { revision += 1 })
+        #expect(written)
+        let text = "enc: call Bob"
+        #expect(BlockedGroupText.value(.text(text), Locale(identifier: "en")) == text)
+    }
+
     /// iPhone SE with Larger Text display zoom, iPhone SE, the narrowest current iPhone, and
     /// iPhone SE on its side.
     private nonisolated static let screens = [
@@ -177,6 +192,8 @@ private final class PausedSession: PausedSyncSession {
         discarded += 1
         return false
     }
+
+    func holdAutomaticSync(reviewing id: UUID) async -> SyncHold? { nil }
 
     func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview? {
         reviewed.append(id)

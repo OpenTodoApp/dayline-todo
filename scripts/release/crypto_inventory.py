@@ -48,7 +48,7 @@ NACL_FOLDER = "Packages/OpenTodoKit/Sources/OpenTodoCredentials/NaCl"
 KINDS: dict[str, re.Pattern[str]] = {
     # Cryptographic code the app brings itself.
     "own-encryption": re.compile(
-        r"\b(NaClBox|Salsa20|hsalsa20|xsalsa20\w*|Poly1305|Curve25519|EphemeralKeyPair)\b"),
+        r"\b(NaClBox|Salsa20|hsalsa20|xsalsa20\w*|Poly1305|(?<!CryptoKit\.)Curve25519|EphemeralKeyPair)\b"),
     "own-hash": re.compile(r"\benum SHA256\b|(?<!CryptoKit\.)\bSHA256\.hash\b"),
     # A cryptographic library or a system cryptography API beyond TLS, the Keychain and
     # data protection. Check the exact APIs in the E2EE files below.
@@ -56,7 +56,7 @@ KINDS: dict[str, re.Pattern[str]] = {
         r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*import\s+(?:CryptoKit|CommonCrypto|Crypto|_CryptoExtras|CryptoSwift|"
         r"Sodium|Clibsodium|OpenSSL|BoringSSL|CNIOBoringSSL|SwiftASN1|X509)\b"
         r"|\b(?:SecKey\w*|CCCrypt\w*|CCHmac\w*|CC_(?:SHA|MD)\w+|SymmetricKey|ChaChaPoly|AES\.\w+|HMAC|HKDF|"
-        r"CCKeyDerivation\w*|CryptoKit\.SHA256\.hash|"
+        r"CCKeyDerivation\w*|CryptoKit\.SHA256\.hash|Curve25519\.KeyAgreement|HPKE\.\w+|Curve25519_\w+|"
         r"P256|P384|P521|SecureEnclave|SecTrust\w*|SecCertificate\w*|SecIdentity\w*|"
         r"URLAuthenticationChallenge|serverTrust|NWProtocolTLS|sec_protocol_\w+|SecPKCS12\w*)\b"),
     # Encryption of the database file by a bundled SQLite build (SQLCipher), not by the system.
@@ -86,6 +86,9 @@ SYSTEM_CRYPTO = {
     "Packages/OpenTodoKit/Sources/OpenTodoAPI/UnlockEncryption.swift": {
         "import CommonCrypto", "import CryptoKit", "SymmetricKey", "CCKeyDerivationPBKDF",
         "AES.KeyWrap", "CryptoKit.SHA256.hash", "HKDF"},
+    "Packages/OpenTodoKit/Sources/OpenTodoExtensionBridge/SealedShare.swift": {
+        "import CryptoKit", "Curve25519.KeyAgreement", "HPKE.Sender", "HPKE.Recipient",
+        "Curve25519_SHA256_ChachaPoly"},
     "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/EncryptedAccountTransport.swift": {
         "import CryptoKit", "SymmetricKey"},
     "Packages/OpenTodoKit/Sources/OpenTodoPersistence/SealedSQLiteStore.swift": {
@@ -151,7 +154,7 @@ NACL_FILES = frozenset({"Curve25519.swift", "NaClBox.swift", "Poly1305.swift", "
 # The only shipped file that opens a box, and the box's only entry points the app can reach:
 # `NaClBox.open` (public) to decrypt the handover; `seal` stays internal, for the tests.
 NACL_CALLER = "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/BrowserLogin/AccessHandover.swift"
-NACL_USE = re.compile(r"\bNaClBox\.(?:open|seal)\b|\bSalsa20\.|\bPoly1305\.|\bCurve25519\.")
+NACL_USE = re.compile(r"\bNaClBox\.(?:open|seal)\b|\bSalsa20\.|\bPoly1305\.|(?<!CryptoKit\.)\bCurve25519\.")
 
 ROOT_MANIFEST = "Packages/OpenTodoKit/Package.swift"
 VENDOR_FOLDER = "Packages/OpenTodoKit/Vendor"

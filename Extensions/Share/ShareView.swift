@@ -18,8 +18,9 @@ import AppKit
 /// account changed while the sheet was open, Save queued nothing, and the draft stays with
 /// Copy Text, so nothing typed is lost (audit G-13). A draft too long to sync stays whole, says
 /// which text is too long and offers Shorten to Fit and Copy Text; Save stays off (audit 7).
-/// For an account whose content stays in the app (issue #81) there is no Save either: the draft
-/// is there to copy into a new task in the app.
+/// For an encrypted account (issue #81) the footer says that the task is encrypted and when it
+/// is added, and a save that failed offers Copy Text too. While the app can't be saved to from
+/// here at all there is no Save: the draft is there to copy into a new task in the app.
 struct ShareView: View {
     @Bindable var model: ShareModel
 
@@ -168,9 +169,16 @@ private struct ShareForm: View {
                     if model.saveFailed {
                         Text("The task could not be saved. Try again.", tableName: "Share")
                             .foregroundStyle(ErrorText())
+                    } else if model.isSealed {
+                        Text(
+                            "Dayline encrypts it on this device and adds it to your Inbox the next time the app is open and unlocked.",
+                            tableName: "Share")
                     } else {
                         Text("OpenTodo adds it to your Inbox and syncs it when it next runs.", tableName: "Share")
                     }
+                }
+                if model.offersCopyAfterFailure {
+                    CopyAfterFailureSection(model: model)
                 }
             }
         }
@@ -218,7 +226,7 @@ private struct TooLongSection: View {
                     Image(systemName: "scissors")
                 }
             }
-            CopyTextButton(text: model.draftText)
+            CopyTextButton(text: model.draftText, localOnly: model.copiesOnThisDeviceOnly)
         } footer: {
             Text("Shortening keeps the beginning of the text. Copy it first to keep all of it.", tableName: "Share")
         }
@@ -233,7 +241,7 @@ private struct NotSavedSection: View {
 
     var body: some View {
         Section {
-            CopyTextButton(text: model.draftText, localOnly: model.phase == .appOnly) { model.draftCopied() }
+            CopyTextButton(text: model.draftText, localOnly: model.copiesOnThisDeviceOnly) { model.draftCopied() }
         } header: {
             Text("Not Saved", tableName: "Share")
         } footer: {
@@ -250,6 +258,20 @@ private struct NotSavedSection: View {
     }
 }
 
+/// Copy Text for an encrypted account's share that could not be sealed or written (issue #81):
+/// the way that needs neither a key nor the shared folder.
+private struct CopyAfterFailureSection: View {
+    let model: ShareModel
+
+    var body: some View {
+        Section {
+            CopyTextButton(text: model.draftText, localOnly: true) { model.draftCopied() }
+        } footer: {
+            Text("If this keeps failing, copy the text and paste it into a new task in Dayline.", tableName: "Share")
+        }
+    }
+}
+
 /// Copy Text: the title and the notes on the clipboard, then Copied until the text changes.
 private struct CopyTextButton: View {
     let text: String
@@ -257,6 +279,7 @@ private struct CopyTextButton: View {
     var onCopy: () -> Void = {}
 
     @State private var isCopied = false
+    @State private var copyFailed = false
 
     var body: some View {
         Button {
@@ -273,7 +296,13 @@ private struct CopyTextButton: View {
             }
         }
         .disabled(text.isEmpty)
-        .onChange(of: text) { isCopied = false }
+        .onChange(of: text) {
+            isCopied = false
+            copyFailed = false
+        }
+        if copyFailed {
+            Text("Couldn’t copy the text. Try again.", tableName: "Share")
+        }
     }
 
     private func copy() {
@@ -289,8 +318,16 @@ private struct CopyTextButton: View {
         } else {
             NSPasteboard.general.clearContents()
         }
-        NSPasteboard.general.setString(text, forType: .string)
+        guard NSPasteboard.general.setString(text, forType: .string) else {
+            isCopied = false
+            copyFailed = true
+            AccessibilityNotification.Announcement(
+                String(localized: "Couldn’t copy the text. Try again.", table: "Share")
+            ).post()
+            return
+        }
         #endif
+        copyFailed = false
         isCopied = true
         onCopy()
         AccessibilityNotification.Announcement(String(localized: "Copied", table: "Share")).post()

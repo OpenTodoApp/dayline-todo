@@ -24,6 +24,9 @@ public final class ReminderCoordinator {
     private var lastWanted: [ReminderNotificationRequest]?
     private var lastReconcile: ContinuousClock.Instant?
     private var reconcileSince: ContinuousClock.Instant?
+    /// An earlier build may have left pending notifications whose identifiers name no account
+    /// (issue #60).
+    private var mayHoldEarlier = true
     /// The next replan writes every pending notification again (``textFormatChanged()``).
     private var rewritesText = false
     /// The pending snoozed notifications as last read. The system keeps the 64 pending
@@ -87,7 +90,12 @@ public final class ReminderCoordinator {
             await coordinator.holdPendingSnoozes(of: holders)
             await coordinator.scheduler.removeAll(exceptContentFreeOf: coordinator.keptAccount(kept))
         }
-        guard let source else { return }
+        guard let source else {
+            // What stays still follows the settings. A change just before the account locked, or
+            // before the app ended, may not have reached it yet.
+            if kept != nil { reschedule() }
+            return
+        }
         let updates = source.reminderChanges()
         changes = Task { [weak self] in
             for await _ in updates {
@@ -261,7 +269,7 @@ public final class ReminderCoordinator {
     ) async {
         boundary?.cancel()
         boundary = nil
-        guard settings.preferences.isEnabled, let source else { return }
+        guard settings.preferences.isEnabled else { return }
         heldSnoozes.dropExpired(at: scheduler.now())
         let started = ContinuousClock.now
         await settings.refreshAuthorization()
@@ -271,8 +279,11 @@ public final class ReminderCoordinator {
             lastReconcile = nil
             return
         }
-        guard let snapshot = try? await source.reminderSnapshot(), current == generation, settings.schedulesReminders
-        else { return }
+        guard let source, let snapshot = try? await source.reminderSnapshot() else {
+            await withdrawDisallowed(generation: current)
+            return
+        }
+        guard current == generation, settings.schedulesReminders else { return }
         let moves = await source.reminderMovePolicy()
         let protect = await protection(of: source, in: snapshot)
         guard current == generation, settings.schedulesReminders else { return }
@@ -356,6 +367,38 @@ public final class ReminderCoordinator {
         }
     }
 
+    /// Takes out of the pending notifications what the settings no longer allow
+    /// (``allowed(_:)``), without the account's data: an encrypted account that is not unlocked
+    /// has no ``source``, but its reminders and snoozes stay (issue #81), and a read can fail.
+    /// Turning a setting on writes nothing here, because only the data has the titles and says
+    /// which reminders are at a time the user chose. The next plan that can read it does.
+    private func withdrawDisallowed(generation current: Int) async {
+        guard current == generation, !showsTitles || !allowsTimeSensitive else { return }
+        let pending = await scheduler.center.pendingReminderSchedule()
+        guard current == generation else { return }
+        // The next plan reads the queue, also when it wants what the last one wanted.
+        lastWanted = nil
+        // One whose time has come is left to the system, as in the plan.
+        let now = scheduler.now()
+        let reminders = pending.reminders.compactMap(\.request).filter { $0.fireAt > now && allowed($0) != $0 }
+        if !reminders.isEmpty { await scheduler.center.add(reminders.map { allowed($0) }) }
+        for snooze in pending.snoozes {
+            guard current == generation else { return }
+            let wanted = snooze.with { allowed($0) }
+            guard wanted != snooze, snooze.fireAt > scheduler.now() else { continue }
+            await scheduler.center.addSnooze(wanted)
+        }
+    }
+
+    /// `request` with only what the settings allow now, as far as that needs no data: without
+    /// title and project once titles are off (finding D-2), and without Time Sensitive once that
+    /// is off (issue #44). Its identifier, time, account, due date and buttons stay. The due date
+    /// of an encrypted account is never in one (issue #81).
+    private func allowed(_ request: ReminderNotificationRequest) -> ReminderNotificationRequest {
+        let shown = showsTitles ? request : request.hidingTask()
+        return allowsTimeSensitive ? shown : shown.withoutTimeSensitive()
+    }
+
     /// Changes a request as an encrypted account needs it; leaves any other's as it is.
     private typealias Protection = (ReminderNotificationRequest) -> ReminderNotificationRequest
 
@@ -399,13 +442,11 @@ public final class ReminderCoordinator {
     ) async -> SnoozedReminderRequest? {
         guard snooze.reminder.accountID == account else { return nil }
         if let stored = check.current(snooze) { return stored }
-        // The snapshot also leaves out a task that cannot be read. Its snooze stays, without
-        // title and project once titles are off (finding D-2), and without Time Sensitive once
-        // that is off (issue #44).
+        // The snapshot also leaves out a task that cannot be read. Its snooze stays, with what
+        // the settings allow.
         guard !check.knows(snooze.reminder.reminderID), await source.isTaskOpenForSnooze(snooze.taskID) == nil
         else { return nil }
-        let kept = showsTitles ? snooze : snooze.hidingTask()
-        return allowsTimeSensitive ? kept : kept.withoutTimeSensitive()
+        return snooze.with { allowed($0) }
     }
 
     @discardableResult
@@ -416,6 +457,12 @@ public final class ReminderCoordinator {
         let task = Task { [weak self] in
             await previous?.value
             guard let self else { return }
+            // First of all: every operation finds pending notifications by the identifiers this
+            // build gives them, and could otherwise lose or double an earlier one.
+            if self.mayHoldEarlier {
+                let isDone = await self.scheduler.center.adoptEarlierReminders()
+                self.mayHoldEarlier = !isDone
+            }
             await operation(self)
         }
         tail = task

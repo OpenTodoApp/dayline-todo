@@ -331,6 +331,8 @@ final class AppAccounts {
         if phase != .active { AppQuickAddDraft.flush() }
         // The extensions' queue and the New Task control's request (WP-51); live data only.
         if mode.sharesDataWithExtensions {
+            // The key for sealed shares may not have been in reach before (issue #81).
+            if phase == .active { session?.settleShareInbox() }
             AppExtensionLink.shared.scenePhaseChanged(isActive: phase == .active)
         }
     }

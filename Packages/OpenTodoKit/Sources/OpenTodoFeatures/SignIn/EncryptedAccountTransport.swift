@@ -7,7 +7,7 @@ import OpenTodoSync
 
 /// Uses the identity and outbox of one encrypted account for both unlock and sync.
 /// A change of foreground selection cannot redirect an exchange.
-actor EncryptedAccountTransport: MembershipAwareTransport {
+actor EncryptedAccountTransport: SubmissionCheckingTransport {
     enum Failure: Error, Equatable {
         case wrongAccount
         case locked
@@ -236,11 +236,20 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         try await exchange(request, observation: observation, session: ticket, profile: nil)
     }
 
+    func exchange(
+        _ request: SyncRequest, observation: MembershipObservation?, session: UUID,
+        submission: SyncSubmission?
+    ) async throws -> SyncResponse {
+        try await exchange(
+            request, observation: observation, session: session, profile: nil, submission: submission)
+    }
+
     /// - Parameter profile: The server's answer the caller read for this request alone, after it
     ///   took `ticket`: any lock or unlock since then expires the ticket. It is checked here like
     ///   an own read and never kept. Without one the transport reads the profile itself.
     func exchange(
-        _ request: SyncRequest, observation: MembershipObservation?, session ticket: UUID, profile: MeResponse?
+        _ request: SyncRequest, observation: MembershipObservation?, session ticket: UUID, profile: MeResponse?,
+        submission: SyncSubmission? = nil
     ) async throws -> SyncResponse {
         try check(ticket)
         let attempt = recovery.invalidate()
@@ -256,10 +265,13 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         let authorization = try await outbox.authorizeShared(request, user: user, observation: observation)
         try check(ticket)
         guard authorization.isAuthorized else {
-            // An already revoked edit may never leave the device, but a subsequent
-            // membership removal must still reach the store and purge the lost project.
-            let needsRevocationPull = observation == nil && authorization.refused.contains(.projectRevoked)
-            if needsRevocationPull || authorization.refused == [.membershipsStale]
+            // Both a revoked approval and a shared edit predating approvals require
+            // fresh memberships for local review. A pull can also reveal lost access.
+            // It never supplies the missing consent, even for an editor.
+            let needsReviewPull =
+                observation == nil
+                && !authorization.refused.isDisjoint(with: [.projectRevoked, .intentMissing])
+            if needsReviewPull || authorization.refused == [.membershipsStale]
                 || authorization.resolution.blocked == [.membershipsUnknown]
             {
                 throw SyncPreflightError.refreshMemberships
@@ -334,6 +346,15 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
         let response = try await client.sync(encrypted) { bytes in
             guard bytes <= SyncEngineConfiguration.defaultBytesPerRequest else {
                 throw SyncPreflightError.bodyTooLarge
+            }
+            if let submission {
+                try await submission.submit()
+                do {
+                    try await self.check(ticket)
+                } catch {
+                    submission.stoppedBeforeSending()
+                    throw error
+                }
             }
         }
         try check(ticket)

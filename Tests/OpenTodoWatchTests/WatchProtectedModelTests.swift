@@ -135,6 +135,82 @@ struct WatchProtectedModelTests {
         #expect(link.deliveries.isEmpty)
     }
 
+    /// The iPhone answers with one project whose one task is completed until it is reopened.
+    private func serveProject(_ link: RecordingLink) {
+        link.answer = { request in
+            let isOpen = request.command?.kind == .uncomplete
+            let task = TodaySnapshot.Item(
+                TaskItem(
+                    id: "glaze", title: "Glaze the bowls", completedAt: isOpen ? nil : referenceNow,
+                    projectID: "pottery", createdAt: referenceNow),
+                isOverdue: false)
+            var snapshot = fixtureSnapshot()
+            snapshot.setLists(
+                WatchLists(
+                    tasks: [task],
+                    lists: [
+                        WatchLists.List(
+                            id: .project("pottery"), name: "Pottery", groups: [WatchLists.Group(taskIDs: [task.id])],
+                            openCount: isOpen ? 1 : 0)
+                    ]))
+            return ProtectedWatchReply(
+                request, content: .init(sessionID: "s1", validFor: 60, snapshot: snapshot),
+                outcome: request.command == nil ? nil : .stored)
+        }
+    }
+
+    private func makeProjectModel() async -> (WatchTodayModel, RecordingLink) {
+        let (model, link) = makeModel()
+        serveProject(link)
+        encrypt(link)
+        model.sceneChanged(to: .active)
+        await waitUntil { model.protected.state == .open }
+        return (model, link)
+    }
+
+    @Test("A project: not drawn with the wrist down, its screens close with the lock, nothing saved")
+    func project() async throws {
+        let (model, link) = await makeProjectModel()
+        let lists = try #require(model.lists)
+        #expect(lists.list(.project("pottery"))?.name == "Pottery")
+        let scope = WatchListScope(account: model.phoneAccount, lists: lists)
+        let path: [WatchRoute] = [.lists(scope), .list(.project("pottery"), scope)]
+        func openPath() -> [WatchRoute] {
+            WatchRoute.valid(path, account: model.phoneAccount, lists: model.routeLists)
+        }
+        #expect(openPath() == path)
+        model.sceneChanged(to: .inactive)
+        #expect(model.lists == nil)
+        #expect(openPath() == path, "There again when the wrist is raised")
+        model.sceneChanged(to: .active)
+        #expect(model.lists != nil)
+
+        link.noticeHandler?(ProtectedWatchNotice(accountKey: "fixtures", event: .ended))
+        #expect(model.lists == nil)
+        #expect(openPath().isEmpty)
+        #expect(model.snapshot.lists == nil, "What the complications and the file get")
+        #expect(!saved.contains("Pottery"))
+        #expect(!saved.contains("Glaze"))
+        #expect(link.deliveries.isEmpty)
+    }
+
+    @Test("Mark as not done from a project: spoken once the iPhone stored it, never queued")
+    func reopenFromAProject() async throws {
+        let (model, link) = await makeProjectModel()
+        let route = WatchTaskRoute(id: "glaze", account: model.phoneAccount, list: .project("pottery"))
+        #expect(model.row(for: route)?.isCompleted == true)
+        model.setCompletion(of: route, to: false)
+        #expect(spoken.announcements.isEmpty)
+        await waitUntil { !spoken.announcements.isEmpty }
+        #expect(spoken.announcements.count == 1)
+        #expect(model.row(for: route)?.isCompleted == false)
+        #expect(model.row(for: route)?.change == nil)
+        #expect(link.asked.last?.command?.kind == .uncomplete)
+        #expect(link.asked.last?.sessionID == "s1")
+        #expect(model.queue.changes.isEmpty)
+        #expect(link.deliveries.isEmpty)
+    }
+
     @Test("Refused, or not confirmed: said so, and the task is open again")
     func failedChanges() async {
         for (outcome, failure) in [

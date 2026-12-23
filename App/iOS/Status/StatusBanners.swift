@@ -14,8 +14,9 @@ import SwiftUI
 // tint and the symbol only add to it.
 
 /// The banners above a task list's rows, as the list's first section: a change that
-/// couldn't be stored, shared projects lost in a server restore, tasks with unsent changes
-/// that the server deleted, then the sync status. No section when there is none of them.
+/// couldn't be stored, shared projects lost in a server restore, a stopped move between shared
+/// projects, tasks with unsent changes that the server deleted, then the sync status. No section
+/// when there is none of them.
 ///
 /// The failed write comes from the window's ``UndoCoordinator`` in the environment
 /// (``SwiftUI/View/writeFailureBanners(_:)``).
@@ -53,12 +54,13 @@ struct ListStatusBanners: View {
     static func isVisible(status: StatusModel, undo: UndoCoordinator?) -> Bool {
         status.banner != nil || undo?.failure != nil || status.purgeNotice != nil
             || !status.refusedStructureChanges.isEmpty || status.localDataNotice != nil
-            || status.restoreAccessNotice != nil
+            || status.restoreAccessNotice != nil || status.stoppedMoveNotice != nil
     }
 
     /// The failed write first (the user just did it), then what the lists can't show of the
-    /// local copy, the shared projects lost in a server restore (issue #81), the purge notice,
-    /// the refused changes to projects, sections and labels (issue #26), then the sync status.
+    /// local copy, the shared projects lost in a server restore and a stopped move between
+    /// shared projects (issue #81), the purge notice, the refused changes to projects, sections
+    /// and labels (issue #26), then the sync status.
     struct Stack: View {
         let status: StatusModel
         let undo: UndoCoordinator?
@@ -73,6 +75,9 @@ struct ListStatusBanners: View {
                 }
                 if let notice = status.restoreAccessNotice {
                     RestoreAccessNoticeBanner { await status.dismissRestoreAccessNotice(notice) }
+                }
+                if let notice = status.stoppedMoveNotice {
+                    StoppedMoveNoticeBanner { await status.dismissStoppedMoveNotice(notice) }
                 }
                 if let notice = status.purgeNotice {
                     PurgeNoticeBanner(notice: notice) { await status.dismissPurgeNotice() }
@@ -245,6 +250,16 @@ struct WriteFailureBanner: View {
             Text("Your role in this shared project doesn't allow this change.", tableName: "Status")
         case .storage:
             Text(verbatim: StorageFailurePresentation.detail(locale: locale))
+        case .unmergedNote:
+            Text(
+                "Some note text would be left behind. Open the task and its subtasks in the OpenTodo web app, then sync before moving them.",
+                tableName: "AccountUnlock")
+        case .transferPaused:
+            Text("Encrypted sync paused", tableName: "AccountUnlock")
+        case .incompleteMove:
+            Text(
+                "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again.",
+                tableName: "AccountUnlock")
         }
     }
 }
@@ -366,6 +381,47 @@ struct RestoreAccessNoticeBanner: View {
         }
         .typesettingLanguage(locale.language)
         .accessibilityIdentifier("restore-access-notice-banner")
+    }
+}
+
+/// A move between two shared projects, or its undo, was stopped or has an unknown outcome, so the
+/// task may be in both, or one copy already in the Trash (issue #81). Names no task or project;
+/// shows until Dismiss, also after a relaunch.
+struct StoppedMoveNoticeBanner: View {
+    let dismiss: @MainActor () async -> Void
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let presentation = StoppedMoveNoticePresentation(locale: locale)
+        StatusBannerSurface {
+            Label {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: presentation.title)
+                        .font(.headline)
+                    Text(verbatim: presentation.detail)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondaryText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+                    .foregroundStyle(StatusTint(.attention))
+                    .font(.headline)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
+        } actions: {
+            Button {
+                Task { await dismiss() }
+            } label: {
+                Text(verbatim: presentation.dismissTitle)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("stopped-move-notice-dismiss")
+        }
+        .typesettingLanguage(locale.language)
+        .accessibilityIdentifier("stopped-move-notice-banner")
     }
 }
 

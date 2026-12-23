@@ -11,7 +11,7 @@ Une tâche répétée passe à sa date suivante quand vous la terminez. Vous pou
 
 Choisissez **Personnaliser…** pour une règle à vous. Les règles personnalisées s’écrivent en anglais, par exemple `every last friday` ou `every 3 days after completion`.
 
-Si votre compte utilise le chiffrement de bout en bout, cela fonctionne pour vos tâches personnelles. Dans les projets partagés, définissez, modifiez ou arrêtez les répétitions dans l’app web OpenTodo.
+Si votre compte utilise le chiffrement de bout en bout, Dayline vous demande confirmation avant de définir, de modifier ou d’arrêter une répétition dans un projet partagé.
 
 ## Terminer ou ignorer
 
@@ -20,7 +20,7 @@ Terminez la tâche comme d’habitude. Dayline indique la date à laquelle vous 
 > [!IMPORTANT]
 > Terminer ou ignorer une tâche répétée nécessite une connexion à votre serveur, car c’est lui qui calcule la date suivante. Hors ligne, rien ne change. Réessayez une fois la connexion revenue.
 
-Si votre compte utilise le chiffrement de bout en bout, terminer ou ignorer une tâche répétée personnelle nécessite aussi OpenTodo 1.25.1 ou une version ultérieure sur votre serveur. Avec une version antérieure, rien ne change. Utilisez l’app web OpenTodo pour terminer ou ignorer les tâches répétées des projets partagés. Il en va de même pour les tâches personnelles avec d’autres informations chiffrées, comme un lieu sous **Où** ou un lien vers leur origine. Quand vous avez terminé une tâche, d’autres appareils peuvent afficher cette date sans titre jusqu’à ce que Dayline ait synchronisé le texte.
+Si votre compte utilise le chiffrement de bout en bout, terminer ou ignorer une tâche répétée nécessite aussi OpenTodo 1.25.1 ou une version ultérieure sur votre serveur. Avec une version antérieure, rien ne change. Dans les projets partagés, Dayline demande confirmation avant de terminer ou d’ignorer une occurrence ou d’annuler cette action. Utilisez l’app web OpenTodo pour les tâches personnelles qui contiennent d’autres données chiffrées, comme un lieu sous **Où** ou un lien vers leur origine. Quand vous avez terminé une tâche, d’autres appareils peuvent afficher cette date sans titre jusqu’à ce que Dayline ait synchronisé le texte.
 
 ## Arrêter la répétition
 

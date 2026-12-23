@@ -278,6 +278,48 @@ struct AccountRoutingTests {
         #expect(await serverB.task("t")?.projectID == "p")
     }
 
+    @Test("Only a drop of another account's tasks says that nothing moved, in the window it was dropped into")
+    func refusedDropNotice() async throws {
+        let (serverA, serverB) = (server("A"), server("B"))
+        let (listsA, runA) = await lists(serverA, ownerA)
+        let (listsB, runB) = await lists(serverB, ownerB)
+        defer {
+            runA.cancel()
+            runB.cancel()
+        }
+        let dragged = listsA.ref("t")
+
+        // Asking whose task it is, without a drop, tells the user nothing.
+        #expect(!listsB.owns(dragged))
+        #expect(DropRouting.task(of: [dragged], droppedInto: ownerB) == .failure(.otherOwner))
+        #expect(!listsB.refusedDrop.isShown)
+
+        // Nor does a drop in its own window, of a task gone since the drag began, or of nothing.
+        #expect(await listsA.droppedTask([dragged]) != nil)
+        #expect(await listsA.droppedTask([listsA.ref("gone")]) == nil)
+        #expect(await listsA.droppedTask([]) == nil)
+        #expect(await listsA.droppedTasks([]).isEmpty)
+        #expect(!listsA.refusedDrop.isShown)
+
+        #expect(await listsB.droppedTask([dragged]) == nil)
+        #expect(listsB.refusedDrop.isShown)
+        #expect(!listsA.refusedDrop.isShown, "The window it was dragged from says nothing")
+
+        // Dismissed, the next refused drop says it again, also when only some tasks are another's.
+        listsB.refusedDrop.isShown = false
+        #expect(await listsB.droppedTasks([listsB.ref("i"), dragged]).isEmpty)
+        #expect(listsB.refusedDrop.isShown)
+
+        for lists in [listsA, listsB] {
+            #expect(lists.undo.toast == nil)
+            #expect(lists.undo.failure == nil)
+        }
+        for server in [serverA, serverB] {
+            #expect(await server.task("t")?.projectID == "p")
+            #expect(await server.pendingCommands().isEmpty)
+        }
+    }
+
     @Test("A failed title edit stays with its window while the other account edits the same task ID")
     func retryAfterSwitchingWindows() async throws {
         let (serverA, serverB) = (server("A"), server("B"))

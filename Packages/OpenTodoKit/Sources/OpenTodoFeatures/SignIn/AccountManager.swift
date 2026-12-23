@@ -1,6 +1,7 @@
 import Foundation
 import OpenTodoAPI
 import OpenTodoCredentials
+import OpenTodoExtensionBridge
 import OpenTodoModel
 import Synchronization
 
@@ -100,6 +101,13 @@ public enum AccountChangeError: Error, Hashable, Sendable {
 ///   ``finishPendingSignOuts()`` deletes and clears the record. What could not be deleted
 ///   stays on record and is tried again at the next launch and before the next account is
 ///   stored. An account on record is never opened again.
+/// - **A confirmed sign-out is finished only with proof** (issue #81): confirming retires the
+///   account for the extensions for good, just before the sign-out is recorded.
+///   ``confirmSignOut(_:)`` puts the confirmation on the list before that. A launch that finds
+///   it *and* the retirement finishes the sign-out: nothing was saved for the account since,
+///   and no build has opened it. With either one alone nothing is deleted. The account stays,
+///   and ``hasInterruptedSignOut(of:)`` says that the user has to be asked again. While the
+///   retirement can't be read, the account store is unavailable.
 /// - **Local data stays out of backups** (security review S07, owner decision 2026-12-11:
 ///   "start clean"): the data directory, and with it every account's database, outbox,
 ///   drafts and Watch ledger, is marked as excluded from backup when the manager starts
@@ -144,12 +152,21 @@ public final class AccountManager: Sendable {
         #endif
     }
 
+    /// What the extensions' shared folder says about an account's retirement
+    /// (`SharedContainer.retirement(of:)`).
+    package typealias RetirementCheck = @Sendable (AccountID) -> SharedContainer.Retirement
+
     private struct State {
         var list: AccountList
         var auths: [AccountID: AccountAuth] = [:]
         var isAvailable: Bool
         /// The signed-out accounts whose credentials or folder the last try could not delete.
         var undeleted: Set<AccountID> = []
+        /// A sign-out is in memory only: the stored list still names the account.
+        var signOutIsUnwritten = false
+        /// Accounts whose sign-out the user confirmed before this launch, without proof that it
+        /// went on: they stay until the user is asked again.
+        var unsettledSignOuts: Set<AccountID> = []
         /// The last error of the Keychain, for diagnostics.
         var lastCredentialError: CredentialStoreError?
     }
@@ -176,6 +193,7 @@ public final class AccountManager: Sendable {
     private let excludeFromBackup: ExcludeFromBackup
     /// Signposts of the launch's steps, and the launch measurement's durations (audit R8).
     private let launchSteps: AccountLaunchSteps
+    private let retirement: RetirementCheck
     // A profile change spans several state accesses and Keychain operations. Serialize
     // the whole check-and-write without holding the state mutex across those calls.
     // Always acquire this lock before the state mutex, never across an await.
@@ -230,7 +248,9 @@ public final class AccountManager: Sendable {
     }
 
     /// The same, with `launchSteps` timing the launch's steps (the launch measurement,
-    /// audit R8); the public initializer uses signposts only.
+    /// audit R8; the public initializer uses signposts only), and `retirement` saying which
+    /// accounts are retired for the extensions (the live app). Without it nothing proves a
+    /// retirement, so no confirmed sign-out is finished at a launch.
     package init(
         registry: any AccountRegistry,
         credentials: any CredentialStore,
@@ -242,7 +262,8 @@ public final class AccountManager: Sendable {
         removeFolder: @escaping RemoveFolder = AccountManager.removeFolderFromDisk,
         excludeFromBackup: @escaping ExcludeFromBackup = AccountManager.excludeFromBackupOnDisk,
         allowsMultipleAccounts: Bool = false,
-        launchSteps: AccountLaunchSteps
+        launchSteps: AccountLaunchSteps,
+        retirement: @escaping RetirementCheck = { _ in .unknown }
     ) {
         self.registry = registry
         self.credentials = credentials
@@ -255,10 +276,15 @@ public final class AccountManager: Sendable {
         self.excludeFromBackup = excludeFromBackup
         self.allowsMultipleAccounts = allowsMultipleAccounts
         self.launchSteps = launchSteps
+        self.retirement = retirement
         let loaded = launchSteps.measure(.registry) {
-            Self.loadList(from: registry, allowingMultipleAccounts: allowsMultipleAccounts)
+            Self.loadList(
+                from: registry, allowingMultipleAccounts: allowsMultipleAccounts, retirement: retirement)
         }
-        state = Mutex(State(list: Self.withoutSignedOut(loaded ?? AccountList()), isAvailable: loaded != nil))
+        state = Mutex(
+            State(
+                list: loaded?.list ?? AccountList(), isAvailable: loaded != nil,
+                unsettledSignOuts: loaded?.unsettled ?? []))
         // Existing installs too: the folder an earlier build created is marked at every launch.
         launchSteps.measure(.backupExclusion) { keepDataOutOfBackups(creating: false) }
         launchSteps.measure(.credentials) { checkCurrentAccount() }
@@ -276,17 +302,59 @@ public final class AccountManager: Sendable {
         return list
     }
 
-    /// The stored list, or `nil` when the store is unavailable: the registry cannot read
-    /// it, or it holds several enrolled accounts (``AccountListFormat/multiple``) while
-    /// this launch keeps one account per device. Such a list is left exactly as it is
-    /// rather than trimmed: its accounts were enrolled on purpose, and their unsent changes
-    /// are not this launch's to delete.
+    /// The stored list, without the accounts that are signed out, or `nil` when the store is
+    /// unavailable: the registry cannot read it, a confirmed sign-out cannot be judged now
+    /// (``settleConfirmedSignOuts(in:retirement:saving:)``), or it holds several enrolled
+    /// accounts (``AccountListFormat/multiple``) while this launch keeps one account per device.
+    /// Such a list is left exactly as it is rather than trimmed: its accounts were enrolled on
+    /// purpose, and their unsent changes are not this launch's to delete.
     private static func loadList(
-        from registry: any AccountRegistry, allowingMultipleAccounts: Bool
-    ) -> AccountList? {
+        from registry: any AccountRegistry, allowingMultipleAccounts: Bool, retirement: RetirementCheck
+    ) -> (list: AccountList, unsettled: Set<AccountID>)? {
         guard let loaded = try? registry.load() else { return nil }
         if loaded.format == .multiple, !allowingMultipleAccounts { return nil }
-        return loaded
+        return settleConfirmedSignOuts(
+            in: withoutSignedOut(loaded), retirement: retirement,
+            saving: { (try? registry.save($0)) != nil })
+    }
+
+    /// Decides what becomes of the sign-outs that were confirmed and then interrupted
+    /// (``AccountList/confirmedSignOuts``), before any account is shown.
+    ///
+    /// - **Retired:** the sign-out goes on. Its account is put on record as signed out. When
+    ///   that can't be written, the confirmation stays on disk and the next launch gets here again.
+    /// - **Not retired:** it stopped before it changed anything, and the extensions could still
+    ///   save for the account. The account stays, `unsettled`.
+    /// - **Can't be read now:** `nil`. The account is neither shown nor deleted until it can.
+    /// - **Unknown:** the account stays, `unsettled`, but only once the confirmation is off the
+    ///   disk (else `nil`): what the user does in it from now on was never warned about, so a
+    ///   later launch must not finish this sign-out.
+    private static func settleConfirmedSignOuts(
+        in loaded: AccountList, retirement: RetirementCheck, saving save: (AccountList) -> Bool
+    ) -> (list: AccountList, unsettled: Set<AccountID>)? {
+        guard !loaded.confirmedSignOuts.isEmpty else { return (loaded, []) }
+        var list = loaded
+        var unsettled: Set<AccountID> = []
+        var needsSaving = false
+        for id in loaded.confirmedSignOuts {
+            guard let account = list[id] else { continue }
+            switch retirement(id) {
+            case .retired:
+                signOut(account, in: &list)
+            case .notRetired:
+                unsettled.insert(id)
+            case .unreadable:
+                return nil
+            case .unknown:
+                unsettled.insert(id)
+                needsSaving = true
+            }
+        }
+        list.confirmedSignOuts = []
+        if list.current == nil { list.currentID = nil }
+        if list.accounts.count <= 1 { list.format = .single }
+        guard save(list) || !needsSaving else { return nil }
+        return (list, unsettled)
     }
 
     /// What a launch does with a list that was read: the accounts an earlier build left
@@ -306,13 +374,17 @@ public final class AccountManager: Sendable {
     @discardableResult
     public func reloadStore() -> Bool {
         if isStoreAvailable { return true }
+        // Before the list is read, which can write it (a confirmed sign-out).
+        guard accounts.isEmpty else { return false }
         let loaded = launchSteps.measure(.registry) {
-            Self.loadList(from: registry, allowingMultipleAccounts: allowsMultipleAccounts)
+            Self.loadList(
+                from: registry, allowingMultipleAccounts: allowsMultipleAccounts, retirement: retirement)
         }
         guard let loaded else { return false }
         let adopted = state.withLock { state -> Bool in
             guard !state.isAvailable, state.list.accounts.isEmpty else { return state.isAvailable }
-            state.list = Self.withoutSignedOut(loaded)
+            state.list = loaded.list
+            state.unsettledSignOuts = loaded.unsettled
             state.isAvailable = true
             state.undeleted = []
             return true
@@ -344,14 +416,40 @@ public final class AccountManager: Sendable {
     /// Every stored account.
     public var accounts: [StoredAccount] { state.withLock { $0.list.accounts } }
 
+    #if canImport(CryptoKit)
+    /// Where `account` keeps its key for sealed shares (issue #81); `nil` for an account that is
+    /// not signed in here, so that nothing is stored for one whose sign-out deletes its items.
+    /// Also `nil` while the account list can't be read (``isStoreAvailable``): the Keychain is
+    /// not written then, and the next launch would take the key of an account in memory only
+    /// for left over, with every share sealed to it lost.
+    func shareInboxKeys(for account: AccountID) -> ShareInboxKeyStore? {
+        guard isStoreAvailable, accounts.contains(where: { $0.id == account }) else { return nil }
+        return ShareInboxKeyStore(credentials: credentials, account: account)
+    }
+    #endif
+
     /// Whether a signed-out account's credentials or data could not be deleted yet
     /// (``PendingSignOut``).
     public var hasPendingSignOut: Bool { state.withLock { !$0.list.pendingSignOuts.isEmpty } }
 
     /// Whether the last try could not delete a signed-out account's credentials or data
-    /// folder: what the app tells the user about. (``hasPendingSignOut`` is also `true`
-    /// for the moment in which only the Access login web data is still being discarded.)
-    public var hasUnfinishedSignOut: Bool { state.withLock { !$0.undeleted.isEmpty } }
+    /// folder, or could not take it off the stored list: what the app tells the user about.
+    /// (``hasPendingSignOut`` is also `true` for the moment in which only the Access login web
+    /// data is still being discarded.)
+    public var hasUnfinishedSignOut: Bool { state.withLock { !$0.undeleted.isEmpty || $0.signOutIsUnwritten } }
+
+    /// Whether the stored `account` was being signed out when something interrupted that, and
+    /// what is left doesn't prove enough to finish it (issue #81):
+    /// - the user confirmed it before this launch, but the account is not known to be retired;
+    /// - or the account is retired for the extensions, with no confirmation on record. An earlier
+    ///   build left that after a sign-out that was cut short, but also for an account that was
+    ///   kept, so it is no proof of a sign-out.
+    ///
+    /// Nothing of the account is deleted, and a retirement is never taken back. The app says that
+    /// the sign-out is not finished; the user finishes it with a new question.
+    package func hasInterruptedSignOut(of account: AccountID) -> Bool {
+        state.withLock { $0.unsettledSignOuts.contains(account) } || retirement(account) == .retired
+    }
 
     /// The folder of `account`'s local data, or `nil` without a data directory.
     public func dataFolder(for account: AccountID) -> AccountDataFolder? {
@@ -534,6 +632,7 @@ public final class AccountManager: Sendable {
                 Self.place(stored, in: &list)
             } else {
                 list.accounts = [stored]
+                list.confirmedSignOuts = []
             }
             if selecting { list.currentID = stored.id }
         }
@@ -601,9 +700,10 @@ public final class AccountManager: Sendable {
     }
 
     /// Adds or updates `account` on a list of several: from the second account on, in the
-    /// format older builds cannot prune.
+    /// format older builds cannot prune. A sign-in outdates a sign-out confirmed before it.
     private static func place(_ account: StoredAccount, in list: inout AccountList) {
         list[account.id] = account
+        list.confirmedSignOuts.removeAll { $0 == account.id }
         if list.accounts.count > 1 { list.format = .multiple }
     }
 
@@ -835,7 +935,7 @@ public final class AccountManager: Sendable {
             return true
         }
         if known { expireContentKeys(of: [account]) }
-        return known && persist()
+        return known && persistSignOut()
     }
 
     // MARK: - Sign-ins that could not be stored
@@ -1145,6 +1245,42 @@ public final class AccountManager: Sendable {
         return await finishPendingSignOuts()
     }
 
+    /// Puts on the list that the user confirmed signing `account` out, or replacing it with
+    /// another account (issue #81). Written before the account is retired for the extensions,
+    /// which can't be undone, and cleared by ``beginSignOut(_:)``: a launch after an
+    /// interruption in between can then finish the sign-out instead of opening the account.
+    ///
+    /// Not written in two cases, which must not hold up the sign-out:
+    /// - The account is retired already, or that can't be read. Its retirement could not prove
+    ///   later that this confirmation was carried out: should retiring it again fail, the user
+    ///   goes on working in it, and a launch must not delete that. An interruption then leaves a
+    ///   retired account, which is asked about again.
+    /// - The account list can't be read (``isStoreAvailable``): it names no account of this launch.
+    /// - Returns: `false` when it should be on the list and could not be written. Nothing may be
+    ///   retired then, and the account stays signed in.
+    package func confirmSignOut(_ account: AccountID) -> Bool {
+        guard isStoreAvailable else { return true }
+        switch retirement(account) {
+        case .retired, .unreadable: return true
+        case .notRetired, .unknown: break
+        }
+        return commit { list in
+            guard list[account] != nil, !list.confirmedSignOuts.contains(account) else { return }
+            list.confirmedSignOuts.append(account)
+        }
+    }
+
+    /// `account` could not be retired after all, and the user goes on working in it. Should the
+    /// list not be written now, the next change of it does.
+    package func withdrawSignOutConfirmation(of account: AccountID) {
+        let changed = state.withLock { state -> Bool in
+            guard state.list.confirmedSignOuts.contains(account) else { return false }
+            state.list.confirmedSignOuts.removeAll { $0 == account }
+            return true
+        }
+        if changed { persist() }
+    }
+
     /// The first half of a sign-out, done at once and without waiting: `account` is taken
     /// off the list and recorded as signed out (``PendingSignOut``), and that is written
     /// before this returns, so a launch after an interruption finishes the deletion instead
@@ -1155,8 +1291,9 @@ public final class AccountManager: Sendable {
     /// accounts allowed (``allowsMultipleAccounts``) only `account` is signed out:
     /// ``beginRemoval(_:)``.
     /// - Returns: whether the record was written. When it was not (the list cannot be
-    ///   written), the deletion still runs; only a launch before it ends would find the
-    ///   account again.
+    ///   written), the deletion still runs and ``hasUnfinishedSignOut`` is `true` until the list
+    ///   is written. A launch before that finds the account again, and finishes the sign-out
+    ///   if it was confirmed and retired (``confirmSignOut(_:)``).
     @discardableResult
     public func beginSignOut(_ account: AccountID) -> Bool {
         if allowsMultipleAccounts { return beginRemoval(account) }
@@ -1172,7 +1309,7 @@ public final class AccountManager: Sendable {
             return ids
         }
         expireContentKeys(of: signedOut + [account])
-        return persist()
+        return persistSignOut()
     }
 
     /// The second half of a sign-out: deletes what the device keeps of every account on
@@ -1180,12 +1317,16 @@ public final class AccountManager: Sendable {
     /// (``AccountDataFolder``: the database, the Quick Add draft, the Watch command ledger)
     /// and the Access login web view's data for its server. An account whose credentials
     /// and folder are gone comes off the record; one that could not be deleted stays, for
-    /// the next launch or the next sign-in.
+    /// the next launch or the next sign-in. A list that could not be written before is written
+    /// again.
     /// - Returns: whether nothing is left on record.
     @discardableResult
     public func finishPendingSignOuts() async -> Bool {
-        let pending = state.withLock { $0.list.pendingSignOuts }
-        guard !pending.isEmpty else { return true }
+        let (pending, isUnwritten) = state.withLock { ($0.list.pendingSignOuts, $0.signOutIsUnwritten) }
+        guard !pending.isEmpty else {
+            if isUnwritten { persistSignOut() }
+            return true
+        }
         let deleted = deleteData(of: pending)
         if let presenter {
             for server in serversToDiscard(pending, sparing: nil) { await presenter.discardSession(for: server) }
@@ -1228,13 +1369,17 @@ public final class AccountManager: Sendable {
     /// auth goes at once.
     private static func signOut(_ accounts: [StoredAccount], in state: inout State) {
         for account in accounts {
-            state.list[account.id] = nil
             state.auths.removeValue(forKey: account.id)?.revoke()
-            if !state.list.pendingSignOuts.contains(where: { $0.id == account.id }) {
-                state.list.pendingSignOuts.append(PendingSignOut(id: account.id, server: account.account.server))
-            }
+            signOut(account, in: &state.list)
         }
         if state.list.current == nil { state.list.currentID = nil }
+    }
+
+    private static func signOut(_ account: StoredAccount, in list: inout AccountList) {
+        list[account.id] = nil
+        list.confirmedSignOuts.removeAll { $0 == account.id }
+        guard !list.pendingSignOuts.contains(where: { $0.id == account.id }) else { return }
+        list.pendingSignOuts.append(PendingSignOut(id: account.id, server: account.account.server))
     }
 
     /// Deletes the credentials and the data folder of each account on record.
@@ -1297,7 +1442,7 @@ public final class AccountManager: Sendable {
             state.list.pendingSignOuts.removeAll { ids.contains($0.id) }
             return state.list.pendingSignOuts.count != count
         }
-        if changed { persist() }
+        if changed { persistSignOut() }
     }
 
     /// Tries the deletion of every account on record again, without waiting (launch, and
@@ -1372,8 +1517,20 @@ public final class AccountManager: Sendable {
             // format is only ever set by an enrolment (``write(_:as:selecting:)``), so a
             // list an earlier build left with more accounts is never written as enrolled.
             if state.list.accounts.count <= 1 { state.list.format = .single }
-            return (try? registry.save(state.list)) != nil
+            guard (try? registry.save(state.list)) != nil else { return false }
+            state.signOutIsUnwritten = false
+            return true
         }
+    }
+
+    /// ``persist()`` after an account came off the list or its record was cleared. When it can't
+    /// be written, the stored list still names the account, and ``hasUnfinishedSignOut`` says so.
+    @discardableResult
+    private func persistSignOut() -> Bool {
+        if persist() { return true }
+        // An unreadable list never named an account of this launch.
+        state.withLock { $0.signOutIsUnwritten = $0.isAvailable }
+        return false
     }
 
     /// Makes `change` only if the changed list can be written.
@@ -1385,6 +1542,7 @@ public final class AccountManager: Sendable {
             if list.accounts.count <= 1 { list.format = .single }
             guard (try? registry.save(list)) != nil else { return false }
             state.list = list
+            state.signOutIsUnwritten = false
             return true
         }
     }

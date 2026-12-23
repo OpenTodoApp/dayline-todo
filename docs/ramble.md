@@ -15,6 +15,10 @@ It opens from the **Ramble** chip in Quick Add and, on the Mac, from **File › 
 
 Once there is a note or a list, a swipe no longer closes the sheet and **Cancel** asks before it discards. A recording stops, keeping its words, when the app goes to the background, when Cancel asks, when a call or another microphone interrupts it, and after five minutes.
 
+On Mac, switching to another app, switching users, putting the Mac or display to sleep, or losing access to protected data also stops recording. Use **Record More** to continue. If permission or a speech model arrives while another app is active, recording waits until Dayline is in front.
+
+Only one window can record at a time. Starting in another window stops the first recording and keeps the words in that window. If the previous microphone session takes more than ten seconds to stop, the new recording does not start. Changing accounts stops recording before the switch.
+
 ## Where the tasks come from
 
 | Situation | Tasks |
@@ -65,16 +69,20 @@ Once there is a note or a list, a swipe no longer closes the sheet and **Cancel*
 | Tests | Cover |
 |---|---|
 | `RambleProposalsTests` | English and German notes, corrections, source words, projects, limits, validation |
+| `RambleAudioPrivacyTests` | Switching accounts and windows, late microphone shutdown and a second recording |
+| `RambleMicrophoneTests` | Closing the sheet and, on Mac, losing focus, sleep and session changes using simulated notifications |
 | `RambleRecordingTests` | Permission asked and denied, Stop, Cancel at every stage, background, interruption, missing speech model, time limits |
 | `RambleModelTests` | No model, bad answers, timeout, Stop, Try Again, subset and edits, partial and unclear saves, changed account, workspace and project |
 | `RambleStringsTests` | The catalog holds exactly the texts the code uses |
-| `QuickAddTests/testRambleReviewsAndAddsTasksFromTypedNote` (UI, iPhone) | From the chip through a typed note to added tasks. |
+| `QuickAddTests/testRambleReviewsAndAddsTasksFromTypedNote` (UI, iPhone) | From the chip through a typed English note to the chosen task. |
+| `QuickAddTests/testRambleAddsOnlyTheCorrectedTaskInGerman` (UI, iPhone) | Recognize tomorrow, correct a title and check that only the selected task appears in Upcoming. |
+| `QuickAddTests/testRambleCancelAddsNothingInGerman` (UI, iPhone) | Cancel a German review, discard the note and verify that neither task appears and there is nothing to undo. |
 | `ReleaseBuildTests` (UI) | The chip is in Release builds |
 | `ScreenSnapshotTests.rambleConfirmation(_:)` | The review list in light and dark, English and German |
 
 They use a fake microphone and fixed answers, and never ask the real model.
 
-To check on a device, because no test can: the microphone question, recording in English and German, the first download of a speech model, a call during a recording, another microphone, Bluetooth, VoiceOver while recording, and the model's tasks for real notes.
+To check on a device, because no test can: the microphone question, recording in English and German, the first download of a speech model, a call during a recording, another microphone, cancelling and restarting immediately on Bluetooth, locking the Mac with Control-Command-Q, VoiceOver while recording, and the model's tasks for real notes.
 
 ## Limits
 
@@ -86,7 +94,7 @@ To check on a device, because no test can: the microphone question, recording in
 - A note that isn't added is lost with the sheet. There is no draft.
 - **Change Note** gives up the listed tasks and their edits.
 - Ramble is not in the Mac's Quick Entry panel, on the Watch, or in Shortcuts.
-- In an encrypted account, the question about sharing tasks with a project's members appears over the sheet. After the app returns from the background, the window behind may claim that question first.
+- In an encrypted account, the sharing question belongs above the open sheet. The sheet identifies the window it covers so that the window cannot claim the question on reactivation. Check the return from the background on a device with Ramble still open.
 
 ## Different from the first plan
 

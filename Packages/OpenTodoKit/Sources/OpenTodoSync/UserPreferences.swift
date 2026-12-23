@@ -11,7 +11,7 @@ import OpenTodoPersistence
 /// calendar day is "today" … applying it writes nothing, so devices converge as before".
 public enum UserPreferences {
     /// The `user_prefs` row of the signed-in account.
-    public static let entity = EntityRef(kind: "user_prefs", id: "me")
+    public static let entity = EntityRef.userPreferences
 
     /// When a new day begins, as minutes after midnight (0…360).
     ///

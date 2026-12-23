@@ -45,7 +45,7 @@ Recognition can be turned off under **Settings** › **Quick Add** with **Recogn
 Ramble finds several tasks in one spoken or typed note. Choose **Ramble** in Quick Add or, on the Mac, *File* › **New Task with Ramble…** (`⌥⌘N`). Quick Add then closes. What you typed there stays as a draft and isn't carried over.
 
 1. Choose the language you'll speak, then **Start Recording**. The first time, the system asks whether Dayline may use the microphone. Nothing is recorded before you allow it. To write the note yourself, choose **Type Instead**.
-2. Choose **Stop** when you've said everything. **Cancel Recording** drops the words of this recording and leaves the note as it was.
+2. Choose **Stop** when you've said everything. **Cancel Recording** drops the words of this recording and leaves the note as it was. The recording also stops when you switch to another app on the Mac or start a new recording in another window. The words so far are kept in the note. To continue, choose **Record More**.
 3. Read the note and correct it by typing. Then choose **Find Tasks**.
 4. Check the title, project, date and time of each task. Deselect the tasks you don't want.
 5. Choose **Add** to save the selected tasks. Nothing is saved before that, and **Cancel** closes Ramble without adding any.

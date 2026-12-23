@@ -96,7 +96,9 @@ final class SyncRunOwners: Sendable {
     }
 
     /// The engine gives up the runs it owns; those left without an owner are cancelled.
-    func releaseEngine() {
+    /// - Returns: whether a run was cancelled.
+    @discardableResult
+    func releaseEngine() -> Bool {
         abandon { $0.engine = false }
     }
 
@@ -112,7 +114,9 @@ final class SyncRunOwners: Sendable {
 
     /// Applies `change` to every run and removes those it left without an owner; their tasks
     /// are cancelled outside the lock (a cancellation handler may run synchronously).
-    private func abandon(_ change: (inout Run) -> Void) {
+    /// - Returns: whether there were any.
+    @discardableResult
+    private func abandon(_ change: (inout Run) -> Void) -> Bool {
         let abandoned = runs.withLock { runs -> [Task<SyncRunReport, Never>] in
             var abandoned: [Task<SyncRunReport, Never>] = []
             for id in Array(runs.keys) {
@@ -128,5 +132,6 @@ final class SyncRunOwners: Sendable {
             return abandoned
         }
         for task in abandoned { task.cancel() }
+        return !abandoned.isEmpty
     }
 }

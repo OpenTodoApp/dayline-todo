@@ -40,7 +40,6 @@ struct QuickEntryView: View {
                 sharingNotice(openSharingWindow)
             }
             QuickAddView(model: model, style: .popover)
-                .environment(\.isEncryptedSession, openSharingWindow != nil)
                 .disabled(destination.isChanging)
         }
         .quickEntrySurface(room)

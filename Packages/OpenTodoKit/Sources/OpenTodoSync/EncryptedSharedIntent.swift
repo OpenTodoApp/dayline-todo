@@ -72,6 +72,8 @@ package enum SharingOrigin: Codable, Hashable, Sendable {
     /// the original's deletion. Accepted only at edit time, only for task tombstones, and
     /// only when no op of the same command goes to another shared project or stays
     /// unresolved. The tombstone carries no content; the copy stays personal (sealed).
+    /// Also the tombstones of a move between two shared projects, in a command of their own
+    /// that is queued only after the server accepted every copy in the other project.
     case removedFromShared
 }
 
@@ -90,7 +92,8 @@ package struct SharedIntent: Codable, Hashable, Sendable {
     package let origin: SharingOrigin
     /// Unix milliseconds.
     package let recordedAt: Int64
-    /// Set on a server restore or when a fresh check dropped the project, changed the owner or gave
+    /// Set on an interrupted move invalidated by an edit, a server restore, or when a fresh check
+    /// dropped the project, changed the owner or gave
     /// this account a role that may not write this op, after this intent was recorded. A
     /// revoked intent never authorizes again, even after a new invitation or role: the edit
     /// has to be confirmed anew.
@@ -311,6 +314,21 @@ package enum SharedIntentLedger {
 
     private static func write(_ stored: Stored?, _ tx: any LocalStoreTransaction) throws {
         try tx.setSyncMetadata(stored.map { JSONCoding.encode($0) }, for: key)
+    }
+
+    /// Stop a move after an unanswered deletion when another edit made the approval stale.
+    /// Never change an unrelated intent, recreate missing evidence or restore a revoked grant.
+    static func withdrawApproval(for ops: [PendingOp], at now: Date, in tx: any LocalStoreTransaction) throws {
+        guard case .stored(var stored) = try contents(tx) else { return }
+        let revokedAt = JSONCoding.milliseconds(now)
+        for op in ops {
+            let id = op.id.rawValue
+            guard let intent = stored.intents[id], intent.matches(op), intent.revokedAt == nil else { continue }
+            // A clock correction must not leave the revocation dated before the grant.
+            // Review still waits for a membership observation at or after this time.
+            stored.intents[id]?.revokedAt = max(revokedAt, intent.recordedAt)
+        }
+        try write(stored, tx)
     }
 
     /// The recorded intents for `account`; empty when there are none, the ledger does not
@@ -673,7 +691,7 @@ package enum SharedIntentLedger {
             }
             guard intent.revokedAt == nil else { continue }
             if let restoredAt {
-                stored.intents[id]?.revokedAt = JSONCoding.milliseconds(restoredAt)
+                stored.intents[id]?.revokedAt = max(JSONCoding.milliseconds(restoredAt), intent.recordedAt)
                 result.revoked += 1
                 continue
             }

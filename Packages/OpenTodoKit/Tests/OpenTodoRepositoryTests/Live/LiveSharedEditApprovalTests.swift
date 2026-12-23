@@ -12,13 +12,17 @@ import Testing
 
 /// Issue #81: task fields, subtasks and comments in a shared project of an encrypted account.
 /// Each change is asked about once, with exactly what is sent; only its own ops are recorded.
-/// Anything declined, changed or not wholly in the shared project writes nothing.
+/// Anything declined, changed or not wholly in the shared project writes nothing. Repeat rules
+/// and the dates of a series are in LiveSharedRepeatApprovalTests.swift, deletions and the Trash in
+/// LiveSharedDeletionApprovalTests.swift, the order and section of a task in
+/// LiveSharedPlacementApprovalTests.swift, the project's sections in LiveSharedSectionApprovalTests.swift,
+/// the project itself in LiveSharedProjectApprovalTests.swift.
 @Suite("LiveRepository: approved edits, subtasks and comments in shared projects")
 struct LiveSharedEditApprovalTests {
     private static let me: UserID = "u-me"
     private static let server = URL(string: "https://opentodo.example.com")!
-    private static let account = SharedIntentAccount(accountID: "home", server: server, user: me.rawValue)
-    private static let day = CalendarDay(year: 2026, month: 3, day: 13)
+    static let account = SharedIntentAccount(accountID: "home", server: server, user: me.rawValue)
+    static let day = CalendarDay(year: 2026, month: 3, day: 13)
 
     /// Answers with `answer` and keeps every request.
     actor Confirmer: SharedDisclosureConfirming {
@@ -39,9 +43,12 @@ struct LiveSharedEditApprovalTests {
 
     /// Personal (garden): `own`. Shared (renovation, owned by Alex): `theirs` with the label
     /// `home` and a duration of 30 minutes, two comments (`mine` by the user, `alexs` by Alex) and a live subtask `prime`,
-    /// and `gone` in the Trash. `loft` is another shared project.
-    private func session(_ confirmer: Confirmer, role: String = "editor") async throws -> (Harness, LiveRepository) {
-        let h = try await Harness(userID: Self.me)
+    /// `gone` in the Trash, and `weekly`, a series with a deadline, a start date and a relative reminder of the user.
+    /// `loft` is another shared project.
+    func session(
+        _ confirmer: Confirmer, role: String = "editor", kind: StoreKind = .inMemory
+    ) async throws -> (Harness, LiveRepository) {
+        let h = try await Harness(kind, userID: Self.me)
         let server = h.server
         server.update { $0.memberships = Self.memberships(role: role) }
         for (index, project) in ["garden", "loft", "renovation"].enumerated() {
@@ -60,8 +67,19 @@ struct LiveSharedEditApprovalTests {
             TaskItem(id: "prime", title: "Prime", projectID: "renovation", parentID: "theirs", createdAt: created),
             TaskItem(id: "gone", title: "Sand", deletedAt: created, projectID: "renovation", createdAt: created),
             TaskItem(id: "elsewhere", title: "Beams", projectID: "loft", createdAt: created),
+            TaskItem(
+                id: "weekly", title: "Air",
+                due: .floating(CalendarDay(year: 2026, month: 3, day: 12), hour: 9, minute: 30),
+                deadline: CalendarDay(year: 2026, month: 3, day: 14),
+                start: .date(CalendarDay(year: 2026, month: 3, day: 10)), projectID: "renovation", createdAt: created),
         ] {
             server.seed(task)
+        }
+        server.write("weekly", "recurrence", .string("every week"), ts: 1)
+        for (field, value) in [
+            ("task_id", JSONValue.string("weekly")), ("kind", .string("relative")), ("offset_minutes", .number(-15)),
+        ] {
+            server.write("reminder", "air", field, value, ts: 1)
         }
         for (comment, author) in [("mine", "u-me"), ("alexs", "u-alex")] {
             let fields: [(String, JSONValue)] = [
@@ -103,12 +121,12 @@ struct LiveSharedEditApprovalTests {
         try #require(try await h.store.commentsSnapshot(of: "theirs").first { $0.id == id })
     }
 
-    private func intents(_ h: Harness) async throws -> [SharedIntent] {
+    func intents(_ h: Harness) async throws -> [SharedIntent] {
         try await h.store.read { tx in try SharedIntentLedger.intents(for: Self.account, in: tx) }
     }
 
     /// Marks every op of `command` as handed to the network.
-    private func attempt(_ h: Harness, _ command: CommandID) async throws {
+    func attempt(_ h: Harness, _ command: CommandID) async throws {
         try await h.store.write { tx in
             try tx.incrementAttempts(ofOps: tx.pendingOps(.command(command), limit: nil).map(\.id))
         }
@@ -116,7 +134,7 @@ struct LiveSharedEditApprovalTests {
 
     /// The whole outbox as the encrypted transport sends it, with fresh memberships.
     @discardableResult
-    private func sent(_ h: Harness, role: String = "editor") async throws -> [SyncOp] {
+    func sent(_ h: Harness, role: String = "editor") async throws -> [SyncOp] {
         let now = h.clock.now
         let observation = MembershipObservation(
             user: Self.me.rawValue,
@@ -142,19 +160,19 @@ struct LiveSharedEditApprovalTests {
     }
 
     /// Everything a refused change must leave alone.
-    private struct Stored: Equatable, Sendable {
+    struct Stored: Equatable, Sendable {
         var ops: [PendingOp]
         var intents: [SharedIntent]
         var tasks: [TaskItem?]
         var comments: [TaskComment]
     }
 
-    private func stored(_ h: Harness) async throws -> Stored {
+    func stored(_ h: Harness) async throws -> Stored {
         try await h.store.read { tx in
             Stored(
                 ops: try tx.pendingOps(.all, limit: nil),
                 intents: try SharedIntentLedger.intents(for: Self.account, in: tx),
-                tasks: try ["own", "theirs", "prime", "gone", "new"].map { try tx.task(TaskID($0)) },
+                tasks: try ["own", "theirs", "prime", "gone", "new", "weekly"].map { try tx.task(TaskID($0)) },
                 comments: try tx.comments(ofTask: "theirs"))
         }
     }
@@ -765,7 +783,7 @@ struct LiveSharedEditApprovalTests {
 }
 
 /// Hands the store to a confirmer made before it.
-private final class StoreBox: @unchecked Sendable {
+final class StoreBox: @unchecked Sendable {
     private let lock = NSLock()
     private var stored: (any LocalStore)?
     var store: (any LocalStore)? {

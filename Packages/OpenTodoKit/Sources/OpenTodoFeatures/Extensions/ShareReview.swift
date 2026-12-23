@@ -6,10 +6,20 @@ import OpenTodoExtensionBridge
 @MainActor
 public final class ShareReview {
     public private(set) var editor: Editor?
+    public private(set) var sealedIssueCount = 0
 
     public init() {}
 
-    public func show(_ command: ExtensionCommand?) {
+    /// Keep only a number for sealed shares, never a draft, a title or a list of IDs.
+    /// A partial read can't establish that an earlier problem has gone away.
+    public func show(_ command: ExtensionCommand?, sealedReport: ExtensionIntakeReport? = nil) {
+        if let sealedReport {
+            let count = Set(sealedReport.unopened).union(sealedReport.needsEditing).count
+            if count > 0 || !sealedReport.stoppedEarly { sealedIssueCount = count }
+            editor = nil
+            return
+        }
+        sealedIssueCount = 0
         guard editor?.command != command else { return }
         editor = command.flatMap(Editor.init)
     }

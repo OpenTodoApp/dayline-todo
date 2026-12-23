@@ -15,21 +15,163 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     package enum Operation: Hashable, Sendable {
         case moveTaskAcrossScopes
         case redoMoveTaskAcrossScopes
+        /// A task of one shared project is copied to another one. Once the server has the
+        /// copies, the originals are deleted for all members of `from`. Also the undo of such a
+        /// move, in the other direction. The answer covers both projects.
+        case moveTaskBetweenSharedProjects(from: SharedProject)
         case editTaskText(notes: String?)
         case createSharedTask(notes: String?)
+        /// A task of the shared project that goes to the Trash for all its members, with its
+        /// notes. A task that comes back is ``createSharedTask(notes:)`` with only its
+        /// `deleted_at` written.
+        case deleteTask(notes: String?)
         /// The user's own comment on a shared task, with its text: a new one, one they
         /// delete, and a deleted one that comes back.
         case addComment(body: String)
         case deleteComment(body: String)
         case restoreComment(body: String)
+        /// One date of a repeating task is completed or skipped, or that is taken back.
+        case occurrence(Occurrence)
+        /// A task gets another place in the shared project it is in: another position, or
+        /// another section or parent.
+        case placeTask(Placement)
+        /// A section of the shared project is new, renamed, reordered, deleted or brought back.
+        case changeSection(SectionChange)
+        /// The shared project itself gets another name, colour or position, or is archived or
+        /// restored.
+        case changeProject(ProjectChange)
+    }
+
+    /// A change of the sections of one shared project. ``title`` is the section's name after the
+    /// change, ``taskID`` is empty and ``taskCount`` counts ``tasks``. ``contentRevision`` holds
+    /// every value that is written, old and new.
+    package struct SectionChange: Hashable, Sendable {
+        package enum Kind: Hashable, Sendable {
+            case create
+            case rename(from: String)
+            /// The sections get new positions. A move can also renumber its neighbours.
+            case reorder
+            /// The section goes for every member, and its open tasks go to no section.
+            case delete
+            /// A deleted section comes back, with the tasks that its deletion took out of it.
+            case restore
+        }
+
+        /// A section or task as this device calls it. The dialog shows the name, so it binds the
+        /// answer.
+        package struct Item: Hashable, Sendable {
+            package var id: String
+            package var name: String
+
+            package init(id: String, name: String) {
+                self.id = id
+                self.name = name
+            }
+        }
+
+        package var kind: Kind
+        package var sectionID: SectionID
+        /// Every section of the project in its order after a ``Kind/reorder``; else empty.
+        package var order: [Item]
+        /// The tasks that leave the section with a ``Kind/delete`` or go back into it with a
+        /// ``Kind/restore``, by title; else empty.
+        package var tasks: [Item]
+
+        package init(kind: Kind, sectionID: SectionID, order: [Item] = [], tasks: [Item] = []) {
+            self.kind = kind
+            self.sectionID = sectionID
+            self.order = order
+            self.tasks = tasks
+        }
+    }
+
+    /// The shared project a task leaves for another one, with the owner its cached memberships
+    /// name. The dialog shows the name, so it binds the answer.
+    package struct SharedProject: Hashable, Sendable {
+        package var projectID: ProjectID
+        package var ownerID: String
+        package var name: String
+
+        package init(projectID: ProjectID, ownerID: String, name: String) {
+            self.projectID = projectID
+            self.ownerID = ownerID
+            self.name = name
+        }
+    }
+
+    /// Where a task stands in its shared project after the change, and the tasks above it before
+    /// and after. ``contentRevision`` holds the exact values, old and new. The dialog shows the
+    /// section, so its name binds the answer.
+    package struct Placement: Hashable, Sendable {
+        /// Only the position changes. The section and parent then say where the task stands
+        /// while the user is asked, which the answer is bound to as well.
+        package var isReorder: Bool
+        package var sectionID: SectionID?
+        /// The section's name; `nil` for no section.
+        package var section: String?
+        /// Every task above it after the change, from its parent up; empty at the top level.
+        /// One that gets another place while the user is asked changes the answer, too.
+        package var parents: [TaskID]
+        /// The same before the change.
+        package var previousParents: [TaskID]
+        /// Whether the task gets another parent, leaves its parent or goes back under it.
+        package var changesParent: Bool { parents.first != previousParents.first }
+
+        package init(
+            isReorder: Bool, sectionID: SectionID? = nil, section: String? = nil, parents: [TaskID] = [],
+            previousParents: [TaskID] = []
+        ) {
+            self.isReorder = isReorder
+            self.sectionID = sectionID
+            self.section = section
+            self.parents = parents
+            self.previousParents = previousParents
+        }
+    }
+
+    /// One date of a repeating task in a shared project (``SharedOccurrenceApproval``). The
+    /// server writes the result of a completion or skip, so ``contentRevision`` is empty then:
+    /// the answer is bound to what is asked of the server and to every value it plans from. For
+    /// an undo ``contentRevision`` holds the task's fields being put back.
+    package struct Occurrence: Hashable, Sendable {
+        package enum Kind: Hashable, Sendable {
+            case complete, skip, undo
+        }
+
+        package var kind: Kind
+        /// The date acted on, or the one the task goes back to.
+        package var due: Due
+        /// The completion time that is sent, or when the undo was asked for.
+        package var at: Date
+        /// The task's notes, which the record of the date gets, too.
+        package var notes: String?
+        /// Members take turns with the task: the server can assign it to the next one.
+        package var passesOn: Bool
+        /// The series' raw values the server plans from or copies, by field.
+        package var planned: [String: Data]
+
+        package init(
+            kind: Kind, due: Due, at: Date, notes: String? = nil, passesOn: Bool = false,
+            planned: [String: Data] = [:]
+        ) {
+            self.kind = kind
+            self.due = due
+            self.at = at
+            self.notes = notes
+            self.passesOn = passesOn
+            self.planned = planned
+        }
     }
 
     /// What the IDs in ``contentRevision`` are called on this device. The dialog shows these
     /// names, so they bind the answer too: a label or member renamed while the user is
     /// asked is not what they confirmed.
     package struct Names: Hashable, Sendable {
-        /// The title of the task a new subtask goes under.
+        /// The title of the task above a subtask that is new, deleted, restored or placed.
         package var parent: String?
+        /// The title of the task a placed subtask leaves; `nil` when it keeps its parent or had
+        /// none.
+        package var previousParent: String?
         /// The labels the task has after the change, when the change writes them.
         package var labels: [String] = []
         /// The member the task is assigned to; `nil` for nobody, or for the user when the
@@ -39,12 +181,25 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         package var mentions: [String] = []
 
         package init(
-            parent: String? = nil, labels: [String] = [], assignee: String? = nil, mentions: [String] = []
+            parent: String? = nil, previousParent: String? = nil, labels: [String] = [], assignee: String? = nil,
+            mentions: [String] = []
         ) {
             self.parent = parent
+            self.previousParent = previousParent
             self.labels = labels
             self.assignee = assignee
             self.mentions = mentions
+        }
+    }
+
+    /// A task as it is stored while the user is asked: every modelled field and server fact.
+    package struct Contents: Hashable, Sendable {
+        private let fields: [Data]
+        private let facts: TaskServerFacts
+
+        package init(_ task: TaskItem) {
+            fields = TaskField.allCases.map { $0.value(of: task) }
+            facts = task.serverFacts
         }
     }
 
@@ -55,6 +210,7 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     package var user: String
     /// The command the move (or its redo) is performed as.
     package var commandID: CommandID
+    /// Empty for a change of a section (``SectionChange/sectionID``) or of the project itself.
     package var taskID: TaskID
     /// The task's project before the move; `nil` for the Inbox.
     package var sourceProjectID: ProjectID?
@@ -72,6 +228,13 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     /// or logging of field values. Generated IDs and times are fixed for both plans.
     package var contentRevision: [FieldWrite]
     package var names = Names()
+    /// The rule kept when moving, deleting or restoring a series or acting on one date.
+    /// A rule the change writes is in ``contentRevision``.
+    package var keptRule: String?
+    /// The tasks a deletion takes away or a restore brings back, which ``contentRevision``
+    /// doesn't show: it only holds their `deleted_at`. Binds the answer like everything else
+    /// here, is never shown in full and lives no longer than the request.
+    package var contents: [Contents] = []
 }
 
 /// Shows ``SharedDisclosureRequest`` to the user and returns `true` only for an explicit
@@ -81,7 +244,7 @@ package protocol SharedDisclosureConfirming: Sendable {
 }
 
 /// Why a move to a shared project of an encrypted session was not written. Nothing was
-/// queued in either case.
+/// queued, except for ``incompleteMove``.
 package enum SharedDisclosureError: Error, Hashable, Sendable {
     /// The user did not confirm.
     case declined
@@ -93,6 +256,17 @@ package enum SharedDisclosureError: Error, Hashable, Sendable {
     /// time (the tree is restored only after a fresh confirmation). Nothing was written and
     /// the step stays available.
     case inverseUnsupported
+    /// A move between two shared projects needs a complete sync before it starts, and that
+    /// failed. Nothing was changed, so the same move can be tried again.
+    case unreachable(AppError)
+    /// An existing encrypted upload needs attention before the move can start.
+    case transferPaused
+    /// An original has extra text that the copy would not include.
+    case unmergedNote
+    /// A move between two shared projects, or its undo, stopped halfway: new or restored tasks
+    /// may have reached the server, but it was not proven that all of them did. Nothing was
+    /// deleted, so the task can be in both projects. Trying again could add another copy.
+    case incompleteMove
 }
 
 /// The confirmation an encrypted session uses, with the account it confirms for.
@@ -103,6 +277,10 @@ package struct SharedDisclosureGate: Sendable {
     let server: URL
     let user: String
     let presenter: any SharedDisclosureConfirming
+    /// The transport's current session, which changes with every lock and unlock. An answer
+    /// about an occurrence counts only in the session it was given in; without this, no
+    /// occurrence of a shared task is acted on and no task moves between two shared projects.
+    var sessionID: (@Sendable () async -> UUID)?
 }
 
 #if canImport(CryptoKit)
@@ -212,8 +390,9 @@ extension LiveRepository {
     /// Refuses a move across scopes that an encrypted account could not send
     /// (``EncryptedWriteGuard``). A move records the copies when it discloses them and the
     /// originals' tombstones when it takes them out of a shared project, never both: a move
-    /// between two shared projects is refused, and so is one whose personal copies would
-    /// carry a repeat rule or another value the transport does not write for them.
+    /// between two shared projects is refused here (``performSharedMove(_:gate:session:redoing:)``
+    /// makes it in two steps), and so is one whose personal copies would carry a repeat rule or
+    /// another value the transport does not write for them.
     static func refuseUnsendable(
         _ writes: [FieldWrite], discloses: Bool, withdraws: Bool, in tx: any LocalStoreTransaction
     ) throws {

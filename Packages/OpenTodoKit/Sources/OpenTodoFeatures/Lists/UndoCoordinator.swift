@@ -194,12 +194,23 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         /// This device's storage could not be read or written: a full disk, an I/O error, a
         /// damaged value (``StorageFailure``). Nothing was changed; Retry may succeed.
         case storage
+        /// A move between two shared projects of an encrypted account, or its undo, stopped
+        /// halfway (issue #81): the task can be in both projects, and nothing was deleted.
+        /// Not retryable: another attempt could add a second copy.
+        case incompleteMove
+        /// A move needs a successful sync, but an encrypted change is blocking uploads.
+        case transferPaused
+        /// A task or subtask has a note addition that has not been merged into its document.
+        case unmergedNote
 
         /// How a failed write is reported: an ``AppError`` as it is, or as
         /// ``needsConnection(_:)`` when the server could not be reached;
         /// ``CommandError/unsupported(_:_:)`` as ``unsupported(_:)``; an
         /// `OpenTodoRefusal` with `forbidden` as ``readOnly``; a failure of the local store as
-        /// ``storage``; anything else (a task that is gone, a series that moved on elsewhere) as ``conflict``.
+        /// ``storage``; a move between shared projects that could not start for want of a
+        /// complete sync as that sync's ``error(_:)`` and one that stopped halfway as
+        /// ``incompleteMove``; anything else (a task that is gone, a series that moved on
+        /// elsewhere) as ``conflict``.
         public init(_ error: any Error) {
             switch error {
             case let error as AppError:
@@ -211,6 +222,15 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
                 self = .unsupported(write)
             case let refusal as OpenTodoRefusal where refusal.code == .forbidden:
                 self = .readOnly
+            case let SharedDisclosureError.unreachable(error):
+                // Not ``needsConnection(_:)``, whose text is about repeating tasks.
+                self = .error(error)
+            case SharedDisclosureError.incompleteMove:
+                self = .incompleteMove
+            case SharedDisclosureError.transferPaused:
+                self = .transferPaused
+            case SharedDisclosureError.unmergedNote:
+                self = .unmergedNote
             case let error where StorageFailure.isCause(of: error):
                 self = .storage
             default:
@@ -222,7 +242,7 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         public var isRetryable: Bool {
             switch self {
             case .error, .needsConnection, .storage: true
-            case .conflict, .unsupported, .readOnly: false
+            case .conflict, .unsupported, .readOnly, .incompleteMove, .transferPaused, .unmergedNote: false
             }
         }
     }
@@ -317,8 +337,8 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         /// Completing a series without a date: it has no occurrence to complete.
         case undated
         /// Completing an occurrence, which has a date. An encrypted account is refused this
-        /// for a series in a shared project or with other encrypted details, such as a place
-        /// (issue #81).
+        /// for a series with other encrypted details, such as a place, and for one in a shared
+        /// project that the user can't be asked about (issue #81).
         case completion
         /// Skipping an occurrence, refused for the same reasons.
         case skip
@@ -491,7 +511,7 @@ public final class UndoCoordinator {
     /// What became of one command (``performOne(_:action:playsCompletionFeedback:)``).
     private enum OneOutcome {
         case stored
-        /// Not stored: a failure is kept, or the calling task was cancelled.
+        /// A failed write, a cancelled call or a declined sharing prompt.
         case failed
         /// Dropped by the repository, without a failure (``CommandError/occurrenceMoved(_:)``).
         case dropped
@@ -508,7 +528,7 @@ public final class UndoCoordinator {
             feedback.stored(action, [command], before: before)
             await offer(id, action)
             return .stored
-        } catch is CancellationError {
+        } catch is CancellationError, SharedDisclosureError.declined {
             return .failed
         } catch CommandError.occurrenceMoved {
             occurrences[command.id] = nil
@@ -613,7 +633,7 @@ public final class UndoCoordinator {
         var stored = 0
         /// Units with a command that was not stored.
         var failed = 0
-        /// Units not tried, because the calling task was cancelled.
+        /// A cancelled call or declined confirmation stopped this and later units.
         var notTried = 0
         /// Units whose first command the repository dropped, without a failure: the task as
         /// stored no longer stood on the occurrence the screen showed
@@ -697,7 +717,7 @@ public final class UndoCoordinator {
                     successful.append(command)
                     if storedUnits.last != unitIndex { storedUnits.append(unitIndex) }
                     clearFailure(ifPerformed: command)
-                } catch is CancellationError {
+                } catch is CancellationError, SharedDisclosureError.declined {
                     outcome.notTried = all.count - position
                     break units
                 } catch CommandError.occurrenceMoved {
@@ -921,7 +941,7 @@ public final class UndoCoordinator {
             }
             await offer(id, action)
             return true
-        } catch is CancellationError {
+        } catch is CancellationError, SharedDisclosureError.declined {
             return false
         } catch CommandError.occurrenceMoved {
             return false
@@ -1080,7 +1100,7 @@ public final class UndoCoordinator {
             }
             if latestUndo?.id == commandID { dismissLatestUndo() }
             return inverseID
-        } catch is CancellationError {
+        } catch is CancellationError, SharedDisclosureError.declined {
             return nil
         } catch CommandError.alreadyUndone {
             if latestUndo?.id == commandID { dismissLatestUndo() }
@@ -1111,7 +1131,7 @@ public final class UndoCoordinator {
         for member in members.reversed() {
             do {
                 inverses.append(try await repository.undo(member))
-            } catch is CancellationError {
+            } catch is CancellationError, SharedDisclosureError.declined {
                 remaining.append(member)
             } catch CommandError.alreadyUndone {
                 continue
@@ -1176,7 +1196,7 @@ public final class UndoCoordinator {
         do {
             first = try await repository.perform(command)
             clearFailure(ifPerformed: command)
-        } catch is CancellationError {
+        } catch is CancellationError, SharedDisclosureError.declined {
             return false
         } catch {
             failure = WriteFailure(reason: Self.reason(for: error), operation: .perform(command, action))
@@ -1209,7 +1229,7 @@ public final class UndoCoordinator {
                 stored.append(try await store(command))
                 successful.append(command)
                 clearFailure(ifPerformed: command)
-            } catch is CancellationError {
+            } catch is CancellationError, SharedDisclosureError.declined {
                 break
             } catch {
                 failures.append(

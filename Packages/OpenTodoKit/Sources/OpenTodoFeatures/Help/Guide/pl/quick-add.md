@@ -45,7 +45,7 @@ Rozpoznawanie można wyłączyć w sekcji **Ustawienia** › **Szybkie dodawanie
 Ramble znajduje kilka zadań w jednej notatce, podyktowanej lub wpisanej. Wybierz **Ramble** w szybkim dodawaniu albo na Macu *Plik* › **Nowe zadanie z Ramble…** (`⌥⌘N`). Szybkie dodawanie się wtedy zamknie. Wpisany tam tekst zostaje jako szkic i nie przechodzi do Ramble.
 
 1. Wybierz język, w którym będziesz mówić, i rozpocznij nagrywanie. Za pierwszym razem system zapyta, czy Dayline może używać mikrofonu. Przed udzieleniem zgody nic nie jest nagrywane. Notatkę możesz też wpisać.
-2. Zatrzymaj nagrywanie, gdy powiesz już wszystko. Jeśli je anulujesz, słowa z tego nagrania zostaną odrzucone, a notatka się nie zmieni.
+2. Zatrzymaj nagrywanie, gdy powiesz już wszystko. Jeśli je anulujesz, słowa z tego nagrania zostaną odrzucone, a notatka się nie zmieni. Nagrywanie zatrzymuje się też, gdy na Macu przejdziesz do innej aplikacji lub rozpoczniesz nowe nagranie w innym oknie. Dotychczasowe słowa zostają w notatce. Aby kontynuować, wybierz **Nagraj więcej**.
 3. Przeczytaj notatkę i popraw ją na klawiaturze. Potem każ Ramble znaleźć zadania.
 4. Sprawdź tytuł, projekt, datę i godzinę każdego zadania. Odznacz te, których nie chcesz.
 5. Dodaj zaznaczone zadania. Wcześniej nic nie jest zachowywane i możesz anulować, aby zamknąć Ramble bez dodawania zadań.

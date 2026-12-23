@@ -45,7 +45,7 @@ La reconnaissance se désactive dans **Réglages** › **Ajout rapide** avec **R
 Ramble trouve plusieurs tâches dans une seule note dictée ou tapée. Choisissez **Ramble** dans l’ajout rapide ou, sur le Mac, *Fichier* › **Nouvelle tâche avec Ramble…** (`⌥⌘N`). L’ajout rapide se ferme alors. Ce que vous y avez tapé reste comme brouillon et n’est pas repris dans Ramble.
 
 1. Choisissez la langue dans laquelle vous allez parler, puis lancez l’enregistrement. La première fois, le système demande si Dayline peut utiliser le micro. Rien n’est enregistré avant votre accord. Vous pouvez aussi taper la note.
-2. Arrêtez l’enregistrement quand vous avez tout dit. Si vous l’annulez, ses mots sont supprimés et la note reste telle qu’elle était.
+2. Arrêtez l’enregistrement quand vous avez tout dit. Si vous l’annulez, ses mots sont supprimés et la note reste telle qu’elle était. L’enregistrement s’arrête aussi si vous passez à une autre app sur le Mac ou si vous lancez un nouvel enregistrement dans une autre fenêtre. Les mots prononcés jusque-là sont conservés dans la note. Pour continuer, choisissez **Ajouter un enregistrement**.
 3. Lisez la note et corrigez-la au clavier. Demandez ensuite à Ramble de chercher les tâches.
 4. Vérifiez le titre, le projet, la date et l’heure de chaque tâche. Désélectionnez celles dont vous ne voulez pas.
 5. Ajoutez les tâches sélectionnées. Rien n’est enregistré avant cela, et vous pouvez annuler pour fermer Ramble sans rien ajouter.

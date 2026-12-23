@@ -43,11 +43,14 @@ extension View {
         modifier(StructureDeletionModifier(pending: pending, structure: structure, onDeleted: onDeleted))
     }
 
-    /// Shows why a structure change was not made, while `failure` holds one.
+    /// Shows why a structure change was not made, while `failure` holds one. A change the user
+    /// declined themselves (``StructureFailure/declined``) needs no alert and is cleared.
     func structureFailureAlert(_ failure: Binding<StructureFailure?>) -> some View {
         alert(
             Text("Couldn't Make the Change", tableName: "Structure"),
-            isPresented: Binding(get: { failure.wrappedValue != nil }, set: { if !$0 { failure.wrappedValue = nil } }),
+            isPresented: Binding(
+                get: { failure.wrappedValue != nil && failure.wrappedValue != .declined },
+                set: { if !$0 { failure.wrappedValue = nil } }),
             presenting: failure.wrappedValue
         ) { _ in
             Button(role: .cancel) {
@@ -57,6 +60,9 @@ extension View {
             }
         } message: { failure in
             Text(verbatim: StructureText.failure(failure))
+        }
+        .onChange(of: failure.wrappedValue) { _, new in
+            if new == .declined { failure.wrappedValue = nil }
         }
     }
 }

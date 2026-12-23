@@ -83,6 +83,8 @@ enum StructureText {
                 table: "Structure")
         case .notAllowed:
             String(localized: "Your role in this shared project doesn't allow this change.", table: "Structure")
+        // In the app's own table, as for a task (``UnsupportedWrite``).
+        case .unsupported: String(localized: "This app can't make this change yet.")
         case .cannotMoveTask: String(localized: "The task can't move there.", table: "Structure")
         case .cannotMove: String(localized: "It can't move any further.", table: "Structure")
         case .notFound: String(localized: "It's no longer there. It may have been deleted on another device.", table: "Structure")
@@ -93,6 +95,9 @@ enum StructureText {
         case .reservedName:
             String(localized: "This name starts like encrypted text. Choose a different beginning.", table: "Structure")
         case .notSaved: String(localized: "The change couldn't be saved on this device.", table: "Structure")
+        case .changed: String(localized: "It changed in the meantime. Nothing was saved.", table: "Structure")
+        // The user's own answer: no alert or sheet shows it.
+        case .declined: ""
         }
     }
 

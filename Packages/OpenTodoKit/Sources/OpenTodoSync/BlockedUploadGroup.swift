@@ -146,7 +146,9 @@ extension EncryptedOutbox {
     /// In one write transaction: the group is found anew and must match the ticket exactly.
     /// Then its ops leave the outbox, its commands are recorded as cancelled, the rows show a
     /// newer edit that stays queued or the confirmed value, items created by the group go,
-    /// and its sharing records are dropped. Every other op and record stays as it is.
+    /// and its sharing records are dropped. Every other op and record stays as it is. Copies
+    /// that may have been posted are recorded as refused instead, so that the same command
+    /// never copies again.
     ///
     /// - Returns: `false`, with nothing changed, when the ticket is stale, belongs to another
     ///   account or `isCurrent` turned `false`.
@@ -401,40 +403,48 @@ struct BlockedUploadGroupCheck {
     /// - with the creation of an item the server never confirmed goes every other change of
     ///   that item, and every change that refers to it.
     private func members(of seed: PendingOp) throws -> [PendingOp] {
-        var known: Set<OpID> = []
+        var scheduled: Set<OpID> = [seed.id]
+        var expanded: Set<EditKey> = []
         var isBlocked: [OpID: Bool] = [:]
         var members: [PendingOp] = []
         var open = [seed]
+        // A large command can contain repeated edits and reference its own creations.
+        // Keep only one copy of each operation on the work list.
+        func enqueue(_ ops: [PendingOp]) {
+            for op in ops where scheduled.insert(op.id).inserted { open.append(op) }
+        }
         while let op = open.popLast() {
-            guard known.insert(op.id).inserted else { continue }
+            try Task.checkCancellation()
             members.append(op)
-            open += byEdit[EditKey(op)] ?? []
+            let edit = EditKey(op)
+            if expanded.insert(edit).inserted { enqueue(byEdit[edit] ?? []) }
             // A refused op never shows and is never sent again.
             let others = (byEntity[op.entity] ?? []).filter {
                 $0.field == op.field && $0.id != op.id && !$0.status.isRejected
             }
             if !others.isEmpty {
                 let confirmed = try tx.fieldRegister(op.entity, field: op.field)
-                open += others.filter { other in
-                    op.register.wins(over: other.register)
-                        && (confirmed.map { other.register.wins(over: $0) } ?? true)
-                }
+                enqueue(
+                    others.filter { other in
+                        op.register.wins(over: other.register)
+                            && (confirmed.map { other.register.wins(over: $0) } ?? true)
+                    })
                 let later = others.filter { $0.register.wins(over: op.register) }
                 let unjudged = later.filter { isBlocked[$0.id] == nil }
                 let blocked = try reasons(for: unjudged)
                 for other in unjudged { isBlocked[other.id] = blocked[other.id] != nil }
-                open += later.filter { isBlocked[$0.id] == true }
+                enqueue(later.filter { isBlocked[$0.id] == true })
             }
             if op.field == Self.creationField, try tx.fieldRegisters(of: op.entity).isEmpty {
-                open += byEntity[op.entity] ?? []
-                open += references[op.entity] ?? []
+                enqueue(byEntity[op.entity] ?? [])
+                enqueue(references[op.entity] ?? [])
             }
         }
         return members.sorted { $0.sequence < $1.sequence }
     }
 
     /// The entities `op`'s value names by ID.
-    private static func entities(namedBy op: PendingOp) -> [EntityRef] {
+    static func entities(namedBy op: PendingOp) -> [EntityRef] {
         entities(in: decode(op.value), field: op.field, of: op.entity.kind)
     }
 
@@ -444,6 +454,7 @@ struct BlockedUploadGroupCheck {
         case "project_id": target = .project
         case "section_id": target = .section
         case "task_id", "series_id": target = .task
+        case "today_manual_order" where kind == UserPreferences.entity.kind: target = .task
         case "parent_id": target = kind
         case "labels": target = .label
         default: return []
@@ -538,7 +549,7 @@ struct BlockedUploadGroupCheck {
             wires.append(wire)
         }
         let resolution = try resolve(wires)
-        var isShared = false
+        var sharedProject: String?
         var hasIntent = false
         for (op, wire) in zip(ops, wires) {
             let intent = intents[op.id.rawValue]
@@ -548,10 +559,11 @@ struct BlockedUploadGroupCheck {
             case .shared:
                 let reached = resolution.sharedProjects(for: ScopeEntity(wire))
                 guard reached.count == 1, let project = reached.first, let observation,
+                    sharedProject == nil || sharedProject == project,
                     let entry = projects?[project], let owner = entry.ownerID,
                     let role = entry.role.map({ ProjectRole($0) }), SharedIntentLedger.knownRoles.contains(role)
                 else { return nil }
-                isShared = true
+                sharedProject = project
                 guard let intent else { continue }
                 hasIntent = true
                 guard intent.matches(op), intent.projectID == project, intent.ownerID == owner,
@@ -564,7 +576,7 @@ struct BlockedUploadGroupCheck {
                 return nil
             }
         }
-        guard hasIntent else { return isShared }
+        guard hasIntent else { return sharedProject != nil }
         // Reconciliation after the discard must not drop any unrelated record.
         var queued: [String: PendingOp] = [:]
         for op in pending {
@@ -573,7 +585,7 @@ struct BlockedUploadGroupCheck {
         for (id, intent) in intents {
             guard intent.opID == id, let op = queued[id], intent.matches(op) else { return nil }
         }
-        return isShared
+        return sharedProject != nil
     }
 
     // MARK: - What is left
@@ -822,14 +834,17 @@ struct BlockedUploadGroupCheck {
     func apply(_ inspection: Inspection) throws -> Set<CommandID> {
         let ids = Set(inspection.ops.map(\.id))
         let records = try SharedIntentLedger.intents(for: account, in: tx)
-        try tx.removePendingOps(inspection.ops.map(\.id))
         let commands = Set(inspection.ops.compactMap(\.commandID))
+        // Refused, not cancelled: a cancelled command may be performed again.
+        let copies = try possiblyPostedCopies(in: inspection.ops, records: records)
+        try tx.markOpsRejected(copies.map { OpRejection(opID: $0.id, reason: "forbidden") })
+        try tx.removePendingOps(inspection.ops.map(\.id))
         for command in commands {
             guard try tx.pendingOps(.command(command), limit: 1).isEmpty else {
                 throw EncryptedExchange.Failure.unresolvedScope
             }
         }
-        try tx.cancelIfEmpty(commands)
+        try tx.cancelIfEmpty(commands.subtracting(copies.compactMap(\.commandID)))
         for row in inspection.rows {
             switch row {
             case .task(let task): try tx.upsertTask(task)
@@ -853,6 +868,29 @@ struct BlockedUploadGroupCheck {
             throw EncryptedExchange.Failure.unresolvedScope
         }
         return commands
+    }
+
+    /// The ops of every command that copied content into a shared project with the user's
+    /// consent and may have been posted. Its answer can be lost, and a pull leaves out what
+    /// this device sent, so nothing here would ever show a copy that arrived.
+    ///
+    /// One attempted op is enough for the whole command: an earlier part of it may be gone
+    /// from the outbox because the server has it. So is a refusal recorded before. Attempts
+    /// also count requests that ended before they were posted, and the store cannot tell.
+    private func possiblyPostedCopies(in ops: [PendingOp], records: [SharedIntent]) throws -> [PendingOp] {
+        let copied = Set(
+            records.compactMap { record -> String? in
+                guard case .disclosedPersonal = record.origin else { return nil }
+                return record.opID
+            })
+        var result: [PendingOp] = []
+        for (command, members) in Dictionary(grouping: ops, by: \.commandID) {
+            guard let command, members.contains(where: { copied.contains($0.id.rawValue) }) else { continue }
+            var mayBePosted = members.contains { $0.attempts > 0 }
+            if case .rejected? = try tx.commandRecord(command).outcome { mayBePosted = true }
+            if mayBePosted { result += members }
+        }
+        return result
     }
 
     private static func decode(_ data: Data) -> JSONValue? {

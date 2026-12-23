@@ -318,7 +318,10 @@ struct EncryptedAccountSessionTests {
             #expect(result.opsAcknowledged == 4)
             let sent = try sentExchanges(withholding: "Private dentist visit")
             try #require(sent.count == 1)
-            #expect(Set(sent[0].ops.compactMap { $0["field"] as? String }) == ["title", "due", "fire_at", "today_assignees"])
+            #expect(
+                Set(sent[0].ops.compactMap { $0["field"] as? String }) == [
+                    "title", "due", "fire_at", "today_assignees",
+                ])
             #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
             return
         }
@@ -454,6 +457,7 @@ struct EncryptedAccountSessionTests {
         #expect(old.title == task.title && !old.isTitle)
         #expect(!old.isRevokedShared)
         #expect(old.preview == String(huge.prefix(512)) + "…")
+        #expect(old.text == huge)
         #expect(!String(reflecting: old).contains(task.title))
         #expect(!String(reflecting: old).contains("abcde"))
         #expect(try await store.task(task.id)?.notes == huge)
@@ -1103,6 +1107,91 @@ struct EncryptedAccountSessionTests {
             let pending = try await database.pendingOps(.all, limit: nil)
             #expect(pending.contains { $0.commandID == "private-edit" })
         }
+    }
+
+    private func queueLegacyTitle(
+        _ title: String, personal: String, in database: SQLiteLocalStore, account: SharedIntentAccount
+    ) async throws -> PendingOp {
+        let first = try await queueApprovedEdit(of: .title, title, personal: personal, in: database, account: account)
+        // The old client saved the command and already knew the project, but kept no approval.
+        try await database.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9, generation: "new"))
+            try tx.setSyncMetadata(nil, for: SharedIntentLedger.key)
+        }
+        return first
+    }
+
+    @Test("A legacy edit waits for fresh memberships even when the previous role is known")
+    func olderSharedEditMissingMemberships() async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let title = "Older title"
+        let personal = "Personal edit"
+        let first = try await queueLegacyTitle(title, personal: personal, in: database, account: session.intentAccount)
+        try await #require(session.unlocking).unlock(recovery)
+        wire.on(Self.sync, restoredPage(cursor: 10, owner: nil), restoredPage(cursor: 11, owner: "creator"))
+
+        let missing = await repository.syncEngine.sync()
+        #expect(missing.outcome != .completed)
+        #expect(missing.opsSent == 0)
+        #expect(session.reviewableGroup == nil)
+        #expect(session.reviewableEdit == nil)
+        let pending = try await database.pendingOps(.all, limit: nil)
+        #expect(pending.first?.register == first.register)
+        #expect(pending.map(\.commandID) == ["shared-edit", "private-edit"])
+        #expect(try sentExchanges(withholding: title, personal).map(\.cursor) == [9])
+
+        let retry = await repository.syncEngine.sync()
+        #expect(retry.outcome == .transferPaused)
+        #expect(retry.opsSent == 0)
+        #expect(session.reviewableGroup != nil)
+        let sent = try sentExchanges(withholding: title, personal)
+        #expect(sent.map(\.cursor) == [9, 10])
+        #expect(sent.allSatisfy { $0.ops.isEmpty })
+    }
+
+    @Test("An edit from before encryption gets a review after an empty pull", arguments: [false, true])
+    func olderSharedEdit(_ withApprovedNote: Bool) async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let title = "Shared title from before encryption"
+        let note = "Later approved note"
+        let personal = "Private title"
+        let first = try await queueLegacyTitle(title, personal: personal, in: database, account: account)
+        if withApprovedNote {
+            _ = try await queueApprovedNote(note, commandID: "later", in: database, account: account)
+        }
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        wire.on(Self.sync, restoredPage(cursor: 10, owner: "creator"), restoredPage(cursor: 11, owner: "creator"))
+        var offers: [UUID] = []
+        for cursor in [10, 11] {
+            let result = await repository.syncEngine.sync()
+            #expect(result.outcome == .transferPaused)
+            #expect(result.opsSent == 0)
+            #expect(try await database.syncCheckpoint().cursor == cursor)
+            let offer = try #require(session.reviewableGroup)
+            offers.append(offer.id)
+            let review = try #require(try await transport.reviewBlockedGroup(offer.id))
+            #expect(review.reason == .sharingNotApproved)
+            #expect(review.isShared)
+            let values = review.edits.flatMap(\.items).flatMap(\.changes).map(\.value)
+            #expect(values == [.text(title)])
+        }
+        let stale = try await transport.discardBlockedGroup(offers[0])
+        #expect(!stale)
+        let pending = try await database.pendingOps(.all, limit: nil)
+        #expect(pending.first?.register == first.register)
+        try #require(try await transport.discardBlockedGroup(offers[1]))
+        let remaining = try await database.pendingOps(.all, limit: nil)
+        #expect(remaining == Array(pending.dropFirst()))
+        let task = try #require(try await database.task("t1"))
+        #expect(task.title == "Shared")
+        #expect(task.notes == (withApprovedNote ? note : "Agreed"))
+        let sent = try sentExchanges(withholding: title, note, personal)
+        #expect(sent.map(\.cursor) == [9, 10])
+        #expect(sent.allSatisfy { $0.ops.isEmpty })
     }
 
     @Test("One command for two shared fields is reviewed whole and discarded only with the latest review")

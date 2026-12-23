@@ -6,12 +6,18 @@ import OpenTodoRepository
 import OpenTodoWatchBridge
 
 /// The Watch's lists next to Today (issue #97, docs/watch-lists.md): ``WatchListsFeed`` with this
-/// device's workspace choice and favorite projects, both only read here.
+/// device's workspace choice and favorite projects, both only read here. An encrypted account has
+/// no favorites, but its own choice for the Watch (``ProtectedWatchProjects``, issue #81).
 @MainActor
 enum PhoneWatchLists {
-    static func source(of repository: any Repository, accountKey: String) -> AsyncStream<WatchListSource> {
+    /// - Parameter projects: an encrypted account's projects as chosen now, in place of the
+    ///   favorites.
+    static func source(
+        of repository: any Repository, accountKey: String, projects: [ProjectID]? = nil
+    ) -> AsyncStream<WatchListSource> {
         let contents = WatchListsFeed.updates(
-            of: repository, workspace: chosenWorkspaces(of: accountKey), favorites: favorites(of: accountKey))
+            of: repository, workspace: chosenWorkspaces(of: accountKey),
+            favorites: projects.map(once) ?? favorites(of: accountKey))
         let (stream, continuation) = AsyncStream.makeStream(
             of: WatchListSource.self, bufferingPolicy: .bufferingNewest(1))
         let task = Task {
@@ -20,6 +26,14 @@ enum PhoneWatchLists {
         }
         continuation.onTermination = { _ in task.cancel() }
         return stream
+    }
+
+    /// `projects` as a stream that does not change.
+    private nonisolated static func once(_ projects: [ProjectID]) -> AsyncStream<[ProjectID]> {
+        AsyncStream { continuation in
+            continuation.yield(projects)
+            continuation.finish()
+        }
     }
 
     /// The workspace this device shows for the account, now and after every change.

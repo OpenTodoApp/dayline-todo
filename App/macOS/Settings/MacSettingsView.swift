@@ -123,14 +123,21 @@ private struct MacSettingsContent: View {
             // WP-21's sign-out: the gate forgets the account and the session wipes its
             // credentials and local copy. Asked here, over the Settings window, because
             // the main window may be closed; the main window's own question never shows.
-            // When something was saved meanwhile that it did not count (audit 1), the gate
-            // signs nothing out and the question shows again with the new count.
+            // When more would be lost by then than it said (an edit in another window, a save
+            // from Share or a widget, audit 1), the gate signs nothing out and the question
+            // shows again with the new count.
             Button(role: .destructive) {
-                guard signOutOwner == serverAccounts.map({ RouteOwner($0) }) else {
+                let owner = signOutOwner
+                guard owner == serverAccounts.map({ RouteOwner($0) }) else {
                     signOutRequest = nil
                     return
                 }
-                signOutRequest = gate.signOut(confirming: request)
+                Task {
+                    let again = await gate.recountAndSignOut(confirming: request)
+                    // Signed out or switched: the question of the account that is gone stays closed.
+                    guard owner == serverAccounts.map({ RouteOwner($0) }) else { return }
+                    signOutRequest = again
+                }
             } label: {
                 if request.warnsAboutUnsentChanges {
                     Text("Sign Out and Discard Changes", tableName: "SignIn")

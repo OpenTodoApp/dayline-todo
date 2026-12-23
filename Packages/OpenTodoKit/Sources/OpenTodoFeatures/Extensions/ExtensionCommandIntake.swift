@@ -17,8 +17,12 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
     /// Commands that can never be applied (another account's, an unknown or repeating task,
     /// an empty title): removed, nothing written.
     public var dropped: [CommandID] = []
-    /// Old shares that need a shorter title or note. They remain queued for editing.
+    /// Old shares that need a shorter title or note. They remain queued for editing. Also a
+    /// sealed share whose text an encrypted account can't send; it stays sealed.
     public var needsEditing: [CommandID] = []
+    /// Sealed shares (issue #81) that the account's key does not open: sealed to an earlier key,
+    /// or damaged. They stay where they are, and sign-out counts and removes them.
+    public var unopened: [CommandID] = []
     /// `true` when the intake stopped at a command it could not store (the database or the
     /// ledger could not be written, or the ledger could not be read); that command and the
     /// ones after it stay queued for the next intake.
@@ -46,8 +50,8 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
 /// - a command taken in before is recognised by the ledger and only its file is removed;
 /// - should the app stop between performing and recording, the repository recognises the
 ///   repeated command ID while its ops are queued, a created task by its task ID (generated
-///   in the extension), a completion by the task being completed already, and a reopen
-///   (audit G-3) by the task being open already;
+///   in the extension), also once the user deleted it, a completion by the task being
+///   completed already, and a reopen (audit G-3) by the task being open already;
 /// - a command that could not be stored stays queued, and so do the ones after it, so the
 ///   commands are applied in the order they were made;
 /// - the ledger lists only commands taken in completely, and the file goes only after the
@@ -77,11 +81,20 @@ public struct ExtensionIntakeReport: Hashable, Sendable {
 /// (and notes it in the ledger), starts no other, and leaves the rest queued. The next
 /// intake is made `after` it and waits for that, so an account opened again never has two
 /// intakes with ledgers of their own.
+///
+/// **An encrypted account** (issue #81) has an intake only while it is verified and unlocked,
+/// made with a ``SealedShareReader``. It takes in that account's sealed shares and nothing else:
+/// the plain queue stays as it is. A share is opened in memory, stored in the account's
+/// encrypted database, noted in the ledger by its ID and then removed, in the same order as
+/// above; its text goes nowhere else, not into ``shareForReview`` either. The session is asked
+/// again before each one.
 public actor ExtensionCommandIntake {
     private let container: SharedContainer
     private let accountID: String
     private let repository: any Repository
     private let ledgerFile: URL?
+    /// Opens an encrypted account's sealed shares; `nil` for the plain queue of any other.
+    private let sealedShares: SealedShareReader?
     private var ledger: ExtensionCommandLedger
     /// `false` while the ledger file is there but could not be read (data protection, an I/O
     /// error): nothing is taken in then, and the file, which may hold plans and the IDs taken
@@ -104,16 +117,20 @@ public actor ExtensionCommandIntake {
     ///   - repository: the open account's repository.
     ///   - ledgerFile: where the IDs taken in are kept (``AccountDataFolder/extensionCommandLedger``);
     ///     `nil` keeps them in memory (tests).
+    ///   - sealedShares: for an unlocked encrypted account (issue #81), what opens its shares:
+    ///     the intake then takes in these only. `nil` takes in the plain queue.
     ///   - previous: the intake the app closed before this one, of any account. The first
     ///     pass waits until it is done, then reads the ledger file again.
     public init(
         container: SharedContainer, accountID: String, repository: any Repository, ledgerFile: URL?,
-        after previous: ExtensionCommandIntake? = nil, now: @escaping @Sendable () -> Date = { Date() }
+        sealedShares: SealedShareReader? = nil, after previous: ExtensionCommandIntake? = nil,
+        now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.container = container
         self.accountID = accountID
         self.repository = repository
         self.ledgerFile = ledgerFile
+        self.sealedShares = sealedShares
         self.previous = previous
         self.now = now
         var ledger = ExtensionCommandLedger()
@@ -213,8 +230,13 @@ public actor ExtensionCommandIntake {
     private func pass(into report: inout ExtensionIntakeReport) async {
         shareForReview = nil
         report.needsEditing.removeAll()
+        report.unopened.removeAll()
         guard !isClosed, readLedgerIfNeeded() else {
             report.stoppedEarly = true
+            return
+        }
+        if let sealedShares {
+            await passSealed(with: sealedShares, into: &report)
             return
         }
         // An earlier build's widget completions leave the shares' folder, so the widget never
@@ -284,6 +306,76 @@ public actor ExtensionCommandIntake {
         forgetPlansOfRemovedCommands()
     }
 
+    /// The sealed shares of the unlocked account, oldest first (issue #81). As ``pass(into:)``
+    /// does it: perform, record in the ledger on disk, remove the file.
+    private func passSealed(with reader: SealedShareReader, into report: inout ExtensionIntakeReport) async {
+        guard reader.accountID == accountID else { return }
+        var waiting: [SealedShare] = []
+        for share in container.sealedShares(for: accountID) {
+            guard ledger.contains(share.id) else {
+                waiting.append(share)
+                continue
+            }
+            // Taken in before the app stopped, or delivered twice: known by its ID alone.
+            if persistLedger() { container.removeSealedShare(ifMatching: share) }
+            report.alreadyTakenIn.append(share.id)
+        }
+        guard !waiting.isEmpty else { return }
+        // The key is read for this pass and dropped with it.
+        guard mayWrite, let open = await reader.opener(repository) else {
+            report.stoppedEarly = true
+            return
+        }
+        var opened: [(share: SealedShare, command: ExtensionCommand)] = []
+        for share in waiting {
+            if let command = open(share) {
+                opened.append((share: share, command: command))
+            } else {
+                report.unopened.append(share.id)
+            }
+        }
+        opened.sort { ($0.command.issuedAt, $0.command.id) < ($1.command.issuedAt, $1.command.id) }
+        for (share, command) in opened {
+            guard !container.isRetired(accountID) else { return }
+            // Locked, or another account opened, while this pass ran: nothing more is stored.
+            guard await reader.isUnlocked(repository), !isClosed else {
+                report.stoppedEarly = true
+                return
+            }
+            let outcome = await perform(command)
+            guard !container.isRetired(accountID) else { return }
+            if isClosed, outcome != .stored {
+                report.stoppedEarly = true
+                return
+            }
+            switch outcome {
+            case .stored, .nothingToDo:
+                // No suspension from here to the removal, as for the plain queue.
+                ledger.record(command.id, at: now())
+                if persistLedger() { container.removeSealedShare(ifMatching: share) }
+                if outcome == .stored {
+                    report.stored.append(command.id)
+                } else {
+                    report.alreadyTakenIn.append(command.id)
+                }
+            case .needsEditing:
+                report.needsEditing.append(command.id)
+            case .refused:
+                container.removeSealedShare(ifMatching: share)
+                report.dropped.append(command.id)
+            case .notStored, .partiallyStored:
+                report.stoppedEarly = true
+                return
+            }
+        }
+    }
+
+    /// The most bytes a shared title or note may take: an encrypted account's grow when they are
+    /// sent, and one that is too large would hold back all its other changes.
+    private var maximumTextBytes: Int {
+        sealedShares == nil ? SyncValueSize.maximumBytes : SyncValueSize.maximumBytesBeforeEncryption
+    }
+
     /// Reads the ledger file again when it could not be read before.
     /// - Returns: `false` while it still cannot be read.
     private func readLedgerIfNeeded() -> Bool {
@@ -333,14 +425,29 @@ public actor ExtensionCommandIntake {
             do {
                 // Created by an earlier intake (the ID was generated in the extension).
                 if try await repository.currentTask(taskID) != nil { return .nothingToDo }
-                if command.source == .share, !draft.fieldsTooLongToSync.isEmpty { return .needsEditing }
+                // Created then and out of sight since: deleted by the user, or purged. Outcomes
+                // are kept for a while only; the repository itself refuses to create a task that
+                // it still holds as deleted (`taskAlreadyExists`).
+                switch try await repository.commandSyncStateSnapshot(command.id) {
+                case .pending, .sent, .confirmed, .failed, .cancelled: return .nothingToDo
+                // Refused by the server: the share may be all that is left of its text.
+                case .unknown, .rejected: break
+                }
+                if command.source == .share, !draft.fieldsTooLongToSync(maximumBytes: maximumTextBytes).isEmpty {
+                    return .needsEditing
+                }
                 guard draft.canSave else { return .refused }
                 let task = TaskItem(draft: draft, id: taskID, createdAt: command.issuedAt)
+                // The duplicate check can suspend across a lock or account switch.
+                if let sealedShares, !(await sealedShares.isUnlocked(repository)) { return .notStored }
                 guard mayWrite else { return .notStored }
                 try await repository.perform(.create(id: command.id, task: task))
                 return .stored
             } catch CommandError.taskAlreadyExists(_) {
                 return .nothingToDo
+            } catch CommandError.unsupported(_, _) where sealedShares != nil {
+                // A text the encrypted transport refuses: kept, never thrown away unseen.
+                return .needsEditing
             } catch is CommandError {
                 return .refused
             } catch {

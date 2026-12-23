@@ -17,6 +17,8 @@ public struct RambleTarget: Identifiable, Hashable, Sendable {
 /// - **Speaking** (``record()``) asks for the microphone only after the sheet has explained it.
 ///   ``stopRecording()`` keeps what was heard, ``cancelRecording()`` drops it. Transcribed on the
 ///   device; the audio is never kept. Without the microphone or the language, typing stays.
+/// - **The microphone** is on only while the app is in front (``setInFront(_:)``) and the account
+///   is open, and for one recording at a time. ``pause()`` turns it off and keeps the words.
 /// - **The note** (``transcript``) is only in this model: not stored, not logged, not sent.
 /// - **Proposing** (``propose(usingModel:)``) reads the note and the account's project names and
 ///   writes nothing. Without a model, or when it fails or takes longer than ``modelTime``, the
@@ -97,6 +99,8 @@ public final class RambleModel: Identifiable {
     public static let maximumRecording: Duration = .seconds(300)
     /// How long the last words may take after the microphone is off.
     static let finishingTime: Duration = .seconds(10)
+    /// How long a new recording waits for an earlier one's microphone to go off.
+    static let handoverTime: Duration = .seconds(10)
     /// How long the model may take. docs/design.md expects 7 to 12 seconds; a long note on a busy
     /// or older device gets several times that.
     static let modelTime: Duration = .seconds(45)
@@ -160,6 +164,11 @@ public final class RambleModel: Identifiable {
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var recording: RambleSpeech.Recording?
     @ObservationIgnored private var recordingLimit: Task<Void, Never>?
+    @ObservationIgnored private var isInFront = true
+    /// The microphone is being turned on: permission and speech model are there.
+    @ObservationIgnored private var isStarting = false
+    /// Finished when the app is in front again, for a recording that waits for it.
+    @ObservationIgnored private var frontReturned: AsyncStream<Void>.Continuation?
     /// Where cancelling a recording or a proposal goes back to.
     @ObservationIgnored private var stageBefore: Stage = .start
     /// Counts the recordings and proposals, so what a cancelled one still says is dropped.
@@ -239,7 +248,7 @@ public final class RambleModel: Identifiable {
     /// - Returns: The running task, for tests.
     @discardableResult
     public func record() -> Task<Void, Never>? {
-        guard canRecord, let language else { return nil }
+        guard canRecord, isAccountOpen, let language else { return nil }
         stageBefore = stage
         stage = .preparing
         speechProblem = nil
@@ -266,16 +275,25 @@ public final class RambleModel: Identifiable {
         }
         guard run == self.run else { return }
         readiness = .ready
+        // Getting the speech model can take minutes, and the system's question takes the front
+        // on the Mac: the microphone waits until the user is back.
+        await waitUntilInFront()
+        guard run == self.run else { return }
+        guard isAccountOpen else { return cancelRecording() }
+        isStarting = true
         let recording: RambleSpeech.Recording
         do {
-            recording = try await speech.start(language)
+            recording = try await speech.record(in: language, waiting: Self.handoverTime, sleep: sleep)
         } catch {
             guard run == self.run else { return }
             return endRecording(.recordingFailed)
         }
         // Cancelled while the microphone was turned on: off again.
         guard run == self.run else { return await recording.cancel() }
+        isStarting = false
         self.recording = recording
+        // The account began to close while the microphone was turned on.
+        guard isAccountOpen else { return cancelRecording() }
         recordingStart = now()
         stage = .recording
         limit(Self.maximumRecording) { $0.stopRecording() }
@@ -294,7 +312,9 @@ public final class RambleModel: Identifiable {
             problem = .recordingFailed
         }
         guard run == self.run else { return }
-        if problem != nil {
+        // The transcriber can finish normally on its own. Stop capture even if the
+        // person never pressed Stop, keeping the words it delivered before finishing.
+        if problem != nil || stage == .recording {
             await recording.cancel()
             guard run == self.run else { return }
         }
@@ -309,10 +329,16 @@ public final class RambleModel: Identifiable {
         limit(Self.finishingTime) { model in
             model.run += 1
             model.work?.cancel()
-            Task { await recording.cancel() }
+            Self.turnOff(recording.cancel)
             model.endRecording(nil)
         }
-        Task { await recording.stop() }
+        Self.turnOff(recording.stop)
+    }
+
+    /// Runs a recording's Stop or Cancel off the main actor: the microphone doesn't stay on while
+    /// the window is busy closing.
+    private static func turnOff(_ end: @escaping @Sendable () async -> Void) {
+        Task.detached(priority: .userInitiated) { await end() }
     }
 
     /// Turns the microphone off and drops what was heard. The note stays as it was.
@@ -320,17 +346,42 @@ public final class RambleModel: Identifiable {
         guard [.preparing, .recording, .finishing].contains(stage) else { return }
         run += 1
         work?.cancel()
-        if let recording { Task { await recording.cancel() } }
+        if let recording { Self.turnOff(recording.cancel) }
         clearRecording()
         stage = stageBefore
     }
 
-    /// The app goes to the background, where it must not listen.
+    /// The app goes to the background, the device is locked or sleeps, or the account is being
+    /// closed: it must not listen.
     public func pause() {
         if stage == .recording {
             stopRecording()
         } else if stage == .preparing {
             cancelRecording()
+        }
+    }
+
+    /// Whether the app is the one in front. When it no longer is, a recording stops and keeps its
+    /// words. One that waits for the permission or the speech model goes on once the app is back,
+    /// because the system's question takes the front too.
+    public func setInFront(_ isInFront: Bool) {
+        self.isInFront = isInFront
+        if isInFront {
+            frontReturned?.finish()
+            frontReturned = nil
+        } else if stage == .recording {
+            stopRecording()
+        } else if isStarting {
+            cancelRecording()
+        }
+    }
+
+    /// Returns when the app is in front, or when the recording that waits was cancelled.
+    private func waitUntilInFront() async {
+        while !isInFront, !Task.isCancelled {
+            let (front, returned) = AsyncStream.makeStream(of: Void.self)
+            frontReturned = returned
+            for await _ in front {}
         }
     }
 
@@ -350,6 +401,7 @@ public final class RambleModel: Identifiable {
         recordingLimit = nil
         recording = nil
         recordingStart = nil
+        isStarting = false
         work = nil
         (heard, guess) = ("", "")
     }
@@ -408,8 +460,10 @@ public final class RambleModel: Identifiable {
     private func propose(for text: String, usingModel: Bool, run: Int) async {
         // Stopped before it began: the model isn't asked.
         guard run == self.run else { return }
-        guard let place = try? await currentPlace() else {
-            guard run == self.run else { return }
+        let found = try? await currentPlace()
+        // Stopped, or the sheet closed, while the projects were read: the model isn't asked either.
+        guard run == self.run else { return }
+        guard let place = found else {
             work = nil
             stage = stageBefore
             problem = .notChecked

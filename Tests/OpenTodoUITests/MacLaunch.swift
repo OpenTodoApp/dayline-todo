@@ -94,6 +94,44 @@ extension XCUIApplication {
 }
 
 extension XCTestCase {
+    /// View › Favorites › Launch of `server` with key presses only. Favorites have no shortcut of
+    /// their own, so without the sidebar the way there is ⌃F2, the system's "Move focus to the
+    /// menu bar". Each step waits for the highlight, so Return runs no other command.
+    ///
+    /// Also for tests that only need the other server. With the pointer, `hover()` on Favorites
+    /// doesn't say whether its submenu opened, and the row in it `exists` while it is closed.
+    /// `click()` on that row then waits for a menu that never opens, three times 10 s.
+    @MainActor
+    func openFavoriteFromMenuBar(
+        on server: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        func waitForHighlight(_ item: XCUIElement, _ what: String) {
+            waitUntil(what, in: app, file: file, line: line) { item.exists && item.isSelected }
+        }
+        let menus = app.menuBars.menuBarItems
+        // F2 (`NSF2FunctionKey`). A keyboard sets fn with every function key, and the system's
+        // shortcut is stored with it.
+        app.pressKey("\u{F705}", modifierFlags: [.control, .function])
+        waitForHighlight(
+            menus["Apple"].firstMatch,
+            "⌃F2 goes to the menu bar (System Settings › Keyboard › Keyboard Shortcuts › Keyboard)")
+        // Dayline, File, Edit, View
+        for _ in 0..<4 { app.pressKey(.rightArrow, modifierFlags: []) }
+        waitForHighlight(menus["View"].firstMatch, "→ goes on to View")
+
+        app.pressKey(.downArrow, modifierFlags: [])  // Opens the menu.
+        app.pressKey("f", modifierFlags: [])
+        waitForHighlight(app.menuItems["Favorites"].firstMatch, "F goes to Favorites in the open menu")
+        app.pressKey(.rightArrow, modifierFlags: [])
+        // The fixture pins Alpha's project first.
+        waitForHighlight(app.menuItems["Launch · Alpha"].firstMatch, "→ opens Favorites on its first row")
+        if server != "Alpha" {
+            app.pressKey(.downArrow, modifierFlags: [])
+            waitForHighlight(app.menuItems["Launch · " + server].firstMatch, "↓ goes on to \(server)")
+        }
+        app.pressKey(.return, modifierFlags: [])
+    }
+
     /// Drags `window` below an alert of the system that covers part of it; does nothing
     /// without one.
     ///

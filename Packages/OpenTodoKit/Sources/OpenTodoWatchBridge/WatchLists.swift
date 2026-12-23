@@ -178,6 +178,19 @@ public struct WatchLists: Hashable, Sendable, Codable {
         lists.first { $0.id == id }
     }
 
+    /// The lists each task is in, with its day there.
+    var places: [TaskID: [WatchListRow.Place]] {
+        var places: [TaskID: [WatchListRow.Place]] = [:]
+        for list in lists {
+            for group in list.groups {
+                for id in group.taskIDs {
+                    places[id, default: []].append(WatchListRow.Place(list: list.id, day: group.day))
+                }
+            }
+        }
+        return places
+    }
+
     /// Drops the tasks no list names, and repeated ones.
     private mutating func keepListedTasks() {
         var listed = Set(lists.flatMap(\.groups).flatMap(\.taskIDs))

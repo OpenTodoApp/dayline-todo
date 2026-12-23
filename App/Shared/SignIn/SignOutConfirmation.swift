@@ -15,9 +15,9 @@ extension View {
 
     /// Asks before signing out while `gate` has a pending sign-out request. When
     /// changes have not been sent yet, the question says how many are lost and the
-    /// button says so too. The sign-out button uses destructive styling. When something was
-    /// saved meanwhile that the question did not count, confirming shows it again with the
-    /// new count instead of signing out (audit 1).
+    /// button says so too. The sign-out button uses destructive styling. When more would be
+    /// lost by then than the question said (an edit in another window, a save from Share or a
+    /// widget), confirming shows it again with the new count instead of signing out (audit 1).
     func signOutConfirmation(_ gate: SignInGateModel) -> some View {
         modifier(SignOutConfirmation(gate: gate))
     }
@@ -42,7 +42,7 @@ struct SignOutConfirmation: ViewModifier {
             presenting: presented
         ) { request in
             Button(role: .destructive) {
-                gate.confirmSignOut(request)
+                Task { await gate.recountAndConfirmSignOut(request) }
             } label: {
                 if request.warnsAboutUnsentChanges {
                     Text("Sign Out and Discard Changes", tableName: "SignIn")

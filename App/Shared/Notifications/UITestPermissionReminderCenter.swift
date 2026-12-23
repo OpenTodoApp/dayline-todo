@@ -17,6 +17,8 @@ struct UITestPermissionReminderCenter: ReminderNotificationCenter {
         UserDefaults.standard.bool(forKey: "OpenTodoStubPermissions")
     }
 
+    func adoptEarlierReminders() async -> Bool { await wrapped.adoptEarlierReminders() }
+
     func pendingReminders() async -> [PendingReminderNotification] { await wrapped.pendingReminders() }
 
     func pendingReminderSchedule() async -> (

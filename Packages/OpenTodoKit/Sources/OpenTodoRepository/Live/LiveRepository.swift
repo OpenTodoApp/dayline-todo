@@ -145,6 +145,11 @@ public actor LiveRepository: Repository {
         var carried: [Command] = []
         /// Binds undo to the destination of a confirmed shared change.
         var textDestination: (project: ProjectID, owner: String)?
+        /// `command` is a confirmed deletion of a shared task, the undo of one or its redo
+        /// (issue #81). Bringing the task back and deleting it again each ask the user, unless
+        /// the command before is still unsent and can be dropped here. The redo is never taken
+        /// for ``SharedCreationUndo``, which deletes only the user's own new task unasked.
+        var isSharedDeletion = false
         /// A command that is never undone without a confirmation: the deletion that took
         /// back an attempted confirmed shared creation or one of its restores
         /// (``SharedCreationUndo``). Its undo goes through ``confirmsRedoOf``.
@@ -234,6 +239,9 @@ public actor LiveRepository: Repository {
     /// Structure changes (issue #320) and their undos performed in this session, with
     /// the field writes each made (LiveRepository+Structure.swift).
     var structureSteps: [CommandID: StructureStep] = [:]
+    /// A move between two shared projects of an encrypted account, or its undo, is being
+    /// performed (issue #81, LiveRepository+SharedProjectMove.swift).
+    var isMovingBetweenSharedProjects = false
     /// Occurrence actions whose request failed without an answer, by the action's ID, for
     /// Retry (issue #223): the first attempt may have been applied.
     var occurrenceAttempts: [CommandID: OccurrenceAttempt] = [:]
@@ -246,6 +254,9 @@ public actor LiveRepository: Repository {
     /// The occurrence records that got their series' text in this session of an encrypted
     /// account (issue #81, LiveRepository+EncryptedOccurrences.swift).
     var filledOccurrences: Set<TaskID> = []
+    /// The occurrence actions the user approved in this session for a series in a shared project
+    /// of an encrypted account (issue #81, LiveRepository+SharedOccurrences.swift).
+    var sharedOccurrences: [CommandID: SharedOccurrenceApproval] = [:]
     /// Sends occurrence actions; `nil` refuses them (tests of other parts).
     let occurrences: (any OccurrenceTransport)?
     /// Sends place searches (issue #93); `nil` answers ``PlaceSearchError/unavailable``.
@@ -276,8 +287,8 @@ public actor LiveRepository: Repository {
     let workspaceDirectory = LastRead<[Workspace]>(empty: []) { try WorkspaceDirectory.read($0) }
     let teamDirectory = LastRead<[ProjectMembership]>(empty: []) { try TeamDirectory.read($0) }
     /// Signals a dismissed purge notice to ``purgedUnsentChanges()`` (issue #299), a
-    /// dismissed warning to ``restoreAccessNotice()`` (issue #81) and a discarded refusal to
-    /// ``refusedStructureChanges()`` (issue #26).
+    /// dismissed warning to ``restoreAccessNotice()`` or ``stoppedMoveNotice()`` (issue #81) and
+    /// a discarded refusal to ``refusedStructureChanges()`` (issue #26).
     private let noticeDismissals = ChangeSignal()
     /// Signals a choice about links to other apps to ``appLinks()`` (issue #120): kept in
     /// `sync_meta`, which no store observation reports.
@@ -381,6 +392,9 @@ public actor LiveRepository: Repository {
             guard !Task.isCancelled else { return }
             // Issue #81: records the server wrote for an encrypted account have no text yet.
             await self?.fillOccurrencesAfterPull()
+            #if canImport(CryptoKit)
+            await self?.fillSharedOccurrencesAfterPull()
+            #endif
             // Issue #223: after every pull, a series that stands on a recorded date moves on.
             await self?.repairSeriesAfterPull()
         }
@@ -1076,15 +1090,28 @@ public actor LiveRepository: Repository {
     }
 
     /// The warning about shared projects lost in a server restore (``RestoreAccessLoss``,
-    /// issue #81), read after every sync activity and every dismissal, without repeats. A
-    /// failed read changes nothing.
+    /// issue #81).
     public nonisolated func restoreAccessNotice() -> AsyncStream<RestoreAccessNotice?> {
+        storedNotice { tx in try RestoreAccessLoss.notice(tx) }
+    }
+
+    /// The notice about a move between shared projects that was stopped (``StoppedMoves``,
+    /// issue #81).
+    public nonisolated func stoppedMoveNotice() -> AsyncStream<StoppedMoveNotice?> {
+        storedNotice { tx in try StoppedMoves.notice(tx) }
+    }
+
+    /// What `current` finds in the store, read after every sync activity and every dismissal,
+    /// without repeats. A failed read changes nothing.
+    private nonisolated func storedNotice<Notice: Equatable & Sendable>(
+        _ current: @escaping @Sendable (any LocalStoreTransaction) throws -> Notice?
+    ) -> AsyncStream<Notice?> {
         let store = store
         let activity = syncEngine.activity()
         let dismissals = noticeDismissals.stream()
         let (events, eventSink) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
         let (stream, continuation) = AsyncStream.makeStream(
-            of: RestoreAccessNotice?.self, bufferingPolicy: .bufferingNewest(1))
+            of: Notice?.self, bufferingPolicy: .bufferingNewest(1))
         let forwarding = Task {
             await withDiscardingTaskGroup { group in
                 group.addTask { for await _ in activity { eventSink.yield() } }
@@ -1095,7 +1122,7 @@ public actor LiveRepository: Repository {
         let task = Task {
             for await _ in events {
                 do {
-                    let notice = try await store.read { tx in try RestoreAccessLoss.notice(tx) }
+                    let notice = try await store.read { tx in try current(tx) }
                     continuation.yield(notice)
                 } catch {
                     continue
@@ -1113,6 +1140,12 @@ public actor LiveRepository: Repository {
     /// Clears the warning of ``restoreAccessNotice()``: the user has seen it.
     public func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async {
         _ = try? await store.write { tx in try RestoreAccessLoss.dismiss(id, in: tx) }
+        noticeDismissals.signal()
+    }
+
+    /// Clears the notice of ``stoppedMoveNotice()``: the user has seen it.
+    public func dismissStoppedMoveNotice(_ id: StoppedMoveNotice.ID) async {
+        _ = try? await store.write { tx in try StoppedMoves.dismiss(id, in: tx) }
         noticeDismissals.signal()
     }
 
@@ -1279,6 +1312,10 @@ public actor LiveRepository: Repository {
             // this final check in the same transaction as the outbox write.
             switch command {
             case let .create(_, task):
+                // Undo and the Trash bring a deleted task back, and neither comes this way. A
+                // create over a deleted task was delivered again, such as a share the intake
+                // could not note as taken in (issue #81): the task stays deleted.
+                if current?.isDeleted == true { throw CommandError.taskAlreadyExists(task.id) }
                 // Without an approval the encrypted shared outbox cannot authorize a parent
                 // relationship. Refuse the entire write before a child can block the rest of
                 // the queue. An approval checks every parent again when it is recorded below.
@@ -1330,16 +1367,22 @@ public actor LiveRepository: Repository {
                 // Undo may need to recreate the task after a purge. Keep its full
                 // stored contents even when the list supplied a projected row.
                 fullTask.deletedAt = deleted.deletedAt
+                #if canImport(CryptoKit)
+                // The undo of a confirmed deletion takes back exactly this one, by its time.
+                if approval != nil, fullTask.deletedAt == nil { fullTask.deletedAt = now }
+                #endif
                 resolved = .delete(id: id, task: fullTask)
             } else {
                 resolved = command.resolved(current: current)
             }
             let plan = try Self.plan(resolved, now: now, calendar: calendar, carry: .derive, in: tx)
             #if canImport(CryptoKit)
+            if approval != nil { try SharedTextApproval.refuseCarried(plan.carried, of: resolved) }
             let change = SharedTextApproval.Change(
                 command: resolved, previous: current, updated: plan.updated,
                 previousComment: try resolved.commentID.flatMap { try tx.comment($0) },
                 updatedComment: plan.comments.first, ops: plan.ops)
+            try approval?.validate(change, in: tx)
             let approved: Set<EntityRef> = approval == nil ? [] : [change.entity]
             #else
             let approved: Set<EntityRef> = []
@@ -1359,6 +1402,7 @@ public actor LiveRepository: Repository {
         #if canImport(CryptoKit)
         if let request = approval?.confirmed {
             log[command.id]?.textDestination = (request.destinationProjectID, request.ownerID)
+            log[command.id]?.isSharedDeletion = resolved.kind == .delete
         }
         #endif
         await syncEngine.trigger(.localChange)
@@ -1544,13 +1588,15 @@ public actor LiveRepository: Repository {
                 attempted = try await !store.read({ try Self.canCancel(original, in: $0) })
             }
             if let destination = entry.textDestination, attempted {
-                if disclosureGate != nil, SharedCreationUndo.covers(original, inverse: inverse) {
+                if disclosureGate != nil, !entry.isSharedDeletion,
+                    SharedCreationUndo.covers(original, inverse: inverse)
+                {
                     deletesAttemptedCreation = true
                     approval = nil
                 } else {
                     deletesAttemptedCreation = false
                     // Never leave an unapproved delete or restore at the front of the outbox.
-                    guard original.kind != .create, original.kind != .delete else {
+                    guard entry.isSharedDeletion || (original.kind != .create && original.kind != .delete) else {
                         throw SharedDisclosureError.inverseUnsupported
                     }
                     guard
@@ -1628,6 +1674,7 @@ public actor LiveRepository: Repository {
                         updated: plan.updated,
                         previousComment: try inverse.commentID.flatMap { try tx.comment($0) },
                         updatedComment: plan.comments.first, ops: plan.ops)
+                    try approval?.validate(change, in: tx)
                     let approved: Set<EntityRef> =
                         approval == nil && !deletesAttemptedCreation ? [] : [change.entity]
                     #else
@@ -1666,6 +1713,7 @@ public actor LiveRepository: Repository {
         }
         log[inverse.id] = LogEntry(
             command: keepingLoggedNotes(inverse), carried: carried, textDestination: entry.textDestination,
+            isSharedDeletion: entry.isSharedDeletion,
             refusesUndo: restore != nil, confirmsRedoOf: restore,
             creationChain: restore == nil ? [] : chain + [inverse.id])
         await syncEngine.trigger(.localChange)
@@ -1859,7 +1907,7 @@ public actor LiveRepository: Repository {
             let current = try WriteSafety.current(original.taskID, in: tx),
             let restored = try? inverse.apply(to: current, at: now)
         else { return false }
-        return TaskField.allCases.allSatisfy { $0.value(of: restored) == $0.value(of: current) }
+        return SharedTextApproval.hasSameContent(restored, current)
     }
     #endif
 

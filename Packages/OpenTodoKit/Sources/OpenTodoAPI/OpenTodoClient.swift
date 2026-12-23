@@ -339,10 +339,10 @@ public final class OpenTodoClient: Sendable {
 
     /// Validate the exact bytes that will be sent, before authentication or retries.
     package func sync(
-        _ request: SyncRequest, validateBodySize: @Sendable (Int) throws -> Void
+        _ request: SyncRequest, validateBodySize: @Sendable (Int) async throws -> Void
     ) async throws -> SyncResponse {
         let body = try Self.encode(request)
-        try validateBodySize(body.count)
+        try await validateBodySize(body.count)
         return try await send(
             Endpoint(
                 method: .post, path: "/api/v1/sync", body: body, safeToRetry: true,

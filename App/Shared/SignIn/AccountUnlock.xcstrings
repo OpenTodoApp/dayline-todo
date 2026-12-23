@@ -1,6 +1,107 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Some note text would be left behind. Open the task and its subtasks in the OpenTodo web app, then sync before moving them." : {
+      "comment" : "An unmerged note addition would not be copied to the other shared project. The move did not start.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيبقى جزء من الملاحظات في المشروع الأصلي. افتح المهمة ومهامها الفرعية في تطبيق الويب OpenTodo، ثم قم بالمزامنة قبل نقلها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil der Notizen würde zurückbleiben. Öffne die Aufgabe und ihre Unteraufgaben in der OpenTodo-Web-App und synchronisiere sie vor dem Verschieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some note text would be left behind. Open the task and its subtasks in the OpenTodo web app, then sync before moving them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de las notas se quedaría atrás. Abre la tarea y sus subtareas en la app web de OpenTodo y sincroniza antes de moverlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie des notes resterait dans le projet d’origine. Ouvrez la tâche et ses sous-tâches dans l’app web OpenTodo, puis synchronisez-les avant de les déplacer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट्स का कुछ हिस्सा पीछे छूट जाएगा। OpenTodo वेब ऐप में टास्क और उसके सबटास्क खोलें और उन्हें ले जाने से पहले सिंक करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte delle note rimarrebbe nel vecchio progetto. Apri l’attività e le sue sottoattività nell’app web di OpenTodo e sincronizza prima di spostarle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモの一部が元のプロジェクトに残ります。OpenTodo の Web アプリでタスクとサブタスクを開き、同期してから移動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모 일부가 기존 프로젝트에 남습니다. OpenTodo 웹 앱에서 작업과 하위 작업을 열고 동기화한 후 이동하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een deel van de notities zou achterblijven. Open de taak en de subtaken in de OpenTodo-webapp en synchroniseer ze voordat je ze verplaatst."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Część notatek pozostałaby w poprzednim projekcie. Otwórz zadanie i jego podzadania w aplikacji internetowej OpenTodo i zsynchronizuj je przed przeniesieniem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte das notas ficaria no projeto original. Abra a tarefa e as subtarefas no app web do OpenTodo e sincronize antes de movê-las."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часть заметок останется в исходном проекте. Откройте задачу и её подзадачи в веб-приложении OpenTodo и выполните синхронизацию перед перемещением."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notların bir kısmı eski projede kalacak. Görevi ve alt görevlerini OpenTodo web uygulamasında açın ve taşımadan önce eşzamanlayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分备注会留在原项目中。请在 OpenTodo 网页版中打开任务及其子任务，同步后再移动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分附註會留在原專案中。請在 OpenTodo 網頁 App中打開任務及其子任務，同步後再移動。"
+          }
+        }
+      }
+    },
     "Review Unsynced Edit" : {
       "comment" : "Discard one unsynced oversized private task field to resume encrypted sync (development only, issue #81).",
       "localizations" : {
@@ -4849,6 +4950,107 @@
         }
       }
     },
+    "This changes the whole repeating task, not just one date." : {
+      "comment" : "Encrypted sync: in the question before a shared repeating task gets a new date or repeat rule, or stops repeating (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يغيّر هذا المهمة المتكررة بأكملها، وليس تاريخًا واحدًا فقط."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ändert die gesamte wiederkehrende Aufgabe, nicht nur einen Termin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changes the whole repeating task, not just one date."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cambia toda la tarea repetitiva, no solo una fecha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela modifie toute la tâche récurrente, pas seulement une date."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे दोहराया जाने वाला पूरा कार्य बदलता है, केवल एक तिथि नहीं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo cambia l’intera attività ripetuta, non solo una data."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回分だけでなく、繰り返しタスク全体が変更されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 날짜만이 아니라 반복 할 일 전체가 변경됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit wijzigt de hele herhalende taak, niet slechts één datum."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zmienia całe powtarzane zadanie, a nie tylko jedną datę."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso altera toda a tarefa recorrente, não apenas uma data."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это изменит всю повторяющуюся задачу, а не только одну дату."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, yalnızca bir tarihi değil, yinelenen görevin tamamını değiştirir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会更改整个重复任务，而不只是其中一个日期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會變更整個重複任務，而不只是其中一個日期。"
+          }
+        }
+      }
+    },
     "The comment is deleted for every project member." : {
       "comment" : "Encrypted sync: under a comment on a shared task, before it is deleted.",
       "localizations" : {
@@ -4950,6 +5152,309 @@
         }
       }
     },
+    "The task is deleted for every project member." : {
+      "comment" : "Encrypted sync: under a shared task, before it is deleted.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُحذف المهمة لجميع أعضاء المشروع."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task is deleted for every project member."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe wird für alle Projektmitglieder gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarea se elimina para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche est supprimée pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य प्रोजेक्ट के सभी सदस्यों के लिए हटा दिया जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività viene eliminata per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクはプロジェクトのすべてのメンバーから削除されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일이 모든 프로젝트 구성원에게서 삭제됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak wordt voor alle projectleden verwijderd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie zostanie usunięte dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa é apagada para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача удаляется для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev tüm proje üyeleri için silinir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务将为所有项目成员删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任務將為所有專案成員刪除。"
+          }
+        }
+      }
+    },
+    "The task gets a new place in the project for every project member." : {
+      "comment" : "Encrypted sync: under a shared task, before its order or its section in the project changes.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحصل المهمة على مكان جديد في المشروع لجميع أعضاء المشروع."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task gets a new place in the project for every project member."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe bekommt für alle Projektmitglieder einen neuen Platz im Projekt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarea cambia de lugar en el proyecto para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche change de place dans le projet pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट के सभी सदस्यों के लिए प्रोजेक्ट में कार्य की जगह बदल जाती है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività cambia posto nel progetto per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトのすべてのメンバーに対して、プロジェクト内のタスクの位置が変わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 프로젝트 구성원에게 프로젝트에서 할 일의 위치가 바뀝니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak krijgt voor alle projectleden een nieuwe plek in het project."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie zmieni miejsce w projekcie dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa muda de lugar no projeto para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача получит новое место в проекте для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevin projedeki yeri tüm proje üyeleri için değişir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任务在项目中的位置将为所有项目成员更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此任務在專案中的位置將為所有專案成員變更。"
+          }
+        }
+      }
+    },
+    "Delete shared task?" : {
+      "comment" : "Encrypted sync: title of the question before a task of a shared project is deleted.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد حذف المهمة المشتركة؟"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete shared task?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geteilte Aufgabe löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar la tarea compartida?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la tâche partagée ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किया गया कार्य हटाएँ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare l’attività condivisa?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有タスクを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 할 일을 삭제하시겠습니까?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedeelde taak verwijderen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć udostępnione zadanie?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar a tarefa compartilhada?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить общую задачу?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan görev silinsin mi?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除共享任务？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要刪除共享任務嗎？"
+          }
+        }
+      }
+    },
     "Parent task" : {
       "comment" : "Encrypted sync: the task a new shared subtask goes under.",
       "localizations" : {
@@ -5047,6 +5552,410 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上層任務"
+          }
+        }
+      }
+    },
+    "Previous parent task" : {
+      "comment" : "Encrypted sync: the task a shared subtask was under before it is moved, or None.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة الرئيسية السابقة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous parent task"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisherige übergeordnete Aufgabe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarea principal anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tâche parente précédente"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला मूल कार्य"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività principale precedente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前の親タスク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 상위 할 일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorige bovenliggende taak"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzednie zadanie nadrzędne"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarefa principal anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежняя родительская задача"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki üst görev"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的父任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先前的上層任務"
+          }
+        }
+      }
+    },
+    "Previous shared project" : {
+      "comment" : "Encrypted sync: the shared project a task leaves for another shared project.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشروع المشترك السابق"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous shared project"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisheriges geteiltes Projekt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto compartido anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet partagé précédent"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला शेयर किया गया प्रोजेक्ट"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetto condiviso precedente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前の共有プロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 공유 프로젝트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorig gedeeld project"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzedni wspólny projekt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeto compartilhado anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежний общий проект"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki paylaşılan proje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的共享项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先前的共享專案"
+          }
+        }
+      }
+    },
+    "Once the server has accepted the tasks in the new project, Dayline deletes them from the previous project for all its members. Comments, reminders and locations are not moved." : {
+      "comment" : "Encrypted sync: before tasks move from one shared project to another. Also shown for the undo, in the other direction.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد أن يقبل الخادم المهام في المشروع الجديد، يحذفها Dayline من المشروع السابق لجميع أعضائه. لا تُنقل التعليقات والتذكيرات والمواقع."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once the server has accepted the tasks in the new project, Dayline deletes them from the previous project for all its members. Comments, reminders and locations are not moved."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobald der Server die Aufgaben im neuen Projekt angenommen hat, löscht Dayline sie im bisherigen Projekt für alle Mitglieder. Kommentare, Erinnerungen und Orte werden nicht verschoben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando el servidor ha aceptado las tareas en el proyecto nuevo, Dayline las elimina del proyecto anterior para todos sus miembros. Los comentarios, recordatorios y lugares no se mueven."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois que le serveur a accepté les tâches dans le nouveau projet, Dayline les supprime du projet précédent pour tous ses membres. Les commentaires, les rappels et les lieux ne sont pas déplacés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब सर्वर नए प्रोजेक्ट में कार्यों को स्वीकार कर लेता है, तब Dayline उन्हें पिछले प्रोजेक्ट से उसके सभी सदस्यों के लिए हटा देता है। टिप्पणियाँ, रिमाइंडर और लोकेशन साथ नहीं जाते।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando il server ha accettato le attività nel nuovo progetto, Dayline le elimina dal progetto precedente per tutti i suoi membri. Commenti, promemoria e luoghi non vengono spostati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバが新しいプロジェクトでタスクを受け付けると、Dayline は以前のプロジェクトのすべてのメンバーからタスクを削除します。コメント、リマインダー、場所は移動されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 새 프로젝트의 할 일을 수락하면 Dayline이 이전 프로젝트의 모든 구성원에게서 해당 할 일을 삭제합니다. 댓글, 미리 알림, 위치는 이동되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zodra de server de taken in het nieuwe project heeft geaccepteerd, verwijdert Dayline ze voor alle leden uit het vorige project. Reacties, herinneringen en locaties worden niet verplaatst."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy serwer przyjmie zadania w nowym projekcie, Dayline usunie je z poprzedniego projektu dla wszystkich jego członków. Komentarze, przypomnienia i miejsca nie są przenoszone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois que o servidor aceita as tarefas no novo projeto, o Dayline as apaga do projeto anterior para todos os membros. Comentários, lembretes e locais não são movidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда сервер примет задачи в новом проекте, Dayline удалит их из прежнего проекта для всех его участников. Комментарии, напоминания и места не переносятся."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu yeni projedeki görevleri kabul ettikten sonra Dayline bunları önceki projeden tüm üyeleri için siler. Yorumlar, hatırlatıcılar ve konumlar taşınmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器接受新项目中的任务后，Dayline 会为之前项目的所有成员将其从该项目中删除。评论、提醒和地点不会移动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器接受新專案中的任務後，Dayline 會為先前專案的所有成員將其從該專案中刪除。留言、提醒和地點不會移動。"
+          }
+        }
+      }
+    },
+    "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again." : {
+      "comment" : "Encrypted sync: a move between two shared projects, or its undo, stopped halfway.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد تكون المهمة في كلا المشروعين. لم يحذف Dayline شيئًا. تحقق من المشروعين قبل المحاولة مجددًا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe ist möglicherweise in beiden Projekten. Dayline hat nichts gelöscht. Prüfe beide Projekte, bevor du es erneut versuchst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es posible que la tarea esté en ambos proyectos. Dayline no ha eliminado nada. Comprueba los dos proyectos antes de volver a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche se trouve peut-être dans les deux projets. Dayline n’a rien supprimé. Vérifiez les deux projets avant de réessayer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो सकता है कि कार्य दोनों प्रोजेक्ट में हो। Dayline ने कुछ भी नहीं हटाया। फिर से कोशिश करने से पहले दोनों प्रोजेक्ट जाँचें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività potrebbe trovarsi in entrambi i progetti. Dayline non ha eliminato nulla. Controlla entrambi i progetti prima di riprovare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクが両方のプロジェクトにある可能性があります。Dayline は何も削除していません。もう一度試す前に、両方のプロジェクトを確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일이 두 프로젝트에 모두 있을 수 있습니다. Dayline은 아무것도 삭제하지 않았습니다. 다시 시도하기 전에 두 프로젝트를 모두 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak staat mogelijk in beide projecten. Dayline heeft niets verwijderd. Controleer beide projecten voordat je het opnieuw probeert."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie może być w obu projektach. Dayline niczego nie usunął. Sprawdź oba projekty, zanim spróbujesz ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa pode estar nos dois projetos. O Dayline não apagou nada. Verifique os dois projetos antes de tentar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможно, задача есть в обоих проектах. Dayline ничего не удалил. Проверьте оба проекта, прежде чем повторить попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev her iki projede de olabilir. Dayline hiçbir şey silmedi. Yeniden denemeden önce iki projeyi de kontrol edin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务可能同时存在于两个项目中。Dayline 没有删除任何内容。请先检查这两个项目，然后再重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務可能同時存在於兩個專案中。Dayline 沒有刪除任何內容。請先檢查這兩個專案，然後再試一次。"
           }
         }
       }
@@ -6259,6 +7168,1521 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline 目前無法在加密帳號中略過此重複任務。請在 OpenTodo 網頁 App 中略過它。"
+          }
+        }
+      }
+    },
+    "This completes only the date shown. The server then moves the task to its next date for all project members, or ends it if this was the last one." : {
+      "comment" : "Encrypted sync: in the question before one date of a shared repeating task is completed. The date is shown above (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُكمل هذا التاريخ المعروض فقط. ثم ينقل الخادم المهمة إلى تاريخها التالي لجميع أعضاء المشروع، أو ينهيها إذا كان هذا آخر تاريخ."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das erledigt nur den angezeigten Termin. Danach verschiebt der Server die Aufgabe für alle Projektmitglieder auf den nächsten Termin oder beendet sie, wenn es der letzte war."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This completes only the date shown. The server then moves the task to its next date for all project members, or ends it if this was the last one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto completa solo la fecha mostrada. Después, el servidor pasa la tarea a su siguiente fecha para todos los miembros del proyecto, o la finaliza si era la última."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela termine uniquement la date affichée. Le serveur déplace ensuite la tâche à sa prochaine date pour tous les membres du projet, ou y met fin si c’était la dernière."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे केवल दिखाई गई तिथि पूरी होती है। इसके बाद सर्वर प्रोजेक्ट के सभी सदस्यों के लिए कार्य को उसकी अगली तिथि पर ले जाता है, या यह आख़िरी तिथि थी तो उसे समाप्त कर देता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo completa solo la data mostrata. Il server sposta poi l’attività alla data successiva per tutti i membri del progetto, oppure la conclude se era l’ultima."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示されている日付の分だけを完了します。その後、サーバがプロジェクトの全メンバーのタスクを次の日付に進めます。最後の回だった場合は、タスクが終了します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시된 날짜만 완료합니다. 그런 다음 서버가 모든 프로젝트 구성원의 할 일을 다음 날짜로 옮기며, 마지막 날짜였다면 할 일을 종료합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit voltooit alleen de getoonde datum. Daarna verplaatst de server de taak voor alle projectleden naar de volgende datum, of beëindigt de taak als dit de laatste was."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To ukończy tylko pokazaną datę. Następnie serwer przeniesie zadanie na kolejną datę dla wszystkich członków projektu albo je zakończy, jeśli była to ostatnia data."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso conclui apenas a data mostrada. Depois, o servidor passa a tarefa para a próxima data para todos os membros do projeto, ou a encerra se esta era a última."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это завершит только показанную дату. Затем сервер перенесет задачу на следующую дату для всех участников проекта или закончит ее, если эта дата была последней."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, yalnızca gösterilen tarihi tamamlar. Ardından sunucu, görevi tüm proje üyeleri için bir sonraki tarihe taşır veya bu son tarihse görevi sonlandırır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这只会完成所显示的日期。随后，服务器会为所有项目成员将任务移到下一个日期；如果这是最后一次，则结束任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這只會完成所顯示的日期。隨後，伺服器會為所有專案成員將任務移到下一個日期；如果這是最後一次，則結束任務。"
+          }
+        }
+      }
+    },
+    "This skips only the date shown. The server then moves the task to its next date for all project members." : {
+      "comment" : "Encrypted sync: in the question before one date of a shared repeating task is skipped. The date is shown above (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتخطى هذا التاريخ المعروض فقط. ثم ينقل الخادم المهمة إلى تاريخها التالي لجميع أعضاء المشروع."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das überspringt nur den angezeigten Termin. Danach verschiebt der Server die Aufgabe für alle Projektmitglieder auf den nächsten Termin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This skips only the date shown. The server then moves the task to its next date for all project members."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto omite solo la fecha mostrada. Después, el servidor pasa la tarea a su siguiente fecha para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela ignore uniquement la date affichée. Le serveur déplace ensuite la tâche à sa prochaine date pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे केवल दिखाई गई तिथि छोड़ी जाती है। इसके बाद सर्वर प्रोजेक्ट के सभी सदस्यों के लिए कार्य को उसकी अगली तिथि पर ले जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo salta solo la data mostrata. Il server sposta poi l’attività alla data successiva per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示されている日付の分だけをスキップします。その後、サーバがプロジェクトの全メンバーのタスクを次の日付に進めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시된 날짜만 건너뜁니다. 그런 다음 서버가 모든 프로젝트 구성원의 할 일을 다음 날짜로 옮깁니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit slaat alleen de getoonde datum over. Daarna verplaatst de server de taak voor alle projectleden naar de volgende datum."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To pominie tylko pokazaną datę. Następnie serwer przeniesie zadanie na kolejną datę dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso pula apenas a data mostrada. Depois, o servidor passa a tarefa para a próxima data para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это пропустит только показанную дату. Затем сервер перенесет задачу на следующую дату для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, yalnızca gösterilen tarihi atlar. Ardından sunucu, görevi tüm proje üyeleri için bir sonraki tarihe taşır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这只会跳过所显示的日期。随后，服务器会为所有项目成员将任务移到下一个日期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這只會略過所顯示的日期。隨後，伺服器會為所有專案成員將任務移到下一個日期。"
+          }
+        }
+      }
+    },
+    "This takes back the last change for all project members. The task returns to the date shown." : {
+      "comment" : "Encrypted sync: in the question before a completed or skipped date of a shared repeating task is undone. The date is shown above (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتراجع هذا عن آخر تغيير لجميع أعضاء المشروع. تعود المهمة إلى التاريخ المعروض."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das macht die letzte Änderung für alle Projektmitglieder rückgängig. Die Aufgabe kehrt zum angezeigten Termin zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This takes back the last change for all project members. The task returns to the date shown."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto deshace el último cambio para todos los miembros del proyecto. La tarea vuelve a la fecha mostrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela annule la dernière modification pour tous les membres du projet. La tâche revient à la date affichée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे प्रोजेक्ट के सभी सदस्यों के लिए पिछला बदलाव वापस लिया जाता है। कार्य दिखाई गई तिथि पर लौट आता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo annulla l’ultima modifica per tutti i membri del progetto. L’attività torna alla data mostrata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトの全メンバーに対して、直前の変更を取り消します。タスクは表示されている日付に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 프로젝트 구성원에 대해 마지막 변경을 취소합니다. 할 일이 표시된 날짜로 돌아갑니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit maakt de laatste wijziging ongedaan voor alle projectleden. De taak keert terug naar de getoonde datum."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To cofnie ostatnią zmianę dla wszystkich członków projektu. Zadanie wróci do pokazanej daty."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso desfaz a última alteração para todos os membros do projeto. A tarefa volta à data mostrada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это отменит последнее изменение для всех участников проекта. Задача вернется к показанной дате."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, son değişikliği tüm proje üyeleri için geri alır. Görev, gösterilen tarihe döner."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会为所有项目成员撤销上一次更改。任务将回到所显示的日期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會為所有專案成員還原上一次變更。任務將回到所顯示的日期。"
+          }
+        }
+      }
+    },
+    "The server can also assign the task to another member." : {
+      "comment" : "Encrypted sync: under the text about completing or skipping one date of a shared repeating task whose members take turns (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للخادم أيضًا تكليف عضو آخر بالمهمة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server kann die Aufgabe dabei auch einem anderen Mitglied zuweisen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server can also assign the task to another member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor también puede asignar la tarea a otro miembro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur peut aussi attribuer la tâche à un autre membre."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वर कार्य को किसी दूसरे सदस्य को असाइन भी कर सकता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il server può anche assegnare l’attività a un altro membro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバがタスクを別のメンバーに割り当てることもあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 할 일을 다른 구성원에게 할당할 수도 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De server kan de taak ook aan een ander lid toewijzen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwer może też przypisać zadanie innemu członkowi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor também pode atribuir a tarefa a outro membro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер также может назначить задачу другому участнику."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu, görevi başka bir üyeye de atayabilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器还可能将任务指派给其他成员。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器也可能將任務指派給其他成員。"
+          }
+        }
+      }
+    },
+    "Project members and the server can read this section’s name without end-to-end encryption." : {
+      "comment" : "Encrypted sync: under a new, renamed or restored section of a shared project, before it is sent.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لأعضاء المشروع والخادم قراءة اسم هذا القسم دون تشفير تام بين الطرفين."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektmitglieder und der Server können den Namen dieses Abschnitts ohne Ende-zu-Ende-Verschlüsselung lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project members and the server can read this section’s name without end-to-end encryption."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los miembros del proyecto y el servidor pueden leer el nombre de esta sección sin cifrado de extremo a extremo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les membres du projet et le serveur peuvent lire le nom de cette section sans chiffrement de bout en bout."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट के सदस्य और सर्वर इस सेक्शन का नाम एंड-टू-एंड एन्क्रिप्शन के बिना पढ़ सकते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I membri del progetto e il server possono leggere il nome di questa sezione senza crittografia end-to-end."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトのメンバーとサーバは、エンドツーエンド暗号化なしでこのセクションの名前を読み取れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 구성원과 서버가 이 섹션의 이름을 종단간 암호화 없이 읽을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projectleden en de server kunnen de naam van deze sectie lezen zonder end-to-end-versleuteling."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Członkowie projektu i serwer mogą czytać nazwę tej sekcji bez szyfrowania end-to-end."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os membros do projeto e o servidor podem ler o nome desta seção sem criptografia de ponta a ponta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники проекта и сервер могут прочитать название этого раздела без сквозного шифрования."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje üyeleri ve sunucu bu bölümün adını uçtan uca şifreleme olmadan okuyabilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目成员和服务器可以在没有端到端加密的情况下读取此分区的名称。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案成員和伺服器可在沒有端對端加密的情況下讀取此區段的名稱。"
+          }
+        }
+      }
+    },
+    "The sections get a new order for every project member." : {
+      "comment" : "Encrypted sync: under a new order of the sections of a shared project, before it is sent.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتغيّر ترتيب الأقسام لجميع أعضاء المشروع."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Abschnitte bekommen für alle Projektmitglieder eine neue Reihenfolge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sections get a new order for every project member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El orden de las secciones cambia para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ordre des sections change pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट के सभी सदस्यों के लिए सेक्शन का क्रम बदल जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ordine delle sezioni cambia per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトのすべてのメンバーに対して、セクションの順序が変わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 프로젝트 구성원에게 섹션의 순서가 바뀝니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De secties krijgen voor alle projectleden een nieuwe volgorde."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolejność sekcji zmieni się dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ordem das seções muda para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порядок разделов изменится для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölümlerin sırası tüm proje üyeleri için değişir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分区的顺序将为所有项目成员更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "區段的順序將為所有專案成員變更。"
+          }
+        }
+      }
+    },
+    "The section is deleted for every project member." : {
+      "comment" : "Encrypted sync: under a section of a shared project, before it is deleted.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُحذف القسم لجميع أعضاء المشروع."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Abschnitt wird für alle Projektmitglieder gelöscht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The section is deleted for every project member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sección se elimina para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La section est supprimée pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेक्शन प्रोजेक्ट के सभी सदस्यों के लिए हटा दिया जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sezione viene eliminata per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セクションはプロジェクトのすべてのメンバーから削除されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "섹션이 모든 프로젝트 구성원에게서 삭제됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De sectie wordt voor alle projectleden verwijderd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekcja zostanie usunięta dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A seção é apagada para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раздел удаляется для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölüm tüm proje üyeleri için silinir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此分区将为所有项目成员删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此區段將為所有專案成員刪除。"
+          }
+        }
+      }
+    },
+    "These tasks go back into the section for every project member." : {
+      "comment" : "Encrypted sync: under the tasks of a deleted section of a shared project, before the section and its tasks come back.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعود هذه المهام إلى القسم لجميع أعضاء المشروع."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Aufgaben kommen für alle Projektmitglieder zurück in den Abschnitt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These tasks go back into the section for every project member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas tareas vuelven a la sección para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces tâches retournent dans la section pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ये कार्य प्रोजेक्ट के सभी सदस्यों के लिए सेक्शन में वापस आ जाते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queste attività tornano nella sezione per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらのタスクは、プロジェクトのすべてのメンバーに対してセクションに戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 할 일들이 모든 프로젝트 구성원에게 섹션으로 돌아갑니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze taken gaan voor alle projectleden terug naar de sectie."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te zadania wrócą do sekcji dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas tarefas voltam para a seção para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти задачи вернутся в раздел для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu görevler tüm proje üyeleri için bölüme geri döner."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些任务将为所有项目成员回到此分区。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些任務將為所有專案成員回到此區段。"
+          }
+        }
+      }
+    },
+    "Delete shared section?" : {
+      "comment" : "Encrypted sync: title of the question before a section of a shared project is deleted.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد حذف القسم المشترك؟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geteilten Abschnitt löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete shared section?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar la sección compartida?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la section partagée ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किया गया सेक्शन हटाएँ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare la sezione condivisa?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有セクションを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 섹션을 삭제하시겠습니까?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedeelde sectie verwijderen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć udostępnioną sekcję?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar a seção compartilhada?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить общий раздел?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan bölüm silinsin mi?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除共享分区？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要刪除共享區段嗎？"
+          }
+        }
+      }
+    },
+    "Previous name" : {
+      "comment" : "Encrypted sync: the name a section of a shared project had before it is renamed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاسم السابق"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisheriger Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom précédent"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला नाम"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome precedente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前の名前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 이름"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorige naam"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzednia nazwa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежнее название"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki ad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的名称"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先前的名稱"
+          }
+        }
+      }
+    },
+    "Previous colour" : {
+      "comment" : "Encrypted sync: label of the colour a shared project has before it gets another one.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللون السابق"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisherige Farbe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous colour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color anterior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couleur précédente"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला रंग"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colore precedente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前のカラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 색상"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorige kleur"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzedni kolor"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cor anterior"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежний цвет"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki renk"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的颜色"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先前的顏色"
+          }
+        }
+      }
+    },
+    "Project members and the server can read this project’s name without end-to-end encryption." : {
+      "comment" : "Encrypted sync: under a renamed shared project, before its new name is sent.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لأعضاء المشروع والخادم قراءة اسم هذا المشروع دون تشفير تام بين الطرفين."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektmitglieder und der Server können den Namen dieses Projekts ohne Ende-zu-Ende-Verschlüsselung lesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project members and the server can read this project’s name without end-to-end encryption."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los miembros del proyecto y el servidor pueden leer el nombre de este proyecto sin cifrado de extremo a extremo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les membres du projet et le serveur peuvent lire le nom de ce projet sans chiffrement de bout en bout."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट के सदस्य और सर्वर इस प्रोजेक्ट का नाम एंड-टू-एंड एन्क्रिप्शन के बिना पढ़ सकते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I membri del progetto e il server possono leggere il nome di questo progetto senza crittografia end-to-end."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトのメンバーとサーバは、エンドツーエンド暗号化なしでこのプロジェクトの名前を読み取れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 구성원과 서버가 이 프로젝트의 이름을 종단간 암호화 없이 읽을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projectleden en de server kunnen de naam van dit project lezen zonder end-to-end-versleuteling."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Członkowie projektu i serwer mogą czytać nazwę tego projektu bez szyfrowania end-to-end."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os membros do projeto e o servidor podem ler o nome deste projeto sem criptografia de ponta a ponta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники проекта и сервер могут прочитать название этого проекта без сквозного шифрования."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje üyeleri ve sunucu bu projenin adını uçtan uca şifreleme olmadan okuyabilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目成员和服务器可以在没有端到端加密的情况下读取此项目的名称。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案成員和伺服器可在沒有端對端加密的情況下讀取此專案的名稱。"
+          }
+        }
+      }
+    },
+    "The project gets a new colour for every project member." : {
+      "comment" : "Encrypted sync: under a shared project that gets another colour, before it is sent.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتغيّر لون المشروع لجميع أعضاء المشروع."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt bekommt für alle Projektmitglieder eine neue Farbe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project gets a new colour for every project member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El color del proyecto cambia para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couleur du projet change pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट के सभी सदस्यों के लिए प्रोजेक्ट का रंग बदल जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il colore del progetto cambia per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトのすべてのメンバーに対して、プロジェクトのカラーが変わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 프로젝트 구성원에게 프로젝트의 색상이 바뀝니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het project krijgt voor alle projectleden een nieuwe kleur."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolor projektu zmieni się dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cor do projeto muda para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цвет проекта изменится для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projenin rengi tüm proje üyeleri için değişir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目的颜色将为所有项目成员更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此專案的顏色將為所有專案成員變更。"
+          }
+        }
+      }
+    },
+    "The project gets a new position for every project member. The names of your other projects are not shared." : {
+      "comment" : "Encrypted sync: under a shared project that is moved in the list of projects, before it is sent. The list shown above names the user's other projects, which stay private.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتغيّر موضع المشروع لجميع أعضاء المشروع. لا تتم مشاركة أسماء مشاريعك الأخرى."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt bekommt für alle Projektmitglieder eine neue Position. Die Namen deiner anderen Projekte werden nicht geteilt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project gets a new position for every project member. The names of your other projects are not shared."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La posición del proyecto cambia para todos los miembros del proyecto. Los nombres de tus otros proyectos no se comparten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La position du projet change pour tous les membres du projet. Les noms de vos autres projets ne sont pas partagés."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट के सभी सदस्यों के लिए प्रोजेक्ट की जगह बदल जाती है। आपके दूसरे प्रोजेक्ट के नाम शेयर नहीं किए जाते।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La posizione del progetto cambia per tutti i membri del progetto. I nomi degli altri tuoi progetti non vengono condivisi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトのすべてのメンバーに対して、プロジェクトの位置が変わります。ほかのプロジェクトの名前は共有されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 프로젝트 구성원에게 프로젝트의 위치가 바뀝니다. 다른 프로젝트의 이름은 공유되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het project krijgt voor alle projectleden een nieuwe positie. De namen van je andere projecten worden niet gedeeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozycja projektu zmieni się dla wszystkich członków projektu. Nazwy Twoich pozostałych projektów nie są udostępniane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A posição do projeto muda para todos os membros do projeto. Os nomes dos seus outros projetos não são compartilhados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положение проекта изменится для всех участников проекта. Названия других ваших проектов не передаются."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projenin konumu tüm proje üyeleri için değişir. Diğer projelerinizin adları paylaşılmaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目的位置将为所有项目成员更改。你的其他项目的名称不会被共享。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此專案的位置將為所有專案成員變更。你的其他專案名稱不會被分享。"
+          }
+        }
+      }
+    },
+    "The project is restored for every project member." : {
+      "comment" : "Encrypted sync: under an archived shared project that is restored, before it is sent.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم استعادة المشروع لجميع أعضاء المشروع."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Projekt wird für alle Projektmitglieder wiederhergestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project is restored for every project member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proyecto se restaura para todos los miembros del proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le projet est restauré pour tous les membres du projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोजेक्ट सभी सदस्यों के लिए रीस्टोर हो जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il progetto viene ripristinato per tutti i membri del progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクトは、すべてのメンバーに対して復元されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트가 모든 프로젝트 구성원에게 복원됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het project wordt voor alle projectleden hersteld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt zostanie przywrócony dla wszystkich członków projektu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O projeto é restaurado para todos os membros do projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проект восстанавливается для всех участников проекта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje tüm proje üyeleri için geri yüklenir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目将为所有项目成员恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此專案將為所有專案成員回復。"
           }
         }
       }

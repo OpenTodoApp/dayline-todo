@@ -4,7 +4,7 @@
 
 De Watch-app toont **Vandaag** en neemt nieuwe taken aan via dicteren. Ze werkt samen met Dayline op je iPhone.
 
-Gebruikt je account end-to-end-versleuteling, dan kan de Watch de taken ervan tonen zolang het account in Dayline op je iPhone ontgrendeld is en de iPhone binnen bereik is, ook als de iPhone zelf vergrendeld is. De Watch bewaart ze niet en toont ze niet in complicaties. Wijzigingen en gedicteerde taken gaan meteen naar de iPhone of worden niet bewaard. Favoriete projecten ontbreken, en herhalende taken en taken in gedeelde projecten kun je niet op de Watch wijzigen.
+Gebruikt je account end-to-end-versleuteling, dan kan de Watch de taken ervan tonen zolang het account in Dayline op je iPhone ontgrendeld is en de iPhone binnen bereik is, ook als de iPhone zelf vergrendeld is. De Watch bewaart ze niet en toont ze niet in complicaties. Wijzigingen en gedicteerde taken gaan meteen naar de iPhone of worden niet bewaard. Herhalende taken en taken in gedeelde projecten kun je niet op de Watch wijzigen.
 
 ## Stel het in
 
@@ -23,7 +23,7 @@ Open **Lijsten** voor de inbox, de komende zeven dagen en maximaal drie favoriet
 
 ## Als de iPhone niet in de buurt is
 
-Wijzigingen blijven op je Watch en worden verstuurd wanneer de iPhone weer binnen bereik is. **Vandaag** blijft tot een week lang kloppen. De datum boven de lijst toont wanneer die voor het laatst van je iPhone kwam.
+Bij accounts zonder end-to-endversleuteling blijven wijzigingen op je Watch en worden verstuurd wanneer de iPhone weer binnen bereik is. **Vandaag** blijft tot een week lang kloppen. De datum boven de lijst toont wanneer die voor het laatst van je iPhone kwam.
 
 ## Nog niet toegewezen
 

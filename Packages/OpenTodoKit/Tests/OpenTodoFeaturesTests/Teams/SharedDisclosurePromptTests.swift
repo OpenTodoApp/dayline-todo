@@ -128,6 +128,26 @@ struct SharedDisclosurePromptTests {
         return shown
     }
 
+    @Test("The sheet names both projects of a move between shared projects, and only then")
+    func betweenSharedProjects() async throws {
+        var move = request("Loft")
+        #expect(try await shown(move).leavesProject == nil)
+        move.operation = .moveTaskBetweenSharedProjects(
+            from: .init(projectID: "renovation", ownerID: "u-alex", name: "Renovation"))
+        move.taskCount = 2
+        let sheet = try await shown(move)
+        #expect(sheet.leavesProject == "Renovation" && sheet.project == "Loft" && sheet.count == 2)
+        #expect(!sheet.isTextEdit && !sheet.isCreation && !sheet.isDeletion && !sheet.trashesPrivateCopy)
+    }
+
+    @Test("A move that stopped halfway isn't offered again, one that never started is")
+    func moveFailures() {
+        let halfway = WriteFailure.Reason(SharedDisclosureError.incompleteMove)
+        #expect(halfway == .incompleteMove && !halfway.isRetryable)
+        let offline = WriteFailure.Reason(SharedDisclosureError.unreachable(.offline))
+        #expect(offline == .error(.offline) && offline.isRetryable)
+    }
+
     @Test("The sheet shows the plan, labels, location and assignee being sent")
     func fields() async throws {
         var edit = request()
@@ -183,6 +203,121 @@ struct SharedDisclosurePromptTests {
         #expect(!sheet.changesEstimate && sheet.estimate == nil)
     }
 
+    /// A write of the repeat rule; `nil` for none.
+    private func rule(_ new: String?, replacing old: String?) -> FieldWrite {
+        func json(_ rule: String?) -> FieldValue { .json(Data((rule.map { "\"\($0)\"" } ?? "null").utf8)) }
+        return FieldWrite(.task, "own", "recurrence", json(new), previous: json(old))
+    }
+
+    @Test("The sheet shows the rule exactly as it is sent, and says when it changes a whole series")
+    func repeatRule() async throws {
+        let monthly = "every 3 months after completion until 2027-01-31"
+        var edit = request()
+        edit.operation = .editTaskText(notes: nil)
+        edit.contentRevision = [write("due", #"{"date":"2026-12-07"}"#), rule(monthly, replacing: nil)]
+        var sheet = try await shown(edit)
+        #expect(sheet.repetition == .rule(monthly) && !sheet.changesSeries)
+        #expect(sheet.changesDate && sheet.details.isEmpty)
+
+        edit.contentRevision = [rule(monthly, replacing: "every week")]
+        sheet = try await shown(edit)
+        #expect(sheet.repetition == .rule(monthly) && sheet.changesSeries)
+        #expect(!sheet.changesDate)
+
+        // Not a rule this client reads: shown as it is.
+        edit.contentRevision = [rule("every full moon", replacing: "every week")]
+        #expect(try await shown(edit).repetition == .rule("every full moon"))
+
+        edit.contentRevision = [rule(nil, replacing: "every week")]
+        sheet = try await shown(edit)
+        #expect(sheet.repetition == .never && sheet.changesSeries)
+
+        edit.contentRevision = [write("priority", "2")]
+        sheet = try await shown(edit)
+        #expect(sheet.repetition == nil && !sheet.changesSeries)
+    }
+
+    @Test("A series that moves shows every date that moves with it, and the rule it keeps")
+    func movedSeries() async throws {
+        var edit = request()
+        edit.operation = .editTaskText(notes: nil)
+        edit.keptRule = "every week"
+        edit.contentRevision = [
+            write("due", #"{"date":"2026-12-08"}"#), write("deadline", #""2026-12-10""#),
+            write("start", #""2026-12-06""#),
+        ]
+        let sheet = try await shown(edit)
+        #expect(sheet.repetition == .rule("every week") && sheet.changesSeries)
+        #expect(sheet.due == Due.allDay(year: 2026, month: 12, day: 8))
+        #expect(
+            sheet.details == [
+                .init(field: .when, value: .starts(CalendarDay(year: 2026, month: 12, day: 6))),
+                .init(field: .deadline, value: .day(CalendarDay(year: 2026, month: 12, day: 10))),
+            ])
+    }
+
+    @Test("One date of a series is shown with its rule, its notes and what happens to it")
+    func occurrence() async throws {
+        let due = Due.allDay(year: 2026, month: 12, day: 7)
+        var action = request()
+        action.keptRule = "every week"
+        action.operation = .occurrence(
+            .init(kind: .complete, due: due, at: Date(timeIntervalSince1970: 0), notes: "Open every window"))
+        var sheet = try await shown(action)
+        #expect(sheet.occurrence == SharedDisclosurePrompt.Occurrence(action: .complete, passesOn: false))
+        #expect(sheet.changesDate && sheet.due == due && sheet.repetition == .rule("every week"))
+        #expect(sheet.editedNotes == "Open every window" && !sheet.clearsNotes)
+        // Not a change of the whole series, and not the completion of the task.
+        #expect(sheet.isTextEdit && !sheet.changesSeries && sheet.completion == nil)
+
+        action.operation = .occurrence(
+            .init(kind: .skip, due: due, at: Date(timeIntervalSince1970: 0), passesOn: true))
+        sheet = try await shown(action)
+        #expect(sheet.occurrence == SharedDisclosurePrompt.Occurrence(action: .skip, passesOn: true))
+        #expect(sheet.editedNotes == nil)
+    }
+
+    @Test("Taking back an occurrence shows the date and every plan it puts back, not the record's own fields")
+    func undoneOccurrence() async throws {
+        var undo = request()
+        undo.keptRule = "every week"
+        undo.names = .init(assignee: "Alex")
+        undo.operation = .occurrence(
+            .init(
+                kind: .undo, due: .allDay(year: 2026, month: 12, day: 7), at: Date(timeIntervalSince1970: 0)))
+        undo.contentRevision = [
+            write("due", #"{"date":"2026-12-07"}"#), write("deadline", #""2026-12-09""#),
+            write("assignee_id", #""u-alex""#),
+            FieldWrite(.task, "record", "deleted_at", .json(Data("1234".utf8)), previous: nil),
+            FieldWrite(.task, "record", "completed_at", .json(Data("null".utf8)), previous: nil),
+        ]
+        let sheet = try await shown(undo)
+        #expect(sheet.occurrence == SharedDisclosurePrompt.Occurrence(action: .undo, passesOn: false))
+        #expect(sheet.changesDate && sheet.due == .allDay(year: 2026, month: 12, day: 7))
+        #expect(sheet.details == [.init(field: .deadline, value: .day(CalendarDay(year: 2026, month: 12, day: 9)))])
+        #expect(sheet.assignee == .member(ProjectMember(id: "u-alex", name: "Alex")))
+        #expect(sheet.completion == nil && !sheet.changesSeries && !sheet.isRestoration)
+    }
+
+    @Test("A new repeating task and one that comes back show their rule", arguments: [false, true])
+    func repeatingCreation(restoring: Bool) async throws {
+        var creation = request()
+        creation.operation = .createSharedTask(notes: nil)
+        if restoring {
+            creation.keptRule = "every week"
+            creation.contentRevision = [
+                FieldWrite(.task, "own", "deleted_at", .json(Data("null".utf8)), previous: .json(Data("1234".utf8)))
+            ]
+        } else {
+            creation.contentRevision = [
+                write("due", #"{"date":"2026-12-07"}"#), write("recurrence", #""every week""#),
+            ]
+        }
+        let sheet = try await shown(creation)
+        #expect(sheet.isCreation && sheet.isRestoration == restoring)
+        #expect(sheet.repetition == .rule("every week") && !sheet.changesSeries)
+    }
+
     @Test("What a new plan clears gets no row of its own")
     func replacedPlan() async throws {
         var edit = request()
@@ -213,6 +348,202 @@ struct SharedDisclosurePromptTests {
         #expect(sheet.details.isEmpty && sheet.assignee == nil && !sheet.changesDate)
     }
 
+    @Test("A deletion shows the notes, parent and rule that go, and shares nothing new")
+    func deletion() async throws {
+        var change = request()
+        change.operation = .deleteTask(notes: "Two coats")
+        change.names = .init(parent: "Paint")
+        change.keptRule = "every week"
+        change.contentRevision = [
+            FieldWrite(.task, "own", "deleted_at", .bool(true), previous: .json(Data("null".utf8)))
+        ]
+        var sheet = try await shown(change)
+        #expect(sheet.isDeletion && !sheet.isCreation && !sheet.isRestoration && !sheet.leavesParent)
+        #expect(sheet.editedNotes == "Two coats" && sheet.parent == "Paint")
+        #expect(sheet.repetition == .rule("every week") && sheet.changesSeries)
+        #expect(sheet.completion == nil && sheet.comment == nil && sheet.details.isEmpty)
+
+        change.operation = .deleteTask(notes: nil)
+        change.keptRule = nil
+        sheet = try await shown(change)
+        #expect(sheet.isDeletion && !sheet.clearsNotes && !sheet.changesSeries && sheet.repetition == nil)
+
+        change.operation = .editTaskText(notes: nil)
+        #expect(try await !shown(change).isDeletion)
+    }
+
+    @Test("A restored subtask says when its parent stays in the Trash", arguments: [false, true])
+    func restoredSubtask(leaving: Bool) async throws {
+        var restore = request()
+        restore.sourceProjectID = restore.destinationProjectID
+        restore.operation = .createSharedTask(notes: nil)
+        restore.contentRevision = [
+            FieldWrite(.task, "own", "deleted_at", .json(Data("null".utf8)), previous: .json(Data("1234".utf8)))
+        ]
+        if leaving {
+            restore.contentRevision.append(
+                FieldWrite(
+                    .task, "own", "parent_id", .json(Data("null".utf8)), previous: .json(Data(#""theirs""#.utf8))))
+        } else {
+            restore.names = .init(parent: "Paint")
+        }
+        let sheet = try await shown(restore)
+        #expect(sheet.isRestoration && !sheet.isDeletion && !sheet.trashesPrivateCopy)
+        #expect(sheet.leavesParent == leaving && sheet.parent == (leaving ? nil : "Paint"))
+
+        // A new top-level task leaves nothing.
+        restore.contentRevision = [write("parent_id", "null")]
+        #expect(try await !shown(restore).leavesParent)
+    }
+
+    @Test("The sheet shows the section a task goes to and both parents, and tells a new order from a move")
+    func placement() async throws {
+        var change = request()
+        change.sourceProjectID = change.destinationProjectID
+        change.operation = .placeTask(
+            .init(isReorder: false, sectionID: "hall", section: "Hall", previousParents: ["theirs"]))
+        change.names = .init(previousParent: "Paint")
+        change.contentRevision = [
+            write("project_id", #""renovation""#), write("section_id", #""hall""#),
+            FieldWrite(.task, "own", "parent_id", .json(Data("null".utf8)), previous: .json(Data(#""theirs""#.utf8))),
+        ]
+        var sheet = try await shown(change)
+        #expect(
+            sheet.placement
+                == SharedDisclosurePrompt.Placement(
+                    isReorder: false, section: "Hall", changesParent: true, previousParent: "Paint"))
+        #expect(sheet.isTextEdit && !sheet.isCreation && !sheet.isRestoration && !sheet.isDeletion)
+        #expect(sheet.leavesParent && sheet.parent == nil && !sheet.trashesPrivateCopy)
+        #expect(sheet.details.isEmpty && !sheet.changesDate && !sheet.clearsNotes && sheet.editedNotes == nil)
+
+        // The undo takes it back under its parent, outside every section.
+        change.operation = .placeTask(.init(isReorder: false, parents: ["theirs"]))
+        change.names = .init(parent: "Paint")
+        change.contentRevision = [
+            write("project_id", #""renovation""#), write("section_id", "null"),
+            FieldWrite(.task, "own", "parent_id", .json(Data(#""theirs""#.utf8)), previous: .json(Data("null".utf8))),
+        ]
+        sheet = try await shown(change)
+        #expect(
+            sheet.placement
+                == SharedDisclosurePrompt.Placement(
+                    isReorder: false, section: nil, changesParent: true, previousParent: nil))
+        #expect(!sheet.leavesParent && sheet.parent == "Paint")
+
+        // A new order keeps the parent, so only that one is named.
+        change.operation = .placeTask(
+            .init(
+                isReorder: true, sectionID: "hall", section: "Hall", parents: ["theirs", "weekly"],
+                previousParents: ["theirs", "weekly"]))
+        change.contentRevision = [write("position", "5")]
+        sheet = try await shown(change)
+        #expect(
+            sheet.placement
+                == SharedDisclosurePrompt.Placement(
+                    isReorder: true, section: "Hall", changesParent: false, previousParent: nil))
+        #expect(!sheet.leavesParent && sheet.parent == "Paint")
+
+        change.operation = .editTaskText(notes: nil)
+        #expect(try await shown(change).placement == nil)
+    }
+
+    @Test("The sheet shows what happens to a section, by name, and nothing of a task")
+    func sections() async throws {
+        typealias Change = SharedDisclosureRequest.SectionChange
+        typealias Shown = SharedDisclosurePrompt.SectionChange
+        let tasks: [Change.Item] = [.init(id: "theirs", name: "Paint"), .init(id: "weekly", name: "Air")]
+        let cases: [(Change, Shown)] = [
+            (
+                Change(kind: .create, sectionID: "hall"),
+                Shown(action: .create, previousName: nil, order: [], tasks: [])
+            ),
+            (
+                Change(kind: .rename(from: "Corridor"), sectionID: "hall"),
+                Shown(action: .rename, previousName: "Corridor", order: [], tasks: [])
+            ),
+            (
+                Change(
+                    kind: .reorder, sectionID: "hall",
+                    order: [.init(id: "hall", name: "Hall"), .init(id: "kitchen", name: "Kitchen")]),
+                Shown(action: .reorder, previousName: nil, order: ["Hall", "Kitchen"], tasks: [])
+            ),
+            (
+                Change(kind: .delete, sectionID: "hall", tasks: tasks),
+                Shown(action: .delete, previousName: nil, order: [], tasks: ["Paint", "Air"])
+            ),
+            (
+                Change(kind: .restore, sectionID: "hall", tasks: tasks),
+                Shown(action: .restore, previousName: nil, order: [], tasks: ["Paint", "Air"])
+            ),
+        ]
+        var change = request("Renovation")
+        change.sourceProjectID = change.destinationProjectID
+        change.taskID = ""
+        change.title = "Hall"
+        for (section, expected) in cases {
+            change.operation = .changeSection(section)
+            change.taskCount = section.tasks.count
+            change.contentRevision = [
+                FieldWrite(.section, "hall", "deleted_at", .null, previous: .milliseconds(5)),
+                FieldWrite(.task, "theirs", "section_id", .string("hall"), previous: .null),
+            ]
+            let sheet = try await shown(change)
+            #expect(sheet.section == expected)
+            #expect(sheet.title == "Hall" && sheet.project == "Renovation")
+            // The wording of a task never applies, not even for a deletion or a return.
+            #expect(sheet.isTextEdit && !sheet.isCreation && !sheet.isDeletion && !sheet.isRestoration)
+            #expect(sheet.placement == nil && sheet.comment == nil && sheet.occurrence == nil)
+            #expect(sheet.details.isEmpty && !sheet.changesDate && !sheet.clearsNotes && sheet.completion == nil)
+            #expect(!sheet.changesSeries && !sheet.trashesPrivateCopy && !sheet.leavesParent)
+        }
+        change.operation = .editTaskText(notes: nil)
+        #expect(try await shown(change).section == nil)
+    }
+
+    @Test("The sheet shows what happens to the project itself, before and after, and nothing of a task or section")
+    func projectChanges() async throws {
+        typealias Change = SharedDisclosureRequest.ProjectChange
+        typealias Shown = SharedDisclosurePrompt.ProjectChange
+        let name = FieldChange<String>(old: "Renovation", new: "Conversion")
+        let color = FieldChange<String?>(old: "#ef4444", new: "#3b82f6")
+        let first = FieldChange<String?>(old: nil, new: "#3b82f6")
+        let order: [Change.Item] = [
+            .init(id: "renovation", name: "Renovation"), .init(id: "garden", name: "Garden"),
+        ]
+        let cases: [(Change.Kind, [Change.Item], Shown)] = [
+            (.edit(name: name, color: nil), [], Shown(action: .edit, name: name)),
+            (.edit(name: nil, color: color), [], Shown(action: .edit, color: color)),
+            (.edit(name: name, color: first), [], Shown(action: .edit, name: name, color: first)),
+            (.reorder, order, Shown(action: .reorder, order: ["Renovation", "Garden"])),
+            (.archive, [], Shown(action: .archive)),
+            (.restore, [], Shown(action: .restore)),
+        ]
+        var change = request("Renovation")
+        change.sourceProjectID = change.destinationProjectID
+        change.taskID = ""
+        change.taskCount = 0
+        for (kind, order, expected) in cases {
+            change.operation = .changeProject(
+                Change(kind: kind, role: .admin, members: ["u-alex", "u-me"], order: order))
+            change.title = expected.name?.new ?? "Renovation"
+            change.contentRevision = [
+                FieldWrite(.project, "renovation", "archived", .bool(true), previous: .bool(false))
+            ]
+            let sheet = try await shown(change)
+            #expect(sheet.projectChange == expected)
+            // The name after the change, and the project as its members know it now.
+            #expect(sheet.title == change.title && sheet.project == "Renovation")
+            #expect(sheet.isTextEdit && !sheet.isCreation && !sheet.isDeletion && !sheet.isRestoration)
+            #expect(sheet.section == nil && sheet.placement == nil && sheet.comment == nil && sheet.occurrence == nil)
+            #expect(sheet.details.isEmpty && !sheet.changesDate && !sheet.clearsNotes && sheet.completion == nil)
+            #expect(!sheet.changesSeries && !sheet.trashesPrivateCopy && !sheet.leavesParent)
+        }
+        change.operation = .editTaskText(notes: nil)
+        #expect(try await shown(change).projectChange == nil)
+        change.operation = .changeSection(.init(kind: .create, sectionID: "hall"))
+        #expect(try await shown(change).projectChange == nil)
+    }
+
     @Test("The sheet shows a comment with its action, text and mentions")
     func comments() async throws {
         var change = request()
@@ -230,6 +561,36 @@ struct SharedDisclosurePromptTests {
         sheet = try await shown(change)
         #expect(sheet.comment == SharedDisclosurePrompt.Comment(action: .restore, body: "Typo", mentions: []))
         #expect(sheet.completion == nil && sheet.details.isEmpty)
+    }
+
+    @Test("An open sheet keeps the question above its window on return", arguments: [false, true])
+    func returningToSheet(sheetFirst: Bool) async throws {
+        let prompt = SharedDisclosurePrompt()
+        let window = UUID()
+        let sheet = UUID()
+        let request = request()
+        prompt.attach(window)
+        prompt.attach(sheet, covering: window)
+        prompt.detach(window)
+        prompt.detach(sheet)
+
+        if sheetFirst { prompt.attach(sheet, covering: window) }
+        prompt.attach(window)
+        if !sheetFirst { prompt.attach(sheet, covering: window) }
+        let answer = Task { await prompt.confirm(request) }
+        _ = try #require(await pending(prompt))
+        #expect(prompt.presentation(in: window) == nil)
+        let first = try #require(prompt.presentation(in: sheet))
+        prompt.detach(sheet)
+        #expect(await answer.value == false)
+
+        let retry = Task { await prompt.confirm(request) }
+        _ = try #require(await pending(prompt))
+        let next = try #require(prompt.presentation(in: window))
+        prompt.answer(first, confirmed: true)
+        #expect(prompt.presentation(in: window) == next)
+        prompt.answer(next, confirmed: true)
+        #expect(await retry.value)
     }
 
     @Test("Closing the presenting window revokes only its own prompt, even on an identical retry")

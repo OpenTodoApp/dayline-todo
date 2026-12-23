@@ -4,7 +4,7 @@
 
 L’app per Apple Watch mostra **Oggi** e accetta nuove attività dettate. Funziona insieme a Dayline sul tuo iPhone.
 
-Se il tuo account usa la crittografia end-to-end, l’orologio può mostrare le sue attività finché l’account è sbloccato in Dayline sul tuo iPhone e l’iPhone è raggiungibile, anche se l’iPhone stesso è bloccato. L’orologio non le salva e non le mostra nelle complicazioni. Le modifiche e le attività dettate arrivano subito all’iPhone oppure non vengono salvate. I progetti preferiti non compaiono e sull’orologio non puoi modificare le attività ricorrenti né quelle nei progetti condivisi.
+Se il tuo account usa la crittografia end-to-end, l’orologio può mostrare le sue attività finché l’account è sbloccato in Dayline sul tuo iPhone e l’iPhone è raggiungibile, anche se l’iPhone stesso è bloccato. L’orologio non le salva e non le mostra nelle complicazioni. Le modifiche e le attività dettate arrivano subito all’iPhone oppure non vengono salvate. Sull’orologio non puoi modificare le attività ricorrenti né quelle nei progetti condivisi.
 
 ## Configurala
 
@@ -23,7 +23,7 @@ Apri **Elenchi** per vedere la posta in arrivo, i prossimi sette giorni e fino a
 
 ## Quando l’iPhone non è vicino
 
-Le modifiche restano sull’orologio e vengono inviate quando l’iPhone torna raggiungibile. **Oggi** resta corretto fino a una settimana. La data sopra l’elenco indica quando è arrivato l’ultima volta dal tuo iPhone.
+Per gli account senza crittografia end-to-end, le modifiche restano sull’orologio e vengono inviate quando l’iPhone torna raggiungibile. **Oggi** resta corretto fino a una settimana. La data sopra l’elenco indica quando è arrivato l’ultima volta dal tuo iPhone.
 
 ## Non ancora assegnata
 

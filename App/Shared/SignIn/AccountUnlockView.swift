@@ -374,6 +374,8 @@ protocol PausedSyncSession: AnyObject {
     var blockedEditID: UUID? { get }
     func reviewBlockedEdit(_ id: UUID) async -> BlockedEditReview?
     func discardBlockedEdit(_ review: BlockedEditReview) async -> Bool
+    /// Sync starts nothing by itself while the changes offered as `id` are reviewed.
+    func holdAutomaticSync(reviewing id: UUID) async -> SyncHold?
     var blockedGroupID: UUID? { get }
     func reviewBlockedGroup(_ id: UUID) async -> BlockedGroupReview?
     func discardBlockedGroup(_ review: BlockedGroupReview) async -> Bool
@@ -430,6 +432,8 @@ struct EncryptedSyncPausedBanner: View {
     let session: any PausedSyncSession
 
     let maximumHeight: CGFloat
+    /// How often Try Again was tapped: a message that asks for it has done its work then.
+    @State private var retries = 0
 
     var body: some View {
         BannerLayout(maximumHeight: maximumHeight) {
@@ -460,7 +464,7 @@ struct EncryptedSyncPausedBanner: View {
                 } else {
                     Text("Check project access before sharing these changes.", tableName: "AccountUnlock")
                 }
-                BlockedEditButton(session: session)
+                BlockedEditButton(session: session, retries: retries)
             case .unsupportedWrite:
                 Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
             case .invalidContent, .invalidResponse:
@@ -468,10 +472,11 @@ struct EncryptedSyncPausedBanner: View {
             case .valueTooLarge:
                 Text("A change is too large to sync after encryption.", tableName: "AccountUnlock")
                 Text("If you edited a task, shorten its title or notes and try again.", tableName: "AccountUnlock")
-                BlockedEditButton(session: session)
+                BlockedEditButton(session: session, retries: retries)
             }
-            BlockedGroupButton(session: session)
+            BlockedGroupButton(session: session, retries: retries)
             Button {
+                retries += 1
                 Task { await session.retryPausedSync() }
             } label: {
                 Text("Try Again", tableName: "AccountUnlock")
@@ -513,6 +518,13 @@ extension View {
 enum BlockedEditFailure {
     case load, discard
 
+    init(_ failure: BlockedReviewFailure) {
+        switch failure {
+        case .load: self = .load
+        case .discard: self = .discard
+        }
+    }
+
     func message(locale: Locale) -> String {
         // The formatting locale alone doesn't select the language of the announcement.
         func message(_ key: String, table: String) -> String {
@@ -528,55 +540,60 @@ enum BlockedEditFailure {
 }
 
 /// Only a deliberate review reveals the affected task. A different retry, account
-/// or lock dismisses the dialog. Cancelling leaves the local text intact.
+/// or lock dismisses the dialog. Cancelling leaves the local text intact. While it is open,
+/// sync starts nothing by itself (``BlockedReviewPresentation``).
 private struct BlockedEditButton: View {
     let session: any PausedSyncSession
+    /// How often the user tapped Try Again.
+    let retries: Int
     @Environment(\.scenePhase) private var phase
-    @State private var review: BlockedEditReview?
-    @State private var busy = false
     @Environment(\.locale) private var locale
-    @State private var failure: BlockedEditFailure?
+    @State private var presentation = BlockedReviewPresentation<BlockedEditReview>()
 
-    private func report(_ problem: BlockedEditFailure) {
-        failure = problem
-        AccessibilityNotification.Announcement(problem.message(locale: locale)).post()
+    private var source: BlockedReviewPresentation<BlockedEditReview>.Source {
+        let session = session
+        return .init(
+            offered: { session.blockedEditID },
+            hold: { await session.holdAutomaticSync(reviewing: $0) },
+            load: { await session.reviewBlockedEdit($0) },
+            discard: { await session.discardBlockedEdit($0) })
+    }
+
+    private func announce(_ failure: BlockedReviewFailure?) {
+        guard let failure else { return }
+        AccessibilityNotification.Announcement(BlockedEditFailure(failure).message(locale: locale)).post()
     }
 
     var body: some View {
         VStack {
             // Above the button: the message then starts where the button was tapped, also
             // where large text makes the banner scroll.
-            if let failure {
-                Text(verbatim: failure.message(locale: locale))
+            if let failure = presentation.failure {
+                Text(verbatim: BlockedEditFailure(failure).message(locale: locale))
                     .accessibilityIdentifier("accountUnlock.editFailure")
             }
             if let id = session.blockedEditID {
                 Button {
-                    busy = true
-                    failure = nil
-                    Task {
-                        defer { busy = false }
-                        let result = await session.reviewBlockedEdit(id)
-                        guard phase == .active, session.blockedEditID == id else { return }
-                        review = result
-                        if result == nil { report(.load) }
-                    }
+                    Task { announce(await presentation.open(id, from: source)) }
                 } label: {
                     Text("Review Unsynced Edit", tableName: "AccountUnlock")
                         .pausedBannerHitArea()
                 }
-                .disabled(busy)
+                .disabled(presentation.isBusy)
                 .accessibilityIdentifier("accountUnlock.reviewEdit")
             }
         }
-        .onChange(of: session.blockedEditID) { _, id in
-            review = nil
-            if id != nil { failure = nil }
-        }
+        .onChange(of: session.blockedEditID) { _, id in presentation.offerChanged(to: id) }
+        .onChange(of: retries) { presentation.clearFailure() }
         .onChange(of: phase) { _, phase in
-            if phase == .background { review = nil }
+            if phase == .background { presentation.close() }
         }
-        .sheet(item: $review) { edit in
+        .onDisappear { presentation.close() }
+        .sheet(
+            item: Binding(
+                get: { presentation.review },
+                set: { if $0 == nil { presentation.close() } })
+        ) { edit in
             VStack(alignment: .leading, spacing: 16) {
                 Group {
                     if edit.isTitle {
@@ -599,7 +616,10 @@ private struct BlockedEditButton: View {
                         Text("Unsynced text", tableName: "AccountUnlock")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Text(verbatim: edit.preview)
+                        BlockedReviewCopy(identifier: "blockedEdit", text: { edit.text }) {
+                            Text("Copy Text", tableName: "Settings")
+                        }
+                        BlockedReviewText(text: edit.text)
                     }
                     .privacySensitive()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -625,22 +645,13 @@ private struct BlockedEditButton: View {
 
     @ViewBuilder private func actions(_ edit: BlockedEditReview) -> some View {
         Button(role: .cancel) {
-            review = nil
+            presentation.close()
         } label: {
             Text("Cancel", tableName: "AccountUnlock")
         }
         .keyboardShortcut(.cancelAction)
         Button(role: .destructive) {
-            review = nil
-            busy = true
-            Task {
-                defer { busy = false }
-                let discarded = await session.discardBlockedEdit(edit)
-                guard !discarded, phase == .active,
-                    session.blockedEditID == nil || session.blockedEditID == edit.id
-                else { return }
-                report(.discard)
-            }
+            Task { announce(await presentation.discard(edit, from: source)) }
         } label: {
             Text("Discard Edit", tableName: "AccountUnlock")
         }
@@ -658,17 +669,23 @@ extension View {
     }
 }
 
+extension EnvironmentValues {
+    @Entry fileprivate var disclosurePresenter: UUID?
+}
+
 /// Register only visible, unlocked windows. A dismissed sheet never grants permission.
 private struct DisclosureHost: ViewModifier {
     let prompt: SharedDisclosurePrompt
     @State private var window = UUID()
+    @Environment(\.disclosurePresenter) private var parent
     @Environment(\.scenePhase) private var phase
 
     func body(content: Content) -> some View {
         let shown = prompt.presentation(in: window)
         content
+            .environment(\.disclosurePresenter, window)
             .onChange(of: phase, initial: true) { _, phase in
-                if phase == .active { prompt.attach(window) }
+                if phase == .active { prompt.attach(window, covering: parent) }
                 if phase == .background { prompt.detach(window) }
             }
             .onDisappear { prompt.detach(window) }
@@ -682,10 +699,24 @@ private struct DisclosureHost: ViewModifier {
                 NavigationStack {
                     Form {
                         Section {
-                            LabeledContent {
-                                Text(verbatim: request.title).privacySensitive()
-                            } label: {
-                                Text("Task", tableName: "AccountUnlock")
+                            if request.projectChange == nil {
+                                LabeledContent {
+                                    Text(verbatim: request.title).privacySensitive()
+                                } label: {
+                                    if request.section != nil {
+                                        Text("Section", tableName: "TaskDetail")
+                                    } else {
+                                        Text("Task", tableName: "AccountUnlock")
+                                    }
+                                }
+                            }
+                            if let source = request.leavesProject {
+                                LabeledContent {
+                                    Text(verbatim: source).privacySensitive()
+                                } label: {
+                                    Text("Previous shared project", tableName: "AccountUnlock")
+                                }
+                                .accessibilityIdentifier("accountDisclosure.previousProject")
                             }
                             LabeledContent {
                                 Text(verbatim: request.project).privacySensitive()
@@ -710,6 +741,9 @@ private struct DisclosureHost: ViewModifier {
                                         Text("Reopen", tableName: "Intents")
                                     }
                                 }
+                                if let occurrence = request.occurrence {
+                                    DisclosureOccurrenceAction(action: occurrence.action)
+                                }
                                 if let priority = request.priority {
                                     TaskDetailPriorityText.name(priority).privacySensitive()
                                 }
@@ -728,8 +762,13 @@ private struct DisclosureHost: ViewModifier {
                                         Text("Date", tableName: "TaskDetail")
                                     }
                                 }
+                                if let repetition = request.repetition {
+                                    DisclosureRepetition(repetition: repetition)
+                                }
                             }
-                            if request.count > 1 || (!request.isTextEdit && !request.isCreation) {
+                            if request.section == nil,
+                                request.count > 1 || (!request.isTextEdit && !request.isCreation)
+                            {
                                 LabeledContent {
                                     Text(request.count, format: .number)
                                 } label: {
@@ -745,10 +784,35 @@ private struct DisclosureHost: ViewModifier {
                                     tableName: "AccountUnlock")
                             case .delete?:
                                 Text("The comment is deleted for every project member.", tableName: "AccountUnlock")
+                            case nil where request.section != nil:
+                                if let section = request.section { DisclosureSectionEffect(section: section) }
+                            case nil where request.projectChange != nil:
+                                if let change = request.projectChange { DisclosureProjectEffect(change: change) }
+                            case nil where request.isDeletion:
+                                Text("The task is deleted for every project member.", tableName: "AccountUnlock")
+                            case nil where request.placement != nil:
+                                Text(
+                                    "The task gets a new place in the project for every project member.",
+                                    tableName: "AccountUnlock")
                             case nil:
                                 Text(
                                     "Project members and the server can read these tasks and their notes without end-to-end encryption.",
                                     tableName: "AccountUnlock")
+                            }
+                            if request.leavesProject != nil {
+                                Text(
+                                    "Once the server has accepted the tasks in the new project, Dayline deletes them from the previous project for all its members. Comments, reminders and locations are not moved.",
+                                    tableName: "AccountUnlock")
+                            }
+                            if request.changesSeries {
+                                Text(
+                                    "This changes the whole repeating task, not just one date.",
+                                    tableName: "AccountUnlock"
+                                )
+                                .accessibilityIdentifier("accountDisclosure.series")
+                            }
+                            if let occurrence = request.occurrence {
+                                DisclosureOccurrenceEffect(occurrence: occurrence)
                             }
                             if request.trashesPrivateCopy && request.count > 1 {
                                 Text(
@@ -768,6 +832,20 @@ private struct DisclosureHost: ViewModifier {
                                     case .delete: Text("Delete Comment", tableName: "TaskDetail")
                                     case .restore: Text("Restore", tableName: "Trash")
                                     }
+                                } else if let section = request.section {
+                                    switch section.action {
+                                    case .create: Text("Create and Share", tableName: "AccountUnlock")
+                                    case .rename, .reorder: Text("Share Changes", tableName: "AccountUnlock")
+                                    case .delete: Text("Delete", tableName: "TaskTrees")
+                                    case .restore: Text("Restore", tableName: "Trash")
+                                    }
+                                } else if let change = request.projectChange {
+                                    switch change.action {
+                                    case .edit, .reorder: Text("Share Changes", tableName: "AccountUnlock")
+                                    case .archive, .restore: DisclosureProjectAction(action: change.action)
+                                    }
+                                } else if request.isDeletion {
+                                    Text("Delete", tableName: "TaskTrees")
                                 } else if request.isRestoration {
                                     Text("Restore", tableName: "Trash")
                                 } else if request.isCreation {
@@ -782,11 +860,7 @@ private struct DisclosureHost: ViewModifier {
                         }
                     }
                     .formStyle(.grouped)
-                    .navigationTitle(
-                        request.isTextEdit
-                            ? Text("Share changes?", tableName: "AccountUnlock")
-                            : Text("Share tasks?", tableName: "AccountUnlock")
-                    )
+                    .navigationTitle(title(of: request))
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button(role: .cancel) {
@@ -803,10 +877,190 @@ private struct DisclosureHost: ViewModifier {
                 .onDisappear { prompt.answer(request, confirmed: false) }
             }
     }
+
+    private func title(of request: SharedDisclosurePrompt.Presentation) -> Text {
+        if request.section?.action == .delete {
+            return Text("Delete shared section?", tableName: "AccountUnlock")
+        }
+        if request.isDeletion { return Text("Delete shared task?", tableName: "AccountUnlock") }
+        if request.isTextEdit { return Text("Share changes?", tableName: "AccountUnlock") }
+        return Text("Share tasks?", tableName: "AccountUnlock")
+    }
 }
 
-/// What a shared change sends besides the task's title, notes, date and priority: the parent of
-/// a new subtask, the planning fields, labels, location, duration and assignee, or a comment.
+/// The repeat rule a shared change sends, or the one its series keeps, in the words of the
+/// Repeat chip.
+private struct DisclosureRepetition: View {
+    let repetition: SharedDisclosurePrompt.Repetition
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        LabeledContent {
+            switch repetition {
+            case .rule(let rule):
+                Text(verbatim: RepeatWords.text(ofStored: rule, locale: locale)).privacySensitive()
+            case .never:
+                Text("Never", tableName: "Repeat")
+            }
+        } label: {
+            Text("Repeat", tableName: "Repeat")
+        }
+        .accessibilityIdentifier("accountDisclosure.repeat")
+    }
+}
+
+/// What happens to one date of a shared repeating task, in the words of the button that asked for it.
+private struct DisclosureOccurrenceAction: View {
+    let action: SharedDisclosurePrompt.Occurrence.Action
+
+    var body: some View {
+        Group {
+            switch action {
+            case .complete: Text("Complete Task", tableName: "Intents")
+            case .skip: Text("Skip Occurrence")
+            case .undo: Text("Undo")
+            }
+        }
+        .accessibilityIdentifier("accountDisclosure.occurrence")
+    }
+}
+
+/// What the server or the undo does with the rest of the series, for every member.
+private struct DisclosureOccurrenceEffect: View {
+    let occurrence: SharedDisclosurePrompt.Occurrence
+
+    var body: some View {
+        switch occurrence.action {
+        case .complete:
+            Text(
+                "This completes only the date shown. The server then moves the task to its next date for all project members, or ends it if this was the last one.",
+                tableName: "AccountUnlock")
+        case .skip:
+            Text(
+                "This skips only the date shown. The server then moves the task to its next date for all project members.",
+                tableName: "AccountUnlock")
+        case .undo:
+            Text(
+                "This takes back the last change for all project members. The task returns to the date shown.",
+                tableName: "AccountUnlock")
+        }
+        if occurrence.passesOn {
+            Text("The server can also assign the task to another member.", tableName: "AccountUnlock")
+        }
+    }
+}
+
+/// The parent a shared task had when that changes, and the section it goes to or a new order in the
+/// section it stays in. Which tasks it ends up between is not shown: that depends on the order of
+/// the list it was moved in.
+private struct DisclosurePlacement: View {
+    let placement: SharedDisclosurePrompt.Placement
+
+    var body: some View {
+        if placement.changesParent {
+            LabeledContent {
+                if let parent = placement.previousParent {
+                    Text(verbatim: parent).privacySensitive()
+                } else {
+                    Text("None", tableName: "TaskDetail")
+                }
+            } label: {
+                Text("Previous parent task", tableName: "AccountUnlock")
+            }
+            .accessibilityIdentifier("accountDisclosure.previousParent")
+        }
+        if placement.isReorder {
+            Text("Reorder", tableName: "Ordering")
+                .accessibilityIdentifier("accountDisclosure.reorder")
+        }
+        LabeledContent {
+            if let section = placement.section {
+                Text(verbatim: section).privacySensitive()
+            } else {
+                Text("No Section", tableName: "TaskDetail")
+            }
+        } label: {
+            Text("Section", tableName: "TaskDetail")
+        }
+        .accessibilityIdentifier("accountDisclosure.section")
+    }
+}
+
+/// What happens to a section of a shared project: its name before, all sections in their new order,
+/// or the tasks that leave it or go back into it.
+private struct DisclosureSectionChange: View {
+    let section: SharedDisclosurePrompt.SectionChange
+
+    var body: some View {
+        Group {
+            switch section.action {
+            case .create: Text("Add Section", tableName: "Structure")
+            case .rename: Text("Rename Section", tableName: "Structure")
+            case .reorder: Text("Reorder", tableName: "Ordering")
+            case .delete: Text("Delete Section", tableName: "Structure")
+            case .restore: Text("Restore", tableName: "Trash")
+            }
+        }
+        .accessibilityIdentifier("accountDisclosure.sectionAction")
+        if let name = section.previousName {
+            LabeledContent {
+                if name.isEmpty {
+                    Text("None", tableName: "TaskDetail")
+                } else {
+                    Text(verbatim: name).privacySensitive()
+                }
+            } label: {
+                Text("Previous name", tableName: "AccountUnlock")
+            }
+            .accessibilityIdentifier("accountDisclosure.previousName")
+        }
+        if !section.order.isEmpty {
+            LabeledContent {
+                Text(verbatim: section.order.joined(separator: "\n")).privacySensitive()
+            } label: {
+                Text("Sections", tableName: "Structure")
+            }
+            .accessibilityIdentifier("accountDisclosure.sectionOrder")
+        }
+        if !section.tasks.isEmpty {
+            LabeledContent {
+                Text(verbatim: section.tasks.joined(separator: "\n")).privacySensitive()
+            } label: {
+                Text("Tasks", tableName: "Intents")
+            }
+            .accessibilityIdentifier("accountDisclosure.sectionTasks")
+        }
+    }
+}
+
+/// What a change of a section means for the members of its project.
+private struct DisclosureSectionEffect: View {
+    let section: SharedDisclosurePrompt.SectionChange
+
+    var body: some View {
+        switch section.action {
+        case .create, .rename, .restore:
+            Text(
+                "Project members and the server can read this section’s name without end-to-end encryption.",
+                tableName: "AccountUnlock")
+            if section.action == .restore, !section.tasks.isEmpty {
+                Text("These tasks go back into the section for every project member.", tableName: "AccountUnlock")
+            }
+        case .reorder:
+            Text("The sections get a new order for every project member.", tableName: "AccountUnlock")
+        case .delete:
+            Text("The section is deleted for every project member.", tableName: "AccountUnlock")
+            if !section.tasks.isEmpty {
+                Text("Its open tasks stay in the project, under No section.", tableName: "Structure")
+            }
+        }
+    }
+}
+
+/// What a shared change sends besides the task's title, notes, date, rule and priority: the parent of
+/// a new, deleted, restored or placed subtask, the task's new place, the planning fields, labels,
+/// location, duration and assignee, a comment, or a change of a section or of the project itself.
 private struct DisclosureDetails: View {
     let request: SharedDisclosurePrompt.Presentation
 
@@ -820,7 +1074,16 @@ private struct DisclosureDetails: View {
             } label: {
                 Text("Parent task", tableName: "AccountUnlock")
             }
+        } else if request.leavesParent {
+            LabeledContent {
+                Text("None", tableName: "TaskDetail")
+            } label: {
+                Text("Parent task", tableName: "AccountUnlock")
+            }
         }
+        if let placement = request.placement { DisclosurePlacement(placement: placement) }
+        if let section = request.section { DisclosureSectionChange(section: section) }
+        if let change = request.projectChange { DisclosureProjectChange(change: change) }
         if let comment = request.comment {
             Text(verbatim: comment.body).privacySensitive()
             if !comment.mentions.isEmpty {

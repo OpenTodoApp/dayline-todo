@@ -4,7 +4,7 @@
 
 Aplikacja na zegarek pokazuje listę **Dzisiaj** i przyjmuje nowe zadania dyktowane głosem. Działa razem z Dayline na Twoim iPhonie.
 
-Jeśli Twoje konto używa szyfrowania end-to-end, zegarek może pokazywać jego zadania, dopóki konto jest odblokowane w Dayline na iPhonie, a iPhone jest w zasięgu, nawet jeśli sam iPhone jest zablokowany. Zegarek ich nie zapisuje i nie pokazuje w komplikacjach. Zmiany i podyktowane zadania trafiają od razu na iPhone’a albo nie są zapisywane. Ulubione projekty się nie pojawiają, a powtarzanych zadań i zadań we wspólnych projektach nie można zmieniać na zegarku.
+Jeśli Twoje konto używa szyfrowania end-to-end, zegarek może pokazywać jego zadania, dopóki konto jest odblokowane w Dayline na iPhonie, a iPhone jest w zasięgu, nawet jeśli sam iPhone jest zablokowany. Zegarek ich nie zapisuje i nie pokazuje w komplikacjach. Zmiany i podyktowane zadania trafiają od razu na iPhone’a albo nie są zapisywane. Powtarzanych zadań i zadań we wspólnych projektach nie można zmieniać na zegarku.
 
 ## Skonfiguruj
 
@@ -23,7 +23,7 @@ Otwórz **Listy**, aby zobaczyć skrzynkę odbiorczą, najbliższe siedem dni i 
 
 ## Gdy iPhone nie jest w pobliżu
 
-Zmiany zostają na zegarku i są wysyłane, gdy iPhone znów będzie w zasięgu. Lista **Dzisiaj** pozostaje aktualna do tygodnia. Data nad listą pokazuje, kiedy ostatnio przyszła z iPhone’a.
+Na kontach bez szyfrowania od końca do końca zmiany zostają na zegarku i są wysyłane, gdy iPhone znów będzie w zasięgu. Lista **Dzisiaj** pozostaje aktualna do tygodnia. Data nad listą pokazuje, kiedy ostatnio przyszła z iPhone’a.
 
 ## Jeszcze nieprzypisane
 

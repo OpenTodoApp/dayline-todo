@@ -11,7 +11,7 @@ Eine wiederkehrende Aufgabe springt auf ihren nächsten Termin, wenn du sie erle
 
 Mit **Eigene …** legst du eine eigene Regel fest. Eigene Regeln werden auf Englisch geschrieben, zum Beispiel `every last friday` oder `every 3 days after completion`.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, geht das bei persönlichen Aufgaben. In geteilten Projekten kannst du Wiederholungen nur in der OpenTodo-Web-App festlegen, ändern oder beenden.
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor du in einem geteilten Projekt eine Wiederholung festlegst, änderst oder beendest.
 
 ## Erledigen oder überspringen
 
@@ -20,7 +20,7 @@ Erledige die Aufgabe wie jede andere. Dayline nennt den erledigten und den näch
 > [!IMPORTANT]
 > Zum Erledigen und Überspringen einer wiederkehrenden Aufgabe brauchst du eine Verbindung zu deinem Server, denn er berechnet den nächsten Termin. Bist du offline, ändert sich nichts. Versuche es wieder, sobald du online bist.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, brauchst du zum Erledigen und Überspringen persönlicher wiederkehrender Aufgaben außerdem OpenTodo 1.25.1 oder neuer auf deinem Server. Mit einer älteren Version ändert sich nichts. Wiederkehrende Aufgaben in geteilten Projekten erledigst oder überspringst du in der OpenTodo-Web-App. Das gilt auch für persönliche Aufgaben mit weiteren verschlüsselten Angaben, etwa einem **Ort** oder einem Link zu ihrer Herkunft. Nach dem Erledigen zeigen andere Geräte den Termin eventuell ohne Titel an, bis Dayline den Text synchronisiert hat.
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, brauchst du zum Erledigen und Überspringen wiederkehrender Aufgaben außerdem OpenTodo 1.25.1 oder neuer auf deinem Server. Mit einer älteren Version ändert sich nichts. In geteilten Projekten fragt Dayline nach, bevor du einen Termin der Serie erledigst, überspringst oder den Schritt rückgängig machst. Für persönliche Aufgaben mit weiteren verschlüsselten Angaben wie einem Ort unter **Ort** oder einem Link zur Quelle brauchst du die OpenTodo-Web-App. Nach dem Erledigen zeigen andere Geräte den Termin eventuell ohne Titel an, bis Dayline den Text synchronisiert hat.
 
 ## Nicht mehr wiederholen
 

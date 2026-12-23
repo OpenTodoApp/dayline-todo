@@ -4,7 +4,7 @@
 
 Voyez **Aujourd’hui** sans ouvrir Dayline, et ajoutez des tâches où que vous soyez.
 
-Si votre compte utilise le chiffrement de bout en bout, déverrouillez-le d’abord dans Dayline. **Ajouter une tâche**, **Terminer la tâche** et la saisie rapide sur le Mac fonctionnent alors tant que votre appareil est lui aussi déverrouillé. Avec Siri et Raccourcis, les projets partagés et les tâches récurrentes ne fonctionnent pas, et les réponses ne nomment aucune tâche. Vous choisissez chaque fois à l’écran la tâche à terminer. Les widgets et Spotlight ne reçoivent aucun texte de vos tâches, et le partage n’enregistre rien. Vous trouverez plus bas ce que vous pouvez faire à la place.
+Si votre compte utilise le chiffrement de bout en bout, déverrouillez-le d’abord dans Dayline. **Ajouter une tâche**, **Terminer la tâche** et la saisie rapide sur le Mac fonctionnent alors tant que votre appareil est lui aussi déverrouillé. Avec Siri et Raccourcis, les projets partagés et les tâches récurrentes ne fonctionnent pas, et les réponses ne nomment aucune tâche. Vous choisissez chaque fois à l’écran la tâche à terminer. Les widgets et Spotlight ne reçoivent aucun texte de vos tâches.
 
 ## Widget Aujourd’hui
 
@@ -25,7 +25,9 @@ Vous pouvez dire à Siri « Ajouter une tâche à Dayline ». Utilisez aussi c
 
 ## Enregistrer depuis d’autres apps
 
-Sélectionnez du texte ou ouvrez une page web, choisissez *Partager* puis *Dayline*. **Enregistrer comme tâche** la place dans votre **Boîte de réception**. Dayline synchronise la tâche la prochaine fois qu’il s’exécute. Avec le chiffrement de bout en bout, **Enregistrer** n’est pas proposé et Dayline ne conserve rien de ce que vous partagez. Choisissez **Copier le texte**, ouvrez Dayline et collez le texte dans une nouvelle tâche. Si vous ouvrez Dayline dans la minute qui suit et que le compte est déverrouillé, l’ajout rapide s’ouvre tout seul. Sur le Mac, c’est la saisie rapide qui s’ouvre. Le texte reste dans le presse-papiers jusqu’à ce que vous copiiez autre chose. D’autres apps peuvent l’y lire.
+Sélectionnez du texte ou ouvrez une page web, choisissez *Partager* puis *Dayline*. **Enregistrer comme tâche** la place dans votre **Boîte de réception**. Dayline synchronise la tâche la prochaine fois qu’il s’exécute. Avec le chiffrement de bout en bout, déverrouillez d’abord votre compte dans Dayline. Quand vous enregistrez une tâche depuis une autre app, elle reste chiffrée sur cet appareil jusqu’à ce que Dayline puisse l’ajouter au compte déverrouillé. La déconnexion supprime les tâches en attente. Si l’enregistrement est indisponible, utilisez le presse-papiers. Choisissez **Copier le texte**, ouvrez Dayline et collez le texte dans une nouvelle tâche. Si vous ouvrez Dayline dans la minute qui suit et que le compte est déverrouillé, l’ajout rapide s’ouvre tout seul. Sur le Mac, c’est la saisie rapide qui s’ouvre. Le texte reste dans le presse-papiers jusqu’à ce que vous copiiez autre chose. D’autres apps peuvent l’y lire.
+
+S’il manque une tâche après le déverrouillage du compte, **Réglages** › **Compte et serveur** indique combien de tâches Dayline n’a pas pu ajouter depuis la feuille de partage.
 
 > [!NOTE]
 > Ouvrez Dayline une fois et connectez-vous avant d’utiliser les widgets ou le partage. D’ici là, il n’y a rien à afficher ni aucun compte où enregistrer.

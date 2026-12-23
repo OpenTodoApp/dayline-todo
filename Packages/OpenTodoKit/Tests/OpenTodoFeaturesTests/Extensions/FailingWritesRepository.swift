@@ -16,23 +16,38 @@ struct FailingWritesRepository: Repository {
     let error: any Error & Sendable
     /// Awaited before every write.
     let beforeWrite: @Sendable (Command) async -> Void
+    let beforeLinkChange: @Sendable () async throws -> Void
     /// Awaited after a task was read, before the reader gets it.
     let afterRead: @Sendable (TaskID) async -> Void
+    /// Awaited after the projects were read once, before the reader gets them; what it throws
+    /// fails the read.
+    let afterProjects: @Sendable () async throws -> Void
+    let failsUndo: @Sendable (CommandID) -> Bool
     /// Whether reading a task fails, with `error`.
     let failsRead: @Sendable (TaskID) -> Bool
+    /// Whether a structure change fails, with `error`; `nil` for a repository without them.
+    let failsStructure: (@Sendable (StructureCommand) -> Bool)?
 
     init(
         base: FixtureRepository, error: any Error & Sendable = AppError.offline,
         beforeWrite: @escaping @Sendable (Command) async -> Void = { _ in },
+        beforeLinkChange: @escaping @Sendable () async throws -> Void = {},
         afterRead: @escaping @Sendable (TaskID) async -> Void = { _ in },
+        afterProjects: @escaping @Sendable () async throws -> Void = {},
+        failsUndo: @escaping @Sendable (CommandID) -> Bool = { _ in false },
         failsRead: @escaping @Sendable (TaskID) -> Bool = { _ in false },
+        failsStructure: (@Sendable (StructureCommand) -> Bool)? = nil,
         fails: @escaping @Sendable (Command) -> Bool
     ) {
         self.base = base
         self.error = error
         self.beforeWrite = beforeWrite
+        self.beforeLinkChange = beforeLinkChange
         self.afterRead = afterRead
+        self.afterProjects = afterProjects
+        self.failsUndo = failsUndo
         self.failsRead = failsRead
+        self.failsStructure = failsStructure
         self.fails = fails
     }
 
@@ -46,11 +61,35 @@ struct FailingWritesRepository: Repository {
         return try await base.perform(command)
     }
 
+    func perform(_ command: StructureCommand) async throws -> CommandID {
+        guard let failsStructure else { throw StructureError.notAllowed }
+        if failsStructure(command) { throw error }
+        return try await base.perform(command)
+    }
+
+    func refusedStructureChanges() -> AsyncStream<[RefusedStructureChange]> { base.refusedStructureChanges() }
+    func dismissRefusedStructureChange(_ id: CommandID) async {
+        await base.dismissRefusedStructureChange(id)
+    }
+
     func currentTask(_ id: TaskID) async throws -> TaskItem? {
         if failsRead(id) { throw error }
         let task = try await base.currentTask(id)
         await afterRead(id)
         return task
+    }
+
+    func currentProjects() async throws -> [Project] {
+        let projects = try await base.currentProjects()
+        try await afterProjects()
+        return projects
+    }
+
+    func currentAppLinks() async throws -> AppLinkSettings { try await base.currentAppLinks() }
+
+    func changeAppLinks(_ change: AppLinkChange) async throws {
+        try await beforeLinkChange()
+        try await base.changeAppLinks(change)
     }
 
     func today() -> AsyncStream<TodayBuckets> { base.today() }
@@ -83,7 +122,10 @@ struct FailingWritesRepository: Repository {
     func commandSyncStateSnapshot(_ id: CommandID) async throws -> CommandSyncState {
         await base.commandSyncStateSnapshot(id)
     }
-    func undo(_ commandID: CommandID) async throws -> CommandID { try await base.undo(commandID) }
+    func undo(_ commandID: CommandID) async throws -> CommandID {
+        if failsUndo(commandID) { throw error }
+        return try await base.undo(commandID)
+    }
     func retryFailed() async { await base.retryFailed() }
 }
 

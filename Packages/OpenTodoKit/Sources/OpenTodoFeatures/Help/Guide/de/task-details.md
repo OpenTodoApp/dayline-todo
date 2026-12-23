@@ -8,7 +8,7 @@
 
 Unter den Notizen siehst du, was schon festgelegt ist. Wähle das Pluszeichen, um mehr hinzuzufügen: ein Datum, **Deadline**, **Wiederholen**, **Priorität**, **Labels**, einen **Ort** oder eine **Erinnerung**. In geteilten Projekten kannst du auch eine Person zuweisen.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, kannst du all das auch bei persönlichen Aufgaben hinzufügen. Ortserinnerungen kommen dann aber nicht. In geteilten Projekten kannst du keine Wiederholung festlegen und **Zur Notiz hinzufügen …** nicht verwenden, und Dayline fragt nach, bevor es eine Änderung teilt. Siehe [In geteilten Projekten arbeiten](shared-projects.md).
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, kannst du all das auch bei persönlichen Aufgaben hinzufügen. Ortserinnerungen kommen dann aber nicht. In geteilten Projekten kannst du **Zur Notiz hinzufügen …** nicht verwenden. Dayline fragt nach, bevor es eine Änderung teilt. Siehe [In geteilten Projekten arbeiten](shared-projects.md).
 
 ## Notizen schreiben
 

@@ -62,7 +62,7 @@ public enum EncryptedSessionOptIn {
 /// ``SyncEngine`` as credentials that are unavailable, which keeps every change pending.
 /// Only a rejected token is passed on as such (`AppError.unauthorized`), so the account
 /// asks for a sign-in as an ordinary session would.
-actor EncryptedSessionTransport: MembershipAwareTransport, OccurrenceSession {
+actor EncryptedSessionTransport: SubmissionCheckingTransport, OccurrenceSession {
     enum Failure: Error, Equatable {
         /// The profile could not be checked. Nothing was sent; the next run asks again.
         case unverified
@@ -125,12 +125,21 @@ actor EncryptedSessionTransport: MembershipAwareTransport, OccurrenceSession {
     func exchange(_ request: SyncRequest, observation: MembershipObservation?, session: UUID) async throws
         -> SyncResponse
     {
+        try await exchange(request, observation: observation, session: session, submission: nil)
+    }
+
+    func exchange(
+        _ request: SyncRequest, observation: MembershipObservation?, session: UUID,
+        submission: SyncSubmission?
+    ) async throws -> SyncResponse {
         try ensureOpen()
         let profile = try await verifiedProfile()
         try ensureOpen()
         guard profile.encryptionEnabled == true else {
+            if submission?.guardedDeletion == true { try stop(.encryptionChanged) }
             if encryptedLogin { try stop(.encryptionChanged) }
             guard profile.encryptionEnabled == false || knownEncrypted else { throw Failure.unverified }
+            try await submission?.submit()
             return try await ordinaryExchange(request)
         }
         if !knownEncrypted {
@@ -138,7 +147,8 @@ actor EncryptedSessionTransport: MembershipAwareTransport, OccurrenceSession {
             knownEncrypted = true
             try ensureOpen()
         }
-        return try await encryptedExchange(request, profile: profile, observation: observation, session: session)
+        return try await encryptedExchange(
+            request, profile: profile, observation: observation, session: session, submission: submission)
     }
 
     func whileOpen<Answer: Sendable>(
@@ -282,12 +292,13 @@ actor EncryptedSessionTransport: MembershipAwareTransport, OccurrenceSession {
     }
 
     private func encryptedExchange(
-        _ request: SyncRequest, profile: MeResponse, observation: MembershipObservation?, session: UUID
+        _ request: SyncRequest, profile: MeResponse, observation: MembershipObservation?, session: UUID,
+        submission: SyncSubmission?
     ) async throws -> SyncResponse {
         let unlocking = try await unlockedTransport(for: profile)
         do {
             let response = try await unlocking.exchange(
-                request, observation: observation, session: session, profile: profile)
+                request, observation: observation, session: session, profile: profile, submission: submission)
             try ensureOpen()
             channel.publish(.unlocked)
             return response

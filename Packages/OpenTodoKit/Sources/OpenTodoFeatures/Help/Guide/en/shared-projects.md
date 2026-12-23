@@ -36,10 +36,30 @@ Move the task as usual. Dayline puts a copy with all subtasks in the new place a
 
 You need permission to edit in both places. If your account uses end-to-end encryption, Dayline asks before a task goes into a shared project, also when Undo puts it back there. Undo may not be available if the task or its copy has changed since.
 
+With end-to-end encryption, you can also move a task directly from one shared project to another:
+
+1. Unlock the account and make sure you're online. Without a connection, the move doesn't start.
+2. Move the task. Dayline names both projects and asks first, because members of the new project can then read the task with its subtasks and notes.
+3. Confirm. Dayline copies the task first. It deletes the original for all members of the previous project only after the server has accepted the copy.
+
+Comments, reminders and the location stay with the original in the **Trash**. If the move or Undo is interrupted, the task may be in both projects, or one copy may already be in the **Trash**. Check both projects and the **Trash** before you try the move or Undo again. If Dayline offers **Review Unsynced Changes**, discarding them only changes this device. It doesn't undo anything that already reached the server.
+
+**Undo** asks again too and needs a connection. It's only available until the account is locked or Dayline restarts.
+
 ## If you can't change something
 
 With the role **Viewer** you can read tasks but not edit them. Ask the owner of the project for another role.
 
-If your account uses end-to-end encryption, Dayline asks before it shares a change in a shared project. This covers adding tasks and subtasks, completing and reopening them, and changing the title, notes, date, duration, deadline, priority, labels, place or assignee. If you cancel, nothing changes. If you undo a change that was already sent, Dayline may ask again. Your reminders are only yours and aren't shared.
+If your account uses end-to-end encryption, Dayline asks before it shares a change in a shared project. Once the account is unlocked, you can:
 
-Other changes in shared projects need the OpenTodo web app: setting or changing repetitions, completing, skipping or rescheduling repeating tasks, deleting, restoring or sorting tasks, moving them to another section or directly to another shared project, and editing the project or its sections. Dayline doesn't save unsupported changes. One that was already waiting to sync can still pause sync for your whole account. See [Fix sync problems](fix-sync.md).
+- add, complete, reopen, delete or restore tasks and subtasks
+- change the title, notes, date, duration, deadline, priority, labels, place or assignee
+- set, change or remove a repeat rule, or reschedule the whole series
+- reorder tasks, or move them to another section of the same project or to no section
+- move tasks directly to another shared project while you're online
+- add, rename, reorder or delete sections
+- rename, archive or restore the project itself, or change its colour or position, if you're its owner or an admin
+
+If you cancel, nothing changes. If you move several tasks, or if neighbouring tasks need a new position too, Dayline can ask several times. If you cancel one of the later questions, the changes you've already confirmed stay. Dayline may also ask again when you undo a change that was already sent. A change to the project itself can't be undone once the same detail has been changed again. The same goes for a project's first colour once it's been sent. Your reminders are only yours and aren't shared.
+
+With end-to-end encryption, other changes in shared projects need the OpenTodo web app: deleting a project, adding or changing a sub-project, archiving a project with active sub-projects, and reordering projects when others need a new position too. Dayline doesn't save unsupported changes. One that was already waiting to sync can still pause sync for your whole account. See [Fix sync problems](fix-sync.md).

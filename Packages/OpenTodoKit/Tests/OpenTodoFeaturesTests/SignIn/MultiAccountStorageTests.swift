@@ -523,6 +523,27 @@ struct MultiAccountStorageTests {
         #expect(try olderBuildReads().accounts.map(\.id) == [b])
     }
 
+    @Test("A confirmed sign-out (issue #81) is in a format no older build opens the account from, until it is recorded")
+    func confirmedSignOutFormat() throws {
+        defer { cleanUp() }
+        let manager = manager()
+        let a = try manager.add(signInResult(access: nil, userID: "user-a")).account.id
+        try #require(manager.confirmSignOut(a))
+        #expect(registry.stored.format == .single)
+        #expect(manager.currentAccount?.id == a, "Still signed in")
+        #expect(throws: DecodingError.self) { try olderBuildReads() }
+        let json = try #require(try JSONSerialization.jsonObject(with: storedJSON()) as? [String: Any])
+        // A build that knows version 2 only refuses it as a later build's.
+        #expect(json["version"] as? Int == AccountListFormat.confirmedSignOutVersion)
+
+        manager.withdrawSignOutConfirmation(of: a)
+        #expect(try olderBuildReads().accounts.map(\.id) == [a])
+        try #require(manager.confirmSignOut(a))
+        #expect(manager.beginSignOut(a))
+        #expect(registry.stored.confirmedSignOuts.isEmpty)
+        #expect(try olderBuildReads().pendingSignOuts?.map(\.id) == [a])
+    }
+
     @Test("A launch that keeps one account per device finds a multi-account list unavailable and deletes nothing")
     func singleAccountBuildLeavesEnrolledAccounts() async throws {
         defer { cleanUp() }
@@ -551,6 +572,32 @@ struct MultiAccountStorageTests {
         #expect(again.currentAccount?.id == b)
     }
 
+    @Test("A damaged sign-out record cannot authorize removal or downgrade a multi-account list")
+    func malformedConfirmation() throws {
+        let a = StoredAccount(id: .generate(), account: signInResult(userID: "user-a").account, signedInAt: testNow)
+        let b = StoredAccount(id: .generate(), account: signInResult(userID: "user-b").account, signedInAt: testNow)
+        let list = AccountList(accounts: [a, b], currentID: a.id, confirmedSignOuts: [a.id], format: .multiple)
+        let encoded = try JSONEncoder().encode(list)
+        let envelope = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        let registry = try #require(envelope["registry"] as? [String: Any])
+
+        func refuses(_ object: [String: Any]) throws {
+            let bytes = try JSONSerialization.data(withJSONObject: object)
+            #expect(throws: DecodingError.self) { try JSONDecoder().decode(AccountList.self, from: bytes) }
+        }
+
+        try refuses(registry)
+        try refuses(["version": AccountListFormat.multipleVersion, "registry": registry])
+        for key in ["isMultiple", "confirmedSignOuts"] {
+            var damaged = registry
+            damaged.removeValue(forKey: key)
+            try refuses(["version": AccountListFormat.confirmedSignOutVersion, "registry": damaged])
+        }
+        var single = registry
+        single["isMultiple"] = false
+        try refuses(["version": AccountListFormat.confirmedSignOutVersion, "registry": single])
+    }
+
     @Test("The file round-trips in both formats, and a version from a later build is refused")
     func fileFormats() throws {
         defer { cleanUp() }
@@ -565,8 +612,15 @@ struct MultiAccountStorageTests {
         try files.save(multiple)
         #expect(try files.load() == multiple)
 
-        try Data(#"{"version":3,"registry":{"accounts":[]}}"#.utf8).write(to: file)
-        #expect(throws: AccountListError.unsupportedVersion(3)) { try files.load() }
+        for list in [single, multiple] {
+            var confirmed = list
+            confirmed.confirmedSignOuts = [a.id]
+            try files.save(confirmed)
+            #expect(try files.load() == confirmed)
+        }
+
+        try Data(#"{"version":4,"registry":{"accounts":[]}}"#.utf8).write(to: file)
+        #expect(throws: AccountListError.unsupportedVersion(4)) { try files.load() }
         // And the manager deletes nothing on its account.
         let manager = AccountManager(
             registry: files, credentials: fixture.credentials, presenter: fixture.presenter,

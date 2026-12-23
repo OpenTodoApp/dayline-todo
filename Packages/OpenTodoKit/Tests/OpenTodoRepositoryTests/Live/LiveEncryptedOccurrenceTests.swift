@@ -32,23 +32,37 @@ struct LiveEncryptedOccurrenceTests {
         struct Locked: Error {}
 
         nonisolated let intentAccount: SharedIntentAccount
-        nonisolated let sessionID = UUID()
+        /// Another one after every lock and unlock, as in the app.
+        private(set) var sessionID = UUID()
         private let client: OpenTodoClient
         private let outbox: EncryptedOutbox
         private let cipher: EncryptedExchange
+        private let now: @Sendable () -> Date
         private var isLocked = false
         private var locksDuringRequest = false
 
-        init(client: OpenTodoClient, database: AccountBoundDatabase, content: EncryptedContent, user: UserID) {
+        init(
+            client: OpenTodoClient, database: AccountBoundDatabase, content: EncryptedContent, user: UserID,
+            now: @escaping @Sendable () -> Date
+        ) {
             self.client = client
+            self.now = now
             outbox = database.outbox
             cipher = EncryptedExchange(cipher: content)
             intentAccount = SharedIntentAccount(
                 accountID: database.outbox.accountID, server: database.outbox.server, user: user.rawValue)
         }
 
-        func lock() { isLocked = true }
-        func unlock() { isLocked = false }
+        func lock() {
+            isLocked = true
+            sessionID = UUID()
+        }
+
+        func unlock() {
+            isLocked = false
+            sessionID = UUID()
+        }
+
         /// The session is locked after the server got the next request and before its answer.
         func lockDuringNextRequest() { locksDuringRequest = true }
 
@@ -61,8 +75,11 @@ struct LiveEncryptedOccurrenceTests {
         {
             guard !isLocked else { throw Locked() }
             let authorization = try await outbox.authorizeShared(
-                request, user: intentAccount.user, observation: observation)
-            guard authorization.isAuthorized else { throw EncryptedExchange.Failure.unresolvedScope }
+                request, user: intentAccount.user, observation: observation, now: now())
+            guard authorization.isAuthorized else {
+                if authorization.refused == [.membershipsStale] { throw SyncPreflightError.refreshMemberships }
+                throw EncryptedExchange.Failure.unresolvedScope
+            }
             let sealed = try cipher.sending(request, scope: authorization.exchangeScope(for:))
             return try cipher.receiving(try await client.sync(sealed))
         }
@@ -80,7 +97,7 @@ struct LiveEncryptedOccurrenceTests {
             let answer = try await request(client)
             if locksDuringRequest {
                 locksDuringRequest = false
-                isLocked = true
+                lock()
             }
             guard !isLocked else { throw Locked() }
             return answer
@@ -150,7 +167,9 @@ struct LiveEncryptedOccurrenceTests {
             store: h.store, accountID: "home", client: h.client, userID: Self.me,
             options: LiveRepository.Options(autoSync: false, jitter: { 0.5 }), clock: h.clock.clock
         ) { database in
-            let session = Session(client: h.client, database: database, content: content, user: Self.me)
+            let clock = h.clock
+            let session = Session(
+                client: h.client, database: database, content: content, user: Self.me, now: { clock.now })
             made = session
             return session
         }
@@ -333,7 +352,7 @@ struct LiveEncryptedOccurrenceTests {
         try await expectSent(account)
     }
 
-    @Test("Undo that would have to move a reminder is made whole or not at all", arguments: StoreKind.allCases)
+    @Test("Undo sends the relative reminder together with the original date", arguments: StoreKind.allCases)
     func undoWithReminder(kind: StoreKind) async throws {
         let account = try await open(kind) {
             $0.server.write("reminder", "rem", "task_id", .string("series"), ts: 1)
@@ -344,14 +363,12 @@ struct LiveEncryptedOccurrenceTests {
         let id = try await account.repository.perform(.complete(try await series(account), at: account.h.clock.now))
         try await expectSent(account)
 
-        do {
-            try await account.repository.undo(id)
-            #expect(try await series(account).due == .allDay(Self.today))
-        } catch let error as CommandError {
-            #expect(error == .unsupported("series", .encryptedValue))
-            #expect(try await series(account).due == .allDay(Self.nextWeek))
-            #expect(try await account.h.outbox().isEmpty)
-        }
+        try await account.repository.undo(id)
+        #expect(try await series(account).due == .allDay(Self.today))
+        let queued = try await account.h.outbox()
+        let due = try #require(queued.first { $0.entity == .task("series") && $0.field == "due" })
+        let reminder = try #require(queued.first { $0.entity == .reminder("rem") && $0.field == "fire_at" })
+        #expect(reminder.commandID == due.commandID && due.commandID != nil)
         try await expectSent(account)
     }
 
@@ -462,7 +479,10 @@ struct LiveEncryptedOccurrenceTests {
 
     // MARK: - What stays refused
 
-    @Test("A series in a shared project is neither acted on, repaired nor copied", arguments: StoreKind.allCases)
+    /// With somebody to ask it is acted on: LiveSharedOccurrenceApprovalTests.swift.
+    @Test(
+        "A series in a shared project is neither acted on without asking, repaired nor copied",
+        arguments: StoreKind.allCases)
     func shared(kind: StoreKind) async throws {
         let weekly = TaskID("weekly")
         let account = try await open(kind) { account in

@@ -53,7 +53,12 @@ Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or late
 
 ### What we’re working on
 
-- Sign in to accounts that already use end-to-end encryption, unlock them on the device with the passphrase or recovery key from the web app, and read and edit personal tasks, also offline. Personal text is encrypted before it syncs. Shared projects stay in plain text, and Dayline asks before personal content goes into one. Widgets, Share, Siri, Spotlight, Apple Watch and notifications show no content from these accounts. Turning on encryption and changing keys stay in the web app. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/81)) <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
+- Sign in to accounts that already use end-to-end encryption, unlock them on the device with the passphrase or recovery key from the web app, and read and edit personal tasks, also offline. Personal text is encrypted before it syncs. Shared projects stay in plain text, and Dayline asks before personal content goes into one. When you unlock the account, you can use Siri, Shortcuts, Quick Entry on the Mac and a nearby Apple Watch for supported tasks. The Share sheet can encrypt a new task for your Inbox. Widgets can show a count. Notifications omit task names and Spotlight leaves these tasks out. Turning on encryption and changing keys stay in the web app. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/81)) <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
+- Use Ramble to turn a spoken or typed note into tasks. Check the transcript, edit the suggestions and decide what to save. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/11))
+- Plan Today on a timeline. Set a time and duration, then move or resize tasks by dragging or using the menu. Changes sync when you’re back online. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/68))
+- Open links to apps you’ve allowed. The list starts empty. Dayline shows the full address and asks the first time on each device. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/120))
+- Let reminders for a specific time and short snoozes through a Focus when your system settings allow it. Time Sensitive notifications start off. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/44))
+- Combine a matching part of the day and time in Quick Add, such as “tomorrow morning at 8”. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/42))
 - Switch between OpenTodo servers and pin projects from different servers together. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/51))
 - Choose which list or project opens in a new window. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/105))
 - See where a task came from and open its original web link. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/113))
@@ -86,8 +91,6 @@ Things the OpenTodo web app can do and Dayline can’t yet. Until then, they kee
 
 Ideas we’re exploring. Nothing here is decided.
 
-- Ramble: say what’s on your mind and get proposed tasks to check before they’re saved.
-- **Time blocking in Today.** Drag tasks without a set time into gaps on a daily timeline. Move or resize blocks as plans change. Filter by project or switch workspaces to keep work and home separate. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/68))
 - Near-live updates in shared projects.
 
 ### From the OpenTodo web app

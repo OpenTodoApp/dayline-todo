@@ -272,11 +272,14 @@ private struct QuickAddSheetModifier: ViewModifier {
     @Bindable var model: QuickAddModel
 
     @Environment(\.quickAddNamespace) private var namespace
+    @Environment(\.serverAccounts) private var accounts
 
     func body(content: Content) -> some View {
         content
             .sheet(isPresented: $model.showsModal) {
                 QuickAddView(model: model, style: .sheet)
+                    // The sheet stays open while it saves, so the question has to be over it.
+                    .asksBeforeSharingTasks(accounts?.session?.disclosurePrompt)
                     .interactiveDismissDisabled(model.isEdited || model.isSaving)
                     .modifier(ZoomTransition(sourceID: model.sourceID, namespace: namespace))
             }

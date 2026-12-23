@@ -85,6 +85,9 @@ public struct ErrorPresentation: Hashable, Sendable {
         case .credentialsUnavailable:
             self.init(title: text(.credentialsUnavailableTitle), message: text(.credentialsUnavailableMessage),
                       actions: actions, symbolName: "lock.slash")
+        case .signOutInterrupted:
+            self.init(title: text(.signOutInterruptedTitle), message: text(.signOutInterruptedMessage),
+                      actions: actions, symbolName: "person.crop.circle.badge.exclamationmark")
         case .signOutUnfinished:
             self.init(title: text(.signOutUnfinishedTitle), message: text(.signOutUnfinishedMessage),
                       actions: actions, symbolName: "trash.slash")

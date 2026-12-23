@@ -7,78 +7,75 @@ import UniformTypeIdentifiers
 /// docs/blocked-upload-recovery.md). ``BlockedEditButton`` covers a single title or note.
 ///
 /// Nothing about the changes shows before the user asks. Another retry, account, lock or the
-/// background closes the review, and closing it changes nothing.
+/// background closes the review, and closing it changes nothing. While it is open, sync starts
+/// nothing by itself (``BlockedReviewPresentation``).
 struct BlockedGroupButton: View {
     let session: any PausedSyncSession
+    /// How often the user tapped Try Again.
+    let retries: Int
     @Environment(\.scenePhase) private var phase
     @Environment(\.locale) private var locale
-    @State private var review: BlockedGroupReview?
-    @State private var busy = false
-    @State private var failure: BlockedGroupFailure?
+    @State private var presentation = BlockedReviewPresentation<BlockedGroupReview>()
 
     var body: some View {
         VStack {
-            if let failure {
-                Text(verbatim: failure.message(locale: locale))
+            if let failure = presentation.failure {
+                Text(verbatim: BlockedGroupFailure(failure).message(locale: locale))
                     .accessibilityIdentifier("accountUnlock.groupFailure")
             }
             if let id = session.blockedGroupID {
                 Text("These changes can’t be uploaded. They are still on this device.", tableName: "BlockedUploads")
                 Button {
-                    load(id)
+                    Task { announce(await presentation.open(id, from: source)) }
                 } label: {
                     Text("Review Unsynced Changes", tableName: "BlockedUploads")
                         .pausedBannerHitArea()
                 }
-                .disabled(busy)
+                .disabled(presentation.isBusy)
                 .accessibilityIdentifier("accountUnlock.reviewGroup")
             }
         }
-        .onChange(of: session.blockedGroupID) { _, id in
-            review = nil
-            if id != nil { failure = nil }
-        }
+        .onChange(of: session.blockedGroupID) { _, id in presentation.offerChanged(to: id) }
+        .onChange(of: retries) { presentation.clearFailure() }
         .onChange(of: phase) { _, phase in
-            if phase == .background { review = nil }
+            if phase == .background { presentation.close() }
         }
-        .sheet(item: $review) { group in
-            BlockedGroupSheet(review: group) { discard(group) }
-        }
-    }
-
-    private func load(_ id: UUID) {
-        busy = true
-        failure = nil
-        Task {
-            defer { busy = false }
-            let result = await session.reviewBlockedGroup(id)
-            guard phase == .active, session.blockedGroupID == id else { return }
-            review = result
-            if result == nil { report(.load) }
+        .onDisappear { presentation.close() }
+        .sheet(
+            item: Binding(
+                get: { presentation.review },
+                set: { if $0 == nil { presentation.close() } })
+        ) { group in
+            BlockedGroupSheet(review: group) {
+                Task { announce(await presentation.discard(group, from: source)) }
+            }
         }
     }
 
-    private func discard(_ group: BlockedGroupReview) {
-        review = nil
-        busy = true
-        Task {
-            defer { busy = false }
-            let discarded = await session.discardBlockedGroup(group)
-            guard !discarded, phase == .active,
-                session.blockedGroupID == nil || session.blockedGroupID == group.id
-            else { return }
-            report(.discard)
-        }
+    private var source: BlockedReviewPresentation<BlockedGroupReview>.Source {
+        let session = session
+        return .init(
+            offered: { session.blockedGroupID },
+            hold: { await session.holdAutomaticSync(reviewing: $0) },
+            load: { await session.reviewBlockedGroup($0) },
+            discard: { await session.discardBlockedGroup($0) })
     }
 
-    private func report(_ problem: BlockedGroupFailure) {
-        failure = problem
-        AccessibilityNotification.Announcement(problem.message(locale: locale)).post()
+    private func announce(_ failure: BlockedReviewFailure?) {
+        guard let failure else { return }
+        AccessibilityNotification.Announcement(BlockedGroupFailure(failure).message(locale: locale)).post()
     }
 }
 
 private enum BlockedGroupFailure {
     case load, discard
+
+    init(_ failure: BlockedReviewFailure) {
+        switch failure {
+        case .load: self = .load
+        case .discard: self = .discard
+        }
+    }
 
     func message(locale: Locale) -> String {
         switch self {
@@ -101,7 +98,6 @@ struct BlockedGroupSheet: View {
     let discard: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
-    @State private var copied = false
     @State private var confirming = false
 
     var body: some View {
@@ -128,16 +124,11 @@ struct BlockedGroupSheet: View {
                     }
                 }
                 Section {
-                    Button {
-                        copy()
-                    } label: {
-                        if copied {
-                            Text("Copied", tableName: "Settings")
-                        } else {
-                            Text("Copy All Changes", tableName: "BlockedUploads")
-                        }
+                    BlockedReviewCopy(
+                        identifier: "blockedGroup", text: { BlockedGroupText.plainText(review, locale) }
+                    ) {
+                        Text("Copy All Changes", tableName: "BlockedUploads")
                     }
-                    .accessibilityIdentifier("blockedGroup.copy")
                     Button(role: .destructive) {
                         confirming = true
                     } label: {
@@ -193,11 +184,42 @@ struct BlockedGroupSheet: View {
                 tableName: "BlockedUploads")
         }
     }
+}
+
+/// Both types of review copy the complete value, even while the preview is folded.
+struct BlockedReviewCopy: View {
+    let identifier: String
+    let text: () -> String
+    let label: () -> Text
+    @Environment(\.locale) private var locale
+    @State private var copied = false
+    @State private var copyFailed = false
+
+    var body: some View {
+        Button {
+            copy()
+        } label: {
+            if copied {
+                Text("Copied", tableName: "Settings")
+            } else {
+                label()
+            }
+        }
+        .accessibilityIdentifier("\(identifier).copy")
+        if copyFailed {
+            Text("Couldn’t copy the text. Try again.", tableName: "BlockedUploads")
+                .accessibilityIdentifier("\(identifier).copyFailure")
+        }
+    }
 
     private func copy() {
-        BlockedGroupText.copyLocally(BlockedGroupText.plainText(review, locale))
-        copied = true
-        let message = BlockedGroupText.string(LocalizedStringResource("Copied", table: "Settings"), locale)
+        copied = BlockedGroupText.copyLocally(text())
+        copyFailed = !copied
+        let label =
+            copied
+            ? LocalizedStringResource("Copied", table: "Settings")
+            : LocalizedStringResource("Couldn’t copy the text. Try again.", table: "BlockedUploads")
+        let message = BlockedGroupText.string(label, locale)
         AccessibilityNotification.Announcement(message).post()
     }
 }
@@ -215,9 +237,13 @@ private struct BlockedItemView: View {
                 BlockedChangeView(change: change, showsRestored: !item.isRemoved)
             }
             if item.isRemoved {
-                Text("Only on this device. Discarding removes it.", tableName: "BlockedUploads")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                // An earlier attempt may have arrived although its answer was lost.
+                Text(
+                    "Discarding removes this item from this device. If the server already received it, it stays there.",
+                    tableName: "BlockedUploads"
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
             if !item.details.isEmpty {
                 DisclosureGroup {
@@ -237,33 +263,36 @@ private struct BlockedItemView: View {
     }
 }
 
-private struct BlockedChangeView: View {
-    /// Laid out at once. The rest of a very long text shows on request.
-    private static let excerptLength = 512
-
-    let change: BlockedGroupReview.Change
-    let showsRestored: Bool
-    @Environment(\.locale) private var locale
+/// Keep large values out of the initial layout until the user asks for the rest.
+struct BlockedReviewText: View {
+    let text: String
     @State private var showsAll = false
 
     var body: some View {
-        let text = BlockedGroupText.value(change.value, locale)
-        let excerpt = text.prefix(Self.excerptLength)
-        let isLong = excerpt.endIndex != text.endIndex
+        let preview = BlockedEditReview.preview(of: text)
+        Text(verbatim: showsAll ? text : preview)
+        if !showsAll && preview != text {
+            Button {
+                showsAll = true
+            } label: {
+                Text("Show Full Text", tableName: "BlockedUploads")
+            }
+            .buttonStyle(.borderless)
+        }
+    }
+}
+
+private struct BlockedChangeView: View {
+    let change: BlockedGroupReview.Change
+    let showsRestored: Bool
+    @Environment(\.locale) private var locale
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: BlockedGroupText.name(change.field, locale))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Text(verbatim: isLong && !showsAll ? String(excerpt) + "…" : text)
-            if isLong && !showsAll {
-                Button {
-                    showsAll = true
-                } label: {
-                    Text("Show Full Text", tableName: "BlockedUploads")
-                }
-                // Otherwise the whole row of the form is the button.
-                .buttonStyle(.borderless)
-            }
+            BlockedReviewText(text: BlockedGroupText.value(change.value, locale))
             if showsRestored {
                 Text(verbatim: BlockedGroupText.restored(change, locale))
                     .font(.footnote)
@@ -386,12 +415,27 @@ enum BlockedGroupText {
 
     /// Copies private text without handing it to Universal Clipboard: what the user copies
     /// from an encrypted account stays on this device until they paste it.
-    static func copyLocally(_ text: String) {
+    static func copyLocally(_ text: String) -> Bool {
         #if os(iOS)
-        UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: text]], options: [.localOnly: true])
+        let board = UIPasteboard.general
+        return checkedCopy(
+            changeCount: { board.changeCount }, hasText: { board.hasStrings },
+            write: {
+                board.setItems([[UTType.utf8PlainText.identifier: text]], options: [.localOnly: true])
+            })
         #elseif os(macOS)
         NSPasteboard.general.prepareForNewContents(with: .currentHostOnly)
-        NSPasteboard.general.setString(text, forType: .string)
+        return NSPasteboard.general.setString(text, forType: .string)
         #endif
     }
+
+    #if os(iOS)
+    /// UIKit gives no write result. Check that the pasteboard changed and now has
+    /// text without reading back anything copied in another app.
+    static func checkedCopy(changeCount: () -> Int, hasText: () -> Bool, write: () -> Void) -> Bool {
+        let before = changeCount()
+        write()
+        return changeCount() != before && hasText()
+    }
+    #endif
 }

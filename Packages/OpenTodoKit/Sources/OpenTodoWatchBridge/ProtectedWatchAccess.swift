@@ -7,6 +7,9 @@ import OpenTodoModel
 /// - **Nothing is left behind.** The tasks go into the reply to one message and nowhere else: not
 ///   into the application context or a queued transfer, not into the ledger of Watch commands,
 ///   not into a field of this type.
+/// - **Reopening from a list.** A task the Watch completed stays in its lists, completed, until the
+///   unlocked period or the day ends. For that only IDs are kept, in memory and for this period:
+///   which tasks, and where the Watch showed them. What such a row says is read again each time.
 /// - **Asked every time.** ``Port/status`` is read again after every wait, right before a change
 ///   is performed and right before the reply goes out, in the same main-actor turn.
 /// - **One unlocked period.** ``session`` names it. When the account locks, closes or is replaced
@@ -77,11 +80,19 @@ public final class ProtectedWatchAccess {
     public static let lifetime: TimeInterval = 60
     /// How long reading one of the lists may take.
     static let readLimit: Duration = .seconds(4)
+    /// The most tasks kept in the lists after the Watch completed them. No list shows more than
+    /// ``WatchLists/maximumCompletedRowCount`` of them.
+    static let maximumCompletedCount = (2 + WatchLists.maximumProjectCount) * WatchLists.maximumCompletedRowCount
 
     /// The account's key (``TodaySnapshot/accountKey``).
     public let accountKey: String
     /// The current unlocked period; `nil` until the Watch asked during it.
     private(set) var session: String?
+    /// Where the rows of the last answer stand in the lists next to Today. IDs only, for
+    /// ``session``.
+    private var listedPlaces: [TaskID: [WatchListRow.Place]] = [:]
+    /// The listed tasks the Watch completed during ``session``, oldest first. IDs only.
+    private var completedInLists: [(id: TaskID, places: [WatchListRow.Place])] = []
 
     private let port: Port
     private let transport: any WatchTransport
@@ -133,6 +144,8 @@ public final class ProtectedWatchAccess {
     private func endSession() {
         guard session != nil else { return }
         session = nil
+        listedPlaces = [:]
+        completedInLists = []
         notify(.ended)
     }
 
@@ -189,14 +202,17 @@ public final class ProtectedWatchAccess {
                 return send(ProtectedWatchReply(request, refusal: .ended))
             }
             outcome = await perform(command, in: session)
+            // Not into the next period, when this one ended during the write.
+            if outcome == .stored, isCurrent(session) { noteStored(command) }
         }
-        let read = await readSnapshot(after: outcome == .stored ? request.command : nil)
+        let read = await readSnapshot(after: outcome == .stored ? request.command : nil, in: session)
         guard isCurrent(session) else {
             return send(ProtectedWatchReply(request, refusal: isUnlocked ? .ended : refusal, outcome: outcome))
         }
         guard let snapshot = read else {
             return send(ProtectedWatchReply(request, refusal: .unavailable, outcome: outcome))
         }
+        listedPlaces = snapshot.lists?.places ?? [:]
         send(
             ProtectedWatchReply(
                 request,
@@ -255,11 +271,28 @@ public final class ProtectedWatchAccess {
         }
     }
 
+    /// A listed task the Watch completed stays where it was, so that it can be reopened there, as
+    /// an ordinary account's does (``PhoneWatchBridge``).
+    private func noteStored(_ command: WatchCommand) {
+        let id = command.taskID
+        switch command.kind {
+        case .complete:
+            guard let places = listedPlaces[id] else { return }
+            completedInLists.removeAll { $0.id == id }
+            completedInLists.append((id, places))
+            completedInLists.removeFirst(max(0, completedInLists.count - Self.maximumCompletedCount))
+        case .uncomplete:
+            completedInLists.removeAll { $0.id == id }
+        case .createFromDictation:
+            break
+        }
+    }
+
     // MARK: Reading
 
     /// Today and the lists as they are now; `nil` when Today cannot be read in time. The lists'
     /// first value can be from just before `change`, which was stored a moment ago.
-    private func readSnapshot(after change: WatchCommand?) async -> TodaySnapshot? {
+    private func readSnapshot(after change: WatchCommand?, in session: String) async -> TodaySnapshot? {
         guard isUnlocked else { return nil }
         let (todayStream, completedStream, listsStream) = (port.today(), port.completedToday(), port.lists())
         let limit = readLimit
@@ -285,9 +318,40 @@ public final class ProtectedWatchAccess {
         // Shown for a minute: the days ahead have no use, so they do not leave the iPhone.
         snapshot.ahead = nil
         snapshot.coveredThrough = nil
-        let completedID = change?.kind == .complete ? change?.taskID : nil
-        snapshot.setLists(source.map { WatchLists(source: $0.without(completedID), today: context.today) })
+        guard var lists = source else { return snapshot }
+        switch change?.kind {
+        case .complete?: lists = lists.without(change?.taskID)
+        case .uncomplete?: lists = await adding(reopened: change?.taskID, to: lists)
+        case .createFromDictation?, nil: break
+        }
+        let completed = await completedRows(on: context, in: session)
+        snapshot.setLists(WatchLists(source: lists, today: context.today, completed: completed))
         return snapshot
+    }
+
+    /// The rows of ``completedInLists`` as their tasks are stored now. Without those reopened or
+    /// deleted since, and those of an earlier day.
+    private func completedRows(on context: DayContext, in session: String) async -> [WatchListRow] {
+        var rows: [WatchListRow] = []
+        for (id, places) in completedInLists {
+            let stored = try? await port.task(id)
+            // Asked after every read, as before the reply.
+            guard isCurrent(session) else { return [] }
+            guard let task = stored, !task.isDeleted, let completedAt = task.completedAt,
+                context.day(of: completedAt) == context.today
+            else { continue }
+            rows.append(WatchListRow(item: TodaySnapshot.Item(task, isOverdue: false), places: places))
+        }
+        return rows
+    }
+
+    /// `lists` with the task the Watch has just reopened where the Watch showed it, when they are
+    /// from before the change. Otherwise its row would go for a moment.
+    private func adding(reopened id: TaskID?, to lists: WatchListSource) async -> WatchListSource {
+        guard let id, let places = listedPlaces[id], lists.rows(of: id).isEmpty,
+            let task = try? await port.task(id), !task.isCompleted, !task.isDeleted
+        else { return lists }
+        return lists.adding(task, at: places)
     }
 
     /// The first value of `stream`; `nil` when it ends without one or `limit` passes.
@@ -318,6 +382,29 @@ extension WatchListSource {
         result.inbox.removeAll { $0.id == id }
         for index in result.upcoming.indices { result.upcoming[index].tasks.removeAll { $0.id == id } }
         for index in result.projects.indices { result.projects[index].tasks.removeAll { $0.id == id } }
+        return result
+    }
+
+    /// The lists with the open row `task` at `places`, after the others there.
+    fileprivate func adding(_ task: TaskItem, at places: [WatchListRow.Place]) -> WatchListSource {
+        var result = self
+        for place in places {
+            switch place.list {
+            case .inbox:
+                result.inbox.append(task)
+            case .upcoming:
+                guard let day = place.day else { continue }
+                if let index = result.upcoming.firstIndex(where: { $0.day == day }) {
+                    result.upcoming[index].tasks.append(task)
+                } else {
+                    let next = result.upcoming.firstIndex { $0.day > day } ?? result.upcoming.endIndex
+                    result.upcoming.insert(UpcomingDay(day: day, tasks: [task]), at: next)
+                }
+            case let .project(id):
+                guard let index = result.projects.firstIndex(where: { $0.id == id }) else { continue }
+                result.projects[index].tasks.append(task)
+            }
+        }
         return result
     }
 }

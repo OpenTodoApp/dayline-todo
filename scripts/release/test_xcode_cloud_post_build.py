@@ -16,6 +16,7 @@ import unittest
 from pathlib import Path
 
 import test_verify_archive as fixtures
+from sqlcipher_fixture import embed
 
 RELEASE = Path(__file__).resolve().parent
 SCRIPT = RELEASE.parent.parent / "ci_scripts" / "ci_post_xcodebuild.sh"
@@ -53,7 +54,9 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
         (self.repository / "TestFlight").mkdir()
         self.tools = self.root / "tools"
         self.tools.mkdir()
-        for name, text in (("codesign", FAKE_CODESIGN), ("pkgutil", FAKE_PKGUTIL)):
+        for name, text in (("codesign", FAKE_CODESIGN), ("pkgutil", FAKE_PKGUTIL),
+                           ("lipo", "#!/bin/sh\necho arm64\n"),
+                           ("otool", "#!/bin/sh\necho 'cmd LC_RPATH'\necho 'path @executable_path/../Frameworks'\n")):
             tool = self.tools / name
             tool.write_text(text)
             tool.chmod(0o755)
@@ -62,6 +65,7 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
         # but the app's own Keychain access group (App/OpenTodo-Mac.entitlements, Release).
         self.archive = self.root / "OpenTodo.xcarchive"
         self.app = self.archive / "Products" / "Applications" / "Dayline.app"
+        embed(self.app, mac=True)
         info = fixtures.mac_info()
         contents = self.app / "Contents"
         fixtures.write_plist(contents / "Info.plist", info)
@@ -109,6 +113,12 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
         # The archive's own signature is left to the export, as with archive.sh.
         self.assertIn("skip  macos: app is signed with an application identifier", result.stdout)
         self.assertNotIn(IDENTIFIER, result.stdout + result.stderr)
+
+    def test_missing_framework_manifest_fails_the_archive(self) -> None:
+        (self.app / "Contents/Frameworks/SQLCipher.framework/Versions/A/Resources/PrivacyInfo.xcprivacy").unlink()
+        result = self.run_script()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("SQLCipher bundle check failed", result.stdout + result.stderr)
 
     def test_without_the_variable_the_distributed_app_is_reported_as_skipped(self) -> None:
         result = self.run_script()

@@ -80,6 +80,8 @@ public final class AppLinksModel {
             // The person wants the link open now. If the choice cannot be stored, Dayline
             // asks again the next time.
             try? await repository.changeAppLinks(.stopAsking(question.entry))
+            // A sync can remove the app during the write, even if storing the choice failed.
+            guard await currentSettings().allows(question.link) else { return .refused }
         }
         return .open(question.link)
     }

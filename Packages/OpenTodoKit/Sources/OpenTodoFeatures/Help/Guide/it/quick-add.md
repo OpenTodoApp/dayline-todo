@@ -45,7 +45,7 @@ Il riconoscimento si disattiva in **Impostazioni** › **Aggiunta rapida** con *
 Ramble trova più attività in un’unica nota dettata o scritta. Scegli **Ramble** nell’aggiunta rapida oppure, su Mac, *File* › **Nuova attività con Ramble…** (`⌥⌘N`). L’aggiunta rapida si chiude. Quello che vi hai scritto resta come bozza e non passa a Ramble.
 
 1. Scegli la lingua in cui parlerai e avvia la registrazione. La prima volta il sistema chiede se Dayline può usare il microfono. Non viene registrato nulla prima del tuo consenso. Se preferisci, scrivi la nota.
-2. Interrompi la registrazione quando hai detto tutto. Se la annulli, le sue parole vengono scartate e la nota resta com’era.
+2. Interrompi la registrazione quando hai detto tutto. Se la annulli, le sue parole vengono scartate e la nota resta com’era. La registrazione si interrompe anche se passi a un’altra app sul Mac o avvii una nuova registrazione in un’altra finestra. Le parole dette fino a quel momento restano nella nota. Per continuare, scegli **Registra altro**.
 3. Leggi la nota e correggila con la tastiera. Poi fai cercare le attività a Ramble.
 4. Controlla titolo, progetto, data e ora di ogni attività. Deseleziona quelle che non vuoi.
 5. Aggiungi le attività selezionate. Prima di allora non viene salvato nulla e puoi annullare per chiudere Ramble senza aggiungerne.

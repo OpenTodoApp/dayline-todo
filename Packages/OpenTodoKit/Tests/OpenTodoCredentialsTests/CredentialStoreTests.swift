@@ -42,11 +42,21 @@ struct InMemoryCredentialStoreTests {
         #if DEBUG
         try store.setCredential(token, .databaseKey, for: account)
         #endif
+        try store.setCredential(token, .shareInboxKey, for: account)
         try store.setCredential(token, .openTodoToken, for: other)
         #expect(try store.accountsWithCredentials() == [account, other])
         try store.removeAll(for: account)
         #expect(try store.accountsWithCredentials() == [other])
         #expect(store.itemCount == 1)
+    }
+
+    @Test("An encrypted account's keys need the unlocked device, and a locked one is told apart from a missing key")
+    func protectedKinds() {
+        let protected = Set(CredentialKind.allCases.filter(\.requiresUnlockedDevice))
+        #expect(protected == [.contentKey, .databaseKey, .shareInboxKey])
+        #expect(CredentialStoreError.keychain(status: -25308).isDeviceLocked)
+        #expect(!CredentialStoreError.keychain(status: -34018).isDeviceLocked)
+        #expect(!CredentialStoreError.unreadable.isDeviceLocked)
     }
 
     @Test("markAccepted writes once and leaves a missing item alone")

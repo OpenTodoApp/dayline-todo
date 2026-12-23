@@ -10,23 +10,13 @@ import Testing
 /// Issue #28: an upgrade keeps the edits that were not sent yet, their op IDs, the device ID
 /// and the cursor, and after a restart the server stores every edit exactly once.
 ///
-/// Which schema the fixture starts from, and what the repository shows about it:
-///
-/// - `TestFlight/WhatToTest.en-US.txt` holds the tester notes of build 20261213.904 and
-///   lists archived projects under "New in this build". Their column is migration `v18`,
-///   the newest one then, so `v18` is the schema of the newest build on record.
-/// - `docs/roadmap.md` names an earlier build, 20261211.2019, without saying which
-///   migrations it had. No release tag and no stored database of a distributed build exist
-///   in the repository, so its schema cannot be read from here. It cannot be newer than
-///   `v17`, the migration before the one the later build introduced.
-///
-/// Both are tested: `v17` (the newest schema an earlier build can have) and `v18` (the schema
-/// of the newest build). The upgrade runs the migrations after it, up to the newest one. A
-/// fixture is built with the migrations themselves, which are never edited once shipped
-/// (``SQLiteSchema``), and filled with invented rows in plain SQL, as a database of that
-/// version holds them.
+/// The App Store and direct Mac 1.0.0 tags both end at v19. Keep the v17 and v18
+/// fixtures for older installations. Each fixture uses the frozen migrations and
+/// fictional rows in the SQL format of that version, without opening a user database.
 @Suite("Upgrade: queued edits, op IDs and cursor survive and sync exactly once (issue #28)")
 struct UpgradePendingEditsTests {
+    static let sourceSchemas = ["v17", "v18", "v19"]
+
     /// One queued op of the synthetic account, as the outbox table holds it.
     struct QueuedOp: Sendable {
         var id: String
@@ -149,9 +139,10 @@ struct UpgradePendingEditsTests {
         return (store, await engine.sync())
     }
 
-    @Test("Opening the older database migrates it and changes nothing in the outbox", arguments: ["v17", "v18"])
+    @Test("Opening the older database migrates it and changes nothing in the outbox", arguments: sourceSchemas)
     func upgradeKeepsOutbox(schema: String) async throws {
         let url = try await Self.makeFixture(schema: schema)
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
 
         for _ in 0..<2 {
             // The first pass upgrades; the second is the next launch.
@@ -168,9 +159,10 @@ struct UpgradePendingEditsTests {
         }
     }
 
-    @Test("A damaged row is derived anew from the registers and the queue, and does not stop the sync")
-    func damagedRowIsRebuilt() async throws {
-        let url = try await Self.makeFixture(schema: "v18")
+    @Test("A damaged row is rebuilt from the registers and the queue without stopping sync", arguments: sourceSchemas)
+    func damagedRowIsRebuilt(schema: String) async throws {
+        let url = try await Self.makeFixture(schema: schema)
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
         let queue = try DatabaseQueue(path: url.path)
         try await queue.write { db in
             try db.execute(sql: "UPDATE tasks SET label_ids = '[{}]', deadline = 'never' WHERE id = 'task-seeds'")
@@ -190,9 +182,10 @@ struct UpgradePendingEditsTests {
 
     @Test(
         "After the upgrade and a restart the queued edits reach the server exactly once",
-        arguments: ["v17", "v18"])
+        arguments: sourceSchemas)
     func syncsExactlyOnce(schema: String) async throws {
         let url = try await Self.makeFixture(schema: schema)
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
         let server = Self.makeServer()
         let ids = Self.queued.map(\.id)
 

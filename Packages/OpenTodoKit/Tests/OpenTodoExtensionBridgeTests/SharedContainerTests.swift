@@ -481,6 +481,25 @@ struct SharedContainerSignOutTests {
         #expect(container.queuedCommandIDs(for: "A") == [])
     }
 
+    @Test("A blocked account is told from a retired one: a record that can't be read or is damaged says neither")
+    func retirementEvidence() throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        #expect(container.retirement(of: "A") == .notRetired, "No record: nobody signed out yet")
+        try container.retire("A") { _ in true }
+        #expect(container.retirement(of: "A") == .retired)
+        #expect(container.retirement(of: "B") == .notRetired)
+
+        try Data("{".utf8).write(to: container.retiredFile)
+        #expect(container.retirement(of: "A") == .unknown)
+        #expect(container.isRetired("A") && container.isRetired("B"), "Blocked all the same")
+        try FileManager.default.removeItem(at: container.retiredFile)
+        try FileManager.default.createDirectory(at: container.retiredFile, withIntermediateDirectories: false)
+        #expect(container.retirement(of: "A") == .unreadable)
+        #expect(container.isRetired("A") && container.isRetired("B"))
+    }
+
     @Test("A retirement that cannot be recorded removes nothing")
     func unrecordableRetirement() throws {
         let temporary = TemporaryContainer()

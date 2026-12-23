@@ -303,6 +303,107 @@
         }
       }
     },
+    "Couldn’t copy the text. Try again." : {
+      "comment" : "The Mac clipboard refused the text. The user can retry without losing their changes.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر نسخ النص. حاول مرة أخرى."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Text konnte nicht kopiert werden. Versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t copy the text. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido copiar el texto. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de copier le texte. Réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक्स्ट कॉपी नहीं किया जा सका। फिर से कोशिश करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile copiare il testo. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストをコピーできませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트를 복사할 수 없습니다. 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tekst kon niet worden gekopieerd. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się skopiować tekstu. Spróbuj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível copiar o texto. Tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось скопировать текст. Повторите попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin kopyalanamadı. Tekrar deneyin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法拷贝文本。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法拷貝文字。請再試一次。"
+          }
+        }
+      }
+    },
     "Dayline can't add this from here right now. Copy the text, then open Dayline and paste it into a new task." : {
       "comment" : "Footer under Copy Text: the signed-in account's content stays in the app (an encrypted account).",
       "localizations" : {
@@ -400,6 +501,208 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayline 目前無法從這裡加入此內容。請拷貝文字，然後打開 Dayline 並貼到新任務中。"
+          }
+        }
+      }
+    },
+    "Dayline encrypts it on this device and adds it to your Inbox the next time the app is open and unlocked." : {
+      "comment" : "Footer under Save to: Inbox for an encrypted account. \"It\" is the new task. Unlocked: the encrypted account was opened in the app with its passphrase.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشفّرها Dayline على هذا الجهاز ويضيفها إلى صندوق الوارد في المرة القادمة التي يكون فيها التطبيق مفتوحًا وغير مقفل."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline verschlüsselt sie auf diesem Gerät und legt sie in deinem Eingang ab, sobald die App das nächste Mal geöffnet und entsperrt ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline encrypts it on this device and adds it to your Inbox the next time the app is open and unlocked."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline la cifra en este dispositivo y la añade a tu Entrada la próxima vez que la app esté abierta y desbloqueada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline la chiffre sur cet appareil et l’ajoute à votre boîte de réception la prochaine fois que l’app est ouverte et déverrouillée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline इसे इस डिवाइस पर एन्क्रिप्ट करता है और अगली बार ऐप खुला और अनलॉक होने पर इसे आपके इनबॉक्स में जोड़ता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline la crittografa su questo dispositivo e la aggiunge a In arrivo la prossima volta che l’app è aperta e sbloccata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline はこのデバイス上で暗号化し、次にアプリが開いてロック解除されたときに受信箱に追加します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline이 이 기기에서 암호화하고, 다음에 앱이 열려 잠금 해제되면 수신함에 추가합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline versleutelt het op dit apparaat en voegt het toe aan je Inbox zodra de app weer geopend en ontgrendeld is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline zaszyfruje je na tym urządzeniu i doda do Skrzynki odbiorczej, gdy aplikacja będzie następnym razem otwarta i odblokowana."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline a criptografa neste dispositivo e a adiciona à sua Entrada na próxima vez que o app estiver aberto e desbloqueado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline зашифрует ее на этом устройстве и добавит во «Входящие», когда приложение в следующий раз будет открыто и разблокировано."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline bunu bu aygıtta şifreler ve uygulama bir sonraki sefer açık ve kilidi açılmış olduğunda Gelen Kutunuza ekler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 会在此设备上将其加密，并在 App 下次打开并解锁时添加到收件箱。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 會在此裝置上將它加密，並在 App 下次打開並解鎖時加入你的收件匣。"
+          }
+        }
+      }
+    },
+    "If this keeps failing, copy the text and paste it into a new task in Dayline." : {
+      "comment" : "Footer under Copy Text, shown below \"The task could not be saved. Try again.\" for an encrypted account.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا استمر الفشل، فانسخ النص والصقه في مهمة جديدة في Dayline."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn es weiterhin nicht klappt, kopiere den Text und füge ihn in Dayline in eine neue Aufgabe ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If this keeps failing, copy the text and paste it into a new task in Dayline."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si sigue fallando, copia el texto y pégalo en una tarea nueva en Dayline."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si le problème persiste, copiez le texte et collez-le dans une nouvelle tâche dans Dayline."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर यह फिर भी न हो पाए, तो टेक्स्ट कॉपी करें और उसे Dayline में नए कार्य में पेस्ट करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se continua a non funzionare, copia il testo e incollalo in una nuova attività in Dayline."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何度も失敗する場合は、テキストをコピーして Dayline の新規タスクにペーストしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속 실패하면 텍스트를 복사하여 Dayline의 새로운 할 일에 붙여넣으세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als dit blijft mislukken, kopieer je de tekst en plak je die in een nieuwe taak in Dayline."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli to nadal się nie udaje, skopiuj tekst i wklej go do nowego zadania w Dayline."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se continuar falhando, copie o texto e cole-o em uma nova tarefa no Dayline."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если ошибка повторяется, скопируйте текст и вставьте его в новую задачу в Dayline."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorun devam ederse metni kopyalayıp Dayline’da yeni bir göreve yapıştırın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果仍然失败，请拷贝文本并粘贴到 Dayline 的新任务中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果仍然失敗，請拷貝文字並貼到 Dayline 的新任務中。"
           }
         }
       }

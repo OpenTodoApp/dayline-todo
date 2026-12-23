@@ -16,15 +16,20 @@ package struct SyncTarget: Sendable {
     /// Stops the engine's pending debounce and retry timers (sign-out), and the runs it
     /// started itself that no caller waits for (``SyncEngine/cancelScheduledRuns()``).
     package var cancelScheduledRuns: @Sendable () async -> Void
+    /// Holds the engine's automatic runs back, or lets them start again and catch up
+    /// (``SyncEngine/setAutomaticRunsHeld(_:)``).
+    package var setAutomaticRunsHeld: @Sendable (_ isHeld: Bool) async -> Void
 
     package init(
         trigger: @escaping @Sendable (SyncTrigger) async -> Void,
         refresh: @escaping @Sendable (_ manual: Bool) async -> Void,
-        cancelScheduledRuns: @escaping @Sendable () async -> Void
+        cancelScheduledRuns: @escaping @Sendable () async -> Void,
+        setAutomaticRunsHeld: @escaping @Sendable (_ isHeld: Bool) async -> Void = { _ in }
     ) {
         self.trigger = trigger
         self.refresh = refresh
         self.cancelScheduledRuns = cancelScheduledRuns
+        self.setAutomaticRunsHeld = setAutomaticRunsHeld
     }
 
     /// The triggers of a ``LiveRepository``'s ``SyncEngine``.
@@ -41,7 +46,35 @@ package struct SyncTarget: Sendable {
                     await repository.syncEngine.syncFollowingContinuations(manual: false)
                 }
             },
-            cancelScheduledRuns: { await repository.syncEngine.cancelScheduledRuns() })
+            cancelScheduledRuns: { await repository.syncEngine.cancelScheduledRuns() },
+            setAutomaticRunsHeld: { await repository.syncEngine.setAutomaticRunsHeld($0) })
+    }
+}
+
+/// One reason for sync to start nothing by itself: an open review of blocked changes in one
+/// window (``AccountSession/holdAutomaticSync(reviewing:)``).
+///
+/// It ends with ``end()``, for every window at once when what is reviewed is no longer
+/// offered (``SyncScheduler/endHolds()``) or the account closes, and in any case with its
+/// last reference, so a window that goes away without a word leaves nothing held.
+@MainActor
+public final class SyncHold {
+    fileprivate let id = UUID()
+    private weak var scheduler: SyncScheduler?
+
+    fileprivate init(_ scheduler: SyncScheduler) {
+        self.scheduler = scheduler
+    }
+
+    /// Ends this hold; nothing when it has ended.
+    public func end() {
+        scheduler?.end(id)
+    }
+
+    deinit {
+        let scheduler = scheduler
+        let id = id
+        Task { @MainActor in scheduler?.end(id) }
     }
 }
 
@@ -87,6 +120,9 @@ public struct SyncSchedulerClock: Sendable {
 /// - ``setPaused(_:)``: no triggers, no poll and no refresh while the account needs a new
 ///   sign-in ("Sign in again", issue #139). Its transport is paused then, so every run
 ///   would only fail on the device; signing in again resumes the poll.
+/// - ``hold()``: the engine starts nothing by itself, whatever the reason, while a window
+///   reviews blocked changes (issue #81). Triggers are still sent; the engine catches up on
+///   them once the last hold ended. The user's own ``refresh(manual:)`` runs as always.
 /// - ``detach()``: no more triggers; the caller cancels the engine's scheduled runs
 ///   (sign-out).
 ///
@@ -121,6 +157,10 @@ public final class SyncScheduler {
     // A queued trigger must not outlive its attachment, even after rapid reattachment.
     @ObservationIgnored private var attachment = UUID()
     @ObservationIgnored private var lastSend: Task<Void, Never>?
+    /// The holds that have not ended, one for each open review.
+    @ObservationIgnored private var holds: Set<UUID> = []
+    /// Whether the target was last told to hold its automatic runs back.
+    @ObservationIgnored private var isTargetHeld = false
 
     public init(clock: SyncSchedulerClock = .system) {
         self.clock = clock
@@ -137,6 +177,7 @@ public final class SyncScheduler {
     /// and the poll while the app is active. Replaces an attached target.
     package func attach(_ target: SyncTarget) {
         attachment = UUID()
+        forgetHolds()
         self.target = target
         isAttached = true
         send(.launch)
@@ -145,11 +186,13 @@ public final class SyncScheduler {
 
     /// Stops sending triggers and returns the target that was attached, so the caller can
     /// cancel its scheduled runs (``SyncTarget/cancelScheduledRuns``) before deleting its
-    /// data.
+    /// data. Every hold ends; the detached target is not told, so that it does not catch up
+    /// on a closed account.
     @discardableResult
     package func detach() -> SyncTarget? {
         let detached = target
         attachment = UUID()
+        forgetHolds()
         target = nil
         isAttached = false
         restartPoll()
@@ -244,6 +287,49 @@ public final class SyncScheduler {
     /// Waits until every trigger sent so far has reached the target.
     public func waitUntilTriggersSent() async {
         await lastSend?.value
+    }
+
+    // MARK: - Holding automatic runs
+
+    /// Keeps the target from running anything the user did not ask for until the returned
+    /// hold ends, and returns once it does. With several holds, until the last one ends.
+    /// `nil` without a target.
+    package func hold() async -> SyncHold? {
+        guard target != nil else { return nil }
+        let hold = SyncHold(self)
+        holds.insert(hold.id)
+        updateTargetHold()
+        await waitUntilTriggersSent()
+        return hold
+    }
+
+    /// Ends every hold, in all windows: what they protected is gone.
+    package func endHolds() {
+        holds = []
+        updateTargetHold()
+    }
+
+    fileprivate func end(_ hold: UUID) {
+        guard holds.remove(hold) != nil else { return }
+        updateTargetHold()
+    }
+
+    private func forgetHolds() {
+        holds = []
+        isTargetHeld = false
+    }
+
+    /// Tells the target when the first hold starts and the last one ends, in order with the
+    /// triggers. Unlike them it is sent while paused too: a hold must never outlast its review.
+    private func updateTargetHold() {
+        let isHeld = !holds.isEmpty
+        guard let target, isHeld != isTargetHeld else { return }
+        isTargetHeld = isHeld
+        let previous = lastSend
+        lastSend = Task {
+            await previous?.value
+            await target.setAutomaticRunsHeld(isHeld)
+        }
     }
 
     // MARK: - Private

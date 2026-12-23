@@ -263,6 +263,7 @@ struct MacShell: View {
         .planToday(isPresented: $isPlanningToday, lists: lists, onClose: focusList)
         .structureDeletion($structureDeletion, structure: lists.structure)
         .structureFailureAlert($structureFailure)
+        .tellsRefusedDrops(lists)
         // The field gets a state's own binding, not one made of closures: SwiftUI keeps the
         // search field's binding after its window closed, and a closure binding kept the
         // whole window (its lists, undo stack and repository) with it (rest of audit VM-1).
@@ -1019,7 +1020,7 @@ struct MacShell: View {
     private var isCovered: Bool {
         quickAdd.isPresented || ramble.model != nil || movingTasks != nil || palette != nil || structureEditor != nil
             || sectionsProject != nil || showsLabels || showsCombinedLists || isPlanningToday
-            || structureDeletion != nil || structureFailure != nil
+            || structureDeletion != nil || structureFailure != nil || lists.refusedDrop.isShown
     }
 
     /// The tasks the Task menu acts on: the selected one, or the selected ones the list

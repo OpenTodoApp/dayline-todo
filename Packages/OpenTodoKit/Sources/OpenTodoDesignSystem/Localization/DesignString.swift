@@ -229,6 +229,8 @@ enum DesignString: String, CaseIterable, Sendable {
     case storeUnavailableMessage = "This device's storage isn't available right now. Nothing was deleted. Try again, or quit the app and open it again."
     case credentialsUnavailableTitle = "Your sign-in couldn't be read"
     case credentialsUnavailableMessage = "This device's Keychain can't be read right now, so nothing is synced. You're still signed in and nothing was deleted. Unlock the device and try again."
+    case signOutInterruptedTitle = "You're still signed in"
+    case signOutInterruptedMessage = "Widgets and sharing may be unavailable. Choose Retry to review what signing out would remove."
     case signOutUnfinishedTitle = "Sign-out isn't finished"
     case signOutUnfinishedMessage = "Some data of the signed-out account couldn't be deleted from this device yet. It's deleted as soon as that's possible."
     case signingProblemTitle = "This version can't save your sign-in"
@@ -414,6 +416,14 @@ enum DesignString: String, CaseIterable, Sendable {
     case restoreAccessTitle = "Shared projects were removed from this device."
     case restoreAccessDetail =
         "After the server was restored from a backup, you no longer have access to one or more shared projects. If you still need them, ask the project's owner or your server's owner."
+
+    // MARK: A move between shared projects that may be incomplete (issue #81)
+    /// Also said when the move or its undo has an unknown outcome, so it doesn't say who stopped it.
+    case stoppedMoveTitle = "A move between shared projects may be incomplete."
+    /// Never says that nothing was deleted: a deletion without an answer may have reached the
+    /// server. The app's AccountUnlock catalog has other words for a move that fails while it runs.
+    case stoppedMoveDetail =
+        "The task may be in both projects, or one copy may already be in Trash. Check both projects and Trash before you try the move or undo again."
 
     // MARK: Note drafts and other devices (issue #27)
     /// The notice under the notes while a draft and a newer saved version both wait.

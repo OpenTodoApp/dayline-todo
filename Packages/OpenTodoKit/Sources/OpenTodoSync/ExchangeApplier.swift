@@ -12,6 +12,7 @@ struct ExchangePlan: Sendable {
     var unsendable: [SyncDiagnostic]
     /// Values skipped while deriving rows of kinds this version added (``ExchangeApplier/catchUpRows(in:)``).
     var caughtUp: [SyncDiagnostic] = []
+    var guardedDeletion = false
 
     /// A response only identifies rejected operations. Check all available evidence before
     /// treating the remaining sent IDs as acknowledged, including when a proxy replays a
@@ -38,7 +39,7 @@ struct ExchangePlan: Sendable {
     /// duplicating": "Remove an entry only after the answer is in").
     static func prepare(
         in tx: any LocalStoreTransaction, opLimit: Int, byteLimit: Int, timeZone: TimeZone, now: Date,
-        pullOnly: Bool = false
+        pullOnly: Bool = false, pulled: Bool = false
     ) throws -> ExchangePlan {
         let caughtUp = try ExchangeApplier.catchUpRows(in: tx)
         let checkpoint = try tx.syncCheckpoint()
@@ -46,9 +47,24 @@ struct ExchangePlan: Sendable {
         var unsendable: [SyncDiagnostic] = []
         var batch: [PendingOp] = []
         var wire: [SyncOp] = []
-        let held = try heldEntities(in: tx)
+        // Issue #81: deletions that were checked after the last pull go before everything else.
+        #if canImport(CryptoKit)
+        let deletions = try GuardedDeletions.plan(in: tx, now: now, pullOnly: pullOnly, pulled: pulled)
+        // Copies of a shared move that can be neither sent nor reviewed hold nothing else back.
+        let isolated = try RevokedMoveCopies.isolate(in: tx)
+        #else
+        let deletions: (ready: [PendingOp], waiting: Set<EntityRef>) = ([], [])
+        let isolated: Set<EntityRef> = []
+        #endif
+        var checked = deletions.ready
+        let held = try heldEntities(in: tx).union(deletions.waiting).union(isolated)
         while !pullOnly && wire.isEmpty {
-            batch = try OutboxBatchPlanner.nextBatch(in: tx, limit: opLimit, byteLimit: byteLimit, excluding: held)
+            if checked.isEmpty {
+                batch = try OutboxBatchPlanner.nextBatch(in: tx, limit: opLimit, byteLimit: byteLimit, excluding: held)
+            } else {
+                batch = checked
+                checked = []
+            }
             if batch.isEmpty { break }
             try LocalStructure.protectQueuedNames(&batch, in: tx)
             var bad: [OpID] = []
@@ -74,7 +90,8 @@ struct ExchangePlan: Sendable {
             device: checkpoint.deviceID, cursor: checkpoint.cursor, ops: wire, features: features,
             backfillAck: metadata.backfillAck, tzOffset: min(840, max(-840, offset)))
         return ExchangePlan(
-            request: request, sent: batch, cursor: checkpoint.cursor, unsendable: unsendable, caughtUp: caughtUp)
+            request: request, sent: batch, cursor: checkpoint.cursor, unsendable: unsendable, caughtUp: caughtUp,
+            guardedDeletion: !deletions.ready.isEmpty)
     }
 
     /// Entities with an op that waits for a release (``HeldOps``); their later ops wait too.
@@ -82,9 +99,20 @@ struct ExchangePlan: Sendable {
         Set(try HeldOps.current(in: tx).map(\.entity))
     }
 
-    /// `true` when a request planned now would carry ops.
+    /// `true` when a request planned now would carry ops. Deletions that still wait for a
+    /// complete pull (``GuardedDeletions``) don't count, and neither does what is left out with
+    /// the copies of a shared move (``RevokedMoveCopies``).
     static func hasOpsToSend(in tx: any LocalStoreTransaction) throws -> Bool {
-        try !OutboxBatchPlanner.nextBatch(in: tx, limit: 1, byteLimit: .max, excluding: heldEntities(in: tx)).isEmpty
+        #if canImport(CryptoKit)
+        let deletions = try GuardedDeletions.state(in: tx)
+        let isolated = try RevokedMoveCopies.isolate(in: tx)
+        #else
+        let deletions: (isReady: Bool, waiting: Set<EntityRef>) = (false, [])
+        let isolated: Set<EntityRef> = []
+        #endif
+        if deletions.isReady { return true }
+        let held = try heldEntities(in: tx).union(deletions.waiting).union(isolated)
+        return try !OutboxBatchPlanner.nextBatch(in: tx, limit: 1, byteLimit: .max, excluding: held).isEmpty
     }
 }
 
@@ -161,6 +189,9 @@ enum ExchangeApplier {
             try metadata.write(tx)
             try adjustClock(serverTime: response.serverTime, receivedAt: receivedAt, restamping: answer, in: tx)
             result.diagnostics = try materialize(touched, purged: [], refusedFields: answer.refusedFields, in: tx)
+            #if canImport(CryptoKit)
+            try GuardedDeletions.settle(sent: sent, complete: false, restored: true, at: receivedAt, in: tx)
+            #endif
             try RefusedStructureChanges.changes(in: tx)
             // Judged once the pull from zero is complete.
             try ConcurrentNoteEdits.settle(noteEdits, purged: [], complete: false, in: tx)
@@ -187,16 +218,6 @@ enum ExchangeApplier {
             metadata.sharedProjects = listed
             access.judge(listed: listed, left: left)
         }
-        if !purgedProjects.isEmpty {
-            purged += try tasks(inProjects: purgedProjects, pulled: response.ops, in: tx)
-        }
-        // "Purging a task purges its comments" (docs/sync.md, "Comments"), here also for the
-        // tasks of a shared project this account left (issue #159).
-        let markedComments = Set(purged.filter { $0.kind == .comment })
-        purged += try comments(
-            ofTasks: Set(purged.filter { $0.kind == .task }.map(\.id)), pulled: response.ops, in: tx
-        ).filter { !markedComments.contains($0) }
-
         let received = response.ops.map { op in
             ReceivedOp(
                 id: OpID(op.id), entity: EntityRef(kind: EntityKind(rawValue: op.entity), id: op.entityId),
@@ -204,15 +225,34 @@ enum ExchangeApplier {
         }
         result.pulled = received.count
 
+        // The server does not echo this device's writes, and none of this answer is stored yet.
+        // So where a task is now depends on the accepted ops too: a new one can get its first
+        // confirmed project in the answer that removes the project, and a move can have left the
+        // removed project again. Refused ops place nothing.
+        let accepted = answer.acknowledged.compactMap { answer.sentByID[$0] }
+        let placements = RestoreAccessGuard.placements(accepted: accepted, received: received)
+        let members = try tasks(inProjects: purgedProjects, placements: placements, in: tx)
+        purged += members
+        // "Purging a task purges its comments" (docs/sync.md, "Comments"), here also for the
+        // tasks of a shared project this account left (issue #159).
+        let markedComments = Set(purged.filter { $0.kind == .comment })
+        purged += try comments(
+            ofTasks: Set(purged.filter { $0.kind == .task }.map(\.id)), pulled: response.ops, in: tx
+        ).filter { !markedComments.contains($0) }
+
         // What this answer, a later page of the pull from zero for example, still holds of a
         // project whose access ended in a restore (issue #81).
-        purged += try access.removals(pulled: response.ops, received: received, left: left, in: tx)
-            .subtracting(purged).sorted()
+        purged += try access.removals(
+            pulled: response.ops, received: received, left: left, placements: placements, in: tx
+        ).subtracting(purged).sorted()
         let purgedSet = Set(purged)
+        #if canImport(CryptoKit)
+        try GuardedDeletions.beforePurge(purgedSet, at: receivedAt, in: tx)
+        #endif
 
         // Before the purge removes them: purged tasks with changes not sent yet get a
         // one-time notice (issue #299).
-        try PurgedUnsentChanges.record(purged: purged, in: tx)
+        try PurgedUnsentChanges.record(purged: purged, members: members, accepted: accepted, in: tx)
 
         // A stale answer (another request on the same store got further) never moves the
         // cursor back; its ops are a subset of what is applied, and LWW is idempotent.
@@ -226,6 +266,10 @@ enum ExchangeApplier {
         touched.formUnion(received.map(\.entity))
         touched = try access.placed(touched, purged: purgedSet, hasMore: response.hasMore, in: tx)
         result.diagnostics = try materialize(touched, purged: purgedSet, refusedFields: answer.refusedFields, in: tx)
+        #if canImport(CryptoKit)
+        // Issue #81: what this answer brought can be a reason not to delete a moved task.
+        try GuardedDeletions.settle(sent: sent, complete: !response.hasMore, at: receivedAt, in: tx)
+        #endif
         // Issue #26: what the user entered for an item that just left the account goes too.
         try RefusedStructureChanges.changes(in: tx)
         try ConcurrentNoteEdits.settle(noteEdits, purged: purgedSet, complete: !response.hasMore, in: tx)
@@ -335,22 +379,27 @@ enum ExchangeApplier {
     /// Tasks the server purges with a purged project: "Purging a project purges every
     /// task … that references it in the same scope" (docs/sync.md, "Purge"); and "a device
     /// purges a project (and its tasks) that it knew as shared and that is no longer
-    /// listed" (docs/sync.md, "Sharing scopes"). Found by their confirmed `project_id`.
+    /// listed" (docs/sync.md, "Sharing scopes").
+    ///
+    /// Only the project a task is in once the answer is applied counts, by the winner rule. One
+    /// that an accepted or pulled op moved on, or that a refused or older op names, does not.
+    ///
+    /// - Parameter placements: the answer's winners (``RestoreAccessGuard/placements(accepted:received:)``).
     static func tasks(
-        inProjects projects: Set<String>, pulled: [SyncOp], in tx: any LocalStoreTransaction
+        inProjects projects: Set<String>, placements: [EntityRef: FieldRegister], in tx: any LocalStoreTransaction
     ) throws -> [EntityRef] {
-        var tasks = Set<String>()
-        for register in try tx.fieldRegisters(kind: .task, field: TaskField.projectID.rawValue) {
-            if let project = (try? JSONDecoder().decode(String?.self, from: register.value)) ?? nil,
-                projects.contains(project)
-            {
-                tasks.insert(register.entity.id)
-            }
+        guard !projects.isEmpty else { return [] }
+        let stored = try tx.fieldRegisters(kind: .task, field: TaskField.projectID.rawValue)
+        let naming = (stored + placements.values).filter { register in
+            guard register.entity.kind == .task, let project = RestoreAccessGuard.string(register.value)
+            else { return false }
+            return projects.contains(project)
         }
-        for op in pulled where op.entity == EntityKind.task.rawValue && op.field == TaskField.projectID.rawValue {
-            if case let .string(project) = op.value, projects.contains(project) { tasks.insert(op.entityId) }
-        }
-        return tasks.sorted().map { EntityRef(kind: .task, id: $0) }
+        return try Set(naming.map(\.entity)).filter { task in
+            guard let project = try RestoreAccessGuard.project(of: task, placements: placements, in: tx)
+            else { return false }
+            return projects.contains(project)
+        }.sorted()
     }
 
     /// Comment ownership is immutable. A local edit made during the exchange may have

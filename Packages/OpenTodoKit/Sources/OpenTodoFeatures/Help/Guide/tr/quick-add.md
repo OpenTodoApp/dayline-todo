@@ -45,7 +45,7 @@ Tanıma, **Ayarlar** › **Hızlı Ekle** altında **Tarihleri, öncelikleri ve 
 Ramble, söylediğiniz veya yazdığınız tek bir notta birden fazla görev bulur. Hızlı Ekle’de **Ramble**’ı ya da Mac’te *Dosya* › **Ramble ile Yeni Görev…** (`⌥⌘N`) komutunu seçin. Hızlı Ekle o zaman kapanır. Orada yazdıklarınız taslak olarak kalır ve Ramble’a aktarılmaz.
 
 1. Konuşacağınız dili seçin ve kaydı başlatın. İlk seferde sistem, Dayline’ın mikrofonu kullanıp kullanamayacağını sorar. Siz izin vermeden hiçbir şey kaydedilmez. İsterseniz notu yazabilirsiniz.
-2. Her şeyi söylediğinizde kaydı durdurun. Kaydı iptal ederseniz o kaydın sözcükleri silinir ve not olduğu gibi kalır.
+2. Her şeyi söylediğinizde kaydı durdurun. Kaydı iptal ederseniz o kaydın sözcükleri silinir ve not olduğu gibi kalır. Mac’te başka bir uygulamaya geçtiğinizde veya başka bir pencerede yeni bir kayıt başlattığınızda da kayıt durur. O ana kadar söylediğiniz sözcükler notta kalır. Devam etmek için **Kayda Devam Et**’i seçin.
 3. Notu okuyun ve klavyeyle düzeltin. Ardından Ramble’ın görevleri bulmasını isteyin.
 4. Her görevin başlığını, projesini, tarihini ve saatini kontrol edin. İstemediğiniz görevlerin seçimini kaldırın.
 5. Seçili görevleri ekleyin. Bundan önce hiçbir şey kaydedilmez ve hiçbir görev eklemeden Ramble’ı kapatmak için vazgeçebilirsiniz.

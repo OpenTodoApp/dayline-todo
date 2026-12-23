@@ -108,7 +108,7 @@ extension BlockedGroupReview {
             let field = field(change.field, of: change.kind)
             let shown = Change(
                 id: change.id, field: field,
-                value: value(change.value, names: change.names, field: change.field),
+                value: value(change.value, names: change.names, field: change.field, queued: true),
                 restored: value(change.restored ?? .null, names: change.restoredNames, field: change.field))
             if bookkeeping.contains(change.field) || (change.removesItem && shown.value == .none) {
                 details.append(shown)
@@ -175,7 +175,7 @@ extension BlockedGroupReview {
         }
     }
 
-    private static func value(_ json: JSONValue, names: [String], field: String) -> Value {
+    private static func value(_ json: JSONValue, names: [String], field: String, queued: Bool = false) -> Value {
         switch json {
         case .null:
             return .none
@@ -184,7 +184,9 @@ extension BlockedGroupReview {
         case .array(let items) where items.isEmpty:
             return .none
         case .string(let text) where text.hasPrefix("enc:"):
-            return .encrypted
+            // An older client could queue literal text with the reserved prefix.
+            // Show exactly what a discard removes, even if it looks like an envelope.
+            return queued ? .text(text) : .encrypted
         case .string where !names.isEmpty, .array where !names.isEmpty:
             return .text(names.joined(separator: ", "))
         case .string(let text):

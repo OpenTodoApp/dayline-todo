@@ -232,9 +232,7 @@ enum WriteSafety {
     /// `true` when the stored `recurrence` of `series` is the string `rule`, so that writing
     /// `rule` back restores it exactly (``TaskServerFacts`` reads a rule of another type as
     /// set, without its value).
-    private static func hasReadableRule(_ series: TaskID, rule: String?, in tx: any LocalStoreTransaction) throws
-        -> Bool
-    {
+    static func hasReadableRule(_ series: TaskID, rule: String?, in tx: any LocalStoreTransaction) throws -> Bool {
         let entity = EntityRef.task(series)
         let winners = RowMaterializer.winners(
             registers: try tx.fieldRegisters(of: entity), pending: try tx.pendingOps(.entity(entity), limit: nil))

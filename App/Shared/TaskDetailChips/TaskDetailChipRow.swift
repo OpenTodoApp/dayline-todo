@@ -56,7 +56,7 @@ struct TaskDetailChipRow: View {
     /// The snapshot tests' fixed time (issue #252); `nil` in the app.
     @Environment(\.fixedNow) private var fixedNow
     @Environment(\.colorScheme) private var colorScheme
-    /// Shared properties need an explicit disclosure path.
+    /// The + chip's hint names its choices then (``addHint(_:)``).
     @Environment(\.isEncryptedSession) private var isEncryptedSession
     /// The accent the user chose (issue #296): the When chip's tint.
     @Environment(\.accentColorChoice) private var accent
@@ -70,7 +70,7 @@ struct TaskDetailChipRow: View {
         QuickAddChipLayout(spacing: 8) {
             ForEach(shownChips) { chip in
                 view(for: chip)
-                    .disabled(!chips.isEditable(chip) || !canChange(chip.property))
+                    .disabled(!chips.isEditable(chip))
                     #if os(iOS)
                     .pointerHighlight(cornerRadius: 22)
                     #endif
@@ -116,10 +116,6 @@ struct TaskDetailChipRow: View {
         } else {
             WholeWordsChipLabel(value: value, symbol: symbol, symbolStyle: symbolStyle)
         }
-    }
-
-    private func canChange(_ property: TaskDetailProperty) -> Bool {
-        EncryptedSession.canChange(property, isEncrypted: isEncryptedSession, isShared: model.isInSharedProject)
     }
 
     private var shownChips: [TaskDetailChips.Chip] {
@@ -244,7 +240,7 @@ struct TaskDetailChipRow: View {
 
     /// The ×, where the chip can be cleared here: "Remove Deadline", "Remove Errands".
     private func clearAction(for chip: TaskDetailChips.Chip) -> ChipClear? {
-        guard chips.canClear(chip), canChange(chip.property) else { return nil }
+        guard chips.canClear(chip) else { return nil }
         let model = model
         let calendar = calendar
         let name: String
@@ -551,9 +547,7 @@ struct TaskDetailChipRow: View {
     /// The + chip: the properties without a chip (``TaskDetailChips/addable``).
     @ViewBuilder
     private var addChip: some View {
-        let addable = EncryptedSession.addable(
-            chips.addable.filter { showsReminders || $0 != .reminder }, isEncrypted: isEncryptedSession,
-            isShared: model.isInSharedProject)
+        let addable = chips.addable.filter { showsReminders || $0 != .reminder }
         if !addable.isEmpty {
             Chip(tint: nil, clear: nil) {
                 Menu {

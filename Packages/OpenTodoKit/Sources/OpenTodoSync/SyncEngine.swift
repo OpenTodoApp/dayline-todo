@@ -57,6 +57,10 @@ import OpenTodoPersistence
 /// a monotonic clock, so setting the device's clock neither ends nor stretches it, and is
 /// kept for the next launch (`sync_meta`), no longer than the server asked for.
 ///
+/// **Held runs** (issue #81): while the user reviews changes that block an encrypted upload,
+/// ``setAutomaticRunsHeld(_:)`` keeps every automatic run from starting, whatever asked for
+/// it. One run follows for all of them once the review is over.
+///
 /// **A blocked request** (issues #31 and #14): a failure that is neither transient nor a
 /// verdict of OpenTodo on the ops (a Cloudflare challenge, an HTML or proxy answer, a server
 /// below the supported version, Access, a rejected token) marks the sent ops failed and
@@ -128,6 +132,10 @@ public actor SyncEngine {
     /// the next release (`HeldOps`).
     private var blockedReleases = 0
     private var releaseNotBefore: ContinuousClock.Instant?
+    /// Whether automatic runs wait for ``setAutomaticRunsHeld(_:)`` with `false`.
+    private var automaticRunsAreHeld = false
+    /// Whether a run was kept back or stopped by that: one is due when it ends.
+    private var heldRunIsDue = false
     /// The server's `Retry-After` while it lasts (issue #31). Automatic triggers before it
     /// wait for the scheduled retry instead of sending; ``sync(manual:)`` with `true`,
     /// `.manual` and ``resetFailures()`` are the user's own request.
@@ -152,6 +160,15 @@ public actor SyncEngine {
     /// Called at the end of every run that pulled ops of other devices (``afterPull``).
     private let afterPull: (@Sendable (SyncRunReport) async -> Void)?
     private var interruptedAfterPull = false
+    /// The ops of which every attempt so far ended before anything was posted, each with its
+    /// ``PendingOp/attempts`` then (issue #81, `recordUnposted(_:)`). It proves something only
+    /// while the store holds exactly that count: a later attempt, or one of another process,
+    /// raises the count first.
+    ///
+    /// The stored count is never lowered. The reviews of blocked changes are bound to it
+    /// (``BlockedTextDiscard``, ``BlockedUploadGroup``), and a lower one would make an old
+    /// review match again. Kept in memory only: after a restart these ops may have been sent.
+    package private(set) var unpostedAttempts: [OpID: Int] = [:]
 
     /// - Parameter afterPull: called at the end of every run that pulled ops of other
     ///   devices, after they were stored and the activity was updated, before the run
@@ -377,6 +394,11 @@ public actor SyncEngine {
         }
     }
 
+    /// Waits for the runs queued or running now, without asking for one or owning any.
+    package func waitForCurrentRuns() async {
+        if let tail { _ = await tail.task.value }
+    }
+
     /// Stops what the engine would run by itself (sign-out, the end of background time):
     /// pending debounce and retry timers, the runs that would follow a yielded one, and the
     /// runs it queued or started for its own reasons (audit R3). Such a run that no caller
@@ -391,6 +413,27 @@ public actor SyncEngine {
         retryTask = nil
         continuationsStopped = true
         owners.releaseEngine()
+    }
+
+    /// Holds automatic runs back, or lets them start again (issue #81). An exchange withdraws
+    /// the offer an open review of blocked changes stands for, so while one is open nothing
+    /// syncs that the user did not ask for: no trigger but ``SyncTrigger/manual``, no edit
+    /// timer, retry or rest of a yielded run, and no ``sync(manual:)`` with `false`, which
+    /// reports ``SyncRunReport/Outcome/skipped``. A run on its way that no caller waits for
+    /// stops as in ``cancelScheduledRuns()``. The user's own request runs as always.
+    ///
+    /// Letting them start again queues one run at once if any was kept back or stopped,
+    /// unless a request of the user's own has started since.
+    package func setAutomaticRunsHeld(_ isHeld: Bool) {
+        guard isHeld != automaticRunsAreHeld else { return }
+        automaticRunsAreHeld = isHeld
+        if isHeld {
+            // Timers go on: the runs they start are kept back like any other.
+            if owners.releaseEngine() { heldRunIsDue = true }
+        } else if heldRunIsDue {
+            heldRunIsDue = false
+            trigger(.periodic)
+        }
     }
 
     /// The callers of the run queued now and whether the engine wants it itself (tests).
@@ -472,6 +515,13 @@ public actor SyncEngine {
             // Only the rest of a yielded run counts against the continuations allowed in a
             // row; one stopped by cancelScheduledRuns() was abandoned unless a caller follows it.
             if !run.continuation { continuations = 0 }
+            if manual {
+                // It covers what was kept back until now.
+                heldRunIsDue = false
+            } else if automaticRunsAreHeld {
+                heldRunIsDue = true
+                return endWithoutExchange(.skipped)
+            }
             // A preceding exchange may have received a 429 after this run was queued.
             if !run.manual, deferredForServerRetryHint() { return endWithoutExchange(.skipped) }
         }
@@ -540,6 +590,8 @@ public actor SyncEngine {
         recentDiagnostics = Array(recentDiagnostics.suffix(100))
         switch report.outcome {
         case .completed:
+            // Nothing sendable is left, so nobody needs the proofs. They would only pile up.
+            unpostedAttempts = [:]
             consecutiveFailures = 0
             clearServerRetryHint()
             retryTask?.cancel()
@@ -881,9 +933,11 @@ public actor SyncEngine {
                 let zone = configuration.timeZone()
                 let now = clock.now()
                 let refreshing = pullOnly
+                let pulled = report.exchanges > 0
                 plan = try await commit { tx in
                     try ExchangePlan.prepare(
-                        in: tx, opLimit: limit, byteLimit: bytes, timeZone: zone, now: now, pullOnly: refreshing)
+                        in: tx, opLimit: limit, byteLimit: bytes, timeZone: zone, now: now, pullOnly: refreshing,
+                        pulled: pulled)
                 }
             } catch {
                 report.outcome = .localStoreFailure
@@ -905,10 +959,36 @@ public actor SyncEngine {
             let response: SyncResponse
             do {
                 #if canImport(CryptoKit)
-                if let encrypted, let session {
-                    response = try await encrypted.exchange(plan.request, observation: observation, session: session)
+                let submission = SyncSubmission(guardedDeletion: plan.guardedDeletion) { [store, clock] in
+                    try await store.write { tx in
+                        try GuardedDeletions.submit(plan.sent, at: clock.now(), in: tx)
+                    }
+                }
+                if !plan.sent.isEmpty, let live = encrypted as? any SubmissionCheckingTransport, let session {
+                    do {
+                        response = try await live.exchange(
+                            plan.request, observation: observation, session: session, submission: submission)
+                    } catch {
+                        if plan.guardedDeletion, !submission.wasSubmitted {
+                            try await store.write { try GuardedDeletions.notDelivered(plan.sent, in: $0) }
+                        }
+                        // Explicit preflight refusals are counted by the handlers below.
+                        if !submission.wasSubmitted, !(error is SyncPreflightError),
+                            !(error is EncryptedExchange.Failure)
+                        {
+                            recordUnposted(plan.sent)
+                            report.opsSent -= plan.sent.count
+                        }
+                        throw error
+                    }
                 } else {
-                    response = try await transport.exchange(plan.request)
+                    if plan.guardedDeletion { try await submission.submit() }
+                    if let encrypted, let session {
+                        response = try await encrypted.exchange(
+                            plan.request, observation: observation, session: session)
+                    } else {
+                        response = try await transport.exchange(plan.request)
+                    }
                 }
                 #else
                 response = try await transport.exchange(plan.request)
@@ -916,9 +996,11 @@ public actor SyncEngine {
             } catch SyncPreflightError.supersededOversizedText {
                 // A newer edit replaced text that could never fit after encryption.
                 // Nothing was submitted. Replan against the remaining outbox.
+                recordUnposted(plan.sent)
                 report.opsSent -= plan.sent.count
                 continue
             } catch SyncPreflightError.refreshMemberships {
+                recordUnposted(plan.sent)
                 report.opsSent -= plan.sent.count
                 // Retry a blocked upload only once. An answer without memberships
                 // cannot authorize disclosure or trigger an endless pull loop.
@@ -932,7 +1014,17 @@ public actor SyncEngine {
             } catch SyncPreflightError.bodyTooLarge {
                 // Nothing went on the wire. Replan in outbox order, even when all
                 // ops belong to a single entity (which ignores the soft op limit).
+                recordUnposted(plan.sent)
                 report.opsSent -= plan.sent.count
+                #if canImport(CryptoKit)
+                if plan.guardedDeletion {
+                    guard await withdrawRefusedTree(plan.sent) else {
+                        report.outcome = .localStoreFailure
+                        return (report, nil)
+                    }
+                    continue
+                }
+                #endif
                 guard plan.sent.count > 1 else {
                     report.outcome = .stopped(.contract())
                     return (report, nil)
@@ -950,6 +1042,16 @@ public actor SyncEngine {
                 return (report, nil)
             } catch let refusal as OpenTodoRefusal {
                 report.diagnostics.append(.refusedRequest(statusCode: refusal.statusCode, code: refusal.code))
+                #if canImport(CryptoKit)
+                // Splitting the tree would send part of a deletion without its guard.
+                if plan.guardedDeletion, refusal.statusCode == 413 || refusal.code == .invalidOp {
+                    guard await withdrawRefusedTree(plan.sent) else {
+                        report.outcome = .localStoreFailure
+                        return (report, nil)
+                    }
+                    continue
+                }
+                #endif
                 let entities = Set(plan.sent.map(\.entity)).count
                 if refusal.statusCode == 413 || refusal.code == .invalidOp, entities > 1 {
                     // "HTTP 413 `too_large`: Split the batch"; a 400 `invalid_op` is
@@ -981,12 +1083,21 @@ public actor SyncEngine {
                 if let failure = error as? EncryptedExchange.Failure {
                     // Only a reply failure follows a POST. Neither an outgoing refusal
                     // nor an unreadable reply may acknowledge the planned operations.
-                    if failure != .invalidResponse { report.opsSent -= plan.sent.count }
+                    if failure != .invalidResponse {
+                        recordUnposted(plan.sent)
+                        report.opsSent -= plan.sent.count
+                    }
                     // A change queued before encryption can block every upload. Receive
                     // current permissions and remote changes without sending any part
                     // of the batch. Replan once after the last page so the session
                     // still reports the pause if the old change remains.
-                    if failure == .unsupportedWrite, !refreshed, !plan.sent.isEmpty {
+                    // A normal pull can itself bring a project back and make its
+                    // waiting copies reviewable. Another pull would invalidate
+                    // that review and two empty responses would stall the run.
+                    let needsScopePull = failure == .unresolvedScope && encrypted != nil && observation == nil
+                    if failure == .unsupportedWrite || needsScopePull,
+                        !refreshed, !plan.sent.isEmpty
+                    {
                         pullOnly = true
                         refreshed = true
                         continue
@@ -1141,12 +1252,28 @@ public actor SyncEngine {
         return Set(answer.acknowledged).union(answer.final.map(\.opID)).union(answer.unknownField)
     }
 
+    /// Notes that the attempt that planned `sent` ended before its request was posted. Call it
+    /// only when the transport says so, never after an error a request on the wire can cause.
+    ///
+    /// `sent` holds the counts from before planning raised them. An op with an earlier attempt
+    /// that is not proven unposted stays unproven for good.
+    private func recordUnposted(_ sent: [PendingOp]) {
+        for op in sent where op.attempts == 0 || unpostedAttempts[op.id] == op.attempts {
+            unpostedAttempts[op.id] = op.attempts + 1
+        }
+    }
+
     /// Marks the ops of a blocked request failed and holds them (`HeldOps`). Each time ops
     /// were sent and blocked, the next release waits longer.
     private func hold(_ ops: [PendingOp], error: AppError) async -> Bool {
         guard !ops.isEmpty else { return true }
         do {
-            try await commit { tx in try HeldOps.hold(ops, error: error, in: tx) }
+            try await commit { tx in
+                #if canImport(CryptoKit)
+                if error == .unauthorized { try GuardedDeletions.notDelivered(ops, in: tx) }
+                #endif
+                try HeldOps.hold(ops, error: error, in: tx)
+            }
         } catch {
             return false
         }
@@ -1157,6 +1284,18 @@ public actor SyncEngine {
         releaseNotBefore = clock.monotonicNow().advanced(by: .seconds(delay))
         return true
     }
+
+    #if canImport(CryptoKit)
+    private func withdrawRefusedTree(_ sent: [PendingOp]) async -> Bool {
+        do {
+            let now = clock.now()
+            try await commit { try GuardedDeletions.refused(sent, at: now, in: $0) }
+            return true
+        } catch {
+            return false
+        }
+    }
+    #endif
 
     private func markFailed(_ ops: [PendingOp], error: AppError) async -> Bool {
         guard !ops.isEmpty else { return true }

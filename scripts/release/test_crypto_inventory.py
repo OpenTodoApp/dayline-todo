@@ -124,6 +124,18 @@ class Scan(unittest.TestCase):
         self.assertEqual(self.kinds("let key = SymmetricKey(size: .bits256)\n"), {"crypto-library"})
         self.assertEqual(self.kinds("let box = try AES.GCM.seal(data, using: key)\n"), {"crypto-library"})
 
+    def test_distinguishes_the_share_apis_from_the_bundled_curve(self) -> None:
+        self.assertEqual(self.kinds("let value = Curve25519.scalarMult(a, b)\n"), {"own-encryption"})
+        path = "App/Shared/Envelope.swift"
+        code = ("let key = CryptoKit.Curve25519.KeyAgreement.PrivateKey()\n"
+                "let receiver = try HPKE.Recipient(privateKey: key, ciphersuite: .Curve25519_SHA256_ChachaPoly)\n")
+        self.assertTrue(crypto_inventory.NACL_USE.search("Curve25519.scalarMult(a, b)"))
+        self.assertEqual(self.kinds(code), {"crypto-library"})
+        self.write(path, code)
+        self.assertEqual(crypto_inventory.nacl_callers(self.root), frozenset())
+        self.assertEqual(crypto_inventory.crypto_apis(self.root / path),
+                         {"Curve25519.KeyAgreement", "HPKE.Recipient", "Curve25519_SHA256_ChachaPoly"})
+
     def test_finds_certificate_handling(self) -> None:
         self.assertEqual(
             self.kinds("func urlSession(_ s: URLSession, didReceive c: URLAuthenticationChallenge) {}\n"),

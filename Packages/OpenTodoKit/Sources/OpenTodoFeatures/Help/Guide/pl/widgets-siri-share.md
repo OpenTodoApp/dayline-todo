@@ -4,7 +4,7 @@
 
 Sprawdzaj listę **Dzisiaj** bez otwierania Dayline i dodawaj zadania, gdziekolwiek jesteś.
 
-Jeśli Twoje konto używa szyfrowania end-to-end, najpierw odblokuj je w Dayline. **Dodaj zadanie**, **Ukończ zadanie** i Szybki wpis na Macu działają wtedy, dopóki urządzenie też jest odblokowane. Z Siri i Skrótami nie działają wspólne projekty ani powtarzane zadania, a odpowiedzi nie podają nazwy zadania. Zadanie do ukończenia wybierasz za każdym razem na ekranie. Widżety i Spotlight nie dostają tekstu Twoich zadań, a przy udostępnianiu nic nie jest zachowywane. Poniżej opisano, co możesz zrobić zamiast tego.
+Jeśli Twoje konto używa szyfrowania end-to-end, najpierw odblokuj je w Dayline. **Dodaj zadanie**, **Ukończ zadanie** i Szybki wpis na Macu działają wtedy, dopóki urządzenie też jest odblokowane. Z Siri i Skrótami nie działają wspólne projekty ani powtarzane zadania, a odpowiedzi nie podają nazwy zadania. Zadanie do ukończenia wybierasz za każdym razem na ekranie. Widżety i Spotlight nie dostają tekstu Twoich zadań.
 
 ## Widżet Dzisiaj
 
@@ -25,7 +25,9 @@ Możesz powiedzieć do Siri „Dodaj zadanie w Dayline”. Używaj tych czynnoś
 
 ## Zachowuj z innych aplikacji
 
-Zaznacz tekst lub otwórz stronę internetową, wybierz *Udostępnij*, a potem *Dayline*. **Zachowaj jako zadanie** umieszcza go na liście **Skrzynka odbiorcza**. Dayline zsynchronizuje zadanie przy następnym uruchomieniu. Przy szyfrowaniu end-to-end nie ma przycisku **Zachowaj**, a Dayline nie zachowuje niczego, co udostępniasz. Wybierz **Kopiuj tekst**, otwórz Dayline i wklej tekst do nowego zadania. Jeśli otworzysz Dayline w ciągu minuty, a konto jest odblokowane, szybkie dodawanie otworzy się samo. Na Macu otworzy się Szybki wpis. Tekst pozostaje w schowku, dopóki nie skopiujesz czegoś innego. Inne aplikacje mogą go tam odczytać.
+Zaznacz tekst lub otwórz stronę internetową, wybierz *Udostępnij*, a potem *Dayline*. **Zachowaj jako zadanie** umieszcza go na liście **Skrzynka odbiorcza**. Dayline zsynchronizuje zadanie przy następnym uruchomieniu. Jeśli korzystasz z szyfrowania end-to-end, najpierw odblokuj konto w Dayline. Gdy zachowujesz zadanie z innej aplikacji, pozostaje ono zaszyfrowane na tym urządzeniu, aż Dayline doda je do odblokowanego konta. Wylogowanie usuwa oczekujące zadania. Jeśli nie możesz zachować zadania, użyj schowka. Wybierz **Kopiuj tekst**, otwórz Dayline i wklej tekst do nowego zadania. Jeśli otworzysz Dayline w ciągu minuty, a konto jest odblokowane, szybkie dodawanie otworzy się samo. Na Macu otworzy się Szybki wpis. Tekst pozostaje w schowku, dopóki nie skopiujesz czegoś innego. Inne aplikacje mogą go tam odczytać.
+
+Jeśli po odblokowaniu konta brakuje zadania, w sekcji **Ustawienia** › **Konto i serwer** sprawdzisz, ilu zadań nie udało się dodać z arkusza udostępniania.
 
 > [!NOTE]
 > Zanim użyjesz widżetów lub udostępniania, otwórz raz Dayline i zaloguj się. Do tego czasu nie ma czego pokazać ani konta, na którym można zachować.

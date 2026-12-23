@@ -38,7 +38,7 @@ struct BlockedUploadGroupTests {
 
     /// An encrypted store of `user-1` with the confirmed tasks `t` ("Shared task") in the
     /// shared project `s` and `m` ("Personal task") in `p`, and the confirmed reminder `r`.
-    private func makeStore(_ store: (any LocalStore)? = nil) async throws -> any LocalStore {
+    private func makeStore(_ store: (any LocalStore)? = nil, encrypted: Bool = true) async throws -> any LocalStore {
         let store = store ?? InMemoryLocalStore(deviceID: device)
         let confirmed: [(EntityRef, String, JSONValue)] = [
             (.project("p"), "name", .string("Private")), (.project("s"), "name", .string("Team")),
@@ -52,7 +52,7 @@ struct BlockedUploadGroupTests {
         ]
         try await store.write { tx in
             try tx.setSyncMetadata(Data("user-1".utf8), for: StoreScopeEvidence.accountUserIDKey)
-            try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+            if encrypted { try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync") }
             try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: device, cursor: 9, generation: "gen-1"))
             for (entity, field, value) in confirmed {
                 try tx.writeFieldRegister(
@@ -213,6 +213,33 @@ struct BlockedUploadGroupTests {
         let request = try await plan(first + second, in: store)
         #expect(try await observe(role: "viewer", at: downgraded, store: store).revoked == 2)
         return (first + second, request)
+    }
+
+    /// A copy of `m` in `s`, queued as the command `copy` with the user's consent, and an
+    /// ordinary approved edit of it, the command `rename`.
+    private func copyToShared(_ store: any LocalStore) async throws -> (copy: [OpID], rename: [OpID]) {
+        let entity: EntityRef = .task("copy")
+        let copy = try await queue(
+            [
+                Edit(id: "copy.title", entity: entity, field: "title", value: .string("Personal task")),
+                Edit(id: "copy.project", entity: entity, field: "project_id", value: .string("s")),
+                Edit(id: "copy.created", entity: entity, field: "created_at", value: .number(1_765_000_000_000)),
+            ], command: "copy", in: store)
+        let account = account
+        let recorded = recorded
+        try await store.write { tx in
+            let created = Date(timeIntervalSince1970: 1_765_000_000)
+            try tx.upsertTask(TaskItem(id: "copy", title: "Renamed", projectID: "s", createdAt: created))
+            let consent = DisclosureConsent(
+                user: "user-1", projectID: "s", source: ScopeEntity(kind: "task", id: "m"), grantedAt: recorded)
+            try SharedIntentLedger.record(
+                copy, in: "s", origin: .disclosedPersonal(consent), account: account, at: recorded, tx: tx)
+        }
+        let rename = try await queue(
+            [Edit(id: "rename", entity: entity, field: "title", value: .string("Renamed"))], ts: 1,
+            command: "rename", in: store)
+        try await approve(rename, store: store)
+        return (copy, rename)
     }
 
     /// A date and its reminder in one command, with a field no version of the server has.
@@ -397,6 +424,94 @@ struct BlockedUploadGroupTests {
         #expect(try await store.task("m")?.notes == "Personal notes")
     }
 
+    #if canImport(Darwin)
+    @Test("An upgraded outbox recovers after restart without losing the date and reminder waiting beside it")
+    func upgradeAndRestart() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let folder = root.appendingPathComponent("home")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = folder.appendingPathComponent("store.sqlite")
+        let ordinary = try SQLiteLocalStore(fileURL: url)
+        _ = try await makeStore(ordinary, encrypted: false)
+        // Both notes fit before encryption. Neither will fit after sealing.
+        let original = try await queue(
+            [Edit(id: "first", entity: personal, field: "description", value: .string(oversized))],
+            command: "draft", in: ordinary)
+        let latest = oversized + " revised"
+        let revised = try await queue(
+            [Edit(id: "second", entity: personal, field: "description", value: .string(latest))],
+            ts: 1, command: "revision", in: ordinary)
+        let date = try await queue(
+            [
+                Edit(id: "date", entity: personal, field: "due", value: .object(["date": .string("2032-03-15")])),
+                Edit(id: "alarm", entity: reminder, field: "fire_at", value: .number(1_962_000_000_000)),
+            ], ts: 2, command: "move", in: ordinary)
+        let title = "Synthetic title after migration"
+        let rename = try await queue(
+            [Edit(id: "name", entity: personal, field: "title", value: .string(title))],
+            ts: 3, command: "rename", in: ordinary)
+        try await show("m", in: ordinary) {
+            $0.notes = latest
+            $0.due = .allDay(year: 2032, month: 3, day: 15)
+            $0.title = title
+        }
+        let fire = Date(timeIntervalSince1970: 1_962_000_000)
+        try await ordinary.write { tx in
+            var row = try #require(try tx.reminder("r"))
+            row.fireAt = fire
+            try tx.upsertReminder(row)
+        }
+        let all = original + revised + date + rename
+        try ordinary.closeForUpgrade()
+
+        var key: Data?
+        func open(upgrade: Bool) throws -> SQLiteLocalStore {
+            try SQLiteLocalStore.sealed(
+                at: url, accountID: "home", server: Self.server, expectedUser: "user-1", upgradeAccount: upgrade,
+                loadKey: { key }, saveKey: { key = $0 })
+        }
+        let writer = try exchange()
+        let migrated = try open(upgrade: true)
+        try await outbox(migrated).openPlaceholders(user: "user-1", exchange: writer)
+        #expect(try await pending(migrated) == all)
+        let first = try await plan(all, in: migrated)
+        let old = try #require(try await prepare(first, store: migrated))
+        #expect(old.opIDs == original + revised)
+        try migrated.closeForUpgrade()
+
+        // Replanning changes the attempts. An earlier review must no longer remove either note.
+        let reopened = try open(upgrade: false)
+        let retry = try await plan(all, in: reopened)
+        #expect(try await discard(old, store: reopened) == false)
+        #expect(try await pending(reopened) == all)
+        let fresh = try #require(try await prepare(retry, store: reopened))
+        let contents = try #require(try await review(fresh, store: reopened))
+        #expect(contents.edits.flatMap(\.changes).map(\.value) == [.string(oversized), .string(latest)])
+        #expect(try await discard(fresh, store: reopened))
+        try reopened.closeForUpgrade()
+
+        let saved = try open(upgrade: false)
+        defer { try? saved.closeForUpgrade() }
+        #expect(try await pending(saved) == date + rename)
+        let task = try #require(try await saved.task("m"))
+        #expect(task.notes == "Personal notes")
+        #expect(task.title == title)
+        #expect(task.due == .allDay(year: 2032, month: 3, day: 15))
+        let alarm = try await saved.read { try $0.reminder("r")?.fireAt }
+        #expect(alarm == fire)
+        let next = try await plan(date + rename, in: saved)
+        let approval = try await outbox(saved).authorizeShared(next, user: "user-1", observation: nil)
+        try #require(approval.isAuthorized)
+        let sent = try writer.sending(next, scope: approval.exchangeScope(for:))
+        #expect(sent.ops.map(\.field) == ["due", "fire_at", "title"])
+        let sealed = try #require(sent.ops.last)
+        #expect(sealed.value != .string(title))
+        #expect(try writer.openValue(sealed).value == .string(title))
+        #expect(try Data(contentsOf: url).range(of: Data(title.utf8)) == nil)
+    }
+    #endif
+
     @Test("A later edit that can be sent stays queued and keeps showing")
     func laterEditStays() async throws {
         let store = try await makeStore()
@@ -517,6 +632,63 @@ struct BlockedUploadGroupTests {
         #expect(try await store.task("m") != nil)
     }
 
+    @Test("An offline task's manual order is reviewed with it, even outside the planned batch")
+    func createdAndReordered() async throws {
+        let store = try await makeStore()
+        let created: EntityRef = .task("n")
+        let newTask = try await queue(
+            [
+                Edit(id: "n.title", entity: created, field: "title", value: .string(oversized)),
+                Edit(id: "n.project", entity: created, field: "project_id", value: .string("p")),
+                Edit(id: "n.created", entity: created, field: "created_at", value: .number(1_765_000_000_000)),
+            ], command: "create", in: store)
+        let request = try await plan(newTask, in: store)
+        let old = try #require(try await prepare(request, store: store))
+        let settings = UserPreferences.entity
+        let order = try await queue(
+            [
+                Edit(id: "order", entity: settings, field: "today_manual_order", value: .array([.string("n")])),
+                Edit(id: "sort", entity: settings, field: "today_sort_by", value: .string("manual")),
+            ], ts: 1, command: nil, in: store)
+        let keep = try await queue(
+            [Edit(id: "who", entity: settings, field: "today_assignees", value: .string("mine"))],
+            ts: 2, command: nil, in: store)
+        #expect(try await review(old, store: store) == nil)
+        let fresh = try #require(try await prepare(request, store: store))
+        #expect(fresh.opIDs == newTask + order)
+        let content = try #require(try await review(fresh, store: store))
+        #expect(content.edits.last?.changes.map(\.field) == ["today_manual_order", "today_sort_by"])
+        #expect(try await discard(fresh, store: store))
+        #expect(try await pending(store) == keep)
+    }
+
+    @Test("A legacy command spanning two shared projects cannot be approved for discard as one project")
+    func twoSharedProjects() async throws {
+        let store = try await makeStore()
+        try await store.write { tx in
+            try SyncMetadata(sharedProjects: ["s", "p"]).write(tx)
+            let memberships = [
+                ProjectMembership(projectID: "s", role: .editor, ownerID: "owner-1"),
+                ProjectMembership(projectID: "p", role: .editor, ownerID: "owner-2"),
+            ]
+            try tx.setSyncMetadata(JSONCoding.encode(memberships), for: TeamDirectory.key)
+        }
+        let seen = MembershipObservation(
+            user: "user-1",
+            memberships: [
+                SyncResponse.Membership(projectId: "s", role: "editor", ownerId: "owner-1"),
+                SyncResponse.Membership(projectId: "p", role: "editor", ownerId: "owner-2"),
+            ], observedAt: observed)
+        let ids = try await queue(
+            [
+                Edit(id: "t.name", entity: shared, field: "title", value: .string("First")),
+                Edit(id: "m.name", entity: personal, field: "title", value: .string("Second")),
+            ], command: "edit", in: store)
+        let request = try await plan(ids, in: store)
+        #expect(try await prepare(request, store: store, observation: seen) == nil)
+        #expect(try await pending(store) == ids)
+    }
+
     @Test("A value the server restore queued again is neither discarded nor changed")
     func restoredRegisterStays() async throws {
         let store = try await makeStore()
@@ -561,6 +733,74 @@ struct BlockedUploadGroupTests {
         #expect(!authorization.isAuthorized)
         #expect(try await discard(ticket, store: store))
         #expect(try await store.task("t")?.title == "Shared task")
+    }
+
+    // MARK: - Copies that may have arrived
+
+    @Test("Discarded copies that may have been posted are never copied again", arguments: [false, true])
+    func attemptedCopy(onDisk: Bool) async throws {
+        let store = try await makeStore(onDisk ? SQLiteLocalStore.inMemory() : nil)
+        let (copy, rename) = try await copyToShared(store)
+        // The answer to this attempt is lost. Then the user may only read the project.
+        let request = try await plan(copy + rename, in: store)
+        #expect(try await observe(role: "viewer", at: downgraded, store: store).revoked == 4)
+        let ticket = try #require(
+            try await prepare(request, store: store, observation: observation(role: "viewer")))
+        #expect(ticket.opIDs == copy + rename)
+
+        // A discard that is rolled back refuses nothing.
+        let calls = GroupCounter()
+        #expect(try await !discard(ticket, store: store, isCurrent: { calls.next() == 0 }))
+        #expect(calls.value == 2)
+        #expect(try await pending(store) == copy + rename)
+        #expect(try await store.pendingOps(.all, limit: nil).allSatisfy { $0.status == .pending })
+        #expect(try await store.commandRecord("copy").outcome == nil)
+
+        let account = outbox(store)
+        let exchange = try exchange()
+        try #require(
+            try await account.discardGroup(ticket, user: "user-1", exchange: exchange, isCurrent: { true }))
+        #expect(try await pending(store).isEmpty)
+        #expect(try await intents(store).isEmpty)
+        #expect(try await store.task("copy") == nil)
+        #expect(try await store.task("m")?.title == "Personal task")
+        // A move between shared projects performs a cancelled command again, a refused one never.
+        #expect(try await store.commandRecord("copy").syncState == .rejected(reason: "forbidden"))
+        #expect(try await store.commandRecord("rename").syncState == .cancelled, "An ordinary edit")
+        for command in [CommandID("copy"), "rename"] {
+            #expect(account.wasDiscarded(command), "Undo knows the command is gone")
+        }
+    }
+
+    @Test(
+        "One attempt or an earlier refusal refuses the whole copy, and without either it is cancelled",
+        arguments: ["never attempted", "partly attempted", "refused before"], [false, true])
+    func otherCopies(_ kind: String, onDisk: Bool) async throws {
+        let store = try await makeStore(onDisk ? SQLiteLocalStore.inMemory() : nil)
+        let (copy, rename) = try await copyToShared(store)
+        if kind == "refused before" {
+            // Another part of the command that already left the outbox.
+            try await store.write { tx in
+                let gone = PendingOp(
+                    id: "gone", commandID: "copy", entity: .task("copy-2"), field: "title",
+                    value: JSONCoding.encode("Step"), ts: editTS, device: device, createdAt: edited)
+                try tx.insertPendingOp(gone)
+                try tx.markOpsRejected([OpRejection(opID: gone.id, reason: "forbidden")])
+                try tx.removePendingOps([gone.id])
+            }
+        }
+        // The attempted rename leads to the copy, whose own attempts stay as they are.
+        let request = try await plan(kind == "partly attempted" ? [copy[0]] : rename, in: store)
+        try await observe(role: "viewer", at: downgraded, store: store)
+        let ticket = try #require(
+            try await prepare(request, store: store, observation: observation(role: "viewer")))
+        #expect(ticket.opIDs == copy + rename)
+        #expect(try await discard(ticket, store: store))
+        #expect(try await pending(store).isEmpty)
+        #expect(try await store.task("copy") == nil)
+        let expected: CommandSyncState = kind == "never attempted" ? .cancelled : .rejected(reason: "forbidden")
+        #expect(try await store.commandRecord("copy").syncState == expected)
+        #expect(try await store.commandRecord("rename").syncState == .cancelled)
     }
 
     // MARK: - Stale
@@ -654,6 +894,25 @@ struct BlockedUploadGroupTests {
         }
         #expect(try await pending(store) == ids)
         #expect(try await store.task("m")?.due == .allDay(year: 2032, month: 3, day: 15))
+    }
+
+    @Test("An older literal with the reserved prefix is readable before a local discard")
+    func literalPrefix() async throws {
+        let store = try await makeStore()
+        let title = "enc: call Bob"
+        let ids = try await queue(
+            [Edit(id: "old", entity: personal, field: "title", value: .string(title))], command: "edit", in: store)
+        try await show("m", in: store) { $0.title = title }
+        let request = try await plan(ids, in: store)
+        let ticket = try #require(try await prepare(request, store: store))
+        #expect(ticket.reason == .unsupported)
+        let change = try #require(try await review(ticket, store: store)?.edits.first?.changes.first)
+        #expect(change.value == .string(title))
+        #expect(change.restored == .string("Personal task"))
+        #expect(try await pending(store) == ids)
+        #expect(try await discard(ticket, store: store))
+        #expect(try await store.task("m")?.title == "Personal task")
+        #expect(try await pending(store).isEmpty)
     }
 
     // MARK: - Not offered

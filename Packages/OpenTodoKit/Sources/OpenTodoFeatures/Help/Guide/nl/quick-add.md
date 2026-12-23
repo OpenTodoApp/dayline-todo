@@ -45,7 +45,7 @@ Herkenning kun je uitschakelen onder **Instellingen** › **Snel toevoegen** met
 Ramble vindt meerdere taken in één gesproken of getypte notitie. Kies **Ramble** in Snel toevoegen of op de Mac *Archief* › **Nieuwe taak met Ramble…** (`⌥⌘N`). Snel toevoegen sluit dan. Wat je daar hebt getypt, blijft als concept bewaard en gaat niet mee naar Ramble.
 
 1. Kies de taal waarin je gaat spreken en start de opname. De eerste keer vraagt het systeem of Dayline de microfoon mag gebruiken. Voordat je dat toestaat, wordt er niets opgenomen. Je kunt de notitie ook typen.
-2. Stop de opname als je alles hebt gezegd. Annuleer je de opname, dan vervallen de woorden ervan en blijft de notitie zoals ze was.
+2. Stop de opname als je alles hebt gezegd. Annuleer je de opname, dan vervallen de woorden ervan en blijft de notitie zoals ze was. De opname stopt ook als je op de Mac naar een andere app gaat of in een ander venster een nieuwe opname start. De woorden tot dan toe blijven in de notitie bewaard. Kies **Neem meer op** om verder te gaan.
 3. Lees de notitie en verbeter haar met het toetsenbord. Laat Ramble daarna de taken zoeken.
 4. Controleer van elke taak de titel, het project, de datum en de tijd. Deselecteer taken die je niet wilt.
 5. Voeg de geselecteerde taken toe. Tot dat moment wordt er niets bewaard en kun je annuleren om Ramble te sluiten zonder iets toe te voegen.
