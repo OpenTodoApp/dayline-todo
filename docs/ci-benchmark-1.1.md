@@ -119,7 +119,10 @@ failed six consecutive launches. XCTest waited for accessibility to
 load at `AppLaunch.swift` before any of the six could exercise the
 feature. The affected cases covered a location reminder, all three
 timeline flows and two Upcoming flows. The separate largest-text step
-passed all 12 tests. Attempts after the first are excluded.
+passed all 12 tests. On the [second attempt](https://github.com/Olli0103/opentodo-apple/actions/runs/51363129857/attempts/2)
+at the same revision, all 66 regular tests and all 12 largest-text
+tests passed. The seven private groups then passed together. Only
+first attempts count toward the benchmark.
 
 ### Comparison of the two private samples
 
