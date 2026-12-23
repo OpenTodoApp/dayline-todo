@@ -14,7 +14,8 @@ import Testing
 /// Each change is asked about once, with exactly what is sent; only its own ops are recorded.
 /// Anything declined, changed or not wholly in the shared project writes nothing. Repeat rules
 /// and the dates of a series are in LiveSharedRepeatApprovalTests.swift, deletions and the Trash in
-/// LiveSharedDeletionApprovalTests.swift, order and sections in LiveSharedPlacementApprovalTests.swift.
+/// LiveSharedDeletionApprovalTests.swift, the order and section of a task in
+/// LiveSharedPlacementApprovalTests.swift, the project's sections in LiveSharedSectionApprovalTests.swift.
 @Suite("LiveRepository: approved edits, subtasks and comments in shared projects")
 struct LiveSharedEditApprovalTests {
     private static let me: UserID = "u-me"

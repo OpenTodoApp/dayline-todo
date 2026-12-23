@@ -166,6 +166,51 @@ package enum LocalStructure {
         return true
     }
 
+    /// Drops a completely unsent change of sections, so that nothing of it is ever published:
+    /// the rows go back to what the registers and the rest of the outbox say, and a section it
+    /// created is gone.
+    ///
+    /// - Returns: `false`, with nothing changed, when any op of `command` may have been sent or
+    ///   refused, when a later op writes the same field, when the value before it is no longer
+    ///   known here, or when something else is on a section it created or in it.
+    package static func cancelLocalSections(
+        _ command: CommandID, writes: [FieldWrite], in tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        let queued = try tx.pendingOps(.command(command), limit: nil)
+        guard !writes.isEmpty, queued.count == writes.count,
+            queued.allSatisfy({ $0.attempts == 0 && $0.status == .pending }),
+            zip(queued, writes).allSatisfy({ op, write in
+                op.entity == entity(write) && op.field == write.field && op.value == value(write.value)
+            })
+        else { return false }
+        let others = try tx.pendingOps(.all, limit: nil).filter { $0.commandID != command }
+        let created = Set(writes.filter { $0.previous == nil }.map(entity))
+        for section in created {
+            guard section.kind == .section, try tx.fieldRegisters(of: section).isEmpty,
+                try tx.tasks(inSection: SectionID(section.id)).isEmpty,
+                !others.contains(where: { op in
+                    op.entity == section
+                        || (op.field == "section_id"
+                            && (try? JSONDecoder().decode(String.self, from: op.value)) == section.id)
+                })
+            else { return false }
+        }
+        for op in queued where !created.contains(op.entity) {
+            let same = others.filter { $0.entity == op.entity && $0.field == op.field && !$0.status.isRejected }
+            guard same.allSatisfy({ $0.sequence < op.sequence }) else { return false }
+            // A missing `deleted_at` stands for null on an entity the server confirmed.
+            let registers = try tx.fieldRegisters(of: op.entity)
+            let isKnown = op.field == "deleted_at" ? !registers.isEmpty : registers.contains { $0.field == op.field }
+            guard isKnown || !same.isEmpty else { return false }
+        }
+        try tx.cancelUnsentOps(of: command)
+        for section in created { try tx.removeSection(SectionID(section.id)) }
+        let changed = Set(queued.map(\.entity)).subtracting(created)
+        let defaults = Dictionary(uniqueKeysWithValues: changed.map { ($0, Set(["deleted_at"])) })
+        _ = try ExchangeApplier.materialize(changed, purged: [], refusedFields: defaults, in: tx)
+        return true
+    }
+
     /// Throws ``StructureError/protectedName`` when one of `writes` would change a protected
     /// name (issue #32, ``FieldWrite/changesProtectedName(from:)``), judged against what is
     /// stored now. Check the row and the confirmed register separately. A queued local

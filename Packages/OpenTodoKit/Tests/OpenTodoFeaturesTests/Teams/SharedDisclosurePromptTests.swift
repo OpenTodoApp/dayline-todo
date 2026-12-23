@@ -427,6 +427,59 @@ struct SharedDisclosurePromptTests {
         #expect(try await shown(change).placement == nil)
     }
 
+    @Test("The sheet shows what happens to a section, by name, and nothing of a task")
+    func sections() async throws {
+        typealias Change = SharedDisclosureRequest.SectionChange
+        typealias Shown = SharedDisclosurePrompt.SectionChange
+        let tasks: [Change.Item] = [.init(id: "theirs", name: "Paint"), .init(id: "weekly", name: "Air")]
+        let cases: [(Change, Shown)] = [
+            (
+                Change(kind: .create, sectionID: "hall"),
+                Shown(action: .create, previousName: nil, order: [], tasks: [])
+            ),
+            (
+                Change(kind: .rename(from: "Corridor"), sectionID: "hall"),
+                Shown(action: .rename, previousName: "Corridor", order: [], tasks: [])
+            ),
+            (
+                Change(
+                    kind: .reorder, sectionID: "hall",
+                    order: [.init(id: "hall", name: "Hall"), .init(id: "kitchen", name: "Kitchen")]),
+                Shown(action: .reorder, previousName: nil, order: ["Hall", "Kitchen"], tasks: [])
+            ),
+            (
+                Change(kind: .delete, sectionID: "hall", tasks: tasks),
+                Shown(action: .delete, previousName: nil, order: [], tasks: ["Paint", "Air"])
+            ),
+            (
+                Change(kind: .restore, sectionID: "hall", tasks: tasks),
+                Shown(action: .restore, previousName: nil, order: [], tasks: ["Paint", "Air"])
+            ),
+        ]
+        var change = request("Renovation")
+        change.sourceProjectID = change.destinationProjectID
+        change.taskID = ""
+        change.title = "Hall"
+        for (section, expected) in cases {
+            change.operation = .changeSection(section)
+            change.taskCount = section.tasks.count
+            change.contentRevision = [
+                FieldWrite(.section, "hall", "deleted_at", .null, previous: .milliseconds(5)),
+                FieldWrite(.task, "theirs", "section_id", .string("hall"), previous: .null),
+            ]
+            let sheet = try await shown(change)
+            #expect(sheet.section == expected)
+            #expect(sheet.title == "Hall" && sheet.project == "Renovation")
+            // The wording of a task never applies, not even for a deletion or a return.
+            #expect(sheet.isTextEdit && !sheet.isCreation && !sheet.isDeletion && !sheet.isRestoration)
+            #expect(sheet.placement == nil && sheet.comment == nil && sheet.occurrence == nil)
+            #expect(sheet.details.isEmpty && !sheet.changesDate && !sheet.clearsNotes && sheet.completion == nil)
+            #expect(!sheet.changesSeries && !sheet.trashesPrivateCopy && !sheet.leavesParent)
+        }
+        change.operation = .editTaskText(notes: nil)
+        #expect(try await shown(change).section == nil)
+    }
+
     @Test("The sheet shows a comment with its action, text and mentions")
     func comments() async throws {
         var change = request()

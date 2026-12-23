@@ -3,8 +3,8 @@ import Observation
 import OpenTodoModel
 import OpenTodoRepository
 
-/// Asks the user, one change at a time, whether a task of their encrypted account may go,
-/// unencrypted, to the members of a shared project (issue #81). Only the opt-in encrypted
+/// Asks the user, one change at a time, whether a task or section of their encrypted account may
+/// go, unencrypted, to the members of a shared project (issue #81). Only the opt-in encrypted
 /// Debug session injects it into its repository
 /// (``LiveRepository/openAccountBound(databaseAt:legacySHA256:loadKey:saveKey:accountID:client:userID:confirmDisclosure:transport:)``).
 ///
@@ -22,6 +22,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
     /// gets a fresh ID, even if a cancelled command is retried unchanged.
     public struct Presentation: Identifiable, Equatable, Sendable {
         public let id = UUID()
+        /// The task's title, or the section's name for a ``section``.
         public let title: String
         public let project: String
         public let count: Int
@@ -59,6 +60,8 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let occurrence: Occurrence?
         /// Where the task goes within the project; `nil` for every other change.
         public let placement: Placement?
+        /// What happens to the project's sections; `nil` for every other change.
+        public let section: SectionChange?
     }
 
     /// Another place for a shared task within its project.
@@ -72,6 +75,21 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let changesParent: Bool
         /// The parent before a change of it; `nil` for none.
         public let previousParent: String?
+    }
+
+    /// A section of the shared project is new, renamed, reordered, deleted or brought back.
+    public struct SectionChange: Equatable, Sendable {
+        public enum Action: Equatable, Sendable {
+            case create, rename, reorder, delete, restore
+        }
+
+        public let action: Action
+        /// The name before a rename, empty for a section that had none; else `nil`.
+        public let previousName: String?
+        /// The names of all sections of the project in their new order; else empty.
+        public let order: [String]
+        /// The titles of the tasks that leave the section or go back into it.
+        public let tasks: [String]
     }
 
     /// One date of a repeating shared task is completed or skipped, or that is taken back.
@@ -147,6 +165,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         var comment: Comment?
         var occurrence: SharedDisclosureRequest.Occurrence?
         var placement: Placement?
+        var section: SectionChange?
         switch request.operation {
         case .editTaskText(let notes):
             (editedNotes, isTextEdit, isCreation) = (notes, true, false)
@@ -174,6 +193,9 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             placement = Placement(
                 isReorder: place.isReorder, section: place.section, changesParent: place.changesParent,
                 previousParent: request.names.previousParent)
+        case .changeSection(let change):
+            (editedNotes, isTextEdit, isCreation) = (nil, true, false)
+            section = Self.section(change)
         }
         // Preview only fields bound to this approval. A move can contain many
         // different tasks and has a separate summary.
@@ -214,7 +236,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             parent: request.names.parent,
             details: comment == nil ? Self.details(of: request, isCreation: isCreation, value: value) : [],
             assignee: value("assignee_id").map { Self.assignee($0, of: request) }, comment: comment,
-            occurrence: occurrence.map { Self.occurrence($0) }, placement: placement)
+            occurrence: occurrence.map { Self.occurrence($0) }, placement: placement, section: section)
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 presentingWindow = window
@@ -225,6 +247,21 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         } onCancel: {
             Task { @MainActor in self.answer(shown, confirmed: false) }
         }
+    }
+
+    private static func section(_ change: SharedDisclosureRequest.SectionChange) -> SectionChange {
+        var previousName: String?
+        let action: SectionChange.Action
+        switch change.kind {
+        case .create: action = .create
+        case .rename(let name): (action, previousName) = (.rename, name)
+        case .reorder: action = .reorder
+        case .delete: action = .delete
+        case .restore: action = .restore
+        }
+        return SectionChange(
+            action: action, previousName: previousName, order: change.order.map(\.name),
+            tasks: change.tasks.map(\.name))
     }
 
     private static func occurrence(_ shared: SharedDisclosureRequest.Occurrence) -> Occurrence {

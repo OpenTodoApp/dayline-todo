@@ -25,6 +25,8 @@ struct FailingWritesRepository: Repository {
     let failsUndo: @Sendable (CommandID) -> Bool
     /// Whether reading a task fails, with `error`.
     let failsRead: @Sendable (TaskID) -> Bool
+    /// Whether a structure change fails, with `error`; `nil` for a repository without them.
+    let failsStructure: (@Sendable (StructureCommand) -> Bool)?
 
     init(
         base: FixtureRepository, error: any Error & Sendable = AppError.offline,
@@ -34,6 +36,7 @@ struct FailingWritesRepository: Repository {
         afterProjects: @escaping @Sendable () async throws -> Void = {},
         failsUndo: @escaping @Sendable (CommandID) -> Bool = { _ in false },
         failsRead: @escaping @Sendable (TaskID) -> Bool = { _ in false },
+        failsStructure: (@Sendable (StructureCommand) -> Bool)? = nil,
         fails: @escaping @Sendable (Command) -> Bool
     ) {
         self.base = base
@@ -44,6 +47,7 @@ struct FailingWritesRepository: Repository {
         self.afterProjects = afterProjects
         self.failsUndo = failsUndo
         self.failsRead = failsRead
+        self.failsStructure = failsStructure
         self.fails = fails
     }
 
@@ -55,6 +59,17 @@ struct FailingWritesRepository: Repository {
         await beforeWrite(command)
         if fails(command) { throw error }
         return try await base.perform(command)
+    }
+
+    func perform(_ command: StructureCommand) async throws -> CommandID {
+        guard let failsStructure else { throw StructureError.notAllowed }
+        if failsStructure(command) { throw error }
+        return try await base.perform(command)
+    }
+
+    func refusedStructureChanges() -> AsyncStream<[RefusedStructureChange]> { base.refusedStructureChanges() }
+    func dismissRefusedStructureChange(_ id: CommandID) async {
+        await base.dismissRefusedStructureChange(id)
     }
 
     func currentTask(_ id: TaskID) async throws -> TaskItem? {

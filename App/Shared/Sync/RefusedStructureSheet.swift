@@ -22,6 +22,7 @@ struct RefusedStructureSheet: View {
     let onClose: () -> Void
 
     @Environment(\.locale) private var locale
+    @Environment(\.serverAccounts) private var accounts
     @State private var name: String
     @State private var failure: StructureFailure?
     @State private var isWorking = false
@@ -37,7 +38,10 @@ struct RefusedStructureSheet: View {
     private var isCurrent: Bool { status.refusedStructureChanges.contains(change) }
 
     var body: some View {
-        if isCurrent { content }
+        if isCurrent {
+            // Issue #81: a name entered again for a section of a shared project asks here.
+            content.asksBeforeSharingTasks(accounts?.session?.disclosurePrompt)
+        }
     }
 
     private var content: some View {
@@ -89,7 +93,7 @@ struct RefusedStructureSheet: View {
                             TextField(presentation.nameTitle, text: $name)
                                 .accessibilityIdentifier("refused-structure-field")
                         }
-                        if let failure {
+                        if let failure, failure != .declined {
                             Text(verbatim: StructureText.failure(failure))
                                 .foregroundStyle(StatusTint(.attention))
                         }
@@ -163,7 +167,8 @@ struct RefusedStructureSheet: View {
     }
 
     /// Enters the change again with the name in the field. A failure (an empty name, a
-    /// role that no longer allows it) is said in the sheet and the refused change stays.
+    /// role that no longer allows it) is said in the sheet and the refused change stays. It
+    /// also stays, without a word, when the user declines to share the name.
     private func save() {
         guard isCurrent, !isWorking else { return }
         isWorking = true

@@ -685,7 +685,11 @@ private struct DisclosureHost: ViewModifier {
                             LabeledContent {
                                 Text(verbatim: request.title).privacySensitive()
                             } label: {
-                                Text("Task", tableName: "AccountUnlock")
+                                if request.section != nil {
+                                    Text("Section", tableName: "TaskDetail")
+                                } else {
+                                    Text("Task", tableName: "AccountUnlock")
+                                }
                             }
                             LabeledContent {
                                 Text(verbatim: request.project).privacySensitive()
@@ -735,7 +739,9 @@ private struct DisclosureHost: ViewModifier {
                                     DisclosureRepetition(repetition: repetition)
                                 }
                             }
-                            if request.count > 1 || (!request.isTextEdit && !request.isCreation) {
+                            if request.section == nil,
+                                request.count > 1 || (!request.isTextEdit && !request.isCreation)
+                            {
                                 LabeledContent {
                                     Text(request.count, format: .number)
                                 } label: {
@@ -751,6 +757,8 @@ private struct DisclosureHost: ViewModifier {
                                     tableName: "AccountUnlock")
                             case .delete?:
                                 Text("The comment is deleted for every project member.", tableName: "AccountUnlock")
+                            case nil where request.section != nil:
+                                if let section = request.section { DisclosureSectionEffect(section: section) }
                             case nil where request.isDeletion:
                                 Text("The task is deleted for every project member.", tableName: "AccountUnlock")
                             case nil where request.placement != nil:
@@ -790,6 +798,13 @@ private struct DisclosureHost: ViewModifier {
                                     case .delete: Text("Delete Comment", tableName: "TaskDetail")
                                     case .restore: Text("Restore", tableName: "Trash")
                                     }
+                                } else if let section = request.section {
+                                    switch section.action {
+                                    case .create: Text("Create and Share", tableName: "AccountUnlock")
+                                    case .rename, .reorder: Text("Share Changes", tableName: "AccountUnlock")
+                                    case .delete: Text("Delete", tableName: "TaskTrees")
+                                    case .restore: Text("Restore", tableName: "Trash")
+                                    }
                                 } else if request.isDeletion {
                                     Text("Delete", tableName: "TaskTrees")
                                 } else if request.isRestoration {
@@ -825,6 +840,9 @@ private struct DisclosureHost: ViewModifier {
     }
 
     private func title(of request: SharedDisclosurePrompt.Presentation) -> Text {
+        if request.section?.action == .delete {
+            return Text("Delete shared section?", tableName: "AccountUnlock")
+        }
         if request.isDeletion { return Text("Delete shared task?", tableName: "AccountUnlock") }
         if request.isTextEdit { return Text("Share changes?", tableName: "AccountUnlock") }
         return Text("Share tasks?", tableName: "AccountUnlock")
@@ -930,9 +948,80 @@ private struct DisclosurePlacement: View {
     }
 }
 
+/// What happens to a section of a shared project: its name before, all sections in their new order,
+/// or the tasks that leave it or go back into it.
+private struct DisclosureSectionChange: View {
+    let section: SharedDisclosurePrompt.SectionChange
+
+    var body: some View {
+        Group {
+            switch section.action {
+            case .create: Text("Add Section", tableName: "Structure")
+            case .rename: Text("Rename Section", tableName: "Structure")
+            case .reorder: Text("Reorder", tableName: "Ordering")
+            case .delete: Text("Delete Section", tableName: "Structure")
+            case .restore: Text("Restore", tableName: "Trash")
+            }
+        }
+        .accessibilityIdentifier("accountDisclosure.sectionAction")
+        if let name = section.previousName {
+            LabeledContent {
+                if name.isEmpty {
+                    Text("None", tableName: "TaskDetail")
+                } else {
+                    Text(verbatim: name).privacySensitive()
+                }
+            } label: {
+                Text("Previous name", tableName: "AccountUnlock")
+            }
+            .accessibilityIdentifier("accountDisclosure.previousName")
+        }
+        if !section.order.isEmpty {
+            LabeledContent {
+                Text(verbatim: section.order.joined(separator: "\n")).privacySensitive()
+            } label: {
+                Text("Sections", tableName: "Structure")
+            }
+            .accessibilityIdentifier("accountDisclosure.sectionOrder")
+        }
+        if !section.tasks.isEmpty {
+            LabeledContent {
+                Text(verbatim: section.tasks.joined(separator: "\n")).privacySensitive()
+            } label: {
+                Text("Tasks", tableName: "Intents")
+            }
+            .accessibilityIdentifier("accountDisclosure.sectionTasks")
+        }
+    }
+}
+
+/// What a change of a section means for the members of its project.
+private struct DisclosureSectionEffect: View {
+    let section: SharedDisclosurePrompt.SectionChange
+
+    var body: some View {
+        switch section.action {
+        case .create, .rename, .restore:
+            Text(
+                "Project members and the server can read this section’s name without end-to-end encryption.",
+                tableName: "AccountUnlock")
+            if section.action == .restore, !section.tasks.isEmpty {
+                Text("These tasks go back into the section for every project member.", tableName: "AccountUnlock")
+            }
+        case .reorder:
+            Text("The sections get a new order for every project member.", tableName: "AccountUnlock")
+        case .delete:
+            Text("The section is deleted for every project member.", tableName: "AccountUnlock")
+            if !section.tasks.isEmpty {
+                Text("Its open tasks stay in the project, under No section.", tableName: "Structure")
+            }
+        }
+    }
+}
+
 /// What a shared change sends besides the task's title, notes, date, rule and priority: the parent of
 /// a new, deleted, restored or placed subtask, the task's new place, the planning fields, labels,
-/// location, duration and assignee, or a comment.
+/// location, duration and assignee, a comment, or a change of a section.
 private struct DisclosureDetails: View {
     let request: SharedDisclosurePrompt.Presentation
 
@@ -954,6 +1043,7 @@ private struct DisclosureDetails: View {
             }
         }
         if let placement = request.placement { DisclosurePlacement(placement: placement) }
+        if let section = request.section { DisclosureSectionChange(section: section) }
         if let comment = request.comment {
             Text(verbatim: comment.body).privacySensitive()
             if !comment.mentions.isEmpty {

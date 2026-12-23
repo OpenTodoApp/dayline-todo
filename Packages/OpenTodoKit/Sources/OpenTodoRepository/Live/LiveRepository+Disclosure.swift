@@ -31,6 +31,51 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
         /// A task gets another place in the shared project it is in: another position, or
         /// another section or parent.
         case placeTask(Placement)
+        /// A section of the shared project is new, renamed, reordered, deleted or brought back.
+        case changeSection(SectionChange)
+    }
+
+    /// A change of the sections of one shared project. ``title`` is the section's name after the
+    /// change, ``taskID`` is empty and ``taskCount`` counts ``tasks``. ``contentRevision`` holds
+    /// every value that is written, old and new.
+    package struct SectionChange: Hashable, Sendable {
+        package enum Kind: Hashable, Sendable {
+            case create
+            case rename(from: String)
+            /// The sections get new positions. A move can also renumber its neighbours.
+            case reorder
+            /// The section goes for every member, and its open tasks go to no section.
+            case delete
+            /// A deleted section comes back, with the tasks that its deletion took out of it.
+            case restore
+        }
+
+        /// A section or task as this device calls it. The dialog shows the name, so it binds the
+        /// answer.
+        package struct Item: Hashable, Sendable {
+            package var id: String
+            package var name: String
+
+            package init(id: String, name: String) {
+                self.id = id
+                self.name = name
+            }
+        }
+
+        package var kind: Kind
+        package var sectionID: SectionID
+        /// Every section of the project in its order after a ``Kind/reorder``; else empty.
+        package var order: [Item]
+        /// The tasks that leave the section with a ``Kind/delete`` or go back into it with a
+        /// ``Kind/restore``, by title; else empty.
+        package var tasks: [Item]
+
+        package init(kind: Kind, sectionID: SectionID, order: [Item] = [], tasks: [Item] = []) {
+            self.kind = kind
+            self.sectionID = sectionID
+            self.order = order
+            self.tasks = tasks
+        }
     }
 
     /// Where a task stands in its shared project after the change, and the tasks above it before
@@ -144,6 +189,7 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     package var user: String
     /// The command the move (or its redo) is performed as.
     package var commandID: CommandID
+    /// Empty for a change of a section (``SectionChange/sectionID``).
     package var taskID: TaskID
     /// The task's project before the move; `nil` for the Inbox.
     package var sourceProjectID: ProjectID?

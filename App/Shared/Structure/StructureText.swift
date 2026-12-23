@@ -93,6 +93,9 @@ enum StructureText {
         case .reservedName:
             String(localized: "This name starts like encrypted text. Choose a different beginning.", table: "Structure")
         case .notSaved: String(localized: "The change couldn't be saved on this device.", table: "Structure")
+        case .changed: String(localized: "It changed in the meantime. Nothing was saved.", table: "Structure")
+        // The user's own answer: no alert or sheet shows it.
+        case .declined: ""
         }
     }
 

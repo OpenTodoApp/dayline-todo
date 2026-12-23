@@ -385,19 +385,53 @@ struct LiveEncryptedWriteGuardTests {
             case .deleteLabel: .deleteLabel("home")
             }
         }
+
+        /// Sent once the user confirms it (LiveSharedSectionApprovalTests.swift).
+        var asks: Bool {
+            switch self {
+            case .createSection, .renameSection, .deleteSection: true
+            default: false
+            }
+        }
     }
 
     @Test(
-        "A structure change that cannot be sent is refused whole", arguments: BlockedStructure.allCases.filter { $0 != .dayOrder },
-        StoreKind.allCases)
+        "A structure change that cannot be sent is refused whole",
+        arguments: BlockedStructure.allCases.filter { $0 != .dayOrder && !$0.asks }, StoreKind.allCases)
     func refusedStructure(_ blocked: BlockedStructure, kind: StoreKind) async throws {
-        let (h, repository, _) = try await session(kind)
+        let (h, repository, asked) = try await session(kind)
         let before = try await stored(h)
         await #expect(throws: StructureError.notAllowed) {
             try await repository.perform(StructureCommand(blocked.intent))
         }
+        #expect(await asked.requests.isEmpty)
         #expect(try await stored(h) == before)
         try await expectSafeTitle(h, repository)
+    }
+
+    @Test(
+        "A section change of a shared project is only queued with the approval it asks for",
+        arguments: BlockedStructure.allCases.filter(\.asks), StoreKind.allCases)
+    func confirmedSection(_ change: BlockedStructure, kind: StoreKind) async throws {
+        let (h, repository, asked) = try await session(kind)
+        let id = try await repository.perform(StructureCommand(change.intent))
+        #expect(await asked.requests.map(\.commandID) == [id])
+        let after = try await stored(h)
+        #expect(!after.ops.isEmpty && after.ops.allSatisfy { $0.commandID == id })
+        #expect(Set(after.intents.map(\.opID)) == Set(after.ops.map(\.id.rawValue)))
+        try await expectSafeTitle(h, repository)
+
+        // The same change without a session that can ask is still refused whole.
+        let (other, _, _) = try await session(kind)
+        let plain = LiveRepository(
+            store: other.store, transport: other.client, clock: other.clock.clock,
+            calendar: Fixtures.referenceCalendar,
+            options: LiveRepository.Options(autoSync: false, jitter: { 0.5 }), dayChanges: .never, userID: Self.me)
+        let before = try await stored(other)
+        await #expect(throws: StructureError.notAllowed) {
+            try await plain.perform(StructureCommand(change.intent))
+        }
+        #expect(try await stored(other) == before)
     }
 
     @Test("An ordinary account still queues every one of these changes", arguments: BlockedStructure.allCases)

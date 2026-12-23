@@ -55,6 +55,52 @@ struct DeclinedSharingTests {
         #expect(await base.task(T.callPlumber.en) == second)
     }
 
+    @Test("Declining a section change offers no undo, says nothing went wrong and keeps a refused name")
+    func declinedSection() async throws {
+        let project = Project(id: "p", name: "Renovation")
+        let section = ProjectSection(id: "s", name: "Kitchen", projectID: "p")
+        let base = FixtureRepository(
+            projects: [project], sections: [section], now: { Fixtures.referenceDate })
+        let declined = Mutex(true)
+        let repository = FailingWritesRepository(
+            base: base, error: SharedDisclosureError.declined,
+            failsStructure: { _ in declined.withLock { $0 } }, fails: { _ in false })
+        let lists = TaskLists(repository: repository, now: { Fixtures.referenceDate })
+
+        #expect(await lists.structure.createSection(in: "p", name: "Cellar") == .declined)
+        #expect(await lists.structure.renameSection(section, to: "Scullery") == .declined)
+        #expect(await lists.structure.deleteSection(section) == .declined)
+        #expect(await base.sectionsSnapshot("p") == [section])
+        #expect(lists.undo.toast == nil && lists.undo.latestUndo == nil && lists.undo.failure == nil)
+
+        // The name the server refused stays until it is really entered again.
+        let refused = RefusedStructureChange(
+            id: "c", kind: .section, entityID: "s", currentName: "Kitchen", projectID: "p", reason: "invalid",
+            name: "Pantry")
+        await base.simulateRefusal(refused)
+        #expect(await lists.structure.correct(refused, name: "Pantry") == .declined)
+        #expect(await current(base.refusedStructureChanges()) == [refused])
+        declined.withLock { $0 = false }
+        #expect(await lists.structure.correct(refused, name: "Pantry") == nil)
+        #expect(await current(base.refusedStructureChanges()) == [])
+        #expect(await base.sectionsSnapshot("p").map(\.name) == ["Pantry"])
+    }
+
+    @Test("A section that changed meanwhile and one that was declined are told apart")
+    func sectionFailures() {
+        #expect(StructureFailure(SharedDisclosureError.changed) == .changed)
+        #expect(StructureFailure(SharedDisclosureError.inverseUnsupported) == .changed)
+        #expect(StructureFailure(SharedDisclosureError.declined) == .declined)
+        #expect(StructureFailure(CancellationError()) == .declined)
+        #expect(StructureFailure(AppError.offline) == .notSaved)
+    }
+
+    /// The value `stream` starts with.
+    private func current<Value: Sendable>(_ stream: AsyncStream<Value>) async -> Value? {
+        for await value in stream { return value }
+        return nil
+    }
+
     @Test("A changed task still raises a failure")
     func conflict() async throws {
         let base = makeRepository()

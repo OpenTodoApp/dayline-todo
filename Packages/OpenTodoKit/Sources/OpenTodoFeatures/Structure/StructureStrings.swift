@@ -46,6 +46,7 @@ public enum StructureStrings {
         "The text is too long to add.",
         "This note is end-to-end encrypted. Add to it in the OpenTodo web app.",
         "The change couldn't be saved on this device.",
+        "It changed in the meantime. Nothing was saved.",
         // The colours' names (VoiceOver), in ``StructurePalette`` order.
         "Red",
         "Orange",
