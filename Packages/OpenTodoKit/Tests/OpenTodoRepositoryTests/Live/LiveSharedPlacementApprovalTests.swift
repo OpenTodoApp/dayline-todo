@@ -490,7 +490,8 @@ extension LiveSharedEditApprovalTests {
                         title: .init(old: theirs.title, new: "Paint door"),
                         position: .init(old: theirs.position, new: theirs.position + 1)))
             }
-            return try #require(Command.move(try #require(try tx.task("theirs")), to: place))
+            let task = try #require(try tx.task("theirs"))
+            return try #require(Command.move(task, to: place))
         }
     }
 

@@ -239,7 +239,9 @@ The web app's own snooze writes a new time into the reminder. Dayline can't tell
 | Notifications turned off in the system Settings | Nothing is written. The next return to the app after they are allowed brings the schedule in line |
 | Time Sensitive turned off for Dayline in the system Settings | The schedule stays. The system applies its own switch when a notification shows, so nothing has to run after a change there. Dayline's settings say that it is off |
 | Account closed, or the app restarted | The snooze button is remembered with the snooze. The setting is read when the snooze returns |
-| Task can't be read on this device | Its snooze stays. It loses Time Sensitive when the setting is off |
+| Account locked or task data unavailable | With notification permission, turning off Time Sensitive removes that level from pending reminders and snoozes. Turning off task titles hides the task and project. The scheduled times and buttons stay the same. Turning either option back on requires a successful read. |
+
+Dayline can change only pending requests it can identify. It leaves delivered notifications and those already due alone to avoid a second alert. If permission is denied or a replacement fails, an older request can remain until a successful replan. Encrypted accounts always omit task titles.
 
 A snooze from a build before this change doesn't say which button was used. It keeps its time and isn't Time Sensitive.
 
