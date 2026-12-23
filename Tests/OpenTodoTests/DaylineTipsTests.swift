@@ -60,36 +60,38 @@ struct DaylineTipsTests {
         let coffee = try #require(products.first)
         var purchases = Set<UInt64>()
         for product in products + [coffee] {
-            // SKTestSession returns the test transaction directly. Supply it as the
-            // successful purchase result without opening a system sign-in dialog.
+            // A simulated purchase can return before StoreKit publishes it. Observe
+            // the verified entry before finishing it, then drain it before buying again.
             let purchase = try await session.buyProduct(identifier: product.id)
             try #require(purchase.environment == .xcode)
-            purchases.insert(purchase.id)
-            await tips.purchase { .success(.verified(purchase)) }
+            try #require(purchase.productID == product.id)
+            try #require(purchases.insert(purchase.id).inserted)
+            let queued = try await waitForPurchase(purchase.id, present: true)
+            let result = try #require(queued, "Tip \(purchase.id) never entered the queue")
+            let transaction = try result.payloadValue
+            try #require(transaction.environment == .xcode && transaction.productID == product.id)
+            await tips.purchase { .success(result) }
             try #require(tips.status == .completed(isTest: true))
+            let pending = try await waitForPurchase(purchase.id, present: false)
+            try #require(pending == nil, "Tip \(purchase.id) was not finished")
             tips.resetFeedback()
         }
         try #require(purchases.count == 4)
-        // StoreKit can still return a just-finished transaction in the next snapshot.
-        // Recheck the queue, never the purchase, and fail if any of our IDs remain.
-        let clock = ContinuousClock()
-        let deadline = clock.now + .seconds(3)
-        var remaining = await unfinishedPurchases(in: purchases)
-        while !remaining.isEmpty && clock.now < deadline {
-            try await Task.sleep(for: .milliseconds(50))
-            remaining = await unfinishedPurchases(in: purchases)
+        // A later purchase must not bring back an earlier one.
+        for await result in Transaction.unfinished {
+            let transaction = try result.payloadValue
+            #expect(!purchases.contains(transaction.id))
         }
-        #expect(remaining.isEmpty)
     }
 
-    private func unfinishedPurchases(in purchases: Set<UInt64>) async -> Set<UInt64> {
-        var remaining = Set<UInt64>()
-        for await result in Transaction.unfinished {
-            if case .verified(let transaction) = result, purchases.contains(transaction.id) {
-                remaining.insert(transaction.id)
-            }
+    private func waitForPurchase(_ id: UInt64, present: Bool) async throws -> VerificationResult<Transaction>? {
+        let clock = ContinuousClock()
+        let deadline = clock.now + .seconds(3)
+        while true {
+            let entry = try await Transaction.unfinished.first { @Sendable in try $0.payloadValue.id == id }
+            if (entry != nil) == present || clock.now >= deadline { return entry }
+            try await Task.sleep(for: .milliseconds(50))
         }
-        return remaining
     }
 
     private final class TestBundle {}
