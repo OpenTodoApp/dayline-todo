@@ -1803,6 +1803,7 @@ private struct AllowedNotificationCenter: ReminderNotificationCenter {
     func pendingSnoozes() async -> [SnoozedReminderRequest] { [] }
     func addSnooze(_ request: SnoozedReminderRequest) async {}
     func authorization() async -> ReminderAuthorization { .authorized }
+    func isTimeSensitiveTurnedOff() async -> Bool { false }
     func requestAuthorization() async -> Bool { true }
 }
 

@@ -88,6 +88,9 @@ struct ReminderStringsTests {
             keys.isSuperset(of: ["Move to Tomorrow", "Move “%@” to tomorrow?", "Move this task to tomorrow?"]))
         // The words of the notification's second line (issue #416).
         #expect(keys.isSuperset(of: ["Today", "Tomorrow", "Inbox"]))
+        // Time Sensitive (issue #44), by the name the system has for it.
+        #expect(keys.contains("Time Sensitive Notifications"))
+        #expect(catalog["Time Sensitive Notifications"]?["de"] == "Dringliche Mitteilungen")
         #expect(catalog["Today"]?["de"] == "Heute")
         #expect(catalog["Tomorrow"]?["de"] == "Morgen")
         #expect(catalog["Inbox"]?["de"] == "Eingang")

@@ -42,6 +42,9 @@ public final class ReminderCoordinator {
     public private(set) var hidesTitles = false
     /// Show Task Titles as the notifications apply it now.
     private var showsTitles: Bool { settings.preferences.showsTitles && !hidesTitles }
+    /// Whether reminders at a time the user chose are Time Sensitive now (issue #44). It names
+    /// nothing, so it does not depend on ``hidesTitles``.
+    private var allowsTimeSensitive: Bool { settings.preferences.allowsTimeSensitive }
 
     public init(scheduler: ReminderScheduler, settings: ReminderSettingsModel) {
         self.scheduler = scheduler
@@ -263,7 +266,8 @@ public final class ReminderCoordinator {
         guard current == generation, settings.schedulesReminders else { return }
         let now = scheduler.now()
         let candidates = scheduler.wanted(
-            snapshot, at: now, showsTitles: showsTitles, account: account, moves: moves)
+            snapshot, at: now, showsTitles: showsTitles, account: account, moves: moves,
+            allowsTimeSensitive: allowsTimeSensitive)
         var budget = reminderBudget
         var wanted = Array(candidates.prefix(budget))
         let needsReconcile =
@@ -279,7 +283,8 @@ public final class ReminderCoordinator {
             // reminder was snoozed again meanwhile.
             let pendingSnoozes = Set(pending.snoozes.map(\.identifier))
             let returning = heldSnoozes.returning(
-                to: account, in: snapshot, now: now, showsTitles: self.showsTitles, moves: moves
+                to: account, in: snapshot, now: now, showsTitles: self.showsTitles,
+                allowsTimeSensitive: self.allowsTimeSensitive, moves: moves
             ).filter { !pendingSnoozes.contains($0.identifier) }
             snoozeCount = pending.snoozes.count + returning.count
             budget = reminderBudget
@@ -347,7 +352,9 @@ public final class ReminderCoordinator {
         moves: ReminderMovePolicy?, rewriting: Bool, generation current: Int
     ) async -> [String] {
         guard !snoozes.isEmpty else { return [] }
-        let check = SnoozeCheck(snapshot, account: account, showsTitles: showsTitles, moves: moves)
+        let check = SnoozeCheck(
+            snapshot, account: account, showsTitles: showsTitles, allowsTimeSensitive: allowsTimeSensitive,
+            moves: moves)
         var over: [String] = []
         for snooze in snoozes {
             let wanted = await wantedSnooze(snooze, by: check, of: source)
@@ -370,10 +377,12 @@ public final class ReminderCoordinator {
         guard snooze.reminder.accountID == account else { return nil }
         if let stored = check.current(snooze) { return stored }
         // The snapshot also leaves out a task that cannot be read. Its snooze stays, without
-        // title and project once titles are off (finding D-2).
+        // title and project once titles are off (finding D-2), and without Time Sensitive once
+        // that is off (issue #44).
         guard !check.knows(snooze.reminder.reminderID), await source.isTaskOpenForSnooze(snooze.taskID) == nil
         else { return nil }
-        return showsTitles ? snooze : snooze.hidingTask()
+        let kept = showsTitles ? snooze : snooze.hidingTask()
+        return allowsTimeSensitive ? kept : kept.withoutTimeSensitive()
     }
 
     @discardableResult

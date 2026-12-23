@@ -49,10 +49,14 @@ public struct DueReminder: Hashable, Sendable {
     /// The task's project for the second line, or `nil` when its name is end-to-end
     /// encrypted.
     public var project: ReminderNotificationProject?
+    /// Whether the user chose the time it fires at (issue #44,
+    /// ``ReminderSelection/hasChosenTime(_:of:)``).
+    public var hasChosenTime: Bool
 
     public init(
         reminderID: ReminderID, taskID: TaskID, fireAt: Date, taskTitle: String?, canComplete: Bool = true,
-        canMoveToTomorrow: Bool = false, due: Due? = nil, project: ReminderNotificationProject? = nil
+        canMoveToTomorrow: Bool = false, due: Due? = nil, project: ReminderNotificationProject? = nil,
+        hasChosenTime: Bool = false
     ) {
         self.reminderID = reminderID
         self.taskID = taskID
@@ -62,6 +66,7 @@ public struct DueReminder: Hashable, Sendable {
         self.canMoveToTomorrow = canMoveToTomorrow
         self.due = due
         self.project = project
+        self.hasChosenTime = hasChosenTime
     }
 }
 
@@ -118,7 +123,20 @@ public enum ReminderSelection {
             canComplete: canComplete(task, from: reminder, at: shownAt),
             canMoveToTomorrow: moves?.movedDue(of: task, from: reminder, at: shownAt) != nil,
             due: shownDue(of: task, for: reminder),
-            project: ReminderNotificationProject(task: task, projects: projects))
+            project: ReminderNotificationProject(task: task, projects: projects),
+            hasChosenTime: hasChosenTime(reminder, of: task))
+    }
+
+    /// Whether the user chose the time `reminder` fires at (issue #44): a fixed time, or one
+    /// relative to a due date with a time. A due date alone and a deadline count as 09:00, an
+    /// hour the user never picked.
+    static func hasChosenTime(_ reminder: Reminder, of task: TaskItem) -> Bool {
+        guard let kind = reminder.kind else { return false }
+        switch kind {
+        case .absolute: return true
+        case .relative: return task.due?.time != nil
+        case .deadline, .arrive, .leave, .other: return false
+        }
     }
 
     /// What the notification of `reminder` shows as the due time (issue #416): the task's

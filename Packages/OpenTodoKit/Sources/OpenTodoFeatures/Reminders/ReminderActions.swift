@@ -287,7 +287,8 @@ public final class ReminderTaskRouter {
 ///   time; nothing is written. When the account closes before its data has answered, the
 ///   coordinator keeps the snooze for the account's return
 ///   (``ReminderCoordinator/hold(_:)``). It shows the task's title and project only while
-///   Show task titles is on now, whatever the notification showed (finding D-2). With 64
+///   Show task titles is on now, whatever the notification showed (finding D-2), and is Time
+///   Sensitive only while that setting is on (issue #44). With 64
 ///   notifications pending, the reminder that fires last makes room for it, since the
 ///   system would drop whichever fires last, possibly the snooze; the schedule is then
 ///   planned again with the snooze counted (finding D-7). Opening the task (``taskOpened(_:)``, Open or a tap)
@@ -441,7 +442,7 @@ public final class ReminderResponseHandler {
             return outcome
         case .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning:
             guard let snoozedUntil else { return .ignored(.notReminder) }
-            return await snooze(request, until: snoozedUntil, in: repository)
+            return await snooze(request, until: snoozedUntil, by: response.action.snooze, in: repository)
         case .moveToTomorrow:
             return await askToMove(request, of: account, in: repository)
         }
@@ -690,12 +691,13 @@ public final class ReminderResponseHandler {
     /// Schedules `request` again at `until` (issue #336), while its task is open and its reminder
     /// still fires at the notification's time; nothing is written.
     private func snooze(
-        _ request: ReminderNotificationRequest, until: Date, in repository: any Repository
+        _ request: ReminderNotificationRequest, until: Date, by choice: ReminderSnoozeChoice?,
+        in repository: any Repository
     ) async -> ReminderResponseOutcome {
         let current = opening
         let lookup = await lookUp(request, in: repository)
         if case .refused(let outcome) = lookup { return outcome }
-        let snooze = SnoozedReminderRequest(reminder: request, fireAt: until)
+        let snooze = SnoozedReminderRequest(reminder: request, fireAt: until, choice: choice)
         // Checked right before the snooze takes its turn: the coordinator hears of a switch
         // together with this handler, so a later one finds the snooze pending and keeps it for
         // its account (``HeldSnoozes``) instead of showing it for another. After an earlier one
@@ -705,7 +707,11 @@ public final class ReminderResponseHandler {
                 // Turned off meanwhile: the reminders are removed already, and none may follow.
                 guard coordinator?.settings.preferences.isEnabled ?? true else { return }
                 await makeRoom(for: snooze)
-                await center.addSnooze(showsTitles() ? snooze : snooze.hidingTask())
+                let shown = showsTitles() ? snooze : snooze.hidingTask()
+                // As the setting is now, too (issue #44). Turned on meanwhile, the reschedule
+                // below writes the snooze again, from the reminder as it is stored.
+                let allowsTimeSensitive = coordinator?.settings.preferences.allowsTimeSensitive ?? true
+                await center.addSnooze(allowsTimeSensitive ? shown : shown.withoutTimeSensitive())
             }
         } else {
             await serialized { coordinator in coordinator?.hold(snooze) }
@@ -813,5 +819,12 @@ extension SnoozedReminderRequest {
         hidden.reminder.title = nil
         hidden.reminder.project = nil
         return hidden
+    }
+
+    /// The same snoozed notification for the time Time Sensitive is off (issue #44).
+    func withoutTimeSensitive() -> SnoozedReminderRequest {
+        var quiet = self
+        quiet.reminder.isTimeSensitive = false
+        return quiet
     }
 }

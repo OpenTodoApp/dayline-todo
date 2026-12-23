@@ -40,6 +40,8 @@ struct UITestPermissionReminderCenter: ReminderNotificationCenter {
     /// Not asked yet: turning a switch on shows what it would ask.
     func authorization() async -> ReminderAuthorization { .notDetermined }
 
+    func isTimeSensitiveTurnedOff() async -> Bool { false }
+
     /// The test does not answer the system's question: as if the user said no.
     func requestAuthorization() async -> Bool { false }
 }

@@ -6,7 +6,8 @@ import SwiftUI
 /// permission the first time) and whether notifications show task titles (on for a new
 /// install, off for one used before, TF-2b; without them the lock screen says "Dayline
 /// reminder"). Titles apply to every notification of the app, reminders, shared tasks and
-/// location reminders, so that switch works with reminders off too. Per device, on
+/// location reminders, so that switch works with reminders off too. Time Sensitive (issue #44) is
+/// off by default and applies to time reminders alone, so it needs them on. Per device, on
 /// ``AppReminders/settings``. Then the count on the app icon (``AppBadgeSettingsSection``,
 /// issue #308), and on iPhone Location Reminders (``LocationReminderSettingsSection``, WP-46).
 struct ReminderSettingsSection: View {
@@ -34,6 +35,24 @@ struct ReminderSettingsSection: View {
             }
         }
         .task { await settings.refreshAuthorization() }
+        Section {
+            Toggle(isOn: allowsTimeSensitive) {
+                Text("Time Sensitive Notifications", tableName: "Reminders")
+            }
+            .disabled(!settings.preferences.isEnabled || settings.isRequestingPermission)
+            .accessibilityIdentifier("settings-reminder-time-sensitive")
+        } footer: {
+            // With all notifications off, the section above says so.
+            if settings.isTimeSensitiveTurnedOff, settings.authorization == .authorized {
+                Text(
+                    "Time Sensitive Notifications for Dayline are off in the system Settings.",
+                    tableName: "Reminders")
+            } else {
+                Text(
+                    "Reminders for a time you set can arrive right away, even during a Focus, and so can their 10-minute and 1-hour snoozes. Reminders of tasks without a time, deadline reminders and Tomorrow Morning always follow your Focus.",
+                    tableName: "Reminders")
+            }
+        }
         // The count on the app icon (issue #308).
         AppBadgeSettingsSection(model: AppReminders.shared.badge)
         #if os(iOS)
@@ -55,6 +74,14 @@ struct ReminderSettingsSection: View {
             settings.preferences.showsTitles
         } set: { isOn in
             settings.setShowsTitles(isOn)
+        }
+    }
+
+    private var allowsTimeSensitive: Binding<Bool> {
+        Binding {
+            settings.preferences.allowsTimeSensitive
+        } set: { isOn in
+            settings.setAllowsTimeSensitive(isOn)
         }
     }
 }

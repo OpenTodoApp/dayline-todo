@@ -46,6 +46,8 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         var authorization: ReminderAuthorization = .authorized
         var answer = true
         var requests = 0
+        /// Time Sensitive is off for the app in the system Settings (issue #44).
+        var timeSensitiveTurnedOff = false
     }
 
     let state = Mutex(State())
@@ -105,6 +107,10 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         state.withLock { $0.authorization = value }
     }
 
+    func setTimeSensitiveTurnedOff(_ value: Bool) {
+        state.withLock { $0.timeSensitiveTurnedOff = value }
+    }
+
     func pendingReminders() async -> [PendingReminderNotification] {
         state.withLock { state in
             state.calls.append("pending")
@@ -162,6 +168,10 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
 
     func authorization() async -> ReminderAuthorization {
         state.withLock { $0.authorization }
+    }
+
+    func isTimeSensitiveTurnedOff() async -> Bool {
+        state.withLock { $0.timeSensitiveTurnedOff }
     }
 
     func requestAuthorization() async -> Bool {

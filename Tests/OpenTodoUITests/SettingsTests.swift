@@ -371,6 +371,12 @@ final class SettingsTests: XCTestCase {
         // decides, so their value is not checked here. Titles also apply to shared-task and
         // location notifications (December 2026 audit).
         XCTAssertTrue(titles.isEnabled, "Task titles can be changed with reminders off")
+        // Issue #44: opt-in, and only for time reminders.
+        let timeSensitive = element("settings-reminder-time-sensitive", in: app)
+        for _ in 0..<3 where !timeSensitive.exists { titles.swipeUp() }
+        XCTAssertTrue(timeSensitive.waitForExistence(timeout: 2), "The Notifications page has Time Sensitive")
+        XCTAssertEqual(timeSensitive.value as? String, "0", "Time Sensitive is off by default")
+        XCTAssertFalse(timeSensitive.isEnabled, "Time Sensitive needs reminders to be on")
     }
 
     /// Location reminders (WP-46): off by default; turning them on explains first and asks
@@ -381,7 +387,11 @@ final class SettingsTests: XCTestCase {
         let app = launch(resettingSettings: true)
         openSettings(in: app)
         open(page: "notifications", in: app)
+        let reminders = element("settings-reminders", in: app)
+        XCTAssertTrue(reminders.waitForExistence(timeout: 5), "The Notifications page is open")
+        // Below the fold on small screens, where the list may not have made the row yet.
         let location = element("settings-location-reminders", in: app)
+        for _ in 0..<3 where !location.exists || !location.isHittable { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(location.waitForExistence(timeout: 5), "The Notifications page has Location Reminders")
         XCTAssertEqual(location.value as? String, "0", "Location reminders are off by default")
         XCTAssertTrue(element("settings-location-status", in: app).exists, "The setting says what it does")
