@@ -1,4 +1,4 @@
-<!-- keywords: no sincroniza, problema de sincronización, atascado, tareas que faltan, cambio rechazado, error, reintentar, datos antiguos, fallido -->
+<!-- keywords: no sincroniza, problema de sincronización, atascado, tareas que faltan, cambio rechazado, error, reintentar, datos antiguos, fallido, cambios sin sincronizar, descartar cambios, servidor restaurado, copia de seguridad, proyecto compartido desaparecido -->
 
 # Soluciona problemas de sincronización
 
@@ -38,9 +38,27 @@ Esto afecta a las cuentas con cifrado de extremo a extremo. Si Dayline no puede 
 3. Si sigue apareciendo **Revisar cambio sin sincronizar**, copia primero el texto completo desde la tarea. Es posible que la revisión solo muestre el principio.
 4. En la revisión, elige **Cancelar** para conservar el cambio o **Descartar cambio** para restaurar el último valor sincronizado. Descartarlo no se puede deshacer y no retira una versión ya compartida.
 
-No todos los cambios se pueden revisar. Si la sincronización sigue en pausa, [obtén ayuda](get-support.md) antes de cerrar sesión o eliminar la app.
+Si el mensaje ofrece en su lugar **Revisar cambios sin sincronizar**, sigue los pasos de la sección siguiente. No todos los cambios se pueden revisar. Si la sincronización sigue en pausa, [obtén ayuda](get-support.md) antes de cerrar sesión o eliminar la app.
 
 En estas cuentas faltan algunos controles o están desactivados porque la sincronización cifrada aún no los admite. Usa la app web de OpenTodo para escribir comentarios, cambiar recordatorios, definir repeticiones y completar u omitir tareas que se repiten. En Dayline tampoco puedes cambiar **Mostrar tareas asignadas a otras personas**, **Completar subtareas con la tarea principal** ni el orden manual de **Hoy** y **Próximo**.
+
+## Cambios sin sincronizar que van juntos
+
+Algunos cambios solo se pueden descartar juntos, por ejemplo, una tarea que creaste sin conexión y sus subtareas. En ese caso, el mensaje ofrece **Revisar cambios sin sincronizar**.
+
+1. Elige **Revisar cambios sin sincronizar**. La revisión muestra cada cambio completo y el valor que volverá a tener cada campo. **Mostrar texto completo** abre un texto largo.
+2. Elige **Copiar todos los cambios** y pega el texto en un lugar seguro. La copia se queda en este dispositivo y no pasa a tus otros dispositivos. Si la revisión se cierra al cambiar de app, vuelve a abrirla. No se pierde nada.
+3. Elige **Descartar todos los cambios** y confirma. Para conservar los cambios, elige **Cancelar**.
+
+Dayline descarta todos estos cambios o ninguno. Si algo ha cambiado en ellos desde que abriste la revisión, no se descarta nada. Una tarea de la revisión que solo existe en este dispositivo se elimina. Descartar no se puede deshacer y solo cambia este dispositivo. No elimina nada que ya se haya compartido. Después, Dayline vuelve a sincronizar y puede ofrecer más cambios para revisar.
+
+Desde la revisión no puedes enviar ni aprobar nada, y Dayline nunca aprueba un cambio por ti. Si un cambio en un proyecto compartido ya no está aprobado, cópialo, descártalo y vuelve a introducirlo. Dayline te pregunta antes de compartirlo.
+
+## Faltan proyectos compartidos tras restaurar el servidor
+
+Cuando un servidor se restaura desde una copia de seguridad, tu cuenta puede perder el acceso a proyectos que otras personas compartieron contigo. Dayline elimina entonces esos proyectos de este dispositivo. Encima de tus listas aparece el mensaje: **Se han eliminado proyectos compartidos de este dispositivo.**
+
+El mensaje no indica qué proyectos son. Si aún los necesitas, pide acceso al propietario del proyecto o al de tu servidor. **Descartar** solo oculta el mensaje y no recupera los proyectos. Cuando vuelvas a tener acceso, aparecerán tras la siguiente sincronización. Si pierdes el acceso por otro motivo, los proyectos desaparecen sin este mensaje.
 
 ## Falta una tarea en un dispositivo
 

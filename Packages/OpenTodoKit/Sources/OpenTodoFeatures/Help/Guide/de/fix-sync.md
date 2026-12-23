@@ -1,4 +1,4 @@
-<!-- keywords: synchronisiert nicht, hängt, aufgabe fehlt, abgelehnte änderung, fehler, erneut versuchen, veraltet, alte daten -->
+<!-- keywords: synchronisiert nicht, hängt, aufgabe fehlt, abgelehnte änderung, fehler, erneut versuchen, veraltet, alte daten, nicht synchronisierte änderungen, änderungen verwerfen, server wiederhergestellt, backup, geteiltes projekt weg -->
 
 # Probleme beim Synchronisieren lösen
 
@@ -38,9 +38,27 @@ Das betrifft Konten mit Ende-zu-Ende-Verschlüsselung. Kann Dayline eine Änderu
 3. Wird weiterhin **Nicht synchronisierte Änderung prüfen** angeboten, kopiere zuerst den vollständigen Text aus der Aufgabe. Die Prüfung zeigt manchmal nur den Anfang.
 4. Wähle dort **Abbrechen**, um die Änderung zu behalten, oder **Änderung verwerfen**, um den zuletzt synchronisierten Stand wiederherzustellen. Das Verwerfen lässt sich nicht rückgängig machen und nimmt keine bereits geteilte Version zurück.
 
-Nicht jede Änderung lässt sich prüfen. Bleibt die Synchronisierung pausiert, [hol dir Hilfe](get-support.md), bevor du dich abmeldest oder die App löschst.
+Bietet die Meldung stattdessen **Nicht synchronisierte Änderungen prüfen** an, folge den Schritten im nächsten Abschnitt. Nicht jede Änderung lässt sich prüfen. Bleibt die Synchronisierung pausiert, [hol dir Hilfe](get-support.md), bevor du dich abmeldest oder die App löschst.
 
 Einige Bedienelemente fehlen in diesen Konten oder sind aus, weil die verschlüsselte Synchronisierung sie noch nicht unterstützt. Verwende die OpenTodo-Web-App, um Kommentare zu schreiben, Erinnerungen zu ändern, Wiederholungen festzulegen und wiederkehrende Aufgaben zu erledigen oder zu überspringen. Auch **Aufgaben anderer anzeigen**, **Mit Unteraufgaben erledigen** und die eigene Reihenfolge in **Heute** und **Demnächst** kannst du in Dayline nicht ändern.
+
+## Nicht synchronisierte Änderungen, die zusammengehören
+
+Manche Änderungen lassen sich nur gemeinsam verwerfen, zum Beispiel eine offline erstellte Aufgabe und ihre Unteraufgaben. Dann bietet die Meldung **Nicht synchronisierte Änderungen prüfen** an.
+
+1. Wähle **Nicht synchronisierte Änderungen prüfen**. Die Übersicht zeigt jede Änderung vollständig und den Wert, den jedes Feld danach wieder hat. **Ganzen Text anzeigen** öffnet einen langen Text.
+2. Wähle **Alle Änderungen kopieren** und füge den Text an einem sicheren Ort ein. Die Kopie bleibt auf diesem Gerät und wird nicht an deine anderen Geräte weitergegeben. Schließt sich die Übersicht beim Wechsel der App, öffne sie erneut. Dabei geht nichts verloren.
+3. Wähle **Alle Änderungen verwerfen** und bestätige. Um die Änderungen zu behalten, wähle **Abbrechen**.
+
+Dayline verwirft entweder alle diese Änderungen oder keine. Hat sich seit dem Öffnen der Übersicht etwas daran geändert, wird nichts verworfen. Eine Aufgabe in der Übersicht, die es nur auf diesem Gerät gibt, wird entfernt. Das Verwerfen lässt sich nicht rückgängig machen und ändert nur dieses Gerät. Bereits Geteiltes wird nicht entfernt. Danach synchronisiert Dayline erneut und bietet eventuell weitere Änderungen zur Prüfung an.
+
+In der Übersicht kannst du nichts senden oder freigeben, und Dayline gibt nie von sich aus eine Änderung frei. Ist eine Änderung in einem geteilten Projekt nicht mehr freigegeben, kopiere sie, verwirf sie und gib sie neu ein. Dayline fragt nach, bevor es die Änderung teilt.
+
+## Geteilte Projekte fehlen nach einer Wiederherstellung des Servers
+
+Wird ein Server aus einem Backup wiederhergestellt, kann dein Konto den Zugriff auf Projekte verlieren, die andere mit dir geteilt haben. Dayline entfernt diese Projekte dann von diesem Gerät. Über deinen Listen steht die Meldung: **Geteilte Projekte wurden von diesem Gerät entfernt.**
+
+Die Meldung nennt die Projekte nicht. Wenn du sie noch brauchst, bitte den Eigentümer des Projekts oder den Betreiber deines Servers um Zugriff. **Schließen** blendet nur die Meldung aus und bringt die Projekte nicht zurück. Hast du wieder Zugriff, erscheinen sie nach der nächsten Synchronisierung. Verlierst du den Zugriff aus einem anderen Grund, verschwinden die Projekte ohne diese Meldung.
 
 ## Auf einem Gerät fehlt eine Aufgabe
 

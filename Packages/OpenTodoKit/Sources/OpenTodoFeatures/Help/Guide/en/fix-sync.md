@@ -1,4 +1,4 @@
-<!-- keywords: not syncing, sync problem, stuck, missing tasks, refused change, error, retry, old data, failed -->
+<!-- keywords: not syncing, sync problem, stuck, missing tasks, refused change, error, retry, old data, failed, unsynced changes, discard changes, server restored, backup, shared project gone -->
 
 # Fix sync problems
 
@@ -38,9 +38,27 @@ This applies to accounts with end-to-end encryption. If Dayline can't send a cha
 3. If **Review Unsynced Edit** is still offered, copy the full text from the task first. The review may show only the beginning.
 4. In the review, choose **Cancel** to keep the edit, or **Discard Edit** to restore the last synced value. Discarding can't be undone and doesn't take back a version that was already shared.
 
-Not every change can be reviewed. If sync stays paused, [get support](get-support.md) before you sign out or delete the app.
+If the message offers **Review Unsynced Changes** instead, follow the steps in the next section. Not every change can be reviewed. If sync stays paused, [get support](get-support.md) before you sign out or delete the app.
 
 Some controls are missing or off in these accounts because encrypted sync doesn't support them yet. Use the OpenTodo web app to write comments, change reminders, set repetitions, and complete or skip repeating tasks. You also can't change **Show tasks assigned to others**, **Complete subtasks with parent** or the manual order of **Today** and **Upcoming** in Dayline.
+
+## Unsynced changes that belong together
+
+Some changes can only be discarded together, for example a task you created offline and its subtasks. The message then offers **Review Unsynced Changes**.
+
+1. Choose **Review Unsynced Changes**. The review lists every change in full and the value each field goes back to. **Show Full Text** opens a long text.
+2. Choose **Copy All Changes** and paste the text somewhere safe. The copy stays on this device and isn't passed to your other devices. If the review closes when you switch apps, open it again. Nothing is lost.
+3. Choose **Discard All Changes** and confirm. To keep the changes, choose **Cancel**.
+
+Dayline discards all of these changes or none. If anything about them has changed since you opened the review, nothing is discarded. A task in the review that exists only on this device is removed. Discarding can't be undone and only changes this device. It doesn't remove anything already shared. Dayline then syncs again and may offer more changes to review.
+
+You can't send or approve anything from the review, and Dayline never approves a change for you. If a change in a shared project is no longer approved, copy it, discard it and enter it again. Dayline asks you before it shares the change.
+
+## Shared projects are gone after a server restore
+
+When a server is restored from a backup, your account may lose access to projects that others shared with you. Dayline then removes these projects from this device. Above your lists, a message says: **Shared projects were removed from this device.**
+
+The message doesn't name the projects. If you still need them, ask the project's owner or your server's owner for access. **Dismiss** only hides the message and doesn't bring the projects back. Once you have access again, they appear after the next sync. If you lose access for another reason, the projects disappear without this message.
 
 ## A task is missing on one device
 

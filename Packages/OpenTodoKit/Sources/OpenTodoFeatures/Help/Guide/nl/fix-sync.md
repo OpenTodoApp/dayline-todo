@@ -1,4 +1,4 @@
-<!-- keywords: synchroniseert niet, synchronisatieprobleem, vastgelopen, ontbrekende taken, geweigerde wijziging, fout, opnieuw proberen, oude gegevens, mislukt -->
+<!-- keywords: synchroniseert niet, synchronisatieprobleem, vastgelopen, ontbrekende taken, geweigerde wijziging, fout, opnieuw proberen, oude gegevens, mislukt, niet-gesynchroniseerde wijzigingen, wijzigingen weggooien, server hersteld, back-up, gedeeld project weg -->
 
 # Los synchronisatieproblemen op
 
@@ -38,9 +38,27 @@ Dit geldt voor accounts met end-to-end-versleuteling. Kan Dayline een wijziging 
 3. Wordt **Niet-gesynchroniseerde wijziging bekijken** nog steeds aangeboden, kopieer dan eerst de volledige tekst uit de taak. Het overzicht toont soms alleen het begin.
 4. Kies daar **Annuleer** om de wijziging te houden, of **Wijziging weggooien** om de laatst gesynchroniseerde waarde te herstellen. Weggooien kan niet ongedaan worden gemaakt en trekt een al gedeelde versie niet in.
 
-Niet elke wijziging kan worden bekeken. Blijft de synchronisatie gepauzeerd, [vraag dan om hulp](get-support.md) voordat je uitlogt of de app verwijdert.
+Biedt het bericht in plaats daarvan **Niet-gesynchroniseerde wijzigingen bekijken** aan, volg dan de stappen in het volgende gedeelte. Niet elke wijziging kan worden bekeken. Blijft de synchronisatie gepauzeerd, [vraag dan om hulp](get-support.md) voordat je uitlogt of de app verwijdert.
 
 In deze accounts ontbreken sommige regelaars of staan ze uit, omdat versleutelde synchronisatie ze nog niet ondersteunt. Gebruik de OpenTodo-webapp om opmerkingen te schrijven, herinneringen te wijzigen, herhalingen in te stellen en herhalende taken te voltooien of over te slaan. Ook **Toon taken die aan anderen zijn toegewezen**, **Voltooi subtaken met hoofdtaak** en de eigen volgorde van **Vandaag** en **Binnenkort** kun je in Dayline niet wijzigen.
+
+## Niet-gesynchroniseerde wijzigingen die bij elkaar horen
+
+Sommige wijzigingen kun je alleen samen weggooien, bijvoorbeeld een taak die je offline hebt aangemaakt en de subtaken ervan. Dan biedt het bericht **Niet-gesynchroniseerde wijzigingen bekijken** aan.
+
+1. Kies **Niet-gesynchroniseerde wijzigingen bekijken**. Het overzicht toont elke wijziging volledig en de waarde die elk veld terugkrijgt. **Toon volledige tekst** opent een lange tekst.
+2. Kies **Kopieer alle wijzigingen** en plak de tekst op een veilige plek. De kopie blijft op dit apparaat en gaat niet naar je andere apparaten. Als het overzicht sluit wanneer je van app wisselt, open je het opnieuw. Er gaat niets verloren.
+3. Kies **Alle wijzigingen weggooien** en bevestig. Wil je de wijzigingen houden, kies dan **Annuleer**.
+
+Dayline gooit al deze wijzigingen weg of geen enkele. Is er iets aan veranderd sinds je het overzicht hebt geopend, dan wordt er niets weggegooid. Een taak in het overzicht die alleen op dit apparaat staat, wordt verwijderd. Weggooien kan niet ongedaan worden gemaakt en verandert alleen dit apparaat. Wat al gedeeld is, wordt niet verwijderd. Daarna synchroniseert Dayline opnieuw en biedt het mogelijk nog meer wijzigingen aan om te bekijken.
+
+In het overzicht kun je niets versturen of goedkeuren, en Dayline keurt nooit namens jou een wijziging goed. Is een wijziging in een gedeeld project niet meer goedgekeurd, kopieer die dan, gooi die weg en voer die opnieuw in. Dayline vraagt het je voordat het de wijziging deelt.
+
+## Gedeelde projecten zijn weg nadat de server is hersteld
+
+Wanneer een server vanaf een back-up wordt hersteld, kan je account de toegang verliezen tot projecten die anderen met je hebben gedeeld. Dayline verwijdert die projecten dan van dit apparaat. Boven je lijsten staat het bericht: **Gedeelde projecten zijn van dit apparaat verwijderd.**
+
+Het bericht noemt de projecten niet. Heb je ze nog nodig, vraag dan de eigenaar van het project of van je server om toegang. **Sluit** verbergt alleen het bericht en brengt de projecten niet terug. Zodra je weer toegang hebt, verschijnen ze na de volgende synchronisatie. Verlies je de toegang om een andere reden, dan verdwijnen de projecten zonder dit bericht.
 
 ## Een taak ontbreekt op één apparaat
 

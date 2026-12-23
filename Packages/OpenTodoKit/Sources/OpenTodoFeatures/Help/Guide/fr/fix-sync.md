@@ -1,4 +1,4 @@
-<!-- keywords: pas de synchronisation, problème de synchronisation, bloqué, tâches manquantes, modification refusée, erreur, réessayer, anciennes données, échec -->
+<!-- keywords: pas de synchronisation, problème de synchronisation, bloqué, tâches manquantes, modification refusée, erreur, réessayer, anciennes données, échec, modifications non synchronisées, abandonner les modifications, serveur restauré, sauvegarde, projet partagé disparu -->
 
 # Résoudre les problèmes de synchronisation
 
@@ -38,9 +38,27 @@ Cela concerne les comptes avec chiffrement de bout en bout. Si Dayline ne peut p
 3. Si **Vérifier la modification non synchronisée** est toujours proposé, copiez d’abord le texte complet depuis la tâche. La vérification n’en montre parfois que le début.
 4. Choisissez ensuite **Annuler** pour garder la modification, ou **Abandonner la modification** pour rétablir la dernière valeur synchronisée. L’abandon est définitif et ne retire pas une version déjà partagée.
 
-Toutes les modifications ne peuvent pas être vérifiées. Si la synchronisation reste en pause, [obtenez de l’aide](get-support.md) avant de vous déconnecter ou de supprimer l’app.
+Si le message propose plutôt **Vérifier les modifications non synchronisées**, suivez les étapes de la section suivante. Toutes les modifications ne peuvent pas être vérifiées. Si la synchronisation reste en pause, [obtenez de l’aide](get-support.md) avant de vous déconnecter ou de supprimer l’app.
 
 Dans ces comptes, certaines commandes sont absentes ou désactivées, car la synchronisation chiffrée ne les prend pas encore en charge. Utilisez l’app web OpenTodo pour écrire des commentaires, modifier des rappels, définir des répétitions et terminer ou ignorer des tâches répétées. Dans Dayline, vous ne pouvez pas non plus modifier **Afficher les tâches attribuées à d’autres**, **Terminer les sous-tâches avec la tâche parente** ni l’ordre manuel d’**Aujourd’hui** et **À venir**.
+
+## Modifications non synchronisées liées entre elles
+
+Certaines modifications ne peuvent être abandonnées qu’ensemble, par exemple une tâche créée hors ligne et ses sous-tâches. Dans ce cas, le message propose **Vérifier les modifications non synchronisées**.
+
+1. Choisissez **Vérifier les modifications non synchronisées**. La vérification montre chaque modification en entier et la valeur que chaque champ reprendra. **Afficher le texte complet** ouvre un texte long.
+2. Choisissez **Copier toutes les modifications** et collez le texte en lieu sûr. La copie reste sur cet appareil et n’est pas transmise à vos autres appareils. Si la vérification se ferme quand vous changez d’app, rouvrez-la. Rien n’est perdu.
+3. Choisissez **Abandonner toutes les modifications** et confirmez. Pour garder les modifications, choisissez **Annuler**.
+
+Dayline abandonne toutes ces modifications ou aucune. Si quelque chose y a changé depuis l’ouverture de la vérification, rien n’est abandonné. Une tâche de la vérification qui n’existe que sur cet appareil est supprimée. L’abandon est définitif et ne change que cet appareil. Il ne supprime rien de ce qui a déjà été partagé. Dayline synchronise ensuite de nouveau et peut proposer d’autres modifications à vérifier.
+
+Depuis la vérification, vous ne pouvez rien envoyer ni approuver, et Dayline n’approuve jamais une modification à votre place. Si une modification dans un projet partagé n’est plus approuvée, copiez-la, abandonnez-la et saisissez-la de nouveau. Dayline vous demande confirmation avant de la partager.
+
+## Des projets partagés ont disparu après la restauration du serveur
+
+Quand un serveur est restauré à partir d’une sauvegarde, votre compte peut perdre l’accès à des projets que d’autres ont partagés avec vous. Dayline supprime alors ces projets de cet appareil. Au-dessus de vos listes, un message l’indique : **Des projets partagés ont été supprimés de cet appareil.**
+
+Le message ne nomme pas les projets. Si vous en avez encore besoin, demandez l’accès au propriétaire du projet ou à celui de votre serveur. **Ignorer** masque seulement le message et ne rétablit pas les projets. Quand vous y aurez de nouveau accès, ils apparaîtront après la prochaine synchronisation. Si vous perdez l’accès pour une autre raison, les projets disparaissent sans ce message.
 
 ## Une tâche manque sur un appareil
 
