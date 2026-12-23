@@ -77,6 +77,20 @@ struct DayTimelineHours<TaskMenu: View>: View {
     private var scale: DayTimelineScale { DayTimelineScale(window: day.window, hourHeight: hourHeight) }
 
     var body: some View {
+        if #available(iOS 27, macOS 27, *) {
+            hours.onDropSessionUpdated { session in
+                switch session.phase {
+                case .entering, .active: target = start(atY: session.location.y)
+                default: target = nil
+                }
+            }
+        } else {
+            // The drop location is available on 26, but there is no live hover preview.
+            hours
+        }
+    }
+
+    private var hours: some View {
         let text = DayTimelineText(locale: locale, calendar: calendar)
         let placeable = day.untimed.filter { model.canReschedule($0) }
         DayTimelineLayout(scale: scale, gutter: gutter) {
@@ -108,12 +122,6 @@ struct DayTimelineHours<TaskMenu: View>: View {
         .contentShape(.rect)
         .dropDestination(for: TaskDragItem.self) { (items: [TaskDragItem], session: DropSession) in
             drop(items, atY: session.location.y)
-        }
-        .onDropSessionUpdated { session in
-            switch session.phase {
-            case .entering, .active: target = start(atY: session.location.y)
-            default: target = nil
-            }
         }
         .sensoryFeedback(.selection, trigger: target) { _, new in haptics && new != nil }
         .typesettingLanguage(locale.language)

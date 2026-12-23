@@ -149,7 +149,14 @@ REQUIRED_FLOWS = {
         "testEncryptedAccountExplainsLimitsBeforeStartingSync",
         "testEncryptedAccountCanReadTheNoticeAndReachStartAtLargestTextSize",
     ),
+    "TimelineUITests": (
+        "testMoveLaterStaysAcrossTabsAndTheListAndCanBeUndone",
+        "testDurationFromTheMenuAndTheEditorCanBeUndone",
+        "testMenuMovesAndResizesAtLargestTextSize",
+    ),
     "SettingsTests": (
+        "testAppsForLinksCanBeAddedAndRemovedOnThePrivacyPage",
+        "testNotificationsAreOffByDefault",
         "testCancellingAddServerKeepsTheRenamedAccount",
         "testExpiredTokenThenRenewalAndLastSignOut",
     ),

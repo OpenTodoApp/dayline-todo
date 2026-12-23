@@ -649,7 +649,7 @@ struct BlockedUploadGroupCheck {
             case .priority: return .value(String(TaskItem.defaultPriority))
             case .evening: return .value("false")
             case .due, .completedAt, .deletedAt, .sectionID, .parentID, .deadline, .start, .location, .dayPart,
-                .workspaceID, .assigneeID:
+                .workspaceID, .assigneeID, .estimateMinutes:
                 return .value("null")
             case .createdAt, .position: return .derived
             }
