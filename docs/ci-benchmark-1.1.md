@@ -47,7 +47,7 @@ failed (19%), with at least one failure on each revision.
 | ffdb71cc | drag | 51196962703 | 2026 | 180 | 80 | 4 | 56 | success |
 | ffdb71cc | remaining | 51196967437 | 3057 | 3116 | 156 | 12 | 2894 | failure |
 
-## First measurement after redistribution
+## Measurements after redistribution
 
 The first full matrix on PR #130 used the same controller and three
 workers on the same pool. The navigation log confirms all 26 transferred
@@ -57,6 +57,7 @@ new workload also includes the timeline and other 1.1 changes.
 | PR | Revision | Elapsed | Queue sum | Work sum | Build | Boot | Tests | Failed jobs | Artifact bytes |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 130 | d652dd8c | 5129 | 8326 | 11743 | 1644 | 25 | 9699 | 2/7 | 1291 |
+| 130 | 0a111bd4 | 5350 | 6973 | 11088 | 1037 | 21 | 9684 | 1/7 | 889 |
 
 | Revision | Job | Run ID | Queue | Work | Build | Boot | Tests | Result |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -67,6 +68,13 @@ new workload also includes the timeline and other 1.1 changes.
 | d652dd8c | editing | 51308114812 | 2675 | 1206 | 84 | 3 | 1077 | success |
 | d652dd8c | drag | 51308119678 | 2488 | 185 | 86 | 3 | 56 | success |
 | d652dd8c | remaining | 51308124725 | 2337 | 2783 | 182 | 12 | 2532 | failure |
+| 0a111bd4 | ipad | 51333937054 | 51 | 813 | 50 | 0 | 730 | success |
+| 0a111bd4 | mac | 51333943318 | 2194 | 2333 | 124 | 0 | 2145 | failure |
+| 0a111bd4 | snapshots | 51333949507 | 2 | 2072 | 521 | 0 | 1501 | success |
+| 0a111bd4 | navigation | 51333956235 | 810 | 2198 | 83 | 9 | 2045 | success |
+| 0a111bd4 | editing | 51333963180 | 1035 | 1211 | 84 | 3 | 1082 | success |
+| 0a111bd4 | drag | 51333969102 | 856 | 180 | 86 | 4 | 57 | success |
+| 0a111bd4 | remaining | 51333974407 | 2025 | 2281 | 89 | 5 | 2124 | success |
 
 The [Mac job](https://github.com/Olli0103/opentodo-apple/actions/runs/51308099261/attempts/1)
 failed on the unfinished transaction check in the local StoreKit session.
@@ -77,7 +85,17 @@ iPhone 18 Pro simulator running iOS 27.2. The separate largest-text
 step ran all 12 tests successfully. The skipped Watch steps shorten the Mac
 measurement.
 
-Collect two more complete first attempts before comparing medians. Keep
+On 0a111bd4, [navigation](https://github.com/Olli0103/opentodo-apple/actions/runs/51333956235/attempts/1)
+again ran all three transferred suites. Both iPhone groups passed.
+The [Mac job](https://github.com/Olli0103/opentodo-apple/actions/runs/51333943318/attempts/1)
+ran the Watch checks and reached all 78 desktop UI tests. Three were skipped.
+A system dialog covered the subtask disclosure in three tests. Another
+application interrupted the repeated Option-Delete keystrokes in three
+Quick Entry tests. The Mac job was created 823 seconds after the first job
+in the batch. Elapsed time includes that delay, while queue time starts
+at the creation of each job.
+
+Collect one more complete first attempt before comparing medians. Keep
 retries, reused statuses and public runs separate from these measurements.
 
 ## GitHub-hosted baseline
