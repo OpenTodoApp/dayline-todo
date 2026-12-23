@@ -5657,103 +5657,103 @@
         }
       }
     },
-    "Dayline can’t repeat personal tasks in an encrypted account yet. Remove the repetition to add this task." : {
-      "comment" : "Quick Add in an encrypted account: a personal task with a repeat rule can’t be added until the rule is removed (issue #81).",
+    "Dayline can’t repeat tasks in an encrypted account yet. Remove the repetition to add this task." : {
+      "comment" : "Quick Add in an encrypted account: a task with a repeat rule can’t be added, in a personal or a shared project, until the rule is removed (issue #81).",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يستطيع Dayline بعد تكرار المهام الشخصية في حساب مشفّر. أزل التكرار لإضافة هذه المهمة."
+            "value" : "لا يستطيع Dayline بعد تكرار المهام في حساب مشفّر. أزل التكرار لإضافة هذه المهمة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline kann persönliche Aufgaben in einem verschlüsselten Konto noch nicht wiederholen. Entferne die Wiederholung, um diese Aufgabe hinzuzufügen."
+            "value" : "Dayline kann Aufgaben in einem verschlüsselten Konto noch nicht wiederholen. Entferne die Wiederholung, um diese Aufgabe hinzuzufügen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline can’t repeat personal tasks in an encrypted account yet. Remove the repetition to add this task."
+            "value" : "Dayline can’t repeat tasks in an encrypted account yet. Remove the repetition to add this task."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline aún no puede repetir tareas personales en una cuenta cifrada. Quita la repetición para añadir esta tarea."
+            "value" : "Dayline aún no puede repetir tareas en una cuenta cifrada. Quita la repetición para añadir esta tarea."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline ne peut pas encore répéter les tâches personnelles dans un compte chiffré. Retirez la répétition pour ajouter cette tâche."
+            "value" : "Dayline ne peut pas encore répéter les tâches dans un compte chiffré. Retirez la répétition pour ajouter cette tâche."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline एन्क्रिप्टेड अकाउंट में निजी कार्यों को अभी दोहरा नहीं सकता। यह कार्य जोड़ने के लिए दोहराव हटाएँ।"
+            "value" : "Dayline एन्क्रिप्टेड अकाउंट में कार्यों को अभी दोहरा नहीं सकता। यह कार्य जोड़ने के लिए दोहराव हटाएँ।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline non può ancora ripetere le attività personali in un account crittografato. Rimuovi la ripetizione per aggiungere questa attività."
+            "value" : "Dayline non può ancora ripetere le attività in un account crittografato. Rimuovi la ripetizione per aggiungere questa attività."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline は、暗号化アカウントでは個人のタスクをまだ繰り返せません。このタスクを追加するには、繰り返しを削除してください。"
+            "value" : "Dayline は、暗号化アカウントではタスクをまだ繰り返せません。このタスクを追加するには、繰り返しを削除してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline은 암호화된 계정에서 개인 할 일을 아직 반복할 수 없습니다. 이 할 일을 추가하려면 반복을 제거하세요."
+            "value" : "Dayline은 암호화된 계정에서 할 일을 아직 반복할 수 없습니다. 이 할 일을 추가하려면 반복을 제거하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline kan persoonlijke taken in een versleuteld account nog niet herhalen. Verwijder de herhaling om deze taak toe te voegen."
+            "value" : "Dayline kan taken in een versleuteld account nog niet herhalen. Verwijder de herhaling om deze taak toe te voegen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline nie może jeszcze powtarzać zadań osobistych na zaszyfrowanym koncie. Usuń powtarzanie, aby dodać to zadanie."
+            "value" : "Dayline nie może jeszcze powtarzać zadań na zaszyfrowanym koncie. Usuń powtarzanie, aby dodać to zadanie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Dayline ainda não consegue repetir tarefas pessoais em uma conta criptografada. Remova a repetição para adicionar esta tarefa."
+            "value" : "O Dayline ainda não consegue repetir tarefas em uma conta criptografada. Remova a repetição para adicionar esta tarefa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline пока не может повторять личные задачи в зашифрованной учетной записи. Удалите повтор, чтобы добавить эту задачу."
+            "value" : "Dayline пока не может повторять задачи в зашифрованной учетной записи. Удалите повтор, чтобы добавить эту задачу."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline, şifreli bir hesapta kişisel görevleri henüz yineleyemiyor. Bu görevi eklemek için yinelemeyi kaldırın."
+            "value" : "Dayline, şifreli bir hesapta görevleri henüz yineleyemiyor. Bu görevi eklemek için yinelemeyi kaldırın."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline 暂时无法在加密账户中重复个人任务。移除重复后即可添加此任务。"
+            "value" : "Dayline 暂时无法在加密账户中设置重复任务。移除重复后即可添加此任务。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayline 目前無法在加密帳號中重複個人任務。移除重複後即可新增此任務。"
+            "value" : "Dayline 目前無法在加密帳號中設定重複任務。移除重複後即可新增此任務。"
           }
         }
       }
