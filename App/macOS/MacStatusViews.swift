@@ -286,6 +286,7 @@ struct MacWriteFailureBanner: View {
     var tasks: [TaskItem] = []
 
     @Environment(\.locale) private var locale
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -347,7 +348,8 @@ struct MacWriteFailureBanner: View {
         case .conflict:
             Text("The task changed in the meantime.", tableName: "Mac")
         case let .unsupported(write):
-            unsupportedDetail(write)
+            EncryptedSession.refusedOccurrence(in: failure, isEncrypted: isEncryptedSession)
+                ?? unsupportedDetail(write)
         case let .needsConnection(error):
             if failure.changeCount > 1 {
                 // Several changes, some of them stored: the line below names the repeating tasks.
@@ -373,7 +375,7 @@ struct MacWriteFailureBanner: View {
             Text(
                 "This repeating task still has open occurrences. Change it in the OpenTodo web app.",
                 tableName: "Mac")
-        case .recurringCompletion:
+        case .recurringCompletion where failure.refusedOccurrence == .undated:
             Text("This repeating task has no date. Complete it in the OpenTodo web app.", tableName: "Mac")
         case .recurringDueChange:
             Text("Remove the date of this repeating task in the OpenTodo web app.", tableName: "Mac")

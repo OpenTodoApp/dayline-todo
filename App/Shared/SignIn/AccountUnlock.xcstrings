@@ -6060,6 +6060,208 @@
           }
         }
       }
+    },
+    "Dayline can’t complete this repeating task in an encrypted account yet. Complete it in the OpenTodo web app." : {
+      "comment" : "Failed-write banner and Siri: the repeating task has a date, but an encrypted account cannot complete it here, for example in a shared project or with a place (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع Dayline بعد إكمال هذه المهمة المتكررة في حساب مشفّر. أكملها في تطبيق الويب OpenTodo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kann diese wiederkehrende Aufgabe in einem verschlüsselten Konto noch nicht erledigen. Erledige sie in der OpenTodo-Web-App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline can’t complete this repeating task in an encrypted account yet. Complete it in the OpenTodo web app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline aún no puede completar esta tarea repetitiva en una cuenta cifrada. Complétala en la app web de OpenTodo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline ne peut pas encore terminer cette tâche récurrente dans un compte chiffré. Terminez-la dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline एन्क्रिप्टेड अकाउंट में यह दोहराया जाने वाला कार्य अभी पूरा नहीं कर सकता। इसे OpenTodo वेब ऐप में पूरा करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline non può ancora completare questa attività ripetuta in un account crittografato. Completala nell’app web di OpenTodo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、暗号化アカウントではこの繰り返しタスクをまだ完了できません。OpenTodo の Web アプリで完了してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 암호화된 계정에서 이 반복 할 일을 아직 완료할 수 없습니다. OpenTodo 웹 앱에서 완료하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kan deze herhalende taak in een versleuteld account nog niet voltooien. Voltooi hem in de OpenTodo-webapp."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może jeszcze ukończyć tego powtarzanego zadania na zaszyfrowanym koncie. Ukończ je w aplikacji internetowej OpenTodo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline ainda não consegue concluir esta tarefa recorrente em uma conta criptografada. Conclua-a no app web do OpenTodo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline пока не может выполнить эту повторяющуюся задачу в зашифрованной учетной записи. Выполните ее в веб-приложении OpenTodo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, şifreli bir hesaptaki bu yinelenen görevi henüz tamamlayamıyor. Görevi OpenTodo web uygulamasında tamamlayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 暂时无法在加密账户中完成此重复任务。请在 OpenTodo 网页版中完成它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 目前無法在加密帳號中完成此重複任務。請在 OpenTodo 網頁 App 中完成它。"
+          }
+        }
+      }
+    },
+    "Dayline can’t skip this repeating task in an encrypted account yet. Skip it in the OpenTodo web app." : {
+      "comment" : "Failed-write banner: the same as for completing, when the occurrence was to be skipped (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع Dayline بعد تخطي هذه المهمة المتكررة في حساب مشفّر. تخطَّها في تطبيق الويب OpenTodo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kann diese wiederkehrende Aufgabe in einem verschlüsselten Konto noch nicht überspringen. Überspringe sie in der OpenTodo-Web-App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline can’t skip this repeating task in an encrypted account yet. Skip it in the OpenTodo web app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline aún no puede omitir esta tarea repetitiva en una cuenta cifrada. Omítela en la app web de OpenTodo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline ne peut pas encore ignorer cette tâche récurrente dans un compte chiffré. Ignorez-la dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline एन्क्रिप्टेड अकाउंट में यह दोहराया जाने वाला कार्य अभी छोड़ नहीं सकता। इसे OpenTodo वेब ऐप में छोड़ें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline non può ancora saltare questa attività ripetuta in un account crittografato. Saltala nell’app web di OpenTodo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、暗号化アカウントではこの繰り返しタスクをまだスキップできません。OpenTodo の Web アプリでスキップしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 암호화된 계정에서 이 반복 할 일을 아직 건너뛸 수 없습니다. OpenTodo 웹 앱에서 건너뛰세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kan deze herhalende taak in een versleuteld account nog niet overslaan. Sla hem over in de OpenTodo-webapp."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może jeszcze pominąć tego powtarzanego zadania na zaszyfrowanym koncie. Pomiń je w aplikacji internetowej OpenTodo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline ainda não consegue pular esta tarefa recorrente em uma conta criptografada. Pule-a no app web do OpenTodo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline пока не может пропустить эту повторяющуюся задачу в зашифрованной учетной записи. Пропустите ее в веб-приложении OpenTodo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, şifreli bir hesaptaki bu yinelenen görevi henüz atlayamıyor. Görevi OpenTodo web uygulamasında atlayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 暂时无法在加密账户中跳过此重复任务。请在 OpenTodo 网页版中跳过它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 目前無法在加密帳號中略過此重複任務。請在 OpenTodo 網頁 App 中略過它。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

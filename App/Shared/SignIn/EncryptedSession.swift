@@ -24,6 +24,25 @@ enum EncryptedSession {
     static func canChange(_ property: TaskDetailProperty, isEncrypted: Bool, isShared: Bool) -> Bool {
         !isEncrypted || !isShared || property != .repeat
     }
+
+    /// Why an encrypted account did not complete or skip a repeating task that has a date: it
+    /// is in a shared project, or has other encrypted details, such as a place. `nil` for
+    /// every other failure, also a server that is too old for it, which has a text of its own
+    /// (`AppError.contract`).
+    static func refusedOccurrence(in failure: WriteFailure, isEncrypted: Bool) -> Text? {
+        guard isEncrypted else { return nil }
+        return switch failure.refusedOccurrence {
+        case .completion:
+            Text(
+                "Dayline can’t complete this repeating task in an encrypted account yet. Complete it in the OpenTodo web app.",
+                tableName: "AccountUnlock")
+        case .skip:
+            Text(
+                "Dayline can’t skip this repeating task in an encrypted account yet. Skip it in the OpenTodo web app.",
+                tableName: "AccountUnlock")
+        case .undated, nil: nil
+        }
+    }
 }
 
 extension AccountSession {

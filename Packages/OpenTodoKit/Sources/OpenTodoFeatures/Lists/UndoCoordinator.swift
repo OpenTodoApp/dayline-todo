@@ -310,6 +310,36 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
 
     /// `true` when Retry is offered.
     public var canRetry: Bool { reason.isRetryable }
+
+    /// What was asked for when a completion or skip of a repeating task was refused
+    /// (``UnsupportedWrite/recurringCompletion``).
+    public enum RefusedOccurrence: Hashable, Sendable {
+        /// Completing a series without a date: it has no occurrence to complete.
+        case undated
+        /// Completing an occurrence, which has a date. An encrypted account is refused this
+        /// for a series in a shared project or with other encrypted details, such as a place
+        /// (issue #81).
+        case completion
+        /// Skipping an occurrence, refused for the same reasons.
+        case skip
+    }
+
+    /// Tells the refusals of ``UnsupportedWrite/recurringCompletion`` apart; `nil` for every
+    /// other reason. The repository has one refusal for them all, but a completion names the
+    /// occurrence it was made for (``Command/occurrence``), and only a series without a date
+    /// has none. Of several changes, ``reason`` is the first one's.
+    public var refusedOccurrence: RefusedOccurrence? {
+        guard reason == .unsupported(.recurringCompletion) else { return nil }
+        switch operation {
+        case let .occurrence(occurrence, _):
+            return occurrence.kind == .skip ? .skip : .completion
+        // Only a step that was stored before is undone or redone, so it had a date.
+        case .undo(_, .skipped), .redo(_, .skipped): return .skip
+        case .undo, .redo: return .completion
+        case .perform, .performBatch, .performAll, .subtrees:
+            return commands.first?.occurrence == nil ? .undated : .completion
+        }
+    }
 }
 
 /// Performs every user command, offers undo for the most recent one, and keeps

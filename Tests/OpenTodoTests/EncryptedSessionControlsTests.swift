@@ -85,6 +85,32 @@ struct EncryptedSessionControlsTests {
         #expect(!TaskRowAction.skip.applies(to: Self.single))
     }
 
+    @Test("A refused occurrence is explained by the encrypted account, never by a missing date")
+    func refusedOccurrence() throws {
+        func text(_ operation: WriteFailure.Operation, isEncrypted: Bool = true) -> Text? {
+            let failure = WriteFailure(reason: .unsupported(.recurringCompletion), operation: operation)
+            return EncryptedSession.refusedOccurrence(in: failure, isEncrypted: isEncrypted)
+        }
+        let title = Self.repeating.title
+        let complete = WriteFailure.Operation.perform(
+            .complete(Self.repeating, at: Self.now), .completed(title: title))
+        let skip = WriteFailure.Operation.occurrence(
+            try #require(OccurrenceAction.skip(Self.repeating, at: Self.now)), .skipped(title: title))
+
+        #expect(text(complete) != nil)
+        #expect(text(skip) != nil)
+        #expect(text(complete) != text(skip))
+        #expect(text(complete, isEncrypted: false) == nil)
+
+        // These keep their own texts: no date, and a server that is too old.
+        var undated = Self.repeating
+        undated.due = nil
+        #expect(text(.perform(.complete(undated, at: Self.now), .completed(title: title))) == nil)
+        let old = WriteFailure(
+            reason: .error(.contract(serverVersion: "1.24.9", minimumVersion: "1.25.1")), operation: complete)
+        #expect(EncryptedSession.refusedOccurrence(in: old, isEncrypted: true) == nil)
+    }
+
     #if os(iOS)
     @Test("The iPad task menu allows skipping a dated occurrence")
     func padTaskMenu() async throws {
