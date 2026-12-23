@@ -874,6 +874,51 @@ struct EncryptedAccountSessionTests {
         try await expectWaitingUnapproved(edit, in: database, account: session.intentAccount)
     }
 
+    @Test("Restoring a server never splits two pending edits of one shared task for discard")
+    func restoredWithTwoEdits() async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let title = "Shared title before restore"
+        let note = "Local shared note"
+        let personal = "Private title"
+        let first = try await queueApprovedEdit(of: .title, title, personal: personal, in: database, account: account)
+        let second = try await database.write { tx in
+            var task = try #require(try tx.task("t1"))
+            task.notes = note
+            try tx.upsertTask(task)
+            let date = Date()
+            let edits = try tx.enqueue(
+                [LocalOp(entity: .task("t1"), field: "description", value: JSONCoding.encode(note))],
+                commandID: "second-edit", now: date)
+            try SharedIntentLedger.record(edits.map(\.id), in: "s", origin: .shared, account: account, at: date, tx: tx)
+            return try #require(edits.first)
+        }
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        wire.on(
+            Self.sync, restoredPage(cursor: 1, owner: "creator"), restoredPage(cursor: 2, owner: "creator"))
+        for cursors in [[9, 0], [9, 0, 2]] {
+            let result = await repository.syncEngine.sync()
+            #expect(result.outcome == .transferPaused)
+            #expect(result.opsSent == 0)
+            #expect(session.reviewableEdit == nil)
+            let requests = try sentExchanges(withholding: title, note, personal)
+            #expect(requests.map(\.cursor) == cursors)
+            #expect(requests.allSatisfy { $0.ops.isEmpty })
+            let pending = try await database.pendingOps(.all, limit: nil)
+            let shared = pending.filter { $0.entity == first.entity }
+            #expect(Set(shared.map(\.id)) == [first.id, second.id])
+            #expect(pending.contains { $0.commandID == "private-edit" })
+            let row = try #require(try await database.task("t1"))
+            #expect(row.title == title)
+            #expect(row.notes == note)
+            let ledger = try await database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+            #expect(ledger.count == 2)
+            #expect(ledger.allSatisfy { $0.revokedAt != nil })
+        }
+    }
+
     // MARK: - No fallback to plaintext
 
     @Test("The account screen stays covered until a verified session can show content")

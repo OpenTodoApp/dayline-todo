@@ -9,6 +9,8 @@ seals a synthetic task that Dayline must open, and finally opens Dayline's seale
 The Swift test also loses one upload's answer, retries it, and resolves an offline conflict.
 Pass --playwright-core /path/to/playwright-core to use the bundled web UI as the other
 editor in that conflict. This requires an already installed matching Chromium.
+Pass --restore instead to test recovery after restoring a local backup. Only the server
+and data directory created for this invocation are used. This mode does not need Node.
 """
 
 import argparse
@@ -160,6 +162,29 @@ def provision(base, setup, password):
     }
 
 
+def with_checkpoint(command, env, request, change):
+    """Run a separate action while Swift waits with a local change queued."""
+    with subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True) as swift:
+        try:
+            deadline = time.monotonic() + 1200
+            while not request.is_file():
+                if swift.poll() is not None:
+                    raise RuntimeError("The Swift test ended before the external change")
+                if time.monotonic() > deadline:
+                    raise TimeoutError("Timed out waiting for the test checkpoint")
+                time.sleep(0.1)
+            change()
+            if swift.wait(timeout=120):
+                raise RuntimeError("The Swift test failed after the external change")
+        finally:
+            if swift.poll() is None:
+                # Stop the test runner as well as SwiftPM before removing the fixture.
+                try:
+                    os.killpg(swift.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+
+
 def with_web_ui(command, env, node, playwright, folder, base, password):
     """Wait for Dayline's offline edit, then make the newer title edit in OpenTodo."""
     request = folder / "fixture.json.edit"
@@ -176,26 +201,11 @@ def with_web_ui(command, env, node, playwright, folder, base, password):
             input=json.dumps(data).encode(), cwd=folder, env=browser_env, check=True, timeout=75,
         )
 
-    with subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True) as swift:
-        try:
-            deadline = time.monotonic() + 1200
-            while not request.is_file():
-                if swift.poll() is not None:
-                    raise RuntimeError("The Swift test ended before the web edit")
-                if time.monotonic() > deadline:
-                    raise TimeoutError("Timed out waiting for the offline edit")
-                time.sleep(0.1)
-            browser("edit")
-            (folder / "fixture.json.edited").touch(exist_ok=False)
-            if swift.wait(timeout=120):
-                raise RuntimeError("The Swift test failed after the web edit")
-        finally:
-            if swift.poll() is None:
-                # Stop the test runner as well as SwiftPM before removing the fixture.
-                try:
-                    os.killpg(swift.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
+    def edit_title():
+        browser("edit")
+        (folder / "fixture.json.edited").touch(exist_ok=False)
+
+    with_checkpoint(command, env, request, edit_title)
     browser("verify")
     edit = json.loads(request.read_text(encoding="utf-8"))
     op = json.loads((folder / "fixture.json.offline").read_text(encoding="utf-8"))
@@ -208,7 +218,41 @@ def with_web_ui(command, env, node, playwright, folder, base, password):
     print("The web title and document won. The earlier offline note was readable in the encrypted log.")
 
 
-def run(binary, folder, skip_build, node, playwright=None):
+def backup(base, owner_token, folder):
+    """Ask the disposable server to make its first backup, then verify its location."""
+    client = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
+    headers = {"Authorization": "Bearer " + owner_token, "Content-Type": "application/json"}
+    url = base + "/api/v1/backups"
+    with client.open(urllib.request.Request(url + "/run", data=b"{}", headers=headers), timeout=10) as r:
+        if r.status != 202:
+            raise RuntimeError("The server did not start a backup")
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        with client.open(urllib.request.Request(url, headers=headers), timeout=10) as r:
+            last = json.load(r).get("lastRun") or {}
+        if last.get("status") == "succeeded":
+            directory = folder / "data" / "backups"
+            archive = (directory / last["archiveName"]).resolve(strict=True)
+            if archive.parent != directory or not archive.is_file():
+                raise RuntimeError("Expected an archive in the disposable server's backup folder")
+            return archive
+        if last.get("status") == "failed":
+            raise RuntimeError("The disposable backup failed")
+        time.sleep(0.1)
+    raise TimeoutError("Timed out waiting for a local backup")
+
+
+def stop(server):
+    if server.poll() is None:
+        server.terminate()
+        try:
+            server.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait()
+
+
+def run(binary, folder, skip_build, node, playwright=None, restore=False):
     host = "127.0.0.1"
     with socket.socket() as sock:
         sock.bind((host, 0))
@@ -223,11 +267,14 @@ def run(binary, folder, skip_build, node, playwright=None):
         "OPENTODO_SETUP_TOKEN": setup, "OPENTODO_ALLOW_SIGNUP": "false",
         "OPENTODO_BACKUP_SCHEDULE": "off",
     }
-    server = subprocess.Popen(
-        [str(binary)], cwd=folder, env=environment, stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-    )
-    try:
+    def launch():
+        server = subprocess.Popen(
+            [str(binary)], cwd=folder, env=environment, stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        return server
+
+    def wait_for_server():
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
             if server.poll() is not None:
@@ -241,12 +288,19 @@ def run(binary, folder, skip_build, node, playwright=None):
             raise TimeoutError("Local OpenTodo did not start")
         if server.poll() is not None:
             raise RuntimeError("The disposable server exited before registration")
+
+    server = launch()
+    try:
+        wait_for_server()
         fixture = folder / "fixture.json"
         web = browser_task(node, folder) if node else None
         password = secrets.token_urlsafe(32)
+        account = provision(base, setup, password)
+        if restore:
+            archive = backup(base, account["ownerToken"], folder)
         with fixture.open("x", encoding="utf-8") as handle:
             os.fchmod(handle.fileno(), 0o600)
-            json.dump(dict(port=port, web=web, webUI=bool(playwright), **provision(base, setup, password)), handle)
+            json.dump(dict(port=port, web=web, webUI=bool(playwright), restore=restore, **account), handle)
         command = [
             "swift", "test", "--package-path", str(ROOT / "Packages/OpenTodoKit"),
             "--filter", "EncryptedLoopbackTests", "--disable-automatic-resolution",
@@ -255,24 +309,39 @@ def run(binary, folder, skip_build, node, playwright=None):
         if skip_build:
             command.append("--skip-build")
         env = dict(os.environ, DAYLINE_E2EE_FIXTURE=str(fixture))
-        if playwright:
+        if restore:
+            request = folder / "fixture.json.restore"
+
+            def restore_backup():
+                nonlocal server
+                if request.read_bytes() != b"ready":
+                    raise RuntimeError("Invalid restore checkpoint")
+                stop(server)
+                subprocess.run(
+                    [binary, "restore", "--data-dir", folder / "data", archive],
+                    cwd=folder, env=environment, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=60,
+                )
+                server = launch()
+                wait_for_server()
+                (folder / "fixture.json.restored").write_bytes(b"ready")
+
+            with_checkpoint(command, env, request, restore_backup)
+        elif playwright:
             with_web_ui(command, env, node, playwright, folder, base, password)
         else:
             subprocess.run(command, cwd=ROOT, check=True, timeout=1200, env=env)
         result = folder / "fixture.json.result"
         if not result.is_file() or result.read_bytes() != b"passed":
             raise RuntimeError("The Swift test did not complete the two-client round trip")
-        if web:
-            check_browser_reply(node, folder, web)
-        print("Encrypted round trip, lost-answer retry and offline conflict passed on disposable OpenTodo.")
+        if restore:
+            print("Local backup restore, revoked shared edit and encrypted personal replay passed.")
+        else:
+            if web:
+                check_browser_reply(node, folder, web)
+            print("Encrypted round trip, lost-answer retry and offline conflict passed on disposable OpenTodo.")
     finally:
-        if server.poll() is None:
-            server.terminate()
-            try:
-                server.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                server.kill()
-                server.wait()
+        stop(server)
 
 
 def main():
@@ -282,18 +351,21 @@ def main():
     parser.add_argument("--node", type=Path, help="Node for the WebCrypto client (default: node on PATH)")
     parser.add_argument("--no-web", action="store_true", help="Skip WebCrypto interoperability")
     parser.add_argument("--playwright-core", type=Path, help="Trusted local playwright-core package for the web UI")
+    parser.add_argument("--restore", action="store_true", help="Restore the disposable server from its own backup")
     args = parser.parse_args()
+    if args.restore and args.playwright_core:
+        parser.error("--restore runs separately from the interactive web test")
     if args.no_web and args.playwright_core:
         parser.error("--playwright-core requires web interoperability")
     playwright = args.playwright_core and args.playwright_core.resolve(strict=True)
     node = None
-    if not args.no_web:
+    if not args.no_web and not args.restore:
         found = args.node or (shutil.which("node") and Path(shutil.which("node")))
         if not found:
             parser.error("Node is needed for WebCrypto interoperability; pass --node or --no-web")
         node = found.resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix="dayline-e2ee-") as directory:
-        run(args.binary.resolve(strict=True), Path(directory), args.skip_build, node, playwright)
+        run(args.binary.resolve(strict=True), Path(directory).resolve(), args.skip_build, node, playwright, args.restore)
 
 
 if __name__ == "__main__":
