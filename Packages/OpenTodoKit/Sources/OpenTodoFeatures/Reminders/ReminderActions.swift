@@ -916,21 +916,23 @@ extension ReminderResponseHandler {
 }
 
 extension SnoozedReminderRequest {
-    /// The same snoozed notification (identifier, time, task, due time and buttons) without
-    /// the task's title and project, as a reminder is written while titles are off
-    /// (finding D-2).
-    func hidingTask() -> SnoozedReminderRequest {
-        var hidden = self
-        hidden.reminder.title = nil
-        hidden.reminder.project = nil
-        return hidden
-    }
+    /// The same snoozed notification for the time titles are off (finding D-2).
+    func hidingTask() -> SnoozedReminderRequest { with { $0.hidingTask() } }
 
     /// The same snoozed notification for the time Time Sensitive is off (issue #44).
     func withoutTimeSensitive() -> SnoozedReminderRequest { with { $0.withoutTimeSensitive() } }
 }
 
 extension ReminderNotificationRequest {
+    /// The same reminder (identifier, time, task, due time and buttons) without the task's
+    /// title and project, as it is written while titles are off (finding D-2).
+    func hidingTask() -> ReminderNotificationRequest {
+        var hidden = self
+        hidden.title = nil
+        hidden.project = nil
+        return hidden
+    }
+
     /// The same reminder for the time Time Sensitive is off (issue #44).
     func withoutTimeSensitive() -> ReminderNotificationRequest {
         var quiet = self

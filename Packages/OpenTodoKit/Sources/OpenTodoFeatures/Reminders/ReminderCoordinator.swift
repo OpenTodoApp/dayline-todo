@@ -88,8 +88,8 @@ public final class ReminderCoordinator {
             await coordinator.scheduler.removeAll(exceptContentFreeOf: coordinator.keptAccount(kept))
         }
         guard let source else {
-            // What stays still follows the Time Sensitive setting. A change just before the
-            // account locked, or before the app ended, may not have reached it yet.
+            // What stays still follows the settings. A change just before the account locked, or
+            // before the app ended, may not have reached it yet.
             if kept != nil { reschedule() }
             return
         }
@@ -277,7 +277,7 @@ public final class ReminderCoordinator {
             return
         }
         guard let source, let snapshot = try? await source.reminderSnapshot() else {
-            await withdrawTimeSensitive(generation: current)
+            await withdrawDisallowed(generation: current)
             return
         }
         guard current == generation, settings.schedulesReminders else { return }
@@ -364,25 +364,36 @@ public final class ReminderCoordinator {
         }
     }
 
-    /// Takes Time Sensitive off the pending notifications once the setting is off (issue #44),
-    /// without the account's data: an encrypted account that is not unlocked has no ``source``,
-    /// but its reminders and snoozes stay (issue #81), and a read can fail. Turning the setting on
-    /// writes nothing here, because only the data says which reminders are at a time the user
-    /// chose. The next plan that can read it does.
-    private func withdrawTimeSensitive(generation current: Int) async {
-        guard current == generation, !allowsTimeSensitive else { return }
+    /// Takes out of the pending notifications what the settings no longer allow
+    /// (``allowed(_:)``), without the account's data: an encrypted account that is not unlocked
+    /// has no ``source``, but its reminders and snoozes stay (issue #81), and a read can fail.
+    /// Turning a setting on writes nothing here, because only the data has the titles and says
+    /// which reminders are at a time the user chose. The next plan that can read it does.
+    private func withdrawDisallowed(generation current: Int) async {
+        guard current == generation, !showsTitles || !allowsTimeSensitive else { return }
         let pending = await scheduler.center.pendingReminderSchedule()
-        guard current == generation, !allowsTimeSensitive else { return }
+        guard current == generation else { return }
         // The next plan reads the queue, also when it wants what the last one wanted.
         lastWanted = nil
         // One whose time has come is left to the system, as in the plan.
         let now = scheduler.now()
-        let reminders = pending.reminders.compactMap(\.request).filter { $0.isTimeSensitive && $0.fireAt > now }
-        if !reminders.isEmpty { await scheduler.center.add(reminders.map { $0.withoutTimeSensitive() }) }
-        for snooze in pending.snoozes where snooze.isTimeSensitive && snooze.fireAt > scheduler.now() {
-            guard current == generation, !allowsTimeSensitive else { return }
-            await scheduler.center.addSnooze(snooze.withoutTimeSensitive())
+        let reminders = pending.reminders.compactMap(\.request).filter { $0.fireAt > now && allowed($0) != $0 }
+        if !reminders.isEmpty { await scheduler.center.add(reminders.map { allowed($0) }) }
+        for snooze in pending.snoozes {
+            guard current == generation else { return }
+            let wanted = snooze.with { allowed($0) }
+            guard wanted != snooze, snooze.fireAt > scheduler.now() else { continue }
+            await scheduler.center.addSnooze(wanted)
         }
+    }
+
+    /// `request` with only what the settings allow now, as far as that needs no data: without
+    /// title and project once titles are off (finding D-2), and without Time Sensitive once that
+    /// is off (issue #44). Its identifier, time, account, due date and buttons stay. The due date
+    /// of an encrypted account is never in one (issue #81).
+    private func allowed(_ request: ReminderNotificationRequest) -> ReminderNotificationRequest {
+        let shown = showsTitles ? request : request.hidingTask()
+        return allowsTimeSensitive ? shown : shown.withoutTimeSensitive()
     }
 
     /// Changes a request as an encrypted account needs it; leaves any other's as it is.
@@ -428,13 +439,11 @@ public final class ReminderCoordinator {
     ) async -> SnoozedReminderRequest? {
         guard snooze.reminder.accountID == account else { return nil }
         if let stored = check.current(snooze) { return stored }
-        // The snapshot also leaves out a task that cannot be read. Its snooze stays, without
-        // title and project once titles are off (finding D-2), and without Time Sensitive once
-        // that is off (issue #44).
+        // The snapshot also leaves out a task that cannot be read. Its snooze stays, with what
+        // the settings allow.
         guard !check.knows(snooze.reminder.reminderID), await source.isTaskOpenForSnooze(snooze.taskID) == nil
         else { return nil }
-        let kept = showsTitles ? snooze : snooze.hidingTask()
-        return allowsTimeSensitive ? kept : kept.withoutTimeSensitive()
+        return snooze.with { allowed($0) }
     }
 
     @discardableResult
