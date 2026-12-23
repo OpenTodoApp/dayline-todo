@@ -70,6 +70,23 @@ struct EncryptedSessionControlsTests {
         #expect(EncryptedSession.addable([.deadline], isEncrypted: true, isShared: true) == [.deadline])
     }
 
+    @Test("The + chip's hint names Repeat and Assignee only where they are offered, and never a reminder")
+    func addHint() {
+        func text(_ key: LocalizedStringKey) -> Text { Text(key, tableName: "AccountUnlock") }
+        #expect(
+            EncryptedSession.addHint(offersRepeat: false, offersAssignee: false)
+                == text("Adds a date, deadline, priority, label or location"))
+        #expect(
+            EncryptedSession.addHint(offersRepeat: false, offersAssignee: true)
+                == text("Adds a date, deadline, priority, label, location or assignee"))
+        #expect(
+            EncryptedSession.addHint(offersRepeat: true, offersAssignee: false)
+                == text("Adds a date, deadline, repeat rule, priority, label or location"))
+        #expect(
+            EncryptedSession.addHint(offersRepeat: true, offersAssignee: true)
+                == text("Adds a date, deadline, repeat rule, priority, label, location or assignee"))
+    }
+
     @Test("A rule can be chosen everywhere without encryption, else only in shared projects")
     func repeatRule() {
         #expect(EncryptedSession.allowsRepeatRule(isEncrypted: false, isShared: false))

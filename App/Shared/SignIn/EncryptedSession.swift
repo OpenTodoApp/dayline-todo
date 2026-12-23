@@ -57,6 +57,46 @@ enum EncryptedSession {
     static func unsupportedChangeText(locale: Locale) -> String {
         String(localized: "Encrypted sync does not support this change yet.", table: "AccountUnlock", locale: locale)
     }
+
+    // MARK: - What to do instead
+
+    /// Why Quick Add can't add a personal task with a repeat rule (``allowsRepeatRule(isEncrypted:isShared:)``).
+    static func refusedRepeatText(locale: Locale) -> String {
+        String(
+            localized:
+                "Dayline can’t repeat personal tasks in an encrypted account yet. Remove the repetition to add this task.",
+            table: "AccountUnlock", locale: locale)
+    }
+
+    /// Why a repeating task, with a date or without, was not completed.
+    static var refusedCompletion: Text {
+        Text(
+            "Dayline can’t complete this repeating task in an encrypted account yet. Complete it in the OpenTodo web app.",
+            tableName: "AccountUnlock")
+    }
+
+    /// Why a task's comments have no field for a new one.
+    static func refusedCommentText(locale: Locale) -> String {
+        String(
+            localized: "Dayline can’t add comments in an encrypted account yet. Add them in the OpenTodo web app.",
+            table: "AccountUnlock", locale: locale)
+    }
+
+    /// The VoiceOver hint of the + chip in a task's detail: what it adds there
+    /// (``addable(_:isEncrypted:isShared:)``), never a reminder.
+    static func addHint(offersRepeat: Bool, offersAssignee: Bool) -> Text {
+        switch (offersRepeat, offersAssignee) {
+        case (false, false):
+            Text("Adds a date, deadline, priority, label or location", tableName: "AccountUnlock")
+        case (false, true):
+            Text("Adds a date, deadline, priority, label, location or assignee", tableName: "AccountUnlock")
+        case (true, false):
+            Text("Adds a date, deadline, repeat rule, priority, label or location", tableName: "AccountUnlock")
+        case (true, true):
+            Text(
+                "Adds a date, deadline, repeat rule, priority, label, location or assignee", tableName: "AccountUnlock")
+        }
+    }
 }
 
 extension AccountSession {

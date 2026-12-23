@@ -968,10 +968,11 @@ struct QuickAddView: View {
         .accessibilityIdentifier(hint.reason.isAboutLabel ? "quick-add-label-hint" : "quick-add-project-hint")
     }
 
-    /// Why the task can't be added with its rule (``hasRefusedRepeat``).
+    /// Why the task can't be added with its rule, and what to do (``hasRefusedRepeat``).
     private var refusedRepeatMessage: some View {
-        Label {
-            EncryptedSession.unsupportedChange
+        let message = EncryptedSession.refusedRepeatText(locale: locale)
+        return Label {
+            Text(verbatim: message)
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: "repeat")
@@ -982,7 +983,7 @@ struct QuickAddView: View {
         .accessibilityIdentifier("quick-add-repeat-unavailable")
         .onAppear {
             // After whatever is being read: it never interrupts typing.
-            var announcement = AttributedString(EncryptedSession.unsupportedChangeText(locale: locale))
+            var announcement = AttributedString(message)
             announcement.accessibilitySpeechAnnouncementPriority = .low
             AccessibilityNotification.Announcement(announcement).post()
         }

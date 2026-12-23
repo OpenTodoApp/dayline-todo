@@ -56,7 +56,7 @@ struct TaskCommentsSection: View {
                 text: Binding { model.draft } set: { model.draft = $0 },
                 canSend: model.canSend,
                 unavailable: isEncryptedSession
-                    ? EncryptedSession.unsupportedChangeText(locale: locale)
+                    ? EncryptedSession.refusedCommentText(locale: locale)
                     : CommentThreadText.unavailableReason(
                         task: model.task, accountID: model.accountID, locale: locale),
                 notice: model.wasRefused ? strings.refused : nil

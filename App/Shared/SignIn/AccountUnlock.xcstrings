@@ -5656,6 +5656,713 @@
           }
         }
       }
+    },
+    "Dayline can’t repeat personal tasks in an encrypted account yet. Remove the repetition to add this task." : {
+      "comment" : "Quick Add in an encrypted account: a personal task with a repeat rule can’t be added until the rule is removed (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع Dayline بعد تكرار المهام الشخصية في حساب مشفّر. أزل التكرار لإضافة هذه المهمة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kann persönliche Aufgaben in einem verschlüsselten Konto noch nicht wiederholen. Entferne die Wiederholung, um diese Aufgabe hinzuzufügen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline can’t repeat personal tasks in an encrypted account yet. Remove the repetition to add this task."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline aún no puede repetir tareas personales en una cuenta cifrada. Quita la repetición para añadir esta tarea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline ne peut pas encore répéter les tâches personnelles dans un compte chiffré. Retirez la répétition pour ajouter cette tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline एन्क्रिप्टेड अकाउंट में निजी कार्यों को अभी दोहरा नहीं सकता। यह कार्य जोड़ने के लिए दोहराव हटाएँ।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline non può ancora ripetere le attività personali in un account crittografato. Rimuovi la ripetizione per aggiungere questa attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、暗号化アカウントでは個人のタスクをまだ繰り返せません。このタスクを追加するには、繰り返しを削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 암호화된 계정에서 개인 할 일을 아직 반복할 수 없습니다. 이 할 일을 추가하려면 반복을 제거하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kan persoonlijke taken in een versleuteld account nog niet herhalen. Verwijder de herhaling om deze taak toe te voegen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może jeszcze powtarzać zadań osobistych na zaszyfrowanym koncie. Usuń powtarzanie, aby dodać to zadanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline ainda não consegue repetir tarefas pessoais em uma conta criptografada. Remova a repetição para adicionar esta tarefa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline пока не может повторять личные задачи в зашифрованной учетной записи. Удалите повтор, чтобы добавить эту задачу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, şifreli bir hesapta kişisel görevleri henüz yineleyemiyor. Bu görevi eklemek için yinelemeyi kaldırın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 暂时无法在加密账户中重复个人任务。移除重复后即可添加此任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 目前無法在加密帳號中重複個人任務。移除重複後即可新增此任務。"
+          }
+        }
+      }
+    },
+    "Dayline can’t complete this repeating task in an encrypted account yet. Complete it in the OpenTodo web app." : {
+      "comment" : "A repeating task can’t be completed in an encrypted account (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع Dayline بعد إكمال هذه المهمة المتكررة في حساب مشفّر. أكملها في تطبيق الويب OpenTodo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kann diese wiederkehrende Aufgabe in einem verschlüsselten Konto noch nicht erledigen. Erledige sie in der OpenTodo-Web-App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline can’t complete this repeating task in an encrypted account yet. Complete it in the OpenTodo web app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline aún no puede completar esta tarea repetitiva en una cuenta cifrada. Complétala en la app web de OpenTodo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline ne peut pas encore terminer cette tâche récurrente dans un compte chiffré. Terminez-la dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline एन्क्रिप्टेड अकाउंट में यह दोहराया जाने वाला कार्य अभी पूरा नहीं कर सकता। इसे OpenTodo वेब ऐप में पूरा करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline non può ancora completare questa attività ripetuta in un account crittografato. Completala nell’app web di OpenTodo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、暗号化アカウントではこの繰り返しタスクをまだ完了できません。OpenTodo の Web アプリで完了してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 암호화된 계정에서 이 반복 할 일을 아직 완료할 수 없습니다. OpenTodo 웹 앱에서 완료하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kan deze herhalende taak in een versleuteld account nog niet voltooien. Voltooi hem in de OpenTodo-webapp."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może jeszcze ukończyć tego powtarzanego zadania na zaszyfrowanym koncie. Ukończ je w aplikacji internetowej OpenTodo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline ainda não consegue concluir esta tarefa recorrente em uma conta criptografada. Conclua-a no app web do OpenTodo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline пока не может выполнить эту повторяющуюся задачу в зашифрованной учетной записи. Выполните ее в веб-приложении OpenTodo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, şifreli bir hesaptaki bu yinelenen görevi henüz tamamlayamıyor. Görevi OpenTodo web uygulamasında tamamlayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 暂时无法在加密账户中完成此重复任务。请在 OpenTodo 网页版中完成它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 目前無法在加密帳號中完成此重複任務。請在 OpenTodo 網頁 App 中完成它。"
+          }
+        }
+      }
+    },
+    "Dayline can’t add comments in an encrypted account yet. Add them in the OpenTodo web app." : {
+      "comment" : "In place of the comment field in an encrypted account (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع Dayline بعد إضافة تعليقات في حساب مشفّر. أضفها في تطبيق الويب OpenTodo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kann in einem verschlüsselten Konto noch keine Kommentare hinzufügen. Füge sie in der OpenTodo-Web-App hinzu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline can’t add comments in an encrypted account yet. Add them in the OpenTodo web app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline aún no puede añadir comentarios en una cuenta cifrada. Añádelos en la app web de OpenTodo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline ne peut pas encore ajouter de commentaires dans un compte chiffré. Ajoutez-les dans l’app web OpenTodo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline एन्क्रिप्टेड अकाउंट में अभी टिप्पणियाँ नहीं जोड़ सकता। उन्हें OpenTodo वेब ऐप में जोड़ें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline non può ancora aggiungere commenti in un account crittografato. Aggiungili nell’app web di OpenTodo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline は、暗号化アカウントではまだコメントを追加できません。OpenTodo の Web アプリで追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline은 암호화된 계정에서 아직 댓글을 추가할 수 없습니다. OpenTodo 웹 앱에서 추가하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline kan in een versleuteld account nog geen reacties toevoegen. Voeg ze toe in de OpenTodo-webapp."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline nie może jeszcze dodawać komentarzy na zaszyfrowanym koncie. Dodaj je w aplikacji internetowej OpenTodo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Dayline ainda não consegue adicionar comentários em uma conta criptografada. Adicione-os no app web do OpenTodo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline пока не может добавлять комментарии в зашифрованной учетной записи. Добавьте их в веб-приложении OpenTodo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, şifreli bir hesapta henüz yorum ekleyemiyor. Yorumları OpenTodo web uygulamasında ekleyin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 暂时无法在加密账户中添加评论。请在 OpenTodo 网页版中添加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 目前無法在加密帳號中新增留言。請在 OpenTodo 網頁 App 中新增。"
+          }
+        }
+      }
+    },
+    "Adds a date, deadline, priority, label or location" : {
+      "comment" : "VoiceOver hint of the + chip in a task’s details in an encrypted account: what it adds there (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف تاريخًا أو موعدًا نهائيًا أو أولوية أو تصنيفًا أو موقعًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt ein Datum, eine Deadline, eine Priorität, ein Label oder einen Ort hinzu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds a date, deadline, priority, label or location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una fecha, fecha límite, prioridad, etiqueta o lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute une date, une échéance, une priorité, une étiquette ou un lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि, डेडलाइन, प्राथमिकता, लेबल या लोकेशन जोड़ता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunge una data, una scadenza, una priorità, un’etichetta o un luogo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付、締め切り、優先度、ラベル、場所を追加します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜, 마감일, 우선순위, 레이블 또는 위치를 추가합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voegt een datum, deadline, prioriteit, label of locatie toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje datę, ostateczny termin, priorytet, etykietę lub miejsce"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona data, prazo, prioridade, etiqueta ou local"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет дату, крайний срок, приоритет, метку или место"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih, son tarih, öncelik, etiket veya konum ekler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加日期、截止日期、优先级、标签或地点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增日期、截止日期、優先順序、標籤或地點"
+          }
+        }
+      }
+    },
+    "Adds a date, deadline, priority, label, location or assignee" : {
+      "comment" : "VoiceOver hint of the + chip in a task’s details in an encrypted account: what it adds there (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف تاريخًا أو موعدًا نهائيًا أو أولوية أو تصنيفًا أو موقعًا أو مكلَّفًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt ein Datum, eine Deadline, eine Priorität, ein Label, einen Ort oder eine zuständige Person hinzu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds a date, deadline, priority, label, location or assignee"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una fecha, fecha límite, prioridad, etiqueta, lugar o responsable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute une date, une échéance, une priorité, une étiquette, un lieu ou un responsable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि, डेडलाइन, प्राथमिकता, लेबल, लोकेशन या असाइनी जोड़ता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunge una data, una scadenza, una priorità, un’etichetta, un luogo o un assegnatario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付、締め切り、優先度、ラベル、場所、担当者を追加します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜, 마감일, 우선순위, 레이블, 위치 또는 담당자를 추가합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voegt een datum, deadline, prioriteit, label, locatie of toegewezen persoon toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje datę, ostateczny termin, priorytet, etykietę, miejsce lub osobę przypisaną"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona data, prazo, prioridade, etiqueta, local ou responsável"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет дату, крайний срок, приоритет, метку, место или исполнителя"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih, son tarih, öncelik, etiket, konum veya atanan kişi ekler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加日期、截止日期、优先级、标签、地点或负责人"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增日期、截止日期、優先順序、標籤、地點或負責人"
+          }
+        }
+      }
+    },
+    "Adds a date, deadline, repeat rule, priority, label or location" : {
+      "comment" : "VoiceOver hint of the + chip in a task’s details in an encrypted account: what it adds there (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف تاريخًا أو موعدًا نهائيًا أو قاعدة تكرار أو أولوية أو تصنيفًا أو موقعًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt ein Datum, eine Deadline, eine Wiederholung, eine Priorität, ein Label oder einen Ort hinzu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds a date, deadline, repeat rule, priority, label or location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una fecha, fecha límite, regla de repetición, prioridad, etiqueta o lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute une date, une échéance, une règle de répétition, une priorité, une étiquette ou un lieu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि, डेडलाइन, दोहराव नियम, प्राथमिकता, लेबल या लोकेशन जोड़ता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunge una data, una scadenza, una regola di ripetizione, una priorità, un’etichetta o un luogo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付、締め切り、繰り返しルール、優先度、ラベル、場所を追加します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜, 마감일, 반복 규칙, 우선순위, 레이블 또는 위치를 추가합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voegt een datum, deadline, herhaalregel, prioriteit, label of locatie toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje datę, ostateczny termin, regułę powtarzania, priorytet, etykietę lub miejsce"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona data, prazo, regra de repetição, prioridade, etiqueta ou local"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет дату, крайний срок, правило повтора, приоритет, метку или место"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih, son tarih, yineleme kuralı, öncelik, etiket veya konum ekler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加日期、截止日期、重复规则、优先级、标签或地点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增日期、截止日期、重複規則、優先順序、標籤或地點"
+          }
+        }
+      }
+    },
+    "Adds a date, deadline, repeat rule, priority, label, location or assignee" : {
+      "comment" : "VoiceOver hint of the + chip in a task’s details in an encrypted account: what it adds there (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف تاريخًا أو موعدًا نهائيًا أو قاعدة تكرار أو أولوية أو تصنيفًا أو موقعًا أو مكلَّفًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt ein Datum, eine Deadline, eine Wiederholung, eine Priorität, ein Label, einen Ort oder eine zuständige Person hinzu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds a date, deadline, repeat rule, priority, label, location or assignee"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una fecha, fecha límite, regla de repetición, prioridad, etiqueta, lugar o responsable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute une date, une échéance, une règle de répétition, une priorité, une étiquette, un lieu ou un responsable"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तिथि, डेडलाइन, दोहराव नियम, प्राथमिकता, लेबल, लोकेशन या असाइनी जोड़ता है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunge una data, una scadenza, una regola di ripetizione, una priorità, un’etichetta, un luogo o un assegnatario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付、締め切り、繰り返しルール、優先度、ラベル、場所、担当者を追加します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜, 마감일, 반복 규칙, 우선순위, 레이블, 위치 또는 담당자를 추가합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voegt een datum, deadline, herhaalregel, prioriteit, label, locatie of toegewezen persoon toe"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje datę, ostateczny termin, regułę powtarzania, priorytet, etykietę, miejsce lub osobę przypisaną"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona data, prazo, regra de repetição, prioridade, etiqueta, local ou responsável"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет дату, крайний срок, правило повтора, приоритет, метку, место или исполнителя"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih, son tarih, yineleme kuralı, öncelik, etiket, konum veya atanan kişi ekler"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加日期、截止日期、重复规则、优先级、标签、地点或负责人"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增日期、截止日期、重複規則、優先順序、標籤、地點或負責人"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

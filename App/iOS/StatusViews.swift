@@ -77,7 +77,7 @@ enum UnsupportedWriteText {
         case .recurringSeriesWithOpenOccurrences:
             Text("This repeating task still has open occurrences. Change it in the OpenTodo web app.")
         case .recurringCompletion where isEncryptedSession:
-            EncryptedSession.unsupportedChange
+            EncryptedSession.refusedCompletion
         case .recurringCompletion:
             Text("This repeating task has no date. Complete it in the OpenTodo web app.")
         case .recurringDueChange:

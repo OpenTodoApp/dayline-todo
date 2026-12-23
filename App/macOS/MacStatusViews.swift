@@ -337,7 +337,7 @@ struct MacWriteFailureBanner: View {
                 tableName: "Mac")
         // No repeating task can be completed there, with a date or without.
         case .recurringCompletion where isEncryptedSession:
-            EncryptedSession.unsupportedChange
+            EncryptedSession.refusedCompletion
         case .recurringCompletion:
             Text("This repeating task has no date. Complete it in the OpenTodo web app.", tableName: "Mac")
         case .recurringDueChange:

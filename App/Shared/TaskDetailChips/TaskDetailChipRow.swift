@@ -576,9 +576,11 @@ struct TaskDetailChipRow: View {
     }
 
     /// The + chip's VoiceOver hint: what it adds, the assignee where it is offered (issue
-    /// #334). None in an encrypted session: the sentences name the reminder.
+    /// #334). An encrypted session has its own sentences, without what it doesn't offer.
     private func addHint(offersAssignee: Bool) -> Text {
-        if isEncryptedSession { return Text(verbatim: "") }
+        if isEncryptedSession {
+            return EncryptedSession.addHint(offersRepeat: allowsRepeatRule, offersAssignee: offersAssignee)
+        }
         if offersAssignee {
             return Text(
                 "Adds a date, deadline, repeat rule, priority, label, location, reminder or assignee",
