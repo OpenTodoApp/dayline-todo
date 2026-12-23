@@ -182,6 +182,12 @@ package enum EncryptedScopeResolver {
     /// The kinds ``Run`` places by relationship or as the account's own.
     private static let placedKinds: Set<String> = ["task", "section", "comment", "label", "place", "view"]
 
+    /// The write guard checks the entity kind before queuing. Actual scope still
+    /// requires the resolver's full relationship and membership evidence on every send.
+    package static func supportsEntity(_ kind: String) -> Bool {
+        kind == "project" || placedKinds.contains(kind)
+    }
+
     /// - Parameter owner: the server user ID of the account whose request this is, as its
     ///   own sign-in and `GET /api/v1/me` proved it; never the foreground selection.
     package static func resolve(
@@ -279,10 +285,10 @@ package enum EncryptedScopeResolver {
         }
 
         private mutating func compute(_ entity: ScopeEntity) throws -> Decision {
-            if entity.kind == "project" { return try project(entity) }
-            guard EncryptedScopeResolver.placedKinds.contains(entity.kind) else {
+            guard EncryptedScopeResolver.supportsEntity(entity.kind) else {
                 return .blocked(.unsupportedEntity)
             }
+            if entity.kind == "project" { return try project(entity) }
             // One read of the entity's registers proves it and names its confirmed
             // relationships. It is passed on, never kept: each entity is computed once per run.
             let confirmed = try evidence.confirmedLinks(of: entity)

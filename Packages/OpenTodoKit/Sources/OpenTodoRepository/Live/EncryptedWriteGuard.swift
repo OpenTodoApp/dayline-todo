@@ -4,10 +4,6 @@ import OpenTodoModel
 import OpenTodoPersistence
 import OpenTodoSync
 
-#if canImport(CryptoKit)
-import CryptoKit
-#endif
-
 /// Refuses a change an encrypted account could never send, before any of it is written
 /// (issue #81).
 ///
@@ -50,11 +46,10 @@ enum EncryptedWriteGuard {
     ) throws -> Refusal? {
         guard !ops.isEmpty, try tx.syncMetadata(AccountIdentity.encryptionMarker) != nil else { return nil }
         var sharing = try Sharing(ops, in: tx)
-        let transport = try Transport()
         for op in ops {
             let isShared = try sharing.reachesSharedProject(op.entity)
             if isShared, !approved.contains(op.entity) { return .shared(op.entity) }
-            if !transport.writes(op, shared: isShared) { return .unsupported(op.entity) }
+            if !Transport.writes(op, shared: isShared) { return .unsupported(op.entity) }
         }
         return nil
     }
@@ -101,31 +96,17 @@ enum EncryptedWriteGuard {
 extension EncryptedWriteGuard {
     /// Asks the parts that decide on sending, so that the answer here never differs from
     /// theirs.
-    private struct Transport {
-        #if canImport(CryptoKit)
-        private let exchange: EncryptedExchange
-
-        init() throws {
-            // Any key gives the same answer. Nothing sealed here is kept.
-            exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
-        }
-        #else
-        init() throws {}
-        #endif
-
-        func writes(_ op: LocalOp, shared: Bool) -> Bool {
+    private enum Transport {
+        static func writes(_ op: LocalOp, shared: Bool) -> Bool {
             guard let value = try? JSONDecoder().decode(JSONValue.self, from: op.value) else { return false }
             let wire = SyncOp(
                 id: op.id.rawValue, entity: op.entity.kind.rawValue, entityId: op.entity.id, field: op.field,
                 value: value, ts: 1, device: "")
-            guard Self.places(wire) else { return false }
+            guard EncryptedScopeResolver.supportsEntity(wire.entity) else { return false }
             #if canImport(CryptoKit)
             let scope: EncryptedExchange.Scope = shared ? .shared : .personal
             do {
-                _ = try exchange.sending(SyncRequest(device: "", cursor: 0, ops: [wire]), scope: { _ in scope })
-                return true
-            } catch EncryptedExchange.Failure.valueTooLarge {
-                // Held back and offered for review by the encrypted session.
+                _ = try EncryptedExchange.outboundText(wire, destination: scope)
                 return true
             } catch {
                 return false
@@ -134,26 +115,6 @@ extension EncryptedWriteGuard {
             // Without CryptoKit there is no encrypted transport, so nothing is sent at all.
             return true
             #endif
-        }
-
-        /// Whether the resolver knows where an entity of this kind lives.
-        private static func places(_ op: SyncOp) -> Bool {
-            guard
-                let resolution = try? EncryptedScopeResolver.resolve(
-                    [op], owner: Confirmed.owner, evidence: Confirmed())
-            else { return false }
-            return !resolution.blocked.contains(.unsupportedEntity)
-        }
-
-        /// Evidence that confirms every entity, so that only the kind can be in doubt.
-        private struct Confirmed: ScopeEvidence {
-            static let owner = "owner"
-
-            func storeAccountUserID() -> String? { Self.owner }
-            func sharedProjectIDs() -> Set<String>? { [] }
-            func confirmedValue(of entity: ScopeEntity, field: String) -> JSONValue? { nil }
-            func isConfirmed(_ entity: ScopeEntity) -> Bool { true }
-            func queuedValues(of entity: ScopeEntity, field: String) -> [JSONValue] { [] }
         }
     }
 }
