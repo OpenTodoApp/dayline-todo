@@ -354,6 +354,15 @@ final class LabSidebarUITests: XCTestCase {
             search.typeText(XCUIKeyboardKey.delete.rawValue)
             guard waitForValue(expected, of: search) else { return }
         }
+        // A new search can scroll to the top. On iPhone the fourth workspace
+        // then shows a count of one, but its lazy row is below the search bar
+        // and absent from the accessibility tree. Scroll inside the list.
+        for _ in 0..<3 {
+            if beta.exists, beta.isHittable { break }
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.48))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.22))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+        }
         guard waitUntil("Only Beta matches", in: app, { beta.exists && !alpha.exists }) else { return }
         // The system hides toolbar items during search. Reactivation refreshes the same list.
         XCUIDevice.shared.press(.home)
