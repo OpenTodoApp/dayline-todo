@@ -36,7 +36,7 @@ final class PadAppLinkUITests: XCTestCase {
         waitUntil("The task can be opened", in: app) { row.exists && row.isHittable }
         row.staticTexts.firstMatch.tap()
         let notes = element("task-notes-field", in: app)
-        guard waitForStableControl(notes, "The inspector shows the empty notes", in: app) else { return }
+        guard ready(notes, "The inspector shows the empty notes", in: app) else { return }
         notes.tap()
         notes.typeText(SampleAppLink.note)
         waitForValue(SampleAppLink.note, of: notes, "The note is typed as it stands")
@@ -56,15 +56,14 @@ final class PadAppLinkUITests: XCTestCase {
     private func optOutThenCancel(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         pressLeadingLink(of: element("task-notes-formatted", in: app), in: app)
         let shown = element("app-link-address", in: app)
-        XCTAssertTrue(shown.waitForExistence(timeout: 10), "The link asks first", file: file, line: line)
-        XCTAssertEqual(shown.label, SampleAppLink.address, "The whole address is shown", file: file, line: line)
-
+        waitForScreen("The whole address is shown and the choice starts off", in: app, file: file, line: line) {
+            $0["app-link-address"]?.label == SampleAppLink.address
+                && $0["app-link-stop-asking"]?.value as? String == "0"
+        }
         let remember = element("app-link-stop-asking", in: app)
-        XCTAssertTrue(remember.waitForPresence(timeout: 5), file: file, line: line)
-        XCTAssertEqual(remember.value as? String, "0", "The choice starts off", file: file, line: line)
         // The row's middle is its label. Only the switch in it changes the choice.
         let control = remember.switches.firstMatch
-        guard waitForStableControl(control, "The switch can be tapped", in: app, file: file, line: line)
+        guard ready(control, "The switch can be tapped", in: app, file: file, line: line)
         else { return }
         control.tap()
         waitForScreen("The choice is on before cancelling", in: app, file: file, line: line) { screen in
@@ -98,7 +97,7 @@ final class PadAppLinkUITests: XCTestCase {
         scrollingTo target: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
         let account = app.buttons["account-button"].firstMatch
-        guard waitForStableControl(account, "The account button can be tapped", in: app, file: file, line: line)
+        guard ready(account, "The account button can be tapped", in: app, file: file, line: line)
         else { return }
         account.tap()
         XCTAssertTrue(
@@ -106,22 +105,46 @@ final class PadAppLinkUITests: XCTestCase {
             line: line)
         let page = app.buttons["settings-page-privacy"].firstMatch
         _ = page.waitForPresence(timeout: 3)
-        for _ in 0..<4 where !page.exists || !page.isHittable { app.swipeUp() }
-        guard waitForStableControl(page, "Settings lists Privacy", in: app, file: file, line: line) else { return }
+        for _ in 0..<4 {
+            if page.exists && page.isHittable { break }
+            app.swipeUp()
+        }
+        guard ready(page, "Settings lists Privacy", in: app, file: file, line: line) else { return }
         page.tap()
         XCTAssertTrue(
             element("settings-privacy-location", in: app).waitForExistence(timeout: 5), "Privacy opens", file: file,
             line: line)
-        for _ in 0..<6 where !target.exists || !target.isHittable { app.swipeUp() }
-        _ = waitForStableControl(target, "The apps for links are on screen", in: app, file: file, line: line)
+        for _ in 0..<6 {
+            if target.exists && target.isHittable { break }
+            app.swipeUp()
+        }
+        _ = ready(target, "The apps for links are on screen", in: app, file: file, line: line)
     }
 
     @MainActor
     private func closeSettings(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let close = app.buttons["settings-close"].firstMatch
-        guard waitForStableControl(close, "Settings can be closed", in: app, file: file, line: line) else { return }
+        guard ready(close, "Settings can be closed", in: app, file: file, line: line) else { return }
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 5), "Settings closes", file: file, line: line)
+    }
+
+    /// Read the frame and enabled state together. Query hit testing only once the sheet
+    /// has stopped moving, since each live attribute fetch traverses the iPad's full UI.
+    @MainActor
+    private func ready(
+        _ control: XCUIElement, _ description: String, in app: XCUIApplication,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        var previous: CGRect?
+        return waitUntil(description, in: app, file: file, line: line) {
+            guard let state = try? control.snapshot(), state.isEnabled, !state.frame.isEmpty else {
+                previous = nil
+                return false
+            }
+            defer { previous = state.frame }
+            return state.frame == previous && control.isHittable
+        }
     }
 
     @MainActor
