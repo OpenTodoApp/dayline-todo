@@ -237,12 +237,12 @@ enum BlockedTextDiscardCheck {
         }
     }
 
-    /// A shared edit whose intent a definite role downgrade revoked, in the same project with
+    /// A shared edit revoked by a role change or a server restore, in the same project with
     /// the same owner, `observation` now proving it, when:
     /// - `observation` is of `account.user`, well formed, made in the last
     ///   ``SharedIntentLedger/maximumObservationAge`` and exactly what the store applied;
     /// - it still lists the intent's project with the intent's owner and a known role
-    ///   (still downgraded, or granted again: a revoked intent never authorizes anew);
+    ///   (even an unchanged role cannot renew a revoked intent);
     /// - the ledger is this account's and holds, for exactly this op, an intent of origin
     ///   ``SharingOrigin/shared`` matching the op, revoked no earlier than it was recorded and
     ///   no later than `observation`; no other intent names the op or the task, and every

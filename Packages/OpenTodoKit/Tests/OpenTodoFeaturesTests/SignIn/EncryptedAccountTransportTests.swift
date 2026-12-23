@@ -522,9 +522,10 @@ struct EncryptedAccountTransportTests {
             refresh["memberships"] = [["projectId": "s", "role": role, "ownerId": ownerID]]
         }
         let json = String(decoding: try JSONSerialization.data(withJSONObject: refresh), as: UTF8.self)
-        wire.on(
-            "/api/v1/sync", Answer.json(200, json),
-            Answer.json(200, #"{"applied":1,"cursor":11,"serverTime":100,"ops":[],"generation":"original"}"#))
+        let followUp = scenario == "restored"
+            ? json
+            : #"{"applied":1,"cursor":11,"serverTime":100,"ops":[],"generation":"original"}"#
+        wire.on("/api/v1/sync", Answer.json(200, json), Answer.json(200, followUp))
         let engine = SyncEngine(store: database, transport: transport, configuration: .init(automaticSync: false))
         let report = await engine.sync()
         let sent = wire.requests(to: "/api/v1/sync")
@@ -541,7 +542,14 @@ struct EncryptedAccountTransportTests {
             #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
             #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
         } else {
-            #expect(sent.count == 1)
+            #expect(sent.count == (scenario == "restored" ? 2 : 1))
+            if scenario == "restored" {
+                let body = try #require(sent.last?.body)
+                let fresh = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+                #expect(fresh["cursor"] as? Int == 0)
+                #expect((fresh["ops"] as? [Any])?.isEmpty == true)
+                #expect(!String(decoding: body, as: UTF8.self).contains(title))
+            }
             #expect(report.opsSent == 0)
             #expect(try await database.pendingOps(.all, limit: nil).contains { $0.field == "title" })
         }

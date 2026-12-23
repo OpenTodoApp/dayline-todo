@@ -439,7 +439,9 @@ struct EncryptedRestoreReplayTests {
             #expect(await engine.sync().outcome == .transferPaused)
             #expect(server.requests.allSatisfy { $0.ops.isEmpty })
             #expect(server.registers.isEmpty)
-            #expect(try await device.store.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+            let ledger = try await device.store.read { try SharedIntentLedger.intents(for: Self.account, in: $0) }
+            #expect(ledger.map(\.opID) == [edit.rawValue])
+            #expect(ledger.first?.revokedAt != nil)
             let queued = try await queue(device.store)
             #expect(queued.filter { Self.shared.contains($0.entity) }.map(\.id) == [edit])
             #expect(queued.first { $0.id == edit }?.status == .pending)
