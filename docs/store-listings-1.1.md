@@ -340,18 +340,14 @@ Checked on 23 December 2026 against Apple's [app information](https://developer.
 
 ## Proposed screenshots
 
-Eight scenes to capture later. None exists yet, and this list is not evidence that a screen was checked. Capture each scene in English and German if both languages get their own set.
+For the comparison in [#33](https://github.com/OpenTodoApp/dayline-todo/issues/33), capture the same scene twice on each platform, once per language. The eight slots below are a plan. No candidate images have been captured.
 
-| # | Listing | Device | Scene | Invented content |
+| US English | German | Device | Scene | Fictional data |
 |---|---|---|---|---|
-| 1 | iOS | iPhone | Today as a list, light | “Renew passport” overdue, “Call the plumber about the dripping kitchen tap” today, “Pack the gym bag” under This Evening |
-| 2 | iOS | iPhone | Quick Add with recognized chips, dark | “Call the plumber tomorrow at 9 p1 #Home” |
-| 3 | iOS | iPhone | Ramble review before anything is added | A typed note with three errands and the suggestions the build really returns |
-| 4 | iOS | iPad | Sidebar, Upcoming and an open task side by side, landscape | “Dentist appointment” with a note and two subtasks |
-| 5 | iOS | iPad | Today as a timeline | Three timed tasks, two events from an invented calendar and a free slot |
-| 6 | iOS | Apple Watch | Lists with Inbox, Next 7 Days and a favorite project | The projects Home and Garden |
-| 7 | macOS | Mac | Main window with sidebar, Today and inspector, light | The tasks from scene 1 |
-| 8 | macOS | Mac | Quick Entry over another app, dark | “Water the plants every monday p3 #Garden” over an empty text document |
+| 1 | 2 | iPhone | Today as a list, light | “Renew passport” overdue, “Call the plumber about the dripping kitchen tap” today, “Pack the gym bag” this evening |
+| 3 | 4 | iPad | Today as a timeline with the sidebar, landscape | Three timed tasks, two events from an invented calendar and a free slot |
+| 5 | 6 | Apple Watch | Lists with Inbox, Next 7 Days and a favorite project | The projects Home and Garden |
+| 7 | 8 | Mac | Main window with sidebar, Today and inspector, light | Open “Dentist appointment” with a note and two subtasks |
 
 - Use the selected 1.1 build with a disposable account and server. Enter the invented tasks from [`Fixtures.swift`](../Packages/OpenTodoKit/Sources/OpenTodoFixtures/Fixtures.swift), which has them in both languages. Widgets, the Watch and Quick Entry don't follow the demo data.
 - Leave out the demo's “Caschys Blog” project, because it names a real site. Show no real names, addresses, calendars, server addresses, tokens or notifications from other apps.
