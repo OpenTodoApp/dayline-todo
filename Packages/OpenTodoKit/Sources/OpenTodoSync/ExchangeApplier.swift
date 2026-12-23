@@ -166,7 +166,10 @@ enum ExchangeApplier {
         }
 
         // Purges: the markers, plus what the server purges with them, plus projects that
-        // left `memberships`.
+        // left `memberships`. Ops of such a project in this answer go too: after a restore
+        // they can be what a device of this account sent back, and they lack what this device
+        // wrote, so they neither prove access nor make the project whole
+        // (docs/shared-project-restore-warning.md, "When the account owns the project").
         var purged = response.purged.map { EntityRef(kind: EntityKind(rawValue: $0.entity), id: $0.entityId) }
         var purgedProjects = Set(purged.filter { $0.kind == .project }.map(\.id))
         if let memberships = response.memberships {
