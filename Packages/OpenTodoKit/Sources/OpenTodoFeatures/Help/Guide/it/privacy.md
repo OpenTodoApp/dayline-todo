@@ -39,4 +39,6 @@ Per impostazione predefinita, Dayline riconosce date, priorità e progetti su qu
 - **Segnala un problema** apre GitHub nel browser con la versione dell’app, il tipo di dispositivo e la versione del sistema già compilati.
 - **Copia diagnostica** copia dettagli tecnici da incollare tu stesso. Non contengono testo delle attività, token né l’indirizzo del server.
 
+I link ad altre app nelle note, nei commenti e nell’origine delle attività si aprono solo se hai consentito l’app. L’elenco **Link ad altre app** in **Impostazioni** › **Privacy** all’inizio è vuoto e si sincronizza con il tuo account. Prima di aprire un link, Dayline mostra l’indirizzo completo e ti chiede conferma. Puoi disattivare questa richiesta per un’app su questo dispositivo. Per ricevere di nuovo la richiesta, attiva **Chiedi prima di aprire su questo dispositivo**. Se rimuovi un’app dall’elenco, i suoi link tornano a essere testo su tutti i tuoi dispositivi.
+
 Trovi lo stesso riepilogo in **Impostazioni** › **Privacy**, con un link all’[informativa sulla privacy](https://dayline-todo.app/privacy). Questo aiuto fa parte dell’app e funziona senza connessione.

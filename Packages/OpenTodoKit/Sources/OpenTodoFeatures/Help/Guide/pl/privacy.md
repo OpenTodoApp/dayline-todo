@@ -39,4 +39,6 @@ Domyślnie Dayline rozpoznaje daty, priorytety i projekty na tym urządzeniu. Je
 - **Zgłoś problem** otwiera GitHub w przeglądarce z uzupełnioną wersją aplikacji, rodzajem urządzenia i wersją systemu.
 - **Kopiuj diagnostykę** kopiuje szczegóły techniczne do wklejenia. Nie zawierają one tekstu zadań, tokenów ani adresu serwera.
 
+Linki do innych aplikacji w notatkach, komentarzach i źródłach zadań otwierają się tylko wtedy, gdy zezwolisz na daną aplikację. Lista **Linki do innych aplikacji** w sekcji **Ustawienia** › **Prywatność** jest początkowo pusta i synchronizuje się z Twoim kontem. Przed otwarciem linku Dayline pokazuje pełny adres i prosi o potwierdzenie. Możesz wyłączyć to pytanie dla danej aplikacji na tym urządzeniu. Aby Dayline znów pytał, włącz **Pytaj przed otwarciem na tym urządzeniu**. Po usunięciu aplikacji z listy jej linki znów stają się tekstem na wszystkich Twoich urządzeniach.
+
 To samo podsumowanie znajdziesz w sekcji **Ustawienia** › **Prywatność**, z łączem do [polityki prywatności](https://dayline-todo.app/privacy). Ta pomoc jest częścią aplikacji i działa bez połączenia.

@@ -39,4 +39,6 @@ Dayline erkennt Daten, Prioritäten und Projekte standardmäßig auf diesem Ger�
 - **Problem melden** öffnet GitHub in deinem Browser. App-Version, Art des Geräts und Systemversion sind schon eingetragen.
 - **Diagnosedaten kopieren** kopiert technische Angaben, die du selbst einfügst. Sie enthalten keinen Aufgabentext, keine Tokens und keine Serveradresse.
 
+Links zu anderen Apps in Notizen, Kommentaren und der Herkunft einer Aufgabe öffnen sich nur, wenn du die App erlaubt hast. Die Liste **Links zu anderen Apps** unter **Einstellungen** › **Datenschutz** ist anfangs leer und wird mit deinem Konto synchronisiert. Bevor sich ein Link öffnet, zeigt Dayline die vollständige Adresse und fragt nach. Diese Nachfrage kannst du für eine App auf diesem Gerät ausschalten. Soll Dayline wieder fragen, schalte **Auf diesem Gerät vor dem Öffnen fragen** ein. Entfernst du eine App aus der Liste, werden ihre Links auf allen deinen Geräten wieder zu Text.
+
 Dieselbe Übersicht findest du unter **Einstellungen** › **Datenschutz**, mit einem Link zur [Datenschutzerklärung](https://dayline-todo.app/privacy). Diese Hilfe ist Teil der App und funktioniert ohne Verbindung.

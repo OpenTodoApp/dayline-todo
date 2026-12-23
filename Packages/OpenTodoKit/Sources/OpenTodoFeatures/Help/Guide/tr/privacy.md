@@ -39,4 +39,6 @@ Dayline tarihleri, öncelikleri ve projeleri varsayılan olarak bu aygıtta tan�
 - **Sorun Bildir**, uygulama sürümü, aygıt türü ve sistem sürümü doldurulmuş olarak tarayıcınızda GitHub’ı açar.
 - **Tanılamayı Kopyala**, yapıştırmanız için teknik ayrıntıları kopyalar. Bunlarda görev metni, belirteç ya da sunucu adresi yoktur.
 
+Notlarda, yorumlarda ve görev kaynaklarında diğer uygulamalara giden bağlantılar yalnızca uygulamaya izin verdiyseniz açılır. **Ayarlar** › **Gizlilik** altındaki **Diğer Uygulamalara Bağlantılar** listesi başlangıçta boştur ve hesabınızla eşzamanlanır. Dayline bir bağlantıyı açmadan önce tam adresini gösterir ve size sorar. Bu soruyu bir uygulama için bu aygıtta kapatabilirsiniz. Dayline’ın yeniden sorması için **Bu aygıtta açmadan önce sor** seçeneğini açın. Bir uygulamayı listeden kaldırırsanız bağlantıları tüm aygıtlarınızda yeniden metne dönüşür.
+
 Aynı genel bakışı **Ayarlar** › **Gizlilik** altında, [gizlilik politikasına](https://dayline-todo.app/privacy) bir bağlantıyla birlikte bulursunuz. Bu yardım uygulamanın bir parçasıdır ve bağlantı olmadan çalışır.

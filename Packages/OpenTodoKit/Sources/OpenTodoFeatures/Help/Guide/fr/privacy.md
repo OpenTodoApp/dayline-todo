@@ -39,4 +39,6 @@ Par défaut, Dayline reconnaît les dates, priorités et projets sur cet apparei
 - **Signaler un problème** ouvre GitHub dans votre navigateur, avec la version de l’app, le type d’appareil et la version du système déjà remplis.
 - **Copier les diagnostics** copie des informations techniques à coller vous-même. Elles ne contiennent ni texte de tâche, ni jeton, ni adresse de serveur.
 
+Les liens vers d’autres apps dans les notes, les commentaires et l’origine des tâches ne s’ouvrent que si vous avez autorisé l’app. La liste **Liens vers d’autres apps**, dans **Réglages** › **Confidentialité**, est vide au départ et se synchronise avec votre compte. Avant d’ouvrir un lien, Dayline affiche son adresse complète et vous demande confirmation. Vous pouvez désactiver cette demande pour une app sur cet appareil. Pour que Dayline demande à nouveau, activez **Demander avant d’ouvrir sur cet appareil**. Si vous retirez une app de la liste, ses liens redeviennent du texte sur tous vos appareils.
+
 Vous trouvez le même aperçu dans **Réglages** › **Confidentialité**, avec un lien vers la [politique de confidentialité](https://dayline-todo.app/privacy). Cette aide fait partie de l’app et fonctionne sans connexion.

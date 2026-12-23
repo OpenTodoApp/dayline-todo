@@ -39,4 +39,6 @@ By default, Dayline recognises dates, priorities and projects on this device. If
 - **Report a Problem** opens GitHub in your browser with the app version, kind of device and system version filled in.
 - **Copy Diagnostics** copies technical details for you to paste. They contain no task text, tokens or server address.
 
+Links to other apps in notes, comments and task origins open only if you have allowed the app. The list **Links to Other Apps** under **Settings** › **Privacy** is empty at first and syncs with your account. Before a link opens, Dayline shows its full address and asks you. You can turn this question off for an app on this device. To be asked again, turn on **Ask before opening on this device**. If you remove an app from the list, its links become text again on all your devices.
+
 You find the same overview under **Settings** › **Privacy**, with a link to the [privacy policy](https://dayline-todo.app/privacy). This help is part of the app and works without a connection.

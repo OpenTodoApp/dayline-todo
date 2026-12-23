@@ -39,4 +39,6 @@ Standaard herkent Dayline datums, prioriteiten en projecten op dit apparaat. Heb
 - **Meld een probleem** opent GitHub in je browser, met de appversie, het soort apparaat en de systeemversie al ingevuld.
 - **Kopieer diagnostiek** kopieert technische gegevens zodat je ze kunt plakken. Ze bevatten geen taaktekst, tokens of serveradres.
 
+Links naar andere apps in notities, reacties en de herkomst van taken worden alleen geopend als je de app hebt toegestaan. De lijst **Links naar andere apps** onder **Instellingen** › **Privacy** is in het begin leeg en wordt gesynchroniseerd met je account. Voordat een link wordt geopend, toont Dayline het volledige adres en vraagt het je om bevestiging. Je kunt die vraag voor een app op dit apparaat uitschakelen. Wil je dat Dayline het weer vraagt, schakel dan **Vraag eerst voordat links op dit apparaat worden geopend** in. Verwijder je een app uit de lijst, dan worden de links ervan weer tekst op al je apparaten.
+
 Hetzelfde overzicht vind je onder **Instellingen** › **Privacy**, met een link naar het [privacybeleid](https://dayline-todo.app/privacy). Deze help is onderdeel van de app en werkt zonder verbinding.

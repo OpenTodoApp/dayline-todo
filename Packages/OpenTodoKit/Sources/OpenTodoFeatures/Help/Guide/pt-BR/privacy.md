@@ -39,4 +39,6 @@ Por padrão, o Dayline reconhece datas, prioridades e projetos neste dispositivo
 - **Relatar um Problema** abre o GitHub no navegador com a versão do app, o tipo de dispositivo e a versão do sistema já preenchidos.
 - **Copiar Diagnóstico** copia detalhes técnicos para você colar. Eles não contêm texto de tarefas, tokens nem o endereço do servidor.
 
+Links para outros apps em notas, comentários e na origem das tarefas só abrem se você tiver permitido o app. A lista **Links para Outros Apps**, em **Ajustes** › **Privacidade**, começa vazia e é sincronizada com a sua conta. Antes de abrir um link, o Dayline mostra o endereço completo e pergunta a você. Você pode desativar essa pergunta para um app neste dispositivo. Para que o Dayline volte a perguntar, ative **Perguntar antes de abrir neste dispositivo**. Se você remover um app da lista, os links dele voltam a ser texto em todos os seus dispositivos.
+
 Você encontra o mesmo resumo em **Ajustes** › **Privacidade**, com um link para a [política de privacidade](https://dayline-todo.app/privacy). Esta ajuda faz parte do app e funciona sem conexão.
