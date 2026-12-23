@@ -28,7 +28,8 @@ final class MacAppLinkUITests: XCTestCase {
         assertAsksBeforeOpening("A new app asks before opening", in: app)
         closeSettings(in: app)
 
-        if !row.isHittable { moveClearOfSystemAlert(app.windows.firstMatch, in: app) }
+        // The row may be clear while the inspector or the confirmation sheet is covered.
+        moveClearOfSystemAlert(app.windows.firstMatch, in: app)
         row.click()
         let title = element("task-title-field", in: app)
         waitForValue(

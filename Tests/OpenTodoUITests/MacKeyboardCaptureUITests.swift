@@ -277,6 +277,7 @@ final class MacKeyboardCaptureUITests: XCTestCase {
                 "AppleLanguages": "(\(language.code))",
                 "AppleLocale": language.locale,
                 "NSAutomaticSpellingCorrectionEnabled": "NO",
+                "OpenTodoResetSettings": "YES",
                 "OpenTodoResetQuickAddDraft": "YES",
                 "startPage.account:switch-qa-Alpha": "today",
                 "startPage.account:switch-qa-Beta": "today",
