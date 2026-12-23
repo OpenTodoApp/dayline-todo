@@ -318,6 +318,12 @@ public final class ReminderTaskRouter {
 ///   unlock after a restart, when the account list cannot be read. The button then does
 ///   nothing (``ReminderResponseOutcome/Ignored/accountUnavailable``) instead of waiting
 ///   until the system ends the app.
+/// - **Another connected account** (issue #60): its data can't be used while the account list
+///   can't be read or while an account opens, closes or signs out. A response waits for that
+///   too, then for the switch or for its own account's database. All of this shares one
+///   ``accountWait``. After every change it is checked again whether the notification's account
+///   is still connected and which one is open. A response whose time is up never acts later, and
+///   one of an account that is not connected any more doesn't wait.
 /// - **Encrypted account** (issue #81): while ``followLocked(_:isDecided:)`` names it, nothing
 ///   of it is read or written. Open remembers the task until the unlock. A snooze only moves
 ///   the notification, which the first plan after the unlock checks. Complete says in a
@@ -332,7 +338,10 @@ public final class ReminderResponseHandler {
         guard let backgroundOwner else { return true }
         return connectedSession?.connectedReminderAccounts.contains(backgroundOwner) == true
     }
-    /// How long a response waits for the app to say which account is open (finding B-4).
+    /// The time of a background button's handler, shared with the one that made it. Until the
+    /// button acts, that one decides what happens when its account can't be used.
+    private var ownerWait: ResponseWait?
+    /// How long a response waits in all until its account can be used (finding B-4).
     /// The system gives a background button about 30 seconds; the rest is for the
     /// completion, its sync run and a follow-up.
     public static let accountWait: Duration = .seconds(10)
@@ -358,7 +367,7 @@ public final class ReminderResponseHandler {
     /// Counts the changes of ``account``: an account closed and opened again is another
     /// opening, with another repository.
     private var opening = 0
-    private var waitingForAccount: [UUID: CheckedContinuation<Void, Never>] = [:]
+    private var waitingForAccount: [UUID: @MainActor @Sendable () -> Void] = [:]
     /// The snoozes whose task is being read, in the order of their buttons.
     private var snoozeLookups: [(id: UUID, answer: CheckedContinuation<SnoozeLookup, Never>)] = []
     private let center: any ReminderNotificationCenter
@@ -459,7 +468,7 @@ public final class ReminderResponseHandler {
         isAccountKnown = true
         let waiting = waitingForAccount.values
         waitingForAccount = [:]
-        for continuation in waiting { continuation.resume() }
+        for resume in waiting { resume() }
     }
 
     private func removeFollowUps() {
@@ -484,27 +493,32 @@ public final class ReminderResponseHandler {
         let tappedAt = now()
         let tappedCalendar = calendar
         let snoozedUntil = response.action.snooze?.fireDate(after: tappedAt, calendar: tappedCalendar)
-        if backgroundOwner == nil, let session = connectedSession, let owner = request.accountID,
-            owner != session.account?.id
-        {
-            guard session.connectedReminderAccounts.contains(owner) else { return .ignored(.otherAccount) }
+        let wait = ownerWait ?? ResponseWait(sleep: sleep)
+        defer { wait.finish() }
+        if backgroundOwner != nil {
+            // The time ran out while its account was opened: whoever waited has answered already.
+            guard wait.finish() else { return .ignored(.accountUnavailable) }
+        } else if let session = connectedSession, let owner = request.accountID {
             if response.action.opensApp {
-                // Use the ordinary switch, including the unsaved-draft and extension checks.
-                // The new repository (or its unlock gate) must be followed before routing.
-                guard await openServer(owner, in: session) else { return .ignored(.accountUnavailable) }
+                if let refusal = await open(owner, in: session, within: wait) { return .ignored(refusal) }
             } else {
                 // Background buttons never change the window's account. A separate handler
                 // keeps its lookups, generation and callbacks tied to the original owner.
-                let handler = ReminderResponseHandler(
-                    center: center, serialized: serialized, reschedule: reschedule,
-                    followUps: followUps, showsTitles: showsTitles, now: { tappedAt },
-                    calendar: tappedCalendar, sleep: sleep)
-                handler.connectedSession = session
-                handler.backgroundOwner = owner
-                return await session.handleInactiveReminder(response, owner: owner, with: handler)
+                let outcome = await handleInactive(response, of: owner, in: session, within: wait) { ownerWait in
+                    let handler = ReminderResponseHandler(
+                        center: center, serialized: serialized, reschedule: reschedule,
+                        followUps: followUps, showsTitles: showsTitles, now: { tappedAt },
+                        calendar: tappedCalendar, sleep: sleep)
+                    handler.connectedSession = session
+                    handler.backgroundOwner = owner
+                    handler.ownerWait = ownerWait
+                    return handler
+                }
+                if let outcome { return outcome }
             }
         }
-        let isKnown = await accountIsKnown()
+        let isKnown = await accountIsKnown(within: wait)
+        wait.finish()
         if let lockedAccount {
             guard request.accountID == lockedAccount else { return .ignored(.otherAccount) }
             return await handleLocked(response.action, of: request, account: lockedAccount, snoozedUntil: snoozedUntil)
@@ -535,14 +549,16 @@ public final class ReminderResponseHandler {
     }
 
     /// A background button of `account`, which is connected but not open and can't be used now
-    /// (issue #60): it needs a new sign-in, it never said whether it is encrypted, an account
-    /// opens or closes at the moment, or its database can't be opened. Nothing of it is read or
+    /// (issue #60): it needs a new sign-in, it never said whether it is encrypted, its database
+    /// can't be opened, or all that was not ready within ``accountWait``. Nothing of it is read or
     /// written, but the system has taken the notification away: a snooze still comes back, without
     /// a title, and is checked by the next plan that can read the account. Complete says that
     /// nothing was completed.
     func handleUnavailable(
         _ response: ReminderNotificationResponse, of account: AccountID
     ) async -> ReminderResponseOutcome {
+        // Whoever made this handler looks first whether it helps to wait (``ownerWait``).
+        guard ownerWait == nil else { return .ignored(.accountUnavailable) }
         lockedReason = .accountUnavailable
         followLocked(account, isDecided: true)
         return await handle(response)
@@ -622,13 +638,103 @@ public final class ReminderResponseHandler {
         }
     }
 
-    private func openServer(_ owner: AccountID, in session: AccountSession) async -> Bool {
+    /// Whether `session` can't say yet how a response of `owner` is to be handled: the account
+    /// list can't be read, or an account opens, closes or signs out.
+    /// - Parameter opens: `owner` is to be opened, which has to wait for any other change. In the
+    ///   background only an ordinary account has something to wait for: another one can't be used
+    ///   while it is not open.
+    private static func isUndecided(_ owner: AccountID, in session: AccountSession, opens: Bool) -> Bool {
+        if session.isWaitingForAccountStore { return true }
         guard session.connectedReminderAccounts.contains(owner) else { return false }
-        do {
-            try await session.switchServer(to: owner)
-            await session.waitUntilOpened()
-        } catch { return false }
-        return session.account?.id == owner
+        if owner == session.account?.id { return session.isOpeningDatabase || session.isChangingServer }
+        guard session.isOpeningDatabase || session.isChangingServer || session.isInTransition else { return false }
+        return opens
+            || session.enrolledAccounts.contains {
+                $0.id == owner && $0.status == .active && $0.account.encryptionEnabled == false
+            }
+    }
+
+    /// Waits while ``isUndecided(_:in:opens:)``; `false` once the time is up. The owner has to be
+    /// checked after it: it may have been opened or signed out meanwhile.
+    private func settle(
+        _ owner: AccountID, in session: AccountSession, opens: Bool, within wait: ResponseWait
+    ) async -> Bool {
+        while Self.isUndecided(owner, in: session, opens: opens) {
+            let isInTime = await wait.wait { resume in
+                withObservationTracking {
+                    // The problem says when the account list can be read after all.
+                    _ = (session.account, session.enrolledAccounts, session.storageProblem)
+                    _ = (session.isOpeningDatabase, session.isChangingServer, session.isInTransition)
+                } onChange: {
+                    // Called before the change; the task runs after it.
+                    Task { @MainActor in resume() }
+                }
+            }
+            guard isInTime else { return false }
+        }
+        return true
+    }
+
+    /// Opens `owner` with the ordinary switch, which checks for unsaved drafts and for what the
+    /// extensions saved. Its new repository (or its unlock gate) is followed before this returns.
+    /// - Returns: why `owner` is not open, or `nil`.
+    private func open(
+        _ owner: AccountID, in session: AccountSession, within wait: ResponseWait
+    ) async -> ReminderResponseOutcome.Ignored? {
+        guard await settle(owner, in: session, opens: true, within: wait) else { return .accountUnavailable }
+        guard session.connectedReminderAccounts.contains(owner) else { return .otherAccount }
+        guard owner != session.account?.id else { return nil }
+        let switching = Task { try await session.switchServer(to: owner) }
+        let isInTime = await wait.wait { resume in
+            Task {
+                _ = await switching.result
+                resume()
+            }
+        }
+        guard isInTime else {
+            // Before the open account has closed, this takes the switch back.
+            switching.cancel()
+            return .accountUnavailable
+        }
+        guard await settle(owner, in: session, opens: true, within: wait) else { return .accountUnavailable }
+        guard session.connectedReminderAccounts.contains(owner) else { return .otherAccount }
+        return owner == session.account?.id ? nil : .accountUnavailable
+    }
+
+    /// A background button of `owner`, on its own repository while it is not open.
+    /// - Parameter makeHandler: makes the handler for `owner`, with the time it shares.
+    /// - Returns: `nil` when `owner` is the open account.
+    private func handleInactive(
+        _ response: ReminderNotificationResponse, of owner: AccountID, in session: AccountSession,
+        within wait: ResponseWait, makeHandler: (ResponseWait?) -> ReminderResponseHandler
+    ) async -> ReminderResponseOutcome? {
+        while await settle(owner, in: session, opens: false, within: wait) {
+            guard session.connectedReminderAccounts.contains(owner) else { return .ignored(.otherAccount) }
+            let open = session.account?.id
+            guard owner != open else { return nil }
+            let handler = makeHandler(wait)
+            let handling = Task { await session.handleInactiveReminder(response, owner: owner, with: handler) }
+            let isInTime = await wait.wait { resume in
+                Task {
+                    _ = await handling.value
+                    resume()
+                }
+            }
+            guard isInTime else {
+                handling.cancel()
+                break
+            }
+            if wait.isActing { return await handling.value }
+            // Nothing was done yet. Look again if an account opened, closed or signed out meanwhile.
+            guard session.account?.id != open || Self.isUndecided(owner, in: session, opens: false) else { break }
+        }
+        // Too late, or `owner` can't be used. An account list that can't be read says nothing
+        // about it, and an open account that is not ready gets nothing either.
+        guard !session.isWaitingForAccountStore, owner != session.account?.id else {
+            return .ignored(.accountUnavailable)
+        }
+        guard session.connectedReminderAccounts.contains(owner) else { return .ignored(.otherAccount) }
+        return await makeHandler(nil).handleUnavailable(response, of: owner)
     }
 
     /// A tap on a follow-up (``ReminderFollowUpRequest``), or its Open: opens its task through
@@ -643,10 +749,14 @@ public final class ReminderResponseHandler {
         }
         let owner = AccountNotificationIdentifier.owner(
             target.accountID, of: identifier, prefix: ReminderFollowUpRequest.identifierPrefix)
-        if let owner, let session = connectedSession, owner != session.account?.id {
-            guard await openServer(owner, in: session) else { return .ignored(.accountUnavailable) }
+        let wait = ResponseWait(sleep: sleep)
+        defer { wait.finish() }
+        if let owner, let session = connectedSession,
+            let refusal = await open(owner, in: session, within: wait)
+        {
+            return .ignored(refusal)
         }
-        return await openTask(target.taskID, of: owner)
+        return await openTask(target.taskID, of: owner, within: wait)
     }
 
     /// Shows `followUp` (when there is one) while `account` is still open. Used for Done on
@@ -671,7 +781,7 @@ public final class ReminderResponseHandler {
         }
         let owner = AccountNotificationIdentifier.owner(
             accountID, of: identifier, prefix: LocationNotificationRequest.identifierPrefix)
-        return await openTask(taskID, of: owner)
+        return await openTask(taskID, of: owner, within: ResponseWait(sleep: sleep))
     }
 
     /// A tap on a team notification (issue #159, ``TeamNotificationRequest``): opens its
@@ -683,14 +793,17 @@ public final class ReminderResponseHandler {
         guard TeamNotificationRequest.isTeamIdentifier(identifier), let taskID else { return .ignored(.notReminder) }
         let owner = AccountNotificationIdentifier.owner(
             accountID, of: identifier, prefix: TeamNotificationRequest.identifierPrefix)
-        return await openTask(taskID, of: owner)
+        return await openTask(taskID, of: owner, within: ResponseWait(sleep: sleep))
     }
 
     // MARK: - Private
 
     /// Shows `taskID` while `owner` is the open account, or once it is unlocked.
-    private func openTask(_ taskID: TaskID, of owner: AccountID?) async -> ReminderResponseOutcome {
-        let isKnown = await accountIsKnown()
+    private func openTask(
+        _ taskID: TaskID, of owner: AccountID?, within wait: ResponseWait
+    ) async -> ReminderResponseOutcome {
+        let isKnown = await accountIsKnown(within: wait)
+        wait.finish()
         if let lockedAccount {
             guard owner == lockedAccount else { return .ignored(.otherAccount) }
             opensAfterUnlock = TaskRef(taskID, owner: .account(lockedAccount))
@@ -703,30 +816,16 @@ public final class ReminderResponseHandler {
         return .opened(taskID)
     }
 
-    /// Waits until the app has said which account is open (``follow(_:account:sync:)``), at
-    /// most ``accountWait``; `false` when it did not say in time. Each wait is resumed once:
-    /// by `follow`, or by its timer, whichever comes first takes it out of the list.
-    private func accountIsKnown() async -> Bool {
-        guard !isAccountKnown else { return true }
+    /// Waits until the app has said which account is open (``follow(_:account:sync:)``); `false`
+    /// when it did not say in time.
+    private func accountIsKnown(within wait: ResponseWait) async -> Bool {
         let id = UUID()
-        let sleep = sleep
-        // The sleep itself runs off the main actor (a nonisolated closure); only ending the
-        // wait comes back to it.
-        let timer = Task { [weak self] in
-            guard (try? await sleep(Self.accountWait)) != nil else { return }
-            self?.stopWaiting(id)
+        while !isAccountKnown {
+            let isInTime = await wait.wait { waitingForAccount[id] = $0 }
+            waitingForAccount[id] = nil
+            guard isInTime else { break }
         }
-        // Registered before the timer can run: both run on the main actor, and this does
-        // not suspend before the continuation is in the list.
-        await withCheckedContinuation { continuation in
-            waitingForAccount[id] = continuation
-        }
-        timer.cancel()
         return isAccountKnown
-    }
-
-    private func stopWaiting(_ id: UUID) {
-        waitingForAccount.removeValue(forKey: id)?.resume()
     }
 
     /// The outcome, and the task as stored when the button was used (for the follow-up).
@@ -971,6 +1070,70 @@ public final class ReminderResponseHandler {
     private static func first<Element: Sendable>(_ stream: AsyncStream<Element>) async -> Element? {
         for await element in stream { return element }
         return nil
+    }
+}
+
+/// The time one response has for everything that has to happen before it acts: the account list is
+/// read, a database opens, a switch or a sign-out ends. ``ReminderResponseHandler/accountWait`` in
+/// all, from its first wait on.
+@MainActor
+private final class ResponseWait {
+    private enum State {
+        case waiting
+        case acting
+        case over
+    }
+
+    private var state = State.waiting
+    private var timer: Task<Void, Never>?
+    private var waiting: [UUID: CheckedContinuation<Void, Never>] = [:]
+    private let sleep: @Sendable (Duration) async throws -> Void
+
+    init(sleep: @escaping @Sendable (Duration) async throws -> Void) {
+        self.sleep = sleep
+    }
+
+    /// Everything the response needed was there in time.
+    var isActing: Bool { state == .acting }
+
+    /// Returns when what `start` got is called, or when the time is up.
+    /// - Returns: `false` once the time is up. Then nothing may be done for the response any more.
+    func wait(_ start: (@escaping @MainActor @Sendable () -> Void) -> Void) async -> Bool {
+        guard state == .waiting else { return false }
+        if timer == nil {
+            let sleep = sleep
+            // The sleep itself runs off the main actor (a nonisolated closure); only ending the
+            // waits comes back to it.
+            timer = Task { [weak self] in
+                guard (try? await sleep(ReminderResponseHandler.accountWait)) != nil else { return }
+                self?.timeIsUp()
+            }
+        }
+        let id = UUID()
+        // In the list before anything can end the wait: that happens on the main actor, and
+        // nothing suspends in between. Whoever takes it out of the list resumes it, so only once.
+        await withCheckedContinuation { continuation in
+            waiting[id] = continuation
+            start { [weak self] in self?.waiting.removeValue(forKey: id)?.resume() }
+        }
+        return state != .over
+    }
+
+    /// Ends the time: the response acts now, however long that takes, or it is answered.
+    /// - Returns: `false` when the time was up before.
+    @discardableResult
+    func finish() -> Bool {
+        if state == .waiting { state = .acting }
+        timer?.cancel()
+        return state == .acting
+    }
+
+    private func timeIsUp() {
+        guard state == .waiting else { return }
+        state = .over
+        let waiting = waiting.values
+        self.waiting = [:]
+        for continuation in waiting { continuation.resume() }
     }
 }
 
