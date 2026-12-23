@@ -79,13 +79,23 @@ Timed reminders and snoozes from all connected accounts share one device budget.
 
 - **Open** and **Move to Tomorrow** go through the ordinary account switch first. If unsaved work prevents the switch, the app cannot open the task or move it. An encrypted account must be unlocked before its task can appear.
 - **Complete** and the snooze buttons run for the notification’s owner without changing the open window. Equal task IDs on two servers are independent.
-- Signing out removes that account’s notifications. An account needing a new sign-in is ineligible for background reminder sync. An inactive encrypted account stays locked.
+- Signing out removes that account’s notifications. An inactive encrypted account stays locked.
+- If an account can’t be used at the moment, nothing of it is read, written or sent:
+
+| Account that is not open | Its scheduled notifications | Complete | Snooze |
+| --- | --- | --- | --- |
+| Cloudflare Access session ended | Stay. The session comes and goes | A follow-up says that the account can’t be used right now | Comes back without a title |
+| Token rejected | Removed. The profile may be another one now | Nothing happens | Nothing happens |
+| Never said whether it is encrypted, or its database can’t be opened | Stay | The same follow-up | Comes back without a title |
+| Encrypted | Only those that name nothing stay | The follow-up for a locked account | Comes back without a title |
+
+If the open account’s database can’t be opened at launch, the other accounts are still planned. The open account’s own notifications stay as they are until its database opens.
 
 ### How other accounts refresh
 
-With reminders enabled and system permission granted, Dayline refreshes other eligible accounts when the app becomes active and during the five-minute poll. On Mac it also refreshes on wake. On iPhone and iPad the system decides when to grant background time. There is no guarantee of a refresh before an alert fires. An offline device can still show a reminder for a task changed elsewhere.
+With reminders enabled and system permission granted, Dayline refreshes other eligible accounts when the app becomes active and during the five-minute poll. Without reminders it contacts only those with changes that wait to be sent, for example a task from Siri or the share sheet. On Mac it also refreshes on wake. On iPhone and iPad the system decides when to grant background time. There is no guarantee of a refresh before an alert fires. An offline device can still show a reminder for a task changed elsewhere.
 
-An inactive ordinary account uses its own database, credentials and sync engine. Its profile must still identify the same user and allow ordinary sync before an exchange. An exchange may also send that account’s queued edits. Account changes close these connections before opening the new foreground repository. Planning from local data alone requires no request. No background job opens an encrypted account’s data or retrieves its unlock key.
+An inactive ordinary account uses its own database, credentials and sync engine. Its profile must still identify the same user and allow ordinary sync before an exchange. An exchange may also send that account’s queued edits. Account changes close these connections before opening the new foreground repository. A button’s change that was already accepted is stored first; a request to a server is cancelled, not waited for. Planning from local data alone requires no request. No background job opens an encrypted account’s data or retrieves its unlock key.
 
 ### After a restart
 
