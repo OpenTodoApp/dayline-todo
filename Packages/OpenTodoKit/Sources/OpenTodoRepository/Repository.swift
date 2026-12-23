@@ -481,8 +481,8 @@ public protocol Repository: Sendable {
     /// default implementation does nothing.
     func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async
 
-    /// The notice that Dayline stopped a move between two shared projects, so the task may be
-    /// in both (issue #81); `nil` for none. Kept in the account that made the move, also over a
+    /// An incomplete move or Undo may leave a task in both shared projects or one in the
+    /// Trash (issue #81). Kept in the account that made the move, also over a
     /// relaunch, until it is dismissed. Yields the current value right away and again whenever
     /// it changes, without repeats. The default implementation yields none once.
     func stoppedMoveNotice() -> AsyncStream<StoppedMoveNotice?>

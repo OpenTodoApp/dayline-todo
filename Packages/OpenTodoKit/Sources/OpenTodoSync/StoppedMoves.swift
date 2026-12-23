@@ -2,13 +2,9 @@ import Foundation
 import OpenTodoModel
 import OpenTodoPersistence
 
-/// Moves between two shared projects of an encrypted account that Dayline stopped by itself:
-/// the deletions that end the move, or its undo, were queued and then taken back unsent
-/// (issue #81). The move looked finished until then, so the app says that the task may be in
-/// both projects.
-///
-/// Also a move whose copies may have arrived when the destination was lost or got another owner:
-/// they stay queued without being sent again (``RevokedMoveCopies``).
+/// Issue #81. The user needs to check both projects and the Trash after a move or Undo.
+/// Dayline may have withdrawn an unsent deletion, withheld a change after an owner
+/// transfer or lost the answer to a request that no longer has approval.
 ///
 /// Kept in `sync_meta` of the account's own store until the user dismisses it, also over a
 /// relaunch: only the notice's ID, never which tasks or projects, or how many.

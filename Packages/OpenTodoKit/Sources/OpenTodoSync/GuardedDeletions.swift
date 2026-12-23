@@ -19,6 +19,9 @@ package final class SyncSubmission: Sendable {
 
     var wasSubmitted: Bool { started.withLock { $0 } }
 
+    /// The last session check failed inside the body validator, before the client could send.
+    package func stoppedBeforeSending() { started.withLock { $0 = false } }
+
     package func submit() async throws {
         try Task.checkCancellation()
         if guardedDeletion { try await check() }
@@ -60,8 +63,9 @@ package protocol SubmissionCheckingTransport: MembershipAwareTransport {
 /// **Only what was never submitted.** A pull never returns this device's own ops, so a deletion
 /// that may have reached the server is never cancelled: this device would not learn that it was
 /// stored. Attempts don't tell the two apart, because the engine counts one before the encrypted
-/// transport has checked the request. The unit therefore keeps its own ``Phase``. Without an answer
-/// the unit ends, and its ops stay queued and are sent again like any others.
+/// transport has checked the request. After a lost answer the same IDs can be retried only
+/// after another pull and comparison. A stale uncertain request loses approval and remains
+/// queued for review. It can neither erase a new edit nor silently reverse a confirmed deletion.
 package enum GuardedDeletions {
     /// The `sync_meta` key.
     static let key = "guarded_deletions"
@@ -91,6 +95,10 @@ package enum GuardedDeletions {
         /// ``GuardedDeletions/digest(of:in:)``, never a value itself.
         var digest: String
         var phase = Phase.waiting
+        /// A previous submission has no answer. A refusal of a retry cannot disprove it.
+        var uncertain: Bool?
+        var keptProject: ProjectID?
+        var keptOwner: String?
 
         /// The ops that still wait for a verdict of the server.
         func queued(in tx: any LocalStoreTransaction) throws -> [PendingOp] {
@@ -119,7 +127,13 @@ package enum GuardedDeletions {
                     && $0.status.isSendable && SharedIntentLedger.isTombstone($0.value)
             }), try areApproved(ops, in: tx)
         else { throw Failure.notDeletions }
-        let unit = Unit(command: command, ops: ops.map(\.id), kept: kept, digest: try digest(of: ops, in: tx))
+        guard let first = kept.first, let project = try tx.task(first)?.projectID,
+            let owner = try TeamDirectory.read(tx).first(where: { $0.projectID == project })?.ownerID?.rawValue,
+            !owner.isEmpty
+        else { throw Failure.notDeletions }
+        let unit = Unit(
+            command: command, ops: ops.map(\.id), kept: kept, digest: try digest(of: ops, in: tx),
+            keptProject: project, keptOwner: owner)
         try write(try read(tx).filter { $0.command != command } + [unit], in: tx)
     }
 
@@ -145,16 +159,22 @@ package enum GuardedDeletions {
             if unit.phase == .submitted {
                 // Ops that failed without being held were refused with their whole request.
                 let wasRefused = queued.allSatisfy { $0.status.isFailed && !held.contains($0.id) }
-                guard pullOnly || wasRefused else { continue }
+                if !pullOnly && !wasRefused { unit.uncertain = true }
                 unit.phase = .waiting
             }
-            guard queued.count == unit.ops.count, try areApproved(queued, in: tx) else {
-                try cancel(unit, queued: queued, in: tx)
+            let approved = try areApproved(queued, in: tx)
+            if unit.uncertain == true, !approved, try allRevoked(queued, in: tx) {
+                // Revocation is permanent. A transferred project is isolated and announced
+                // by RevokedMoveCopies. Otherwise let the ordinary group review see the ops.
+                continue
+            }
+            guard queued.count == unit.ops.count, approved else {
+                try cancel(unit, queued: queued, at: now, in: tx)
                 continue
             }
             if pulled, !pullOnly, ready.isEmpty, isFresh(unit.phase, now: now), unit.isSendable(queued) {
                 guard try isUnchanged(unit, queued: queued, in: tx) else {
-                    try cancel(unit, queued: queued, in: tx)
+                    try cancel(unit, queued: queued, at: now, in: tx)
                     continue
                 }
                 // Keep the entire tree together, even with a smaller soft batch size.
@@ -184,16 +204,30 @@ package enum GuardedDeletions {
         try write(units, in: tx)
     }
 
+    /// Only when the latest handoff was stopped before the POST or explicitly refused.
+    /// Keep the uncertainty of any earlier attempt.
+    static func notDelivered(_ sent: [PendingOp], in tx: any LocalStoreTransaction) throws {
+        var units = try read(tx)
+        guard !units.isEmpty else { return }
+        let ids = sent.map(\.id)
+        guard let index = units.firstIndex(where: { $0.phase == .submitted && $0.ops == ids }) else { return }
+        let queued = try units[index].queued(in: tx)
+        guard queued.count == sent.count, zip(queued, sent).allSatisfy({ $0.attempts == $1.attempts + 1 })
+        else { return }
+        units[index].phase = .waiting
+        try write(units, in: tx)
+    }
+
     /// Only for a size check or an explicit refusal of the entire request. A partial reply,
     /// timeout or lost answer cannot prove that none of the deletions reached the server.
-    static func refused(_ sent: [PendingOp], in tx: any LocalStoreTransaction) throws {
+    static func refused(_ sent: [PendingOp], at now: Date, in tx: any LocalStoreTransaction) throws {
         var units = try read(tx)
         let ids = sent.map(\.id)
         guard let index = units.firstIndex(where: { $0.ops == ids }) else { throw Failure.notDeletions }
         let unit = units.remove(at: index)
         let queued = try unit.queued(in: tx)
         guard queued.map(\.id) == ids else { throw Failure.notDeletions }
-        try cancel(unit, queued: queued, in: tx)
+        try cancel(unit, queued: queued, at: now, in: tx)
         try write(units, in: tx)
     }
 
@@ -213,14 +247,14 @@ package enum GuardedDeletions {
 
     /// A purge removes pending ops too. Withdraw the whole unsent deletion before the
     /// purge so it cannot silently erase the last evidence that the move was stopped.
-    static func beforePurge(_ purged: Set<EntityRef>, in tx: any LocalStoreTransaction) throws {
+    static func beforePurge(_ purged: Set<EntityRef>, at now: Date, in tx: any LocalStoreTransaction) throws {
         guard !purged.isEmpty else { return }
         let units = try read(tx)
         var left: [Unit] = []
         for unit in units {
             let queued = try unit.queued(in: tx)
             if unit.phase != .submitted, queued.contains(where: { purged.contains($0.entity) }) {
-                try cancel(unit, queued: queued, in: tx)
+                try cancel(unit, queued: queued, at: now, in: tx)
             } else {
                 left.append(unit)
             }
@@ -256,12 +290,12 @@ package enum GuardedDeletions {
                 unit.phase = .waiting
             }
             if restored {
-                try cancel(unit, queued: queued, in: tx)
+                try cancel(unit, queued: queued, at: date, in: tx)
                 continue
             }
             if complete {
                 guard try isUnchanged(unit, queued: queued, in: tx) else {
-                    try cancel(unit, queued: queued, in: tx)
+                    try cancel(unit, queued: queued, at: date, in: tx)
                     continue
                 }
                 unit.phase = .checked(at: JSONCoding.milliseconds(date))
@@ -283,24 +317,14 @@ package enum GuardedDeletions {
     private static func isUnchanged(
         _ unit: Unit, queued: [PendingOp], in tx: any LocalStoreTransaction
     ) throws -> Bool {
-        guard queued.count == unit.ops.count, try !isAnyGone(unit.kept, in: tx) else { return false }
-        return try digest(of: queued, in: tx) == unit.digest
-    }
-
-    /// Whether the server purged one of `tasks`, or another device deleted it. A deletion made on
-    /// this device is the user's own, made after the move.
-    private static func isAnyGone(_ tasks: [TaskID], in tx: any LocalStoreTransaction) throws -> Bool {
-        let device = try tx.syncCheckpoint().deviceID
-        for id in tasks {
-            let registers = try tx.fieldRegisters(of: .task(id))
-            guard !registers.isEmpty else { return true }
-            if let deletion = registers.first(where: { $0.field == TaskField.deletedAt.rawValue }),
-                SharedIntentLedger.isTombstone(deletion.value), deletion.device != device
-            {
-                return true
-            }
+        guard queued.count == unit.ops.count, let project = unit.keptProject, let owner = unit.keptOwner,
+            try tx.projectDeletedAt(project) == nil, try tx.project(project)?.isArchived == false,
+            try TeamDirectory.read(tx).first(where: { $0.projectID == project })?.ownerID?.rawValue == owner
+        else { return false }
+        for id in unit.kept {
+            guard let task = try tx.task(id), task.projectID == project, !task.isDeleted else { return false }
         }
-        return false
+        return try digest(of: queued, in: tx) == unit.digest
     }
 
     /// Whether every op still has the approval it was queued with. The ledger never renews one,
@@ -312,6 +336,16 @@ package enum GuardedDeletions {
         return ops.allSatisfy { op in
             guard let intent = ledger.intents[op.id.rawValue] else { return false }
             return intent.revokedAt == nil && intent.matches(op)
+        }
+    }
+
+    private static func allRevoked(_ ops: [PendingOp], in tx: any LocalStoreTransaction) throws -> Bool {
+        guard let data = try tx.syncMetadata(SharedIntentLedger.key),
+            let ledger = try? JSONDecoder().decode(SharedIntentLedger.Stored.self, from: data), ledger.version == 1
+        else { return false }
+        return ops.allSatisfy { op in
+            guard let intent = ledger.intents[op.id.rawValue] else { return false }
+            return intent.revokedAt != nil && intent.matches(op)
         }
     }
 
@@ -381,8 +415,15 @@ package enum GuardedDeletions {
     /// Takes `queued` out of the outbox again and derives the tasks' rows without them. Their
     /// approvals go with the next reconciliation of the ledger.
     private static func cancel(
-        _ unit: Unit, queued: [PendingOp], in tx: any LocalStoreTransaction
+        _ unit: Unit, queued: [PendingOp], at now: Date, in tx: any LocalStoreTransaction
     ) throws {
+        if unit.uncertain == true {
+            // Dropping these ops could hide a server-side deletion. Retrying them could
+            // erase someone else's later edit. Leave the verdict to the group review.
+            try SharedIntentLedger.withdrawApproval(for: queued, at: now, in: tx)
+            try StoppedMoves.record(in: tx)
+            return
+        }
         try tx.removePendingOps(queued.map(\.id))
         try tx.cancelIfEmpty([unit.command])
         let tasks = Set(queued.map(\.entity))

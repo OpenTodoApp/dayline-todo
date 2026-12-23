@@ -50,8 +50,9 @@ struct SharedMove: Sendable {
 /// before a copy is deleted.
 ///
 /// However long the deletions then wait, also across a restart, they are sent only right after
-/// a pull that changed nothing about the originals. Otherwise they are dropped and the
-/// originals stay (``GuardedDeletions``).
+/// a pull that changed nothing about the originals. A stale unsent deletion is withdrawn.
+/// If an earlier submission may have succeeded, the stale deletion stays queued without
+/// approval (``GuardedDeletions``).
 ///
 /// Copies, deletions and restored originals whose upload got no answer stay queued. If their project
 /// is then lost or gets another owner, they wait there alone and everything else syncs

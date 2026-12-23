@@ -92,7 +92,8 @@ package struct SharedIntent: Codable, Hashable, Sendable {
     package let origin: SharingOrigin
     /// Unix milliseconds.
     package let recordedAt: Int64
-    /// Set on a server restore or when a fresh check dropped the project, changed the owner or gave
+    /// Set on an interrupted move invalidated by an edit, a server restore, or when a fresh check
+    /// dropped the project, changed the owner or gave
     /// this account a role that may not write this op, after this intent was recorded. A
     /// revoked intent never authorizes again, even after a new invitation or role: the edit
     /// has to be confirmed anew.
@@ -313,6 +314,19 @@ package enum SharedIntentLedger {
 
     private static func write(_ stored: Stored?, _ tx: any LocalStoreTransaction) throws {
         try tx.setSyncMetadata(stored.map { JSONCoding.encode($0) }, for: key)
+    }
+
+    /// Stop a move after an unanswered deletion when another edit made the approval stale.
+    /// Never change an unrelated intent, recreate missing evidence or restore a revoked grant.
+    static func withdrawApproval(for ops: [PendingOp], at now: Date, in tx: any LocalStoreTransaction) throws {
+        guard case .stored(var stored) = try contents(tx) else { return }
+        let revokedAt = JSONCoding.milliseconds(now)
+        for op in ops {
+            let id = op.id.rawValue
+            guard let intent = stored.intents[id], intent.matches(op), intent.revokedAt == nil else { continue }
+            stored.intents[id]?.revokedAt = revokedAt
+        }
+        try write(stored, tx)
     }
 
     /// The recorded intents for `account`; empty when there are none, the ledger does not

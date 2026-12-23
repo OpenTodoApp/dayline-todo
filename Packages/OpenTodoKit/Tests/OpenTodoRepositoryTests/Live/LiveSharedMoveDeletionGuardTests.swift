@@ -19,12 +19,13 @@ struct LiveSharedMoveDeletionGuardTests {
     private static let account = SharedIntentAccount(accountID: "home", server: server, user: me.rawValue)
 
     private static func memberships(
-        sourceRole: String = "editor", sourceOwner: String = "u-alex", withSource: Bool = true
+        sourceRole: String = "editor", sourceOwner: String = "u-alex", targetOwner: String = "u-alex",
+        withSource: Bool = true
     ) -> [JSONValue] {
         func entry(_ project: String, _ role: String, _ owner: String) -> JSONValue {
             .object(["projectId": .string(project), "role": .string(role), "ownerId": .string(owner)])
         }
-        let target = entry("loft", "editor", "u-alex")
+        let target = entry("loft", "editor", targetOwner)
         return withSource ? [target, entry("renovation", sourceRole, sourceOwner)] : [target]
     }
 
@@ -165,6 +166,7 @@ struct LiveSharedMoveDeletionGuardTests {
     /// Nothing waits, and neither the guard nor the ledger keeps anything.
     private func expectNothingLeft(_ h: Harness) async throws {
         #expect(try await h.outbox().isEmpty)
+        #expect(try await h.store.read { try $0.syncMetadata(RevokedMoveCopies.stepsKey) } == nil)
         let record: Data? = try await h.store.read { try $0.syncMetadata(GuardedDeletions.key) }
         #expect(record == nil)
         let intents = try await h.store.read { try SharedIntentLedger.intents(for: Self.account, in: $0) }
@@ -357,6 +359,79 @@ struct LiveSharedMoveDeletionGuardTests {
         try await expectNothingLeft(h)
     }
 
+    @Test(
+        "The replacement project must still be live and have the same owner", arguments: [false, true], [false, true])
+    func replacementProject(undo: Bool, transfer: Bool) async throws {
+        let s = try await setUp()
+        let h = s.h
+        let (command, copy) = try await move(s)
+        if undo { try await s.repository.undo(command) }
+        let before = sentDeletions(h).count
+        if transfer {
+            h.server.update {
+                $0.memberships = undo ? Self.memberships(sourceOwner: "u-sam") : Self.memberships(targetOwner: "u-sam")
+            }
+        } else {
+            let ts = later(h)
+            h.server.write("project", undo ? "renovation" : "loft", "deleted_at", .number(Double(ts)), ts: ts)
+        }
+        await Self.open(h).repository.refresh()
+        #expect(sentDeletions(h).count == before)
+        #expect(isLive(undo ? copy : "theirs", on: h))
+        #expect(try await h.store.read { try StoppedMoves.notice($0) } != nil)
+        try await expectNothingLeft(h)
+    }
+
+    @Test("A rejected token proves non-delivery only for this attempt", arguments: [false, true])
+    func refusedToken(afterTimeout: Bool) async throws {
+        let s = try await setUp()
+        let h = s.h
+        _ = try await move(s)
+        if afterTimeout {
+            await s.line.beforeNextDeletion { throw AppError.timeout() }
+            await s.repository.refresh()
+        }
+        await s.line.beforeNextDeletion {
+            throw OpenTodoRefusal(statusCode: 401, code: .unauthorized)
+        }
+        await s.repository.refresh()
+        let unit = try #require(try await guarded(h).first)
+        #expect(unit.phase == .waiting)
+        #expect((unit.uncertain == true) == afterTimeout)
+        h.server.write("theirs", "title", .string("New title"), ts: later(h))
+        await Self.open(h).repository.refresh()
+        #expect(sentDeletions(h).isEmpty)
+        #expect(try await queuedDeletions(h).count == (afterTimeout ? 2 : 0))
+        #expect(try await h.store.read { try StoppedMoves.notice($0) } != nil)
+    }
+
+    @Test("An ambiguous deletion is never retried over an edit", arguments: [false, true], [false, true])
+    func editedDuringInterruption(undo: Bool, answerLost: Bool) async throws {
+        let s = try await setUp()
+        let h = s.h
+        let (command, copy) = try await move(s)
+        if undo { try await s.repository.undo(command) }
+        if answerLost {
+            await s.line.loseNextDeletionAnswer()
+        } else {
+            await s.line.beforeNextDeletion { throw AppError.timeout() }
+        }
+        await s.repository.refresh()
+        let before = sentDeletions(h).count
+        #expect(try await guarded(h).map(\.phase) == [.submitted])
+        let target: TaskID = undo ? copy : "theirs"
+        h.server.write(target, "title", .string("Plaster"), ts: later(h))
+        let restarted = Self.open(h)
+        await restarted.repository.refresh()
+        await restarted.repository.refresh()
+        #expect(sentDeletions(h).count == before)
+        #expect(isLive(target, on: h) == !answerLost)
+        #expect(try await h.store.read { try StoppedMoves.notice($0) } != nil)
+        #expect(try await queuedDeletions(h).count == 2)
+        let intents = try await h.store.read { try SharedIntentLedger.intents(for: Self.account, in: $0) }
+        #expect(intents.count == 2 && intents.allSatisfy { $0.revokedAt != nil })
+    }
+
     @Test("Deletions whose answer was lost are sent again, never dropped")
     func uncertainOutcome() async throws {
         let s = try await setUp()
@@ -369,8 +444,7 @@ struct LiveSharedMoveDeletionGuardTests {
         #expect(try await queuedDeletions(h) == ["theirs", "primer"])
         #expect(try await guarded(h).map(\.phase) == [.submitted])
 
-        // The server has them, but no pull ever says so.
-        h.server.write("theirs", "title", .string("Plaster"), ts: later(h))
+        // The server has them, but no pull ever says so. Neither tree changed.
         await Self.open(h).repository.refresh()
         #expect(sentDeletions(h).map(\.id) == first + first)
         #expect(try await h.task("theirs")?.isDeleted == true)

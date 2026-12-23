@@ -349,7 +349,12 @@ actor EncryptedAccountTransport: SubmissionCheckingTransport {
             }
             if let submission {
                 try await submission.submit()
-                try await self.check(ticket)
+                do {
+                    try await self.check(ticket)
+                } catch {
+                    submission.stoppedBeforeSending()
+                    throw error
+                }
             }
         }
         try check(ticket)

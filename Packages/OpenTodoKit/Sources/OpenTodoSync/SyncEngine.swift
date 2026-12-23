@@ -969,6 +969,9 @@ public actor SyncEngine {
                         response = try await live.exchange(
                             plan.request, observation: observation, session: session, submission: submission)
                     } catch {
+                        if plan.guardedDeletion, !submission.wasSubmitted {
+                            try await store.write { try GuardedDeletions.notDelivered(plan.sent, in: $0) }
+                        }
                         // Explicit preflight refusals are counted by the handlers below.
                         if !submission.wasSubmitted, !(error is SyncPreflightError),
                             !(error is EncryptedExchange.Failure)
@@ -1265,7 +1268,12 @@ public actor SyncEngine {
     private func hold(_ ops: [PendingOp], error: AppError) async -> Bool {
         guard !ops.isEmpty else { return true }
         do {
-            try await commit { tx in try HeldOps.hold(ops, error: error, in: tx) }
+            try await commit { tx in
+                #if canImport(CryptoKit)
+                if error == .unauthorized { try GuardedDeletions.notDelivered(ops, in: tx) }
+                #endif
+                try HeldOps.hold(ops, error: error, in: tx)
+            }
         } catch {
             return false
         }
@@ -1280,7 +1288,8 @@ public actor SyncEngine {
     #if canImport(CryptoKit)
     private func withdrawRefusedTree(_ sent: [PendingOp]) async -> Bool {
         do {
-            try await commit { try GuardedDeletions.refused(sent, in: $0) }
+            let now = clock.now()
+            try await commit { try GuardedDeletions.refused(sent, at: now, in: $0) }
             return true
         } catch {
             return false

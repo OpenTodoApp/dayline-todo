@@ -103,6 +103,30 @@ extension LiveEncryptedProjectMoveTests {
     // MARK: - Tests
 
     @Test(
+        "An uncertain deletion that would hide a later edit needs review after reopening",
+        arguments: LostUpload.all.filter { $0.upload != .undoRestoration }, StoreKind.allCases)
+    func editedAfterLoss(lost: LostUpload, kind: StoreKind) async throws {
+        let s = try await setUp(kind)
+        let interrupted = try await interrupt(lost, s)
+        let uploads = s.wire.uploads.count
+        let changed = try #require(interrupted.first?.entity.id)
+        let id = TaskID(changed)
+        let ts = Int64(s.h.clock.now.timeIntervalSince1970 * 1_000) + 1_000_000
+        s.server.write(id, "title", .string("New title"), ts: ts)
+        let reopened = try await open(s.h, s.wire)
+        await reopened.repository.refresh()
+        #expect(try await stoppedMove(reopened) != nil)
+        #expect(s.wire.uploads.count == uploads)
+        let offer = try #require(reopened.unlocking.recovery.currentGroup)
+        #expect(offer.group.isShared)
+        #expect(try await reopened.unlocking.discardBlockedGroup(offer.id))
+        #expect(try await s.h.outbox().isEmpty)
+        try await expectPrivateTitleArrivesSealed(reopened)
+        #expect(s.wire.uploads.dropFirst(uploads).flatMap(\.ops).allSatisfy { $0.entityId == "errand" })
+        #expect(s.server.task(id)?["title"] == .string("New title"))
+    }
+
+    @Test(
         "A deletion or restore without an answer never goes to a new owner and holds nothing else back",
         arguments: LostUpload.all, StoreKind.allCases)
     func newOwnerAfterLostUpload(lost: LostUpload, kind: StoreKind) async throws {

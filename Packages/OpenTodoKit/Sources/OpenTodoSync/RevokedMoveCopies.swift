@@ -162,7 +162,8 @@ package enum RevokedMoveCopies {
             if let command = op.commandID { byCommand[command, default: []].append(op) }
         }
         // Deletions that were never submitted are taken back, with their own notice.
-        let unsent = Set(try GuardedDeletions.read(tx).filter { $0.phase != .submitted }.map(\.command))
+        let unsent = Set(
+            try GuardedDeletions.read(tx).filter { $0.phase != .submitted && $0.uncertain != true }.map(\.command))
         let moves = Set(
             byCommand.filter { command, ops in
                 ops.allSatisfy { op in

@@ -247,7 +247,7 @@ enum ExchangeApplier {
         ).subtracting(purged).sorted()
         let purgedSet = Set(purged)
         #if canImport(CryptoKit)
-        try GuardedDeletions.beforePurge(purgedSet, in: tx)
+        try GuardedDeletions.beforePurge(purgedSet, at: receivedAt, in: tx)
         #endif
 
         // Before the purge removes them: purged tasks with changes not sent yet get a

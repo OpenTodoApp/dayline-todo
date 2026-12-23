@@ -324,8 +324,13 @@ struct RevokedMoveCopiesTests {
     func unsentDeletion() async throws {
         let store = try await emptyStore()
         try await queue(.deletion, of: ["root", "child"], as: Self.move, store)
-        try await store.write { tx in try GuardedDeletions.record(Self.move, keeping: [], in: tx) }
-        try await list([Self.newOwner], store)
+        let destination = ProjectMembership(projectID: "loft", role: .editor, ownerID: "owner-1")
+        try await list([Self.confirmed, destination], store)
+        try await store.write { tx in
+            try tx.upsertTask(TaskItem(id: "copy", title: "Paint", projectID: "loft", createdAt: Self.now))
+            try GuardedDeletions.record(Self.move, keeping: ["copy"], in: tx)
+        }
+        try await list([Self.newOwner, destination], store)
         let isolated = try await store.write { tx in try RevokedMoveCopies.isolate(in: tx) }
         #expect(isolated.isEmpty)
         #expect(try await notice(store) == nil)
