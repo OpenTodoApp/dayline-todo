@@ -74,6 +74,19 @@ public struct ExtensionSaves: Sendable {
     /// Its intake's ledger (``AccountDataFolder/extensionCommandLedger``); `nil`: nothing was
     /// taken in.
     public let ledgerFile: URL?
+    /// Where ``confirm(_:)`` puts the user's confirmation on record before it retires the
+    /// account; `nil`: nowhere (tests).
+    var confirmationRecord: ConfirmationRecord?
+
+    /// The account list's record of a confirmed sign-out (``AccountList/confirmedSignOuts``).
+    /// Retiring an account can't be undone, so a launch after an interruption has to know
+    /// that the user confirmed it.
+    struct ConfirmationRecord: Sendable {
+        /// - Returns: whether it was written.
+        var write: @Sendable () -> Bool
+        /// The account was not retired after all.
+        var withdraw: @Sendable () -> Void
+    }
 
     public init(container: SharedContainer, accountID: String, ledgerFile: URL?) {
         self.container = container
@@ -129,17 +142,26 @@ public struct ExtensionSaves: Sendable {
     /// Looks again under the queue's lock and retires the account only when the question
     /// warned about everything waiting now; in the same step, so nothing can be saved for
     /// it in between.
+    ///
+    /// The confirmation goes on record first (``confirmationRecord``). When it can't be
+    /// written, the account is not retired and stays signed in, like when the retirement
+    /// itself fails.
     public func confirm(_ warned: PendingExtensionSaves?) -> Confirmation {
         let warned = warned ?? PendingExtensionSaves(accountID: accountID, waiting: [], takenInBefore: takenIn())
         var now = warned
         do {
+            var isOnRecord = true
             let retired = try container.retire(accountID) { waiting in
                 now = Self.pending(
                     accountID: accountID, waiting: waiting, ledger: takenIn(), since: warned.takenInBefore)
-                return warned.covers(now)
+                guard warned.covers(now) else { return false }
+                isOnRecord = confirmationRecord?.write() ?? true
+                return isOnRecord
             }
+            if !isOnRecord { now.retirementFailed = true }
             return retired ? .goOn : .askAgain(now)
         } catch {
+            confirmationRecord?.withdraw()
             // Permission to discard existing saves cannot cover a save made after sign-out.
             now.retirementFailed = true
             return .askAgain(now)

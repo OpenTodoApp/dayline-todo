@@ -63,8 +63,12 @@ extension AccountSession {
     /// calls it when an account opens or closes, when its encrypted session's status changes,
     /// and when it becomes active, which also tries again what failed. It does the same every
     /// time, and nothing without ``extensionContainer``.
+    ///
+    /// Nothing changes while the account list can't be read (``isWaitingForAccountStore``): the
+    /// address may be the stored account's, whose key is safe. An account that signed in
+    /// meanwhile lives in memory only and gets no address (``AccountManager/shareInboxKeys(for:)``).
     public func settleShareInbox() {
-        guard let extensionContainer else { return }
+        guard let extensionContainer, !isWaitingForAccountStore else { return }
         switch shareInboxAccess {
         case .unavailable:
             _ = try? extensionContainer.withdrawShareInbox()

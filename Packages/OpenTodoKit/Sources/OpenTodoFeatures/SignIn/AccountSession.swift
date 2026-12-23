@@ -110,6 +110,11 @@ package struct OpenedRepository: Sendable {
 ///   database, the Quick Add draft, the Mac's Quick Entry draft, unsaved task edits and the
 ///   iPhone's ledger of Watch commands. What could not be deleted is tried again at the next launch and before
 ///   the next account is stored (security review S02).
+/// - **Interrupted sign-out** (issue #81): confirming retires the account for the extensions
+///   for good, just before the sign-out is on record. The confirmation is written before that
+///   (``extensionSaves``), so a launch that finds both finishes the sign-out and never opens
+///   the account. An account of which only one is known stays as it is, with
+///   ``StorageNotice/signOutUnfinished``; the notice's Retry asks the sign-out question again.
 /// - **One transition at a time:** a sign-in that finishes while a sign-out's deletion
 ///   still runs waits for it, so the deletion can never reach the new account.
 /// - **Unavailable account store** (security review S03): when the account list could not
@@ -446,7 +451,8 @@ public final class AccountSession {
     ///   account shows, "couldn't be saved" for a sign-in made meanwhile, which lives in
     ///   memory only;
     /// - a sign-in the Keychain or the list refused to keep;
-    /// - a signed-out account whose data could not be deleted yet (S02).
+    /// - a signed-out account whose data could not be deleted yet (S02), or the open account
+    ///   when its sign-out was interrupted (issue #81);
     /// - an account whose credentials the Keychain cannot hand out right now (issue
     ///   #387), below a sign-in that is not saved: that one lives in memory and needs none.
     public nonisolated static func storageNotice(
@@ -479,7 +485,8 @@ public final class AccountSession {
         refreshEnrolledAccounts()
         let notice = Self.storageNotice(
             problem: storageProblem, isStoreAvailable: manager.isStoreAvailable, hasAccount: account != nil,
-            hasUnfinishedSignOut: manager.hasUnfinishedSignOut, unreadableCredentials: credentialsProblem)
+            hasUnfinishedSignOut: manager.hasUnfinishedSignOut || hasInterruptedSignOut,
+            unreadableCredentials: credentialsProblem)
         if notice != storageNotice { storageNotice = notice }
         if gate.storageNotice != notice { gate.storageNotice = notice }
     }
@@ -490,6 +497,8 @@ public final class AccountSession {
     ///   as at launch.
     /// - A sign-out that is not finished is tried again
     ///   (``AccountManager/finishPendingSignOuts()``), after whatever transition still runs.
+    ///   When it is the open account's and was interrupted, the sign-out question shows again,
+    ///   with what would be lost now: nothing is deleted without its answer.
     /// - Credentials that could not be read are read again
     ///   (``AccountManager/retryCredentials(for:)``); sync then runs as the user's own
     ///   request, also while the server's `Retry-After` lasts.
@@ -501,13 +510,24 @@ public final class AccountSession {
         case .credentialsUnavailable:
             retryCredentials(manual: true)
         case .signOutUnfinished:
-            let manager = manager
-            enqueue { await manager.finishPendingSignOuts() }
-            await transition?.value
-            refreshStorageNotice()
+            if manager.hasUnfinishedSignOut {
+                let manager = manager
+                enqueue { await manager.finishPendingSignOuts() }
+                await transition?.value
+                refreshStorageNotice()
+            }
+            guard hasInterruptedSignOut else { return }
+            let gate = gate
+            await gate.requestSignOut(counting: { await gate.unsentChangeCount?() })
         case .signingProblem, .signInNotSaved, nil:
             break
         }
+    }
+
+    /// Whether the open account's sign-out was interrupted and has to be asked about again
+    /// (``AccountManager/hasInterruptedSignOut(of:)``).
+    private var hasInterruptedSignOut: Bool {
+        account.map { manager.hasInterruptedSignOut(of: $0.id) } ?? false
     }
 
     #if canImport(CryptoKit)
@@ -517,16 +537,24 @@ public final class AccountSession {
 
     /// The signed-in account's saves in ``extensionContainer``, whether or not its database
     /// is open; `nil` without a container or an account. An encrypted account's too: its sealed
-    /// shares (issue #81) are counted without being opened, and go when it signs out.
+    /// shares (issue #81) are counted without being opened, and go when it signs out. Confirming
+    /// puts the sign-out on the account list before the account is retired
+    /// (``AccountManager/confirmSignOut(_:)``).
     var extensionSaves: ExtensionSaves? {
         guard let extensionContainer, let account else { return nil }
-        return ExtensionSaves(
+        var saves = ExtensionSaves(
             container: extensionContainer, accountID: account.id.rawValue,
             ledgerFile: manager.dataFolder(for: account.id)?.extensionCommandLedger)
+        let manager = manager
+        let id = account.id
+        saves.confirmationRecord = ExtensionSaves.ConfirmationRecord(
+            write: { manager.confirmSignOut(id) }, withdraw: { manager.withdrawSignOutConfirmation(of: id) })
+        return saves
     }
 
     /// `true` while no account shows only because the account list could not be read
-    /// (issue #387): nobody signed out. The app then takes nothing of the stored account
+    /// (issue #387), or because it can't be told yet whether a confirmed sign-out went on
+    /// (issue #81): nobody is known to be signed out. The app then takes nothing of the stored account
     /// away (its notifications, the widgets' state, the extensions' queue, the Watch's
     /// copy); they follow the account again when the list is read and it opens.
     public var isWaitingForAccountStore: Bool { account == nil && !manager.isStoreAvailable }
@@ -557,7 +585,7 @@ public final class AccountSession {
 
     /// Tries again what a launch could not do, without the user (issue #387). The app
     /// calls it whenever it becomes active and when the device's protected data becomes
-    /// available (the first unlock after a restart); it costs nothing when nothing is
+    /// available (the first unlock after a restart); it costs next to nothing when nothing is
     /// wrong.
     /// - An account list that could not be read is read again; the stored account opens.
     /// - A database that could not be used is opened again (issue #28).
@@ -566,9 +594,12 @@ public final class AccountSession {
     ///   `Retry-After` lasts (owner decision of 2026-12-17).
     /// - A stored "token rejected" is checked with the server, until one check in this
     ///   launch got an answer about the token.
+    /// - The open account is looked up again among the retired ones, which the launch may not
+    ///   have been able to read (``AccountManager/hasInterruptedSignOut(of:)``).
     public func recoverSignIn() async {
         // An account that this call opened has just tried its database.
         if !reloadStore() { retryDatabase() }
+        refreshStorageNotice()
         retryCredentials(manual: false)
         await recheckRejectedToken()
     }
@@ -591,7 +622,11 @@ public final class AccountSession {
         guard account == nil, !manager.isStoreAvailable, manager.reloadStore() else { return false }
         storageProblem = nil
         defer { refreshStorageNotice() }
-        guard let current = manager.currentAccount else { return false }
+        guard let current = manager.currentAccount else {
+            // Nobody is signed in after all: an address for sealed shares that was kept goes.
+            settleShareInbox()
+            return false
+        }
         account = current
         gate.restore(current.account, signInAgainReason: current.status)
         if let error = current.status.error { channels.pause(because: error) }
@@ -873,7 +908,9 @@ public final class AccountSession {
         signOutCount += 1
         guard let account else { return }
         // Written before the gate reports the sign-out: a launch from here on finishes the
-        // deletion and never opens the account again.
+        // deletion and never opens the account again. When it can't be written, the deletion
+        // goes on, the storage notice offers Retry, and the confirmation that was written before
+        // the account was retired lets the next launch finish.
         manager.beginSignOut(account.id)
         // The close callback must distinguish removal from a temporary handoff.
         refreshEnrolledAccounts()

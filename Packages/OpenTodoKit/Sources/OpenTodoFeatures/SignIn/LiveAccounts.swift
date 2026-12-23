@@ -1,6 +1,7 @@
 import Foundation
 import OpenTodoAPI
 import OpenTodoCredentials
+import OpenTodoExtensionBridge
 import OpenTodoModel
 
 #if canImport(FoundationNetworking)
@@ -112,6 +113,7 @@ public enum LiveAccounts {
         #else
         let credentials: any CredentialStore = InMemoryCredentialStore()
         #endif
+        let shared = sharedContainer(of: bundle)
         let manager = AccountManager(
             registry: registry(inAvailable: directory), credentials: credentials, presenter: presenter,
             browserPresenter: browserPresenter,
@@ -119,7 +121,10 @@ public enum LiveAccounts {
             dataDirectory: directory?.appendingPathComponent("Accounts", isDirectory: true),
             // Several accounts, one of them open at a time (issue #54). The Debug opt-in's
             // separate store keeps to one.
-            allowsMultipleAccounts: !opensEncryptedSessions)
+            allowsMultipleAccounts: !opensEncryptedSessions,
+            launchSteps: .signposts,
+            // Before any account opens: whether a confirmed sign-out went on (issue #81).
+            retirement: { shared?.retirement(of: $0.rawValue) ?? .unknown })
         return AccountSession.openingInBackground(
             manager: manager,
             signInService: LiveSignInService(
@@ -140,6 +145,20 @@ public enum LiveAccounts {
             #endif
             return try await openInBackground(databaseAt: databaseURL, client: client, userID: account.account.userID)
         }
+    }
+
+    /// The folder shared with the extensions, looked up as the app does (`AppGroup.container`);
+    /// `nil` without an App Group. The app hands the session the same one
+    /// (``AccountSession/extensionContainer``), but only once the account list was read.
+    private static func sharedContainer(of bundle: Bundle) -> SharedContainer? {
+        #if os(iOS) || os(macOS)
+        let identifier = (bundle.object(forInfoDictionaryKey: "OpenTodoAppGroup") as? String ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        // A Mac build without a team has only the ".<prefix>" part, which is no group.
+        return identifier.hasPrefix(".") ? nil : SharedContainer.appGroup(identifier)
+        #else
+        return nil
+        #endif
     }
 
     /// Opens and migrates the database on a thread of its own: SQLite blocks while it works,

@@ -12,7 +12,8 @@ public enum StorageNotice: String, Hashable, Sendable, CaseIterable {
     /// reads them once more.
     case credentialsUnavailable
     /// A signed-out account's credentials or data could not be deleted yet (security
-    /// review S02). Trying again deletes them.
+    /// review S02). Trying again deletes them. Also for the open account when its sign-out was
+    /// interrupted (issue #81): trying again asks the sign-out question once more.
     case signOutUnfinished
     /// The build is signed without the Keychain's entitlements (a Mac Release build
     /// without a provisioning profile, security review S10): the sign-in lasts for this

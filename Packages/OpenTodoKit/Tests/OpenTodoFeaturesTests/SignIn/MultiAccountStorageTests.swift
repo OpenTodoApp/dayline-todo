@@ -523,6 +523,27 @@ struct MultiAccountStorageTests {
         #expect(try olderBuildReads().accounts.map(\.id) == [b])
     }
 
+    @Test("A confirmed sign-out (issue #81) is in a format no older build opens the account from, until it is recorded")
+    func confirmedSignOutFormat() throws {
+        defer { cleanUp() }
+        let manager = manager()
+        let a = try manager.add(signInResult(access: nil, userID: "user-a")).account.id
+        try #require(manager.confirmSignOut(a))
+        #expect(registry.stored.format == .single)
+        #expect(manager.currentAccount?.id == a, "Still signed in")
+        #expect(throws: DecodingError.self) { try olderBuildReads() }
+        let json = try #require(try JSONSerialization.jsonObject(with: storedJSON()) as? [String: Any])
+        // A build that knows version 2 only refuses it as a later build's.
+        #expect(json["version"] as? Int == AccountListFormat.confirmedSignOutVersion)
+
+        manager.withdrawSignOutConfirmation(of: a)
+        #expect(try olderBuildReads().accounts.map(\.id) == [a])
+        try #require(manager.confirmSignOut(a))
+        #expect(manager.beginSignOut(a))
+        #expect(registry.stored.confirmedSignOuts.isEmpty)
+        #expect(try olderBuildReads().pendingSignOuts?.map(\.id) == [a])
+    }
+
     @Test("A launch that keeps one account per device finds a multi-account list unavailable and deletes nothing")
     func singleAccountBuildLeavesEnrolledAccounts() async throws {
         defer { cleanUp() }
@@ -565,8 +586,15 @@ struct MultiAccountStorageTests {
         try files.save(multiple)
         #expect(try files.load() == multiple)
 
-        try Data(#"{"version":3,"registry":{"accounts":[]}}"#.utf8).write(to: file)
-        #expect(throws: AccountListError.unsupportedVersion(3)) { try files.load() }
+        for list in [single, multiple] {
+            var confirmed = list
+            confirmed.confirmedSignOuts = [a.id]
+            try files.save(confirmed)
+            #expect(try files.load() == confirmed)
+        }
+
+        try Data(#"{"version":4,"registry":{"accounts":[]}}"#.utf8).write(to: file)
+        #expect(throws: AccountListError.unsupportedVersion(4)) { try files.load() }
         // And the manager deletes nothing on its account.
         let manager = AccountManager(
             registry: files, credentials: fixture.credentials, presenter: fixture.presenter,

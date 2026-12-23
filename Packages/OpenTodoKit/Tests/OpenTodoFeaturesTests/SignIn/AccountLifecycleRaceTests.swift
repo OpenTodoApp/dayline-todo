@@ -105,11 +105,14 @@ struct AccountLifecycleSetup {
         try? FileManager.default.removeItem(at: shared)
     }
 
+    /// As in the app, the manager looks up in the shared folder which accounts are retired.
     func manager(presenter: (any AccessLoginPresenter)? = nil) -> AccountManager {
-        AccountManager(
+        let container = container
+        return AccountManager(
             registry: registry, credentials: fixture.credentials, presenter: presenter ?? fixture.presenter,
             transport: network, environment: testEnvironment, dataDirectory: fixture.directory,
-            allowsMultipleAccounts: true)
+            allowsMultipleAccounts: true, launchSteps: .signposts,
+            retirement: { container.retirement(of: $0.rawValue) })
     }
 
     /// A launch whose repositories sync only when a test asks.

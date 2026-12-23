@@ -213,6 +213,61 @@ struct EncryptedShareInboxTests {
         #expect(try await takeIn(session).stored == [command.id])
     }
 
+    /// An unlocked account with an address, and the next launch, which can't read the account
+    /// list. The list's file and what it held.
+    private func launchWithoutAccountList() async throws -> (
+        session: AccountSession, sealed: AccountID, address: ShareInboxAddress, file: URL, list: Data
+    ) {
+        let (sealed, ordinary) = try harness.enrol()
+        let first = await launch()
+        try await unlock(first)
+        let address = try #require(container.shareInbox())
+        // The app ends, with this account selected.
+        try await harness.open(ordinary, in: first)
+        _ = try harness.manager().select(sealed)
+        let file = LiveAccounts.registry(in: harness.root).fileURL
+        let list = try Data(contentsOf: file)
+        try Data("not the list".utf8).write(to: file)
+        let session = await launch()
+        #expect(session.isWaitingForAccountStore)
+        #expect(session.shareInboxAccess == .unavailable)
+        return (session, sealed, address, file, list)
+    }
+
+    @Test("A launch that can't read the account list keeps the address: shares go on waiting for the account")
+    func unreadableAccountList() async throws {
+        defer { harness.cleanUp() }
+        let (session, sealed, address, file, list) = try await launchWithoutAccountList()
+        #expect(container.shareInbox() == address)
+        let command = try share(harness.secret.title)
+        #expect(waiting(for: sealed) == [command.id])
+
+        // An account that signs in meanwhile is in memory only: no key is stored for it.
+        let manager = harness.manager()
+        let memory = manager.store(signInResult(token: "ot_memory", access: nil, userID: "u")).account
+        #expect(manager.shareInboxKeys(for: memory.id) == nil)
+
+        try list.write(to: file)
+        await session.recoverSignIn()
+        await session.waitUntilOpened()
+        try #require(session.account?.id == sealed)
+        try await unlock(session)
+        #expect(container.shareInbox() == address, "The same key")
+        #expect(try await takeIn(session).stored == [command.id])
+    }
+
+    @Test("The address that was kept goes when the account list names nobody after all")
+    func emptyAccountList() async throws {
+        defer { harness.cleanUp() }
+        let (session, _, address, file, _) = try await launchWithoutAccountList()
+        #expect(container.shareInbox() == address)
+        try FileManager.default.removeItem(at: file)
+        await session.recoverSignIn()
+        #expect(!session.isWaitingForAccountStore)
+        #expect(session.account == nil)
+        #expect(container.shareInbox() == nil)
+    }
+
     @Test("One key for each account, and an item that can't be read is never replaced")
     func keyStore() throws {
         let credentials = InMemoryCredentialStore()

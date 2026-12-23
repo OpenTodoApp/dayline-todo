@@ -42,6 +42,9 @@ The Keychain item has the same protection as the account's data key: this device
 | Encrypted, blocked | removed | stay sealed |
 | Ordinary, or none | removed | stay sealed for their account |
 | Signed out | removed, and refused from then on | deleted, with the key |
+| Unknown, because the account list can't be read | an earlier one stays, none is made | stay sealed |
+
+An account that signs in while the list can't be read lives in memory only. It gets no key and no address, because the next launch would delete the key as left over.
 
 After a switch away and back, sharing works again after the next unlock. The key is the same, so earlier shares still open.
 

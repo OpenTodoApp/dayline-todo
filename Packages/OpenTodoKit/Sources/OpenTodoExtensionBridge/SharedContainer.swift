@@ -553,7 +553,8 @@ public struct SharedContainer: Hashable, Sendable {
     ///    address for sealed shares and the open request are removed. Other accounts' commands
     ///    stay.
     ///
-    /// - Parameter confirm: runs under the lock; it must not use this container.
+    /// - Parameter confirm: runs under the lock; it must not change this container, which would
+    ///   wait for the lock forever.
     /// - Returns: `true` once the account is retired; `false` when `confirm` said no.
     /// - Throws: when the account could not be recorded as retired (the folder cannot be
     ///   written): then nothing was removed, and it can still be saved for.
@@ -575,6 +576,29 @@ public struct SharedContainer: Hashable, Sendable {
     /// Also block access if the retirement record exists but cannot be verified.
     public func isRetired(_ account: String) -> Bool {
         (try? retiredAccounts().contains(account)) ?? true
+    }
+
+    /// What the retirement record says about an account (``retirement(of:)``).
+    public enum Retirement: Hashable, Sendable {
+        case retired
+        case notRetired
+        /// The record exists but cannot be read now (before the first unlock after a restart,
+        /// an I/O error): look again later.
+        case unreadable
+        /// Nothing will say: the record is damaged, or there is no shared folder to look in.
+        case unknown
+    }
+
+    /// Whether `account` is retired, for a decision that must not take "cannot say" for an
+    /// answer. ``isRetired(_:)`` blocks access in that case, which is no proof of a sign-out.
+    public func retirement(of account: String) -> Retirement {
+        do {
+            return try retiredAccounts().contains(account) ? .retired : .notRetired
+        } catch is DecodingError {
+            return .unknown
+        } catch {
+            return .unreadable
+        }
     }
 
     /// What sign-out leaves, once the account closed in the app: the signed-out state and no
