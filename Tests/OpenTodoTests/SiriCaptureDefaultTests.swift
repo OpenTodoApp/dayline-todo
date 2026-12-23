@@ -25,6 +25,10 @@ struct SiriCaptureDefaultTests {
         var fails = false
         /// The Inbox whose server says at the write that it is gone.
         var gone: WorkspaceRef?
+        /// B's server does not answer: its task waits on this device and is not in B's data.
+        var unconfirmed = false
+        /// The titles that wait.
+        var waiting: [String] = []
         /// Runs once the Inboxes were read, before the intent goes on.
         var afterReading: (@MainActor () -> Void)?
         var reads = 0
@@ -68,11 +72,17 @@ struct SiriCaptureDefaultTests {
                 if inbox.id == state.gone { throw IntentCaptureUnavailable(isInboxGone: true) }
                 guard !state.fails, mayWrite(), let account = accounts.first(where: { $0.owner == inbox.id.owner })
                 else { throw IntentCaptureUnavailable() }
+                let isOpen = account.owner == target?.owner
+                if state.unconfirmed, !isOpen {
+                    state.waiting.append(draft.trimmedTitle)
+                    return IntentCaptureReceipt(
+                        target: IntentTarget(repository: account.base, owner: account.owner), isWaiting: true)
+                }
                 var task = TaskItem(draft: draft, id: .generate(), createdAt: Date())
                 task.workspaceID = inbox.id.value
                 try await account.base.perform(.create(id: .generate(), task: task))
-                if let target, account.owner == target.owner { return target }
-                return IntentTarget(repository: account.base, owner: account.owner)
+                if isOpen, let target { return IntentCaptureReceipt(target: target) }
+                return IntentCaptureReceipt(target: IntentTarget(repository: account.base, owner: account.owner))
             })
         bridge.follow(a.base, owner: a.owner)
         state.options = offer(a.inboxes + b.inboxes)
@@ -106,6 +116,32 @@ struct SiriCaptureDefaultTests {
         }
         #expect(await created(in: b) == ["w1", "w1", "w1"])
         #expect(await created(in: a).isEmpty)
+    }
+
+    @Test("A task whose Inbox is not confirmed yet waits: the answer calls it neither added nor by its name")
+    func waitingTask() async throws {
+        let text = "The task is waiting on this device until Dayline can check the Inbox."
+        state.unconfirmed = true
+        state.preference = .inbox(b.second.id)
+        // With a due date, in front and unlocked, where a stored task's answer says the most.
+        let due = Due.floating(CalendarDay(year: 2030, month: 3, day: 8), hour: 9)
+        let added = try await AddTaskIntent.add("Buy milk", to: nil, due: due, through: bridge)
+        #expect(added.isWaiting && added.draft.due == due)
+        #expect(added.target.owner == b.owner, "So that account is asked to sync, as before")
+        #expect(said(added) == text)
+        state.deviceLocked = true
+        #expect(said(try await add()) == text)
+        closeAll()
+        #expect(said(try await add()) == text, "Also while no account is open")
+        #expect(state.waiting == ["Buy milk", "Buy milk", "Buy milk"])
+        await expectNothingWritten()
+
+        // Once the server answers, the task is added as before.
+        (state.unconfirmed, state.deviceLocked) = (false, false)
+        let stored = try await add()
+        #expect(!stored.isWaiting)
+        #expect(said(stored) == "Added “Buy milk” to the Inbox in the “Work” account.")
+        #expect(await created(in: b) == ["w2"])
     }
 
     @Test("The default in the open account is that exact workspace, and the answer stays as it was")

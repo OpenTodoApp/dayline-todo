@@ -115,6 +115,20 @@ public struct IntentCaptureOptions: Hashable, Sendable {
     }
 }
 
+/// What became of a task that ``AccountSession/store(_:in:for:mayWrite:)`` took.
+public struct IntentCaptureReceipt: Sendable {
+    /// The repository of the Inbox's account, with its owner.
+    public let target: IntentTarget
+    /// Whether the task waits on this device until the account's server confirmed the Inbox. No
+    /// list has it yet, and if the Inbox is gone the user is asked where it should go.
+    public let isWaiting: Bool
+
+    public init(target: IntentTarget, isWaiting: Bool = false) {
+        self.target = target
+        self.isWaiting = isWaiting
+    }
+}
+
 /// Why nothing was stored: an account, its access or the workspace is not there any more, or
 /// can't be read. It names nothing, so it can be reported anywhere.
 public struct IntentCaptureUnavailable: Error, Hashable, Sendable {

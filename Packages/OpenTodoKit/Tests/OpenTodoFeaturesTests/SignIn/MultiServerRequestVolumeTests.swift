@@ -285,7 +285,7 @@ struct MultiServerRequestVolumeTests {
     {
         let open = IntentTarget(repository: try live(session), owner: .account(try #require(session.account?.id)))
         let inbox = IntentInbox(id: WorkspaceRef(nil, owner: .account(account)), workspace: nil)
-        return try await session.store(TaskDraft(title: title), in: inbox, for: open) { true }
+        return try await session.store(TaskDraft(title: title), in: inbox, for: open) { true }.target
     }
 
     private func reminders(_ enabled: Bool) -> ReminderSettingsModel {

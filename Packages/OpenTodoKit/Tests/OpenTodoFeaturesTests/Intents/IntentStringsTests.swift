@@ -114,6 +114,8 @@ struct IntentStringsTests {
             "Task added.",
             // Issue #60: the question which Inbox is meant, and why nothing was added.
             "Which Inbox should the task go to?", "The account open in Dayline", "No task was added.",
+            // Issue #60: the server could not confirm the Inbox yet.
+            "The task is waiting on this device until Dayline can check the Inbox.",
             "The task needs a destination. Set Default for New Tasks in Combined Lists, or pick a project.",
         ] {
             #expect(keys.contains(key), "\(key) is used by the intent")

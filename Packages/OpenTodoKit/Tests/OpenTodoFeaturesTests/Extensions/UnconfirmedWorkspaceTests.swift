@@ -299,9 +299,11 @@ struct UnconfirmedWorkspaceTests {
         let launch = try await launch()
         let due = Due.floating(CalendarDay(year: 2030, month: 3, day: 8), hour: 9)
         network[Self.a].mode = .unreachable
-        let target = try await launch.session.store(
+        let receipt = try await launch.session.store(
             TaskDraft(title: " Said ", due: due), in: inbox(work, of: launch.a), for: launch.target
         ) { true }
+        #expect(receipt.isWaiting, "Siri must not call it added")
+        let target = receipt.target
         #expect(target.owner == .account(launch.a) && !target.isSame(as: launch.target))
         await launch.session.sendInactiveCapture(target)
         let command = try #require(container.queuedCommands().first)
@@ -326,6 +328,18 @@ struct UnconfirmedWorkspaceTests {
         #expect(network[Self.a].tasks == ["Said": work.id])
         let sent = network[Self.a].ops.filter { $0.entityId == command.taskID.rawValue }
         #expect(sent.contains { $0.field == "due" && $0.value != .null })
+        #expect(container.queuedCommands().isEmpty)
+
+        // Once the server answers, and always in the default workspace, it is stored at once.
+        let direct = try await launch.session.store(
+            TaskDraft(title: "Said again"), in: inbox(work, of: launch.a), for: launch.target
+        ) { true }
+        #expect(!direct.isWaiting)
+        network[Self.a].mode = .unreachable
+        let home = try await launch.session.store(
+            TaskDraft(title: "Said at home"), in: inbox(personal, of: launch.a), for: launch.target
+        ) { true }
+        #expect(!home.isWaiting)
         #expect(container.queuedCommands().isEmpty)
     }
 
@@ -463,9 +477,10 @@ struct UnconfirmedWorkspaceTests {
         let offline = try share("Offline", to: work, of: launch.b)
         #expect(await intake.takeIn().stored == [offline.id])
         #expect(try await repository.currentTask(offline.taskID)?.workspaceID == work.id)
-        _ = try await launch.session.store(
+        let said = try await launch.session.store(
             TaskDraft(title: "Said"), in: inbox(work, of: launch.b), for: launch.target
         ) { true }
+        #expect(!said.isWaiting && said.target.isSame(as: launch.target))
         #expect(container.queuedCommands().isEmpty)
         let rows = try #require(await currentValue(of: repository.inboxRows()))
         #expect(Set(rows.map(\.title)) == ["Offline", "Said"])

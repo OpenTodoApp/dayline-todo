@@ -74,12 +74,13 @@ extension AccountSession {
     /// confirmed the workspace, and it is offered for review if that is gone.
     ///
     /// - Parameter target: As for ``intentDestinations(for:preference:)``.
-    /// - Returns: The repository of the account that has the task, with its owner: `target` for the
-    ///   open account. For any other, ``sendInactiveCapture(_:)`` sends the task.
+    /// - Returns: The repository of the account that gets the task, with its owner: `target` for the
+    ///   open account. For any other, ``sendInactiveCapture(_:)`` sends the task. Also whether the
+    ///   task still waits (``IntentCaptureReceipt/isWaiting``).
     /// - Throws: ``IntentCaptureUnavailable``, or the failed write. Nothing was stored then.
     public func store(
         _ draft: TaskDraft, in inbox: IntentInbox, for target: IntentTarget?, mayWrite: @MainActor () -> Bool
-    ) async throws -> IntentTarget {
+    ) async throws -> IntentCaptureReceipt {
         guard draft.projectID == nil, isCurrent(target), case let .account(id) = inbox.id.owner,
             let account = enrolledAccounts.first(where: { $0.id == id })
         else { throw IntentCaptureUnavailable() }
@@ -122,14 +123,14 @@ extension AccountSession {
         if let open {
             guard mayStillWrite() else { throw IntentCaptureUnavailable() }
             try await open.perform(command)
-            if isOpen, let target { return target }
-            return IntentTarget(repository: open, owner: inbox.id.owner)
+            if isOpen, let target { return IntentCaptureReceipt(target: target) }
+            return IntentCaptureReceipt(target: IntentTarget(repository: open, owner: inbox.id.owner))
         }
 
         return try await withInactiveRepository(for: account) { repository in
             guard mayStillWrite() else { throw IntentCaptureUnavailable() }
             try await repository.perform(command)
-            return IntentTarget(repository: repository, owner: inbox.id.owner)
+            return IntentCaptureReceipt(target: IntentTarget(repository: repository, owner: inbox.id.owner))
         }
     }
 
@@ -138,7 +139,7 @@ extension AccountSession {
     private func keep(
         _ draft: TaskDraft, for inbox: IntentInbox, of account: StoredAccount, in container: SharedContainer,
         while mayWrite: @MainActor () -> Bool
-    ) async throws -> IntentTarget {
+    ) async throws -> IntentCaptureReceipt {
         // The queue holds nothing else of a task. Add Task gives nothing else either.
         guard draft == TaskDraft(title: draft.title, notes: draft.notes, due: draft.due) else {
             throw IntentCaptureUnavailable()
@@ -150,7 +151,8 @@ extension AccountSession {
         return try await withInactiveRepository(for: account) { repository in
             guard mayWrite() else { throw IntentCaptureUnavailable() }
             try container.enqueue(command)
-            return IntentTarget(repository: repository, owner: inbox.id.owner)
+            return IntentCaptureReceipt(
+                target: IntentTarget(repository: repository, owner: inbox.id.owner), isWaiting: true)
         }
     }
 

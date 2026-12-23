@@ -104,7 +104,9 @@ struct AccountSessionIntentCaptureTests {
         }
         #expect(side.workspace == Self.side)
 
-        let stored = try await session.store(TaskDraft(title: "Buy milk"), in: side, for: launch.target) { true }
+        let receipt = try await session.store(TaskDraft(title: "Buy milk"), in: side, for: launch.target) { true }
+        #expect(!receipt.isWaiting)
+        let stored = receipt.target
         #expect(stored.owner == .account(a))
         #expect(!stored.isSame(as: launch.target), "So the open account's sync is not asked to send it")
         #expect(try await titles(a) == ["personal": [], "side": ["Buy milk"]])
@@ -141,7 +143,7 @@ struct AccountSessionIntentCaptureTests {
             let target = IntentTarget(repository: scoped, owner: .account(b))
             let title = "For \(chosen)"
             let stored = try await session.store(TaskDraft(title: title), in: inbox(chosen, b), for: target) { true }
-            #expect(stored.isSame(as: target))
+            #expect(stored.target.isSame(as: target) && !stored.isWaiting)
             let rows = try #require(await currentValue(of: launch.target.repository.inboxRows()))
             #expect(rows.first { $0.title == title }?.workspaceID == written)
         }
@@ -181,7 +183,7 @@ struct AccountSessionIntentCaptureTests {
             return
         }
         let stored = try await session.store(TaskDraft(title: "Buy milk"), in: side, for: target) { true }
-        #expect(stored.isSame(as: target))
+        #expect(stored.target.isSame(as: target) && !stored.isWaiting)
         let rows = try #require(await currentValue(of: target.repository.inboxRows()))
         #expect(rows.map(\.title) == ["Buy milk"])
         #expect(rows.first?.workspaceID == "side")
@@ -233,7 +235,7 @@ struct AccountSessionIntentCaptureTests {
             return
         }
         let stored = try await session.store(TaskDraft(title: "Buy milk"), in: side, for: nil) { true }
-        #expect(stored.owner == .account(a))
+        #expect(stored.target.owner == .account(a) && !stored.isWaiting)
         #expect(session.account == nil, "Nothing was opened for it")
         #expect(try await titles(a) == ["personal": [], "side": ["Buy milk"]])
 

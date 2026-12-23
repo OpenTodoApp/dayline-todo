@@ -62,7 +62,7 @@ private struct TwoAccounts {
             Issue.record("The default was not found")
             throw CancellationError()
         }
-        let stored = try await session.store(TaskDraft(title: title, due: due), in: inbox, for: target) { true }
+        let stored = try await session.store(TaskDraft(title: title, due: due), in: inbox, for: target) { true }.target
         try #require(stored.owner == .account(a.account) && !stored.isSame(as: target))
         return stored
     }

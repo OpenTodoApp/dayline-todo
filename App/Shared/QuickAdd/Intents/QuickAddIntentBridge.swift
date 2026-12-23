@@ -19,7 +19,8 @@ struct IntentCapture {
     /// Default for New Tasks as it is now.
     var preference: @MainActor () -> IntentCaptureDefault
     /// Stores the draft in exactly this Inbox, or throws. The last closure is asked right before.
-    var store: @MainActor (TaskDraft, IntentInbox, IntentTarget?, @MainActor () -> Bool) async throws -> IntentTarget
+    var store:
+        @MainActor (TaskDraft, IntentInbox, IntentTarget?, @MainActor () -> Bool) async throws -> IntentCaptureReceipt
 }
 
 /// Connects the capture App Intents to the running app: the repository they write to,

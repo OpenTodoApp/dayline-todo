@@ -24,7 +24,9 @@ import OpenTodoRepository
 ///
 /// Without a project the task goes to the Inbox chosen as Default for New Tasks, also to one of an
 /// account that is not open, and also while no account is. Where nothing says which Inbox is meant
-/// it asks, or says what to set, and never picks one (``destination(of:for:through:ask:)``).
+/// it asks, or says what to set, and never picks one (``destination(of:for:through:ask:)``). A task
+/// that waits until that account's server can confirm the Inbox is not called added, and the
+/// answer names nothing.
 ///
 /// In an encrypted account (issue #81) it adds only while the session and the device are
 /// unlocked, and says "Task added.": the answer can stay on screen, in Siri's history or in
@@ -73,7 +75,7 @@ struct AddTaskIntent: AppIntent {
 
     /// What Add Task stored.
     struct Added {
-        /// Where it was stored.
+        /// Where it was stored, or will be once it no longer waits (``isWaiting``).
         let target: IntentTarget
         let draft: TaskDraft
         /// The project's name as the account has it now; `nil` in the Inbox.
@@ -83,6 +85,9 @@ struct AddTaskIntent: AppIntent {
         var withholdsContent = false
         /// Whether the task went to an account that was not open.
         var isInClosedAccount = false
+        /// Whether the task is in no list yet, but waits on this device until the account's server
+        /// can confirm the Inbox (``IntentCaptureReceipt/isWaiting``).
+        var isWaiting = false
     }
 
     /// Shows one page of Inboxes and returns the answer, `nil` for none.
@@ -285,13 +290,13 @@ struct AddTaskIntent: AppIntent {
             guard let inbox = try await destination() else { return nil }
             let open = target.flatMap { $0.owner == inbox.id.owner ? $0 : nil }
             do {
-                let stored = try await capture.store(draft, inbox, target) {
+                let receipt = try await capture.store(draft, inbox, target) {
                     open.map { bridge.allowsWrites(in: $0) } ?? isUnchanged()
                 }
                 return Added(
-                    target: stored, draft: draft, projectName: nil,
+                    target: receipt.target, draft: draft, projectName: nil,
                     withholdsContent: open.map { bridge.withholdsContent(of: $0) } ?? false,
-                    isInClosedAccount: open == nil)
+                    isInClosedAccount: open == nil, isWaiting: receipt.isWaiting)
             } catch let error as IntentCaptureUnavailable where error.isInboxGone {
                 continue
             } catch {
@@ -342,9 +347,14 @@ struct AddTaskIntent: AppIntent {
     /// "the Inbox" is named: it would be taken for that account's. While several accounts are
     /// signed in, the one it went to is named wherever its project may be (issue #60). An
     /// encrypted account's answer names nothing, not even the title (issue #81). An account that
-    /// was not open is named with its Inbox, or the answer leaves out where the task is.
+    /// was not open is named with its Inbox, or the answer leaves out where the task is. A task that
+    /// waits (``Added/isWaiting``) is never called added, and its answer names nothing.
     @MainActor
     static func answer(for added: Added, through bridge: QuickAddIntentBridge) -> LocalizedStringResource {
+        if added.isWaiting {
+            return LocalizedStringResource(
+                "The task is waiting on this device until Dayline can check the Inbox.", table: "QuickAdd")
+        }
         if added.withholdsContent { return LocalizedStringResource("Task added.", table: "QuickAdd") }
         let (title, due) = (added.draft.trimmedTitle, added.draft.due)
         if added.isInClosedAccount {

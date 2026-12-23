@@ -601,6 +601,106 @@
         }
       }
     },
+    "The task is waiting on this device until Dayline can check the Inbox." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة في الانتظار على هذا الجهاز حتى يتمكن Dayline من التحقق من صندوق الوارد."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe wartet auf diesem Gerät, bis Dayline den Eingang prüfen kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task is waiting on this device until Dayline can check the Inbox."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarea espera en este dispositivo hasta que Dayline pueda comprobar la Entrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche attend sur cet appareil jusqu’à ce que Dayline puisse vérifier la boîte de réception."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक Dayline इनबॉक्स की जाँच नहीं कर पाता, तब तक कार्य इस डिवाइस पर प्रतीक्षा में है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività è in attesa su questo dispositivo finché Dayline non potrà controllare In arrivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline が受信箱を確認できるまで、タスクはこのデバイスで待機します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline이 수신함을 확인할 수 있을 때까지 할 일이 이 기기에서 대기합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak wacht op dit apparaat tot Dayline de Inbox kan controleren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie czeka na tym urządzeniu, aż Dayline będzie w stanie sprawdzić Skrzynkę odbiorczą."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa está aguardando neste dispositivo até que o Dayline possa verificar a Entrada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача ожидает на этом устройстве, пока Dayline не сможет проверить «Входящие»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, Gelen Kutusu’nu denetleyebilene kadar görev bu aygıtta bekliyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 能够检查收件箱之前，任务会在此设备上等待处理。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 能夠檢查收件匣之前，任務會在此裝置上等待。"
+          }
+        }
+      }
+    },
     "The task needs a destination. Set Default for New Tasks in Combined Lists, or pick a project." : {
       "localizations" : {
         "ar" : {
