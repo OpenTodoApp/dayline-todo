@@ -146,7 +146,9 @@ extension EncryptedOutbox {
     /// In one write transaction: the group is found anew and must match the ticket exactly.
     /// Then its ops leave the outbox, its commands are recorded as cancelled, the rows show a
     /// newer edit that stays queued or the confirmed value, items created by the group go,
-    /// and its sharing records are dropped. Every other op and record stays as it is.
+    /// and its sharing records are dropped. Every other op and record stays as it is. Copies
+    /// that may have been posted are recorded as refused instead, so that the same command
+    /// never copies again.
     ///
     /// - Returns: `false`, with nothing changed, when the ticket is stale, belongs to another
     ///   account or `isCurrent` turned `false`.
@@ -832,14 +834,17 @@ struct BlockedUploadGroupCheck {
     func apply(_ inspection: Inspection) throws -> Set<CommandID> {
         let ids = Set(inspection.ops.map(\.id))
         let records = try SharedIntentLedger.intents(for: account, in: tx)
-        try tx.removePendingOps(inspection.ops.map(\.id))
         let commands = Set(inspection.ops.compactMap(\.commandID))
+        // Refused, not cancelled: a cancelled command may be performed again.
+        let copies = try possiblyPostedCopies(in: inspection.ops, records: records)
+        try tx.markOpsRejected(copies.map { OpRejection(opID: $0.id, reason: "forbidden") })
+        try tx.removePendingOps(inspection.ops.map(\.id))
         for command in commands {
             guard try tx.pendingOps(.command(command), limit: 1).isEmpty else {
                 throw EncryptedExchange.Failure.unresolvedScope
             }
         }
-        try tx.cancelIfEmpty(commands)
+        try tx.cancelIfEmpty(commands.subtracting(copies.compactMap(\.commandID)))
         for row in inspection.rows {
             switch row {
             case .task(let task): try tx.upsertTask(task)
@@ -863,6 +868,29 @@ struct BlockedUploadGroupCheck {
             throw EncryptedExchange.Failure.unresolvedScope
         }
         return commands
+    }
+
+    /// The ops of every command that copied content into a shared project with the user's
+    /// consent and may have been posted. Its answer can be lost, and a pull leaves out what
+    /// this device sent, so nothing here would ever show a copy that arrived.
+    ///
+    /// One attempted op is enough for the whole command: an earlier part of it may be gone
+    /// from the outbox because the server has it. So is a refusal recorded before. Attempts
+    /// also count requests that ended before they were posted, and the store cannot tell.
+    private func possiblyPostedCopies(in ops: [PendingOp], records: [SharedIntent]) throws -> [PendingOp] {
+        let copied = Set(
+            records.compactMap { record -> String? in
+                guard case .disclosedPersonal = record.origin else { return nil }
+                return record.opID
+            })
+        var result: [PendingOp] = []
+        for (command, members) in Dictionary(grouping: ops, by: \.commandID) {
+            guard let command, members.contains(where: { copied.contains($0.id.rawValue) }) else { continue }
+            var mayBePosted = members.contains { $0.attempts > 0 }
+            if case .rejected? = try tx.commandRecord(command).outcome { mayBePosted = true }
+            if mayBePosted { result += members }
+        }
+        return result
     }
 
     private static func decode(_ data: Data) -> JSONValue? {

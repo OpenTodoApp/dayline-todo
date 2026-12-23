@@ -44,4 +44,26 @@ struct BlockedUploadsStringsTests {
         #expect(!keys.isEmpty)
         #expect(Set(keys) == Set(strings.keys))
     }
+
+    /// An upload can arrive although its answer is lost, so the review must not say that an
+    /// item exists only on this device.
+    @Test("The text about a discarded item mentions the server in all 16 languages")
+    func discardedItem() throws {
+        let data = try Data(contentsOf: Self.folder.appendingPathComponent("BlockedUploads.xcstrings"))
+        let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let strings = try #require(json["strings"] as? [String: [String: Any]])
+        #expect(!strings.keys.contains { $0.localizedCaseInsensitiveContains("only on this device") })
+        let key = "Discarding removes this item from this device. If the server already received it, it stays there."
+        let texts = try #require(strings[key]?["localizations"] as? [String: [String: Any]])
+        let server = [
+            "ar": "الخادم", "de": "Server", "en": "server", "es": "servidor", "fr": "serveur", "hi": "सर्वर",
+            "it": "server", "ja": "サーバ", "ko": "서버", "nl": "server", "pl": "serwer", "pt-BR": "servidor",
+            "ru": "сервер", "tr": "Sunucu", "zh-Hans": "服务器", "zh-Hant": "伺服器",
+        ]
+        #expect(Set(texts.keys) == Set(server.keys))
+        for (language, word) in server {
+            let text = (texts[language]?["stringUnit"] as? [String: Any])?["value"] as? String
+            #expect(text?.contains(word) == true, "\(language)")
+        }
+    }
 }

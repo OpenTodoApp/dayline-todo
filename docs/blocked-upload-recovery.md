@@ -52,6 +52,8 @@ Closing or backgrounding the review leaves the edits queued. A manual retry, a s
 
 On success the same transaction removes the group, marks its commands as cancelled, rebuilds the rows from the last synced values and the remaining changes, removes items the group created and drops the group's sharing records, and only those. The cursor stays put, nothing is acknowledged and nothing is sent.
 
+One kind of command is marked as refused instead of cancelled: a copy into a shared project that the user confirmed and that has at least one upload attempt, or was refused before. Dayline performs a cancelled command again when the same command is delivered again. The server may already have the copy, so that could create a second one. Every other command is still marked as cancelled, including a confirmed copy that was never attempted.
+
 ## When no group is offered
 
 Everything stays queued and the pause remains when:
@@ -65,7 +67,9 @@ Everything stays queued and the pause remains when:
 
 ## Limits
 
-- A discard is local. It cannot recall what the server or other members already received. If an earlier attempt reached the server but its answer was lost, the next pull brings that change back.
+- A discard is local. It cannot recall what the server or other members already received. If an earlier attempt reached the server but its answer was lost, the change stays there. The next pull doesn't bring it back to this device, because the server leaves out a device's own changes ([server contract](server-contract.md)). Other devices may show an item that is gone here. The review therefore says that a discarded item stays on the server if it already arrived there, never that it exists only on this device.
+- Dayline counts an attempt before the encrypted transport checks the request, and the count doesn't show whether anything was posted. A discarded copy with an attempt counts as possibly posted even if it never left the device.
+- Only the same command is kept from copying twice. If the user moves the task again after the discard, that is a new command. It asks again and creates another copy, even if the first one arrived.
 - If part of a command was acknowledged before, only the rest of it can be discarded.
 - A transferred project keeps its revoked edits blocked, as in the single review.
 - A shared edit without any approval gets a review only if the same sync run received memberships.

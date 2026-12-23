@@ -215,6 +215,33 @@ struct BlockedUploadGroupTests {
         return (first + second, request)
     }
 
+    /// A copy of `m` in `s`, queued as the command `copy` with the user's consent, and an
+    /// ordinary approved edit of it, the command `rename`.
+    private func copyToShared(_ store: any LocalStore) async throws -> (copy: [OpID], rename: [OpID]) {
+        let entity: EntityRef = .task("copy")
+        let copy = try await queue(
+            [
+                Edit(id: "copy.title", entity: entity, field: "title", value: .string("Personal task")),
+                Edit(id: "copy.project", entity: entity, field: "project_id", value: .string("s")),
+                Edit(id: "copy.created", entity: entity, field: "created_at", value: .number(1_765_000_000_000)),
+            ], command: "copy", in: store)
+        let account = account
+        let recorded = recorded
+        try await store.write { tx in
+            let created = Date(timeIntervalSince1970: 1_765_000_000)
+            try tx.upsertTask(TaskItem(id: "copy", title: "Renamed", projectID: "s", createdAt: created))
+            let consent = DisclosureConsent(
+                user: "user-1", projectID: "s", source: ScopeEntity(kind: "task", id: "m"), grantedAt: recorded)
+            try SharedIntentLedger.record(
+                copy, in: "s", origin: .disclosedPersonal(consent), account: account, at: recorded, tx: tx)
+        }
+        let rename = try await queue(
+            [Edit(id: "rename", entity: entity, field: "title", value: .string("Renamed"))], ts: 1,
+            command: "rename", in: store)
+        try await approve(rename, store: store)
+        return (copy, rename)
+    }
+
     /// A date and its reminder in one command, with a field no version of the server has.
     private func movedDate(_ store: any LocalStore) async throws -> (ids: [OpID], request: SyncRequest) {
         let ids = try await queue(
@@ -706,6 +733,74 @@ struct BlockedUploadGroupTests {
         #expect(!authorization.isAuthorized)
         #expect(try await discard(ticket, store: store))
         #expect(try await store.task("t")?.title == "Shared task")
+    }
+
+    // MARK: - Copies that may have arrived
+
+    @Test("Discarded copies that may have been posted are never copied again", arguments: [false, true])
+    func attemptedCopy(onDisk: Bool) async throws {
+        let store = try await makeStore(onDisk ? SQLiteLocalStore.inMemory() : nil)
+        let (copy, rename) = try await copyToShared(store)
+        // The answer to this attempt is lost. Then the user may only read the project.
+        let request = try await plan(copy + rename, in: store)
+        #expect(try await observe(role: "viewer", at: downgraded, store: store).revoked == 4)
+        let ticket = try #require(
+            try await prepare(request, store: store, observation: observation(role: "viewer")))
+        #expect(ticket.opIDs == copy + rename)
+
+        // A discard that is rolled back refuses nothing.
+        let calls = GroupCounter()
+        #expect(try await !discard(ticket, store: store, isCurrent: { calls.next() == 0 }))
+        #expect(calls.value == 2)
+        #expect(try await pending(store) == copy + rename)
+        #expect(try await store.pendingOps(.all, limit: nil).allSatisfy { $0.status == .pending })
+        #expect(try await store.commandRecord("copy").outcome == nil)
+
+        let account = outbox(store)
+        let exchange = try exchange()
+        try #require(
+            try await account.discardGroup(ticket, user: "user-1", exchange: exchange, isCurrent: { true }))
+        #expect(try await pending(store).isEmpty)
+        #expect(try await intents(store).isEmpty)
+        #expect(try await store.task("copy") == nil)
+        #expect(try await store.task("m")?.title == "Personal task")
+        // A move between shared projects performs a cancelled command again, a refused one never.
+        #expect(try await store.commandRecord("copy").syncState == .rejected(reason: "forbidden"))
+        #expect(try await store.commandRecord("rename").syncState == .cancelled, "An ordinary edit")
+        for command in [CommandID("copy"), "rename"] {
+            #expect(account.wasDiscarded(command), "Undo knows the command is gone")
+        }
+    }
+
+    @Test(
+        "One attempt or an earlier refusal refuses the whole copy, and without either it is cancelled",
+        arguments: ["never attempted", "partly attempted", "refused before"], [false, true])
+    func otherCopies(_ kind: String, onDisk: Bool) async throws {
+        let store = try await makeStore(onDisk ? SQLiteLocalStore.inMemory() : nil)
+        let (copy, rename) = try await copyToShared(store)
+        if kind == "refused before" {
+            // Another part of the command that already left the outbox.
+            try await store.write { tx in
+                let gone = PendingOp(
+                    id: "gone", commandID: "copy", entity: .task("copy-2"), field: "title",
+                    value: JSONCoding.encode("Step"), ts: editTS, device: device, createdAt: edited)
+                try tx.insertPendingOp(gone)
+                try tx.markOpsRejected([OpRejection(opID: gone.id, reason: "forbidden")])
+                try tx.removePendingOps([gone.id])
+            }
+        }
+        // The attempted rename leads to the copy, whose own attempts stay as they are.
+        let request = try await plan(kind == "partly attempted" ? [copy[0]] : rename, in: store)
+        try await observe(role: "viewer", at: downgraded, store: store)
+        let ticket = try #require(
+            try await prepare(request, store: store, observation: observation(role: "viewer")))
+        #expect(ticket.opIDs == copy + rename)
+        #expect(try await discard(ticket, store: store))
+        #expect(try await pending(store).isEmpty)
+        #expect(try await store.task("copy") == nil)
+        let expected: CommandSyncState = kind == "never attempted" ? .cancelled : .rejected(reason: "forbidden")
+        #expect(try await store.commandRecord("copy").syncState == expected)
+        #expect(try await store.commandRecord("rename").syncState == .cancelled)
     }
 
     // MARK: - Stale

@@ -1011,6 +1011,107 @@
         }
       }
     },
+    "Discarding removes this item from this device. If the server already received it, it stays there." : {
+      "comment" : "Below a task, project or other item that this device created and never saw confirmed. An earlier upload may have reached the server although its answer was lost, so don’t say that the item is only here. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يؤدي التجاهل إلى إزالة هذا العنصر من هذا الجهاز. وإذا كان الخادم قد استلمه بالفعل، فسيبقى هناك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Verwerfen wird der Eintrag von diesem Gerät entfernt. Falls der Server ihn schon erhalten hat, bleibt er dort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discarding removes this item from this device. If the server already received it, it stays there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al descartar los cambios, este elemento se elimina de este dispositivo. Si el servidor ya lo ha recibido, seguirá allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’abandon supprime cet élément de cet appareil. Si le serveur l’a déjà reçu, il y restera."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव हटाने पर यह आइटम इस डिवाइस से हट जाएगा। अगर यह सर्वर तक पहले ही पहुँच चुका है, तो वहाँ बना रहेगा।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se scarti le modifiche, questo elemento viene rimosso da questo dispositivo. Se il server lo ha già ricevuto, resterà lì."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "破棄すると、この項目はこのデバイスから削除されます。サーバがすでに受信している場合、サーバには残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폐기하면 이 항목이 이 기기에서 제거됩니다. 서버가 이미 받았다면 서버에는 그대로 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bij weggooien wordt dit onderdeel van dit apparaat verwijderd. Als de server het al heeft ontvangen, blijft het daar staan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odrzucenie zmian usunie ten element z tego urządzenia. Jeśli serwer już go otrzymał, element tam pozostanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao descartar as alterações, este item é removido deste dispositivo. Se o servidor já o recebeu, ele continuará lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При отмене изменений объект удалится с этого устройства. Если сервер его уже получил, там он останется."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Değişikliklerden vazgeçerseniz bu öğe bu aygıttan kaldırılır. Sunucu öğeyi zaten aldıysa öğe orada kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丢弃后，此条目会从此设备移除。如果服务器已收到它，它仍会保留在服务器上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捨棄後，此項目會從此裝置移除。如果伺服器已收到它，它仍會保留在伺服器上。"
+          }
+        }
+      }
+    },
     "Edit %lld" : {
       "comment" : "Heading: the number of one step the user took, followed by its date. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
       "localizations" : {
@@ -1512,107 +1613,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "否"
-          }
-        }
-      }
-    },
-    "Only on this device. Discarding removes it." : {
-      "comment" : "Below a task, project or other item that was created offline. Review of changes that hold back encrypted sync and can only be discarded together (issue #81).",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "على هذا الجهاز فقط. يؤدي التجاهل إلى إزالة هذا العنصر."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur auf diesem Gerät. Beim Verwerfen wird der Eintrag entfernt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only on this device. Discarding removes it."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo en este dispositivo. Al descartar los cambios, se elimina."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uniquement sur cet appareil. L’abandon supprime cet élément."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "केवल इस डिवाइस पर। बदलाव हटाने पर यह भी हट जाएगा।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo su questo dispositivo. Se scarti le modifiche, viene rimosso."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このデバイスにのみあります。破棄すると削除されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 기기에만 있습니다. 폐기하면 제거됩니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alleen op dit apparaat. Bij weggooien wordt dit verwijderd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tylko na tym urządzeniu. Odrzucenie zmian usunie ten element."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Somente neste dispositivo. Ao descartar as alterações, isto é removido."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Только на этом устройстве. При отмене изменений объект удалится."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yalnızca bu aygıtta. Değişikliklerden vazgeçerseniz kaldırılır."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅在此设备上。丢弃后会将其移除。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "僅在此裝置上。捨棄後會將其移除。"
           }
         }
       }

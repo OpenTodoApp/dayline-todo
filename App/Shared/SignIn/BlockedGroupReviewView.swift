@@ -237,9 +237,13 @@ private struct BlockedItemView: View {
                 BlockedChangeView(change: change, showsRestored: !item.isRemoved)
             }
             if item.isRemoved {
-                Text("Only on this device. Discarding removes it.", tableName: "BlockedUploads")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                // An earlier attempt may have arrived although its answer was lost.
+                Text(
+                    "Discarding removes this item from this device. If the server already received it, it stays there.",
+                    tableName: "BlockedUploads"
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
             if !item.details.isEmpty {
                 DisclosureGroup {
