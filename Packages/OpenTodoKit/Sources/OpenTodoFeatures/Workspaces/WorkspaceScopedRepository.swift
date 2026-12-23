@@ -400,6 +400,13 @@ public final class WorkspaceScopedRepository: Repository {
         await base.dismissRestoreAccessNotice(id)
     }
 
+    /// Every workspace's: the two projects can be in different ones (issue #81).
+    public func stoppedMoveNotice() -> AsyncStream<StoppedMoveNotice?> { base.stoppedMoveNotice() }
+
+    public func dismissStoppedMoveNotice(_ id: StoppedMoveNotice.ID) async {
+        await base.dismissStoppedMoveNotice(id)
+    }
+
     /// Every workspace's: the notice belongs to the account (issue #26).
     public func refusedStructureChanges() -> AsyncStream<[RefusedStructureChange]> {
         base.refusedStructureChanges()

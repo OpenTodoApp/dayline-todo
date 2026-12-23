@@ -221,6 +221,27 @@ public struct RestoreAccessNoticePresentation: Hashable, Sendable {
     }
 }
 
+/// The words of the one-time notice that Dayline stopped a move between two shared projects
+/// before it deleted the originals (issue #81). Always the same words: no task or project is
+/// named or counted. Pure, tested on Linux.
+public struct StoppedMoveNoticePresentation: Hashable, Sendable {
+    /// "Dayline stopped a move between shared projects."
+    public var title: String
+    /// Where the task may be, and what to check.
+    public var detail: String
+    /// "Dismiss".
+    public var dismissTitle: String
+    /// What VoiceOver reads: the title, then the detail.
+    public var accessibilityLabel: String { title + " " + detail }
+
+    public init(locale: Locale = .current) {
+        let text = Localizer(locale: locale)
+        title = text(.stoppedMoveTitle)
+        detail = text(.stoppedMoveDetail)
+        dismissTitle = text(.dismiss)
+    }
+}
+
 /// The words of the notice and the sheet for a change to a project, a section or a label
 /// that the server refused (issue #26): which item, why, what the user entered, and what
 /// they can do with it. The entered name and the item's name are shown verbatim, unless

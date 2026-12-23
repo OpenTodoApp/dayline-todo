@@ -21512,6 +21512,208 @@
         }
       }
     },
+    "Dayline stopped a move between shared projects.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف Dayline عملية نقل بين مشاريع مشتركة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline hat eine Verschiebung zwischen geteilten Projekten gestoppt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline stopped a move between shared projects."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline ha detenido un traslado entre proyectos compartidos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline a interrompu un déplacement entre des projets partagés."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline ने शेयर किए गए प्रोजेक्ट के बीच कार्य ले जाना रोक दिया।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline ha interrotto uno spostamento tra progetti condivisi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline は共有プロジェクト間の移動を中止しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline이 공유 프로젝트 간 이동을 중단했습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline heeft een verplaatsing tussen gedeelde projecten gestopt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline zatrzymał przenoszenie między wspólnymi projektami."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dayline interrompeu uma movimentação entre projetos compartilhados."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline остановил перемещение между общими проектами."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline, paylaşılan projeler arasındaki bir taşımayı durdurdu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 停止了一次共享项目之间的移动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 停止了一次共享專案之間的移動。"
+          }
+        }
+      }
+    },
+    "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد تكون المهمة في كلا المشروعين. لم يحذف Dayline شيئًا. تحقق من المشروعين قبل المحاولة مجددًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufgabe ist möglicherweise in beiden Projekten. Dayline hat nichts gelöscht. Prüfe beide Projekte, bevor du es erneut versuchst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The task may be in both projects. Dayline deleted nothing. Check both projects before you try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que la tarea esté en ambos proyectos. Dayline no ha eliminado nada. Comprueba los dos proyectos antes de volver a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tâche se trouve peut-être dans les deux projets. Dayline n’a rien supprimé. Vérifiez les deux projets avant de réessayer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो सकता है कि कार्य दोनों प्रोजेक्ट में हो। Dayline ने कुछ भी नहीं हटाया। फिर से कोशिश करने से पहले दोनों प्रोजेक्ट जाँचें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’attività potrebbe trovarsi in entrambi i progetti. Dayline non ha eliminato nulla. Controlla entrambi i progetti prima di riprovare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクが両方のプロジェクトにある可能性があります。Dayline は何も削除していません。もう一度試す前に、両方のプロジェクトを確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일이 두 프로젝트에 모두 있을 수 있습니다. Dayline은 아무것도 삭제하지 않았습니다. 다시 시도하기 전에 두 프로젝트를 모두 확인하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De taak staat mogelijk in beide projecten. Dayline heeft niets verwijderd. Controleer beide projecten voordat je het opnieuw probeert."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie może być w obu projektach. Dayline niczego nie usunął. Sprawdź oba projekty, zanim spróbujesz ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tarefa pode estar nos dois projetos. O Dayline não apagou nada. Verifique os dois projetos antes de tentar novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Возможно, задача есть в обоих проектах. Dayline ничего не удалил. Проверьте оба проекта, прежде чем повторить попытку."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev her iki projede de olabilir. Dayline hiçbir şey silmedi. Yeniden denemeden önce iki projeyi de kontrol edin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务可能同时存在于两个项目中。Dayline 没有删除任何内容。请先检查这两个项目，然后再重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務可能同時存在於兩個專案中。Dayline 沒有刪除任何內容。請先檢查這兩個專案，然後再試一次。"
+          }
+        }
+      }
+    },
     "They were removed for good, or their shared project is no longer in your account, so their changes couldn't be kept.": {
       "extractionState": "manual",
       "localizations": {

@@ -188,6 +188,45 @@ struct MacRestoreAccessNoticeBanner: View {
     }
 }
 
+/// Dayline stopped a move between two shared projects before it deleted the originals, so the
+/// task may be in both (issue #81). Names no task or project; shows until Dismiss, also after a
+/// relaunch.
+struct MacStoppedMoveNoticeBanner: View {
+    let dismiss: @MainActor () async -> Void
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        let presentation = StoppedMoveNoticePresentation(locale: locale)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: presentation.title).font(.headline)
+                    Text(verbatim: presentation.detail).foregroundStyle(.secondaryText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+                    .foregroundStyle(StatusTint(.attention))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                Task { await dismiss() }
+            } label: {
+                Text(verbatim: presentation.dismissTitle)
+            }
+            .accessibilityIdentifier("stopped-move-notice-dismiss")
+        }
+        .statusBannerSurface()
+        .typesettingLanguage(locale.language)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("stopped-move-notice-banner")
+    }
+}
+
 /// Tasks with changes that weren't sent yet were deleted on the server: it purged them,
 /// or their shared project left the account (issue #299). Their changes are gone, so
 /// there is nothing to retry; the notice shows once, until Dismiss.

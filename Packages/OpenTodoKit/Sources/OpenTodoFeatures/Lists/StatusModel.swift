@@ -20,6 +20,10 @@ public final class StatusModel {
     /// issue #81): the lists show it until ``dismissRestoreAccessNotice(_:)``, also after a
     /// relaunch, or until the projects are back.
     public private(set) var restoreAccessNotice: RestoreAccessNotice?
+    /// The notice that a move between two shared projects was stopped, so the task may be in
+    /// both (``Repository/stoppedMoveNotice()``, issue #81): the lists show it until
+    /// ``dismissStoppedMoveNotice(_:)``, also after a relaunch.
+    public private(set) var stoppedMoveNotice: StoppedMoveNotice?
     /// The changes to projects, sections and labels that the server refused, with what the
     /// user entered (``Repository/refusedStructureChanges()``, issue #26): the lists show a
     /// notice for each until ``dismissRefusedStructureChange(_:)`` or a correction.
@@ -71,6 +75,7 @@ public final class StatusModel {
             group.addTask { await self.observeStatus() }
             group.addTask { await self.observePurges() }
             group.addTask { await self.observeRestoreAccess() }
+            group.addTask { await self.observeStoppedMoves() }
             group.addTask { await self.observeRefusals() }
             group.addTask { await self.observeLocalData() }
         }
@@ -95,6 +100,12 @@ public final class StatusModel {
         await repository.dismissRestoreAccessNotice(notice.id)
     }
 
+    /// Dismisses the notice about a stopped move between shared projects, in every window.
+    public func dismissStoppedMoveNotice(_ notice: StoppedMoveNotice) async {
+        if stoppedMoveNotice == notice { stoppedMoveNotice = nil }
+        await repository.dismissStoppedMoveNotice(notice.id)
+    }
+
     private func observeStatus() async {
         for await status in repository.status() {
             self.status = status
@@ -110,6 +121,12 @@ public final class StatusModel {
     private func observeRestoreAccess() async {
         for await notice in repository.restoreAccessNotice() where notice != restoreAccessNotice {
             restoreAccessNotice = notice
+        }
+    }
+
+    private func observeStoppedMoves() async {
+        for await notice in repository.stoppedMoveNotice() where notice != stoppedMoveNotice {
+            stoppedMoveNotice = notice
         }
     }
 

@@ -151,6 +151,19 @@ struct RefusedChangePresentationTests {
         #expect(german.dismissTitle == "Schließen")
     }
 
+    @Test("The notice about a stopped move says where the task may be, in English and German")
+    func stoppedMoveNotice() {
+        let english = StoppedMoveNoticePresentation(locale: Self.english)
+        #expect(english.title == "Dayline stopped a move between shared projects.")
+        #expect(english.detail.hasPrefix("The task may be in both projects."))
+        #expect(english.dismissTitle == "Dismiss")
+        #expect(english.accessibilityLabel == english.title + " " + english.detail)
+        let german = StoppedMoveNoticePresentation(locale: Self.german)
+        #expect(german.title == "Dayline hat eine Verschiebung zwischen geteilten Projekten gestoppt.")
+        #expect(german.detail.hasPrefix("Die Aufgabe ist möglicherweise in beiden Projekten."))
+        #expect(german.dismissTitle == "Schließen")
+    }
+
     @Test("The local data notices name the problem and the action, in English and German")
     func localDataNotice() {
         let failed = LocalDataNoticePresentation.readFailed(locale: Self.english)

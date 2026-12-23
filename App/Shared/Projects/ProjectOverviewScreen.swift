@@ -102,6 +102,10 @@ struct ProjectOverviewScreen: View {
             MacRestoreAccessNoticeBanner { await lists.status.dismissRestoreAccessNotice(notice) }
                 .padding([.horizontal, .top])
         }
+        if let notice = lists.status.stoppedMoveNotice {
+            MacStoppedMoveNoticeBanner { await lists.status.dismissStoppedMoveNotice(notice) }
+                .padding([.horizontal, .top])
+        }
         if let notice = lists.status.purgeNotice {
             MacPurgeNoticeBanner(notice: notice) { await lists.status.dismissPurgeNotice() }
                 .padding([.horizontal, .top])

@@ -251,6 +251,29 @@ struct RefusedChangeTests {
         #expect(await eventually { lists.status.restoreAccessNotice == nil })
     }
 
+    @Test("A stopped move between shared projects shows one notice until dismissed (issue #81)")
+    func stoppedMoveNotice() async throws {
+        let repository = makeDetailRepository()
+        let (lists, run) = makeLists(repository)
+        defer { run.cancel() }
+        #expect(await staysTrue { lists.status.stoppedMoveNotice == nil })
+
+        let first = StoppedMoveNotice(id: UUID())
+        await repository.simulateStoppedMove(first)
+        #expect(await eventually { lists.status.stoppedMoveNotice == first })
+        #expect(lists.status.restoreAccessNotice == nil)
+        await lists.status.dismissStoppedMoveNotice(first)
+        #expect(lists.status.stoppedMoveNotice == nil)
+        #expect(await staysTrue { lists.status.stoppedMoveNotice == nil })
+
+        // A tap on the first one, late, does not dismiss the one that came after it.
+        let second = StoppedMoveNotice(id: UUID())
+        await repository.simulateStoppedMove(second)
+        #expect(await eventually { lists.status.stoppedMoveNotice == second })
+        await lists.status.dismissStoppedMoveNotice(first)
+        #expect(await staysTrue { lists.status.stoppedMoveNotice == second })
+    }
+
     // MARK: Refused changes to projects, sections and labels (issue #26)
 
     /// Two shared projects: the account administers one and only views the other.

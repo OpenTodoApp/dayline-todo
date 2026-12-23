@@ -481,6 +481,16 @@ public protocol Repository: Sendable {
     /// default implementation does nothing.
     func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async
 
+    /// The notice that Dayline stopped a move between two shared projects, so the task may be
+    /// in both (issue #81); `nil` for none. Kept in the account that made the move, also over a
+    /// relaunch, until it is dismissed. Yields the current value right away and again whenever
+    /// it changes, without repeats. The default implementation yields none once.
+    func stoppedMoveNotice() -> AsyncStream<StoppedMoveNotice?>
+
+    /// Dismisses that notice. A later one, which has another ID, is not touched. The default
+    /// implementation does nothing.
+    func dismissStoppedMoveNotice(_ id: StoppedMoveNotice.ID) async
+
     /// The changes to projects, sections and labels that the server refused for good, with
     /// what the user entered, oldest first (issue #26). The lists show the server's version
     /// again and nothing is sent a second time. A change is listed only in the account that
@@ -771,6 +781,17 @@ extension Repository {
 
     /// No warning to dismiss.
     public func dismissRestoreAccessNotice(_ id: RestoreAccessNotice.ID) async {}
+
+    /// No move that waits for a server.
+    public func stoppedMoveNotice() -> AsyncStream<StoppedMoveNotice?> {
+        AsyncStream { continuation in
+            continuation.yield(nil)
+            continuation.finish()
+        }
+    }
+
+    /// No notice to dismiss.
+    public func dismissStoppedMoveNotice(_ id: StoppedMoveNotice.ID) async {}
 
     public func refusedStructureChanges() -> AsyncStream<[RefusedStructureChange]> {
         AsyncStream { continuation in
