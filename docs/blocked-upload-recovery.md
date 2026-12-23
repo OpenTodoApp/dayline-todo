@@ -28,7 +28,7 @@ The group is the smallest set that can leave alone:
 - **Commands stay whole.** All queued changes of a command go or none do. Changes without a command, such as settings, are grouped by entity and moment.
 - **Earlier edits of the same field go too.** Otherwise a text the user already replaced would show again and be uploaded.
 - **Later edits of the same field stay** if they can be sent, keep their approval and keep showing. A later edit that is blocked as well joins the group.
-- **An item created offline goes with everything that refers to it.** If its creation is in the group, so are its other changes, its subtasks, reminders and comments, and each of their commands.
+- **An item created offline goes with everything that refers to it.** If its creation is in the group, so are its other changes, its subtasks, reminders and comments, and each of their commands. This includes the manual order for Today if it mentions the new task, even when the order was queued after the current upload was planned. Adding such a reference invalidates an open review.
 
 Every other change stays queued as it is.
 
@@ -50,7 +50,7 @@ Everything stays queued and the pause remains when:
 
 - a change in the group failed or was refused earlier. Retry or dismiss it first;
 - a change comes from another device and is not a copy of the last synced value;
-- a shared change has no fresh memberships (from this session, at most five minutes old and applied to the store), the project's owner changed, the role is unknown, or the change reaches more than one shared project;
+- a shared change has no fresh memberships (from this session, at most five minutes old and applied to the store), the project's owner changed, the role is unknown, or the group reaches more than one shared project across its changes;
 - a change was approved for sharing and is personal now, or crosses a sharing boundary;
 - a required value, such as a title, was never synced or cannot be decrypted, so there is nothing to go back to;
 - none of the first 16 candidate groups of the request qualifies.

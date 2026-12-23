@@ -401,33 +401,41 @@ struct BlockedUploadGroupCheck {
     /// - with the creation of an item the server never confirmed goes every other change of
     ///   that item, and every change that refers to it.
     private func members(of seed: PendingOp) throws -> [PendingOp] {
-        var known: Set<OpID> = []
+        var scheduled: Set<OpID> = [seed.id]
+        var expanded: Set<EditKey> = []
         var isBlocked: [OpID: Bool] = [:]
         var members: [PendingOp] = []
         var open = [seed]
+        // A large command can contain repeated edits and reference its own creations.
+        // Keep only one copy of each operation on the work list.
+        func enqueue(_ ops: [PendingOp]) {
+            for op in ops where scheduled.insert(op.id).inserted { open.append(op) }
+        }
         while let op = open.popLast() {
-            guard known.insert(op.id).inserted else { continue }
+            try Task.checkCancellation()
             members.append(op)
-            open += byEdit[EditKey(op)] ?? []
+            let edit = EditKey(op)
+            if expanded.insert(edit).inserted { enqueue(byEdit[edit] ?? []) }
             // A refused op never shows and is never sent again.
             let others = (byEntity[op.entity] ?? []).filter {
                 $0.field == op.field && $0.id != op.id && !$0.status.isRejected
             }
             if !others.isEmpty {
                 let confirmed = try tx.fieldRegister(op.entity, field: op.field)
-                open += others.filter { other in
-                    op.register.wins(over: other.register)
-                        && (confirmed.map { other.register.wins(over: $0) } ?? true)
-                }
+                enqueue(
+                    others.filter { other in
+                        op.register.wins(over: other.register)
+                            && (confirmed.map { other.register.wins(over: $0) } ?? true)
+                    })
                 let later = others.filter { $0.register.wins(over: op.register) }
                 let unjudged = later.filter { isBlocked[$0.id] == nil }
                 let blocked = try reasons(for: unjudged)
                 for other in unjudged { isBlocked[other.id] = blocked[other.id] != nil }
-                open += later.filter { isBlocked[$0.id] == true }
+                enqueue(later.filter { isBlocked[$0.id] == true })
             }
             if op.field == Self.creationField, try tx.fieldRegisters(of: op.entity).isEmpty {
-                open += byEntity[op.entity] ?? []
-                open += references[op.entity] ?? []
+                enqueue(byEntity[op.entity] ?? [])
+                enqueue(references[op.entity] ?? [])
             }
         }
         return members.sorted { $0.sequence < $1.sequence }
@@ -444,6 +452,7 @@ struct BlockedUploadGroupCheck {
         case "project_id": target = .project
         case "section_id": target = .section
         case "task_id", "series_id": target = .task
+        case "today_manual_order" where kind == UserPreferences.entity.kind: target = .task
         case "parent_id": target = kind
         case "labels": target = .label
         default: return []
@@ -538,7 +547,7 @@ struct BlockedUploadGroupCheck {
             wires.append(wire)
         }
         let resolution = try resolve(wires)
-        var isShared = false
+        var sharedProject: String?
         var hasIntent = false
         for (op, wire) in zip(ops, wires) {
             let intent = intents[op.id.rawValue]
@@ -548,10 +557,11 @@ struct BlockedUploadGroupCheck {
             case .shared:
                 let reached = resolution.sharedProjects(for: ScopeEntity(wire))
                 guard reached.count == 1, let project = reached.first, let observation,
+                    sharedProject == nil || sharedProject == project,
                     let entry = projects?[project], let owner = entry.ownerID,
                     let role = entry.role.map({ ProjectRole($0) }), SharedIntentLedger.knownRoles.contains(role)
                 else { return nil }
-                isShared = true
+                sharedProject = project
                 guard let intent else { continue }
                 hasIntent = true
                 guard intent.matches(op), intent.projectID == project, intent.ownerID == owner,
@@ -564,7 +574,7 @@ struct BlockedUploadGroupCheck {
                 return nil
             }
         }
-        guard hasIntent else { return isShared }
+        guard hasIntent else { return sharedProject != nil }
         // Reconciliation after the discard must not drop any unrelated record.
         var queued: [String: PendingOp] = [:]
         for op in pending {
@@ -573,7 +583,7 @@ struct BlockedUploadGroupCheck {
         for (id, intent) in intents {
             guard intent.opID == id, let op = queued[id], intent.matches(op) else { return nil }
         }
-        return isShared
+        return sharedProject != nil
     }
 
     // MARK: - What is left
