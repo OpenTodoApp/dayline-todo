@@ -157,7 +157,7 @@ struct WatchTodayView: View {
                     read: { model.dictation($0) }, dayStartMinutes: model.dayStartMinutes,
                     isUnassigned: !sendsCapture
                         && (captureAccount.key == nil || captureAccount != model.phoneAccount),
-                    onSend: sendsCapture ? { await model.captureProtected($0, startedFor: captureAccount) } : nil,
+                    onSend: protectedSender,
                     onAdd: { model.capture($0, startedFor: captureAccount) }
                 )
                 .redacted(reason: sendsCapture && model.protected.isConcealed ? .privacy : [])
@@ -170,6 +170,11 @@ struct WatchTodayView: View {
     /// encrypted account, or for one encrypted since.
     private var sendsCapture: Bool {
         capturesProtected || (model.protected.isActive && captureAccount == model.phoneAccount)
+    }
+
+    private var protectedSender: (@MainActor @Sendable (WatchDictation) async -> WatchCaptureRefusal?)? {
+        guard sendsCapture else { return nil }
+        return { await model.captureProtected($0, startedFor: captureAccount) }
     }
 
     private func beginCapture() {
