@@ -2,7 +2,7 @@ import re
 import unittest
 from pathlib import Path
 from partition import DRAG, LARGEST_TEXT, PAD_FLOWS, SMALL_IPAD_SKIPS, UNREQUIRED_WIDE, WIDE, load_groups, partition
-from apple_plan import REQUIRED_FLOWS, selectors, verify
+from apple_plan import REQUIRED_FLOWS, UI_SUITES, selectors, verify
 
 
 class PartitionTests(unittest.TestCase):
@@ -28,6 +28,43 @@ class PartitionTests(unittest.TestCase):
             if suite == "FutureTests":
                 self.assertEqual(locations, ["remaining"])
         self.assertIn("OpenTodoTests", partition("remaining")[1])
+
+    def test_every_compact_suite_blocks_its_own_group(self):
+        # Suites without named flows (REQUIRED_FLOWS) still need a passing case of their own.
+        for group in ("navigation", "editing", "remaining"):
+            required = partition(group)[1]
+            def report(missing=None):
+                return {"testNodes": [dict(name=target.split("/")[0], children=[dict(
+                    name=target.split("/")[-1], children=[
+                        dict(nodeType="Test Case", name=name + "()", result="Passed")
+                        for name in REQUIRED_FLOWS.get(target.split("/")[-1], ("testOther",))])])
+                    for target in required if target != missing]}
+            verify(report(), required)
+            for target in required:
+                with self.subTest(group=group, target=target), self.assertRaisesRegex(ValueError, target):
+                    verify(report(missing=target), required)
+
+    def test_only_known_suites_run_large_text_cases_in_another_group(self):
+        # `remaining` repeats every large-text case. After a test-only edit, a suite of another
+        # group therefore needs both groups. The private controller keeps its own list of these,
+        # so check it before moving such a suite (docs/ci-throughput-1.1.md).
+        suites = {case.split("/")[1] for case in LARGEST_TEXT}
+        self.assertEqual(suites - set(load_groups()["remaining"]),
+                         {"OnboardingTests", "PhoneShellUITests", "QuickAddTests", "SignInFlowTests"})
+
+    def test_focused_runs_every_class_of_an_approved_suite_file(self):
+        # A small edit of these files stays Focused (change_scope.py). A second test class
+        # added to one would otherwise be left out of the run without a failure.
+        for suite in UI_SUITES:
+            source = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
+            found = 0
+            for platform, guard in (("iPhone", "iOS"), ("Mac", "macOS")):
+                for block in source.split(f"#if os({guard})")[1:]:
+                    for name in re.findall(r"class (\w+): XCTestCase", block.split("#endif")[0]):
+                        found += 1
+                        self.assertIn("OpenTodoUITests/" + name, selectors(platform, [suite]))
+            self.assertEqual(found, len(re.findall(r"class \w+: XCTestCase", source)), suite)
+            self.assertIn("OpenTodoUITests/" + suite, selectors("iPhone", [suite]))
 
     def test_project_overview_and_help_run_in_full_and_focused_plans(self):
         for suite, area, group in (

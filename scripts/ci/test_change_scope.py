@@ -1,3 +1,8 @@
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from change_scope import check_site_config, classify, plan
@@ -131,6 +136,120 @@ class PlanTests(unittest.TestCase):
         for invalid in (source.replace("./website", "./"), source.replace("12-01", "13-01"), "{"):
             with self.assertRaises(ValueError):
                 check_site_config(invalid)
+
+
+class GitDiffTests(unittest.TestCase):
+    """Run the script on real commits: renames, deletions and additions as Git reports them."""
+    MODEL = "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Lists/SearchModel.swift"
+    REPEAT = "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Repeat/RepeatChoices.swift"
+    NEW = "Packages/OpenTodoKit/Sources/OpenTodoFeatures/When/WhenPlanner.swift"
+    SUITE = "Tests/OpenTodoUITests/SearchTests.swift"
+    OTHER = "Tests/OpenTodoUITests/ProjectsTests.swift"
+    VIEW = "App/iOS/Search/SearchScreen.swift"
+    GUIDE = "docs/guide.md"
+    SCRIPT = "scripts/ci/partition.py"
+    FOCUSED = ("Focused", "SearchTests")
+
+    @classmethod
+    def setUpClass(cls):
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.root = Path(directory.name)
+        # No signing, hooks or repository from the environment that runs the tests.
+        cls.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        cls.env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        cls.git("init", "-q")
+        # The script must see both sides of a move whatever Git is configured to detect.
+        cls.git("config", "diff.renames", "copies")
+        for path in (cls.MODEL, cls.REPEAT, cls.SUITE, cls.OTHER, cls.VIEW, cls.GUIDE, cls.SCRIPT, "docs/b.png"):
+            cls.write(path, "".join(f"{path} {i}\n" for i in range(40)))
+        cls.base = cls.commit()
+
+    @classmethod
+    def git(cls, *args):
+        return subprocess.check_output(["git", "-C", str(cls.root), "-c", "user.name=CI", "-c", "user.email=ci@invalid",
+                                        *args], env=cls.env, text=True).strip()
+
+    @classmethod
+    def write(cls, path, text):
+        file = cls.root / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text)
+
+    @classmethod
+    def commit(cls):
+        cls.git("add", "-A")
+        cls.git("commit", "-q", "--allow-empty", "-m", "change")
+        return cls.git("rev-parse", "HEAD")
+
+    def edit(self, *paths):
+        for path in paths:
+            self.write(path, (self.root / path).read_text() + "one more line\n")
+
+    def move(self, source, target):
+        (self.root / target).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / source).replace(self.root / target)
+
+    def route(self, *changes, base=None):
+        """The route and Focused suites for `changes` committed on top of the base."""
+        self.git("checkout", "-q", "-f", "--detach", self.base)
+        self.git("clean", "-fdq")
+        for change in changes:
+            change()
+        head = self.commit()
+        output = self.root / ".git/output"
+        output.write_text("")
+        env = dict(self.env, GITHUB_EVENT_NAME="pull_request", BASE=base or self.base, HEAD=head, DRAFT="false",
+                   MAIN_PUSH="false", GITHUB_OUTPUT=str(output), GITHUB_STEP_SUMMARY=os.devnull)
+        subprocess.run([sys.executable, "-B", str(Path(__file__).resolve().with_name("change_scope.py"))],
+                       cwd=self.root, env=env, check=True, capture_output=True)
+        values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+        self.assertEqual(values["full"], str(values["route"] == "Full").lower())
+        self.assertEqual(values["code"], str(values["route"] in ("Full", "Focused")).lower())
+        return values["route"], values["focus"]
+
+    def test_small_edits_with_or_without_docs_stay_focused(self):
+        self.assertEqual(self.route(lambda: self.edit(self.MODEL)), self.FOCUSED)
+        self.assertEqual(self.route(lambda: self.edit(self.MODEL, self.SUITE)), self.FOCUSED)
+        for docs in (lambda: self.edit(self.GUIDE), lambda: self.write("docs/new.md", "new"),
+                     lambda: (self.root / self.GUIDE).unlink(), lambda: self.move(self.GUIDE, "docs/moved.md")):
+            self.assertEqual(self.route(lambda: self.edit(self.MODEL), docs), self.FOCUSED)
+
+    def test_renames_run_everything_even_into_docs_or_scripts(self):
+        for source in (self.MODEL, self.SUITE):
+            for target in (source.replace("Search", "Find"), "docs/moved.md", "scripts/ci/moved.py", self.OTHER):
+                with self.subTest(source=source, target=target):
+                    self.assertEqual(self.route(lambda: self.move(source, target)), ("Full", ""))
+        for source in (self.GUIDE, self.SCRIPT):
+            self.assertEqual(self.route(lambda: self.move(source, self.NEW)), ("Full", ""))
+
+    def test_deleted_added_and_replaced_files_run_everything(self):
+        def link():
+            (self.root / self.MODEL).unlink()
+            (self.root / self.MODEL).symlink_to("RepeatChoices.swift")
+        for change in (lambda: (self.root / self.MODEL).unlink(), lambda: (self.root / self.SUITE).unlink(),
+                       lambda: self.write(self.NEW, "new"), lambda: self.write(self.SUITE[:-6] + "New.swift", "new"),
+                       lambda: (self.root / self.MODEL).write_bytes(b"\0binary"), link):
+            self.assertEqual(self.route(change), ("Full", ""))
+            self.assertEqual(self.route(change, lambda: self.edit(self.REPEAT)), ("Full", ""))
+
+    def test_mixed_changes_run_everything(self):
+        for path in (self.VIEW, self.SCRIPT, "docs/b.png"):
+            with self.subTest(path=path):
+                self.assertEqual(self.route(lambda: self.edit(self.MODEL, path)), ("Full", ""))
+
+    def test_docs_and_ci_only_changes_build_nothing(self):
+        for change in (lambda: self.edit(self.GUIDE), lambda: (self.root / self.GUIDE).unlink(),
+                       lambda: self.move(self.GUIDE, "docs/moved.md")):
+            self.assertEqual(self.route(change), ("Content", ""))
+            self.assertEqual(self.route(change, lambda: self.edit(self.SCRIPT)), ("CI", ""))
+        self.assertEqual(self.route(lambda: (self.root / self.SCRIPT).unlink()), ("CI", ""))
+        self.assertEqual(self.route(), ("Full", ""))
+
+    def test_newer_commits_on_main_do_not_count(self):
+        self.route(lambda: self.edit(self.VIEW))
+        main = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.route(lambda: self.edit(self.MODEL), base=main), self.FOCUSED)
 
 
 if __name__ == "__main__":
