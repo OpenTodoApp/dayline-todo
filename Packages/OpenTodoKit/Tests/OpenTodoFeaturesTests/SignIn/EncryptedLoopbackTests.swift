@@ -545,6 +545,7 @@ struct EncryptedLoopbackTests {
             let day = try #require(received.due?.date)
             try #require(day.isoWeekday == 5)
             try #require(received.serverFacts.recurrence == "every 2 weeks")
+            if step == 0 { try await checkOccurrence(of: task.id, device: device, peer: peer) }
             if step == 1 || step == 2 {
                 let field = step == 1 ? "complete_subtasks" : "today_assignees"
                 let register = try await peer.database.read { try $0.fieldRegister(UserPreferences.entity, field: field) }
@@ -561,6 +562,39 @@ struct EncryptedLoopbackTests {
             }
             try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
         }
+    }
+
+    /// The encrypted server handles the date. Only an unlocked client can supply the
+    /// record's title, sealed for the record rather than for the original task.
+    private func checkOccurrence(of id: TaskID, device: Device, peer: Device) async throws {
+        let series = try #require(try await device.database.task(id))
+        let date = try #require(series.due?.date)
+        let recordID = TaskID.occurrenceRecord(of: id, on: date)
+        let next = date.adding(days: 14)
+        let done = try await device.repository.perform(.complete(series, at: Date()))
+        try await checkDate(next, id: id, device: device, peer: peer)
+        let record = try #require(try await peer.database.task(recordID))
+        #expect(record.completedAt != nil)
+        #expect(record.title == series.title)
+        _ = try await device.repository.undo(done)
+        try await checkDate(date, id: id, device: device, peer: peer)
+
+        let restored = try #require(try await device.database.task(id))
+        let skip = try #require(OccurrenceAction.skip(restored, at: Date()))
+        _ = try await device.repository.actOnOccurrence(skip)
+        try await checkDate(next, id: id, device: device, peer: peer)
+        _ = try await device.repository.undo(skip.id)
+        try await checkDate(date, id: id, device: device, peer: peer)
+    }
+
+    private func checkDate(_ expected: CalendarDay, id: TaskID, device: Device, peer: Device) async throws {
+        let upload = await device.engine.sync()
+        try #require(upload.outcome == .completed)
+        let pull = await peer.engine.sync()
+        try #require(pull.outcome == .completed)
+        try #require(try await device.database.task(id)?.due?.date == expected)
+        try #require(try await peer.database.task(id)?.due?.date == expected)
+        try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
     }
 
     /// Every page of the server's raw log, without a decrypting transport.
