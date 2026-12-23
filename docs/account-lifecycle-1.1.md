@@ -34,17 +34,24 @@ The confirmation is now written to the account list before the account is retire
 | yes | damaged, or no shared folder | Keeps the account, but opens it only once the confirmation is off the disk. A later launch can't act on it. |
 | no | retired | Keeps the account and changes nothing. Builds before #56 also left this for accounts that were kept, so it doesn't prove a sign-out. |
 
-Whenever the account is kept, the notice "Sign-out isn't finished" shows while it is open. Retry asks the sign-out question again with a fresh count. A retirement is never taken back, and an account ID in the retirement record alone never deletes anything.
+Whenever the account is kept, the notice "You're still signed in" warns that widgets and sharing may be unavailable. Retry asks the sign-out question again with a fresh count. If the account is already closed and cleanup failed, “Sign-out isn't finished” offers to retry cleanup. A retirement is never taken back, and an account ID in the retirement record alone never deletes anything.
 
 A confirmation is not written for an account that is already retired, or while the retirement record can't be read. The old retirement would look like proof of the new confirmation.
 
 An account list with a confirmation has `version` 3. Older builds can't read it and leave everything alone, instead of opening the account. It goes back to the previous format as soon as the sign-out is recorded.
 
+Only version 3 may contain the confirmation fields. It must specify
+whether the previous list was a multi-account list, name at least one
+account to sign out and name only accounts present in the list. A list
+with several accounts cannot declare itself single. The decoder rejects
+inconsistent records before recovery can remove an account.
+`MultiAccountStorageTests.malformedConfirmation` exercises both older
+formats, two missing fields and a conflicting account count.
+
 ### Limits
 
 - **No shared folder** (unsigned builds): there is no confirmation. If the list can't be written, the notice offers Retry while the app runs. A launch before that lists the account again, without its credentials.
 - **The retirement record never becomes readable:** together with a confirmation, all accounts on the device stay unavailable, not only the one being signed out.
-- **Text of the notice:** it is the one for a deletion that failed. It doesn't say that Share and widgets no longer work for this account.
 - **After Cancel:** the notice stays until the next launch if the account was confirmed but not retired, and for good if it was retired.
 
 ## Tests

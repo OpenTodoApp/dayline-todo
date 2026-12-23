@@ -229,6 +229,8 @@ enum DesignString: String, CaseIterable, Sendable {
     case storeUnavailableMessage = "This device's storage isn't available right now. Nothing was deleted. Try again, or quit the app and open it again."
     case credentialsUnavailableTitle = "Your sign-in couldn't be read"
     case credentialsUnavailableMessage = "This device's Keychain can't be read right now, so nothing is synced. You're still signed in and nothing was deleted. Unlock the device and try again."
+    case signOutInterruptedTitle = "You're still signed in"
+    case signOutInterruptedMessage = "Widgets and sharing may be unavailable. Choose Retry to review what signing out would remove."
     case signOutUnfinishedTitle = "Sign-out isn't finished"
     case signOutUnfinishedMessage = "Some data of the signed-out account couldn't be deleted from this device yet. It's deleted as soon as that's possible."
     case signingProblemTitle = "This version can't save your sign-in"

@@ -572,6 +572,32 @@ struct MultiAccountStorageTests {
         #expect(again.currentAccount?.id == b)
     }
 
+    @Test("A damaged sign-out record cannot authorize removal or downgrade a multi-account list")
+    func malformedConfirmation() throws {
+        let a = StoredAccount(id: .generate(), account: signInResult(userID: "user-a").account, signedInAt: testNow)
+        let b = StoredAccount(id: .generate(), account: signInResult(userID: "user-b").account, signedInAt: testNow)
+        let list = AccountList(accounts: [a, b], currentID: a.id, confirmedSignOuts: [a.id], format: .multiple)
+        let encoded = try JSONEncoder().encode(list)
+        let envelope = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        let registry = try #require(envelope["registry"] as? [String: Any])
+
+        func refuses(_ object: [String: Any]) throws {
+            let bytes = try JSONSerialization.data(withJSONObject: object)
+            #expect(throws: DecodingError.self) { try JSONDecoder().decode(AccountList.self, from: bytes) }
+        }
+
+        try refuses(registry)
+        try refuses(["version": AccountListFormat.multipleVersion, "registry": registry])
+        for key in ["isMultiple", "confirmedSignOuts"] {
+            var damaged = registry
+            damaged.removeValue(forKey: key)
+            try refuses(["version": AccountListFormat.confirmedSignOutVersion, "registry": damaged])
+        }
+        var single = registry
+        single["isMultiple"] = false
+        try refuses(["version": AccountListFormat.confirmedSignOutVersion, "registry": single])
+    }
+
     @Test("The file round-trips in both formats, and a version from a later build is refused")
     func fileFormats() throws {
         defer { cleanUp() }

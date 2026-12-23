@@ -228,8 +228,8 @@ struct InterruptedSignOutTests {
         #expect(stored.confirmedSignOuts.isEmpty)
         #expect(!setup.container.isRetired(a.rawValue))
         #expect(setup.container.queuedCommandIDs(for: a.rawValue) == [save.id])
-        #expect(next.storageNotice == .signOutUnfinished)
-        #expect(next.gate.storageNotice == .signOutUnfinished)
+        #expect(next.storageNotice == .signOutInterrupted)
+        #expect(next.gate.storageNotice == .signOutInterrupted)
 
         await next.gate.retryStorage()
         #expect(next.gate.signOutRequest?.unsentChangeCount == 2)
@@ -253,14 +253,14 @@ struct InterruptedSignOutTests {
         #expect(setup.registry.saveCount == saves)
         #expect(setup.container.isRetired(a.rawValue), "Never taken back")
         #expect(throws: SharedContainerError.accountSignedOut) { try setup.saveFromWidget("late", for: a) }
-        #expect(next.storageNotice == .signOutUnfinished)
+        #expect(next.storageNotice == .signOutInterrupted)
 
         // Retry asks; without an answer nothing changes.
         await next.gate.retryStorage()
         #expect(next.gate.signOutRequest?.unsentChangeCount == 1)
         next.gate.cancelSignOut()
         try await expectKept(a, in: next)
-        #expect(next.storageNotice == .signOutUnfinished)
+        #expect(next.storageNotice == .signOutInterrupted)
 
         // It is about this account only.
         try await next.switchServer(to: b)
@@ -268,7 +268,7 @@ struct InterruptedSignOutTests {
         #expect(next.storageNotice == nil)
         try await next.switchServer(to: a)
         await next.waitUntilOpened()
-        #expect(next.storageNotice == .signOutUnfinished)
+        #expect(next.storageNotice == .signOutInterrupted)
         try await setup.signOut(next, unsent: 1)
         try await expectFinished(a, keeping: b, in: next)
     }
@@ -284,7 +284,7 @@ struct InterruptedSignOutTests {
 
         let next = setup.launch()
         try await expectKept(a, in: next)
-        #expect(next.storageNotice == .signOutUnfinished)
+        #expect(next.storageNotice == .signOutInterrupted)
     }
 
     @Test("A new sign-in outdates a sign-out that was confirmed before it")
@@ -345,7 +345,7 @@ struct InterruptedSignOutTests {
         await next.recoverSignIn()
         try await expectKept(a, in: next)
         #expect(stored.confirmedSignOuts.isEmpty)
-        #expect(next.storageNotice == .signOutUnfinished)
+        #expect(next.storageNotice == .signOutInterrupted)
         try await setup.live(next).create(
             TaskDraft(title: "Typed since"), taskID: "typed-since", commandID: "since", at: testNow)
 
@@ -353,6 +353,6 @@ struct InterruptedSignOutTests {
         try setup.container.retire(a.rawValue) { _ in true }
         let later = setup.launch()
         try await expectKept(a, unsent: 2, in: later)
-        #expect(later.storageNotice == .signOutUnfinished)
+        #expect(later.storageNotice == .signOutInterrupted)
     }
 }

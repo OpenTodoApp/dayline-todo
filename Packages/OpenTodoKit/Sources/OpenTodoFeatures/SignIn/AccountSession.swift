@@ -114,7 +114,7 @@ package struct OpenedRepository: Sendable {
 ///   for good, just before the sign-out is on record. The confirmation is written before that
 ///   (``extensionSaves``), so a launch that finds both finishes the sign-out and never opens
 ///   the account. An account of which only one is known stays as it is, with
-///   ``StorageNotice/signOutUnfinished``; the notice's Retry asks the sign-out question again.
+///   ``StorageNotice/signOutInterrupted``; the notice's Retry asks the sign-out question again.
 /// - **One transition at a time:** a sign-in that finishes while a sign-out's deletion
 ///   still runs waits for it, so the deletion can never reach the new account.
 /// - **Unavailable account store** (security review S03): when the account list could not
@@ -457,7 +457,7 @@ public final class AccountSession {
     ///   #387), below a sign-in that is not saved: that one lives in memory and needs none.
     public nonisolated static func storageNotice(
         problem: AccountStorageError?, isStoreAvailable: Bool, hasAccount: Bool, hasUnfinishedSignOut: Bool,
-        unreadableCredentials: CredentialStoreError? = nil
+        unreadableCredentials: CredentialStoreError? = nil, interruptedSignOut: Bool = false
     ) -> StorageNotice? {
         if problem?.isSigningProblem == true || unreadableCredentials?.isMissingEntitlement == true {
             return .signingProblem
@@ -465,6 +465,7 @@ public final class AccountSession {
         if !isStoreAvailable { return hasAccount ? .signInNotSaved : .storeUnavailable }
         if problem != nil { return .signInNotSaved }
         if hasAccount, unreadableCredentials != nil { return .credentialsUnavailable }
+        if hasAccount, interruptedSignOut { return .signOutInterrupted }
         return hasUnfinishedSignOut ? .signOutUnfinished : nil
     }
 
@@ -485,8 +486,8 @@ public final class AccountSession {
         refreshEnrolledAccounts()
         let notice = Self.storageNotice(
             problem: storageProblem, isStoreAvailable: manager.isStoreAvailable, hasAccount: account != nil,
-            hasUnfinishedSignOut: manager.hasUnfinishedSignOut || hasInterruptedSignOut,
-            unreadableCredentials: credentialsProblem)
+            hasUnfinishedSignOut: manager.hasUnfinishedSignOut, unreadableCredentials: credentialsProblem,
+            interruptedSignOut: hasInterruptedSignOut)
         if notice != storageNotice { storageNotice = notice }
         if gate.storageNotice != notice { gate.storageNotice = notice }
     }
@@ -516,6 +517,7 @@ public final class AccountSession {
                 await transition?.value
                 refreshStorageNotice()
             }
+        case .signOutInterrupted:
             guard hasInterruptedSignOut else { return }
             let gate = gate
             await gate.requestSignOut(counting: { await gate.unsentChangeCount?() })

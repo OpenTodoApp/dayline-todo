@@ -163,6 +163,10 @@ struct ErrorPresentationTests {
     func storageNoticeWords() {
         #expect(ErrorPresentation(.storeUnavailable, locale: Self.english).title == "Your sign-in couldn't be loaded")
         #expect(ErrorPresentation(.storeUnavailable, locale: Self.english).message?.contains("Nothing was deleted") == true)
+        let interrupted = ErrorPresentation(.signOutInterrupted, locale: Self.english)
+        #expect(interrupted.title == "You're still signed in")
+        #expect(interrupted.message?.contains("Retry") == true)
+        #expect(interrupted.actions == [.retry])
         #expect(ErrorPresentation(.signOutUnfinished, locale: Self.english).title == "Sign-out isn't finished")
         #expect(
             ErrorPresentation(.signOutUnfinished, locale: Self.german).title

@@ -206,11 +206,12 @@ public struct AccountList: Hashable, Sendable, Codable {
     public init(from decoder: any Decoder) throws {
         let versioned = try decoder.container(keyedBy: VersionedKeys.self)
         let container: KeyedDecodingContainer<CodingKeys>
-        if let version = try versioned.decodeIfPresent(Int.self, forKey: .version) {
+        let version = try versioned.decodeIfPresent(Int.self, forKey: .version)
+        if let version {
             guard [AccountListFormat.multipleVersion, AccountListFormat.confirmedSignOutVersion].contains(version)
             else { throw AccountListError.unsupportedVersion(version) }
             container = try versioned.nestedContainer(keyedBy: CodingKeys.self, forKey: .registry)
-            format = try container.decodeIfPresent(Bool.self, forKey: .isMultiple) == false ? .single : .multiple
+            format = .multiple
         } else {
             container = try decoder.container(keyedBy: CodingKeys.self)
             format = .single
@@ -218,7 +219,26 @@ public struct AccountList: Hashable, Sendable, Codable {
         accounts = try container.decode([StoredAccount].self, forKey: .accounts)
         currentID = try container.decodeIfPresent(AccountID.self, forKey: .currentID)
         pendingSignOuts = try container.decodeIfPresent([PendingSignOut].self, forKey: .pendingSignOuts) ?? []
-        confirmedSignOuts = try container.decodeIfPresent([AccountID].self, forKey: .confirmedSignOuts) ?? []
+        // Only the format that fences older builds may authorize a sign-out on launch.
+        // Never reinterpret a version 2 multi-account list as a single-account list.
+        guard version == AccountListFormat.confirmedSignOutVersion else {
+            guard !container.contains(.confirmedSignOuts), !container.contains(.isMultiple) else {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .confirmedSignOuts, in: container, debugDescription: "Unexpected sign-out fields")
+            }
+            confirmedSignOuts = []
+            return
+        }
+        let multiple = try container.decode(Bool.self, forKey: .isMultiple)
+        let confirmations = try container.decode([AccountID].self, forKey: .confirmedSignOuts)
+        let enrolled = Set(accounts.map(\.id))
+        guard multiple || accounts.count <= 1, !confirmations.isEmpty,
+              Set(confirmations).isSubset(of: enrolled) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .confirmedSignOuts, in: container, debugDescription: "Inconsistent sign-out record")
+        }
+        format = multiple ? .multiple : .single
+        confirmedSignOuts = confirmations
     }
 
     public func encode(to encoder: any Encoder) throws {
