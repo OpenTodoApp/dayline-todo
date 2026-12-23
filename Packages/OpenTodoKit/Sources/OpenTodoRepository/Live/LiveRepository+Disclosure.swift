@@ -72,6 +72,9 @@ package struct SharedDisclosureRequest: Hashable, Sendable {
     /// or logging of field values. Generated IDs and times are fixed for both plans.
     package var contentRevision: [FieldWrite]
     package var names = Names()
+    /// The repeat rule of a series whose dates this change moves, or which it restores,
+    /// without writing the rule. A rule the change writes is in ``contentRevision``.
+    package var keptRule: String?
 }
 
 /// Shows ``SharedDisclosureRequest`` to the user and returns `true` only for an explicit

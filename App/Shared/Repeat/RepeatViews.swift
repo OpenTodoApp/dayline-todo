@@ -18,14 +18,18 @@ extension RepeatWords {
             Bundle(for: BundleToken.self).localizedString(forKey: key, value: nil, table: RepeatStrings.table)
         }
     }
+
+    /// The stored `rule` in words, or as it is stored when this client cannot read it (as the
+    /// web app shows it).
+    static func text(ofStored rule: String, locale: Locale) -> String {
+        RepeatRule.parse(rule).map { RepeatWords(rule: $0).localizedText(locale: locale) } ?? rule
+    }
 }
 
 extension RepeatChoices {
-    /// What the row or chip says: the rule in words, the stored rule when this client
-    /// cannot read it (as the web app shows it), or "Never".
+    /// What the row or chip says: ``RepeatWords/text(ofStored:locale:)``, or "Never".
     func valueText(locale: Locale) -> Text {
-        if let words { return Text(verbatim: words.localizedText(locale: locale)) }
-        if let stored { return Text(verbatim: stored) }
+        if let stored { return Text(verbatim: RepeatWords.text(ofStored: stored, locale: locale)) }
         return Text("Never", tableName: "Repeat")
     }
 }

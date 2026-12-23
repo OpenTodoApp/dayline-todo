@@ -35,6 +35,10 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let priority: Int?
         public let changesDate: Bool
         public let due: Due?
+        /// How the task repeats after the change; `nil` when the change has no part in it.
+        public let repetition: Repetition?
+        /// Whether the change is of a task that already repeats, so of its whole series.
+        public let changesSeries: Bool
         /// Whether how long the task takes is being sent.
         public let changesEstimate: Bool
         /// The minutes being sent; `nil` with ``changesEstimate`` when they are removed.
@@ -47,6 +51,14 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let assignee: Assignee?
         /// The comment being written, deleted or restored; `nil` for a change of a task.
         public let comment: Comment?
+    }
+
+    /// How a shared task repeats after the change.
+    public enum Repetition: Equatable, Sendable {
+        /// The rule exactly as it is sent, or as a series keeps it while its dates move.
+        case rule(String)
+        /// The rule is removed.
+        case never
     }
 
     /// The user's own comment on a shared task.
@@ -142,6 +154,8 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             completion: isTextEdit ? value("completed_at").map { $0 != Data("null".utf8) } : nil,
             priority: value("priority").flatMap { try? JSONDecoder().decode(Int.self, from: $0) },
             changesDate: date != nil && (isTextEdit || due != nil), due: due,
+            repetition: Self.repetition(of: request, sent: value("recurrence")),
+            changesSeries: isTextEdit && Self.changesSeries(request),
             changesEstimate: estimate != nil,
             estimate: estimate.flatMap { try? JSONDecoder().decode(Int.self, from: $0) },
             parent: request.names.parent,
@@ -157,6 +171,20 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         } onCancel: {
             Task { @MainActor in self.answer(shown, confirmed: false) }
         }
+    }
+
+    /// The rule being sent, else the one the request says stays.
+    private static func repetition(of request: SharedDisclosureRequest, sent: Data?) -> Repetition? {
+        guard let sent else { return request.keptRule.map(Repetition.rule) }
+        return (try? JSONDecoder().decode(String.self, from: sent)).map(Repetition.rule) ?? .never
+    }
+
+    /// Whether the task already has a rule, which the change keeps or replaces.
+    private static func changesSeries(_ request: SharedDisclosureRequest) -> Bool {
+        if request.keptRule != nil { return true }
+        guard case .json(let rule)? = request.contentRevision.first(where: { $0.field == "recurrence" })?.previous
+        else { return false }
+        return rule != Data("null".utf8)
     }
 
     /// The approved planning fields, labels and location, in the order of the task detail.

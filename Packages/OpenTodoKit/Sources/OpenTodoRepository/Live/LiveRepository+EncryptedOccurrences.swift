@@ -94,8 +94,9 @@ struct SessionOccurrences: OccurrenceTransport {
 ///   applied, so the account would stop syncing. An action on a series that holds such a
 ///   field is therefore refused (``eligibility(of:in:)``).
 /// - **Shared projects.** Their content is plaintext and every write to them needs the user's
-///   approval in ``SharedIntentLedger``, which covers no repeating task. Actions and repairs
-///   stay within the account's personal scope.
+///   approval in ``SharedIntentLedger``. One covers a series' rule and dates
+///   (``SharedTextApproval``), but no occurrence. Actions and repairs stay within the
+///   account's personal scope.
 ///
 /// Accounts without the encryption marker are never affected.
 enum EncryptedOccurrences {

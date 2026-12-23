@@ -478,9 +478,9 @@ extension LiveSharedDisclosureTests {
         #expect(try await h.outbox().isEmpty)
         let personal = TaskItem(id: "mine", title: "Dentist", projectID: "garden", createdAt: Fixtures.referenceDate)
         try await repository.perform(.create(id: .generate(), task: personal))
+        // A rule needs a due date.
         var repeating = TaskItem(
-            id: "repeating", title: "Air", due: Due(date: Self.day), projectID: "renovation",
-            createdAt: Fixtures.referenceDate)
+            id: "repeating", title: "Air", projectID: "renovation", createdAt: Fixtures.referenceDate)
         repeating.serverFacts.recurrence = "every week"
         let create = Command.create(id: .generate(), task: repeating)
         await #expect(throws: CommandError.unsupported("repeating", .readOnlyProject)) {

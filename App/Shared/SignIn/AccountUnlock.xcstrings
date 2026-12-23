@@ -4849,6 +4849,107 @@
         }
       }
     },
+    "This changes the whole repeating task, not just one date." : {
+      "comment" : "Encrypted sync: in the question before a shared repeating task gets a new date or repeat rule, or stops repeating (issue #81).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يغيّر هذا المهمة المتكررة بأكملها، وليس تاريخًا واحدًا فقط."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ändert die gesamte wiederkehrende Aufgabe, nicht nur einen Termin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changes the whole repeating task, not just one date."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cambia toda la tarea repetitiva, no solo una fecha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela modifie toute la tâche récurrente, pas seulement une date."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इससे दोहराया जाने वाला पूरा कार्य बदलता है, केवल एक तिथि नहीं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo cambia l’intera attività ripetuta, non solo una data."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回分だけでなく、繰り返しタスク全体が変更されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 날짜만이 아니라 반복 할 일 전체가 변경됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit wijzigt de hele herhalende taak, niet slechts één datum."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zmienia całe powtarzane zadanie, a nie tylko jedną datę."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso altera toda a tarefa recorrente, não apenas uma data."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это изменит всю повторяющуюся задачу, а не только одну дату."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, yalnızca bir tarihi değil, yinelenen görevin tamamını değiştirir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会更改整个重复任务，而不只是其中一个日期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會變更整個重複任務，而不只是其中一個日期。"
+          }
+        }
+      }
+    },
     "The comment is deleted for every project member." : {
       "comment" : "Encrypted sync: under a comment on a shared task, before it is deleted.",
       "localizations" : {

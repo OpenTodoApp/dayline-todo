@@ -728,6 +728,9 @@ private struct DisclosureHost: ViewModifier {
                                         Text("Date", tableName: "TaskDetail")
                                     }
                                 }
+                                if let repetition = request.repetition {
+                                    DisclosureRepetition(repetition: repetition)
+                                }
                             }
                             if request.count > 1 || (!request.isTextEdit && !request.isCreation) {
                                 LabeledContent {
@@ -749,6 +752,13 @@ private struct DisclosureHost: ViewModifier {
                                 Text(
                                     "Project members and the server can read these tasks and their notes without end-to-end encryption.",
                                     tableName: "AccountUnlock")
+                            }
+                            if request.changesSeries {
+                                Text(
+                                    "This changes the whole repeating task, not just one date.",
+                                    tableName: "AccountUnlock"
+                                )
+                                .accessibilityIdentifier("accountDisclosure.series")
                             }
                             if request.trashesPrivateCopy && request.count > 1 {
                                 Text(
@@ -805,7 +815,29 @@ private struct DisclosureHost: ViewModifier {
     }
 }
 
-/// What a shared change sends besides the task's title, notes, date and priority: the parent of
+/// The repeat rule a shared change sends, or the one its series keeps, in the words of the
+/// Repeat chip.
+private struct DisclosureRepetition: View {
+    let repetition: SharedDisclosurePrompt.Repetition
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        LabeledContent {
+            switch repetition {
+            case .rule(let rule):
+                Text(verbatim: RepeatWords.text(ofStored: rule, locale: locale)).privacySensitive()
+            case .never:
+                Text("Never", tableName: "Repeat")
+            }
+        } label: {
+            Text("Repeat", tableName: "Repeat")
+        }
+        .accessibilityIdentifier("accountDisclosure.repeat")
+    }
+}
+
+/// What a shared change sends besides the task's title, notes, date, rule and priority: the parent of
 /// a new subtask, the planning fields, labels, location, duration and assignee, or a comment.
 private struct DisclosureDetails: View {
     let request: SharedDisclosurePrompt.Presentation

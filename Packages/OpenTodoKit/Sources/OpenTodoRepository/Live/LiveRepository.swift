@@ -1336,6 +1336,7 @@ public actor LiveRepository: Repository {
             }
             let plan = try Self.plan(resolved, now: now, calendar: calendar, carry: .derive, in: tx)
             #if canImport(CryptoKit)
+            if approval != nil { try SharedTextApproval.refuseCarried(plan.carried, of: resolved) }
             let change = SharedTextApproval.Change(
                 command: resolved, previous: current, updated: plan.updated,
                 previousComment: try resolved.commentID.flatMap { try tx.comment($0) },
@@ -1859,7 +1860,7 @@ public actor LiveRepository: Repository {
             let current = try WriteSafety.current(original.taskID, in: tx),
             let restored = try? inverse.apply(to: current, at: now)
         else { return false }
-        return TaskField.allCases.allSatisfy { $0.value(of: restored) == $0.value(of: current) }
+        return SharedTextApproval.hasSameContent(restored, current)
     }
     #endif
 

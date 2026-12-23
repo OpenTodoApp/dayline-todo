@@ -281,8 +281,12 @@ struct LiveEncryptedWriteGuardTests {
                 title: .init(old: theirs.title, new: "Paint door"), position: .init(old: theirs.position, new: 5))
             return (update("theirs", changes), .readOnlyProject)
         case .sharedRepeat:
-            let rule = try RepeatRule(parsing: "every week")
-            return (try #require(Command.setRepeat(theirs, to: rule, today: Self.day)), .readOnlyProject)
+            // A rule alone asks (LiveSharedRepeatApprovalTests.swift); the order still can't.
+            let weekly = try #require(try await h.task("weekly"))
+            let changes = TaskChanges(
+                position: .init(old: weekly.position, new: 5),
+                recurrence: .init(old: "every week", new: "every month"))
+            return (update("weekly", changes), .readOnlyProject)
         case .intoSharedParent:
             // The parent alone leads into the shared project.
             let move = Command.move(own, to: TaskPlacement(projectID: own.projectID, parentID: "theirs"))

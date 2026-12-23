@@ -2,7 +2,7 @@ import OpenTodoFeatures
 import OpenTodoModel
 import SwiftUI
 
-/// The controls follow the repository's encrypted write checks (issue #81).
+/// What the views need to know about an encrypted session (issue #81).
 enum EncryptedSession {
     /// Whether the open account syncs encrypted: its sign-in says so, or its session found
     /// out. A session still asking the server (`verifying`) doesn't count by itself.
@@ -12,17 +12,6 @@ enum EncryptedSession {
         case nil, .verifying, .ordinary: false
         case .locked, .unlocked, .transferPaused, .blocked: true
         }
-    }
-
-    /// A shared repeat rule still needs an approval covering the whole series.
-    static func addable(
-        _ properties: [TaskDetailProperty], isEncrypted: Bool, isShared: Bool
-    ) -> [TaskDetailProperty] {
-        properties.filter { canChange($0, isEncrypted: isEncrypted, isShared: isShared) }
-    }
-
-    static func canChange(_ property: TaskDetailProperty, isEncrypted: Bool, isShared: Bool) -> Bool {
-        !isEncrypted || !isShared || property != .repeat
     }
 
     /// Why an encrypted account did not complete or skip a repeating task that has a date: it

@@ -36,7 +36,8 @@ extension LiveRepository {
             }
             let resolved = resolving ? command.resolved(current: current) : command
             let comment = try resolved.commentID.flatMap { try tx.comment($0) }
-            guard SharedTextApproval.isSupported(resolved, previous: current, comment: comment, user: gate.user)
+            guard SharedTextApproval.isSupported(resolved, previous: current, comment: comment, user: gate.user),
+                try SharedTextApproval.canReadRule(for: resolved, previous: current, in: tx)
             else { return nil }
             if case let .create(_, task) = resolved {
                 // The write refuses these with their own reasons, so nobody is asked first.
@@ -48,6 +49,7 @@ extension LiveRepository {
             // role rules out, or one with an op an encrypted account cannot send.
             let plan = try Self.plan(
                 resolved, now: now, calendar: calendar, carry: resolving ? .derive : .restore([]), in: tx)
+            try SharedTextApproval.refuseCarried(plan.carried, of: resolved)
             let change = SharedTextApproval.Change(
                 command: resolved, previous: current, updated: plan.updated, previousComment: comment,
                 updatedComment: plan.comments.first, ops: plan.ops)
@@ -99,11 +101,13 @@ struct SharedTextApproval: Sendable {
         .completedAt, .deletedAt, .workspaceID, .assigneeID, .deadline, .start, .evening, .dayPart, .sector, .location,
         .estimateMinutes,
     ]
-    /// Fields an update may write. Order, placement and repeat rules are not among them.
+    /// Fields an update may write. Order and placement are not among them.
     private static let updateFields: Set<TaskField> = [
         .title, .description, .priority, .due, .labels, .deadline, .start, .evening, .dayPart, .sector, .location,
         .assigneeID, .estimateMinutes,
     ]
+    /// A server fact, not a modelled field (``CommandOps``).
+    private static let recurrence = TaskFactField.recurrence.rawValue
     private static let completedBy = "completed_by"
     private static let body = "body"
     private static let mentions = "mentions"
@@ -139,7 +143,7 @@ struct SharedTextApproval: Sendable {
         switch command {
         case let .create(_, task):
             return previous == nil && task.location?.sealed == nil && task.completedAt == nil && task.deletedAt == nil
-                && !task.isRecurring && !task.isOccurrence
+                && !task.isOccurrence && canShowSeries(task)
                 && CommandOps.fields(of: command).allSatisfy(creationFields.contains)
         case let .complete(_, _, _, occurrence):
             guard let previous, occurrence == nil else { return false }
@@ -148,17 +152,25 @@ struct SharedTextApproval: Sendable {
             guard let previous else { return false }
             return !previous.isRecurring && !previous.isOccurrence && previous.completedAt != nil
         case let .update(_, _, changes):
-            // Equal only when nothing else changes: no order, no repeat rule, no review.
+            // Equal only when nothing else changes: no order, no review.
             guard let previous, !changes.isEmpty,
                 changes
                     == TaskChanges(
                         title: changes.title, notes: changes.notes, due: changes.due, priority: changes.priority,
                         labelIDs: changes.labelIDs, deadline: changes.deadline, start: changes.start,
                         evening: changes.evening, location: changes.location, dayPart: changes.dayPart,
-                        sector: changes.sector, assignee: changes.assignee, estimateMinutes: changes.estimateMinutes)
+                        sector: changes.sector, recurrence: changes.recurrence, assignee: changes.assignee,
+                        estimateMinutes: changes.estimateMinutes)
             else { return false }
-            // A series' date moves its open occurrences, which are tasks of their own.
-            if changes.due != nil, previous.isRecurring || previous.isOccurrence { return false }
+            if changes.recurrence != nil || (changes.due != nil && (previous.isRecurring || previous.isOccurrence)) {
+                // An occurrence stands for one date of its series, and a completed series has
+                // no next one.
+                var updated = previous
+                changes.apply(to: &updated)
+                guard previous.canEditRepeat, canShow(previous.serverFacts.recurrence), canShowSeries(updated) else {
+                    return false
+                }
+            }
             // What cannot be read cannot be shown.
             if let location = changes.location?.new, location.sealed != nil { return false }
             return CommandOps.fields(of: command).allSatisfy(updateFields.contains)
@@ -178,6 +190,40 @@ struct SharedTextApproval: Sendable {
             return comment.taskID == previous.id && comment.canBeDeleted(by: user) && !comment.isBodyEncrypted
         default:
             return false
+        }
+    }
+
+    /// Whether the sheet can show `rule`: in words, or as it is stored when this client cannot
+    /// read it (as the Repeat row does).
+    private static func canShow(_ rule: String?) -> Bool {
+        guard let rule else { return true }
+        if RepeatRule.parse(rule) != nil { return true }
+        return rule.count <= RepeatRule.maximumLength && !rule.allSatisfy(\.isWhitespace)
+            && !EncryptedValue.isEncrypted(rule)
+    }
+
+    /// Whether the rule `task` has, if any, can be shown and has the due date it needs.
+    private static func canShowSeries(_ task: TaskItem) -> Bool {
+        canShow(task.serverFacts.recurrence) && (!task.isRecurring || task.due != nil)
+    }
+
+    /// `false` for a change of a series' date or rule whose stored rule is not a text: this
+    /// client knows only that there is one, so it can neither show it nor write it back.
+    static func canReadRule(
+        for command: Command, previous: TaskItem?, in tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        guard case let .update(_, _, changes) = command, changes.due != nil || changes.recurrence != nil,
+            let previous, previous.isRecurring
+        else { return true }
+        return try WriteSafety.hasReadableRule(previous.id, rule: previous.serverFacts.recurrence, in: tx)
+    }
+
+    /// Refuses a new time or zone of a series that also goes to its open occurrences
+    /// (``WriteSafety/carriedDues(for:current:in:)``): they are tasks of their own, which an
+    /// approval of the series does not cover.
+    static func refuseCarried(_ carried: [Command], of command: Command) throws {
+        guard carried.isEmpty else {
+            throw CommandError.unsupported(command.taskID, .recurringSeriesWithOpenOccurrences)
         }
     }
 
@@ -206,6 +252,7 @@ struct SharedTextApproval: Sendable {
         let updated = change.updated
         guard
             isSupported(command, previous: change.previous, comment: change.previousComment, user: gate.user),
+            try canReadRule(for: command, previous: change.previous, in: tx),
             updated.id == id, let project = updated.projectID,
             change.previous == nil || change.previous?.projectID == project,
             let membership = try TeamDirectory.read(tx).first(where: { $0.projectID == project }),
@@ -249,14 +296,39 @@ struct SharedTextApproval: Sendable {
             operation: operation, accountID: gate.accountID, server: gate.server, user: gate.user,
             commandID: command.id, taskID: id, sourceProjectID: project, destinationProjectID: project,
             ownerID: owner.rawValue, title: updated.title, taskCount: 1, destinationName: name,
-            contentRevision: try writes(of: change), names: names)
+            contentRevision: try writes(of: change), names: names, keptRule: keptRule(of: change))
+    }
+
+    /// The rule of a series whose date moves without it: it decides every date that follows,
+    /// so the sheet shows it and the answer is bound to it.
+    private static func keptRule(of change: Change) -> String? {
+        let fields = Set(change.covered.map(\.field))
+        guard change.command.kind == .update, fields.contains(TaskField.due.rawValue), !fields.contains(recurrence)
+        else { return nil }
+        return change.previous?.serverFacts.recurrence
     }
 
     /// Whether the old values of `changes` are the stored ones, byte for byte.
     private static func startsFrom(_ previous: TaskItem, _ changes: TaskChanges) -> Bool {
         var before = previous
         changes.inverse.apply(to: &before)
-        return TaskField.allCases.allSatisfy { $0.value(of: before) == $0.value(of: previous) }
+        return hasSameContent(before, previous)
+    }
+
+    /// Whether every modelled field and the repeat rule of `a` and `b` hold the same bytes.
+    static func hasSameContent(_ a: TaskItem, _ b: TaskItem) -> Bool {
+        TaskField.allCases.allSatisfy { $0.value(of: a) == $0.value(of: b) } && ruleValue(of: a) == ruleValue(of: b)
+    }
+
+    /// The repeat rule of `task` as an op writes it.
+    static func ruleValue(of task: TaskItem) -> Data {
+        JSONCoding.encode(task.serverFacts.recurrence)
+    }
+
+    /// The value `field` has in `task` before a change writes it; `nil` for a field a change
+    /// of a task's own content does not write.
+    static func value(of field: String, in task: TaskItem) -> Data? {
+        field == recurrence ? ruleValue(of: task) : TaskField(rawValue: field)?.value(of: task)
     }
 
     /// The writes the user confirms: every op of the covered entity, each field once, and
@@ -266,8 +338,8 @@ struct SharedTextApproval: Sendable {
         let isDeletion = change.command.kind == .deleteComment
         let allowed: Set<String> =
             switch change.command {
-            case .create: Set(creationFields.map(\.rawValue))
-            case .update: Set(updateFields.map(\.rawValue))
+            case .create: Set(creationFields.map(\.rawValue)).union([recurrence])
+            case .update: Set(updateFields.map(\.rawValue)).union([recurrence])
             case .complete, .uncomplete: [TaskField.completedAt.rawValue, completedBy]
             case .addComment: commentFields
             case .deleteComment: [TaskField.deletedAt.rawValue]
@@ -288,10 +360,9 @@ struct SharedTextApproval: Sendable {
                 return FieldWrite(
                     .comment, op.entity.id, op.field, isDeletion ? deletionTime : .json(op.value), previous: previous)
             }
-            let previous = TaskField(rawValue: op.field).flatMap { field in
-                change.previous.map { FieldValue.json(field.value(of: $0)) }
-            }
-            return FieldWrite(.task, op.entity.id, op.field, .json(op.value), previous: previous)
+            return FieldWrite(
+                .task, op.entity.id, op.field, .json(op.value),
+                previous: change.previous.flatMap { value(of: op.field, in: $0) }.map(FieldValue.json))
         }
     }
 

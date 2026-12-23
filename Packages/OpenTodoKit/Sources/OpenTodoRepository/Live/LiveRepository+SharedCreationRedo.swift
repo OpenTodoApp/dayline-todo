@@ -119,12 +119,15 @@ struct SharedCreationRedo: Sendable {
         }
         let plan = try LiveRepository.plan(redo, now: now, calendar: calendar, carry: .restore([]), in: tx)
         // Only the task's own fields, at most those its confirmed creation wrote.
-        let allowed = Set(CommandOps.fields(of: .create(id: creation, task: created)).map(\.rawValue))
+        var allowed = Set(CommandOps.fields(of: .create(id: creation, task: created)).map(\.rawValue))
+        let rule = created.serverFacts.recurrence
+        if rule != nil { allowed.insert(TaskFactField.recurrence.rawValue) }
         guard plan.updated.id == id, !plan.updated.isDeleted, plan.reminders.isEmpty, plan.comments.isEmpty,
             plan.records.isEmpty, plan.carried.isEmpty, !plan.ops.isEmpty,
             plan.ops.allSatisfy({ $0.entity == .task(id) && allowed.contains($0.field) }),
             Set(plan.ops.map(\.field)).count == plan.ops.count,
             TaskField.allCases.allSatisfy({ $0 == .deletedAt || $0.value(of: plan.updated) == $0.value(of: created) }),
+            plan.updated.serverFacts == created.serverFacts,
             let names = try SharedTextApproval.names(
                 of: SharedTextApproval.Change(
                     command: redo, previous: current, updated: plan.updated, ops: plan.ops),
@@ -133,13 +136,14 @@ struct SharedCreationRedo: Sendable {
         let writes = plan.ops.map { op in
             FieldWrite(
                 .task, id.rawValue, op.field, .json(op.value),
-                previous: TaskField(rawValue: op.field).map { .json($0.value(of: current)) })
+                previous: SharedTextApproval.value(of: op.field, in: current).map(FieldValue.json))
         }
         let request = SharedDisclosureRequest(
             operation: .createSharedTask(notes: plan.updated.notes), accountID: gate.accountID, server: gate.server,
             user: gate.user, commandID: redo.id, taskID: id, sourceProjectID: project, destinationProjectID: project,
             ownerID: owner, title: plan.updated.title, taskCount: 1, destinationName: row.name,
-            contentRevision: writes, names: names)
+            contentRevision: writes, names: names,
+            keptRule: writes.contains { $0.field == TaskFactField.recurrence.rawValue } ? nil : rule)
         return (request, plan.updated, plan.ops)
     }
 

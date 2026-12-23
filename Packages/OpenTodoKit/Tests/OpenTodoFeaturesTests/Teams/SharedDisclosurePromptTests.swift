@@ -183,6 +183,78 @@ struct SharedDisclosurePromptTests {
         #expect(!sheet.changesEstimate && sheet.estimate == nil)
     }
 
+    /// A write of the repeat rule; `nil` for none.
+    private func rule(_ new: String?, replacing old: String?) -> FieldWrite {
+        func json(_ rule: String?) -> FieldValue { .json(Data((rule.map { "\"\($0)\"" } ?? "null").utf8)) }
+        return FieldWrite(.task, "own", "recurrence", json(new), previous: json(old))
+    }
+
+    @Test("The sheet shows the rule exactly as it is sent, and says when it changes a whole series")
+    func repeatRule() async throws {
+        let monthly = "every 3 months after completion until 2027-01-31"
+        var edit = request()
+        edit.operation = .editTaskText(notes: nil)
+        edit.contentRevision = [write("due", #"{"date":"2026-12-07"}"#), rule(monthly, replacing: nil)]
+        var sheet = try await shown(edit)
+        #expect(sheet.repetition == .rule(monthly) && !sheet.changesSeries)
+        #expect(sheet.changesDate && sheet.details.isEmpty)
+
+        edit.contentRevision = [rule(monthly, replacing: "every week")]
+        sheet = try await shown(edit)
+        #expect(sheet.repetition == .rule(monthly) && sheet.changesSeries)
+        #expect(!sheet.changesDate)
+
+        // Not a rule this client reads: shown as it is.
+        edit.contentRevision = [rule("every full moon", replacing: "every week")]
+        #expect(try await shown(edit).repetition == .rule("every full moon"))
+
+        edit.contentRevision = [rule(nil, replacing: "every week")]
+        sheet = try await shown(edit)
+        #expect(sheet.repetition == .never && sheet.changesSeries)
+
+        edit.contentRevision = [write("priority", "2")]
+        sheet = try await shown(edit)
+        #expect(sheet.repetition == nil && !sheet.changesSeries)
+    }
+
+    @Test("A series that moves shows every date that moves with it, and the rule it keeps")
+    func movedSeries() async throws {
+        var edit = request()
+        edit.operation = .editTaskText(notes: nil)
+        edit.keptRule = "every week"
+        edit.contentRevision = [
+            write("due", #"{"date":"2026-12-08"}"#), write("deadline", #""2026-12-10""#),
+            write("start", #""2026-12-06""#),
+        ]
+        let sheet = try await shown(edit)
+        #expect(sheet.repetition == .rule("every week") && sheet.changesSeries)
+        #expect(sheet.due == Due.allDay(year: 2026, month: 12, day: 8))
+        #expect(
+            sheet.details == [
+                .init(field: .when, value: .starts(CalendarDay(year: 2026, month: 12, day: 6))),
+                .init(field: .deadline, value: .day(CalendarDay(year: 2026, month: 12, day: 10))),
+            ])
+    }
+
+    @Test("A new repeating task and one that comes back show their rule", arguments: [false, true])
+    func repeatingCreation(restoring: Bool) async throws {
+        var creation = request()
+        creation.operation = .createSharedTask(notes: nil)
+        if restoring {
+            creation.keptRule = "every week"
+            creation.contentRevision = [
+                FieldWrite(.task, "own", "deleted_at", .json(Data("null".utf8)), previous: .json(Data("1234".utf8)))
+            ]
+        } else {
+            creation.contentRevision = [
+                write("due", #"{"date":"2026-12-07"}"#), write("recurrence", #""every week""#),
+            ]
+        }
+        let sheet = try await shown(creation)
+        #expect(sheet.isCreation && sheet.isRestoration == restoring)
+        #expect(sheet.repetition == .rule("every week") && !sheet.changesSeries)
+    }
+
     @Test("What a new plan clears gets no row of its own")
     func replacedPlan() async throws {
         var edit = request()

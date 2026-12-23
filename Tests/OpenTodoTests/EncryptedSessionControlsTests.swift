@@ -6,9 +6,8 @@ import SwiftUI
 import Testing
 @testable import OpenTodo
 
-/// The controls an encrypted session doesn't offer (``EncryptedSession``, issue #81): the
-/// encrypted transport refuses their changes, and one in the queue pauses the whole sync.
-/// Accounts without encryption keep them all. Invented data only.
+/// What the controls do in an encrypted session (``EncryptedSession``, issue #81). They are the
+/// same as in every other account; what an encrypted account can't do says so. Invented data only.
 @Suite("Controls in an encrypted session")
 @MainActor
 struct EncryptedSessionControlsTests {
@@ -57,26 +56,15 @@ struct EncryptedSessionControlsTests {
 
     // MARK: - Task detail and rows
 
-    @Test("The + chip and its hint only include supported properties")
-    func addable() {
-        let all = TaskDetailProperty.allCases
-        for isShared in [false, true] {
-            #expect(EncryptedSession.addable(all, isEncrypted: false, isShared: isShared) == all)
+    @Test("The question about a shared rule uses the Repeat chip's words, and an unknown rule as stored")
+    func ruleText() throws {
+        let locale = Locale(identifier: "en")
+        for rule in ["every 2 weeks on monday for 3 times", "every 3 days after completion until 2027-01-31"] {
+            let words = RepeatWords(rule: try RepeatRule(parsing: rule)).localizedText(locale: locale)
+            #expect(RepeatWords.text(ofStored: rule, locale: locale) == words)
+            #expect(words != rule)
         }
-        #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: false) == all)
-        #expect(EncryptedSession.addable(all, isEncrypted: true, isShared: true) == all.filter { $0 != .repeat })
-        #expect(EncryptedSession.addable([.repeat], isEncrypted: true, isShared: true).isEmpty)
-    }
-
-    @Test("Personal scheduling controls match ordinary accounts")
-    func existingChips() {
-        for property in TaskDetailProperty.allCases {
-            #expect(EncryptedSession.canChange(property, isEncrypted: false, isShared: true))
-            #expect(
-                EncryptedSession.canChange(property, isEncrypted: true, isShared: true)
-                    == (property != .repeat))
-            #expect(EncryptedSession.canChange(property, isEncrypted: true, isShared: false))
-        }
+        #expect(RepeatWords.text(ofStored: "every full moon", locale: locale) == "every full moon")
     }
 
     @Test("Skip follows the task occurrence")
