@@ -440,6 +440,9 @@ Model: a **field-level last-writer-wins operation log** (a state-based CRDT of L
 - Store the returned `cursor` in the same local transaction as the applied rows (architecture.md); repeat while `hasMore` is true or the outbox is not empty [SYNC "Client loop"].
 - A cursor inside a compacted range stays valid [SYNC "Compaction"].
 - **The only stale-cursor case is a changed `generation`** (server restored from backup). Then, in one local transaction: re-emit every stored field with its stored clock as new ops (new op ids, old `ts`/`device`), keep the outbox, set `cursor = 0`, store the new generation, pull from zero [SYNC "Log generation"]. The first generation seen is adopted.
+  - For a store marked for encrypted sync, `EncryptedRestoreReplay` filters only the new operation IDs created by this reset, within the same transaction. The original outbox still follows the normal acknowledgement and rejection rules. The reset clears old approvals. It grants no new permission and leaves the stored registers intact.
+  - Replay a whole entity only when it is demonstrably personal, all fields are supported and fit, and no permanently failed operation blocks it. Treat projects listed by the old shared IDs, the old directory or the new memberships as shared. Missing membership evidence prevents replay of project data. The transport checks every subsequent request again.
+  - Shared content, reminders, preferences and tasks with unsupported rules may therefore be absent on the restored server even though they remain on the device. A replayed task may refer to a project the device could not send. Earlier blocked edits are retained, including shared edits whose approvals no longer apply.
 
 ### Client ids and idempotency
 

@@ -204,7 +204,8 @@ struct EncryptedRestoreReplayTests {
         case .after: try await restore(store)
         case .unlisted: try await restore(store, memberships: nil)
         }
-        #expect(try await Set(queue(store).map(\.entity)) == Self.personal)
+        let expected = listing == .unlisted ? [Self.inbox, .label("l")] : Self.personal
+        #expect(try await Set(queue(store).map(\.entity)) == expected)
     }
 
     @Test("While sharing is unknown on either side, nothing of any project is replayed", arguments: [true, false])
@@ -436,7 +437,7 @@ struct EncryptedRestoreReplayTests {
         // Twice: neither the replay nor a retry stands in for the user's approval.
         for _ in 0..<2 {
             #expect(await engine.sync().outcome == .transferPaused)
-            #expect(server.requests.allSatisfy(\.ops.isEmpty))
+            #expect(server.requests.allSatisfy { $0.ops.isEmpty })
             #expect(server.registers.isEmpty)
             #expect(try await device.store.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
             let queued = try await queue(device.store)

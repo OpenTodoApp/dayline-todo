@@ -72,9 +72,9 @@ enum EncryptedRestoreReplay {
     private static func sharedProjects(
         known: Set<String>?, directory: [ProjectMembership], answered: [SyncResponse.Membership]?
     ) -> Set<String>? {
-        guard var shared = known else { return nil }
+        guard var shared = known, let answered else { return nil }
         shared.formUnion(directory.map(\.projectID.rawValue))
-        for entry in answered ?? [] {
+        for entry in answered {
             guard let id = entry.projectId, !id.isEmpty else { return nil }
             shared.insert(id)
         }
