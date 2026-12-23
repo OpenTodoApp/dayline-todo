@@ -74,6 +74,7 @@ Shares and widget actions can wait as plain text when the app learns that the ac
 
   In the last two cases the entry and the edited text stay on screen until the user discards them. A lock, a switch or quitting the app drops the edited text, which is held in memory only.
 - **Discard…** deletes exactly the entries that were shown, after a question. It changes no task.
+- **Why something still waits** is written below the entry: after a refused save in every window, after a refused discard in the window where it was tapped. The window in which the user decided also announces the same text to VoiceOver, once for each attempt. It never contains anything of the share. Nothing is announced after a lock or a switch, or once another share is shown.
 - **Sign-out** counts them like before.
 
 Right before a write the app checks again that the account is open and unlocked, that it hasn't signed out, and that the file still holds the entry that was shown. Anything that fails leaves the entry where it is. The task keeps the ID from the share sheet. An entry the account took in before is recognised by the ledger, the task or the command, and then only its file goes, also while it is on screen. It stays if the user edited it, is saving it or has not answered a message about it (`ShareReview.letGo(of:)`). A deleted task stays deleted. An account that has never synced on this device can't rule out a duplicate, so it adds nothing yet.
@@ -131,6 +132,7 @@ The app also checks extension saves again under the folder lock. An additional s
 | `LiveDeletedShareTests` | Retry after a ledger failure, deletion, a forgotten command or a purge, with the same IDs in another account. Also when the account was encrypted in between and the user adds the old share, and when its task arrives with the first sync only after the share was offered. |
 | `ShareCaptureTests`, `ShareTargetsTests`, `WidgetWithheldTests` | An open or inactive account turns out to be encrypted while its database hangs or fails, at a launch and during a publication. The same for a single account without a choice, with its list still being published. A stale choice or an open sheet saves nothing, and the other account keeps its list and destinations. |
 | `ShareReviewTests` | Show only the count for a sealed share and clear it when the session closes. |
+| `SharedDraftSectionTests` (app, iOS) | The section in Settings in real windows, with invented data: whole text at three widths and at the largest text size, two windows, a lock with an open question, the next share, picking an Inbox. Each refusal has its own message in English and German. An edit stays with the message until it is discarded. A refused save is announced once, only in its window, and not after a lock, a lock and unlock or a change to the next share. |
 | `EncryptionTests`, `CredentialStoreTests` | the size limit against the real encryption in both formats, and the protection of the new Keychain item |
 
 The Swift package suites above ran on macOS on 23 December 2026. They
@@ -138,11 +140,20 @@ covered a restart with sealed files, switching accounts, signing out and a
 lock during the check for an existing task. The intake left the share
 waiting in that last case. Tests used a substitute for the device Keychain.
 
+### The list in Settings, in the running app
+
+Checked on 23 December 2026 with unsigned builds, invented data and headless simulators with iOS 27.2. No real account and no App Group was used.
+
+- **App tests:** `SharedDraftSectionTests` passed on an iPhone 18 Pro and an 11-inch iPad Pro. All 262 app tests passed on the iPhone. On the iPad one test in `QuickAddTitleLayoutTests` failed at the largest text size in every run, also without the tests of this section. One in `PadWindowAccountTests` failed once while the Mac was busy and passed twice after that. Neither uses this section. The new tests failed when the matching code was taken out: the check before an announcement, the two messages for a share that was added before, and the extra lines at the largest text size.
+- **Screens:** a temporary UI test, which is not in the repository, opened Settings → Account & Server with the real intake on a temporary folder and tasks in memory. It read the names of both fields and compared each message below the entry with the text handed to VoiceOver. It covered a refused save, a share whose task was added or deleted meanwhile, a refused and a successful discard, the widget changes, and a lock during a save and during a discard. iPhone in English and German, iPad in English, and both in German at the largest text size.
+- **Mac:** the app builds. This version of the section was not opened there.
+- **Before the messages for a share that was added before:** an earlier version (local commit `868639ac`, not merged by itself) passed its 5 tests on iPhone and iPad and all 257 app tests on iPhone. It was also looked at in English and German, at the largest text size on iPhone and iPad, and on the Mac in a window that was never on screen.
+
 ### Not checked
 
 - The real Keychain, a locked device, the share sheet on iPhone, iPad and Mac, and VoiceOver.
 - The translations of the new strings, by native speakers.
-- The list of earlier saves in Settings, with its messages, on a device, with VoiceOver and at the largest text size. A signed build has no simple way to leave such an entry behind, because the app takes the queue in at launch.
+- The list of earlier saves in Settings on a device and with VoiceOver itself. The tests show which text is announced and when, not whether VoiceOver speaks it in full, for example while the question closes. A refused discard was only checked with the temporary UI test, because the app tests can't answer the question. A signed build has no simple way to leave such an entry behind, because the app takes the queue in at launch.
 
 ## Checking a signed build
 
