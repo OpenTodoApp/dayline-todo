@@ -134,7 +134,8 @@ REQUIRED_FLOWS = {
         "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",
     ),
     "QuickAddTests": (
-        "testRambleReviewsAndAddsTasksFromTypedNote", "testOfflineQuickAddAndCompleteInInbox",
+        "testRambleReviewsAndAddsTasksFromTypedNote", "testRambleAddsOnlyTheCorrectedTaskInGerman",
+        "testRambleCancelAddsNothingInGerman", "testOfflineQuickAddAndCompleteInInbox",
         "testKeepingQuotedWordsAndClearedChipsOffline",
     ),
     "QuickAddRevokedProjectUITests": (
