@@ -42,7 +42,7 @@ Why these three:
 
 - Each suite still runs in exactly one compact iPhone group. `remaining` still picks up new suites by itself. Replaying the 339 recorded cases through the old and new filters puts each case in exactly one group both times.
 - A moved suite blocks `navigation` if it has no passing case. Each of the seven recovery flows is still required by name.
-- Workflow YAML, `run-apple-tests.sh`, `change_scope.py` and `apple_plan.py` are unchanged. The private workflows pin the Apple job definitions, not the manifest, so they need no regeneration and the controller needs no update.
+- Moving the suites requires no change to workflow YAML, `run-apple-tests.sh` or `change_scope.py`. The integrated branch also adds required flows for the new features in `apple_plan.py`. The private workflows pin the Apple job definitions, not the manifest, so they need no regeneration and the controller needs no update.
 - A private batch from before this change can't lend its groups to a later one. The controller asks for a full run when the manifest differs.
 - Each job still builds from a clean checkout and uses the same simulators.
 
@@ -65,7 +65,11 @@ One gap had no check. Focused selects test classes by name. A second class added
 
 ## Benchmark
 
-This change takes the CI route. Neither its pull request nor its merge starts an Apple job, and the private controller refuses it. Start the runs by hand:
+The [three baseline runs](ci-benchmark-1.1.md) measure the private pool. The
+integrated 1.1 branch also changes the app and adds UI tests. Its Apple jobs
+measure the end-to-end release workload. Record the new cases separately
+when comparing the split. For an isolated comparison on hosted runners,
+use the following procedure with just the scheduling change.
 
 1. Keep the branch at main plus this change. Run [Full CI](../.github/workflows/full-ci.yml) with **Run workflow** on main and on the branch, three times each, with both options off. Alternate between them. Start the next run on a ref only after the last one ended, because a new run on a branch cancels the one in progress.
 2. From **CI timing report**, note queue, execution and test seconds of the three iPhone jobs. Use first attempts. List failed, cancelled and retried jobs separately with their cause.
@@ -73,7 +77,8 @@ This change takes the CI route. Neither its pull request nor its merge starts an
 4. In the job summaries, compare `test-navigation` and `test-remaining` with the case table above. `test-wide` stays at 17 passed and 4 skipped, `test-largest-text` at 11 passed. If tests were added since, the sum of both groups must still match between the two refs.
 5. Keep the change if the longest iPhone execution drops, the case sums match, and neither total execution nor first-attempt failures rise beyond the spread of the runs before.
 
-Run the branch at least once before merging, because this route has no Apple check of its own. For private numbers, compare the next owner pull request with app changes against the first table.
+Run the isolated branch at least once before merging a CI-only change, since
+that route skips Apple jobs. Keep the two runner populations separate.
 
 | Measured | Before | After |
 | --- | --- | --- |
