@@ -30,6 +30,8 @@ struct EncryptedLoopbackTests {
         let webUI: Bool?
         /// When requested, the launcher restores a backup taken before the first sync.
         let restore: Bool?
+        let lostProject: String?
+        let lostTask: String?
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
@@ -192,6 +194,12 @@ struct EncryptedLoopbackTests {
             server: server, client: firstClient, user: fixture.user, confirmation: confirmation, directory: directory)
         let second = try await Device(
             server: server, client: secondClient, user: fixture.user, directory: directory, batchSize: 1)
+        if fixture.restore == true {
+            let repeating = try #require(fixture.web)
+            let request = SyncRequest(device: repeating.device, cursor: 0, ops: repeating.ops)
+            let result = try await secondClient.sync(request)
+            try #require(result.applied == repeating.ops.count && result.rejected.isEmpty)
+        }
         let title = "Synthetic private trip " + UUID().uuidString
         let note = "Synthetic private note " + UUID().uuidString
         let task = TaskItem(id: id, title: title, notes: note, createdAt: Date())
@@ -342,6 +350,13 @@ struct EncryptedLoopbackTests {
         _ fixture: Fixture, owner: OpenTodoClient, member: Device, fresh: Device, raw: OpenTodoClient,
         personal: TaskItem, approved: String, file: URL
     ) async throws {
+        let lostProject = ProjectID(try #require(fixture.lostProject))
+        let lostTask = TaskID(try #require(fixture.lostTask))
+        let recurring = try #require(fixture.web)
+        let recurringID = TaskID(recurring.task)
+        let saved = try #require(try await member.database.task(recurringID))
+        try #require(saved.title == recurring.title && saved.serverFacts.recurrence == "every day")
+        try #require(try await member.database.task(lostTask)?.projectID == lostProject)
         let shared = TaskID(fixture.sharedTask)
         let account = member.session.intentAccount
         try #require(try await member.database.task(personal.id)?.title == personal.title)
@@ -379,6 +394,10 @@ struct EncryptedLoopbackTests {
         let waiting = try await member.database.pendingOps(.command(edit), limit: nil)
         try #require(waiting.map(\.id) == queued.map(\.id))
         try #require(try await member.database.task(shared)?.title == approved)
+        // A task without access is purged. The private series must stay intact locally.
+        try #require(try await member.database.task(lostTask) == nil)
+        try #require(try await member.database.read { try $0.project(lostProject) } == nil)
+        try #require(try await member.database.task(recurringID) == saved)
         let offered = try #require(member.session.reviewableEdit)
         try #require(offered.proposal.isRevokedShared && offered.proposal.isTitle)
         try #require(offered.proposal.taskID == shared)
@@ -392,6 +411,8 @@ struct EncryptedLoopbackTests {
         try #require(replay.contains { $0.entity == .task(personal.id) && $0.field == "title" })
         let withheld = [fixture.sharedProject, fixture.sharedTask, fixture.tree, fixture.child]
         try #require(!replay.contains { withheld.contains($0.entity.id) })
+        let excluded = [lostProject.rawValue, lostTask.rawValue, recurring.task]
+        try #require(!replay.contains { excluded.contains($0.entity.id) })
 
         let resumed = await member.engine.sync()
         try #require(resumed.outcome == .completed && resumed.opsSent == replay.count)
@@ -407,6 +428,8 @@ struct EncryptedLoopbackTests {
         let replica = try #require(try await fresh.database.task(personal.id))
         try #require(replica.title == personal.title && replica.notes == personal.notes)
         try #require(try await fresh.database.task(shared)?.title == original.title)
+        try #require(try await fresh.database.task(recurringID) == nil)
+        try #require(try await fresh.database.task(lostTask) == nil)
 
         // An ordinary edit goes through again.
         let next = "Edit after the restore " + UUID().uuidString
@@ -422,6 +445,8 @@ struct EncryptedLoopbackTests {
         let log = try await serverOps(raw)
         let text = String(decoding: try JSONEncoder().encode(log), as: UTF8.self)
         let note = try #require(personal.notes)
+        try #require(!log.contains { excluded.contains($0.entityId) })
+        try #require(try await member.database.task(recurringID) == saved)
         for secret in [personal.title, note, next, approved] { try #require(!text.contains(secret)) }
         for (field, count) in [("title", 2), ("description", 1)] {
             let values = log.filter { $0.entityId == personal.id.rawValue && $0.field == field }.map(\.value)

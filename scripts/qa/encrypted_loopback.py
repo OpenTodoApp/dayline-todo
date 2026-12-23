@@ -10,7 +10,7 @@ The Swift test also loses one upload's answer, retries it, and resolves an offli
 Pass --playwright-core /path/to/playwright-core to use the bundled web UI as the other
 editor in that conflict. This requires an already installed matching Chromium.
 Pass --restore instead to test recovery after restoring a local backup. Only the server
-and data directory created for this invocation are used. This mode does not need Node.
+and data directory created for this invocation are used. Node prepares a recurring task after the backup.
 """
 
 import argparse
@@ -57,7 +57,7 @@ def webcrypto(node, folder, *args, request=None):
     return json.loads(result.stdout)
 
 
-def browser_task(node, folder):
+def browser_task(node, folder, recurring=False):
     """A personal task as a WebCrypto client creates it: title v1, notes v2."""
     record = folder / "record.json"
     with record.open("x", encoding="utf-8") as handle:
@@ -74,6 +74,8 @@ def browser_task(node, folder):
         ("parent_id", None, None), ("created_at", ts, None), ("completed_at", None, None),
         ("deleted_at", None, None),
     ]
+    if recurring:
+        fields.extend([("due", {"date": "2032-03-15"}, None), ("recurrence", "every day", None)])
     ops = []
     for field, value, sealing in fields:
         op = {"id": str(uuid.uuid4()), "entity": "task", "entityId": task, "field": field,
@@ -113,21 +115,20 @@ def session(base):
         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
     )
 
-    def create(path, body, method="POST"):
+    def create(path, body, method="POST", expected=201):
         request = urllib.request.Request(
             base + "/api/v1/" + path, method=method, data=json.dumps(body).encode(),
             headers={"Origin": base, "Content-Type": "application/json"},
         )
         with client.open(request, timeout=10) as response:
-            if response.status != 201:
-                raise RuntimeError(f"Expected a new resource for {path}")
+            if response.status != expected:
+                raise RuntimeError(f"Expected HTTP {expected} for fixture setup")
             return json.load(response)
 
     return create
 
 
-def provision(base, setup, password):
-    owner = session(base)
+def provision(owner, create, setup, password):
     owner("auth/register", {
         "email": "owner@example.test", "name": "Project Owner",
         "password": secrets.token_urlsafe(32), "setupToken": setup,
@@ -141,7 +142,6 @@ def provision(base, setup, password):
     })
     link = urllib.parse.urlsplit(invite["link"])
     code = link.path.rstrip("/").rsplit("/", 1)[-1]
-    create = session(base)
     registration = create("auth/register", {
         "email": "dayline@example.test", "name": "Dayline Test",
         "password": password, "projectInvite": code,
@@ -293,11 +293,21 @@ def run(binary, folder, skip_build, node, playwright=None, restore=False):
     try:
         wait_for_server()
         fixture = folder / "fixture.json"
-        web = browser_task(node, folder) if node else None
         password = secrets.token_urlsafe(32)
-        account = provision(base, setup, password)
+        owner, member = session(base), session(base)
+        account = provision(owner, member, setup, password)
         if restore:
             archive = backup(base, account["ownerToken"], folder)
+            # This project and its invitation will disappear with the restore.
+            project = owner("projects", {"name": "Shared after backup"})["id"]
+            task = owner("tasks", {"title": "After backup", "project_id": project})["id"]
+            invite = owner(f"projects/{project}/invites", {
+                "role": "editor", "email": "dayline@example.test", "send": False,
+            })
+            code = urllib.parse.urlsplit(invite["link"]).path.rstrip("/").rsplit("/", 1)[-1]
+            member(f"project-invites/{code}/accept", {}, expected=200)
+            account.update(lostProject=project, lostTask=task)
+        web = browser_task(node, folder, recurring=restore) if node else None
         with fixture.open("x", encoding="utf-8") as handle:
             os.fchmod(handle.fileno(), 0o600)
             json.dump(dict(port=port, web=web, webUI=bool(playwright), restore=restore, **account), handle)
@@ -353,13 +363,15 @@ def main():
     parser.add_argument("--playwright-core", type=Path, help="Trusted local playwright-core package for the web UI")
     parser.add_argument("--restore", action="store_true", help="Restore the disposable server from its own backup")
     args = parser.parse_args()
+    if args.restore and args.no_web:
+        parser.error("--restore needs Node for the recurring task")
     if args.restore and args.playwright_core:
         parser.error("--restore runs separately from the interactive web test")
     if args.no_web and args.playwright_core:
         parser.error("--playwright-core requires web interoperability")
     playwright = args.playwright_core and args.playwright_core.resolve(strict=True)
     node = None
-    if not args.no_web and not args.restore:
+    if not args.no_web:
         found = args.node or (shutil.which("node") and Path(shutil.which("node")))
         if not found:
             parser.error("Node is needed for WebCrypto interoperability; pass --node or --no-web")
