@@ -49,7 +49,7 @@ The code lives in `OpenTodoSync/EncryptedSharedIntent.swift` and builds on the r
 
 ## Remaining limitations
 
-- The review of a revoked edit covers only title and notes. A revoked approval of another field, a subtask or a comment has no discard action and keeps blocking uploads.
+- Individual review covers only title and notes. For repeated edits, related commands and other fields, Dayline checks whether it can offer a [group review](blocked-upload-recovery.md). If ownership or the previous state cannot be verified, the edits stay queued and can still block uploads.
 - The app has no picker for mentions. New comments are sent with an empty list, although the approval checks and shows mentioned members.
 - Nothing can detect personal text that the user pastes into a shared task by hand. The ledger only knows what the write path declares. Copies made by the app are recognised only if they are in the same command.
 - A move with `project_id` across a sharing boundary is never recorded, even with consent. The resolver blocks it as `crossesScopes`. Upstream moves content across sharing as a copy plus a deletion.
