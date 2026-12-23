@@ -45,7 +45,7 @@ Puedes desactivar el reconocimiento en **Ajustes** › **Añadido rápido** con 
 Ramble encuentra varias tareas en una sola nota hablada o escrita. Elige **Ramble** en el Añadido rápido o, en el Mac, *Archivo* › **Nueva tarea con Ramble…** (`⌥⌘N`). El Añadido rápido se cierra. Lo que hayas escrito allí se queda como borrador y no pasa a Ramble.
 
 1. Elige el idioma en el que vas a hablar y empieza a grabar. La primera vez, el sistema pregunta si Dayline puede usar el micrófono. No se graba nada antes de que lo permitas. Si lo prefieres, escribe la nota.
-2. Detén la grabación cuando lo hayas dicho todo. Si la cancelas, se descartan sus palabras y la nota queda como estaba.
+2. Detén la grabación cuando lo hayas dicho todo. Si la cancelas, se descartan sus palabras y la nota queda como estaba. La grabación también se detiene si cambias a otra app en el Mac o empiezas a grabar en otra ventana. Las palabras dichas hasta entonces se conservan en la nota. Para continuar, elige **Grabar más**.
 3. Lee la nota y corrígela con el teclado. Después, pide a Ramble que busque las tareas.
 4. Comprueba el título, el proyecto, la fecha y la hora de cada tarea. Deselecciona las que no quieras.
 5. Añade las tareas seleccionadas. Hasta entonces no se guarda nada, y puedes cancelar para cerrar Ramble sin añadir ninguna.
