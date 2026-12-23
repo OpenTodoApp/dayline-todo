@@ -137,7 +137,8 @@ public actor ExtensionCommandIntake {
     private let letGo: (@MainActor @Sendable (ExtensionCommand) -> Bool)?
     /// Asks the server for its workspaces; `false` when it did not answer.
     private let checkWorkspaces: (@MainActor @Sendable () async -> Bool)?
-    /// What ``checkWorkspaces`` said in this pass; `nil` before it was asked.
+    /// What ``checkWorkspaces`` said in this pass, or for the earlier share being saved; `nil`
+    /// before it was asked.
     private var workspacesAreCurrent: Bool?
     private var idleWaiters: [CheckedContinuation<Void, Never>] = []
     /// The earlier shares being stored for the user now (``addEarlierShare(_:with:destination:)``).
@@ -497,7 +498,11 @@ public actor ExtensionCommandIntake {
         } catch {
             return nil
         }
-        if let first = saves.shares.first, case let .gone(workspaces) = await placement(in: first.destination) {
+        // Only by the list on this device: the entry may wait for weeks. The server is asked when
+        // the user saves it (``addEarlierShare(_:with:destination:)``).
+        if let picked = saves.shares.first?.destination?.workspaceID,
+            case let .gone(workspaces) = await placement(in: picked)
+        {
             saves.workspaces = workspaces
         }
         // Locked, or another account opened, during the reads: none of it is shown.
@@ -544,7 +549,9 @@ public actor ExtensionCommandIntake {
     /// folder. The account, its lock and the file are checked again right before the write, and the
     /// task keeps the ID the share sheet gave it, so it can't be made twice. Whatever fails leaves
     /// the entry as it is. An account that never synced on this device can't tell whether the
-    /// server has the task, so nothing is stored for it yet.
+    /// server has the task, so nothing is stored for it yet. The server is asked for the workspace
+    /// each time (`checkWorkspaces`). When that is gone the entry stays, and the next pass offers
+    /// the Inboxes there are.
     ///
     /// The share may have been taken in before without a note of it, which shows only now. Its task
     /// is then neither changed nor restored, and the entry goes only when the user loses nothing.
@@ -566,6 +573,7 @@ public actor ExtensionCommandIntake {
         guard await sealedShares.isUnlocked(repository), mayWrite,
             await currentValue(of: repository.status())?.lastSyncedAt != nil
         else { return .kept }
+        workspacesAreCurrent = nil
         let task = draft.taskDraft
         var command = original
         command.action = .create(taskID: taskID, title: task.trimmedTitle, notes: task.notes)

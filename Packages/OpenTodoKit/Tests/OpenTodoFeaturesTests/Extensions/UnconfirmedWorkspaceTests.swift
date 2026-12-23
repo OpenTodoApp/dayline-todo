@@ -39,6 +39,7 @@ struct UnconfirmedWorkspaceTests {
         struct Server {
             var mode = Mode.up
             var workspaces = [personal, work]
+            var isEncrypted = false
             /// Every request, whatever came of it.
             var requests = 0
             var ops: [SyncOp] = []
@@ -87,7 +88,9 @@ struct UnconfirmedWorkspaceTests {
             switch request.url.path {
             case "/api/v1/health": return try Answer.health()(request)
             case "/api/v1/me":
-                return try Answer.json(200, #"{"user":{"id":"user-1"},"encryption":{"enabled":false}}"#)(request)
+                let isEncrypted = servers.withLock { $0[host]?.isEncrypted == true }
+                return try Answer.json(
+                    200, #"{"user":{"id":"user-1"},"encryption":{"enabled":\#(isEncrypted)}}"#)(request)
             default: break
             }
             guard isExchange else { throw URLError(.badURL) }
@@ -134,7 +137,9 @@ struct UnconfirmedWorkspaceTests {
 
     /// The last run left both accounts with their workspaces. This one has B open and settled, and
     /// has asked A nothing.
-    private func launch() async throws -> Launch {
+    /// - Parameter sends: `false` leaves what a share stored in the outbox. The app sends it at the
+    ///   same time as it goes on, so a test can't tell those requests from a question.
+    private func launch(sends: Bool = true) async throws -> Launch {
         let manager = AccountManager(
             registry: fixture.registry, credentials: fixture.credentials, presenter: fixture.presenter,
             transport: network, environment: testEnvironment, dataDirectory: fixture.directory,
@@ -179,9 +184,10 @@ struct UnconfirmedWorkspaceTests {
         await session.sync.waitUntilTriggersSent()
         await (try #require(session.repository as? LiveRepository)).waitUntilIdle()
         views.reconcile(accounts: session.enrolledAccounts)
-        let shares = ShareCapture(container: container, session: session, views: views) { account in
-            account.id == ids[0] ? "Home" : "Office"
-        }
+        let keepsBack: @MainActor (IntentTarget) -> Void = { _ in }
+        let shares = ShareCapture(
+            container: container, session: session, views: views,
+            name: { $0.id == ids[0] ? "Home" : "Office" }, send: sends ? nil : keepsBack)
         try container.writeState(
             SharedTodayState(
                 account: SharedAccount(id: ids[1].rawValue), today: TodaySnapshot(generatedAt: testNow, items: [])))
@@ -261,6 +267,7 @@ struct UnconfirmedWorkspaceTests {
         network[Self.a].mode = .up
         for _ in 0..<2 {
             await launch.steps.sync()
+            await launch.steps.reschedule()
             #expect(network[Self.a].tasks == ["Shared": work.id])
         }
         #expect(container.queuedCommands().isEmpty)
@@ -270,7 +277,7 @@ struct UnconfirmedWorkspaceTests {
     @Test("Only the account of the share is asked, and nobody for the default workspace")
     func asksNobodyElse() async throws {
         defer { cleanUp() }
-        let launch = try await launch()
+        let launch = try await launch(sends: false)
         network[Self.a].mode = .unreachable
         let before = network[Self.b].requests
         let command = try share("Home", to: personal, of: launch.a)
@@ -312,7 +319,10 @@ struct UnconfirmedWorkspaceTests {
         #expect(container.queuedCommands() == [command])
 
         network[Self.a].mode = .up
-        for _ in 0..<2 { await launch.steps.sync() }
+        for _ in 0..<2 {
+            await launch.steps.sync()
+            await launch.steps.reschedule()
+        }
         #expect(network[Self.a].tasks == ["Said": work.id])
         let sent = network[Self.a].ops.filter { $0.entityId == command.taskID.rawValue }
         #expect(sent.contains { $0.field == "due" && $0.value != .null })
@@ -333,6 +343,37 @@ struct UnconfirmedWorkspaceTests {
         #expect(!options.destinations.contains(.inbox(inbox(work, of: launch.a))))
         #expect(container.queuedCommands().isEmpty)
         #expect(try await stored(launch.a, in: launch).isEmpty)
+    }
+
+    @Test("Encryption turned on while a task from Siri waits: nothing is sent, and no more text is queued")
+    func encryptedMeanwhile() async throws {
+        defer { cleanUp() }
+        let launch = try await launch()
+        let due = Due.allDay(year: 2030, month: 3, day: 9)
+        network[Self.a].mode = .unreachable
+        _ = try await launch.session.store(
+            TaskDraft(title: "Said", due: due), in: inbox(work, of: launch.a), for: launch.target
+        ) { true }
+        let command = try #require(container.queuedCommands().first)
+        let before = network[Self.b].ops.count
+
+        network[Self.a].mode = .up
+        network[Self.a].isEncrypted = true
+        await #expect(throws: IntentCaptureUnavailable()) {
+            try await launch.session.store(
+                TaskDraft(title: "Private"), in: inbox(work, of: launch.a), for: launch.target
+            ) { true }
+        }
+        for _ in 0..<2 {
+            await launch.steps.sync()
+            await launch.steps.reschedule()
+        }
+        #expect(container.queuedCommands() == [command])
+        #expect(command.due == due)
+        #expect(try await stored(launch.a, in: launch).isEmpty)
+        #expect(network[Self.a].ops.isEmpty)
+        #expect(network[Self.b].ops.count == before && network[Self.b].tasks.isEmpty)
+        #expect(launch.session.account?.id == launch.b)
     }
 
     // MARK: Limits

@@ -33,6 +33,19 @@ private final class Lock {
     }
 }
 
+/// The account's server when it is asked for its workspaces, and what happens meanwhile.
+@MainActor
+private final class Server {
+    var asked = 0
+    var meanwhile: @MainActor () async -> Void = {}
+
+    func check() async -> Bool {
+        asked += 1
+        await meanwhile()
+        return true
+    }
+}
+
 @MainActor
 @Suite("Saved before the account was encrypted (issue #81)")
 struct EarlierSavesTests {
@@ -56,11 +69,13 @@ struct EarlierSavesTests {
     }
 
     private func intake(
-        _ repository: any Repository, after previous: ExtensionCommandIntake? = nil, review: ShareReview? = nil
+        _ repository: any Repository, after previous: ExtensionCommandIntake? = nil, review: ShareReview? = nil,
+        checkWorkspaces: (@MainActor @Sendable () async -> Bool)? = nil
     ) -> ExtensionCommandIntake {
         ExtensionCommandIntake(
             container: container, accountID: account, repository: repository, ledgerFile: ledger,
-            sealedShares: lock.reader, after: previous, letGo: { review?.letGo(of: $0) ?? true }, now: { now })
+            sealedShares: lock.reader, after: previous, letGo: { review?.letGo(of: $0) ?? true },
+            checkWorkspaces: checkWorkspaces, now: { now })
     }
 
     /// One pass and what Settings shows after it, as the app does it.
@@ -86,13 +101,13 @@ struct EarlierSavesTests {
     @discardableResult
     private func queue(
         _ action: ExtensionCommand.Action, for owner: String = account, in workspace: WorkspaceID? = nil,
-        after seconds: TimeInterval = 0
+        due: Due? = nil, after seconds: TimeInterval = 0
     ) throws -> ExtensionCommand {
         var source = ExtensionCommand.Source.widget
         if case .create = action { source = .share }
         let command = ExtensionCommand(
             accountID: owner, action: action, issuedAt: now.addingTimeInterval(seconds), source: source,
-            destination: workspace.map { ExtensionCommand.Destination(workspaceID: $0) })
+            destination: workspace.map { ExtensionCommand.Destination(workspaceID: $0) }, due: due)
         try container.enqueue(command)
         return command
     }
@@ -323,6 +338,83 @@ struct EarlierSavesTests {
         let picked = ExtensionCommand.Destination(workspaceID: work.id)
         #expect(await intake.addEarlierShare(lost, with: draft("Lost"), destination: picked) == .added)
         #expect(try await base.currentTask(lost.taskID)?.workspaceID == work.id)
+        #expect(container.queuedCommands().isEmpty)
+    }
+
+    @Test(
+        "A task from Siri that waited keeps its due date through every edit, also in another Inbox",
+        arguments: [work.id, "ws-gone"],
+        [Due.allDay(year: 2030, month: 3, day: 9), .floating(CalendarDay(year: 2030, month: 3, day: 8), hour: 9)])
+    func dueOfTaskFromSiri(workspace: WorkspaceID, due: Due) async throws {
+        defer { cleanUp() }
+        let said = try queue(.create(taskID: .generate(), title: "Said", notes: nil), in: workspace, due: due)
+        let base = repository(workspaces: [personal, work])
+        let review = ShareReview()
+        let intake = intake(base, review: review)
+        await takeIn(intake, showing: review)
+        let editor = try #require(review.editor)
+        #expect(editor.command == said)
+        editor.title = "Corrected"
+        editor.notes = "More"
+        if workspace != work.id { editor.place = ExtensionCommand.Destination(workspaceID: personal.id) }
+
+        // A failed attempt first: what waits stays as Siri left it.
+        lock.lock()
+        #expect(await intake.addEarlierShare(said, with: editor.draft, destination: editor.place) == .kept)
+        #expect(container.queuedCommands() == [said])
+        lock.isUnlocked = true
+        #expect(await intake.addEarlierShare(said, with: editor.draft, destination: editor.place) == .added)
+        let task = try #require(try await base.currentTask(said.taskID))
+        #expect(task.title == "Corrected")
+        #expect(task.notes == "More")
+        #expect(task.due == due)
+        #expect(task.workspaceID == (workspace == work.id ? work.id : nil))
+        #expect(container.queuedCommands().isEmpty)
+        #expect(try files(holding: "Corrected").isEmpty)
+    }
+
+    @Test("Its server is asked at every save, not for the list, and a lock or a deletion found then stores nothing")
+    func checksWorkspaceAtSave() async throws {
+        defer { cleanUp() }
+        let share = try queueShare("Kept", in: work.id)
+        let base = repository(workspaces: [personal, work])
+        let server = Server()
+        let review = ShareReview()
+        let intake = intake(base, review: review) { await server.check() }
+        for _ in 0..<2 { await takeIn(intake, showing: review) }
+        #expect(server.asked == 0, "It may wait for weeks, and every pass would wait for the server")
+        #expect(review.editor?.places == [])
+
+        server.meanwhile = { [lock] in lock.lock() }
+        #expect(await intake.addEarlierShare(share, with: draft("Kept")) == .kept)
+        #expect(server.asked == 1)
+        lock.isUnlocked = true
+
+        // What the server said for that attempt is old by now.
+        server.meanwhile = { await base.setWorkspaces([personal]) }
+        #expect(await intake.addEarlierShare(share, with: draft("Kept")) == .kept)
+        #expect(server.asked == 2)
+        #expect(try await base.currentTask(share.taskID) == nil)
+        #expect(container.queuedCommands() == [share])
+
+        // The pass after it offers the Inboxes that are left.
+        await takeIn(intake, showing: review)
+        #expect(review.editor?.places.map(\.workspace) == [personal])
+        let picked = ExtensionCommand.Destination(workspaceID: personal.id)
+        #expect(await intake.addEarlierShare(share, with: draft("Kept"), destination: picked) == .added)
+        #expect(server.asked == 2, "The default workspace can't be deleted")
+        #expect(container.queuedCommands().isEmpty)
+    }
+
+    @Test("Its server does not answer at the save: the share goes to its own Inbox, like a task typed offline")
+    func savesOffline() async throws {
+        defer { cleanUp() }
+        let share = try queueShare("Offline", in: work.id)
+        let base = repository(workspaces: [personal, work])
+        let intake = intake(base) { false }
+        await intake.takeIn()
+        #expect(await intake.addEarlierShare(share, with: draft("Offline")) == .added)
+        #expect(try await base.currentTask(share.taskID)?.workspaceID == work.id)
         #expect(container.queuedCommands().isEmpty)
     }
 

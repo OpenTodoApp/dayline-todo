@@ -72,10 +72,15 @@ struct EarlierSavesSessionTests {
     /// The intake of the open account, as the app makes it.
     private func intake(_ session: AccountSession) throws -> ExtensionCommandIntake {
         let account = try #require(session.account).id
+        var sealedShares: SealedShareReader?
+        if session.contentExposure == .restricted {
+            let reader: SealedShareReader = try #require(session.sealedShareReader())
+            sealedShares = reader
+        }
         return ExtensionCommandIntake(
             container: container, accountID: account.rawValue, repository: try #require(session.repository),
             ledgerFile: try #require(harness.manager().dataFolder(for: account)).extensionCommandLedger,
-            sealedShares: session.contentExposure == .restricted ? try #require(session.sealedShareReader()) : nil)
+            sealedShares: sealedShares)
     }
 
     @Test("Another account can be opened and added at once; on return and after a restart the user decides")
@@ -138,6 +143,45 @@ struct EarlierSavesSessionTests {
         try await harness.open(second, in: next)
         #expect(await intake.addEarlierShare(share, with: draft) == .kept)
         #expect(try await harness.search(harness.secret.title, in: next).isEmpty)
+    }
+
+    @Test("A task Siri left for the account while it was closed, encrypted since: it keeps its due date")
+    func taskFromSiri() async throws {
+        defer { harness.cleanUp() }
+        let (session, first, second, _, _) = try await ordinary()
+        #expect(await (try intake(session)).takeIn().stored.count == 2)
+        try await harness.open(second, in: session)
+        // As ``AccountSession/store(_:in:for:mayWrite:)`` leaves it without an answer of the server.
+        let due = Due.floating(CalendarDay(year: 2030, month: 3, day: 8), hour: 9)
+        let said = ExtensionCommand(
+            accountID: first.rawValue, action: .create(taskID: .generate(), title: harness.secret.entry, notes: nil),
+            issuedAt: Date(), source: .share, destination: .init(workspaceID: "ws-work"), due: due)
+        try container.enqueue(said)
+
+        try await session.addServer(signIn(encrypted: true))
+        await session.waitUntilOpened()
+        try #require(session.account?.id == first)
+        try await unlock(session)
+        let intake = try intake(session)
+        #expect(await intake.takeIn() == ExtensionIntakeReport(), "Nothing goes in by itself")
+        let saves = try #require(await intake.earlierSaves)
+        #expect(saves.shares == [said])
+        #expect(saves.workspaces == [], "The workspace is gone, and the account has none now")
+        let draft = SharedTaskDraft(title: harness.secret.title, notes: harness.secret.notes)
+        session.workspaceCheckLimit = .seconds(600)
+        #expect(await session.hasCurrentWorkspaces(try #require(session.account)), "Asked with the key at hand")
+        #expect(await intake.addEarlierShare(said, with: draft) == .kept, "No Inbox is picked for the user")
+        #expect(container.queuedCommands() == [said])
+        #expect(await intake.addEarlierShare(said, with: draft, destination: .init()) == .added)
+        let task = try #require(try await session.repository?.currentTask(said.taskID))
+        #expect(task.title == harness.secret.title)
+        #expect(task.due == due)
+        #expect(container.queuedCommands().isEmpty)
+        let texts = [harness.secret.entry, harness.secret.title, harness.secret.notes]
+        #expect(try harness.files(holding: texts) == [])
+
+        try await harness.open(second, in: session)
+        for text in texts { #expect(try await harness.search(text, in: session).isEmpty) }
     }
 
     @Test("A lock while the entries are on screen: neither adding nor discarding goes through")
