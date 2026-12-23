@@ -153,4 +153,12 @@ public protocol ReminderFollowUpPoster: Sendable {
     func post(_ followUp: ReminderFollowUpRequest) async
     /// Removes every delivered follow-up (another account, sign-out).
     func removeAllFollowUps() async
+    /// A switch keeps delivered follow-ups for accounts that are still connected.
+    func removeFollowUps(except connected: Set<AccountID>) async
+}
+
+extension ReminderFollowUpPoster {
+    public func removeFollowUps(except connected: Set<AccountID>) async {
+        if connected.isEmpty { await removeAllFollowUps() }
+    }
 }

@@ -265,6 +265,41 @@ struct MultiServerRequestVolumeTests {
 
     // MARK: - Tests
 
+    @Test("Planning is local and each requested reminder refresh checks only the inactive server")
+    func connectedReminderVolume() async throws {
+        defer { accounts.cleanUp() }
+        let (session, a, b) = try await two()
+        #expect(Set(await session.connectedReminderSources().keys) == [a])
+        #expect(try servers.take().isEmpty)
+        await session.refreshConnectedReminders()
+        #expect(try servers.take() == [Self.a: .exchange()])
+        await session.refreshConnectedReminders()
+        #expect(try servers.take() == [Self.a: .exchange()])
+        #expect(session.account?.id == b)
+        #expect(opened.accounts == [a, b, a])
+    }
+
+    @Test(
+        "A different user or encryption on the inactive server stops its reminders before any exchange",
+        arguments: [
+            #"{"user":{"id":"other"},"encryption":{"enabled":false}}"#,
+            #"{"user":{"id":"user-1"},"encryption":{"enabled":true}}"#,
+        ])
+    func inactiveProfileChanged(_ answer: String) async throws {
+        defer { accounts.cleanUp() }
+        let (session, a, b) = try await two()
+        accounts.fixture.transport.on("/api/v1/me", Answer.json(200, answer))
+        await session.refreshConnectedReminders()
+        #expect(try servers.take() == [Self.a: Volume(profile: 1)])
+        #expect(session.connectedReminderAccounts == [b])
+        #expect(await session.connectedReminderSources().isEmpty)
+        #expect(session.account?.id == b)
+        #expect(session.account?.status == .active)
+        #expect(session.enrolledAccounts.first(where: { $0.id == a })?.status != .active)
+        await session.refreshConnectedReminders()
+        #expect(try servers.take().isEmpty)
+    }
+
     @Test("Enrolling a second server adds no requests to a refresh, an edit burst or a poll on the first")
     func singleServerBaseline() async throws {
         defer { accounts.cleanUp() }

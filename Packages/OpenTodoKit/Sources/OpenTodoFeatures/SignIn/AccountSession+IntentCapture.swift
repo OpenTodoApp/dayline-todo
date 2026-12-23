@@ -7,7 +7,7 @@ import OpenTodoRepository
 // Where Add Task (Siri, Shortcuts) may store a task without a project while several accounts
 // are signed in, and the write itself (issue #60). The open account keeps its repository. An
 // account that is not open is read as Combined Lists read it, and gets the task in its own
-// database and outbox. No account is switched, no credential is read and nothing is sent.
+// database and outbox. The window keeps its account. The caller requests sync after the local write.
 
 extension AccountSession {
     /// The Inboxes a task without a project can go to now; `nil` with a single account and for
@@ -51,8 +51,7 @@ extension AccountSession {
     /// caller's `mayWrite` and the state of the accounts are asked last, right before the write.
     ///
     /// - Returns: The repository that holds the task, with its owner: `target` for the open
-    ///   account. For another account the repository is already closed again and only says where
-    ///   the task is. The account sends it when it is opened next.
+    ///   account. The caller can ask the destination’s own engine to flush after this returns.
     /// - Throws: Nothing was stored then.
     public func store(
         _ draft: TaskDraft, in inbox: IntentInbox, for target: IntentTarget, mayWrite: @MainActor () -> Bool
@@ -87,21 +86,11 @@ extension AccountSession {
             return inbox.id.owner == target.owner ? target : IntentTarget(repository: open, owner: inbox.id.owner)
         }
 
-        guard let url = closedDatabase(of: id), let user = account.account.userID else {
-            throw IntentCaptureUnavailable()
-        }
-        let repository = try await ClosedAccountWriter.open(databaseAt: url, server: account.account.server, user: user)
-        do {
-            // The account can have been opened, changed or signed out meanwhile.
+        return try await withInactiveRepository(for: account) { repository in
             guard mayStillWrite() else { throw IntentCaptureUnavailable() }
             try await repository.perform(command)
-        } catch {
-            try? await repository.closeForUpgrade()
-            throw error
+            return IntentTarget(repository: repository, owner: inbox.id.owner)
         }
-        // The task is stored, whatever closing says.
-        try? await repository.closeForUpgrade()
-        return IntentTarget(repository: repository, owner: inbox.id.owner)
     }
 
     /// Whether `target` is the open account's own repository, and no server change or sign-out
@@ -139,7 +128,7 @@ extension AccountSession {
             server = CombinedServer(owner: owner, groups: WorkspaceGroup.split([], scope: scope, parents: [:]))
         } else {
             guard let user = account.account.userID, !user.isEmpty, let url = closedDatabase(of: account.id),
-                let cached = try? await CombinedServer.cached(.inbox, at: url, owner: owner, user: user)
+                let cached = try? await CombinedServer.cached(.search(""), at: url, owner: owner, user: user)
             else { return nil }
             server = cached.server
         }
@@ -173,33 +162,4 @@ private struct IntentAccountAccess: Hashable {
         encryptionEnabled = stored.account.encryptionEnabled
         status = stored.status
     }
-}
-
-/// Opens the database of an account that is not open, for one write.
-private enum ClosedAccountWriter {
-    /// Opening reads the file and waits for the disk, so it stays off the main actor. The
-    /// account's recorded user is checked again as at every ordinary opening. A file that was
-    /// deleted since the last check, by a sign-out, is not created again.
-    static func open(databaseAt url: URL, server: ServerAddress, user: String) async throws -> LiveRepository {
-        guard let configuration = ServerConfiguration(baseURL: server.url) else { throw IntentCaptureUnavailable() }
-        let client = OpenTodoClient(server: configuration, transport: NoConnection(), auth: NoConnection())
-        return try await withCheckedThrowingContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                continuation.resume(with: Result { try Self.openExisting(databaseAt: url, client: client, user: user) })
-            }
-        }
-    }
-
-    private static func openExisting(databaseAt url: URL, client: OpenTodoClient, user: String) throws -> LiveRepository
-    {
-        guard FileManager.default.fileExists(atPath: url.path) else { throw IntentCaptureUnavailable() }
-        return try LiveRepository.open(
-            databaseAt: url, client: client, options: LiveRepository.Options(autoSync: false), userID: UserID(user))
-    }
-}
-
-/// The write needs neither the network nor the account's credentials, and gets neither.
-private struct NoConnection: HTTPTransport, AuthProvider {
-    func send(_ request: HTTPRequest) async throws -> HTTPResponse { throw AppError.offline }
-    func authorization() async throws -> Authorization { throw AppError.offline }
 }

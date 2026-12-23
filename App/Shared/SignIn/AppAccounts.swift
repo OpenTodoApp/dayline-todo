@@ -209,6 +209,7 @@ final class AppAccounts {
             AppExtensionLink.shared.enrolledAccounts = { [weak session] in
                 Set(session?.enrolledAccounts.map { $0.id.rawValue } ?? [])
             }
+            AppExtensionLink.shared.connect(session: session, views: serverViews)
         }
         AppIntegrationPrivacy.apply(for: session)
         // Unlocked or locked while it stays open: its reminders and the badge follow (issue #81).
@@ -217,6 +218,8 @@ final class AppAccounts {
         }
         // Reminder notifications and the background refresh (issue #156). The signposts in
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
+        AppReminders.shared.responses.connectedSession = session
+        session?.onConnectedAccountsChange = { AppReminders.shared.connectedAccountsChanged() }
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
         session?.onAccountConfirmedUnencrypted = { [weak self] in self?.followFavorites() }
         session?.onRepositoryChange = { [weak self] repository in

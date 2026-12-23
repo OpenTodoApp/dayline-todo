@@ -30,7 +30,7 @@ A snooze repeats one firing of one reminder. It stays while all of these hold:
 
 - The reminder still belongs to the same task and still fires at the time it was snoozed from.
 - The task is open, and the reminder is neither dismissed nor deleted.
-- The reminder's account is the open one.
+- The reminder belongs to an account still connected on this device.
 
 One rule covers pending snoozes and those remembered for a closed account. Before 1.1 a pending snooze only checked that its task was open. A task moved to another day then reminded twice: from the old snooze and at its new time.
 
@@ -69,42 +69,27 @@ identifier. The scheduler uses the old identifier to replace or remove
 that request until it can be renamed. It verifies the owner before doing
 so. Downgrading can lose the snoozes with new identifiers.
 
-Already delivered notifications keep their old identifiers. The app
-uses the owner recorded in the notification and ignores a different
-account's response. A new identifier must agree with that owner, including
-on the Watch. These checks do not enable reminders from closed accounts.
+Already delivered notifications keep their old identifiers. The account in a new identifier must agree with the owner in the notification, including on the Watch. A response for an account that has been removed cannot act on another account’s task.
 
 ## Snoozes and switching accounts
 
-Only the open account's notifications are scheduled. When you switch to another account that stays signed in on this device, the app removes the pending snoozes of the account that closes and remembers them: the task and reminder IDs, the reminder's time, the snoozed time and the snooze button used, without the title or project. While the account is closed, its snoozes don't show.
+### Connected accounts
 
-When the account opens again, a snooze is scheduled at its original time if that time is still ahead and the snooze is still right by the rule above. The title, project and buttons are read again from the account's data. Whether it is [Time Sensitive](#time-sensitive-notifications) follows its button and the setting as it is then. A snooze that no longer fits is dropped without a notification.
+Timed reminders and snoozes from all connected accounts share one device budget. Switching the account shown in the window does not change the owner of a pending reminder. The icon count, shared-task alerts and location monitoring still follow the open account.
 
-### Order of changes
+- **Open** and **Move to Tomorrow** go through the ordinary account switch first. If unsaved work prevents the switch, the app cannot open the task or move it. An encrypted account must be unlocked before its task can appear.
+- **Complete** and the snooze buttons run for the notification’s owner without changing the open window. Equal task IDs on two servers are independent.
+- Signing out removes that account’s notifications. An account needing a new sign-in is ineligible for background reminder sync. An inactive encrypted account stays locked.
 
-A launch and an account switch remove all reminder notifications and then schedule the open account's. Snoozing from a notification and opening a task now wait their turn behind that work:
+### How other accounts refresh
 
-- A snooze button that starts the app is scheduled after the launch has cleaned up, so the cleanup can't take it away.
-- A snooze that is being scheduled when the account changes is remembered for its own account. If that account signs out, the snooze is dropped.
-- The same goes for a snooze whose task is still being read when the account closes. It is remembered at once, without the answer, and never reaches the notification center while another account is open. Whether it is still right is checked when the account returns. Nothing is remembered if the account signs out or becomes encrypted, if reminders are off, or if the snoozed time has passed.
-- Reading the task holds nothing up. A sign-out, a switch and turning reminders off remove the notifications without waiting for it, and no snooze is scheduled once reminders are off.
-- Opening a task during the launch also removes a snooze that the launch is about to bring back.
+With reminders enabled and system permission granted, Dayline refreshes other eligible accounts when the app becomes active and during the five-minute poll. On Mac it also refreshes on wake. On iPhone and iPad the system decides when to grant background time. There is no guarantee of a refresh before an alert fires. An offline device can still show a reminder for a task changed elsewhere.
 
-### Why other accounts stay silent
-
-Reminders of accounts that are not open are neither scheduled nor synced in the background. This is deliberate:
-
-- A notification of a closed account would show that account's task on the Lock Screen while another one is in use.
-- Its buttons would have to write to an account that isn't open.
-- Without a sync, the app can't know whether the reminder was completed or moved on another device. A schedule left behind would go stale.
-
-The cost is that a reminder or snooze whose time passes while its account is closed does not show later. A reminder that fired is still listed under the bell when the account opens. A snooze is not, because it exists only on this device.
+An inactive ordinary account uses its own database, credentials and sync engine. Its profile must still identify the same user and allow ordinary sync before an exchange. An exchange may also send that account’s queued edits. Account changes close these connections before opening the new foreground repository. Planning from local data alone requires no request. No background job opens an encrypted account’s data or retrieves its unlock key.
 
 ### After a restart
 
 Remembered snoozes survive a restart of the app. They are in `Notifications/held-snoozes.json` in the account's own data folder, next to its database: readable only after the first unlock on iPhone and iPad, not part of backups, and never sent to the server. The file is written before the notifications are removed and deleted once the snoozes are scheduled again. A damaged file counts as empty.
-
-A pending snooze of the open account goes the same way: a launch removes all reminder notifications, so it is remembered first and scheduled again after the check above. The same happens when titles have to disappear because an encrypted account opens.
 
 | Event | Remembered snoozes |
 | --- | --- |
@@ -173,11 +158,12 @@ A key counts only for the run of the app that unlocked with it. Every start, als
 | Not unlocked since the start | The same | No number | Nothing of the account is read or written, see below |
 | Unlocked, also while a change waits for review | Scheduled and removed as for any account | Today's count | All that can finish without a question |
 | The key stopped working, or the server's answer blocks the account | All removed, snoozes too | No number | Nothing happens |
-| Signed out, or another account opens | All removed, snoozes too | The next account's | Nothing happens |
+| Another account opens | Only content-free reminders and snoozes may stay | The next account’s | As while locked |
+| Signed out | All removed, snoozes too | No count for this account | Nothing happens |
 
 So a reminder set yesterday still arrives after iOS has restarted the app overnight. Until the unlock, Dayline can't tell whether its task was completed on another device. Such a reminder can be out of date for up to seven days, the time Dayline schedules ahead. The first plan after the unlock removes it.
 
-Snoozes stay pending through a restart and are checked after the unlock. They are not remembered across a switch.
+Content-free snoozes may stay pending through a restart or account switch. The next unlock checks them against the task and reminder again.
 
 ### Buttons
 

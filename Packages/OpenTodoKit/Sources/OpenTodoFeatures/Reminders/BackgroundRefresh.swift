@@ -186,6 +186,14 @@ extension BackgroundRefreshSteps {
                 await opened.live?.syncEngine.cancelScheduledRuns()
             },
             reschedule: { @MainActor in
+                if session.hasOtherReminderAccounts, session.account?.id == accountID,
+                    reminders.settings.preferences.isEnabled, !Task.isCancelled
+                {
+                    await reminders.settings.refreshAuthorization()
+                    if reminders.settings.schedulesReminders, !Task.isCancelled {
+                        await session.refreshConnectedReminders()
+                    }
+                }
                 guard session.account?.id == accountID, opened.isCurrent, !Task.isCancelled
                 else { return }
                 // The run may have found an encrypted account locked or unlocked: what follows

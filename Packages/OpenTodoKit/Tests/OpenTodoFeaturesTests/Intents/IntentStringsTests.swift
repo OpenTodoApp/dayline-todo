@@ -8,6 +8,16 @@ import Testing
 /// names the app in both languages.
 @Suite("App Intents strings")
 struct IntentStringsTests {
+    @Test("The app connects Default for New Tasks to Add Task at launch")
+    func captureDefaultIsConnected() throws {
+        let app = Self.code(Self.source("App/Shared/OpenTodoApp.swift"))
+        let connected = try #require(app.range(of: "accounts.connect()"))
+        let followed = try #require(
+            app.range(of: "QuickAddIntentBridge.shared.followCaptureDefault(of: session, views: accounts.serverViews)"))
+        let body = try #require(app.range(of: "var body: some Scene"))
+        #expect(connected.upperBound < followed.lowerBound && followed.upperBound < body.lowerBound)
+    }
+
     /// Tests/OpenTodoFeaturesTests/Intents/ → the repository root, five levels up.
     private static let root: URL = {
         var url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

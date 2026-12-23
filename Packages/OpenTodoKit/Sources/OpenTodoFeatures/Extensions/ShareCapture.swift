@@ -15,8 +15,8 @@ import OpenTodoRepository
 ///   encrypted ones, the file is taken away and the share sheet works as before.
 /// - **Taking them in** (``takeIn(after:)``): a share for the open account goes the usual way.
 ///   One for another account is stored in that account's own database while it stays closed:
-///   the file is checked first as for the combined lists, no credential is read and nothing is
-///   sent. It syncs like any offline change once the user opens that account.
+///   the file is checked first as for the combined lists. The account shares a repository
+///   with timed reminders and capture intents until the next account switch.
 ///
 /// It never changes which account is open. While another one opens, nothing is stored for an
 /// account that is not open, and ``takeIn(after:)`` returns only once an earlier run has ended:
@@ -171,27 +171,23 @@ public final class ShareCapture {
         // The account, its user and its schema are checked read-only before anything is opened for
         // writing: an account that has to be migrated or unlocked waits until it is open.
         guard await CombinedServer.inboxes(of: closed)?.isUnavailable == false,
-            session.closedShareAccount(stored) != nil,
-            let repository = await Self.open(closed)
+            session.closedShareAccount(stored) != nil
         else { return }
-        // Asked again before each share: the account may be opening or gone by then.
         let session = session
-        let intake = ExtensionCommandIntake(
-            container: container, accountID: stored.id.rawValue, repository: repository,
-            ledgerFile: closed.folder.extensionCommandLedger, after: openAccountIntake,
-            whileClosed: { [weak session] in session?.closedShareAccount(stored) != nil })
-        lastIntake = intake
-        await intake.takeIn()
-        intake.close()
-        try? await repository.closeForUpgrade()
+        try? await session.withInactiveRepository(for: stored) { repository in
+            guard session.closedShareAccount(stored) != nil else { return }
+            let intake = ExtensionCommandIntake(
+                container: container, accountID: stored.id.rawValue, repository: repository,
+                ledgerFile: closed.folder.extensionCommandLedger, after: openAccountIntake,
+                whileClosed: { [weak session] in session?.closedShareAccount(stored) != nil })
+            lastIntake = intake
+            await intake.takeIn()
+            intake.close()
+        }
     }
 
     /// The accounts with a share that was saved to a picked Inbox.
     private nonisolated static func accounts(waitingIn container: SharedContainer) async -> Set<String> {
         Set(container.queuedCommands().filter(\.isBoundShare).map(\.accountID))
-    }
-
-    private nonisolated static func open(_ closed: ClosedShareAccount) async -> LiveRepository? {
-        try? LiveRepository.openForShares(databaseAt: closed.folder.database, user: closed.user)
     }
 }

@@ -269,6 +269,9 @@ package final class PausableTransport: HTTPStreamingTransport {
         self.wrapped = wrapped
     }
 
+    /// One server rejecting its token must not pause the other accounts' reminder refreshes.
+    func independentChannel() -> PausableTransport { PausableTransport(wrapped) }
+
     /// The error requests fail with while paused.
     package var pauseReason: AppError? { pausedBy.withLock { $0 } }
 

@@ -325,6 +325,13 @@ public final class ReminderTaskRouter {
 ///   what needs no question in a window (``ProtectedReminders``).
 @MainActor
 public final class ReminderResponseHandler {
+    /// Only the app's delegate has this. A standalone handler still accepts one owner only.
+    public weak var connectedSession: AccountSession?
+    private var backgroundOwner: AccountID?
+    private var ownerStillConnected: Bool {
+        guard let backgroundOwner else { return true }
+        return connectedSession?.connectedReminderAccounts.contains(backgroundOwner) == true
+    }
     /// How long a response waits for the app to say which account is open (finding B-4).
     /// The system gives a background button about 30 seconds; the rest is for the
     /// completion, its sync run and a follow-up.
@@ -451,11 +458,12 @@ public final class ReminderResponseHandler {
     }
 
     private func removeFollowUps() {
-        guard let followUps else { return }
+        guard backgroundOwner == nil, let followUps else { return }
+        let connected = connectedSession?.connectedReminderAccounts ?? []
         let previous = followUpRemoval
         followUpRemoval = Task {
             await previous?.value
-            await followUps.removeAllFollowUps()
+            await followUps.removeFollowUps(except: connected)
         }
     }
 
@@ -468,7 +476,29 @@ public final class ReminderResponseHandler {
         }
         // As of the button. A wait for the account or a slow read must not move the snooze: past
         // midnight, Tomorrow Morning would be a day late.
-        let snoozedUntil = response.action.snooze?.fireDate(after: now(), calendar: calendar)
+        let tappedAt = now()
+        let tappedCalendar = calendar
+        let snoozedUntil = response.action.snooze?.fireDate(after: tappedAt, calendar: tappedCalendar)
+        if backgroundOwner == nil, let session = connectedSession, let owner = request.accountID,
+            owner != session.account?.id
+        {
+            guard session.connectedReminderAccounts.contains(owner) else { return .ignored(.otherAccount) }
+            if response.action.opensApp {
+                // Use the ordinary switch, including the unsaved-draft and extension checks.
+                // The new repository (or its unlock gate) must be followed before routing.
+                guard await openServer(owner, in: session) else { return .ignored(.accountUnavailable) }
+            } else {
+                // Background buttons never change the window's account. A separate handler
+                // keeps its lookups, generation and callbacks tied to the original owner.
+                let handler = ReminderResponseHandler(
+                    center: center, serialized: serialized, reschedule: reschedule,
+                    followUps: followUps, showsTitles: showsTitles, now: { tappedAt },
+                    calendar: tappedCalendar, sleep: sleep)
+                handler.connectedSession = session
+                handler.backgroundOwner = owner
+                return await session.handleInactiveReminder(response, owner: owner, with: handler)
+            }
+        }
         let isKnown = await accountIsKnown()
         if let lockedAccount {
             guard request.accountID == lockedAccount else { return .ignored(.otherAccount) }
@@ -519,10 +549,11 @@ public final class ReminderResponseHandler {
             let snooze = SnoozedReminderRequest(
                 reminder: request.withoutContent(), fireAt: snoozedUntil, choice: action.snooze)
             await serialized { [self] coordinator in
-                guard (self.account ?? lockedAccount) == account,
+                guard ownerStillConnected, (self.account ?? lockedAccount) == account,
                     coordinator?.settings.preferences.isEnabled ?? true
                 else { return }
                 await makeRoom(for: snooze)
+                guard ownerStillConnected else { return }
                 let allowed = coordinator?.settings.preferences.allowsTimeSensitive == true
                 await center.addSnooze(allowed ? snooze : snooze.withoutTimeSensitive())
             }
@@ -572,6 +603,15 @@ public final class ReminderResponseHandler {
         }
     }
 
+    private func openServer(_ owner: AccountID, in session: AccountSession) async -> Bool {
+        guard session.connectedReminderAccounts.contains(owner) else { return false }
+        do {
+            try await session.switchServer(to: owner)
+            await session.waitUntilOpened()
+        } catch { return false }
+        return session.account?.id == owner
+    }
+
     /// A tap on a follow-up (``ReminderFollowUpRequest``), or its Open: opens its task through
     /// ``router`` only for the account it names. Legacy follow-ups without an account
     /// cannot identify a task safely, even if only one account remains.
@@ -584,6 +624,9 @@ public final class ReminderResponseHandler {
         }
         let owner = AccountNotificationIdentifier.owner(
             target.accountID, of: identifier, prefix: ReminderFollowUpRequest.identifierPrefix)
+        if let owner, let session = connectedSession, owner != session.account?.id {
+            guard await openServer(owner, in: session) else { return .ignored(.accountUnavailable) }
+        }
         return await openTask(target.taskID, of: owner)
     }
 
@@ -593,7 +636,7 @@ public final class ReminderResponseHandler {
     public func postFollowUp(_ followUp: ReminderFollowUpRequest?, for account: AccountID? = nil) async {
         guard let followUp, let followUps else { return }
         await followUpRemoval?.value
-        guard let owner = self.account ?? lockedAccount, followUp.accountID == owner,
+        guard ownerStillConnected, let owner = self.account ?? lockedAccount, followUp.accountID == owner,
             account == nil || account == owner
         else { return }
         await followUps.post(followUp)
@@ -816,8 +859,9 @@ public final class ReminderResponseHandler {
         if case .current = lookup, current == opening {
             await serialized { [self] coordinator in
                 // Turned off meanwhile: the reminders are removed already, and none may follow.
-                guard coordinator?.settings.preferences.isEnabled ?? true else { return }
+                guard ownerStillConnected, coordinator?.settings.preferences.isEnabled ?? true else { return }
                 await makeRoom(for: snooze)
+                guard ownerStillConnected else { return }
                 let shown = showsTitles() ? snooze : snooze.hidingTask()
                 // As the setting is now, too (issue #44). Turned on meanwhile, the reschedule
                 // below writes the snooze again, from the reminder as it is stored.

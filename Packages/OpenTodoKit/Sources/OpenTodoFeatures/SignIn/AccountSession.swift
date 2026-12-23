@@ -99,9 +99,8 @@ package struct OpenedRepository: Sendable {
 ///   stored and opened. Cancelling changes nothing.
 /// - **Several servers** (issue #54, when the manager allows them): ``addServer(_:)`` and
 ///   ``switchServer(to:)`` open another account without signing this one out. One account is
-///   open at a time; the others keep their data and unsent changes on this device and do not
-///   sync. Sign-out and "another account" above remove the open account only, and none of the
-///   others opens by itself.
+///   open in the windows at a time. With timed reminders on, other eligible accounts
+///   also sync through their own clients. Sign-out removes only the open account.
 /// - **Sign-out** (after the gate's warning about unsent changes): the sign-out is put on
 ///   record first (``AccountManager/beginSignOut(_:)``, written before the gate's
 ///   confirmation returns), sync stops (no more triggers, the engine's scheduled runs
@@ -170,12 +169,14 @@ public final class AccountSession {
     /// What still works on a closed account's data: its sync engine, or a database that is
     /// still being opened. ``finish()`` returns when the data can be deleted.
     private struct ClosedAccount {
+        var reminders: [ConnectedReminderStore]
         var sync: SyncTarget?
         var opening: Task<Void, Never>?
         /// ``OpenedRepository/close``: first, so no exchange of the closed session goes on.
         var closeOpened: (@Sendable () async -> Void)?
 
         func finish() async {
+            for store in reminders { await store.close() }
             await closeOpened?()
             await opening?.value
             await sync?.cancelScheduledRuns()
@@ -300,6 +301,9 @@ public final class AccountSession {
     /// before the same account opens encrypted (``LiveRepository/closeForUpgrade()``).
     @ObservationIgnored private var lingering: [AccountID: [WeakRepository]] = [:]
     private let channels: AccountSyncChannels
+    /// The set of other eligible sources changed without a repository handoff.
+    @ObservationIgnored public var onConnectedAccountsChange: (@MainActor () -> Void)?
+    @ObservationIgnored private var reminderStores: [AccountID: ConnectedReminderStore] = [:]
     private let opener: Opener
     @ObservationIgnored private var opening: Opening?
     /// Failed changes are to be sent again, asked for while the database was opening.
@@ -479,7 +483,10 @@ public final class AccountSession {
 
     private func refreshEnrolledAccounts() {
         let accounts = manager.accounts
-        if enrolledAccounts != accounts { enrolledAccounts = accounts }
+        if enrolledAccounts != accounts {
+            enrolledAccounts = accounts
+            onConnectedAccountsChange?()
+        }
     }
 
     private func refreshStorageNotice() {
@@ -779,6 +786,7 @@ public final class AccountSession {
         if pendingTransitions == 0 { transition = nil }
         // A deletion that failed, or one that went through at last.
         refreshStorageNotice()
+        if pendingTransitions == 0 { onConnectedAccountsChange?() }
     }
 
     private func store(_ result: SignInResult) {
@@ -861,7 +869,7 @@ public final class AccountSession {
         }
         let closed = close()
         account = stored
-        if lingering[stored.id] != nil {
+        if lingering[stored.id] != nil || !closed.reminders.isEmpty {
             reopen(stored, after: closed)
             return
         }
@@ -983,7 +991,10 @@ public final class AccountSession {
     public func switchServer(to id: AccountID) async throws(ServerChangeError) {
         guard id != account?.id else { return }
         try beginServerChange()
-        defer { isChangingServer = false }
+        defer {
+            isChangingServer = false
+            if !isOpeningDatabase { onConnectedAccountsChange?() }
+        }
         guard manager.accounts.contains(where: { $0.id == id }) else { throw .unknownServer }
         try await prepareToClose()
         let stored: StoredAccount
@@ -1003,7 +1014,10 @@ public final class AccountSession {
     ///   account nor its credentials are kept.
     public func addServer(_ result: SignInResult) async throws(ServerChangeError) {
         try beginServerChange()
-        defer { isChangingServer = false }
+        defer {
+            isChangingServer = false
+            if !isOpeningDatabase { onConnectedAccountsChange?() }
+        }
         recordLearnedIdentity()
         if let account, manager.enrolment(of: result) == .renewal(account.id) {
             // Nothing closes for the open account's own new token.
@@ -1254,6 +1268,7 @@ public final class AccountSession {
     private func setDatabaseUnavailable(_ unavailable: DatabaseUnavailable?) {
         if databaseUnavailable != unavailable { databaseUnavailable = unavailable }
         if gate.databaseUnavailable != unavailable { gate.databaseUnavailable = unavailable }
+        if unavailable != nil { onConnectedAccountsChange?() }
     }
 
     private func setOpeningDatabase(_ isOpening: Bool) {
@@ -1271,7 +1286,13 @@ public final class AccountSession {
             lingering[account.id] = held + [WeakRepository(repository: live)]
         }
         let closeOpened = running?.opened.close
-        let closed = ClosedAccount(sync: running?.stop(), opening: opening?.task, closeOpened: closeOpened)
+        // Stop inactive requests immediately, even for sign-out and access changes that
+        // bypass the server picker. Finish closing the stores before any is reopened.
+        let stores = Array(reminderStores.values)
+        reminderStores.removeAll()
+        for store in stores { store.stop() }
+        let closed = ClosedAccount(
+            reminders: stores, sync: running?.stop(), opening: opening?.task, closeOpened: closeOpened)
         #if canImport(CryptoKit) && canImport(CommonCrypto)
         opened?.encryptedSession?.unlocking?.recovery.invalidate()
         blockedEditID = nil
@@ -1557,5 +1578,221 @@ extension AccountSession {
             return
         } catch {}
         if !Task.isCancelled { receive(CombinedServer(owner: owner)) }
+    }
+}
+
+// MARK: - Timed reminders for other connected servers (issue #60)
+
+/// One ordinary repository per inactive account. It has no UI, live stream, draft store or
+/// foreground scheduler. Opening, refreshing and a notification button share the same engine.
+@MainActor
+private final class ConnectedReminderStore {
+    let owner: StoredAccount
+    let connection: PausableTransport
+    let opening: Task<OpenedRepository?, Never>
+    var refresh: Task<Void, Never>?
+    var actions: [ObjectIdentifier: ReminderResponseHandler] = [:]
+    private var writes = 0
+    private var drained: [CheckedContinuation<Void, Never>] = []
+
+    func write<T>(_ work: @MainActor () async throws -> T) async rethrows -> T {
+        writes += 1
+        defer {
+            writes -= 1
+            if writes == 0 {
+                let waiting = drained
+                drained.removeAll()
+                for continuation in waiting { continuation.resume() }
+            }
+        }
+        return try await work()
+    }
+
+    init(
+        owner: StoredAccount, connection: PausableTransport,
+        open: @escaping @MainActor () async throws -> OpenedRepository
+    ) {
+        self.owner = owner
+        self.connection = connection
+        opening = Task { try? await open() }
+    }
+
+    func stop() {
+        connection.pause(because: .offline)
+        for action in actions.values { action.follow(nil, account: nil) }
+        actions.removeAll()
+        opening.cancel()
+        refresh?.cancel()
+    }
+
+    func close() async {
+        stop()
+        if writes > 0 { await withCheckedContinuation { drained.append($0) } }
+        await refresh?.value
+        if let opened = await opening.value {
+            await opened.sync?.cancelScheduledRuns()
+            await opened.close?()
+            try? await (opened.repository as? LiveRepository)?.closeForUpgrade()
+        }
+    }
+}
+
+extension AccountSession {
+    /// Also includes the foreground account. An encrypted inactive account is always locked:
+    /// switching servers ended the only session that could have held its key.
+    public var connectedReminderAccounts: Set<AccountID> {
+        Set(enrolledAccounts.filter { $0.status == .active }.map(\.id))
+    }
+
+    public var hasOtherReminderAccounts: Bool {
+        enrolledAccounts.contains { $0.id != account?.id && $0.status == .active }
+    }
+
+    public var lockedReminderAccounts: Set<AccountID> {
+        Set(
+            enrolledAccounts.compactMap { server in
+                guard server.status == .active, server.account.encryptionEnabled == true else { return nil }
+                if server.id == account?.id {
+                    let access = notificationPrivacy.access(for: server.id)
+                    guard access == .locked || access == .waiting else { return nil }
+                }
+                return server.id
+            })
+    }
+
+    private func mayUseForReminders(_ server: StoredAccount) -> Bool {
+        guard !isChangingServer, !isInTransition, !isOpeningDatabase,
+            launchExposure == .allowed, manager.isStoreAvailable, manager.allowsMultipleAccounts,
+            server.status == .active, server.account.encryptionEnabled == false,
+            let user = server.account.userID, !user.isEmpty, account?.id != server.id,
+            manager.currentAccount?.id != server.id, manager.accounts.contains(server),
+            enrolledAccounts.contains(server)
+        else { return false }
+        return true
+    }
+
+    private func reminderStore(for server: StoredAccount) async -> ConnectedReminderStore? {
+        guard !Task.isCancelled, mayUseForReminders(server) else { return nil }
+        let store: ConnectedReminderStore
+        if let existing = reminderStores[server.id] {
+            guard existing.owner == server else { return nil }
+            store = existing
+        } else {
+            let channel = channels.transport.independentChannel()
+            guard let client = manager.client(for: server, transport: channel),
+                let url = manager.databaseURL(for: server.id),
+                url.deletingLastPathComponent().lastPathComponent == server.id.rawValue
+            else { return nil }
+            store = ConnectedReminderStore(owner: server, connection: channel) { [opener] in
+                switch opener {
+                case let .atOnce(open): return try open(server, client, url)
+                case let .inBackground(open): return try await open(server, client, url)
+                }
+            }
+            reminderStores[server.id] = store
+        }
+        let result = await store.opening.value
+        guard reminderStores[server.id] === store else { return nil }
+        guard result != nil, mayUseForReminders(server) else {
+            reminderStores[server.id] = nil
+            await store.close()
+            return nil
+        }
+        return store
+    }
+
+    /// One writer and one sync engine for inactive capture and notification actions.
+    /// The caller validates the selected workspace before handing over a command. A switch
+    /// detaches the store immediately, then waits for accepted writes before reopening it.
+    func withInactiveRepository<T>(
+        for server: StoredAccount, _ work: @MainActor (any Repository) async throws -> T
+    ) async throws -> T {
+        guard let store = await reminderStore(for: server), let opened = await store.opening.value,
+            reminderStores[server.id] === store, mayUseForReminders(server), !Task.isCancelled
+        else { throw IntentCaptureUnavailable() }
+        return try await store.write { try await work(opened.repository) }
+    }
+
+    /// The foreground account's scheduler cannot flush a task captured for another server.
+    public func sendInactiveCapture(_ target: IntentTarget) async {
+        guard case let .account(id) = target.owner, let store = reminderStores[id],
+            let opened = await store.opening.value, reminderStores[id] === store,
+            target.isSame(as: IntentTarget(repository: opened.repository, owner: target.owner))
+        else { return }
+        // A run already in flight may have planned its request before the write.
+        await store.refresh?.value
+        guard !Task.isCancelled, reminderStores[id] === store else { return }
+        await refreshReminders(of: store.owner)
+    }
+
+    /// The open account already has its own source, including its unlock and title policy.
+    public func connectedReminderSources() async -> [AccountID: any ReminderSource] {
+        var sources: [AccountID: any ReminderSource] = [:]
+        for server in enrolledAccounts {
+            guard let store = await reminderStore(for: server),
+                let opened = await store.opening.value, reminderStores[server.id] === store
+            else { continue }
+            sources[server.id] = RepositoryReminderSource(repository: opened.repository)
+        }
+        return sources.filter { id, _ in
+            guard let store = reminderStores[id] else { return false }
+            return mayUseForReminders(store.owner)
+        }
+    }
+
+    func handleInactiveReminder(
+        _ response: ReminderNotificationResponse, owner: AccountID, with handler: ReminderResponseHandler
+    ) async -> ReminderResponseOutcome {
+        guard !isChangingServer, !isInTransition, owner != account?.id,
+            let server = enrolledAccounts.first(where: { $0.id == owner && $0.status == .active })
+        else { return .ignored(.otherAccount) }
+        if lockedReminderAccounts.contains(owner) {
+            handler.followLocked(owner, isDecided: true)
+            return await handler.handle(response)
+        }
+        guard let store = await reminderStore(for: server), let opened = await store.opening.value,
+            reminderStores[owner] === store, mayUseForReminders(server)
+        else { return .ignored(.accountUnavailable) }
+        let key = ObjectIdentifier(handler)
+        store.actions[key] = handler
+        defer { store.actions[key] = nil }
+        handler.follow(opened.repository, account: owner) { [weak self] in await self?.refreshReminders(of: server) }
+        return await handler.handle(response)
+    }
+
+    /// Refresh only ordinary accounts with an established identity. The same profile checks
+    /// as in the foreground run before the first exchange. A failed login affects only its owner.
+    public func refreshConnectedReminders() async {
+        await withDiscardingTaskGroup { group in
+            for server in enrolledAccounts where mayUseForReminders(server) {
+                group.addTask { await self.refreshReminders(of: server) }
+            }
+        }
+    }
+
+    private func refreshReminders(of server: StoredAccount) async {
+        guard let store = await reminderStore(for: server),
+            let opened = await store.opening.value, let target = opened.sync,
+            !Task.isCancelled, reminderStores[server.id] === store, mayUseForReminders(server)
+        else { return }
+        if let refresh = store.refresh {
+            await refresh.value
+            return
+        }
+        let refresh = Task { await target.refresh(false) }
+        store.refresh = refresh
+        await withTaskCancellationHandler {
+            await refresh.value
+        } onCancel: {
+            refresh.cancel()
+        }
+        store.refresh = nil
+        guard let live = opened.repository as? LiveRepository, let error = try? await live.statusSnapshot().lastError,
+            error.requiresSignIn, reminderStores[server.id] === store, mayUseForReminders(server)
+        else { return }
+        _ = manager.markNeedsSignIn(server.id, because: error)
+        refreshEnrolledAccounts()
+        reminderStores[server.id] = nil
+        await store.close()
     }
 }

@@ -148,7 +148,10 @@ final class QuickAddIntentBridge {
     /// changed default, a removed account or one that became encrypted counts at once.
     func followCaptureDefault(of session: AccountSession, views: ServerViewStore) {
         capture = IntentCapture(
-            options: { [weak session] target in try await session?.intentDestinations(for: target) },
+            options: { [weak session] target in
+                guard let session else { throw IntentCaptureUnavailable() }
+                return try await session.intentDestinations(for: target)
+            },
             preference: { [weak views] in
                 guard let views else { return .unreadable }
                 return IntentCaptureDefault(views)
@@ -160,13 +163,13 @@ final class QuickAddIntentBridge {
     }
 
     /// Whether a running intent may ask on screen which Inbox is meant, which names accounts and
-    /// workspaces. The same rule as for the project picker's names.
-    var mayAskForInbox: Bool { !isDeviceLocked() && !isScreenLocked() }
+    /// workspaces. Immediately after locking, protected data can still be available.
+    var mayAskForInbox: Bool { isInFront() && !isDeviceLocked() && !isScreenLocked() }
 
     /// What an account that is not open is called in the answer to a task stored there, under the
     /// rules for the open account's name (``mayNameProject(in:)``). An encrypted one has no name.
     func closedAccountName(of owner: RouteOwner) -> String? {
-        guard mayAskForInbox, isInFront() else { return nil }
+        guard mayAskForInbox else { return nil }
         return accountNames?(owner)?.spoken
     }
 

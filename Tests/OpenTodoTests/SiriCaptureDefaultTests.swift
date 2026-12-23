@@ -172,10 +172,11 @@ struct SiriCaptureDefaultTests {
         await expectNothingWritten()
     }
 
-    @Test("Where nobody can be asked it says what to set, and names no account", arguments: [0, 1, 2])
+    @Test("Where nobody can be asked it says what to set, and names no account", arguments: [0, 1, 2, 3])
     func noQuestion(reason: Int) async throws {
         state.deviceLocked = reason == 1
         state.screenLocked = reason == 2
+        state.inFront = reason != 3
         let ask: AddTaskIntent.InboxQuestion = { _ in
             Issue.record("Accounts were shown")
             return nil
