@@ -35,6 +35,10 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         public let priority: Int?
         public let changesDate: Bool
         public let due: Due?
+        /// Whether how long the task takes is being sent.
+        public let changesEstimate: Bool
+        /// The minutes being sent; `nil` with ``changesEstimate`` when they are removed.
+        public let estimate: Int?
         /// The task a new subtask goes under.
         public let parent: String?
         /// The start, deadline, part of the day, time sector, labels and location being sent.
@@ -124,6 +128,7 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
         }
         let date = value("due")
         let due = date.flatMap { try? JSONDecoder().decode(Due.self, from: $0) }
+        let estimate = value("estimate_minutes")
         let restores =
             isCreation
             && request.contentRevision.contains { $0.field == "deleted_at" && $0.previous != nil }
@@ -137,6 +142,8 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
             completion: isTextEdit ? value("completed_at").map { $0 != Data("null".utf8) } : nil,
             priority: value("priority").flatMap { try? JSONDecoder().decode(Int.self, from: $0) },
             changesDate: date != nil && (isTextEdit || due != nil), due: due,
+            changesEstimate: estimate != nil,
+            estimate: estimate.flatMap { try? JSONDecoder().decode(Int.self, from: $0) },
             parent: request.names.parent,
             details: comment == nil ? Self.details(of: request, isCreation: isCreation, value: value) : [],
             assignee: value("assignee_id").map { Self.assignee($0, of: request) }, comment: comment)

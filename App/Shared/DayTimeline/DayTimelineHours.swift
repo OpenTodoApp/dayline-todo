@@ -71,7 +71,6 @@ struct DayTimelineHours<TaskMenu: View>: View {
     @ScaledMetric(relativeTo: .caption) private var gutter: CGFloat = 60
     @Environment(\.calendar) private var calendar
     @Environment(\.locale) private var locale
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @Environment(\.taskHapticsEnabled) private var haptics
 
     private var scale: DayTimelineScale { DayTimelineScale(window: day.window, hourHeight: hourHeight) }
@@ -200,7 +199,7 @@ struct DayTimelineHours<TaskMenu: View>: View {
 
     private func canPull(_ block: DayTimeline.Block) -> Bool {
         guard let task = block.task else { return false }
-        return model.canResize(task, isEncryptedSession: isEncryptedSession)
+        return model.canResize(task)
     }
 
     private func handle(_ block: DayTimeline.Block) -> some View {

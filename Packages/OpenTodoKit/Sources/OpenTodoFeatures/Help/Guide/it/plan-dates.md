@@ -49,4 +49,4 @@ Puoi annullare ogni modifica. La scadenza non cambia. Solo se dai un orario a un
 Per tornare indietro, scegli **Elenco** dallo stesso menu. Su Mac, fai di nuovo clic su **Timeline**.
 
 > [!NOTE]
-> Se il tuo account usa la crittografia end-to-end, potresti non poter ancora cambiare la durata delle attività nei progetti condivisi.
+> Se il tuo account usa la crittografia end-to-end, Dayline chiede conferma prima di condividere una modifica dell’orario o della durata di un’attività in un progetto condiviso.

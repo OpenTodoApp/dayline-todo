@@ -49,4 +49,4 @@ Je kunt elke wijziging herstellen. De deadline blijft gelijk. Alleen als je een 
 Kies **Lijst** in hetzelfde menu om terug te gaan. Klik op de Mac nog een keer op **Tijdlijn**.
 
 > [!NOTE]
-> Gebruikt je account end-to-end-versleuteling, dan kun je de duur van taken in gedeelde projecten mogelijk nog niet wijzigen.
+> Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline het voordat het een wijziging van de tijd of duur van een taak in een gedeeld project deelt.

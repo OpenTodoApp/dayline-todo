@@ -49,4 +49,4 @@ Vous pouvez annuler chaque modification. L’échéance ne change pas. Seule exc
 Pour revenir, choisissez **Liste** dans le même menu. Sur le Mac, cliquez de nouveau sur **Chronologie**.
 
 > [!NOTE]
-> Si votre compte utilise le chiffrement de bout en bout, vous ne pouvez peut-être pas encore modifier la durée des tâches dans les projets partagés.
+> Si votre compte utilise le chiffrement de bout en bout, Dayline demande avant de partager une modification de l’heure ou de la durée d’une tâche dans un projet partagé.

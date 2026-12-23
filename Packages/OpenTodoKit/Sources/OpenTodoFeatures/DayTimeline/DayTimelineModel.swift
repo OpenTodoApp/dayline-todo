@@ -163,10 +163,10 @@ public final class DayTimelineModel {
         return command.flatMap { task.unsupportedWrite(for: $0) } == nil
     }
 
-    /// Whether `task` can get another length. An encrypted session has no approval for
-    /// estimates in a shared project yet, so it refuses them there (docs/timeline.md).
-    public func canResize(_ task: TaskItem, isEncryptedSession: Bool) -> Bool {
-        lists.canMove(task) && !(isEncryptedSession && lists.team.team.isShared(task.projectID))
+    /// Whether `task` can get another length: open and writable for the user. In a shared
+    /// project an encrypted session asks before it writes one, as for a new time.
+    public func canResize(_ task: TaskItem) -> Bool {
+        lists.canMove(task)
     }
 
     /// The editor's first values for `task`: its time today, or the start of the next free time.

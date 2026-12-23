@@ -211,11 +211,9 @@ struct DayTimelineTimeItems: View {
     let model: DayTimelineModel
     let edit: (TaskItem) -> Void
 
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
-
     var body: some View {
         let canReschedule = model.canReschedule(task)
-        let canResize = model.canResize(task, isEncryptedSession: isEncryptedSession)
+        let canResize = model.canResize(task)
         let hasTime = day.blocks.contains { $0.id == .task(task.id) }
         if canReschedule || canResize {
             Button {
@@ -453,8 +451,6 @@ struct DayTimelineKeyboard<TaskMenu: View>: ViewModifier {
     let edit: (TaskItem) -> Void
     let scroll: ScrollViewProxy
 
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
-
     func body(content: Content) -> some View {
         content
             .focusable()
@@ -495,10 +491,7 @@ struct DayTimelineKeyboard<TaskMenu: View>: ViewModifier {
         if press.modifiers.contains(.option) {
             guard let task = selected else { return .ignored }
             let resizes = press.modifiers.contains(.shift)
-            guard
-                resizes
-                    ? model.canResize(task, isEncryptedSession: isEncryptedSession) : model.canReschedule(task)
-            else { return .ignored }
+            guard resizes ? model.canResize(task) : model.canReschedule(task) else { return .ignored }
             let step: DayTimelineModel.Step = resizes ? (isUp ? .shorter : .longer) : (isUp ? .earlier : .later)
             let model = model
             Task { await model.step(task.id, step) }

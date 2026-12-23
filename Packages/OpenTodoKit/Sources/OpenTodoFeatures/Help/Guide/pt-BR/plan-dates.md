@@ -49,4 +49,4 @@ Você pode desfazer todas as alterações. O prazo não muda. Só quando você d
 Para voltar, escolha **Lista** no mesmo menu. No Mac, clique de novo em **Linha do Tempo**.
 
 > [!NOTE]
-> Se a sua conta usa criptografia de ponta a ponta, talvez ainda não seja possível mudar a duração das tarefas em projetos compartilhados.
+> Se a sua conta usa criptografia de ponta a ponta, o Dayline pergunta antes de compartilhar uma alteração no horário ou na duração de uma tarefa em um projeto compartilhado.

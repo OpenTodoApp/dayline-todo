@@ -52,7 +52,7 @@ struct LiveSharedEditApprovalTests {
     // MARK: - Setup
 
     /// Personal (garden): `own`. Shared (renovation, owned by Alex): `theirs` with the label
-    /// `home`, two comments (`mine` by the user, `alexs` by Alex) and a live subtask `prime`,
+    /// `home` and a duration of 30 minutes, two comments (`mine` by the user, `alexs` by Alex) and a live subtask `prime`,
     /// and `gone` in the Trash. `loft` is another shared project.
     private func session(_ confirmer: Confirmer, role: String = "editor") async throws -> (Harness, LiveRepository) {
         let h = try await Harness(userID: Self.me)
@@ -68,7 +68,9 @@ struct LiveSharedEditApprovalTests {
         let created = Fixtures.referenceDate
         for task in [
             TaskItem(id: "own", title: "Dentist", projectID: "garden", createdAt: created),
-            TaskItem(id: "theirs", title: "Paint", labelIDs: ["home"], projectID: "renovation", createdAt: created),
+            TaskItem(
+                id: "theirs", title: "Paint", estimateMinutes: 30, labelIDs: ["home"], projectID: "renovation",
+                createdAt: created),
             TaskItem(id: "prime", title: "Prime", projectID: "renovation", parentID: "theirs", createdAt: created),
             TaskItem(id: "gone", title: "Sand", deletedAt: created, projectID: "renovation", createdAt: created),
             TaskItem(id: "elsewhere", title: "Beams", projectID: "loft", createdAt: created),
@@ -175,6 +177,7 @@ struct LiveSharedEditApprovalTests {
 
     enum Edit: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case labels, noLabels, deadline, start, someday, evening, morning, sector, location, assignMe, assignAlex
+        case duration, noDuration
 
         var testDescription: String { rawValue }
 
@@ -188,6 +191,7 @@ struct LiveSharedEditApprovalTests {
             case .sector: ["sector"]
             case .location: ["location"]
             case .assignMe, .assignAlex: ["assignee_id"]
+            case .duration, .noDuration: ["estimate_minutes"]
             }
         }
 
@@ -217,6 +221,8 @@ struct LiveSharedEditApprovalTests {
             case .location: Command.setLocation(task, to: TaskLocation(name: "Shop", address: "Main Street 1"))
             case .assignMe: Command.assign(task, to: LiveSharedEditApprovalTests.me)
             case .assignAlex: Command.assign(task, to: "u-alex")
+            case .duration: Command.setEstimate(task, to: 90)
+            case .noDuration: Command.setEstimate(task, to: nil)
             }
         }
 
@@ -365,16 +371,20 @@ struct LiveSharedEditApprovalTests {
         let confirmer = Confirmer()
         let (h, repository) = try await session(confirmer)
         let task = TaskItem(
-            id: "new", title: "Primer", deadline: Self.day, start: .someday, labelIDs: ["urgent"],
-            location: TaskLocation(name: "Shop"), projectID: "renovation", assigneeID: "u-alex", createdAt: h.clock.now)
+            id: "new", title: "Primer", deadline: Self.day, start: .someday, estimateMinutes: 45,
+            labelIDs: ["urgent"], location: TaskLocation(name: "Shop"), projectID: "renovation",
+            assigneeID: "u-alex", createdAt: h.clock.now)
         let id = try await repository.perform(.create(id: .generate(), task: task))
         let request = try #require(await confirmer.requests.first)
         #expect(request.operation == .createSharedTask(notes: nil))
         #expect(request.names == .init(labels: ["Urgent"], assignee: "Alex"))
         let fields = Set(request.contentRevision.map(\.field))
         #expect(fields.isSuperset(of: ["deadline", "start", "labels", "location", "assignee_id"]))
+        #expect(
+            request.contentRevision.first { $0.field == "estimate_minutes" }
+                == FieldWrite(.task, "new", "estimate_minutes", .json(Data("45".utf8)), previous: nil))
         #expect(Set(try await h.outbox().map(\.field)) == fields)
-        try await sent(h)
+        #expect(try await sent(h).first { $0.field == "estimate_minutes" }?.value == .number(45))
 
         // Taken back after sending, and brought back only after asking again.
         try await attempt(h, id)
@@ -384,7 +394,111 @@ struct LiveSharedEditApprovalTests {
         try await repository.undo(undo)
         #expect(await confirmer.requests.count == 2)
         #expect(try await h.task("new")?.isDeleted == false)
+        #expect(try await h.task("new")?.estimateMinutes == 45)
         try await sent(h)
+    }
+
+    // MARK: - Durations
+
+    @Test(
+        "The shortest, the longest and no duration are asked about and sent as they are",
+        arguments: [1, 10_080, nil] as [Int?])
+    func durationLimits(minutes: Int?) async throws {
+        let confirmer = Confirmer()
+        let (h, repository) = try await session(confirmer)
+        let command = try #require(Command.setEstimate(try await theirs(h), to: minutes))
+        try await repository.perform(command)
+        let json = Data((minutes.map { "\($0)" } ?? "null").utf8)
+        let wire: JSONValue = minutes.map { .number(Double($0)) } ?? .null
+        #expect(
+            await confirmer.requests.map(\.contentRevision) == [
+                [FieldWrite(.task, "theirs", "estimate_minutes", .json(json), previous: .json(Data("30".utf8)))]
+            ])
+        #expect(try await sent(h).map(\.value) == [wire])
+        #expect(try await theirs(h).estimateMinutes == minutes)
+    }
+
+    @Test("A duration the server would refuse is refused before asking", arguments: [-1, 0, 10_081])
+    func invalidDuration(minutes: Int) async throws {
+        let confirmer = Confirmer()
+        let (h, repository) = try await session(confirmer)
+        let before = try await stored(h)
+        let command = try #require(Command.setEstimate(try await theirs(h), to: minutes))
+        await #expect(throws: CommandError.unsupported("theirs", .invalidEstimate)) {
+            try await repository.perform(command)
+        }
+        let task = TaskItem(
+            id: "new", title: "Primer", estimateMinutes: minutes, projectID: "renovation", createdAt: h.clock.now)
+        await #expect(throws: CommandError.unsupported("new", .invalidEstimate)) {
+            try await repository.perform(.create(id: .generate(), task: task))
+        }
+        #expect(await confirmer.requests.isEmpty)
+        #expect(try await stored(h) == before)
+    }
+
+    @Test("A new time and duration are one question, and taking them back is another")
+    func timeAndDuration() async throws {
+        let confirmer = Confirmer()
+        let (h, repository) = try await session(confirmer)
+        let before = try await theirs(h)
+        var edited = before
+        edited.due = .floating(Self.day, hour: 14)
+        edited.estimateMinutes = 90
+        let command = try #require(Command.update(before, to: edited))
+        try await repository.perform(command)
+        #expect(
+            await confirmer.requests.map { Set($0.contentRevision.map(\.field)) } == [["due", "estimate_minutes"]])
+        #expect(try await intents(h).count == 2)
+        #expect(try await sent(h).first { $0.field == "estimate_minutes" }?.value == .number(90))
+
+        try await attempt(h, command.id)
+        try await repository.undo(command.id)
+        #expect(await confirmer.requests.count == 2)
+        let after = try await theirs(h)
+        #expect(after.due == nil && after.estimateMinutes == 30)
+        #expect(try await sent(h).last { $0.field == "estimate_minutes" }?.value == .number(30))
+    }
+
+    @Test("A duration doesn't carry a change along that has no approval of its own")
+    func durationWithOrder() async throws {
+        let confirmer = Confirmer()
+        let (h, repository) = try await session(confirmer)
+        let before = try await stored(h)
+        let task = try await theirs(h)
+        let changes = TaskChanges(
+            position: .init(old: task.position, new: 5), estimateMinutes: .init(old: 30, new: 90))
+        await #expect(throws: CommandError.unsupported("theirs", .readOnlyProject)) {
+            try await repository.perform(.update(id: .generate(), taskID: "theirs", changes: changes))
+        }
+        #expect(await confirmer.requests.isEmpty)
+        #expect(try await stored(h) == before)
+    }
+
+    @Test("A duration changed elsewhere refuses the edit, before or while the user is asked", arguments: [true, false])
+    func staleDuration(whileAsked: Bool) async throws {
+        let box = StoreBox()
+        let confirmer = Confirmer { _ in
+            guard let store = box.store else { return false }
+            try? await store.write { tx in
+                var task = try #require(try tx.task("theirs"))
+                task.estimateMinutes = 60
+                try tx.upsertTask(task)
+            }
+            return true
+        }
+        let (h, repository) = try await session(confirmer)
+        box.store = h.store
+        let old = whileAsked ? 30 : 15
+        await #expect(throws: SharedDisclosureError.changed) {
+            try await repository.perform(
+                .update(
+                    id: .generate(), taskID: "theirs",
+                    changes: TaskChanges(estimateMinutes: .init(old: old, new: 90))))
+        }
+        #expect(await confirmer.requests.count == (whileAsked ? 1 : 0))
+        #expect(try await theirs(h).estimateMinutes == (whileAsked ? 60 : 30))
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await intents(h).isEmpty)
     }
 
     // MARK: - Subtasks

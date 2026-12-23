@@ -463,6 +463,25 @@ struct EncryptedScopeResolverTests {
         }
     }
 
+    @Test("A duration travels unsealed in both scopes, only as 1 to 10,080 whole minutes or null")
+    func estimates() throws {
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
+        for scope in [EncryptedExchange.Scope.personal, .shared] {
+            for value in [JSONValue.number(1), .number(10_080), .null] {
+                let request = SyncRequest(
+                    device: "test", cursor: 0, ops: [op("task", "t", "estimate_minutes", value)])
+                #expect(try exchange.sending(request) { _ in scope }.ops == request.ops)
+            }
+            for value in [JSONValue.number(0), .number(-1), .number(10_081), .number(1.5), .string("30"), .bool(true)] {
+                let request = SyncRequest(
+                    device: "test", cursor: 0, ops: [op("task", "t", "estimate_minutes", value)])
+                #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
+                    try exchange.sending(request) { _ in scope }
+                }
+            }
+        }
+    }
+
     @Test("Only typed scheduling defaults can cross back into a personal copy")
     func copyMetadata() throws {
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))

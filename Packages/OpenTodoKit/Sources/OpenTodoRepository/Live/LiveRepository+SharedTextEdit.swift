@@ -97,11 +97,12 @@ struct SharedTextApproval: Sendable {
     private static let creationFields: Set<TaskField> = [
         .title, .description, .due, .priority, .labels, .projectID, .sectionID, .parentID, .position, .createdAt,
         .completedAt, .deletedAt, .workspaceID, .assigneeID, .deadline, .start, .evening, .dayPart, .sector, .location,
+        .estimateMinutes,
     ]
     /// Fields an update may write. Order, placement and repeat rules are not among them.
     private static let updateFields: Set<TaskField> = [
         .title, .description, .priority, .due, .labels, .deadline, .start, .evening, .dayPart, .sector, .location,
-        .assigneeID,
+        .assigneeID, .estimateMinutes,
     ]
     private static let completedBy = "completed_by"
     private static let body = "body"
@@ -154,7 +155,7 @@ struct SharedTextApproval: Sendable {
                         title: changes.title, notes: changes.notes, due: changes.due, priority: changes.priority,
                         labelIDs: changes.labelIDs, deadline: changes.deadline, start: changes.start,
                         evening: changes.evening, location: changes.location, dayPart: changes.dayPart,
-                        sector: changes.sector, assignee: changes.assignee)
+                        sector: changes.sector, assignee: changes.assignee, estimateMinutes: changes.estimateMinutes)
             else { return false }
             // A series' date moves its open occurrences, which are tasks of their own.
             if changes.due != nil, previous.isRecurring || previous.isOccurrence { return false }

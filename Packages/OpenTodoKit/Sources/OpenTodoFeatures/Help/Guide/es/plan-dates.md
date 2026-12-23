@@ -49,4 +49,4 @@ Puedes deshacer todos los cambios. La fecha límite no cambia. Solo si das una h
 Para volver, elige **Lista** en el mismo menú. En el Mac, haz clic de nuevo en **Línea de tiempo**.
 
 > [!NOTE]
-> Si tu cuenta usa cifrado de extremo a extremo, es posible que todavía no puedas cambiar la duración de las tareas en proyectos compartidos.
+> Si tu cuenta usa cifrado de extremo a extremo, Dayline pregunta antes de compartir un cambio en la hora o la duración de una tarea en un proyecto compartido.

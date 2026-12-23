@@ -49,4 +49,4 @@ You can undo every change. The deadline stays the same. Only when you give an ov
 To go back, choose **List** from the same menu. On the Mac, click **Timeline** again.
 
 > [!NOTE]
-> If your account uses end-to-end encryption, you may not be able to change how long a task takes in shared projects yet.
+> If your account uses end-to-end encryption, Dayline asks before it shares a change to a task's time or duration in a shared project.

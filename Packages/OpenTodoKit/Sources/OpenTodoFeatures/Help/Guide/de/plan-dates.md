@@ -49,4 +49,4 @@ Du kannst jede Änderung widerrufen. Die Deadline bleibt gleich. Nur wenn du ein
 Zurück kommst du im selben Menü mit **Liste**. Klicke auf dem Mac noch einmal auf **Zeitleiste**.
 
 > [!NOTE]
-> Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, kannst du die Dauer von Aufgaben in geteilten Projekten möglicherweise noch nicht ändern.
+> Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor es eine geänderte Uhrzeit oder Dauer in einem geteilten Projekt teilt.

@@ -806,7 +806,7 @@ private struct DisclosureHost: ViewModifier {
 }
 
 /// What a shared change sends besides the task's title, notes, date and priority: the parent of
-/// a new subtask, the planning fields, labels, location and assignee, or a comment.
+/// a new subtask, the planning fields, labels, location, duration and assignee, or a comment.
 private struct DisclosureDetails: View {
     let request: SharedDisclosurePrompt.Presentation
 
@@ -840,6 +840,18 @@ private struct DisclosureDetails: View {
                 .privacySensitive()
             } label: {
                 Text(verbatim: RefusedChangePresentation.title(of: item.field, locale: locale))
+            }
+        }
+        if request.changesEstimate {
+            LabeledContent {
+                if let minutes = request.estimate {
+                    Text(verbatim: DayTimelineText(locale: locale, calendar: calendar).length(minutes: minutes))
+                        .privacySensitive()
+                } else {
+                    Text("None", tableName: "Timeline")
+                }
+            } label: {
+                Text("Duration", tableName: "Timeline")
             }
         }
         if let assignee = request.assignee {

@@ -45,7 +45,6 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
     @State private var saved: DayTimelineDraft?
     @Environment(\.calendar) private var calendar
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     #endif
@@ -70,7 +69,7 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
                 draft: draft, day: model.currentDay,
                 project: model.project(of: draft.task),
                 canReschedule: model.canReschedule(draft.task),
-                canResize: model.canResize(draft.task, isEncryptedSession: isEncryptedSession),
+                canResize: model.canResize(draft.task),
                 keepsDeadline: { model.keepsDeadline($0) }
             ) { draft in
                 saved = draft

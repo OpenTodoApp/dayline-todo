@@ -165,6 +165,24 @@ struct SharedDisclosurePromptTests {
         #expect(try await shown(edit).assignee == .you)
     }
 
+    @Test("The sheet shows a new duration, a removed one, and none when it isn't sent", arguments: [false, true])
+    func duration(creating: Bool) async throws {
+        var change = request()
+        change.operation = creating ? .createSharedTask(notes: nil) : .editTaskText(notes: nil)
+        change.contentRevision = [write("estimate_minutes", "90")]
+        var sheet = try await shown(change)
+        #expect(sheet.changesEstimate && sheet.estimate == 90)
+        #expect(!sheet.changesDate && sheet.details.isEmpty)
+
+        change.contentRevision = [write("estimate_minutes", "null")]
+        sheet = try await shown(change)
+        #expect(sheet.changesEstimate && sheet.estimate == nil)
+
+        change.contentRevision = [write("priority", "2")]
+        sheet = try await shown(change)
+        #expect(!sheet.changesEstimate && sheet.estimate == nil)
+    }
+
     @Test("What a new plan clears gets no row of its own")
     func replacedPlan() async throws {
         var edit = request()

@@ -49,4 +49,4 @@ Każdą zmianę możesz cofnąć. Ostateczny termin się nie zmienia. Tylko gdy 
 Aby wrócić, wybierz **Lista** z tego samego menu. Na Macu ponownie kliknij **Oś czasu**.
 
 > [!NOTE]
-> Jeśli Twoje konto używa szyfrowania end-to-end, zmiana czasu trwania zadań we wspólnych projektach może nie być jeszcze możliwa.
+> Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pyta, zanim udostępni zmianę godziny lub czasu trwania zadania we wspólnym projekcie.

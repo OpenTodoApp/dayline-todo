@@ -204,7 +204,7 @@ struct DayTimelineModelTests {
         #expect(window.lists.undo.latestUndo == nil && window.lists.undo.failure == nil)
     }
 
-    @Test("A viewer's project is shown but not changed; an encrypted session can't size a shared task")
+    @Test("A viewer's project is shown but not changed; an editor's task can be moved and sized")
     func sharedProjects() async throws {
         let sample = Fixtures.teamSample(.english)
         let viewed = ProjectID("fixture-en-family-calendar")
@@ -228,13 +228,14 @@ struct DayTimelineModelTests {
         let paint = try #require(tasks["paint"])
         let own = try #require(tasks[T.longTitle.en])
 
-        #expect(!model.canReschedule(concert) && !model.canResize(concert, isEncryptedSession: false))
+        #expect(!model.canReschedule(concert) && !model.canResize(concert))
         #expect(await model.apply(DayTimelineEdit(length: .minutes(60)), to: "concert") == false)
         #expect(await window.repository.pendingCommands().isEmpty)
 
-        #expect(model.canReschedule(paint) && model.canResize(paint, isEncryptedSession: false))
-        #expect(model.canReschedule(paint) && !model.canResize(paint, isEncryptedSession: true))
-        #expect(model.canResize(own, isEncryptedSession: true))
+        #expect(model.canReschedule(paint) && model.canResize(paint) && model.canResize(own))
+        #expect(await model.apply(DayTimelineEdit(length: .minutes(60)), to: "paint"))
+        #expect(try await window.stored("paint").estimateMinutes == 60)
+        #expect(await window.repository.pendingCommands().count == 1)
     }
 
     // MARK: - Workspaces and projects

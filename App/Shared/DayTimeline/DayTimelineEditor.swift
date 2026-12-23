@@ -214,9 +214,7 @@ struct DayTimelineEditor: View {
                 }
             }
         } footer: {
-            if !canResize {
-                Text("Encrypted sync does not support this change yet.", tableName: "AccountUnlock")
-            } else if isCustom {
+            if isCustom {
                 Text("From 1 to \(TaskItem.estimateRange.upperBound) minutes (7 days).", tableName: "Timeline")
             }
         }

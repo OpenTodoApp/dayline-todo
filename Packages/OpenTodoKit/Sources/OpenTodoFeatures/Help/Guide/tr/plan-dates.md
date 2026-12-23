@@ -49,4 +49,4 @@ Her değişikliği geri alabilirsiniz. Son tarih aynı kalır. Yalnızca gecikmi
 Geri dönmek için aynı menüden **Liste**’yi seçin. Mac’te **Zaman Çizelgesi**’ne yeniden tıklayın.
 
 > [!NOTE]
-> Hesabınız uçtan uca şifreleme kullanıyorsa paylaşılan projelerdeki görevlerin süresini henüz değiştiremeyebilirsiniz.
+> Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, paylaşılan bir projede bir görevin saatindeki veya süresindeki değişikliği paylaşmadan önce sorar.
