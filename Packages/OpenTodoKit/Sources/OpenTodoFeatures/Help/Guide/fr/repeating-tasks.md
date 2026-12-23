@@ -11,7 +11,7 @@ Une tâche répétée passe à sa date suivante quand vous la terminez. Vous pou
 
 Choisissez **Personnaliser…** pour une règle à vous. Les règles personnalisées s’écrivent en anglais, par exemple `every last friday` ou `every 3 days after completion`.
 
-Si votre compte utilise le chiffrement de bout en bout, cela fonctionne pour vos tâches personnelles. Dans les projets partagés, définissez, modifiez ou arrêtez les répétitions dans l’app web OpenTodo.
+Si votre compte utilise le chiffrement de bout en bout, Dayline vous demande confirmation avant de définir, de modifier ou d’arrêter une répétition dans un projet partagé.
 
 ## Terminer ou ignorer
 

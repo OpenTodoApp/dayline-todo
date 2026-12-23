@@ -11,7 +11,7 @@ Yinelenen bir görev, onu tamamladığınızda bir sonraki tarihine geçer. Kura
 
 Kendinize ait bir kural için **Özel…**’i seçin. Özel kurallar İngilizce yazılır; örneğin `every last friday` ya da `every 3 days after completion`.
 
-Hesabınız uçtan uca şifreleme kullanıyorsa bu, kişisel görevlerde çalışır. Paylaşılan projelerde yinelemeleri OpenTodo web uygulamasında ayarlayın, değiştirin veya durdurun.
+Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, paylaşılan bir projede yinelemeyi ayarlamadan, değiştirmeden veya durdurmadan önce onayınızı ister.
 
 ## Tamamlayın ya da atlayın
 

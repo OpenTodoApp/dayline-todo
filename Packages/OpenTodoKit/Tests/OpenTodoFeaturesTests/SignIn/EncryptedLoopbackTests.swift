@@ -83,7 +83,7 @@ struct EncryptedLoopbackTests {
         }
     }
 
-    /// Only authorize this fixture's explicit move and two named edits. No general auto-confirmation.
+    /// Only authorize the named changes to this fixture's tasks.
     private struct ConfirmFixture: SharedDisclosureConfirming {
         let task: TaskID
         let destination: String
@@ -107,6 +107,14 @@ struct EncryptedLoopbackTests {
             }
             guard request.taskCount == 1 else { return false }
             if request.taskID == undoTask {
+                if request.operation == .deleteTask(notes: "Temporary note")
+                    || (request.operation == .createSharedTask(notes: "Temporary note")
+                        && request.sourceProjectID != nil)
+                {
+                    return request.title == "Temporary" && request.sourceProjectID?.rawValue == destination
+                        && request.contentRevision.map(\.field) == ["deleted_at"]
+                        && request.contentRevision.first?.id == undoTask.rawValue
+                }
                 if request.operation == .editTaskText(notes: nil), request.title == "Temporary" {
                     let revision = request.contentRevision
                     guard request.sourceProjectID?.rawValue == destination, revision.count == 2,
@@ -948,6 +956,24 @@ struct EncryptedLoopbackTests {
         try #require(!restored.hasMore && cleared.count == 2)
         try #require(cleared.contains { $0.field == "recurrence" && $0.value == .null })
         try #require(try await owner.task(id: task.id).due == nil)
+        // A direct deletion and a restore from Trash use different approvals from undoing creation.
+        cursor = restored.cursor
+        let unscheduled = try #require(try await member.database.task(task.id))
+        for restoring in [false, true] {
+            if restoring {
+                try await member.repository.restore(.task(task.id))
+            } else {
+                try await member.repository.perform(.delete(unscheduled))
+            }
+            let sent = await member.engine.sync()
+            try #require(sent.outcome == .completed && sent.opsSent == 1)
+            let page = try await owner.sync(SyncRequest(device: device, cursor: cursor, ops: []))
+            let changes = page.ops.filter { $0.entityId == task.id.rawValue }
+            try #require(!page.hasMore && changes.count == 1)
+            try #require(changes[0].field == "deleted_at" && (changes[0].value == .null) == restoring)
+            cursor = page.cursor
+        }
+        try #require(try await owner.task(id: task.id).notes == task.notes)
         try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
     }
 

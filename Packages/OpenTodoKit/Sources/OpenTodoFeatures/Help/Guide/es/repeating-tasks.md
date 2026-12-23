@@ -11,7 +11,7 @@ Una tarea que se repite pasa a su siguiente fecha cuando la completas. Puedes fi
 
 Elige **Personalizar…** para una regla propia. Las reglas personalizadas se escriben en inglés, por ejemplo `every last friday` o `every 3 days after completion`.
 
-Si tu cuenta usa cifrado de extremo a extremo, esto funciona con tus tareas personales. En los proyectos compartidos, define, cambia o detén las repeticiones en la app web de OpenTodo.
+Si tu cuenta usa cifrado de extremo a extremo, Dayline te pide confirmación antes de definir, cambiar o detener una repetición en un proyecto compartido.
 
 ## Completa u omite
 

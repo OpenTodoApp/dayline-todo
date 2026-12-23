@@ -11,7 +11,7 @@ Eine wiederkehrende Aufgabe springt auf ihren nächsten Termin, wenn du sie erle
 
 Mit **Eigene …** legst du eine eigene Regel fest. Eigene Regeln werden auf Englisch geschrieben, zum Beispiel `every last friday` oder `every 3 days after completion`.
 
-Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, geht das bei persönlichen Aufgaben. In geteilten Projekten kannst du Wiederholungen nur in der OpenTodo-Web-App festlegen, ändern oder beenden.
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor du in einem geteilten Projekt eine Wiederholung festlegst, änderst oder beendest.
 
 ## Erledigen oder überspringen
 

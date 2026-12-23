@@ -11,7 +11,7 @@ Powtarzające się zadanie przechodzi na następną datę, gdy je ukończysz. Re
 
 Wybierz **Własne…**, aby utworzyć własną regułę. Własne reguły zapisuje się po angielsku, na przykład `every last friday` lub `every 3 days after completion`.
 
-Jeśli Twoje konto używa szyfrowania end-to-end, działa to w zadaniach osobistych. We wspólnych projektach ustawiaj, zmieniaj i zatrzymuj powtarzanie w aplikacji internetowej OpenTodo.
+Jeśli Twoje konto używa szyfrowania end-to-end, Dayline prosi o potwierdzenie przed ustawieniem, zmianą lub zatrzymaniem powtarzania we wspólnym projekcie.
 
 ## Ukończ lub pomiń
 

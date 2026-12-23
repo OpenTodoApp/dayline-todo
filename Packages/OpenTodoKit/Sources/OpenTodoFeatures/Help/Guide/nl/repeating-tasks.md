@@ -11,7 +11,7 @@ Een herhalende taak gaat naar haar volgende datum wanneer je haar voltooit. Je k
 
 Kies **Aangepast…** voor een eigen regel. Aangepaste regels schrijf je in het Engels, bijvoorbeeld `every last friday` of `every 3 days after completion`.
 
-Gebruikt je account end-to-end-versleuteling, dan werkt dit voor persoonlijke taken. In gedeelde projecten kun je herhalingen alleen in de OpenTodo-webapp instellen, wijzigen of stoppen.
+Gebruikt je account end-to-end-versleuteling, dan vraagt Dayline om bevestiging voordat je een herhaling in een gedeeld project instelt, wijzigt of stopt.
 
 ## Voltooi of sla over
 

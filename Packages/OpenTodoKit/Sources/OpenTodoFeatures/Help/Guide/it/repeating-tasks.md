@@ -11,7 +11,7 @@ Un’attività ripetuta passa alla data successiva quando la completi. Puoi impo
 
 Scegli **Personalizza…** per una regola tutta tua. Le regole personalizzate si scrivono in inglese, per esempio `every last friday` o `every 3 days after completion`.
 
-Se il tuo account usa la crittografia end-to-end, questo funziona per le attività personali. Nei progetti condivisi imposta, cambia o interrompi le ripetizioni nell’app web di OpenTodo.
+Se il tuo account usa la crittografia end-to-end, Dayline chiede conferma prima di impostare, cambiare o interrompere una ripetizione in un progetto condiviso.
 
 ## Completa o salta
 

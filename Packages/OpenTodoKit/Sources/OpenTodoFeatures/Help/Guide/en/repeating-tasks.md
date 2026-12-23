@@ -11,7 +11,7 @@ A repeating task moves to its next date when you complete it. You can set the ru
 
 Choose **Custom…** for a rule of your own. Custom rules are written in English, for example `every last friday` or `every 3 days after completion`.
 
-If your account uses end-to-end encryption, this works for personal tasks. In shared projects, set, change or stop repetitions in the OpenTodo web app.
+If your account uses end-to-end encryption, Dayline asks before you set, change or stop a repeat rule in a shared project.
 
 ## Complete or skip
 
