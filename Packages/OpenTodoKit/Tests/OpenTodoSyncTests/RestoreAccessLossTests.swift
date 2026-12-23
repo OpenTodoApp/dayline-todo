@@ -370,7 +370,7 @@ struct RestoreAccessLossTests {
         let notice = try #require(try await setup.notice())
         if dismissed { try await setup.dismiss(notice) }
 
-        let pages = try await setup.pullRest {
+        let pages = try await setup.pullRest { () async throws -> Void in
             #expect(try await setup.has("reno") == false)
             #expect(try await setup.device.store.task("reno-task") == nil)
             #expect(try await setup.traces(of: "reno").isEmpty)
@@ -414,7 +414,7 @@ struct RestoreAccessLossTests {
         await setup.exchangeOnce()
         let notice = try #require(try await setup.notice())
 
-        _ = try await setup.pullRest {
+        _ = try await setup.pullRest { () async throws -> Void in
             #expect(try await setup.has("reno") == false)
             #expect(try await setup.device.store.task("late") == nil)
             #expect(try await setup.device.store.read { tx in try tx.section("late-section") == nil })
@@ -480,7 +480,7 @@ struct RestoreAccessLossTests {
         #expect(try await setup.has("club"))
 
         setup.server.update { $0.memberships = [] }
-        let pages = try await setup.pullRest {
+        let pages = try await setup.pullRest { () async throws -> Void in
             #expect(try await setup.has("club") == false)
             #expect(try await setup.device.store.task("club-task") == nil)
             #expect(try await setup.traces(of: "club").isEmpty)

@@ -158,7 +158,7 @@ struct SharedDisclosurePromptTests {
         ]
         sheet = try await shown(edit)
         #expect(sheet.details.map(\.field) == [.when, .deadline, .labels, .location, .partOfDay, .sector])
-        #expect(sheet.details.allSatisfy { $0.value == .none })
+        #expect(sheet.details.map(\.value) == [.none, .none, .none, .none, .none, .none])
         #expect(sheet.assignee == .nobody)
 
         edit.contentRevision = [write("assignee_id", #""u-me""#)]

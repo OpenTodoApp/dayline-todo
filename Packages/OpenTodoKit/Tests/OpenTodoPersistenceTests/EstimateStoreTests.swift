@@ -48,7 +48,7 @@ struct EstimateStoreTests {
     func migrationV21() async throws {
         let url = try TemporaryDatabase.makeURL()
         let queue = try DatabaseQueue(path: url.path)
-        try SQLiteSchema.migrator(deviceID: { "opentodo-apple:v20-device" }).migrate(queue, upTo: "v20")
+        try SQLiteSchema.migrator(deviceID: { "opentodo-apple:v20-device" }).migrate(queue, upTo: "v20-index")
         // What the server sent (registers) and what still waits to be sent (outbox), newer.
         let registers: [(id: String, value: String)] = [
             ("set", "45"), ("cleared", "null"), ("too-long", "10081"), ("zero", "0"), ("text", #""45""#),

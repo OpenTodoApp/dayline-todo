@@ -80,8 +80,9 @@ struct DayTimelineModelTests {
         #expect(
             day.blocks.map(\.id) == [
                 .task(T.standUpNotes.en), .event("event-work@\(Self.today)"), .task(T.longTitle.en),
+                .task(T.tokyoCall.en),  // Tomorrow at 06:00 in Tokyo is today at 22:00 in Berlin.
             ])
-        #expect(day.untimed.count == window.lists.today.tasks.count - 2)
+        #expect(day.untimed.count == window.lists.today.tasks.count - 3)
         #expect(day.gaps.first == (try Self.at(12)..<Self.at(18)))
     }
 
@@ -295,7 +296,7 @@ struct DayTimelineModelTests {
         model.filter = .project(P.work.en)
         let day = try window.day()
         #expect(day.blocks.map(\.content).contains(.hiddenTask))
-        #expect(day.blocks.compactMap(\.task?.id) == [T.standUpNotes.en])
+        #expect(day.blocks.compactMap(\.task?.id) == [T.standUpNotes.en, T.tokyoCall.en])
         #expect(day.untimed.allSatisfy { $0.projectID == P.work.en } && day.hiddenUntimedCount > 0)
 
         await window.repository.setArchived(true, of: P.work.en)

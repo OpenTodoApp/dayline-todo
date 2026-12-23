@@ -361,6 +361,7 @@ struct EncryptedLoopbackTests {
         let saved = try #require(try await member.database.task(recurringID))
         try #require(saved.title == recurring.title && saved.serverFacts.recurrence == "every day")
         try #require(try await member.database.task(lostTask)?.projectID == lostProject)
+        try #require(try await member.database.read { try RestoreAccessLoss.notice($0) } == nil)
         let shared = TaskID(fixture.sharedTask)
         let account = member.session.intentAccount
         try #require(try await member.database.task(personal.id)?.title == personal.title)
@@ -405,7 +406,12 @@ struct EncryptedLoopbackTests {
         // A task without access is purged. The private series must stay intact locally.
         try #require(try await member.database.task(lostTask) == nil)
         try #require(try await member.database.read { try $0.project(lostProject) } == nil)
-        try #require(try await member.database.task(recurringID) == saved)
+        let warning = try #require(try await member.database.read { try RestoreAccessLoss.notice($0) })
+        await member.repository.dismissRestoreAccessNotice(warning.id)
+        try #require(try await member.database.read { try RestoreAccessLoss.notice($0) } == nil)
+        var waitingSeries = saved
+        waitingSeries.syncState = .notSynced
+        try #require(try await member.database.task(recurringID) == waitingSeries)
         let offered = try #require(member.session.reviewableEdit)
         try #require(offered.proposal.isRevokedShared && offered.proposal.isTitle)
         try #require(offered.proposal.taskID == shared)
@@ -434,7 +440,8 @@ struct EncryptedLoopbackTests {
         try #require(replay.contains { $0.entity == .task(personal.id) && $0.field == "title" })
         let withheld = [fixture.sharedProject, fixture.sharedTask, fixture.tree, fixture.child]
         try #require(!replay.contains { withheld.contains($0.entity.id) })
-        let excluded = [lostProject.rawValue, lostTask.rawValue, recurring.task]
+        let excluded = [lostProject.rawValue, lostTask.rawValue]
+        try #require(replay.contains { $0.entity == .task(recurringID) && $0.field == "recurrence" })
         try #require(!replay.contains { excluded.contains($0.entity.id) })
 
         let resumed = await member.engine.sync()
@@ -451,8 +458,9 @@ struct EncryptedLoopbackTests {
         let replica = try #require(try await fresh.database.task(personal.id))
         try #require(replica.title == personal.title && replica.notes == personal.notes)
         try #require(try await fresh.database.task(shared)?.title == original.title)
-        try #require(try await fresh.database.task(recurringID) == nil)
+        try #require(try await fresh.database.task(recurringID) == saved)
         try #require(try await fresh.database.task(lostTask) == nil)
+        try #require(try await fresh.database.read { try RestoreAccessLoss.notice($0) } == nil)
 
         // An ordinary edit goes through again.
         let next = "Edit after the restore " + UUID().uuidString
@@ -470,7 +478,7 @@ struct EncryptedLoopbackTests {
         let note = try #require(personal.notes)
         try #require(!log.contains { excluded.contains($0.entityId) })
         try #require(try await member.database.task(recurringID) == saved)
-        for secret in [personal.title, note, next, approved, "Held shared note"] {
+        for secret in [personal.title, note, next, approved, "Held shared note", recurring.title] {
             try #require(!text.contains(secret))
         }
         for (field, count) in [("title", 2), ("description", 1)] {
@@ -516,7 +524,7 @@ struct EncryptedLoopbackTests {
         try await device.repository.perform(.create(id: .generate(), task: task))
         let created = await device.engine.sync()
         try #require(created.outcome == .completed)
-        for step in 0..<5 {
+        for step in 0..<7 {
             let current = try #require(try await device.database.task(task.id))
             switch step {
             case 0:
@@ -530,6 +538,9 @@ struct EncryptedLoopbackTests {
                 let entry = try #require(AppLinkEntry("obsidian:open"))
                 try await device.repository.changeAppLinks(.allow(entry))
                 try await device.repository.changeAppLinks(.stopAsking(entry))
+            case 5, 6:
+                let estimate = try #require(Command.setEstimate(current, to: step == 5 ? 90 : nil))
+                try await device.repository.perform(estimate)
             default:
                 try await device.repository.perform(.addLocationReminder(to: current, kind: .arrive, at: Date()))
             }
@@ -545,6 +556,7 @@ struct EncryptedLoopbackTests {
             let day = try #require(received.due?.date)
             try #require(day.isoWeekday == 5)
             try #require(received.serverFacts.recurrence == "every 2 weeks")
+            try #require(received.estimateMinutes == (step == 5 ? 90 : nil))
             if step == 0 { try await checkOccurrence(of: task.id, device: device, peer: peer) }
             if step == 1 || step == 2 {
                 let field = step == 1 ? "complete_subtasks" : "today_assignees"

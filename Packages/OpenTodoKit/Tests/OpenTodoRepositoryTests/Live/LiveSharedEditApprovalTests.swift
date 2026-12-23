@@ -20,20 +20,6 @@ struct LiveSharedEditApprovalTests {
     private static let account = SharedIntentAccount(accountID: "home", server: server, user: me.rawValue)
     private static let day = CalendarDay(year: 2026, month: 3, day: 13)
 
-    /// Whether the encrypted transport writes every field of a new comment. Until it does, a
-    /// new comment is refused before anyone is asked (``newCommentNeedsTransport()``).
-    static let sendsNewComments: Bool = [
-        ("author_id", JSONValue.string("u-me")), ("mentions", .array([])), ("edited_at", .null),
-    ].allSatisfy { field, value in
-        let op = SyncOp(id: "op", entity: "comment", entityId: "c", field: field, value: value, ts: 1, device: "")
-        do {
-            _ = try EncryptedExchange.outboundText(op, destination: .shared)
-            return true
-        } catch {
-            return false
-        }
-    }
-
     /// Answers with `answer` and keeps every request.
     actor Confirmer: SharedDisclosureConfirming {
         private(set) var requests: [SharedDisclosureRequest] = []
@@ -612,26 +598,18 @@ struct LiveSharedEditApprovalTests {
                 to: try await theirs(h), text: text, authorID: author, at: h.clock.now, commentID: "new"))
     }
 
-    @Test(
-        "Without the transport's support a new comment is refused before asking",
-        .disabled(if: LiveSharedEditApprovalTests.sendsNewComments))
-    func newCommentNeedsTransport() async throws {
-        let confirmer = Confirmer()
-        let (h, repository) = try await session(confirmer)
-        let before = try await stored(h)
-        let command = try await addComment(h)
-        await #expect(throws: CommandError.unsupported("theirs", .encryptedValue)) {
-            try await repository.perform(command)
+    @Test("The encrypted transport supports the metadata required for shared comments")
+    func newCommentFields() throws {
+        for (field, value) in [
+            ("author_id", JSONValue.string("u-me")), ("mentions", .array([])), ("edited_at", .null),
+        ] {
+            let op = SyncOp(id: "op", entity: "comment", entityId: "c", field: field, value: value, ts: 1, device: "")
+            _ = try EncryptedExchange.outboundText(op, destination: .shared)
         }
-        #expect(await confirmer.requests.isEmpty)
-        #expect(try await stored(h) == before)
     }
 
     @Test(
         "A new comment is asked about with its text and recorded alone, for viewers too",
-        .enabled(
-            if: LiveSharedEditApprovalTests.sendsNewComments,
-            "Needs author_id, mentions and edited_at in EncryptedExchange"),
         arguments: ["editor", "viewer"])
     func approvedComment(role: String) async throws {
         let confirmer = Confirmer()
@@ -662,7 +640,7 @@ struct LiveSharedEditApprovalTests {
         try await sent(h, role: role)
     }
 
-    @Test("Undo of an unsent comment drops it locally", .enabled(if: LiveSharedEditApprovalTests.sendsNewComments))
+    @Test("Undo of an unsent comment drops it locally")
     func unsentComment() async throws {
         let confirmer = Confirmer()
         let (h, repository) = try await session(confirmer)
@@ -675,7 +653,7 @@ struct LiveSharedEditApprovalTests {
         #expect(try await comment(h, "new").isDeleted)
     }
 
-    @Test("A declined comment writes nothing", .enabled(if: LiveSharedEditApprovalTests.sendsNewComments))
+    @Test("A declined comment writes nothing")
     func declinedComment() async throws {
         let (h, repository) = try await session(Confirmer { _ in false })
         let before = try await stored(h)

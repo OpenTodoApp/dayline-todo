@@ -135,6 +135,8 @@ struct QuickAddGoldPhraseTests {
             ("tomorrow morning at 8", ["tomorrow", " morning", "at 8"], "2026-12-11 08:00"),
             ("morgen früh um 8", ["morgen", " früh", "um 8"], "2026-12-11 08:00"),
             ("heute Abend um 19:00", ["heute", " Abend", "um 19:00"], "2026-12-10 19:00"),
+            ("heute Abend um 20 Uhr", ["heute", " Abend", "um 20 Uhr"], "2026-12-10 20:00"),
+            ("tomorrow evening at 8pm", ["tomorrow", " evening", "at 8pm"], "2026-12-11 20:00"),
             ("8 Uhr morgens", ["8 Uhr", "morgens"], "2026-12-11 08:00"),
         ])
     func time(phrase: String, words: [String], expected: String) async throws {

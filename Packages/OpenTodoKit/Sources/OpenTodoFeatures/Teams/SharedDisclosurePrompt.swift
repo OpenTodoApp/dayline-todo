@@ -195,8 +195,14 @@ public final class SharedDisclosurePrompt: SharedDisclosureConfirming {
                 add(.labels, .none)
             }
         }
-        if value("location") != nil {
-            add(.location, decoded(TaskLocation.self, "location").map { .text(text(of: $0)) } ?? .none)
+        if let data = value("location") {
+            // TaskLocation alone preserves JSON null as an unreadable value.
+            // Decode the optional so removing a location has an explicit label.
+            if let location = try? JSONDecoder().decode(TaskLocation?.self, from: data) {
+                add(.location, location.isReadable && location.hasContent ? .text(text(of: location)) : .changed)
+            } else {
+                add(.location, .none)
+            }
         }
         if value("evening") != nil || value("day_part") != nil {
             switch (decoded(Bool.self, "evening"), decoded(DayPart.self, "day_part")) {
