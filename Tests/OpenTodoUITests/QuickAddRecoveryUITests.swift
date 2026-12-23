@@ -6,7 +6,9 @@ import XCTest
 /// lose what the user typed nor add the task twice.
 ///
 /// The app runs on `QuickAddRecoveryFixture`: the account's own repository on a database that
-/// outlives the launch, without a server. Sample data is in memory and can't show this.
+/// outlives the launch, without a server. One queued change creates the Errands project.
+/// Sample data is in memory and can't show this. The tests of a section and a label start with
+/// both, and one launch finds one of them deleted.
 /// QuickAddProcessExitTests and LiveQuickAddRelaunchTests cover the model below the app.
 final class QuickAddRecoveryUITests: XCTestCase {
     /// `QuickAddRecoveryFixture.storedNotification`, which this target can't import.
@@ -16,8 +18,16 @@ final class QuickAddRecoveryUITests: XCTestCase {
     private enum Store: String {
         /// No tasks. A new one is stored, but its save is never confirmed.
         case interrupt
+        /// As `interrupt`, with an empty section, Market, in Errands and a label, home.
+        case interruptDetails = "interrupt-details"
         /// What the last launch left.
         case reopen
+        /// What the last launch left, but Market was deleted since.
+        case reopenWithoutSection = "reopen-without-section"
+        /// What the last launch left, but the label home was deleted since.
+        case reopenWithoutLabel = "reopen-without-label"
+
+        var startsClean: Bool { self == .interrupt || self == .interruptDetails }
     }
 
     override func setUp() {
@@ -46,7 +56,7 @@ final class QuickAddRecoveryUITests: XCTestCase {
         relaunched.buttons["quick-add-save"].tap()
         waitUntilQuickAddStaysClosed(in: relaunched)
         waitForInbox([interrupted, next], in: relaunched)
-        waitForUnsentChanges(2, in: relaunched)
+        waitForUnsentChanges(3, in: relaunched)
         draftCleanup.draftWasDiscarded()
     }
 
@@ -79,7 +89,196 @@ final class QuickAddRecoveryUITests: XCTestCase {
         let last = launch(.reopen)
         waitUntilQuickAddStaysClosed(in: last)
         waitForInbox([stored, shortened], in: last)
-        waitForUnsentChanges(2, in: last)
+        waitForUnsentChanges(3, in: last)
+        draftCleanup.draftWasDiscarded()
+    }
+
+    /// Only the destination changed after the write. A matching title alone does not
+    /// identify a confirmed draft, even when both tasks have exactly the same title.
+    @MainActor
+    func testChangingProjectDuringInterruptedSaveKeepsBothDestinations() {
+        let draftCleanup = addQuickAddDraftCleanup()
+        let app = launch(.interrupt)
+        let project = "Errands"
+        let task = "Buy batteries"
+        holdSave(of: task, in: app)
+        let target = element("quick-add-target", in: app)
+        target.tap()
+        let choice = app.buttons.matching(NSPredicate(format: "label == %@", project)).firstMatch
+        XCTAssertTrue(choice.waitForPresence(timeout: 8))
+        choice.tap()
+        guard waitUntil("The new destination is selected", in: app, { target.label == "Add to: \(project)" })
+        else { return }
+        end(app)
+
+        let restored = launch(.reopen)
+        let title = element("quick-add-title", in: restored)
+        XCTAssertTrue(title.waitForPresence(timeout: 10))
+        waitForValue(task, of: title)
+        let destination = element("quick-add-target", in: restored)
+        guard
+            waitUntil(
+                "The project survives the restart", in: restored,
+                {
+                    destination.exists && destination.label == "Add to: \(project)"
+                })
+        else { return }
+        let add = restored.buttons["quick-add-save"].firstMatch
+        guard waitForStableControl(add, "Add can be tapped", in: restored) else { return }
+        add.tap()
+        waitUntilQuickAddStaysClosed(in: restored)
+        end(restored)
+
+        let last = launch(.reopen)
+        waitUntilQuickAddStaysClosed(in: last)
+        waitForInbox([task], in: last)
+        selectTab("Projects", in: last)
+        let row = element("project-row-errands", in: last)
+        guard waitForStableControl(row, "The project can be opened", in: last) else { return }
+        row.tap()
+        let tasks = last.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH 'task-row-' AND label BEGINSWITH %@", task))
+        XCTAssertTrue(tasks.firstMatch.waitForPresence(timeout: 8))
+        XCTAssertEqual(tasks.count, 1)
+        selectTab("Inbox", in: last)
+        waitForUnsentChanges(3, in: last)  // The new project and the two tasks.
+        draftCleanup.draftWasDiscarded()
+    }
+
+    @MainActor
+    private func interruptLabelledTaskInMarket() {
+        let line = "Buy @home batteries"
+        let app = launch(.interruptDetails)
+        let title = openMarketEditor(in: app)
+        app.typeText(line)
+        waitForValue(line, of: title)
+        waitForHomeLabel(in: app)
+        holdSave(from: title, in: app) { app.typeText("\n") }
+        end(app)
+    }
+
+    /// Losing the section after the write must not bring the unchanged draft back.
+    @MainActor
+    func testDeletedSectionDoesNotReviveAnUnchangedDraft() {
+        let draftCleanup = addQuickAddDraftCleanup()
+        interruptLabelledTaskInMarket()
+        let relaunched = launch(.reopenWithoutSection)
+        waitUntilQuickAddStaysClosed(in: relaunched)
+        openErrands(in: relaunched)
+        waitForTasks(["Buy batteries"], of: "Errands", in: relaunched)
+        XCTAssertFalse(element("section-heading-market", in: relaunched).exists)
+        selectTab("Inbox", in: relaunched)
+        waitForUnsentChanges(5, in: relaunched)  // Project, section, label, task, section deletion.
+        draftCleanup.draftWasDiscarded()
+    }
+
+    /// A section and a label are part of what was stored: a draft with both is recognised as the
+    /// stored task and dropped.
+    @MainActor
+    func testInterruptedSaveInSectionWithLabelIsNotOfferedAgain() {
+        let draftCleanup = addQuickAddDraftCleanup()
+        interruptLabelledTaskInMarket()
+
+        let relaunched = launch(.reopen)
+        waitUntilQuickAddStaysClosed(in: relaunched)
+        openErrands(in: relaunched)
+        let market = element("section-heading-market", in: relaunched)
+        waitUntil("The task is in Market", in: relaunched) { market.exists && market.label == "Market, 1 open task" }
+        waitForTasks(["Buy batteries"], of: "Errands", in: relaunched)
+        let labelled = relaunched.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH 'task-row-' AND label CONTAINS 'Labels: home'"))
+        XCTAssertTrue(labelled.firstMatch.waitForPresence(timeout: 8), "The task has its label")
+        selectTab("Inbox", in: relaunched)
+        waitForUnsentChanges(4, in: relaunched)  // The project, the section, the label and the task.
+        draftCleanup.draftWasDiscarded()
+    }
+
+    /// The section is deleted before the edited draft comes back. Add refuses it, keeps the text
+    /// and writes nothing, until the user chooses another target.
+    @MainActor
+    func testSectionDeletedAfterInterruptedSaveNeedsAnotherTarget() {
+        let draftCleanup = addQuickAddDraftCleanup()
+        let stored = "Buy batteries for the torch"
+        let shortened = "Buy batteries"
+        let app = launch(.interruptDetails)
+        let title = openMarketEditor(in: app)
+        app.typeText(stored)
+        waitForValue(stored, of: title)
+        holdSave(from: title, in: app) { app.typeText("\n") }
+        shorten(title, from: stored, to: shortened, in: app)
+        end(app)
+
+        let relaunched = launch(.reopenWithoutSection)
+        let restored = element("quick-add-title", in: relaunched)
+        waitUntil("Quick Add opens again with the edited draft", in: relaunched) { restored.exists }
+        waitForValue(shortened, of: restored, "The edit is restored")
+        let target = element("quick-add-target", in: relaunched)
+        waitUntil("The draft still names its section", in: relaunched) {
+            target.exists && target.label == "Add to: Errands › Market"
+        }
+        guard tapAdd(in: relaunched) else { return }
+        let refusal = element("quick-add-error", in: relaunched)
+        waitUntil("Add says that the section is unavailable", in: relaunched) {
+            refusal.exists && refusal.label.contains("This section is unavailable")
+        }
+        waitForValue(shortened, of: restored, "The refused text is kept")
+
+        guard chooseInbox(in: relaunched), tapAdd(in: relaunched) else { return }
+        waitUntilQuickAddStaysClosed(in: relaunched)
+        waitForInbox([shortened], in: relaunched)
+        end(relaunched)
+
+        // The first task lost only its section. Nothing is offered or added again.
+        let last = launch(.reopen)
+        waitUntilQuickAddStaysClosed(in: last)
+        waitForInbox([shortened], in: last)
+        openErrands(in: last)
+        waitForTasks([stored], of: "Errands", in: last)
+        XCTAssertFalse(element("section-heading-market", in: last).exists, "The section stays deleted")
+        selectTab("Inbox", in: last)
+        // The project, the section, the label, two tasks and the deletion.
+        waitForUnsentChanges(6, in: last)
+        draftCleanup.draftWasDiscarded()
+    }
+
+    /// The label is deleted before the edited draft comes back. Its words set nothing any more:
+    /// Quick Add says so and saves them as part of the title.
+    @MainActor
+    func testLabelDeletedAfterInterruptedSaveStaysAsText() {
+        let draftCleanup = addQuickAddDraftCleanup()
+        let line = "Call @home plumber about the leak"
+        let shortened = "Call @home plumber"
+        let stored = "Call plumber about the leak"
+        let app = launch(.interruptDetails)
+        selectTab("Inbox", in: app)
+        let title = openQuickAdd(in: app)
+        app.typeText(line)
+        waitForValue(line, of: title)
+        waitForHomeLabel(in: app)
+        holdSave(from: title, in: app) { app.buttons["quick-add-save"].tap() }
+        shorten(title, from: line, to: shortened, in: app)
+        end(app)
+
+        let relaunched = launch(.reopenWithoutLabel)
+        let restored = element("quick-add-title", in: relaunched)
+        waitUntil("Quick Add opens again with the edited draft", in: relaunched) { restored.exists }
+        waitForValue(shortened, of: restored, "The edit is restored")
+        let hint = element("quick-add-label-hint", in: relaunched)
+        let chip = element("quick-add-labels", in: relaunched)
+        waitUntil("Quick Add says that no label matches", in: relaunched) {
+            hint.exists && hint.label.contains("@home") && !chip.exists
+        }
+        guard tapAdd(in: relaunched) else { return }
+        waitUntilQuickAddStaysClosed(in: relaunched)
+        waitForInbox([stored, shortened], in: relaunched)
+        end(relaunched)
+
+        // Nothing is offered or added again.
+        let last = launch(.reopen)
+        waitUntilQuickAddStaysClosed(in: last)
+        waitForInbox([stored, shortened], in: last)
+        // The project, the section, the label, two tasks and the deletion.
+        waitForUnsentChanges(6, in: last)
         draftCleanup.draftWasDiscarded()
     }
 
@@ -90,7 +289,7 @@ final class QuickAddRecoveryUITests: XCTestCase {
     @MainActor
     private func launch(_ store: Store) -> XCUIApplication {
         XCUIApplication.launchWithFixtures(
-            flags: ["--quick-add-recovery=\(store.rawValue)"], resetsNavigation: store == .interrupt)
+            flags: ["--quick-add-recovery=\(store.rawValue)"], resetsNavigation: store.startsClean)
     }
 
     /// Adds `name` in the Inbox and returns once the task is on disk while its save still runs.
@@ -101,13 +300,30 @@ final class QuickAddRecoveryUITests: XCTestCase {
         let title = openQuickAdd(in: app)
         app.typeText(name)
         waitForValue(name, of: title)
-        // Listens before the tap: the notification is posted once.
+        holdSave(from: title, in: app) { app.buttons["quick-add-save"].tap() }
+        return title
+    }
+
+    /// Saves what `title` holds with `save` and returns once the task is on disk while its save
+    /// still runs.
+    @MainActor
+    private func holdSave(from title: XCUIElement, in app: XCUIApplication, by save: () -> Void) {
+        // Listens before the save: the notification is posted once.
         let stored = XCTDarwinNotificationExpectation(notificationName: Self.storedNotification)
-        app.buttons["quick-add-save"].tap()
+        save()
         XCTAssertEqual(XCTWaiter.wait(for: [stored], timeout: UIWait.timeout), .completed, "The task is stored")
         XCTAssertTrue(title.exists, "Quick Add stays open: the save isn't confirmed")
         XCTAssertFalse(app.buttons["quick-add-cancel"].isEnabled, "The save still runs")
-        return title
+    }
+
+    /// Deletes the end of the title while its save runs: `line` becomes `shortened`.
+    @MainActor
+    private func shorten(
+        _ title: XCUIElement, from line: String, to shortened: String, in app: XCUIApplication
+    ) {
+        waitForFocus(on: title, in: app)
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: line.count - shortened.count))
+        waitForValue(shortened, of: title, "The title can be edited during the save")
     }
 
     /// As when the user swipes the app away: it leaves the foreground, which writes the draft and
@@ -147,8 +363,14 @@ final class QuickAddRecoveryUITests: XCTestCase {
     @MainActor
     private func waitForInbox(_ titles: [String], in app: XCUIApplication) {
         selectTab("Inbox", in: app)
+        waitForTasks(titles, of: "The Inbox", in: app)
+    }
+
+    /// `list`, which is open, shows each of `titles` once, in any order.
+    @MainActor
+    private func waitForTasks(_ titles: [String], of list: String, in app: XCUIApplication) {
         var shown: [String] = []
-        waitUntil("The Inbox lists \(titles) once each, last read: \(shown)", in: app) {
+        waitUntil("\(list) lists \(titles) once each, last read: \(shown)", in: app) {
             guard let screen = try? app.snapshot() else { return false }
             shown = nodes(in: screen).filter { $0.identifier.hasPrefix("task-row-") }.map { $0.label }
                 .filter { label in titles.contains { label.hasPrefix($0) } }
@@ -199,6 +421,68 @@ final class QuickAddRecoveryUITests: XCTestCase {
     }
 
     // MARK: Controls
+
+    /// Opens Errands from the Inbox: a tap on the tab that is open already would leave the
+    /// project. A relaunch can find Errands open in its tab.
+    @MainActor
+    private func openErrands(in app: XCUIApplication) {
+        selectTab("Inbox", in: app)
+        selectTab("Projects", in: app)
+        let row = element("project-row-errands", in: app)
+        let menu = app.buttons["project-more-menu"].firstMatch
+        guard waitUntil("The Projects tab shows Errands", in: app, { row.exists || menu.exists }), !menu.exists,
+            waitForStableControl(row, "The project can be opened", in: app)
+        else { return }
+        row.tap()
+        waitUntil("Errands opens", in: app) { menu.exists }
+    }
+
+    /// Opens the inline Quick Add of Market and returns its title field once it has the
+    /// keyboard focus.
+    @MainActor
+    private func openMarketEditor(in app: XCUIApplication) -> XCUIElement {
+        openErrands(in: app)
+        let title = element("quick-add-title", in: app)
+        let add = element("section-add-market", in: app)
+        guard waitForStableControl(add, "Market's Add Task can be tapped", in: app) else { return title }
+        add.tap()
+        waitUntil("Market's Quick Add opens", in: app) { title.exists }
+        waitForFocus(on: title, in: app)
+        XCTAssertEqual(element("quick-add-target", in: app).label, "Add to: Errands › Market")
+        return title
+    }
+
+    /// The typed `@home` was read as the label.
+    @MainActor
+    private func waitForHomeLabel(in app: XCUIApplication) {
+        let chip = element("quick-add-labels", in: app)
+        waitUntil("Quick Add reads the label", in: app) { chip.exists && chip.label == "Labels: home" }
+    }
+
+    @MainActor
+    private func tapAdd(in app: XCUIApplication) -> Bool {
+        let add = app.buttons["quick-add-save"].firstMatch
+        guard waitForStableControl(add, "Add can be tapped", in: app) else { return false }
+        add.tap()
+        return true
+    }
+
+    /// Chooses the Inbox in the target menu. The tab bar behind the sheet has a button of that
+    /// name, too: only the menu's can be tapped.
+    @MainActor
+    private func chooseInbox(in app: XCUIApplication) -> Bool {
+        let target = element("quick-add-target", in: app)
+        guard waitForStableControl(target, "The target menu can be opened", in: app) else { return false }
+        target.tap()
+        let named = app.buttons.matching(NSPredicate(format: "label == 'Inbox'"))
+        var choice: XCUIElement?
+        waitUntil("The menu offers the Inbox", in: app) {
+            choice = named.allElementsBoundByIndex.first { $0.isHittable }
+            return choice != nil
+        }
+        choice?.tap()
+        return waitUntil("The Inbox is selected", in: app) { target.label == "Add to: Inbox" }
+    }
 
     /// Taps Add task and returns the title field once it has the keyboard focus.
     @MainActor

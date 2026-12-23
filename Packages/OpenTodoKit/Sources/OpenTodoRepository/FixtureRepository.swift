@@ -135,6 +135,9 @@ public actor FixtureRepository: Repository {
     private var commandOutcomes: [CommandID: CommandSyncState] = [:]
     private var isOffline = false
     private var failure: Failure?
+    #if DEBUG
+    private var heldCreate: HeldCreate?
+    #endif
     private var lastSyncedAt: Date?
     private var lastError: AppError?
     /// The account's `user_prefs.week_start` (``setWeekStart(_:)``).
@@ -251,6 +254,22 @@ public actor FixtureRepository: Repository {
         if failure == nil { lastError = nil }
         notify()
     }
+
+    #if DEBUG
+    private struct HeldCreate {
+        var release: @Sendable () async throws -> Void
+        var ended: @Sendable () -> Void
+    }
+
+    /// Holds the next new task before it is stored, until `release` returns. When `release`
+    /// throws, nothing is stored and the create fails with that error. `ended` is called after
+    /// either. Every other write goes on meanwhile, also a second create of the same task.
+    package func holdNextCreate(
+        until release: @escaping @Sendable () async throws -> Void, ended: @escaping @Sendable () -> Void
+    ) {
+        heldCreate = HeldCreate(release: release, ended: ended)
+    }
+    #endif
 
     /// The day has moved on, as at the account's day start: the lists are recomputed with
     /// the clock's `now` and ``dayChanges()`` yields, also when no list changes. Move the
@@ -434,6 +453,14 @@ public actor FixtureRepository: Repository {
 
     @discardableResult
     public func perform(_ command: Command) async throws -> CommandID {
+        #if DEBUG
+        if case .create = command, let held = heldCreate {
+            heldCreate = nil
+            defer { held.ended() }
+            try await held.release()
+            return try await perform(command)
+        }
+        #endif
         if log[command.id] != nil || occurrenceSteps[command.id] != nil { return command.id }
         // Issue #221: completing an open series is an occurrence action.
         if let action = try occurrenceAction(for: command) { return try await actOnOccurrence(action) }

@@ -522,9 +522,10 @@ struct EncryptedAccountTransportTests {
             refresh["memberships"] = [["projectId": "s", "role": role, "ownerId": ownerID]]
         }
         let json = String(decoding: try JSONSerialization.data(withJSONObject: refresh), as: UTF8.self)
-        wire.on(
-            "/api/v1/sync", Answer.json(200, json),
-            Answer.json(200, #"{"applied":1,"cursor":11,"serverTime":100,"ops":[],"generation":"original"}"#))
+        let followUp = scenario == "restored"
+            ? json
+            : #"{"applied":1,"cursor":11,"serverTime":100,"ops":[],"generation":"original"}"#
+        wire.on("/api/v1/sync", Answer.json(200, json), Answer.json(200, followUp))
         let engine = SyncEngine(store: database, transport: transport, configuration: .init(automaticSync: false))
         let report = await engine.sync()
         let sent = wire.requests(to: "/api/v1/sync")
@@ -541,10 +542,67 @@ struct EncryptedAccountTransportTests {
             #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
             #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
         } else {
-            #expect(sent.count == 1)
+            #expect(sent.count == (scenario == "restored" ? 2 : 1))
+            if scenario == "restored" {
+                let body = try #require(sent.last?.body)
+                let fresh = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+                #expect(fresh["cursor"] as? Int == 0)
+                #expect((fresh["ops"] as? [Any])?.isEmpty == true)
+                #expect(!String(decoding: body, as: UTF8.self).contains(title))
+            }
             #expect(report.opsSent == 0)
             #expect(try await database.pendingOps(.all, limit: nil).contains { $0.field == "title" })
         }
+    }
+
+    @Test("After a server restore a cached reminder cannot block the encrypted pull from zero")
+    func restoredWithReminder() async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let transport = try session(owner, database: database)
+        let title = "Personal appointment"
+        let reminder = FieldRegister(
+            entity: .reminder("r1"), field: "task_id", value: JSONCoding.encode("t1"), ts: 3, device: "d")
+        try await database.write { tx in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9, generation: "original"))
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(Data([1]), for: "requires_encrypted_sync")
+            try tx.setSyncMetadata(Data("[]".utf8), for: "memberships")
+            try tx.setSyncMetadata(Data("[]".utf8), for: "shared_projects")
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: .task("t1"), field: "project_id", value: JSONCoding.encode(JSONValue.null),
+                    ts: 1, device: "d"))
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: .task("t1"), field: "title", value: JSONCoding.encode(title), ts: 2, device: "d"))
+            try tx.writeFieldRegister(reminder)
+        }
+        try await transport.unlock(recovery)
+        wire.on(
+            "/api/v1/sync",
+            Answer.json(
+                200, #"{"applied":0,"cursor":1,"serverTime":100,"ops":[],"memberships":[],"generation":"new"}"#),
+            Answer.json(
+                200, #"{"applied":2,"cursor":2,"serverTime":100,"ops":[],"memberships":[],"generation":"new"}"#))
+        let engine = SyncEngine(store: database, transport: transport, configuration: .init(automaticSync: false))
+        let report = await engine.sync()
+        #expect(report.outcome == .completed)
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        #expect(try await database.read { try $0.fieldRegister(reminder.entity, field: reminder.field) } == reminder)
+        let checkpoint = try await database.syncCheckpoint()
+        #expect(checkpoint.generation == "new")
+        #expect(checkpoint.cursor == 2)
+        let requests = wire.requests(to: "/api/v1/sync")
+        try #require(requests.count == 2)
+        let body = try #require(requests.last?.body)
+        let retry = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        #expect(retry["cursor"] as? Int == 0)
+        let ops = try #require(retry["ops"] as? [[String: Any]])
+        #expect(ops.count == 2)
+        #expect(ops.allSatisfy { $0["entity"] as? String == "task" })
+        let sentTitle = try #require(ops.first { $0["field"] as? String == "title" })
+        #expect((sentTitle["value"] as? String)?.hasPrefix("enc:v1:") == true)
+        #expect(!String(decoding: body, as: UTF8.self).contains(title))
     }
 
     @Test("A private change stays pending while locked, then syncs once after unlock")

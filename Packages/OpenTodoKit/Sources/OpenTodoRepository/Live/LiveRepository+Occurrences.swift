@@ -626,6 +626,9 @@ extension LiveRepository {
         let calendar = calendar
         try await store.write { tx in
             let ops = try Self.undoOps(undo, now: now, calendar: calendar, in: tx)
+            guard try EncryptedWriteGuard.refusal(of: ops, in: tx) == nil else {
+                throw CommandError.unsupported(undo.seriesID, .encryptedValue)
+            }
             var rows: [TaskItem] = []
             for id in Set(ops.map(\.entity).filter { $0.kind == .task }.map { TaskID($0.id) }) {
                 guard var row = try tx.task(id) else { continue }

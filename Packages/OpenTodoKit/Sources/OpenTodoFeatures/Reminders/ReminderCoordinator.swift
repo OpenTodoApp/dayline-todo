@@ -6,6 +6,10 @@ import OpenTodoModel
 /// and the scheduling window. Account cleanup and notification writes are serialized.
 @MainActor
 public final class ReminderCoordinator {
+    /// Work in turn with the coordinator's own (``serialized(_:)``). It gets the coordinator, or
+    /// `nil` where there is none (tests).
+    public typealias Work = @Sendable @MainActor (ReminderCoordinator?) async -> Void
+
     public let scheduler: ReminderScheduler
     public let settings: ReminderSettingsModel
     public private(set) var source: (any ReminderSource)?
@@ -157,9 +161,24 @@ public final class ReminderCoordinator {
 
     /// Runs `work` on the notification centre in turn with the coordinator's own operations:
     /// after everything asked for so far, a launch's or an account switch's removal included,
-    /// and before anything asked for later. `work` must not wait for the coordinator.
-    public func serialized(_ work: @escaping @Sendable @MainActor () async -> Void) async {
-        await enqueue { _ in await work() }.value
+    /// and before anything asked for later. `work` gets this coordinator, and must not wait for
+    /// it or for anything that may take long.
+    public func serialized(_ work: @escaping Work) async {
+        await enqueue { coordinator in await work(coordinator) }.value
+    }
+
+    /// Keeps `snooze` for its account, which closed while the button was still reading the task
+    /// (issue #44). It was never pending, so ``holdPendingSnoozes(of:)`` could not find it, and
+    /// the same rules apply: nothing is held with reminders off, of an account that signed out
+    /// or became restricted, or of a time that has passed. Whether it is still right is checked
+    /// with the account's data when it returns (``SnoozeCheck``). Only in turn
+    /// (``serialized(_:)``).
+    func hold(_ snooze: SnoozedReminderRequest) {
+        guard settings.preferences.isEnabled, let owner = snooze.reminder.accountID, snoozeHolders.contains(owner),
+            snooze.fireAt > scheduler.now()
+        else { return }
+        heldSnoozes.load([owner])
+        heldSnoozes.hold([snooze], of: owner)
     }
 
     /// Waits until every operation asked for so far is done.

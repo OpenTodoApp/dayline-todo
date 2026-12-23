@@ -208,9 +208,10 @@ private struct CombinedLists: View {
         let label: Text
     }
 
-    /// The selection is only a starting point. Never infer a unique target from
-    /// one fast server while another is still loading or access has been lost.
-    /// Rows kept through a refresh don't count: their workspace may be gone.
+    /// Only answered servers supply destinations. A pending server or missing
+    /// member of a saved view makes the selection partial. In All Workspaces
+    /// the sole remaining Inbox can seed a new draft once every server answers.
+    /// A draft already in progress keeps its own workspace.
     private var destinations: [Destination] {
         guard store.isAvailable else { return [] }
         let (results, request) = (readable, query)

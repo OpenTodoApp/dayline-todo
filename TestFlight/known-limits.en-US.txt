@@ -3,9 +3,10 @@
 # Edit this file in the pull request that changes what the limit is about. Lines starting
 # with # are left out.
 No push: reminders and team notifications come from synced data and are refreshed in the background.
-Apple Watch: Today only (the list, completing, dictated capture, complications and the Smart Stack); no other lists and no editing.
+Apple Watch shows Today, Inbox, the next seven days and up to three favorite projects. You can add and complete tasks. Edit them on your phone.
 Completing or skipping a repeating task needs a connection.
-Dayline can't unlock protected text or end-to-end encrypt new text. Use the OpenTodo web app for encrypted content.
+Unlock encrypted accounts in each new session. Widgets, Share, Siri, Spotlight, Apple Watch and notifications withhold their content. Use the web app for new repeat rules, completing or skipping repeats, reminders, new comments and synced settings.
+An older unsent change or a shared edit pending during a server restore can pause encrypted sync. Signing out deletes unsent edits. Back up before restoring a server. Shared projects you lose access to are removed from this device.
 Local http servers: only addresses on your own network (localhost, .local, private IP ranges).
 Apple Watch at the largest text sizes: only a word wider than a whole line is split with a hyphen; shorter words stay whole.
 Going back to an earlier build: if it says your tasks were saved by a newer version of Dayline, install the newest build again.

@@ -9,6 +9,8 @@
   ],
   "wide": ["WideSidebarUITests", "WideAccessibilityAuditTests"],
   "release": ["ReleaseBuildTests"],
-  "remaining": ["AccessibilityVisualAuditTests", "LabsAccessUITests", "LabSidebarUITests", "NotificationBellUITests", "QuickActionTests", "QuickAddRecoveryUITests", "SearchTests", "SignInErrorTests", "StructureEditorUITests", "TaskDetailTests",
+  "remaining": ["AccessibilityVisualAuditTests", "LabsAccessUITests", "LabSidebarUITests", "NotificationBellUITests", "QuickActionTests", "QuickAddRecoveryUITests",
+                "QuickAddRevokedProjectUITests", "RevokedAccessUITests", "RevokedTaskDefaultUITests",
+                "SearchTests", "SignInErrorTests", "StructureEditorUITests", "TaskDetailTests",
                 "TaskTreesTests", "UpcomingTests", "WhenPickerTests"]
 }

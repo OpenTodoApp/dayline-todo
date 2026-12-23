@@ -1,8 +1,9 @@
 import Foundation
 import Testing
 
-/// The String Catalog of the account unlock flow (App/Shared/SignIn/AccountUnlock.xcstrings):
-/// English and German text for every string, and exactly the strings the view uses.
+/// The String Catalog of the account unlock flow and of what an encrypted session doesn't
+/// offer (App/Shared/SignIn/AccountUnlock.xcstrings): English and German text for every
+/// string, and exactly the strings `AccountUnlockView` and `EncryptedSession` use.
 @Suite("Account unlock strings")
 struct AccountUnlockStringsTests {
     /// Tests/OpenTodoFeaturesTests/SignIn/ → the repository root, five levels up.
@@ -12,7 +13,7 @@ struct AccountUnlockStringsTests {
         return url.appendingPathComponent("App/Shared/SignIn")
     }()
 
-    @Test("The catalog holds exactly the view's strings, in English and German")
+    @Test("The catalog holds exactly the strings in use, in English and German")
     func catalog() throws {
         let data = try Data(contentsOf: Self.folder.appendingPathComponent("AccountUnlock.xcstrings"))
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -29,8 +30,9 @@ struct AccountUnlockStringsTests {
             #expect(german != key || key == "Passphrase", "\(key): translated into German")
         }
 
-        let source = try String(
-            contentsOf: Self.folder.appendingPathComponent("AccountUnlockView.swift"), encoding: .utf8)
+        let source = try ["AccountUnlockView.swift", "EncryptedSession.swift"].map {
+            try String(contentsOf: Self.folder.appendingPathComponent($0), encoding: .utf8)
+        }.joined(separator: "\n")
         let literal = try NSRegularExpression(pattern: #""((?:[^"\\]|\\.)*)",\s*(?:table|tableName): "AccountUnlock""#)
         let keys = literal.matches(in: source, range: NSRange(source.startIndex..., in: source)).compactMap {
             Range($0.range(at: 1), in: source).map { String(source[$0]) }

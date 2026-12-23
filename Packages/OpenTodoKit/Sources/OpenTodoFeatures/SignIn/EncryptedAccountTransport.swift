@@ -201,9 +201,16 @@ actor EncryptedAccountTransport: MembershipAwareTransport {
             {
                 throw SyncPreflightError.refreshMemberships
             }
+            // A reminder or preference queued before encryption is not a sharing
+            // problem. Leave the entire request in place, including unrelated edits.
+            if authorization.resolution.blocked == [.unsupportedEntity],
+                authorization.refused.isSubset(of: [.scopeUnresolved])
+            {
+                throw EncryptedExchange.Failure.unsupportedWrite
+            }
             // A local recovery option must never make this request eligible for upload.
             if let observation, authorization.refused == [.projectRevoked],
-                authorization.refusals.count == 1, authorization.resolution.isResolved
+                authorization.resolution.isResolved
             {
                 if let proposal = try? await outbox.prepareRevokedDiscard(
                     request, user: user, observation: observation)

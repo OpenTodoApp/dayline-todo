@@ -1,4 +1,3 @@
-#if os(iOS)
 import OpenTodoFeatures
 import SwiftUI
 
@@ -38,4 +37,3 @@ private struct LeavesRequestsWhileStandingIn: ViewModifier {
         content.environment(\.takesRequests, takesRequests && !owner.standsInForAccount(of: gate))
     }
 }
-#endif

@@ -61,7 +61,7 @@ class XcodeCloudPostBuildTests(unittest.TestCase):
         info = fixtures.mac_info()
         contents = self.app / "Contents"
         fixtures.write_plist(contents / "Info.plist", info)
-        fixtures.write_plist(contents / "Resources" / "PrivacyInfo.xcprivacy", fixtures.PRIVACY)
+        fixtures.write_plist(contents / "Resources" / "PrivacyInfo.xcprivacy", fixtures.APP_PRIVACY)
         (contents / "MacOS").mkdir(parents=True)
         (contents / "MacOS" / "Dayline").write_bytes(b"\x00binary\x00")
         group = {fixtures.GROUPS: [fixtures.MAC_GROUP]}

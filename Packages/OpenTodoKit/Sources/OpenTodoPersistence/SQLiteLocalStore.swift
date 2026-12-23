@@ -580,6 +580,13 @@ public final class SQLiteLocalStore: LocalStore {
         }
     }
 
+    /// Only open document notes need this query. Include local discards made by other windows.
+    package func observeRecoveredNote(for taskID: TaskID) -> AsyncStream<RecoveredNote?> {
+        observe { db, _ in
+            try SQLiteTransaction(db: db, faultInjector: nil).recoveredNote(for: taskID)
+        }
+    }
+
     public func observeOutbox() -> AsyncStream<OutboxSummary> {
         observe(.outbox) { db, _ in try SQLiteQueries.outboxSummary(db) }
     }
@@ -1124,12 +1131,17 @@ final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
                         ON CONFLICT(key) DO UPDATE SET value = excluded.value
                         WHERE sync_meta.value IS NOT excluded.value
                         """, arguments: [key, value])
-                return
+            } else {
+                try db.execute(
+                    sql: "INSERT OR REPLACE INTO sync_meta (key, value) VALUES (?, ?)", arguments: [key, value])
             }
-            try db.execute(
-                sql: "INSERT OR REPLACE INTO sync_meta (key, value) VALUES (?, ?)", arguments: [key, value])
         } else {
             try db.execute(sql: "DELETE FROM sync_meta WHERE key = ?", arguments: [key])
+        }
+        // SQLite's update hook skips WITHOUT ROWID tables. A local discard changes only
+        // sync_meta, so notify GRDB inside this transaction to update every open detail.
+        if key.hasPrefix(RecoveredNote.keyPrefix), db.changesCount > 0 {
+            try db.notifyChanges(in: Table("sync_meta"))
         }
     }
 

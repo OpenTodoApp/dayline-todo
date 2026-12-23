@@ -77,11 +77,24 @@ def selectors(platform, suites):
         raise ValueError(platform)
     if {"ProjectsTests", "QuickAddTests"}.intersection(suites):
         chosen.add("MacProjectSectionCaptureUITests" if platform == "Mac" else "ProjectSectionCaptureUITests")
+    if platform == "iPhone":
+        if {"ProjectsTests", "QuickAddTests"}.intersection(suites):
+            chosen.add("QuickAddRevokedProjectUITests")
+        if "SettingsTests" in suites:
+            chosen.add("RevokedAccessUITests")
+        if {"SettingsTests", "QuickAddTests"}.intersection(suites):
+            chosen.add("RevokedTaskDefaultUITests")
     if platform == "Mac" and {"CompletedTests", "TaskTreesTests", "ProjectsTests"}.intersection(suites):
         chosen.add("MacFocusTests")
+    if "QuickAddTests" in suites:
+        chosen.add("MacQuickEntryRecoveryUITests" if platform == "Mac" else "QuickAddRecoveryUITests")
+    if platform == "Mac" and {"SettingsTests", "QuickAddTests"}.intersection(suites):
+        chosen.add("MacQuickEntryAccountSwitchUITests")
     if "ProjectsTests" in suites:
         chosen.add("MacProjectOverviewUITests" if platform == "Mac" else "ProjectOverviewUITests")
     if "SettingsTests" in suites:
+        if platform == "Mac":
+            chosen.add("MacWindowAccountUITests")
         chosen.add("MacHelpUITests" if platform == "Mac" else "HelpUITests")
     return ["OpenTodoTests"] + ["OpenTodoUITests/" + name for name in sorted(chosen)]
 
@@ -112,12 +125,34 @@ REQUIRED_FLOWS = {
     "FocusRestorationTests": ("testClosingTheDetailReturnsToItsRow",),
     "OnboardingTests": ("testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",),
     "QuickAddRecoveryUITests": (
+        "testChangingProjectDuringInterruptedSaveKeepsBothDestinations",
+        "testDeletedSectionDoesNotReviveAnUnchangedDraft",
+        "testInterruptedSaveInSectionWithLabelIsNotOfferedAgain",
+        "testSectionDeletedAfterInterruptedSaveNeedsAnotherTarget",
+        "testLabelDeletedAfterInterruptedSaveStaysAsText",
         "testInterruptedSaveIsNotOfferedAgain",
         "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",
     ),
-    "QuickAddTests": ("testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox"),
-    "SignInFlowTests": ("testLocalHTTPRequiresConsentBeforeSendingTheToken",),
-    "SettingsTests": ("testCancellingAddServerKeepsTheRenamedAccount",),
+    "QuickAddTests": (
+        "testDebugRambleFlagOpensPlaceholderFromQuickAdd", "testOfflineQuickAddAndCompleteInInbox",
+        "testKeepingQuotedWordsAndClearedChipsOffline",
+    ),
+    "QuickAddRevokedProjectUITests": (
+        "testProjectTurnedViewOnlyKeepsTheTextUntilAnotherTargetIsChosen",
+        "testProjectTurnedViewOnlyWithOneAccount",
+        "testProjectTurnedViewOnlyWithAProfileFromVersionOne",
+    ),
+    "RevokedAccessUITests": ("testWorkspaceRevokedWhileEditingAViewNeverRedirectsANewTask",),
+    "RevokedTaskDefaultUITests": ("testLostDefaultKeepsTheTextAndIsNeverReplaced",),
+    "SignInFlowTests": (
+        "testLocalHTTPRequiresConsentBeforeSendingTheToken",
+        "testEncryptedAccountExplainsLimitsBeforeStartingSync",
+        "testEncryptedAccountCanReadTheNoticeAndReachStartAtLargestTextSize",
+    ),
+    "SettingsTests": (
+        "testCancellingAddServerKeepsTheRenamedAccount",
+        "testExpiredTokenThenRenewalAndLastSignOut",
+    ),
     "TaskDetailTests": ("testAddSubtaskWithReturnInInbox",),
     "PhoneShellUITests": (
         "testStatusWrapsAboveTheAccessoryAtLargestTextSize",
@@ -177,11 +212,30 @@ REQUIRED_FLOWS = {
         "testProjectDraftKeepsDestinationThroughRelaunch",
     ),
     "MacLabSidebarUITests": ("testFavoritesAndFoldingSurviveRelaunch", "testWorkspaceFilterLeavesTodayAlone"),
+    "MacWindowAccountUITests": (
+        "testSwitchingInOneWindowNeverOpensTheMatchingTaskInTheOther",
+        "testReopenedWindowTakesNothingFromTheClosedOne",
+        "testTaskPickedOnAnotherServerOpensOnlyInItsWindow",
+    ),
+    "MacQuickEntryAccountSwitchUITests": (
+        "testSaveThatEndsAfterTheSwitchStaysOnItsServer",
+        "testRetryBeforeTheSaveEndsAddsOneTask",
+        "testTextOfASaveThatFailsAfterTheSwitchIsAddedOnceOnItsServer",
+    ),
+    "MacQuickEntryRecoveryUITests": (
+        "testInterruptedSaveIsNotOfferedAgain",
+        "testTitleShortenedDuringInterruptedSaveIsSavedOnceOnItsOwn",
+        "testShortenedTitleGoesToAnotherProjectAfterRestart",
+        "testProjectChosenDuringInterruptedSaveIsRestored",
+        "testTaskDeletedAfterRestartStaysDeleted",
+        "testServicesTextJoinsOnlyTheUnsavedEditOnRestart",
+    ),
     "MacKeyboardUITests": (
         "testPaletteReturnRunsNothingUntilARowIsPicked", "testPaletteSchedulesWithUndoAndRedo",
         "testPaletteArrowPicksAnotherPriorityAndReturnsToTheList", "testPaletteSearchesWithoutASelection",
         "testEscapeClosesThePaletteThenClearsTheSelection", "testPaletteMovesSeveralTasksWithTheSidebarHidden",
         "testViewMenuOpensTheOtherServersFavoriteWithTheSidebarHidden",
+        "testKeyboardOpensTheOtherServersFavoriteWithTheSidebarHidden",
         "testMoveSheetReturnAndEscapeLeaveTheTaskInItsProject",
     ),
 }

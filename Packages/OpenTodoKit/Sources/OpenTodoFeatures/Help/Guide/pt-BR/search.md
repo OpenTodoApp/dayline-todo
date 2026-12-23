@@ -1,4 +1,4 @@
-<!-- keywords: buscar, encontrar, filtrar, procurar, spotlight, busca offline, pesquisa -->
+<!-- keywords: buscar, encontrar, filtrar, procurar, spotlight, busca offline, pesquisa, notas criptografadas -->
 
 # Encontrar uma tarefa ou um projeto
 
@@ -13,11 +13,11 @@ Selecione um resultado para abri-lo. No iPhone, a última linha transforma a sua
 
 ## Busque pelo sistema
 
-As suas tarefas abertas também aparecem no Spotlight. Passe o dedo para baixo na Tela de Início do iPhone, ou pressione `⌘Espaço` no Mac, e digite parte do título.
+As suas tarefas abertas também aparecem no Spotlight. Passe o dedo para baixo na Tela de Início do iPhone, ou pressione `⌘Espaço` no Mac, e digite parte do título. Tarefas de contas criptografadas nunca aparecem ali.
 
 ## Se algo estiver faltando
 
 - Verifique se o **Espaço de trabalho** certo está escolhido.
 - As tarefas que você apagou estão na **Lixeira**.
-- Títulos e notas com criptografia de ponta a ponta não podem ser lidos aqui.
+- Se a sua conta usa criptografia de ponta a ponta, desbloqueie-a primeiro. A busca então também encontra títulos e notas criptografados.
 - Uma tarefa que você acabou de adicionar em outro dispositivo aparece após a próxima sincronização. Veja [Sincronizar e trabalhar offline](sync-and-offline.md).

@@ -17,6 +17,8 @@ struct TodayScreen: View {
     @Environment(\.accountDayStartMinutes) private var dayStartMinutes
     /// The device's calendar events above the tasks, when turned on (issue #322).
     @Environment(\.calendarEvents) private var calendarEvents
+    /// The day order can't change there (``EncryptedSession``).
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     private var model: TodayModel { lists.today }
 
@@ -123,19 +125,28 @@ struct TodayScreen: View {
                     row(task, context: entry.depth == 0 ? .overdueGroup : .standard)
                 }
             }
+        } else if isEncryptedSession {
+            orderedRows(outline)
         } else {
-            ForEach(outline) { entry in
-                let task = entry.task
-                TaskOutlineRow(entry: entry, tree: lists.tree) {
-                    row(task, context: entry.depth == 0 ? .today : .standard)
-                        .dayOrdering(task, lists: lists)
+            orderedRows(outline)
+                .taskInsertDestination(lists: lists) { task, index in
+                    _ = await lists.dropInDay(
+                        task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks)
                 }
-            }
-            .taskInsertDestination(lists: lists) { task, index in
-                _ = await lists.dropInDay(task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks)
-            }
-            .taskMove(outline.map(\.task)) { task, index in
-                _ = await lists.dropInDay(task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks)
+                .taskMove(outline.map(\.task)) { task, index in
+                    _ = await lists.dropInDay(
+                        task, at: outline.insertionIndex(index, in: section.tasks), in: section.tasks)
+                }
+        }
+    }
+
+    /// The rows of the day's tasks or This Evening.
+    private func orderedRows(_ outline: [TaskTree.Row]) -> some DynamicViewContent {
+        ForEach(outline) { entry in
+            let task = entry.task
+            TaskOutlineRow(entry: entry, tree: lists.tree) {
+                row(task, context: entry.depth == 0 ? .today : .standard)
+                    .dayOrdering(task, lists: lists)
             }
         }
     }

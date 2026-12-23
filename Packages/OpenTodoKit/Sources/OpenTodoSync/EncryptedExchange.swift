@@ -65,31 +65,8 @@ package struct EncryptedExchange: Sendable {
     package func sending(_ request: SyncRequest, scope: (SyncOp) -> Scope) throws -> SyncRequest {
         var copy = request
         copy.ops = try request.ops.map { op in
-            let field = Field(op)
             let destination = scope(op)
-            guard destination != .unresolved else { throw Failure.unresolvedScope }
-            if field == .unsupported {
-                // Copies into the Inbox also contain scheduling defaults. Only typed
-                // scalar metadata may pass here. Arbitrary strings stay unsupported.
-                guard Self.isCopyMetadata(op, shared: destination == .shared) else {
-                    throw Failure.unsupportedWrite
-                }
-                return op
-            }
-            if field == .metadata || op.value == .null || op.value == .string("") { return op }
-            let text: String
-            switch (field, op.value) {
-            case (.object, .object):
-                text = String(decoding: try JSONEncoder().encode(op.value), as: UTF8.self)
-            case (.custom, .number), (.custom, .bool):
-                return op
-            case (.text, .string(let value)), (.custom, .string(let value)):
-                // Never rebind or disclose an envelope copied out of a different register.
-                guard !value.hasPrefix("enc:") else { throw Failure.invalidContent }
-                text = value
-            default:
-                throw Failure.invalidContent
-            }
+            guard let text = try Self.outboundText(op, destination: destination) else { return op }
             guard destination == .personal else { return op }
             var wire = op
             let sealed = try cipher.seal(text, for: op, format: .v1)
@@ -103,6 +80,37 @@ package struct EncryptedExchange: Sendable {
             return wire
         }
         return copy
+    }
+
+    /// Also used before queueing an edit. Validate its shape without creating a key,
+    /// sealing the text or changing any value. Only a real send checks the sealed size.
+    /// A nil result means this field travels unchanged in either scope.
+    package static func outboundText(_ op: SyncOp, destination: Scope) throws -> String? {
+        let field = Field(op)
+        guard destination != .unresolved else { throw Failure.unresolvedScope }
+        if field == .unsupported {
+            // Copies into the Inbox also contain scheduling defaults. Only typed
+            // scalar metadata may pass here. Arbitrary strings stay unsupported.
+            guard Self.isCopyMetadata(op, shared: destination == .shared) else {
+                throw Failure.unsupportedWrite
+            }
+            return nil
+        }
+        if field == .metadata || op.value == .null || op.value == .string("") { return nil }
+        let text: String
+        switch (field, op.value) {
+        case (.object, .object):
+            text = String(decoding: try JSONEncoder().encode(op.value), as: UTF8.self)
+        case (.custom, .number), (.custom, .bool):
+            return nil
+        case (.text, .string(let value)), (.custom, .string(let value)):
+            // Never rebind or disclose an envelope copied out of a different register.
+            guard !value.hasPrefix("enc:") else { throw Failure.invalidContent }
+            text = value
+        default:
+            throw Failure.invalidContent
+        }
+        return text
     }
 
     private static func isCopyMetadata(_ op: SyncOp, shared: Bool) -> Bool {

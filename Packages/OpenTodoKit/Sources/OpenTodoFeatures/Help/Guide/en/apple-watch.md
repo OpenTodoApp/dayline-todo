@@ -4,6 +4,8 @@
 
 The Watch app shows **Today** and takes new tasks by dictation. It works together with Dayline on your iPhone.
 
+If your account uses end-to-end encryption, the Watch shows none of its tasks, even after you unlock the account and open Dayline on your iPhone. Tasks you dictate stay on the Watch and aren't added to the account. Add them in Dayline on the iPhone instead.
+
 ## Set it up
 
 1. Sign in to Dayline on your iPhone.

@@ -28,6 +28,10 @@ On Mac, click in the middle of a wrapped title and insert a space, a word and a 
 
 Open the same task on another device. Place the caret between two words on Mac without typing. Add a prefix on the other device, wait for the change to appear on Mac and type a space. The space should land between the same two words. Repeat with a suffix, then undo the remote edit before typing. Check notes as well as the title. Also check a change received while an input method is composing text.
 
+On iPhone and iPad, select a word in a note. On another device insert a line immediately before the selection. After sync, type a replacement. Only the original word should change. Repeat with emoji and right-to-left text. Then start a local edit, change the note elsewhere and undo just the local typing. Leave the field and reopen the task on both devices. Both should show the remote text. Repeat with the title and with cancelled keyboard composition.
+
+Use two test servers with matching project names. Start a task in Quick Add on one server and have another test user change that project to view-only. Add should keep the text and show a refusal. Pick an editable project explicitly and save. Check the task appears once there and in neither server's Inbox. Repeat the [lost destination and interrupted save checks](multi-server-labs.md#capture-retries-and-shortcuts) before and after upgrading a test account from 1.0.
+
 On iPad, check with a hardware keyboard and a trackpad:
 
 - Show and hide the sidebar, open a task beside its list and close it, in portrait and landscape.

@@ -106,7 +106,17 @@ extension LiveRepository {
                 withdrawing.ownerID == rewithdrawing.ownerID
             else { throw SharedDisclosureError.changed }
         }
-        if let asked, !(await gate.presenter.confirm(asked)) { throw SharedDisclosureError.declined }
+        if let asked {
+            // Nobody is asked about a move that is then refused.
+            let planned = clock.now()
+            try await store.read { tx in
+                let snapshot = try LocalStructure.snapshot(for: command.intent, me: me, in: tx)
+                try Self.refuseUnsendable(
+                    StructurePlanner.plan(command.intent, in: snapshot, now: planned), discloses: true,
+                    withdraws: false, in: tx)
+            }
+            guard await gate.presenter.confirm(asked) else { throw SharedDisclosureError.declined }
+        }
         try Task.checkCancellation()
         let now = clock.now()
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
@@ -118,6 +128,7 @@ extension LiveRepository {
             let snapshot = try LocalStructure.snapshot(for: command.intent, me: me, in: tx)
             let writes = try StructurePlanner.plan(command.intent, in: snapshot, now: now)
             guard !writes.isEmpty else { throw SharedDisclosureError.changed }
+            try Self.refuseUnsendable(writes, discloses: asked != nil, withdraws: withdrawing != nil, in: tx)
             // The shared originals (the task and every subtask the move copies) as they stood
             // before the move: a restore after sync is bound to them (``WithdrawalSnapshot``).
             var before: [WithdrawalSnapshot.Original]?
@@ -166,6 +177,19 @@ extension LiveRepository {
         structureSteps[command.id] = step
         await syncEngine.trigger(.localChange)
         return true
+    }
+
+    /// Refuses a move across scopes that an encrypted account could not send
+    /// (``EncryptedWriteGuard``). A move records the copies when it discloses them and the
+    /// originals' tombstones when it takes them out of a shared project, never both: a move
+    /// between two shared projects is refused, and so is one whose personal copies would
+    /// carry a repeat rule or another value the transport does not write for them.
+    static func refuseUnsendable(
+        _ writes: [FieldWrite], discloses: Bool, withdraws: Bool, in tx: any LocalStoreTransaction
+    ) throws {
+        let recorded = writes.filter { $0.previous == nil ? discloses : withdraws && !discloses }
+        try EncryptedWriteGuard.check(
+            writes, approved: Set(recorded.map { EntityRef.task(TaskID($0.id)) }), otherwise: .cannotMoveTask, in: tx)
     }
 
     /// The request a move across scopes asks the user to confirm; `nil` when its
@@ -440,6 +464,9 @@ extension LiveRepository {
         let now = clock.now()
         try await store.write { tx in
             guard try binding.state(in: tx) == asked else { throw SharedDisclosureError.changed }
+            try EncryptedWriteGuard.check(
+                binding.restore + binding.trash, approved: Set(binding.restore.map { EntityRef.task(TaskID($0.id)) }),
+                otherwise: .cannotMoveTask, in: tx)
             try LocalStructure.apply(binding.restore, commandID: binding.restoreID, now: now, in: tx)
             try LocalStructure.apply(binding.trash, commandID: binding.trashID, now: now, in: tx)
             try binding.record(at: now, in: tx)
@@ -748,6 +775,9 @@ extension LiveRepository {
                     return (allowed, true)
                 }
                 try Self.requireDestination(of: disclosure, in: tx)
+                try EncryptedWriteGuard.check(
+                    allowed, approved: Set(disclosure.copies.values.map { EntityRef.task(TaskID($0)) }),
+                    otherwise: .cannotMoveTask, in: tx)
                 try LocalStructure.apply(allowed, commandID: inverseID, now: now, in: tx)
                 try Self.recordCopies(
                     of: disclosure, command: inverseID, consent: disclosure.consent, at: now, in: tx)
@@ -798,6 +828,9 @@ extension LiveRepository {
                 guard !allowed.isEmpty else { throw CommandError.alreadyUndone(commandID) }
                 // All of the redo or nothing: never the copies without the originals' trash.
                 guard allowed == redo else { throw SharedDisclosureError.changed }
+                try EncryptedWriteGuard.check(
+                    allowed, approved: Set(disclosure.copies.values.map { EntityRef.task(TaskID($0)) }),
+                    otherwise: .cannotMoveTask, in: tx)
                 try LocalStructure.apply(allowed, commandID: redoID, now: now, in: tx)
                 let consent = DisclosureConsent(
                     user: disclosure.account.user, projectID: disclosure.projectID.rawValue,

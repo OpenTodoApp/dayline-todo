@@ -27,11 +27,12 @@ import OpenTodoRepository
 ///   removed is reported in ``draftProblem`` (issue #39) with ``retryDraft()`` and
 ///   ``discardEarlierDraft()``; typing and saving go on.
 /// - **Saved once:** the app can end, or the account change, after a task was stored and
-///   before its draft was removed. That draft is not offered as an unsaved task again, and
-///   text added to it becomes a task of its own (``settleStoredDraft()``, issue #59). A
-///   command is only ever repeated for the same task: the repository takes a second one with
-///   its ID for stored, so changed text goes under a new ID. ``waitUntilReady()`` says when
-///   text from outside can be added.
+///   before its draft was removed. That draft is not offered as an unsaved task again, also
+///   when the task was changed or deleted since: the draft is compared with what was sent,
+///   which is stored with it (``QuickAddDraft/sent``). Text added to it becomes a task of its
+///   own (``settleStoredDraft()``, issue #59). A command is only ever repeated for the same
+///   task: the repository takes a second one with its ID for stored, so changed text goes
+///   under a new ID. ``waitUntilReady()`` says when text from outside can be added.
 /// - **Recognised words:** with a ``QuickAddParsing``, the line is parsed while the user types; recognised words set their
 ///   option, are highlighted (``tokens``) and are left out of the saved title. Choosing
 ///   an option by hand, or ``clear(_:)``, keeps the words as text.
@@ -956,20 +957,27 @@ public final class QuickAddModel {
         let edits = handEdits
         // Asked again, it is still about what was sent first.
         if unsettled?.draft.commandID != opened.commandID {
-            unsettled = Attempt(draft: opened, notes: notes?.text)
+            unsettled =
+                if let sent = opened.sent {
+                    Attempt(draft: sent, notes: nil, wasSent: true)
+                } else {
+                    Attempt(draft: opened, notes: notes?.text, wasSent: false)
+                }
         }
         settling?.cancel()
         settling = Task { [weak self, repository] in
-            let earlier = try? await Self.earlierSave(of: opened, in: repository)
+            let answer = try? await Self.earlierSave(of: opened, in: repository)
             guard let self, !Task.isCancelled else { return }
             settling = nil
-            guard !invalidated, !isSaving, unsettled?.draft.commandID == opened.commandID else { return }
+            guard !invalidated, !isSaving, let attempt = unsettled, attempt.draft.commandID == opened.commandID,
+                let earlier = answer
+            else { return }
             // Not stored: the save asks once more, as a write of the last session can still end.
-            guard case let .stored(task)? = earlier else { return }
+            if case .none = earlier { return }
             // Use the same comparison as an immediate retry. A shorter title or a changed
             // project still needs its own draft even when the previous task exists.
-            guard draft.title == opened.title, handEdits == edits, attachedNotes == notes, let task,
-                isStored(opened, notes: notes?.text, as: task)
+            guard draft.title == opened.title, handEdits == edits, attachedNotes == notes,
+                isStored(opened, notes: notes?.text, by: earlier, of: attempt)
             else {
                 renewIDs()
                 return
@@ -986,6 +994,9 @@ public final class QuickAddModel {
         var draft: QuickAddDraft
         /// Unknown, so `nil`, for a draft that came from the store.
         var notes: String?
+        /// Whether a save sent `draft` just so. Otherwise it is only what the store held, which
+        /// can have been edited after the save.
+        var wasSent: Bool
 
         /// Whether `other` is the same task in the same place. Only that may be sent under the
         /// same IDs again.
@@ -1000,16 +1011,22 @@ public final class QuickAddModel {
         case none
         /// It was stored. The task as it is now; `nil` when it was deleted since.
         case stored(TaskItem?)
+        /// The server refused the task, and it is gone from the device: nobody deleted it, and
+        /// the draft may be all that is left of its text.
+        case refused
     }
 
     /// - Throws: When the device's data cannot be read, which says nothing about the draft.
     private static func earlierSave(
         of draft: QuickAddDraft, in repository: any Repository
     ) async throws -> EarlierSave {
-        let task = try await repository.currentTask(draft.taskID)
         // Outcomes are kept for a while only; the task itself says it, too.
-        if task == nil, try await repository.commandSyncStateSnapshot(draft.commandID) == .unknown { return .none }
-        return .stored(task)
+        if let task = try await repository.currentTask(draft.taskID) { return .stored(task) }
+        switch try await repository.commandSyncStateSnapshot(draft.commandID) {
+        case .unknown: return .none
+        case .rejected: return .refused
+        case .pending, .sent, .confirmed, .failed, .cancelled: return .stored(nil)
+        }
     }
 
     /// Waits until text from outside (the Mac's Services) can be added: it goes into the next
@@ -1054,17 +1071,37 @@ public final class QuickAddModel {
     /// something like it was, or may still be, the draft gets new IDs and is a task of its own.
     private func wasSaved(_ saving: QuickAddDraft, notes: String?) async throws -> Bool {
         guard let attempt = unsettled, attempt.draft.commandID == saving.commandID else { return false }
-        switch try await Self.earlierSave(of: saving, in: repository) {
-        case .none:
-            // A write that has not ended yet is stored once, whichever comes first, but only
-            // with the text of the first.
-            if attempt.isRepeated(by: saving, notes: notes) { return false }
-        case let .stored(task):
-            if let task, isStored(saving, notes: notes, as: task) { return true }
-        }
+        let earlier = try await Self.earlierSave(of: saving, in: repository)
+        if isStored(saving, notes: notes, by: earlier, of: attempt) { return true }
+        // A write that has not ended yet is stored once, whichever comes first, but only with
+        // the text of the first.
+        if case .none = earlier, attempt.isRepeated(by: saving, notes: notes) { return false }
         // Not of an ended session, and not of a draft that gave way meanwhile.
         if !invalidated, draft.commandID == saving.commandID { renewIDs() }
         return false
+    }
+
+    /// For ``save()``, before it reads the line again: whether an earlier save sent `opened` just
+    /// so, and it was stored. The line can read differently by now: a label or project of it is
+    /// gone, or "tomorrow" is another day.
+    private func wasSentBefore(_ opened: QuickAddDraft, notes: String?) async throws -> Bool {
+        guard let attempt = unsettled, attempt.wasSent, attempt.isRepeated(by: opened, notes: notes) else {
+            return false
+        }
+        let earlier = try await Self.earlierSave(of: opened, in: repository)
+        return isStored(opened, notes: notes, by: earlier, of: attempt)
+    }
+
+    /// Whether `attempt`, of which the repository knows `earlier`, stored `draft` with `notes`.
+    /// What was sent counts, not the task as it is now: the task, its section or a label of it
+    /// can have been changed or deleted since, also on another device, and the same draft would
+    /// bring that back. Only without knowing what was sent does the task have to say it.
+    private func isStored(
+        _ draft: QuickAddDraft, notes: String?, by earlier: EarlierSave, of attempt: Attempt
+    ) -> Bool {
+        guard case let .stored(task) = earlier else { return false }
+        if attempt.wasSent, attempt.isRepeated(by: draft, notes: notes) { return true }
+        return task.map { isStored(draft, notes: notes, as: $0) } ?? false
     }
 
     /// Whether `task` is what saving `draft` with `notes` stores. An Inbox task is another one
@@ -1081,6 +1118,7 @@ public final class QuickAddModel {
     /// Makes the draft a task of its own, apart from the one stored under its old IDs.
     private func renewIDs() {
         unsettled = nil
+        draft.sent = nil
         draft.taskID = .generate()
         draft.commandID = .generate()
         keepDraft()
@@ -1394,7 +1432,10 @@ public final class QuickAddModel {
         do {
             // The line is read with the shown workspace's projects and labels, so not before
             // that is known to be the draft's.
-            try await readBeforeSaving(in: confirmWorkspace())
+            let placement = try await confirmWorkspace()
+            let opened = draft
+            if try await wasSentBefore(opened, notes: attachedNotes?.text) { return endStoredSave(of: opened) }
+            try await readBeforeSaving(in: placement)
         } catch {
             return endSave(error is CancellationError || invalidated ? nil : Self.failure(for: error))
         }
@@ -1406,13 +1447,7 @@ public final class QuickAddModel {
         // A draft can outlive its section, its project or the right to write there.
         let isAvailable: Bool
         do {
-            if try await wasSaved(saving, notes: notes) {
-                guard !invalidated else { return false }
-                // Nothing to write, and nothing this session could undo.
-                reset(keeping: Self.typedWhileSaving(saving.title, line: draft.title))
-                isPresented = false
-                return true
-            }
+            if try await wasSaved(saving, notes: notes) { return endStoredSave(of: saving) }
             (saving.taskID, saving.commandID) = (draft.taskID, draft.commandID)
             isAvailable = try await isTargetAvailable(of: saving)
         } catch {
@@ -1423,12 +1458,17 @@ public final class QuickAddModel {
         // The projects are the shown workspace's: after a switch meanwhile none is the draft's.
         guard isAvailable else { return endSave(workspaceFailure ?? Self.unavailableTarget(of: saving)) }
         let task = saving.task(createdAt: now(), notes: notes)
-        // If the app ends before the draft is removed, the stored one is what was saved.
-        if windows.writer === self { store.flush() }
+        // If the app ends before the draft is removed, the stored one says what was saved, also
+        // when it is edited meanwhile.
+        draft.sent = saving
+        if windows.writer === self {
+            store.save(draft)
+            store.flush()
+        }
         // An error or a cancellation from here on does not say that nothing was stored. Only a
         // refused target does: this attempt does not count then.
         let earlier = unsettled
-        unsettled = Attempt(draft: saving, notes: notes)
+        unsettled = Attempt(draft: saving, notes: notes, wasSent: true)
         do {
             let id = try await create(task, from: saving)
             guard !invalidated else { return false }
@@ -1452,6 +1492,16 @@ public final class QuickAddModel {
             if failure.needsAnotherTarget { unsettled = earlier }
             return endSave(failure)
         }
+    }
+
+    /// Ends a save of `saving`, which an earlier one stored already: there is nothing to write,
+    /// and nothing this session could undo.
+    /// - Returns: `true`, for ``save()``; `false` when the model has ended meanwhile.
+    private func endStoredSave(of saving: QuickAddDraft) -> Bool {
+        guard !invalidated else { return false }
+        reset(keeping: Self.typedWhileSaving(saving.title, line: draft.title))
+        isPresented = false
+        return true
     }
 
     /// Labels the account no longer has are not saved. Their words stay in the title with a

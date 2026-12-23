@@ -97,6 +97,24 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     public var keptAsText: [QuickAddToken]
     /// The options that recognised words set, as opposed to the context or the user.
     public var optionsFromWords: Set<QuickAddOption>
+    /// The draft as its last save sent it, stored with the draft before the task is written;
+    /// `nil` when no save got that far, and in drafts stored before this existed. When the app
+    /// ends before the draft is removed, it tells a draft that was left alone from one edited
+    /// since, whatever became of the task meanwhile (issue #59). It does not say that the task
+    /// was stored: only the repository knows that.
+    var sent: QuickAddDraft? {
+        get { sentCopy?.first }
+        set {
+            guard var copy = newValue else {
+                sentCopy = nil
+                return
+            }
+            copy.sentCopy = nil
+            sentCopy = [copy]
+        }
+    }
+    /// ``sent``, in an array because a struct can't hold itself.
+    private var sentCopy: [QuickAddDraft]?
 
     public init(
         context: QuickAddContext,
@@ -135,7 +153,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     }
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
-    /// `labelIDs` and `workspace` existed, too.
+    /// `labelIDs`, `workspace` and ``sent`` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -156,6 +174,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         tokens = try container.decodeIfPresent([QuickAddToken].self, forKey: .tokens) ?? []
         keptAsText = try container.decodeIfPresent([QuickAddToken].self, forKey: .keptAsText) ?? []
         optionsFromWords = try container.decodeIfPresent(Set<QuickAddOption>.self, forKey: .optionsFromWords) ?? []
+        sentCopy = try container.decodeIfPresent([QuickAddDraft].self, forKey: .sentCopy)
     }
 
     /// A fresh, unedited draft for `context`, with the context's project and due date.

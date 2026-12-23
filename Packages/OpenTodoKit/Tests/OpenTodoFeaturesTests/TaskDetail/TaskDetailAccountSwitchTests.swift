@@ -82,6 +82,37 @@ struct TaskDetailAccountSwitchTests {
         #expect(await work.pendingCommands().isEmpty)
     }
 
+    @Test("Typing taken back just before the switch leaves each account its own version")
+    func takenBackAtTheSwitch() async throws {
+        let (home, work) = (server("Home"), server("Work"))
+        // The fixture lists what waits for sending only while it is offline.
+        await work.setOffline(true)
+        let old = try await open(home)
+        old.detail.titleDraft = "Home, typed"
+        old.detail.notesDraft = "Home notes, typed"
+        var revised = try #require(await home.task(Self.id))
+        revised.title = "Home, revised"
+        revised.notes = "Home notes, revised"
+        await home.receiveRevision(revised)
+        try #require(await eventually { old.detail.noteConflict != nil })
+        old.detail.titleDraft = "Home"
+        old.detail.notesDraft = "Home notes"
+
+        old.close()
+        let next = try await open(work)
+        defer { next.run.cancel() }
+        try #require(await eventually { !old.detail.isSavingEdits })
+        #expect(await home.task(Self.id)?.title == "Home, revised")
+        #expect(await home.task(Self.id)?.notes == "Home notes, revised")
+
+        #expect(next.detail.titleDraft == "Work")
+        #expect(next.detail.notesDraft == "Work notes")
+        await next.detail.finishEdits(addsSubtask: true)
+        #expect(await work.task(Self.id)?.title == "Work")
+        #expect(await work.task(Self.id)?.notes == "Work notes")
+        #expect(await work.pendingCommands().isEmpty)
+    }
+
     @Test("A detail whose window went follows no later change")
     func closedDetailStopsFollowing() async throws {
         let home = server("Home")

@@ -152,7 +152,8 @@ public enum ReminderResponseOutcome: Hashable, Sendable {
     /// A window asks whether to move the task to tomorrow (issue #44); nothing was written.
     case reviewingMove(TaskID)
     /// The notification shows again at `until` on this device (issue #336); nothing was
-    /// written.
+    /// written. If the account closed meanwhile, the snooze waits for it (``HeldSnoozes``), or
+    /// is dropped with a sign-out.
     case snoozed(TaskID, until: Date)
     /// The task was completed (with its open subtasks, unless the account keeps them).
     case completed(TaskID)
@@ -281,9 +282,11 @@ public final class ReminderTaskRouter {
 ///   asked for, so the completion leaves the device while the system still lets the app
 ///   run.
 /// - **Snooze** (issue #336): the notification is scheduled again on this device
-///   (``SnoozedReminderRequest``) in ten minutes, in an hour or tomorrow at 09:00, while its
-///   task is open and its reminder still fires at the notification's time; nothing is
-///   written. It shows the task's title and project only while
+///   (``SnoozedReminderRequest``) in ten minutes, in an hour or tomorrow at 09:00, counted from
+///   the button, while its task is open and its reminder still fires at the notification's
+///   time; nothing is written. When the account closes before its data has answered, the
+///   coordinator keeps the snooze for the account's return
+///   (``ReminderCoordinator/hold(_:)``). It shows the task's title and project only while
 ///   Show task titles is on now, whatever the notification showed (finding D-2). With 64
 ///   notifications pending, the reminder that fires last makes room for it, since the
 ///   system would drop whichever fires last, possibly the snooze; the schedule is then
@@ -326,8 +329,10 @@ public final class ReminderResponseHandler {
     /// opening, with another repository.
     private var opening = 0
     private var waitingForAccount: [UUID: CheckedContinuation<Void, Never>] = [:]
+    /// The snoozes whose task is being read, in the order of their buttons.
+    private var snoozeLookups: [(id: UUID, answer: CheckedContinuation<SnoozeLookup, Never>)] = []
     private let center: any ReminderNotificationCenter
-    private let serialized: @MainActor (@escaping @Sendable @MainActor () async -> Void) async -> Void
+    private let serialized: @MainActor (@escaping ReminderCoordinator.Work) async -> Void
     private let reschedule: @MainActor () async -> Void
     private let followUps: (any ReminderFollowUpPoster)?
     private let showsTitles: @MainActor () -> Bool
@@ -340,7 +345,7 @@ public final class ReminderResponseHandler {
     /// - Parameters:
     ///   - center: Where the delivered notifications of a completed task are removed.
     ///   - serialized: Runs a change of the snoozed notifications in turn with the coordinator's
-    ///     own (``ReminderCoordinator/serialized(_:)``); by default at once.
+    ///     own (``ReminderCoordinator/serialized(_:)``); by default at once, without one.
     ///   - reschedule: Makes the pending notifications match the local copy
     ///     (``ReminderCoordinator/rescheduleNow()``).
     ///   - followUps: Shows a follow-up when Complete wrote nothing (issue #239); `nil`
@@ -354,9 +359,7 @@ public final class ReminderResponseHandler {
     public init(
         router: ReminderTaskRouter = ReminderTaskRouter(),
         center: any ReminderNotificationCenter,
-        serialized: @escaping @MainActor (@escaping @Sendable @MainActor () async -> Void) async -> Void = {
-            await $0()
-        },
+        serialized: @escaping @MainActor (@escaping ReminderCoordinator.Work) async -> Void = { await $0(nil) },
         reschedule: @escaping @MainActor () async -> Void = {},
         followUps: (any ReminderFollowUpPoster)? = nil,
         showsTitles: @escaping @MainActor () -> Bool = { false },
@@ -387,6 +390,10 @@ public final class ReminderResponseHandler {
         let account = repository == nil ? nil : account
         if account != self.account {
             opening += 1
+            // Their data is closed next, and may then never answer.
+            let lookups = snoozeLookups
+            snoozeLookups = []
+            for lookup in lookups { lookup.answer.resume(returning: .closed) }
             router.clear()
             if hasFollowed, let followUps {
                 let previous = followUpRemoval
@@ -414,6 +421,9 @@ public final class ReminderResponseHandler {
                 || SnoozedReminderRequest.isSnoozeIdentifier(response.identifier),
             let request = response.request
         else { return .ignored(.notReminder) }
+        // As of the button. A wait for the account or a slow read must not move the snooze: past
+        // midnight, Tomorrow Morning would be a day late.
+        let snoozedUntil = response.action.snooze?.fireDate(after: now(), calendar: calendar)
         guard await accountIsKnown() else { return .ignored(.accountUnavailable) }
         guard let account, let repository else { return .ignored(.signedOut) }
         guard request.accountID == account else { return .ignored(.otherAccount) }
@@ -430,8 +440,8 @@ public final class ReminderResponseHandler {
                 for: account)
             return outcome
         case .snoozeTenMinutes, .snoozeOneHour, .snoozeTomorrowMorning:
-            guard let choice = response.action.snooze else { return .ignored(.notReminder) }
-            return await snooze(request, choice, in: repository)
+            guard let snoozedUntil else { return .ignored(.notReminder) }
+            return await snooze(request, until: snoozedUntil, in: repository)
         case .moveToTomorrow:
             return await askToMove(request, of: account, in: repository)
         }
@@ -469,7 +479,7 @@ public final class ReminderResponseHandler {
     public func taskOpened(_ task: TaskRef) async {
         guard let account, task.owner == .account(account) else { return }
         // In turn: a launch that opens the task is still bringing its snoozes back.
-        await serialized { [center] in
+        await serialized { [center] _ in
             let identifiers = await center.pendingSnoozes().filter { $0.reminder.taskRef == task }.map(\.identifier)
             guard !identifiers.isEmpty else { return }
             await center.removePending(identifiers)
@@ -667,31 +677,77 @@ public final class ReminderResponseHandler {
         }
     }
 
-    /// Schedules `request` again at `choice`'s time (issue #336), while its task is open and its
-    /// reminder still fires at the notification's time; nothing is written.
+    /// What the account's data says about a snooze.
+    private enum SnoozeLookup: Sendable {
+        /// The task is open and its reminder still fires at the notification's time.
+        case current
+        /// There is nothing left to snooze.
+        case refused(ReminderResponseOutcome)
+        /// The account closed first, so nothing is known.
+        case closed
+    }
+
+    /// Schedules `request` again at `until` (issue #336), while its task is open and its reminder
+    /// still fires at the notification's time; nothing is written.
     private func snooze(
-        _ request: ReminderNotificationRequest, _ choice: ReminderSnoozeChoice, in repository: any Repository
+        _ request: ReminderNotificationRequest, until: Date, in repository: any Repository
     ) async -> ReminderResponseOutcome {
-        let taskID = request.taskID
-        guard let task = try? await repository.currentTask(taskID), !task.isDeleted else {
-            return .ignored(.taskGone)
-        }
-        guard !task.isCompleted else { return .alreadyCompleted(taskID) }
-        guard let reminder = await storedReminder(of: request, in: repository), let fireAt = reminder.fireAt,
-            reminder.dismissedAt.map({ $0 < fireAt }) ?? true
-        else { return .ignored(.reminderChanged) }
-        let until = choice.fireDate(after: now(), calendar: calendar)
+        let current = opening
+        let lookup = await lookUp(request, in: repository)
+        if case .refused(let outcome) = lookup { return outcome }
         let snooze = SnoozedReminderRequest(reminder: request, fireAt: until)
         // Checked right before the snooze takes its turn: the coordinator hears of a switch
         // together with this handler, so a later one finds the snooze pending and keeps it for
-        // its account (``HeldSnoozes``) instead of showing it for another.
-        guard request.accountID == account else { return .ignored(.otherAccount) }
-        await serialized { [self] in
-            await makeRoom(for: snooze)
-            await center.addSnooze(showsTitles() ? snooze : snooze.hidingTask())
+        // its account (``HeldSnoozes``) instead of showing it for another. After an earlier one
+        // the notifications are the next account's, so the coordinator keeps it right away.
+        if case .current = lookup, current == opening {
+            await serialized { [self] coordinator in
+                // Turned off meanwhile: the reminders are removed already, and none may follow.
+                guard coordinator?.settings.preferences.isEnabled ?? true else { return }
+                await makeRoom(for: snooze)
+                await center.addSnooze(showsTitles() ? snooze : snooze.hidingTask())
+            }
+        } else {
+            await serialized { coordinator in coordinator?.hold(snooze) }
+            // Open again already: its plan may have been made without the snooze.
+            guard request.accountID == account else { return .snoozed(request.taskID, until: until) }
         }
         await reschedule()
-        return .snoozed(taskID, until: until)
+        return .snoozed(request.taskID, until: until)
+    }
+
+    /// Reads whether `request` can still be snoozed, until its account closes. The read is not
+    /// part of the coordinator's turn: a query that fails answers only once it succeeds, and
+    /// until then a sign-out or turning reminders off could remove nothing.
+    private func lookUp(
+        _ request: ReminderNotificationRequest, in repository: any Repository
+    ) async -> SnoozeLookup {
+        let id = UUID()
+        let read = Task {
+            let answer = await storedState(of: request, in: repository)
+            guard let index = snoozeLookups.firstIndex(where: { $0.id == id }) else { return }
+            snoozeLookups.remove(at: index).answer.resume(returning: answer)
+        }
+        // In the list before the read can answer: both run on the main actor, and nothing
+        // suspends in between. Whoever takes it out of the list resumes it, so only once.
+        let answer: SnoozeLookup = await withCheckedContinuation { continuation in
+            snoozeLookups.append((id: id, answer: continuation))
+        }
+        read.cancel()
+        return answer
+    }
+
+    private func storedState(
+        of request: ReminderNotificationRequest, in repository: any Repository
+    ) async -> SnoozeLookup {
+        guard let task = try? await repository.currentTask(request.taskID), !task.isDeleted else {
+            return .refused(.ignored(.taskGone))
+        }
+        guard !task.isCompleted else { return .refused(.alreadyCompleted(request.taskID)) }
+        guard let reminder = await storedReminder(of: request, in: repository), let fireAt = reminder.fireAt,
+            reminder.dismissedAt.map({ $0 < fireAt }) ?? true
+        else { return .refused(.ignored(.reminderChanged)) }
+        return .current
     }
 
     /// Removes the pending reminders that fire last when `snooze` would make more than the

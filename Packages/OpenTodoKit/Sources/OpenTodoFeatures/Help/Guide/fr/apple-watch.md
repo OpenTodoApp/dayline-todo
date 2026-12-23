@@ -4,6 +4,8 @@
 
 L’app de la montre affiche **Aujourd’hui** et prend de nouvelles tâches par dictée. Elle fonctionne avec Dayline sur votre iPhone.
 
+Si votre compte utilise le chiffrement de bout en bout, la montre n’affiche aucune de ses tâches, même après le déverrouillage du compte et l’ouverture de Dayline sur votre iPhone. Les tâches que vous dictez restent sur la montre et ne sont pas ajoutées au compte. Ajoutez-les plutôt dans Dayline sur l’iPhone.
+
 ## La configurer
 
 1. Connectez-vous à Dayline sur votre iPhone.

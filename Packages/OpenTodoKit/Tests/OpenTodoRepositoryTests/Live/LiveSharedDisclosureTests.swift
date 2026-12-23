@@ -282,7 +282,7 @@ extension LiveSharedDisclosureTests {
         #expect(try await h.outbox().isEmpty)
     }
 
-    @Test("Personal tasks, ordinary accounts and mixed commands do not acquire text approval")
+    @Test("Personal tasks and ordinary accounts do not acquire text approval; a mixed shared command is refused")
     func noTextAuthorization() async throws {
         let confirmer = Confirmer { _ in false }
         let (h, repository) = try await session(confirmer)
@@ -290,8 +290,13 @@ extension LiveSharedDisclosureTests {
         try await enableEncryption(h)
         let personal = TaskChanges(title: .init(old: "Private dentist visit", new: "Private"))
         try await repository.perform(.update(id: .generate(), taskID: "own", changes: personal))
+        let ops = try await h.outbox()
         let mixed = TaskChanges(title: .init(old: "Paint door", new: "Different"), position: .init(old: 0, new: 5))
-        try await repository.perform(.update(id: .generate(), taskID: "theirs", changes: mixed))
+        await #expect(throws: CommandError.unsupported("theirs", .readOnlyProject)) {
+            try await repository.perform(.update(id: .generate(), taskID: "theirs", changes: mixed))
+        }
+        #expect(try await h.outbox() == ops)
+        #expect(try await h.task("theirs")?.title == "Paint door")
         #expect(await confirmer.requests.isEmpty)
         #expect(try await intents(h).isEmpty)
     }
@@ -454,7 +459,7 @@ extension LiveSharedDisclosureTests {
         #expect(try await intents(h).isEmpty)
     }
 
-    @Test("Refuse unsupported shared subtasks before enqueueing, including inherited projects")
+    @Test("Refuse unsupported shared subtasks and tasks before enqueueing, including inherited projects")
     func unsupportedCreation() async throws {
         let confirmer = Confirmer { _ in true }
         let (h, repository) = try await session(confirmer)
@@ -474,7 +479,11 @@ extension LiveSharedDisclosureTests {
         try await repository.perform(.create(id: .generate(), task: personal))
         let dated = TaskItem(
             id: "dated", title: "Later", start: .someday, projectID: "renovation", createdAt: Fixtures.referenceDate)
-        try await repository.perform(.create(id: .generate(), task: dated))
+        await #expect(throws: CommandError.unsupported("dated", .readOnlyProject)) {
+            try await repository.perform(.create(id: .generate(), task: dated))
+        }
+        #expect(try await h.task("dated") == nil)
+        #expect(try await h.outbox().allSatisfy { $0.entity == .task("mine") })
         #expect(await confirmer.requests.isEmpty)
         #expect(try await intents(h).isEmpty)
     }

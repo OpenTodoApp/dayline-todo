@@ -29,6 +29,19 @@ Wenn ein Projekt, ein Abschnitt oder ein Label inzwischen einen verschlüsselten
 
 Das passiert zum Beispiel, wenn sich deine Rolle in einem geteilten Projekt geändert hat. Öffne die Meldung und vergleiche deine Änderung mit der Version des Servers. Kopiere, was du noch brauchst, und wähle dann **Version des Servers behalten …**.
 
+## Verschlüsselte Synchronisierung ist pausiert
+
+Das betrifft Konten mit Ende-zu-Ende-Verschlüsselung. Kann Dayline eine Änderung nicht senden, sendet die App für das ganze Konto keine Änderungen mehr und unten erscheint **Verschlüsselte Synchronisierung pausiert**. Deine Änderungen bleiben auf diesem Gerät. Liegt es an einer älteren Änderung, die die verschlüsselte Synchronisierung nicht unterstützt, kann Dayline weiterhin Änderungen vom Server empfangen. Bei anderen Ursachen ist das nicht immer möglich.
+
+1. Lies den Grund in der Meldung. Geht es um den Projektzugriff, prüfe deine Rolle in der OpenTodo-Web-App. Ist eine Änderung zu groß, kürze den Titel oder die Notizen der Aufgabe.
+2. Wähle **Erneut versuchen**.
+3. Wird weiterhin **Nicht synchronisierte Änderung prüfen** angeboten, kopiere zuerst den vollständigen Text aus der Aufgabe. Die Prüfung zeigt manchmal nur den Anfang.
+4. Wähle dort **Abbrechen**, um die Änderung zu behalten, oder **Änderung verwerfen**, um den zuletzt synchronisierten Stand wiederherzustellen. Das Verwerfen lässt sich nicht rückgängig machen und nimmt keine bereits geteilte Version zurück.
+
+Nicht jede Änderung lässt sich prüfen. Bleibt die Synchronisierung pausiert, [hol dir Hilfe](get-support.md), bevor du dich abmeldest oder die App löschst.
+
+Einige Bedienelemente fehlen in diesen Konten oder sind aus, weil die verschlüsselte Synchronisierung sie noch nicht unterstützt. Verwende die OpenTodo-Web-App, um Kommentare zu schreiben, Erinnerungen zu ändern, Wiederholungen festzulegen und wiederkehrende Aufgaben zu erledigen oder zu überspringen. Auch **Aufgaben anderer anzeigen**, **Mit Unteraufgaben erledigen** und die eigene Reihenfolge in **Heute** und **Demnächst** kannst du in Dayline nicht ändern.
+
 ## Auf einem Gerät fehlt eine Aufgabe
 
 - Synchronisiere beide Geräte, zuerst das, auf dem du etwas geändert hast.

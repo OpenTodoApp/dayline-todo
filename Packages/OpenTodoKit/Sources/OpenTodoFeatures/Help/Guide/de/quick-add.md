@@ -34,6 +34,6 @@ Erkannte Wörter erscheinen als Chips. Entferne einen Chip, um seine Wörter als
 Passt ein Name zu mehreren Projekten, sagt Dayline das und rät nicht. Schreibe dann mehr vom Namen.
 
 > [!NOTE]
-> Beim nächsten Hinzufügen einer Aufgabe öffnet Dayline deinen letzten Entwurf wieder, auch nach einem Neustart. Für verschlüsselte Konten gilt in der kommenden Version 1.1 eine Ausnahme. Neue Entwürfe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren, etwa wenn du Dayline beendest.
+> Beim nächsten Hinzufügen einer Aufgabe öffnet Dayline deinen letzten Entwurf wieder, auch nach einem Neustart. Für verschlüsselte Konten gilt eine Ausnahme. Neue Entwürfe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren, etwa wenn du Dayline beendest.
 
-Die Erkennung schaltest du unter **Einstellungen** › **Schnelleingabe** mit **Daten, Prioritäten und #Projekte erkennen** aus. Wer den Text liest, steht unter [Was dein Gerät verlässt](privacy.md). Bei der Servererkennung wird dein Text während der Eingabe an deinen Server gesendet. Sonst bleibt er bis zum Sichern auf diesem Gerät.
+Die Erkennung schaltest du unter **Einstellungen** › **Schnelleingabe** mit **Daten, Prioritäten und #Projekte erkennen** aus. Wer den Text liest, steht unter [Was dein Gerät verlässt](privacy.md). Bei der Servererkennung wird dein Text während der Eingabe an deinen Server gesendet. Sonst bleibt er bis zum Sichern auf diesem Gerät. Du kannst auch nur **Servererkennung verwenden** ausschalten. Dann erkennt Dayline Wörter weiterhin auf diesem Gerät.

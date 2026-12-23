@@ -4,6 +4,8 @@
 
 Dayline shows the reminders of your tasks as notifications. On iPhone it can also remind you at a place. Both are off until you turn them on.
 
+If your account uses end-to-end encryption, Dayline sends no reminders and shows no number on the app icon, even after you unlock the account. It shows the reminders saved with a task, but can't add, change or remove them. Use the OpenTodo web app for that. Change the date or deadline of a task there as well if that would also move a reminder, because Dayline doesn't save that change.
+
 ## Reminders at a time
 
 1. Create the reminder in the OpenTodo web app. Dayline shows it, but can't add or change reminders that are set to a time.

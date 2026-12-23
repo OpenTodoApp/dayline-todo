@@ -44,6 +44,10 @@ One rule covers pending snoozes and those remembered for a closed account. Befor
 
 The snooze buttons follow the same rule. If the reminder was moved, dismissed or deleted since its notification appeared, no snooze is scheduled.
 
+The time counts from the button, not from the moment the app has read the task. Snoozing at 23:59 with Tomorrow Morning means the next morning, even if the account opens or the task is read after midnight. If that takes longer than the snooze itself, the notification shows at once.
+
+There is one snooze per reminder. If the system delivers a button again, also after a restart, the later one replaces the earlier.
+
 A snooze whose time has come is not written again, because the system would show it twice.
 
 ## Snoozes and switching accounts
@@ -58,6 +62,8 @@ A launch and an account switch remove all reminder notifications and then schedu
 
 - A snooze button that starts the app is scheduled after the launch has cleaned up, so the cleanup can't take it away.
 - A snooze that is being scheduled when the account changes is remembered for its own account. If that account signs out, the snooze is dropped.
+- The same goes for a snooze whose task is still being read when the account closes. It is remembered at once, without the answer, and never reaches the notification center while another account is open. Whether it is still right is checked when the account returns. Nothing is remembered if the account signs out or becomes encrypted, if reminders are off, or if the snoozed time has passed.
+- Reading the task holds nothing up. A sign-out, a switch and turning reminders off remove the notifications without waiting for it, and no snooze is scheduled once reminders are off.
 - Opening a task during the launch also removes a snooze that the launch is about to bring back.
 
 ### Why other accounts stay silent
@@ -121,15 +127,58 @@ Before the account's day start, tomorrow is the calendar's today. With a day sta
 
 Each question can be confirmed once. Locking an encrypted account, signing out or switching accounts drops it.
 
+## Badge and Today when the day starts
+
+The number on the app icon counts Today, Overdue included, in every workspace of the open account. Today in a window counts the chosen workspace. Both change at the account's day start, which can be later than midnight: with 04:00, Thursday's tasks don't count yet at 03:59 on Thursday.
+
+A repeating task counts once. Left open, it is overdue after the day start, and its next occurrence isn't added. Completed at 03:59, it leaves the count and comes back at 04:00 with the next occurrence.
+
+| Case | Test |
+| --- | --- |
+| Badge at 02:30 with a day start of midnight and 04:00, and after a change or Undo | `AppBadgeTests` |
+| Badge across workspaces after Move to Tomorrow | `ReminderMoveTests/countsAcrossWorkspaces` |
+| Today when the day changes, and when a 04:30 day start arrives by sync | `LiveTodayGroupsTests`, `LiveDayStartTests` |
+| How long the timer waits, also on the night the clocks change | `LiveStatusTests` |
+| Badge and Today in two workspaces while the day starts at midnight and at 04:00, with a daily task completed just before and one left open | `LiveBadgeDayBoundaryTests/dayStart` |
+| Badge after a day start the app slept through, one second before and at the first instant | `LiveBadgeDayBoundaryTests/missedDayStart` |
+
+`LiveBadgeDayBoundaryTests` uses SQLite, the fake server, invented tasks and the app's own day timer on a clock the test moves. Both cases passed for midnight and 04:00. The [verification log](1.1-verification.md#snooze-during-a-switch) records the package run.
+
+```
+swift test --package-path Packages/OpenTodoKit --filter 'LiveBadgeDayBoundaryTests|AppBadgeTests|LiveTodayGroupsTests|LiveDayStartTests'
+```
+
+Not covered by these tests:
+
+- **The number on the icon.** The tests end at the count given to the system. The iPhone's icon and the Mac's Dock tile need a device.
+- **An iPhone app that isn't running.** Nothing wakes it at the day start. The icon keeps yesterday's number until iOS grants a background refresh or the app opens.
+- **An earlier day start, synced during the night.** From reading the code, the timer still waits for the old time once. If 04:00 becomes midnight at 23:00, the counts change at the first sync after midnight instead of at midnight.
+- **Badge and workspaces on the night the clocks change.** Only the timer and the day rule are tested for it.
+
 ## Time Sensitive notifications
 
-Dayline does not mark reminders as Time Sensitive, and this change adds no entitlement or interruption level. Reminders follow the user's Focus and notification summary. Turning it on needs its own decision: which reminders qualify, a setting that is off by default, and the entitlement in the project.
+Dayline does not mark reminders as Time Sensitive, and 1.1 adds no entitlement or interruption level. Reminders follow the user's Focus and notification summary.
+
+A Time Sensitive notification can break through a Focus and skips the scheduled summary, unless the user turns that off for the app. It fits only when the reminder is about a moment the user chose and is of little use later. This is a proposal, not a decision:
+
+| Notification | Time Sensitive |
+| --- | --- |
+| Reminder at a fixed time, or relative to a due time | Appropriate, if the user turned it on |
+| Snooze 10 Min or Snooze 1 Hour of such a reminder | Appropriate, as the reminder itself |
+| Reminder of a task without a time, which counts as 09:00 | No. The hour is Dayline's, not the user's |
+| Tomorrow Morning | No. It puts the task off without an exact time |
+| Overdue tasks, the badge, team notifications | No. They can wait for the user |
+| Location reminders | Open. Arriving or leaving passes quickly, but a place can be passed several times a day |
+
+Priority alone is no reason: a P1 task due today isn't tied to a moment.
+
+Turning it on needs a decision on which reminders qualify, a setting that is off by default, the Time Sensitive Notifications entitlement in the project, and a check with a Focus and the summary on a device.
 
 ## Known gaps
 
 - **Watch.** The Watch mirrors the iPhone's buttons. Move to Tomorrow opens an app, so watchOS may hand it to the Watch app, which ignores it: nothing is written and nothing is shown. Hiding the button or opening the task there needs a change to the Watch app.
 - **Outdated notifications.** Snoozing one whose reminder was moved, dismissed or deleted does nothing and doesn't say so. A follow-up needs new text in all languages.
-- **Snoozing while the account closes.** If the account closes in the moment the app still reads the task, the snooze is lost.
+- **Quitting right after the button.** If the app ends before a snooze is scheduled or remembered, it is lost.
 - **Buttons after a changed setting.** A new day start or project role reaches notifications that are already scheduled only at the next replan. The rules are checked again when the button is used, so nothing wrong is written.
 - **Notification Center after a launch.** Every launch removes the reminders already delivered, also those of the same account and when a button started the app. They stay under the bell. 1.1 does not change this.
 - **Cancel.** The system removes a notification when one of its buttons is used, so Cancel does not bring it back. The task keeps its due date.

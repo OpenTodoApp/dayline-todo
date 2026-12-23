@@ -4,6 +4,8 @@
 
 Guarda **Oggi** senza aprire Dayline e aggiungi attività ovunque tu sia.
 
+Se il tuo account usa la crittografia end-to-end, i widget, la condivisione, **Aggiungi attività** e **Completa attività** non funzionano con le sue attività, nemmeno dopo lo sblocco. Aprire prima Dayline non cambia nulla. Nemmeno l’Inserimento rapido su Mac è disponibile. Aggiungi le attività direttamente in Dayline.
+
 ## Widget Oggi
 
 Aggiungi il widget **Oggi** alla schermata Home oppure, su Mac, alla scrivania o al Centro Notifiche. Seleziona un cerchio per completare un’attività, e selezionalo di nuovo per annullare finché l’attività è ancora in elenco. La modifica viene inviata la prossima volta che Dayline è in esecuzione. Le attività ripetute mostrano un simbolo di ripetizione e si completano nell’app.

@@ -33,10 +33,10 @@ If you see **Cloudflare is blocking the app**, only the server's owner can fix i
 
 ## Your account uses end-to-end encryption
 
-Version 1.0 signs in but shows a placeholder for encrypted text. See [What leaves your device](privacy.md).
+After you sign in, Dayline asks for the passphrase or recovery key from the OpenTodo web app. It asks again in each new session and needs a connection to your server to unlock the account. See [What leaves your device](privacy.md).
 
-Version 1.1 is in development and hasn't been released. It's planned to ask for the passphrase or recovery key from the OpenTodo web app after you sign in. If you cancel, you can try again or sign out. Dayline can't reset a forgotten passphrase. Use your recovery key or the web app.
+If you cancel, your tasks stay hidden. Choose **Unlock** to try again, or sign out. Dayline can't reset a forgotten passphrase. Use your recovery key or the web app.
 
-If you used an encrypted account with an earlier version, let waiting changes sync before you sign out and sign in again. Never delete the app or its data to get past the unlock.
+If encryption was turned on after you signed in, or you used the account with an earlier version of Dayline, Dayline may ask you to sign in again. Choose **Sign In** in the message. Don't sign out first, because changes that haven't synced would be lost. Never delete the app or its data to get past the unlock.
 
 Still stuck? [Get support](get-support.md).

@@ -1,4 +1,4 @@
-<!-- keywords: team, zusammenarbeit, zuweisen, kommentar, mitglied, rolle, betrachter, bearbeiter, einladen, teilen -->
+<!-- keywords: team, zusammenarbeit, zuweisen, kommentar, mitglied, rolle, betrachter, bearbeiter, einladen, teilen, aufgabe verschieben, kopie -->
 
 # In geteilten Projekten arbeiten
 
@@ -24,10 +24,20 @@ Lade Personen in der OpenTodo-Web-App ein und ändere dort ihre Rollen. Dayline 
 
 Kommentare stehen am Ende der Details einer Aufgabe. Alle im Projekt können kommentieren, auch wer es nur ansehen darf. Deine eigenen Kommentare kannst du löschen.
 
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt Dayline Kommentare, kann aber keine neuen senden. Schreibe und lösche Kommentare in der OpenTodo-Web-App.
+
 ## Von Änderungen erfahren
 
 Unter **Einstellungen** › **Mitteilungen** › **Geteilte Aufgaben** wählst du, was du wissen willst: neue Zuweisungen, erledigte Aufgaben oder Kommentare. Diese Mitteilungen kommen, wenn dein Gerät synchronisiert, also manchmal etwas später.
 
+## Aufgaben in ein geteiltes Projekt oder aus ihm heraus verschieben
+
+Verschiebe die Aufgabe wie gewohnt. Dayline legt am neuen Ort eine Kopie mit allen Unteraufgaben an und verschiebt das Original in den **Papierkorb**. Kommentare und Erinnerungen bleiben beim Original. Die zuständige Person bleibt nur, wenn sie am neuen Ort zugewiesen werden kann. **Widerrufen** nimmt das Verschieben zurück.
+
+Du brauchst an beiden Orten das Recht zum Bearbeiten. Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor eine Aufgabe in ein geteiltes Projekt gelangt, auch wenn sie durch Widerrufen dorthin zurückkehrt. Hat sich die Aufgabe oder ihre Kopie seitdem geändert, ist Widerrufen eventuell nicht möglich.
+
 ## Wenn du etwas nicht ändern kannst
 
-Mit der Rolle **Betrachter** kannst du Aufgaben lesen, aber nicht bearbeiten. Frage die Person, der das Projekt gehört, nach einer anderen Rolle. Aufgaben lassen sich außerdem nicht in ein geteiltes Projekt hinein oder aus ihm heraus verschieben.
+Mit der Rolle **Betrachter** kannst du Aufgaben lesen, aber nicht bearbeiten. Frage die Person, der das Projekt gehört, nach einer anderen Rolle.
+
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, fragt Dayline nach, bevor es eine Änderung in einem geteilten Projekt teilt, und unterstützt nur einige: eine einfache Aufgabe hinzufügen, Titel, Notizen, Priorität oder Fälligkeitsdatum ändern, eine Aufgabe erledigen oder wieder öffnen und sie hinein- oder herausverschieben. Verwende die OpenTodo-Web-App für Aufgaben mit Wiederholung oder Erinnerung und für alles andere, zum Beispiel um Personen zuzuweisen, Labels zu ändern, Unteraufgaben hinzuzufügen oder Aufgaben zu löschen. Eine nicht unterstützte Änderung speichert Dayline nicht. Wartet eine solche Änderung schon aufs Senden, kann sie weiterhin die Synchronisierung des ganzen Kontos anhalten. Siehe [Probleme beim Synchronisieren lösen](fix-sync.md).

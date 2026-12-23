@@ -72,6 +72,10 @@ if "archive" in args:
         "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
         "NSPrivacyAccessedAPITypeReasons": ["CA92.1"],
     }]}
+    app_privacy = {**privacy, "NSPrivacyAccessedAPITypes": [*privacy["NSPrivacyAccessedAPITypes"], {
+        "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+        "NSPrivacyAccessedAPITypeReasons": ["C617.1"],
+    }]}
     mac = option("-destination").endswith("macOS")
     group = ("TEAM000000." if mac else "group.") + archived_id
     info = plistlib.loads(Path("Config/OpenTodo-Info.plist").read_bytes())
@@ -101,7 +105,7 @@ if "archive" in args:
             library = app / "Contents/Frameworks/SQLCipher.framework/Versions/A/SQLCipher"
             library.parent.mkdir(parents=True, exist_ok=True)
             library.touch()
-        write(app / "Contents" / "Resources" / "PrivacyInfo.xcprivacy", privacy)
+        write(app / "Contents" / "Resources" / "PrivacyInfo.xcprivacy", app_privacy)
         for name, extension_info in extensions.items():
             extension = app / "Contents" / "PlugIns" / name / "Contents"
             write(extension / "Info.plist", extension_info)
@@ -111,7 +115,7 @@ if "archive" in args:
         for extension_info in extensions.values():
             extension_info["UIDeviceFamily"] = [1, 2]
         write(app / "Info.plist", info)
-        write(app / "PrivacyInfo.xcprivacy", privacy)
+        write(app / "PrivacyInfo.xcprivacy", app_privacy)
         for name, extension_info in extensions.items():
             extension = app / "PlugIns" / name
             write(extension / "Info.plist", extension_info)

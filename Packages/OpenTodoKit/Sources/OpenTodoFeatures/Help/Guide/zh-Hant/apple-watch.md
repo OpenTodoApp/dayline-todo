@@ -4,6 +4,8 @@
 
 Watch App 會顯示 **今天**，並可透過聽寫新增任務。它與 iPhone 上的 Dayline 搭配運作。
 
+如果你的帳號使用端對端加密，即使已解鎖帳號並在 iPhone 上打開 Dayline，手錶也不會顯示該帳號的任何任務。你聽寫的任務會留在手錶上，不會加入帳號。請改為在 iPhone 上的 Dayline 中新增。
+
 ## 進行設定
 
 1. 在 iPhone 上登入 Dayline。

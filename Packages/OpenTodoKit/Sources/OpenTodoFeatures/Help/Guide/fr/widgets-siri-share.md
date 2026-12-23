@@ -4,6 +4,8 @@
 
 Voyez **Aujourd’hui** sans ouvrir Dayline, et ajoutez des tâches où que vous soyez.
 
+Si votre compte utilise le chiffrement de bout en bout, les widgets, le partage, **Ajouter une tâche** et **Terminer la tâche** ne fonctionnent pas avec ses tâches, même après le déverrouillage. Ouvrir d’abord Dayline n’y change rien. La saisie rapide sur le Mac n’est pas disponible non plus. Ajoutez vos tâches directement dans Dayline.
+
 ## Widget Aujourd’hui
 
 Ajoutez le widget **Aujourd’hui** à votre écran d’accueil ou, sur le Mac, au bureau ou au centre de notifications. Sélectionnez un cercle pour terminer une tâche, et sélectionnez-le de nouveau pour annuler tant que la tâche est encore affichée. La modification est envoyée la prochaine fois que Dayline s’exécute. Les tâches répétées affichent un symbole de répétition et se terminent dans l’app.

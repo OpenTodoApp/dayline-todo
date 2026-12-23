@@ -1,4 +1,4 @@
-<!-- keywords: dados, rastreamento, análise, segurança, localização, calendário, criptografia, lgpd, gdpr, quem pode ver, privacidade -->
+<!-- keywords: dados, rastreamento, análise, segurança, localização, calendário, criptografia, lgpd, gdpr, quem pode ver, privacidade, frase-senha, chave de recuperação, conta criptografada -->
 
 # O que sai do seu dispositivo
 
@@ -18,25 +18,20 @@ O Dayline conversa com o servidor que você conecta e com nenhum serviço própr
 
 Se o seu servidor estiver atrás do Cloudflare, a conexão passa pelo Cloudflare. Quem mantém o seu servidor pode ter acesso ao que está guardado nele.
 
-## Contas criptografadas na versão 1.0
+## Contas criptografadas
 
-O Dayline não consegue desbloquear texto criptografado. Ele mostra um marcador no lugar de títulos de tarefas, notas, nomes de projetos, nomes de seções e nomes de etiquetas protegidos. Você ainda pode alterar uma data de vencimento ou concluir uma tarefa se tiver permissão.
+Se a sua conta usa criptografia de ponta a ponta, o Dayline só mostra as suas tarefas depois que você a desbloqueia. Uma nova sessão começa, por exemplo, quando você encerra e reabre o Dayline ou troca de servidor. O Dayline não salva a sua frase-senha nem a sua chave de recuperação.
 
-O Dayline não criptografa texto novo com a chave da sua conta. Isso inclui o texto que você adiciona offline e sincroniza depois. Use o app web do OpenTodo desbloqueado para conteúdo pessoal, incluindo cópias e movimentações entre projetos compartilhados e pessoais. Projetos compartilhados usam texto simples. Se não tiver certeza de que a criptografia está ativada, verifique no app web antes de digitar texto.
-
-## Contas criptografadas na versão 1.1
-
-A versão 1.1 está em desenvolvimento e ainda não foi lançada. A seção acima descreve a versão 1.0. O que está previsto para a 1.1 ainda pode mudar:
-
-- O Dayline reconhece uma conta criptografada quando você entra. Você a desbloqueia neste dispositivo a cada nova sessão com a frase secreta ou a chave de recuperação do app web do OpenTodo.
+- O Dayline reconhece uma conta criptografada quando você entra. Você a desbloqueia neste dispositivo a cada nova sessão com a frase-senha ou a chave de recuperação do app web do OpenTodo.
 - Títulos, notas e nomes pessoais são criptografados no dispositivo antes de sincronizar.
 - Projetos compartilhados continuam em texto simples. O Dayline pergunta antes de conteúdo pessoal ir para um projeto compartilhado e retém alterações que não consegue enviar com segurança.
-- Widgets, Compartilhar, Spotlight, Siri, Apple Watch e notificações não mostram conteúdo de uma conta criptografada, mesmo desbloqueada. O reconhecimento da Adição Rápida no servidor e a busca de endereços ficam desativados.
-- Ativar a criptografia, migrar tarefas existentes e alterar a frase secreta ou a chave de recuperação continuam no app web.
+- Widgets, Compartilhar, Spotlight, Siri, Apple Watch e notificações não mostram conteúdo de uma conta criptografada, mesmo desbloqueada. O reconhecimento da Adição Rápida no servidor e a busca de endereços ficam desativados. Os lembretes também não chegam, e a Entrada Rápida no Mac não está disponível.
+- Com a conta desbloqueada, a busca no Dayline também encontra títulos e notas criptografados. Os novos rascunhos da Adição Rápida ficam só na memória e são perdidos quando a sessão termina.
+- Ativar a criptografia, migrar tarefas existentes e alterar a frase-senha ou a chave de recuperação continuam no app web.
 
 ## Mantenha o texto da Adição Rápida no dispositivo
 
-Desative **Reconhecer datas, prioridades e #projetos** em **Ajustes** › **Adição Rápida**. O seu texto só é enviado quando você salva a tarefa.
+Por padrão, o Dayline reconhece datas, prioridades e projetos neste dispositivo. Se você ativou o reconhecimento no servidor, desative **Usar o reconhecimento no servidor** em **Ajustes** › **Adição Rápida**. O seu texto só é enviado quando você salva a tarefa. **Reconhecer datas, prioridades e #projetos** pode continuar ativado.
 
 ## Outras vezes em que algo é repassado
 

@@ -221,12 +221,12 @@ struct UpcomingModelTests {
     }
 
     @Test("Completing from Upcoming removes the row and offers undo")
-    func complete() async {
+    func complete() async throws {
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
-        #expect(await eventually { lists.upcoming.phase == .content })
-        let slides = lists.upcoming.tasks.first { $0.id == T.prepareSlides.en }!
+        try #require(await eventually { lists.upcoming.phase == .content })
+        let slides = try #require(lists.upcoming.tasks.first { $0.id == T.prepareSlides.en })
         await lists.upcoming.toggleCompletion(of: slides)
         #expect(lists.undo.toast?.action == .completed(title: slides.title))
         #expect(await eventually { !lists.upcoming.tasks.contains { $0.id == slides.id } })
@@ -245,11 +245,11 @@ struct UpcomingModelTests {
     }
 
     @Test("Inbox and Today badges follow the open counts; other tabs have none")
-    func badges() async {
+    func badges() async throws {
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
-        #expect(await eventually { lists.counts.counts != .zero && lists.today.phase == .content })
+        try #require(await eventually { lists.counts.counts != .zero && lists.today.phase == .content })
         #expect(lists.counts.badge(for: .inbox) == lists.counts.counts.inbox)
         #expect(lists.counts.badge(for: .today) == lists.today.tasks.count)
         #expect(lists.counts.badge(for: .upcoming) == 0)
@@ -257,7 +257,7 @@ struct UpcomingModelTests {
         #expect(lists.counts.badge(for: .search) == 0)
 
         let before = lists.counts.badge(for: .today)
-        let plumber = lists.today.tasks.first { $0.id == T.callPlumber.en }!
+        let plumber = try #require(lists.today.tasks.first { $0.id == T.callPlumber.en })
         await lists.today.toggleCompletion(of: plumber)
         #expect(await eventually { lists.counts.badge(for: .today) == before - 1 })
     }

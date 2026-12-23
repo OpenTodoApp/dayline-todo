@@ -314,6 +314,9 @@ struct MacTaskDetail: View {
                 }
 
                 if task.serverFacts.hasNoteDocument, !task.areNotesEncrypted {
+                    if let note = model.offlineNote {
+                        OfflineNoteNotice(model: model, note: note)
+                    }
                     NoteAppendsView(appends: appends.appends) { isAddingToNote = true }
                 }
 

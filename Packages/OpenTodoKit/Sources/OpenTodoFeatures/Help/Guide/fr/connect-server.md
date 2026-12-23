@@ -4,7 +4,7 @@
 
 Il vous faut deux choses : l’adresse avec laquelle vous ouvrez OpenTodo dans un navigateur, et un jeton d’API de l’app web OpenTodo.
 
-Si vous utilisez le chiffrement de bout en bout, lisez [Ce qui quitte votre appareil](privacy.md) avant de vous connecter. L’article décrit la version 1.0 et ce qui est prévu pour la version 1.1, qui est en développement. Dans la version 1.0, utilisez l’app web OpenTodo pour travailler avec du texte chiffré.
+Si vous utilisez le chiffrement de bout en bout, gardez à portée de main la phrase secrète ou la clé de secours de l’app web OpenTodo. Dayline la demande après la connexion et à chaque nouvelle session. [Ce qui quitte votre appareil](privacy.md) explique ce qui est chiffré et ce qui n’est pas disponible pour les comptes chiffrés.
 
 ## Créer un jeton
 

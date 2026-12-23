@@ -660,6 +660,35 @@ struct EncryptedSharedIntentTests {
         #expect(try await authorize(request, store: store).isAuthorized)
     }
 
+    @Test("A server restore revokes every approval even when the owner and role stay the same")
+    func restoredApproval() async throws {
+        let store = try await makeStore()
+        let ids = try await enqueue(newSharedTask(), in: store)
+        try await record(ids, store: store)
+        let request = try await plan(store)
+        #expect(try await authorize(request, store: store).isAuthorized)
+
+        let account = account
+        let restored = edited.addingTimeInterval(5)
+        let result = try await store.write { tx in
+            try SharedIntentLedger.reconcile(account: account, observation: nil, restoredAt: restored, in: tx)
+        }
+        #expect(result.revoked == ids.count)
+        #expect(result.dropped == 0)
+        // Planning marked these ops attempted. A fresh response cannot authorize them,
+        // and recording them again as new edits must still fail.
+        _ = try await reconcile(store, observation: observation())
+        await #expect(throws: SharedIntentLedger.Failure.editTimePassed) {
+            try await record(ids, at: now, store: store)
+        }
+        let records = try await intents(store)
+        #expect(records.count == ids.count)
+        #expect(records.allSatisfy { $0.revokedAt == JSONCoding.milliseconds(restored) })
+        let blocked = try await authorize(request, store: store)
+        #expect(blocked.refused == [.projectRevoked])
+        #expect(blocked.refusals.count == ids.count)
+    }
+
     @Test("Recording the same intent twice keeps the first one")
     func idempotent() async throws {
         let store = try await makeStore()

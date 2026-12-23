@@ -1,4 +1,4 @@
-<!-- keywords: trova, cerca, filtra, ricerca, spotlight, ricerca offline -->
+<!-- keywords: trova, cerca, filtra, ricerca, spotlight, ricerca offline, note crittografate -->
 
 # Trova un’attività o un progetto
 
@@ -13,11 +13,11 @@ Seleziona un risultato per aprirlo. Su iPhone, l’ultima riga trasforma la tua 
 
 ## Cerca dal sistema
 
-Le tue attività aperte compaiono anche in Spotlight. Scorri verso il basso nella schermata Home di iPhone, oppure premi `⌘Spazio` su Mac, e scrivi parte del titolo.
+Le tue attività aperte compaiono anche in Spotlight. Scorri verso il basso nella schermata Home di iPhone, oppure premi `⌘Spazio` su Mac, e scrivi parte del titolo. Le attività degli account crittografati non vi compaiono mai.
 
 ## Se manca qualcosa
 
 - Controlla di aver scelto lo **Spazio di lavoro** giusto.
 - Le attività che hai eliminato sono nel **Cestino**.
-- I titoli e le note con crittografia end-to-end qui non si possono leggere.
+- Se il tuo account usa la crittografia end-to-end, sbloccalo prima. La ricerca trova allora anche titoli e note crittografati.
 - Un’attività appena aggiunta su un altro dispositivo compare dopo la sincronizzazione successiva. Consulta [Sincronizzazione e lavoro offline](sync-and-offline.md).

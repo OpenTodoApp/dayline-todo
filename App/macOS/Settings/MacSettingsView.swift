@@ -18,6 +18,7 @@ struct MacSettingsView: View {
             .environment(\.repository, accounts.repository)
             .environment(\.routeOwner, RouteOwner(accounts))
             .environment(\.liveUpdates, accounts.liveUpdates)
+            .environment(\.isEncryptedSession, accounts.session?.isEncryptedSession == true)
             .appAccent()
     }
 }

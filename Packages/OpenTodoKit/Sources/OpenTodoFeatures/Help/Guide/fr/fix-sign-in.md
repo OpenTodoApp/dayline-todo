@@ -1,4 +1,4 @@
-<!-- keywords: échec de connexion, jeton non valide, se reconnecter, expiré, injoignable, cloudflare bloque, session, 401, certificat, ne fonctionne pas, oidc, clé d’identification, passkey, fournisseur d’identité, pocketid -->
+<!-- keywords: échec de connexion, jeton non valide, se reconnecter, expiré, injoignable, cloudflare bloque, session, 401, certificat, ne fonctionne pas, oidc, clé d’identification, passkey, fournisseur d’identité, pocketid, phrase secrète, clé de secours, clé de récupération, déverrouiller, compte chiffré -->
 
 # Résoudre les problèmes de connexion
 
@@ -33,10 +33,10 @@ Si vous voyez **Cloudflare bloque l’app**, seul le propriétaire du serveur pe
 
 ## Votre compte utilise le chiffrement de bout en bout
 
-La version 1.0 vous connecte, mais affiche un texte de remplacement pour le texte chiffré. Voir [Ce qui quitte votre appareil](privacy.md).
+Après la connexion, Dayline demande la phrase secrète ou la clé de secours de l’app web OpenTodo. Il la redemande à chaque nouvelle session et a besoin d’une connexion à votre serveur pour déverrouiller le compte. Voir [Ce qui quitte votre appareil](privacy.md).
 
-La version 1.1 est en développement et n’est pas encore sortie. Il est prévu qu’elle demande, après la connexion, la phrase secrète ou la clé de récupération de l’app web OpenTodo. Si vous annulez, vous pouvez réessayer ou vous déconnecter. Dayline ne peut pas réinitialiser une phrase secrète oubliée. Utilisez votre clé de récupération ou l’app web.
+Si vous annulez, vos tâches restent masquées. Choisissez **Déverrouiller** pour réessayer, ou déconnectez-vous. Dayline ne peut pas réinitialiser une phrase secrète oubliée. Utilisez votre clé de secours ou l’app web.
 
-Si vous avez utilisé un compte chiffré avec une version précédente, laissez les modifications en attente se synchroniser avant de vous déconnecter puis de vous reconnecter. Ne supprimez jamais l’app ni ses données pour contourner le déverrouillage.
+Si le chiffrement a été activé après votre connexion, ou si vous avez utilisé le compte avec une version précédente de Dayline, Dayline peut vous demander de vous reconnecter. Choisissez **Se connecter** dans le message. Ne vous déconnectez pas avant, car les modifications non synchronisées seraient perdues. Ne supprimez jamais l’app ni ses données pour contourner le déverrouillage.
 
 Toujours bloqué ? [Obtenir de l’aide](get-support.md).

@@ -1,4 +1,4 @@
-<!-- keywords: buscar, encontrar, filtrar, consultar, spotlight, búsqueda sin conexión -->
+<!-- keywords: buscar, encontrar, filtrar, consultar, spotlight, búsqueda sin conexión, notas cifradas -->
 
 # Encuentra una tarea o un proyecto
 
@@ -13,11 +13,11 @@ Selecciona un resultado para abrirlo. En el iPhone, la última fila convierte tu
 
 ## Busca desde el sistema
 
-Tus tareas abiertas también aparecen en Spotlight. Desliza hacia abajo en la pantalla de inicio del iPhone, o pulsa `⌘Espacio` en el Mac, y escribe parte del título.
+Tus tareas abiertas también aparecen en Spotlight. Desliza hacia abajo en la pantalla de inicio del iPhone, o pulsa `⌘Espacio` en el Mac, y escribe parte del título. Las tareas de cuentas cifradas nunca aparecen ahí.
 
 ## Si falta algo
 
 - Comprueba que está elegido el **Espacio de trabajo** correcto.
 - Las tareas que eliminaste están en la **Papelera**.
-- Los títulos y las notas con cifrado de extremo a extremo no se pueden leer aquí.
+- Si tu cuenta usa cifrado de extremo a extremo, desbloquéala primero. Así, la búsqueda también encuentra títulos y notas cifrados.
 - Una tarea que acabas de añadir en otro dispositivo aparece tras la siguiente sincronización. Consulta [Sincronización y trabajo sin conexión](sync-and-offline.md).

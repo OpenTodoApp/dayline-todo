@@ -1,4 +1,4 @@
-<!-- keywords: zoeken, vinden, filter, opzoeken, spotlight, offline zoeken -->
+<!-- keywords: zoeken, vinden, filter, opzoeken, spotlight, offline zoeken, versleutelde notities -->
 
 # Een taak of project vinden
 
@@ -13,11 +13,11 @@ Selecteer een resultaat om het te openen. Op de iPhone maakt de laatste rij van 
 
 ## Zoek vanuit het systeem
 
-Je open taken verschijnen ook in Spotlight. Veeg omlaag op het beginscherm van de iPhone of druk op de Mac op `⌘Spatie` en typ een deel van de titel.
+Je open taken verschijnen ook in Spotlight. Veeg omlaag op het beginscherm van de iPhone of druk op de Mac op `⌘Spatie` en typ een deel van de titel. Taken uit versleutelde accounts verschijnen daar nooit.
 
 ## Als er iets ontbreekt
 
 - Controleer of de juiste **Werkruimte** is gekozen.
 - Taken die je hebt verwijderd, staan in de **Prullenmand**.
-- Titels en notities met end-to-end-versleuteling kunnen hier niet worden gelezen.
+- Gebruikt je account end-to-end-versleuteling, ontgrendel het dan eerst. Zoeken vindt dan ook versleutelde titels en notities.
 - Een taak die je net op een ander apparaat hebt toegevoegd, verschijnt na de volgende synchronisatie. Zie [Synchroniseren en offline werken](sync-and-offline.md).

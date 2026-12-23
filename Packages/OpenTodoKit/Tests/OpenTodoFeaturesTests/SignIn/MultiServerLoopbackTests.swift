@@ -37,6 +37,8 @@ struct MultiServerLoopbackTests {
         let relativeSeries: String?
         let root: String?
         let piece: String?
+        let longRoot: String?
+        let longPiece: String?
         let title: String
         let a: Server
         let b: Server
@@ -281,8 +283,14 @@ struct MultiServerLoopbackTests {
             let peer = try #require(manager.client(for: account, transport: macNetwork))
             let day = CalendarDay(year: 2031, month: 3, day: 30)
             let piece = TaskID(try #require(fixture.piece))
+            let previous = day.adding(days: -7)
             try await repairSplit(
-                root: TaskID(#require(fixture.root)), piece: piece, day: day,
+                root: TaskID(#require(fixture.root)), piece: piece, previous: previous, day: day,
+                peer: peer, phone: phone, mac: mac, audit: auditA)
+            // The first 366 days have no projected date. The two ranges together cross leap day.
+            try await repairSplit(
+                root: TaskID(#require(fixture.longRoot)), piece: TaskID(#require(fixture.longPiece)),
+                previous: previous, day: CalendarDay(year: 2033, month: 3, day: 23),
                 peer: peer, phone: phone, mac: mac, audit: auditA)
             try await recoverOccurrence(
                 piece, day: day, next: day.adding(days: 7),
@@ -329,14 +337,13 @@ struct MultiServerLoopbackTests {
         }
     }
 
-    /// Simulate a peer splitting a series on Sunday, then moving the new piece back a week.
+    /// Simulate a peer splitting a series, then moving the new piece back one occurrence.
     /// Finishing the earlier piece takes its last date without creating an occurrence record.
     /// The phone must repair on pull, before anyone tries to complete the later piece.
     private func repairSplit(
-        root: TaskID, piece: TaskID, day: CalendarDay, peer: OpenTodoClient,
+        root: TaskID, piece: TaskID, previous: CalendarDay, day: CalendarDay, peer: OpenTodoClient,
         phone: Opened, mac: Opened, audit: OpenTodoClient
     ) async throws {
-        let previous = day.adding(days: -7)
         let device = UUID().uuidString
         let link = SyncOp(
             id: UUID().uuidString, entity: "task", entityId: piece.rawValue, field: "split_from",

@@ -30,10 +30,31 @@ final class SignInFlowTests: XCTestCase {
         let explanation = notice.label
         XCTAssertTrue(explanation.contains("on this device with your passphrase or recovery key"))
         XCTAssertTrue(explanation.contains("Personal tasks stay end-to-end encrypted"))
-        XCTAssertTrue(explanation.contains("Tasks in shared workspaces aren’t end-to-end encrypted"))
+        XCTAssertTrue(explanation.contains("Tasks in shared projects aren’t end-to-end encrypted"))
+        XCTAssertTrue(explanation.contains("Dayline sends no reminders or other notifications for it"))
         app.buttons["signIn.back"].tap()
         XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
         XCTAssertFalse(notice.exists)
+    }
+
+    @MainActor
+    func testEncryptedAccountCanReadTheNoticeAndReachStartAtLargestTextSize() {
+        let app = XCUIApplication.signIn(
+            scenario: "encryptedAccount",
+            defaults: ["UIPreferredContentSizeCategoryName": "UICTContentSizeCategoryAccessibilityXXXL"])
+        app.enterServer()
+        app.enterAPIToken()
+        let notice = app.element(containing: "End-to-end encryption is on")
+        XCTAssertTrue(notice.waitForExistence(timeout: 10))
+        XCTAssertTrue(notice.label.contains("Drafts are kept in memory only"))
+        let start = app.buttons["signIn.start"]
+        for _ in 0..<12 {
+            if start.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(start.isHittable)
+        app.buttons["signIn.back"].tap()
+        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
     }
 
     @MainActor

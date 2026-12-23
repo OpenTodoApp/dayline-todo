@@ -1,4 +1,4 @@
-<!-- keywords: giriş başarısız, geçersiz belirteç, yeniden giriş yap, süresi doldu, ulaşılamıyor, cloudflare engelliyor, oturum, 401, sertifika, çalışmıyor, oidc, geçiş anahtarı, passkey, kimlik sağlayıcı, pocketid -->
+<!-- keywords: giriş başarısız, geçersiz belirteç, yeniden giriş yap, süresi doldu, ulaşılamıyor, cloudflare engelliyor, oturum, 401, sertifika, çalışmıyor, oidc, geçiş anahtarı, passkey, kimlik sağlayıcı, pocketid, parola ifadesi, kurtarma anahtarı, kilidi aç, şifreli hesap -->
 
 # Giriş sorunlarını giderin
 
@@ -33,10 +33,10 @@ Sayfayı tarayıcıda yeniden yükleyin. İptal edip uygulamanın içinde kalan 
 
 ## Hesabınız uçtan uca şifreleme kullanıyor
 
-Sürüm 1.0 giriş yapar ancak şifreli metin için bir yer tutucu gösterir. Bkz. [Aygıtınızdan neler çıkar](privacy.md).
+Giriş yaptıktan sonra Dayline, OpenTodo web uygulamasındaki parola ifadesini veya kurtarma anahtarını ister. Bunu her yeni oturumda yeniden ister ve hesabın kilidini açmak için sunucunuza bağlantı gerekir. Bkz. [Aygıtınızdan neler çıkar](privacy.md).
 
-Sürüm 1.1 geliştirme aşamasındadır ve henüz yayımlanmadı. Giriş yaptıktan sonra OpenTodo web uygulamasındaki parola ifadesini veya kurtarma anahtarını istemesi planlanıyor. İptal ederseniz yeniden deneyebilir veya çıkış yapabilirsiniz. Dayline unutulan bir parola ifadesini sıfırlayamaz. Kurtarma anahtarınızı veya web uygulamasını kullanın.
+İptal ederseniz görevleriniz gizli kalır. Yeniden denemek için **Kilidi Aç**’ı seçin veya çıkış yapın. Dayline unutulan bir parola ifadesini sıfırlayamaz. Kurtarma anahtarınızı veya web uygulamasını kullanın.
 
-Şifreli bir hesabı önceki bir sürümle kullandıysanız, çıkış yapıp yeniden giriş yapmadan önce bekleyen değişikliklerin eşzamanlanmasını bekleyin. Kilit açmayı atlamak için uygulamayı veya verilerini asla silmeyin.
+Şifreleme siz giriş yaptıktan sonra açıldıysa ya da hesabı Dayline’ın önceki bir sürümüyle kullandıysanız Dayline yeniden giriş yapmanızı isteyebilir. İletideki **Giriş Yap**’ı seçin. Önce çıkış yapmayın; yoksa henüz eşzamanlanmamış değişiklikler kaybolur. Kilit açmayı atlamak için uygulamayı veya verilerini asla silmeyin.
 
 Hâlâ takıldınız mı? [Destek alın](get-support.md).

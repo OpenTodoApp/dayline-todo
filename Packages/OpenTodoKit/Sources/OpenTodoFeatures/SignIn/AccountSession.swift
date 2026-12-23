@@ -294,7 +294,7 @@ public final class AccountSession {
     private var opened: OpenedRepository? { running?.opened }
     /// The sign-out or account switch whose background part still runs; the next
     /// transition waits for it.
-    @ObservationIgnored private var transition: Task<Void, Never>?
+    private var transition: Task<Void, Never>?
     @ObservationIgnored private var pendingTransitions = 0
     /// Counts the gate's sign-outs, so a sign-in that waited for a transition knows whether
     /// it is still wanted.
@@ -654,7 +654,8 @@ public final class AccountSession {
         }
     }
 
-    /// Whether a sign-out's or an account switch's background work still runs (tests).
+    /// The server menu can appear during sign-out. Observe the queue draining so the
+    /// remaining accounts become selectable when the last deletion finishes.
     public var isInTransition: Bool { transition != nil }
 
     private func signedIn(_ result: SignInResult) {
@@ -763,23 +764,31 @@ public final class AccountSession {
             // the old plaintext metadata now, even if the sealed store never opens.
             refreshEnrolledAccounts()
             let stopping = close()
+            // Closing the ordinary store is part of opening the sealed one. Keep the
+            // window gate up and let waitUntilOpened follow both stages.
+            let attempt = Opening()
+            opening = attempt
+            setOpeningDatabase(true)
             enqueue { [weak self] in
                 await stopping.finish()
+                let ready: Bool
                 do {
                     try await ordinary?.closeForUpgrade()
                     // And what a window kept from before the account was closed for another.
-                    if await self?.closeLingeringRepositories(of: stored) == false {
-                        throw DatabaseUnavailable(.openFailed)
-                    }
+                    ready = await self?.closeLingeringRepositories(of: stored) ?? false
                 } catch {
-                    if self?.account?.id == stored.id {
-                        self?.setDatabaseUnavailable(DatabaseUnavailable(.openFailed))
-                    }
+                    ready = false
+                }
+                guard let self, self.opening === attempt else { return }
+                self.opening = nil
+                self.setOpeningDatabase(false)
+                guard ready else {
+                    self.setDatabaseUnavailable(DatabaseUnavailable(.openFailed))
                     return
                 }
-                guard self?.account?.id == stored.id else { return }
-                self?.open(stored)
+                self.open(stored)
             }
+            attempt.task = transition
             return
         }
         if stored.id == account?.id, opened != nil || opening != nil {

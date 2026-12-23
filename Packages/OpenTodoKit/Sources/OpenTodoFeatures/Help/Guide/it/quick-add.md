@@ -34,6 +34,6 @@ Le parole riconosciute compaiono come chip. Rimuovi un chip per tenere le sue pa
 Se un nome corrisponde a più progetti, Dayline te lo dice e non tira a indovinare. Scrivi una parte più lunga del nome.
 
 > [!NOTE]
-> Un’attività non finita viene conservata come bozza e si riapre la prossima volta che aggiungi un’attività, anche se nel frattempo esci da Dayline. Fanno eccezione gli account crittografati nella versione 1.1, che è in sviluppo. Le loro nuove bozze restano solo in memoria e vanno perse al termine della sessione, per esempio quando esci da Dayline.
+> Un’attività non finita viene conservata come bozza e si riapre la prossima volta che aggiungi un’attività, anche se nel frattempo esci da Dayline. Fanno eccezione gli account crittografati. Le loro nuove bozze restano solo in memoria e vanno perse al termine della sessione, per esempio quando esci da Dayline.
 
-Il riconoscimento si disattiva in **Impostazioni** › **Aggiunta rapida** con **Riconosci date, priorità e #progetti**. [Cosa lascia il tuo dispositivo](privacy.md) spiega chi legge il testo. Il riconoscimento sul server invia il testo al tuo server mentre scrivi. Altrimenti il testo resta sul dispositivo fino al salvataggio.
+Il riconoscimento si disattiva in **Impostazioni** › **Aggiunta rapida** con **Riconosci date, priorità e #progetti**. [Cosa lascia il tuo dispositivo](privacy.md) spiega chi legge il testo. Il riconoscimento sul server invia il testo al tuo server mentre scrivi. Altrimenti il testo resta sul dispositivo fino al salvataggio. Puoi anche disattivare solo **Usa il riconoscimento sul server**. Dayline continua allora a riconoscere le parole su questo dispositivo.

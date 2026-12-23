@@ -4,6 +4,8 @@
 
 L’app per Apple Watch mostra **Oggi** e accetta nuove attività dettate. Funziona insieme a Dayline sul tuo iPhone.
 
+Se il tuo account usa la crittografia end-to-end, l’orologio non mostra nessuna delle sue attività, nemmeno dopo che hai sbloccato l’account e aperto Dayline sul tuo iPhone. Le attività che detti restano sull’orologio e non vengono aggiunte all’account. Aggiungile invece in Dayline su iPhone.
+
 ## Configurala
 
 1. Accedi a Dayline sul tuo iPhone.

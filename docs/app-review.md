@@ -41,17 +41,18 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 
 ## Privacy manifests
 
-| Bundle | UserDefaults | Why |
+| Bundle | Required reason | Why |
 | --- | --- | --- |
 | App | CA92.1 | Settings of the app itself |
+| App | [C617.1](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons) | Detect a replaced or modified database in the app container before writing to it |
 | Watch app, widgets | CA92.1 | They link `OpenTodoDesignSystem`, whose accent setting takes the app's own defaults. Release contains that type but doesn't call it there today, so this is the cautious declaration |
 | Share extension, Watch complication | None | They don't link the design system |
 
-Searched in `App`, `Watch`, `Extensions` and `Packages/OpenTodoKit/Sources` on 2026-12-18. The App Group queue check requests only the directory and symbolic link flags. The search found no use of file timestamp, system boot time, disk space or active keyboard APIs. Repeat the search when a target gains a dependency or a new system API. GRDB brings its own manifest.
+Checked the app, extensions, Watch and package sources on 23 December 2026. `SealedSQLiteStore` reads file identity, size and modification time to reject stale writers. The archive check verifies the app’s declaration on both platforms. The App Group queue requests only directory and symbolic link flags. The search found no use of system boot time, disk space or active keyboard APIs in Dayline’s own sources. The Mac Debug app contained separate manifests for GRDB and SQLCipher. Repeat the check on the signed archives.
 
 ## Third-party code
 
-GRDB.swift is the only third-party code that ships. Settings › About › Licences shows its full MIT notice. `LegalInformationTests` fails when the package gains a dependency without a notice or when the text differs from the pinned version's file.
+Dayline 1.1 ships GRDB.swift and SQLCipher.swift on Apple platforms. Settings › About › Licences shows the MIT notice for GRDB and the BSD 3-Clause notice for SQLCipher. Check both dependencies and their privacy manifests in the signed archives before submission. `LegalInformationTests` fails when the package gains a dependency without a notice or when the text differs from the pinned version's file.
 
 ## App privacy answers
 

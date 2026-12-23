@@ -116,7 +116,9 @@ TEST_MARKERS = (
     b"--fixture-database-retry", b"OpenTodoResetSettings", b"OpenTodoResetQuickAddDraft",
     b"OpenTodoResetWorkCompleted", b"OpenTodoResetHomeCompleted", b"OpenTodoResetNavigation",
     b"OpenTodoQuickAction", b"--quick-actions-fixture-count",
-    b"--quick-add-recovery", b"--switching-fixture", b"--long-inbox",
+    b"--quick-add-recovery", b"--switching-fixture", b"--revocable-alpha-team",
+    b"--revocable-alpha-launch", b"--profile-from-1.0", b"--hold-alpha-save",
+    b"--long-inbox", b"--enrol-server",
 )
 # The Ramble placeholder (App/Shared/QuickAdd/RamblePlaceholderView.swift) belongs to Debug builds
 # only (U7): the view's type name and its accessibility identifier. Not the word "Ramble": the
@@ -125,6 +127,8 @@ TEST_MARKERS = (
 RAMBLE_PLACEHOLDER_MARKERS = (b"RamblePlaceholderView", b"ramble-placeholder")
 USER_DEFAULTS_API = "NSPrivacyAccessedAPICategoryUserDefaults"
 USER_DEFAULTS_REASON = "CA92.1"
+FILE_TIMESTAMP_API = "NSPrivacyAccessedAPICategoryFileTimestamp"
+FILE_TIMESTAMP_REASON = "C617.1"
 FORBIDDEN_TEXT_ENV = "OPENTODO_RELEASE_FORBIDDEN_TEXT"
 PUSH_ENTITLEMENTS = ("aps-environment", "com.apple.developer.aps-environment")
 # What gives a Mac app the data protection keychain: the application identifier of a
@@ -317,7 +321,9 @@ def check_display_name(report: Report, info: dict, label: str) -> None:
     report.check(name == DISPLAY_NAME, f"{label} is named {DISPLAY_NAME}", f"CFBundleDisplayName is {name!r}")
 
 
-def check_privacy_manifest(report: Report, path: Path, label: str, *, uses_defaults: bool = False) -> None:
+def check_privacy_manifest(
+    report: Report, path: Path, label: str, *, uses_defaults: bool = False, checks_database_file: bool = False,
+) -> None:
     manifest = load_plist(path)
     if not report.check(manifest is not None, f"{label} has a privacy manifest", "PrivacyInfo.xcprivacy missing"):
         return
@@ -325,14 +331,17 @@ def check_privacy_manifest(report: Report, path: Path, label: str, *, uses_defau
         manifest.get("NSPrivacyTracking") is False,
         f"{label} privacy manifest declares no tracking",
         "NSPrivacyTracking must be false")
-    if uses_defaults:
+    for required, api, reason, name in (
+        (uses_defaults, USER_DEFAULTS_API, USER_DEFAULTS_REASON, "UserDefaults"),
+        (checks_database_file, FILE_TIMESTAMP_API, FILE_TIMESTAMP_REASON, "FileTimestamp"),
+    ):
+        if not required:
+            continue
         reasons = [
-            reason for entry in manifest.get("NSPrivacyAccessedAPITypes") or []
-            if entry.get("NSPrivacyAccessedAPIType") == USER_DEFAULTS_API
-            for reason in entry.get("NSPrivacyAccessedAPITypeReasons") or []]
-        report.check(
-            USER_DEFAULTS_REASON in reasons,
-            f"{label} privacy manifest declares UserDefaults ({USER_DEFAULTS_REASON})")
+            value for entry in manifest.get("NSPrivacyAccessedAPITypes") or []
+            if entry.get("NSPrivacyAccessedAPIType") == api
+            for value in entry.get("NSPrivacyAccessedAPITypeReasons") or []]
+        report.check(reason in reasons, f"{label} privacy manifest declares {name} ({reason})")
 
 
 def check_entitlements(
@@ -623,7 +632,8 @@ def verify(
         info.get("ITSAppUsesNonExemptEncryption") is False,
         f"{platform}: ITSAppUsesNonExemptEncryption is NO",
         EXPORT_COMPLIANCE_HINT)
-    check_privacy_manifest(report, resources / "PrivacyInfo.xcprivacy", f"{platform}: app", uses_defaults=True)
+    check_privacy_manifest(
+        report, resources / "PrivacyInfo.xcprivacy", f"{platform}: app", uses_defaults=True, checks_database_file=True)
 
     keychain_group = info.get("OpenTodoKeychainAccessGroup", "")
     keychain_group = keychain_group.strip() if isinstance(keychain_group, str) else ""

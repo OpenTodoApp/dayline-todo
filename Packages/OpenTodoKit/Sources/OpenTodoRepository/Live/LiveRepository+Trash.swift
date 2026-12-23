@@ -30,6 +30,7 @@ extension LiveRepository {
                 ops = try contents.restoreProject(id, in: tx)
             }
             guard !ops.isEmpty else { return false }
+            guard try EncryptedWriteGuard.refusal(of: ops, in: tx) == nil else { throw TrashRestoreError.forbidden }
             try LocalStructure.apply(ops, commandID: .generate(), now: now, in: tx)
             return true
         }

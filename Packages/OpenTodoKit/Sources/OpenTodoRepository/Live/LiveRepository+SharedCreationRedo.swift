@@ -50,6 +50,8 @@ extension LiveRepository {
             try await store.write { tx in
                 let planned = try binding.request(now: now, calendar: calendar, in: tx)
                 guard planned.request == asked else { throw SharedDisclosureError.changed }
+                try EncryptedWriteGuard.check(
+                    redo, ops: planned.ops, approved: [.task(redo.taskID)], in: tx)
                 let queued = try tx.applyLocalChange(
                     LocalChange(commandID: redo.id, tasks: [planned.updated], ops: planned.ops, now: now))
                 try binding.record(queued, confirmed: asked, at: now, in: tx)

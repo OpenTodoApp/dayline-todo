@@ -71,6 +71,8 @@ struct TaskDetailScreen: View {
     @Environment(\.scenePhase) private var scenePhase
     /// The author of new comments (issue #159).
     @Environment(\.commentAccountID) private var commentAccountID
+    /// Skip Occurrence isn't offered there (``EncryptedSession``).
+    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
 
@@ -278,6 +280,10 @@ struct TaskDetailScreen: View {
                 }
 
                 if task.serverFacts.hasNoteDocument, !task.areNotesEncrypted {
+                    if let note = model.offlineNote {
+                        OfflineNoteNotice(model: model, note: note)
+                            .padding(.leading, isTitleStacked ? 0 : CompletionButton.titleInset)
+                    }
                     NoteAppendsView(appends: appends.appends) { show(.addToNote) }
                         .padding(.leading, isTitleStacked ? 0 : CompletionButton.titleInset)
                 }
@@ -333,7 +339,7 @@ struct TaskDetailScreen: View {
                 // A copy that took the task's place (issue #334) has its own comments.
                 .id(task.id)
 
-            if task.canActOnOccurrence, !model.isReadOnly {
+            if task.canActOnOccurrence, !model.isReadOnly, !isEncryptedSession {
                 // A repeating task: skip today's occurrence without completing it (#221).
                 Section {
                     Button {
@@ -444,15 +450,14 @@ struct TaskDetailScreen: View {
                         }
                         .accessibilityIdentifier("task-notes-formatted")
                 } else {
-                    TextField(
+                    // The insertion point stays put when the stored note changes while it is
+                    // edited, as in the title (issue #49).
+                    TaskDetailNotesField(
                         text: $model.notesDraft,
                         // At the accessibility text sizes the screen draws the prompt itself
                         // (``TaskDetailNotesPrompt``), so the field has none of its own there.
-                        prompt: drawsNotesPrompt ? Text(verbatim: "") : Text("Notes").foregroundStyle(.secondaryText),
-                        axis: .vertical
-                    ) {
-                        Text("Notes")
-                    }
+                        prompt: drawsNotesPrompt ? Text(verbatim: "") : Text("Notes").foregroundStyle(.secondaryText)
+                    )
                     .lineLimit(1...)
                     .focused($focusedField, equals: .notes)
                     // The empty field's placeholder stops at the largest standard text size, so

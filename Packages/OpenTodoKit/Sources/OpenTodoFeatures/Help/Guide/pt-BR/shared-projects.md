@@ -1,4 +1,4 @@
-<!-- keywords: equipe, colaborar, atribuir, responsável, comentário, membro, função, leitor, editor, convidar, compartilhar -->
+<!-- keywords: equipe, colaborar, atribuir, responsável, comentário, membro, função, leitor, editor, convidar, compartilhar, mover tarefa, cópia -->
 
 # Trabalhar em projetos compartilhados
 
@@ -24,10 +24,20 @@ Abra uma tarefa, selecione o sinal de mais e escolha **Responsável**. As suas p
 
 Os comentários ficam no fim dos detalhes de uma tarefa. Todos no projeto podem escrever um, até quem só pode ver. Você pode apagar os seus próprios comentários.
 
+Se a sua conta usa criptografia de ponta a ponta, o Dayline mostra os comentários, mas não consegue enviar novos. Escreva e apague comentários no app web do OpenTodo.
+
 ## Fique sabendo das alterações
 
 Em **Ajustes** › **Notificações** › **Tarefas Compartilhadas**, escolha sobre o que você quer saber: novas atribuições, tarefas concluídas ou comentários. Essas notificações chegam quando o seu dispositivo sincroniza, então podem atrasar.
 
+## Mover tarefas para dentro ou para fora de um projeto compartilhado
+
+Mova a tarefa normalmente. O Dayline cria uma cópia com todas as subtarefas no novo lugar e move a original para a **Lixeira**. Comentários e lembretes ficam com a original. A pessoa responsável só é mantida se puder receber tarefas no novo lugar. **Desfazer** reverte a mudança.
+
+Você precisa de permissão para editar nos dois lugares. Se a sua conta usa criptografia de ponta a ponta, o Dayline pergunta antes de uma tarefa ir para um projeto compartilhado, também quando ela volta para lá ao desfazer. Talvez não seja possível desfazer se a tarefa ou a cópia mudou desde então.
+
 ## Se você não consegue alterar algo
 
-Com a função **Leitor**, você pode ler as tarefas, mas não editá-las. Peça outra função ao dono do projeto. As tarefas também não podem ser movidas para dentro ou para fora de um projeto compartilhado.
+Com a função **Leitor**, você pode ler as tarefas, mas não editá-las. Peça outra função ao dono do projeto.
+
+Se a sua conta usa criptografia de ponta a ponta, o Dayline pergunta antes de compartilhar uma alteração em um projeto compartilhado e só aceita algumas: adicionar uma tarefa simples, editar o título, as notas, a prioridade ou a data de vencimento de uma tarefa, concluí-la ou reabri-la, e movê-la para dentro ou para fora. Para tarefas que se repetem ou têm lembretes, e para todo o resto, como atribuir pessoas, alterar etiquetas, adicionar subtarefas ou apagar tarefas, use o app web do OpenTodo. O Dayline não salva alterações não compatíveis. Uma alteração desse tipo que já estava aguardando sincronização ainda pode pausar a sincronização da conta inteira. Veja [Resolver problemas de sincronização](fix-sync.md).

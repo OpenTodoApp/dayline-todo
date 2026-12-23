@@ -1,4 +1,4 @@
-<!-- keywords: team, collaborate, assign, assignee, comment, member, role, viewer, editor, invite, share -->
+<!-- keywords: team, collaborate, assign, assignee, comment, member, role, viewer, editor, invite, share, move task, copy -->
 
 # Work in shared projects
 
@@ -24,10 +24,20 @@ Open a task, select the plus sign and choose **Assignee**. Your own tasks are co
 
 Comments are at the end of a task's details. Everyone in the project can write one, even people who may only view it. You can delete your own comments.
 
+If your account uses end-to-end encryption, Dayline shows comments but can't send new ones. Write and delete comments in the OpenTodo web app.
+
 ## Hear about changes
 
 Under **Settings** › **Notifications** › **Shared Tasks**, choose what you want to know about: new assignments, completed tasks or comments. These notifications arrive when your device syncs, so they can be late.
 
+## Move tasks into or out of a shared project
+
+Move the task as usual. Dayline puts a copy with all subtasks in the new place and moves the original to the **Trash**. Comments and reminders stay with the original. The assigned person stays only if they can be assigned in the new place. **Undo** takes the move back.
+
+You need permission to edit in both places. If your account uses end-to-end encryption, Dayline asks before a task goes into a shared project, also when Undo puts it back there. Undo may not be available if the task or its copy has changed since.
+
 ## If you can't change something
 
-With the role **Viewer** you can read tasks but not edit them. Ask the owner of the project for another role. Tasks also can't be moved into or out of a shared project.
+With the role **Viewer** you can read tasks but not edit them. Ask the owner of the project for another role.
+
+If your account uses end-to-end encryption, Dayline asks before it shares a change in a shared project, and supports only some changes: adding a simple task, editing a task's title, notes, priority or due date, completing or reopening it, and moving it in or out. For tasks that repeat or have reminders, and for anything else, such as assigning people, changing labels, adding subtasks or deleting tasks, use the OpenTodo web app. Dayline doesn't save unsupported changes. One that was already waiting to sync can still pause sync for your whole account. See [Fix sync problems](fix-sync.md).

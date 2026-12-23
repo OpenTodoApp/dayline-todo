@@ -4,7 +4,7 @@
 
 Você precisa de duas coisas: o endereço que você usa para abrir o OpenTodo no navegador e um token de API do app web do OpenTodo.
 
-Se você usa criptografia de ponta a ponta, leia [O que sai do seu dispositivo](privacy.md) antes de iniciar sessão. O artigo descreve a versão 1.0 e o que está previsto para a versão 1.1, que está em desenvolvimento. Na versão 1.0, use o app web do OpenTodo para trabalhar com texto criptografado.
+Se você usa criptografia de ponta a ponta, tenha em mãos a frase-senha ou a chave de recuperação do app web do OpenTodo. O Dayline a pede depois do login e a cada nova sessão. [O que sai do seu dispositivo](privacy.md) explica o que é criptografado e o que não está disponível para contas criptografadas.
 
 ## Crie um token
 

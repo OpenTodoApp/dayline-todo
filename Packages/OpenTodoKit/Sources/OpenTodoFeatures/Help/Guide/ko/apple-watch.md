@@ -4,6 +4,8 @@
 
 Watch 앱은 **오늘**을 보여 주고 받아쓰기로 새로운 할 일을 받습니다. iPhone의 Dayline과 함께 작동합니다.
 
+계정에서 종단 간 암호화를 사용하면 계정을 잠금 해제하고 iPhone에서 Dayline을 연 뒤에도 Watch에 해당 계정의 할 일이 표시되지 않습니다. 받아쓴 할 일은 Watch에 남으며 계정에 추가되지 않습니다. 대신 iPhone의 Dayline에서 추가하세요.
+
 ## 설정하기
 
 1. iPhone에서 Dayline에 로그인합니다.

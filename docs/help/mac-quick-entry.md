@@ -39,6 +39,7 @@ Press the keys in any app and Quick Entry opens over it.
 - **Undo:** a task saved from Quick Entry can be undone in the Dayline window like one added there: Edit › Undo Add Task (⌘Z). Redo (⇧⌘Z) adds it again. With several windows open, the active one (or the next one you switch to) has it in its undo history.
 - **Esc** closes Quick Entry. If you have typed something, Dayline asks first whether to discard it.
 - If saving fails, Quick Entry stays open, keeps your text and says why. Return tries again.
+- If Dayline ends unexpectedly, the text you typed is still there the next time you open Quick Entry, except for what you typed in the last half second. A task that was already saved is not offered again, also after you have renamed, moved or deleted it.
 - If you are not signed in, Quick Entry says “Sign in to Dayline first”. **Open Dayline** (Return) takes you to the app to sign in; **Close** (Esc) closes Quick Entry.
 - With VoiceOver, Quick Entry reads as a window named "Quick Entry"; every chip says what it is set to.
 
@@ -79,5 +80,6 @@ Drückst du die Tasten in einer beliebigen App, öffnet sich die Schnelleingabe 
 - **Widerrufen:** Eine aus der Schnelleingabe gesicherte Aufgabe lässt sich im Dayline-Fenster widerrufen wie eine dort hinzugefügte: Bearbeiten › „Aufgabe hinzufügen“ widerrufen (⌘Z). Wiederholen (⇧⌘Z) fügt sie wieder hinzu. Sind mehrere Fenster offen, hat das aktive (oder das nächste, zu dem du wechselst) sie in seinem Verlauf.
 - **Esc** schließt die Schnelleingabe. Hast du etwas getippt, fragt Dayline zuerst, ob es verworfen werden soll.
 - Schlägt das Sichern fehl, bleibt die Schnelleingabe offen, behält deinen Text und sagt, warum. Zeilenschalter versucht es noch einmal.
+- Wird Dayline unerwartet beendet, ist dein getippter Text beim nächsten Öffnen der Schnelleingabe noch da, bis auf das, was du in der letzten halben Sekunde getippt hast. Eine schon gesicherte Aufgabe wird nicht noch einmal angeboten, auch wenn du sie inzwischen umbenannt, verschoben oder gelöscht hast.
 - Bist du nicht angemeldet, sagt die Schnelleingabe „Melde dich zuerst bei Dayline an“. **Dayline öffnen** (Zeilenschalter) bringt dich zur App, um dich anzumelden; **Schließen** (Esc) schließt die Schnelleingabe.
 - Mit VoiceOver heißt das Fenster „Schnelleingabe“; jeder Chip sagt, worauf er steht.

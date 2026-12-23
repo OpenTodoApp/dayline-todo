@@ -280,6 +280,177 @@ struct TaskDetailNoteDraftTests {
         #expect(detail.noteConflict == nil)
     }
 
+    // MARK: Typing that is taken back
+
+    @Test("Typing taken back after the note changed elsewhere: leaving the field keeps the revision and shows it")
+    func takenBack() async throws {
+        let repository = makeRepository()
+        let (lists, run) = makeLists(repository)
+        defer { run.cancel() }
+        let (detail, detailRun) = try await openWithBothEdits(repository, lists)
+        defer { detailRun.cancel() }
+        #expect(detail.noteConflict != nil)
+
+        // Deleted again, undone in the field, or a composition that was cancelled: the text
+        // is the one the edit started from, not a wish to have it back.
+        detail.notesDraft = Self.start
+        #expect(detail.noteConflict == nil)
+        await detail.commitNotes()
+        #expect(await repository.task("note")?.notes == Self.theirs)
+        #expect(lists.undo.toast == nil)
+        #expect(detail.notesDraft == Self.theirs)
+        #expect(detail.noteConflict == nil)
+        #expect(lists.noteDrafts.draft(of: "note") == nil)
+
+        // The next edit is one of the revision: saved as usual, and Undo brings it back.
+        let next = Self.theirs + "\nAnd the basil."
+        detail.notesDraft = next
+        #expect(detail.noteConflict == nil)
+        await detail.commitNotes()
+        #expect(await repository.task("note")?.notes == next)
+        await lists.undo.undo()
+        #expect(await repository.task("note")?.notes == Self.theirs)
+    }
+
+    @Test("Text typed into an empty note and deleted again does not clear a note added elsewhere")
+    func takenBackInEmptyNote() async throws {
+        let repository = makeRepository()
+        try await otherDeviceSaves(nil, in: repository)
+        let (lists, run) = makeLists(repository)
+        defer { run.cancel() }
+        let (detail, detailRun) = await open("note", lists)
+        defer { detailRun.cancel() }
+        #expect(detail.notesDraft == "")
+
+        detail.notesDraft = "Buy a hose"
+        try await otherDeviceSaves(Self.theirs, in: repository)
+        #expect(await eventually { detail.noteConflict != nil })
+        detail.notesDraft = ""
+        await detail.commitNotes()
+        #expect(await repository.task("note")?.notes == Self.theirs)
+        #expect(detail.notesDraft == Self.theirs)
+    }
+
+    @Test("Any other text is still an edit: a cleared note and an older version wait for the user's choice")
+    func deliberateEdits() async throws {
+        let repository = makeRepository()
+        let (lists, run) = makeLists(repository)
+        defer { run.cancel() }
+        let (detail, detailRun) = await open("note", lists)
+        defer { detailRun.cancel() }
+        // This device's saved note is what the next edit starts from.
+        detail.notesDraft = Self.mine
+        await detail.commitNotes()
+        detail.notesDraft = Self.mine + "\n- [ ] Stakes"
+        try await otherDeviceSaves(Self.theirs, in: repository)
+        #expect(await eventually { detail.noteConflict != nil })
+
+        for draft in ["", Self.start] {
+            detail.notesDraft = draft
+            await detail.commitNotes()
+            #expect(await repository.task("note")?.notes == Self.theirs)
+            #expect(detail.noteConflict?.draft == draft)
+            #expect(detail.noteConflict?.storedNotes == Self.theirs)
+        }
+        let conflict = try #require(detail.noteConflict)
+        await detail.resolveNoteConflict(conflict, keeping: .draft)
+        #expect(await repository.task("note")?.notes == Self.start)
+    }
+
+    @Test("Undo while typing on, then the typing is taken back: the undone save does not return")
+    func takenBackAfterUndo() async throws {
+        let repository = makeRepository()
+        let (lists, run) = makeLists(repository)
+        defer { run.cancel() }
+        let (detail, detailRun) = await open("note", lists)
+        defer { detailRun.cancel() }
+        detail.notesDraft = Self.mine
+        await detail.commitNotes()
+        detail.notesDraft = Self.mine + "\n- [ ] Stakes"
+        await lists.undo.undo()
+        #expect(await eventually { detail.noteConflict?.storedNotes == Self.start })
+
+        detail.notesDraft = Self.mine
+        await detail.commitNotes()
+        #expect(await repository.task("note")?.notes == Self.start)
+        #expect(detail.notesDraft == Self.start)
+    }
+
+    @Test("Typing taken back while it is being saved is an edit of the saved note, and is saved too")
+    func takenBackDuringSave() async throws {
+        let base = makeRepository()
+        let gate = WriteGate()
+        let repository = FailingWritesRepository(
+            base: base, beforeWrite: { _ in await gate.pass() }, fails: { _ in false })
+        let lists = TaskLists(
+            repository: repository, toastDuration: .seconds(60), now: { Self.now },
+            calendar: Fixtures.referenceCalendar)
+        let (detail, detailRun) = await open("note", lists)
+        defer { detailRun.cancel() }
+        detail.notesDraft = Self.mine
+        let saving = Task { await detail.commitNotes() }
+        await gate.reached()
+        detail.notesDraft = Self.start
+        await gate.open()
+        await saving.value
+
+        #expect(await eventually { detail.task?.notes == Self.mine })
+        #expect(detail.notesDraft == Self.start)
+        #expect(detail.noteConflict == nil)
+        await detail.commitNotes()
+        #expect(await base.task("note")?.notes == Self.start)
+        #expect(detail.notesDraft == Self.start)
+    }
+
+    @Test("A kept draft that is taken back after reopening the task leaves the revision and is kept no longer")
+    func takenBackAfterReopening() async throws {
+        let repository = makeRepository()
+        let (lists, run) = makeLists(repository)
+        defer { run.cancel() }
+        let (detail, detailRun) = try await openWithBothEdits(repository, lists)
+        await detail.commitNotes()
+        detailRun.cancel()
+        await detailRun.value
+
+        // Another task is selected right after the typing was taken back.
+        let (again, againRun) = await open("note", lists)
+        #expect(again.noteConflict?.draft == Self.mine)
+        again.notesDraft = Self.start
+        again.leave()
+        againRun.cancel()
+        await againRun.value
+        #expect(await eventually { lists.noteDrafts.draft(of: "note") == nil })
+        #expect(await repository.task("note")?.notes == Self.theirs)
+
+        let (last, lastRun) = await open("note", lists)
+        defer { lastRun.cancel() }
+        #expect(last.notesDraft == Self.theirs)
+        #expect(last.noteConflict == nil)
+    }
+
+    @Test("A kept draft whose note is back at its starting text: once taken back, the next edit is saved unasked")
+    func takenBackHeldDraft() async throws {
+        let repository = makeRepository()
+        let (lists, run) = makeLists(repository)
+        defer { run.cancel() }
+        let (detail, detailRun) = try await openWithBothEdits(repository, lists)
+        await detail.commitNotes()
+        detailRun.cancel()
+        await detailRun.value
+        try await otherDeviceSaves(Self.start, in: repository)
+
+        let (again, againRun) = await open("note", lists)
+        defer { againRun.cancel() }
+        #expect(again.noteConflict?.draft == Self.mine)
+        #expect(again.noteConflict?.storedNotes == Self.start)
+        again.notesDraft = Self.start
+        await again.commitNotes()
+        again.notesDraft = Self.mine
+        #expect(again.noteConflict == nil)
+        await again.commitNotes()
+        #expect(await repository.task("note")?.notes == Self.mine)
+    }
+
     // MARK: A note that becomes read-only
 
     @Test("A note that becomes a document during editing: the draft can be copied, the document is untouched")

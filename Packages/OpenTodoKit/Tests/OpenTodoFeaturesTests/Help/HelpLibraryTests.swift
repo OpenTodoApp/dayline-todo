@@ -204,6 +204,21 @@ struct HelpLibraryTests {
         #expect(results.first?.id == expected, "\(query): \(results.map(\.id))")
     }
 
+    @Test(
+        "The passphrase leads to privacy and sign-in help",
+        arguments: [
+            (HelpLanguage.english, "passphrase"), (.german, "passphrase"), (.simplifiedChinese, "密码短语"),
+            (.spanish, "frase de contraseña"), (.french, "phrase secrète"), (.italian, "passphrase"),
+            (.brazilianPortuguese, "frase-senha"), (.japanese, "パスフレーズ"), (.korean, "암호 문구"),
+            (.traditionalChinese, "密語"), (.arabic, "عبارة المرور"), (.hindi, "पासफ़्रेज़"),
+            (.russian, "парольная фраза"), (.turkish, "parola ifadesi"), (.dutch, "wachtwoordzin"),
+            (.polish, "fraza hasła"),
+        ])
+    func passphrase(_ language: HelpLanguage, _ query: String) throws {
+        let results = try HelpLibrary.bundled(language).search(query)
+        #expect(Set(results.prefix(2).map(\.id)) == ["privacy", "fix-sign-in"], "\(results.map(\.id))")
+    }
+
     @Test("Every word must match; a blank or unknown query finds nothing")
     func searchEdges() throws {
         let library = try HelpLibrary.bundled(.english)

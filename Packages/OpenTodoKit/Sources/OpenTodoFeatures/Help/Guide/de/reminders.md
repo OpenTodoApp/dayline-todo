@@ -4,6 +4,8 @@
 
 Dayline zeigt die Erinnerungen deiner Aufgaben als Mitteilungen. Auf dem iPhone kann es dich auch an einem Ort erinnern. Beides ist aus, bis du es einschaltest.
 
+Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, sendet Dayline keine Erinnerungen und zeigt keine Zahl auf dem App-Symbol, auch nicht nach dem Entsperren. Gespeicherte Erinnerungen siehst du in der Aufgabe, kannst sie in Dayline aber nicht hinzufügen, ändern oder entfernen. Verwende dafür die OpenTodo-Web-App. Ändere dort auch das Datum oder die Deadline einer Aufgabe, wenn sich dadurch eine Erinnerung verschieben würde, denn Dayline speichert diese Änderung nicht.
+
 ## Zu einer Uhrzeit
 
 1. Lege die Erinnerung in der OpenTodo-Web-App an. Dayline zeigt sie, kann Erinnerungen mit Uhrzeit aber nicht anlegen oder ändern.

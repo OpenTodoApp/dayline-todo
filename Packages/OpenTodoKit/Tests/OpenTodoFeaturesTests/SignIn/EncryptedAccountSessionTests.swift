@@ -162,12 +162,12 @@ struct EncryptedAccountSessionTests {
     }
 
     /// A store with one planned private title change, as the sync planner leaves it.
-    private func plannedStore(user: String? = "u") async throws -> (SQLiteLocalStore, SyncRequest) {
+    private func plannedStore(user: String? = "u", at url: URL? = nil) async throws -> (SQLiteLocalStore, SyncRequest) {
         let op = SyncOp(
             id: "op-title", entity: "task", entityId: "t1", field: "title",
             value: .string("Private dentist visit"), ts: 1, device: "d")
         let request = SyncRequest(device: "d", cursor: 9, ops: [op])
-        let store = try SQLiteLocalStore.inMemory()
+        let store = try url.map { try SQLiteLocalStore(fileURL: $0) } ?? SQLiteLocalStore.inMemory()
         try await store.write { tx in
             try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9))
             if let user { try tx.setSyncMetadata(Data(user.utf8), for: "account_user_id") }
@@ -246,6 +246,104 @@ struct EncryptedAccountSessionTests {
         for body in sent.compactMap(\.body).map({ String(decoding: $0, as: UTF8.self) }) {
             #expect(body.contains("enc:v1:"))
             #expect(!body.contains("Private dentist visit"))
+        }
+    }
+
+    @Test("A reminder queued before encryption keeps both edits and reports an unsupported change")
+    func previouslyQueuedReminder() async throws {
+        let (store, title) = try await plannedStore()
+        let reminder = SyncOp(
+            id: "op-reminder", entity: "reminder", entityId: "r1", field: "task_id",
+            value: .string("t1"), ts: 2, device: "d")
+        try await store.write { tx in
+            _ = try tx.insertPendingOp(
+                PendingOp(
+                    id: OpID(reminder.id), entity: .reminder("r1"), field: reminder.field,
+                    value: try JSONEncoder().encode(reminder.value), ts: reminder.ts,
+                    device: reminder.device, createdAt: Date()))
+            try tx.markOpsSent([OpID(reminder.id)])
+        }
+        let request = SyncRequest(device: "d", cursor: 9, ops: title.ops + [reminder])
+        let pending = try await store.pendingOps(.all, limit: nil)
+        let (_, gate) = try openSession(store)
+        try await #require(gate.unlocking).unlock(recovery)
+        for _ in 0..<2 {
+            await #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
+                _ = try await gate.exchange(request)
+            }
+            #expect(gate.currentStatus == .transferPaused(.unsupportedWrite))
+            #expect(try await store.pendingOps(.all, limit: nil) == pending)
+            #expect(wire.requests(to: "/api/v1/sync").isEmpty)
+        }
+    }
+
+    @Test("An unsupported older edit still lets the account receive every page without sending part of a command")
+    func pullWithOlderChanges() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let folder = root.appendingPathComponent(owner.rawValue)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let url = folder.appendingPathComponent("store.sqlite")
+        let (ordinary, _) = try await plannedStore(at: url)
+        let pending = try await ordinary.write { tx in
+            _ = try tx.enqueue(
+                [
+                    LocalOp(entity: .task("t1"), field: "due", value: JSONCoding.encode(["date": "2032-03-15"])),
+                    LocalOp(entity: .reminder("r1"), field: "fire_at", value: JSONCoding.encode(1_962_960_000_000)),
+                ], commandID: "move-both", now: Date())
+            _ = try tx.enqueue(
+                [LocalOp(entity: UserPreferences.entity, field: "today_assignees", value: JSONCoding.encode("all"))],
+                commandID: nil, now: Date())
+            return try tx.pendingOps(.all, limit: nil)
+        }
+        try #require(pending.count == 4)
+        try ordinary.closeForUpgrade()
+        var localKey: Data?
+        func openStore(upgrade: Bool) throws -> SQLiteLocalStore {
+            try SQLiteLocalStore.sealed(
+                at: url, accountID: owner.rawValue, server: liveServer.url, expectedUser: "u", upgradeAccount: upgrade,
+                loadKey: { localKey }, saveKey: { localKey = $0 })
+        }
+        let database = try openStore(upgrade: true)
+        try #require(try await database.pendingOps(.all, limit: nil) == pending)
+        let (repository, session) = try openSession(database)
+        try await #require(session.unlocking).unlock(recovery)
+        wire.on(
+            Self.sync,
+            Answer.json(
+                200,
+                """
+                {"applied":0,"cursor":10,"hasMore":true,"serverTime":100,"ops":[
+                {"id":"a","entity":"task","entityId":"t1","field":"priority","value":2,"device":"other","ts":3}]}
+                """),
+            Answer.json(
+                200,
+                """
+                {"applied":0,"cursor":11,"serverTime":101,"ops":[
+                {"id":"b","entity":"task","entityId":"t1","field":"priority","value":3,"device":"other","ts":4}]}
+                """))
+        let report = await repository.syncEngine.sync()
+        #expect(report.outcome == .transferPaused)
+        #expect(report.opsSent == 0 && report.opsAcknowledged == 0)
+        #expect(report.opsPulled == 2)
+        #expect(session.currentStatus == .transferPaused(.unsupportedWrite))
+        #expect(session.reviewableEdit == nil)
+        let exchanges = try sentExchanges(withholding: "Private dentist visit", "2032-03-15", "today_assignees")
+        #expect(exchanges.map(\.cursor) == [9, 10])
+        #expect(exchanges.allSatisfy { $0.ops.isEmpty })
+        #expect(try await database.syncCheckpoint().cursor == 11)
+        let received = try await database.read { try $0.fieldRegister(.task("t1"), field: "priority") }
+        #expect(received?.value == JSONCoding.encode(3))
+        // Replanning counts as another attempt, even before the transport accepts a batch.
+        let after = try await database.pendingOps(.all, limit: nil)
+        #expect(after.count == pending.count)
+        let reopened = try openStore(upgrade: false)
+        #expect(try await reopened.pendingOps(.all, limit: nil) == after)
+        #expect(try await reopened.syncCheckpoint().cursor == 11)
+        #expect(try Data(contentsOf: url).range(of: Data("Private dentist visit".utf8)) == nil)
+        for (var before, kept) in zip(pending, after) {
+            before.attempts = kept.attempts
+            #expect(before == kept)
         }
     }
 
@@ -671,6 +769,328 @@ struct EncryptedAccountSessionTests {
         }
     }
 
+    // MARK: - Shared edits approved before a server restore
+
+    private struct SentExchange {
+        let cursor: Int
+        let ops: [[String: Any]]
+    }
+
+    /// Every exchange so far, in order. None of them may name one of `texts` in plaintext.
+    private func sentExchanges(withholding texts: String...) throws -> [SentExchange] {
+        var sent: [SentExchange] = []
+        for request in wire.requests(to: Self.sync) {
+            let body = try #require(request.body)
+            let text = String(decoding: body, as: UTF8.self)
+            for secret in texts { #expect(!text.contains(secret)) }
+            let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+            let cursor = try #require(json["cursor"] as? Int)
+            let ops = try #require(json["ops"] as? [[String: Any]])
+            sent.append(SentExchange(cursor: cursor, ops: ops))
+        }
+        return sent
+    }
+
+    /// An empty page of the restored server. Without `owner` it lists no memberships.
+    private func restoredPage(applied: Int = 0, cursor: Int, owner: String?) -> ScriptedTransport.Handler {
+        let listed = owner.map { #","memberships":[{"projectId":"s","role":"editor","ownerId":"\#($0)"}]"# } ?? ""
+        return Answer.json(
+            200,
+            #"{"applied":\#(applied),"cursor":\#(cursor),"serverTime":100,"ops":[],"generation":"new"\#(listed)}"#)
+    }
+
+    /// Queues `text` as an approved edit of the shared task `t1`, whose confirmed title is
+    /// "Shared" and note "Agreed", and behind it a private edit of `p1`. Returns the shared one.
+    private func queueApprovedEdit(
+        of field: TaskField, _ text: String, personal title: String, in database: SQLiteLocalStore,
+        account: SharedIntentAccount
+    ) async throws -> PendingOp {
+        try await database.write { tx -> PendingOp in
+            try tx.setSyncCheckpoint(SyncCheckpoint(deviceID: "d", cursor: 9, generation: "original"))
+            try tx.setSyncMetadata(Data("u".utf8), for: "account_user_id")
+            try tx.setSyncMetadata(JSONCoding.encode(["s"]), for: "shared_projects")
+            let membership = ProjectMembership(projectID: "s", role: .editor, ownerID: "creator")
+            try tx.setSyncMetadata(JSONCoding.encode([membership]), for: "memberships")
+            try tx.upsertTask(
+                TaskItem(
+                    id: "t1", title: field == .title ? text : "Shared", notes: field == .description ? text : "Agreed",
+                    projectID: "s", createdAt: Date(timeIntervalSince1970: 1)))
+            let confirmed: [(task: TaskID, field: String, value: JSONValue)] = [
+                ("t1", "project_id", .string("s")), ("t1", "title", .string("Shared")),
+                ("t1", "description", .string("Agreed")), ("t1", "created_at", .number(1_000)),
+                ("p1", "project_id", .null),
+            ]
+            for entry in confirmed {
+                try tx.writeFieldRegister(
+                    FieldRegister(
+                        entity: .task(entry.task), field: entry.field, value: JSONCoding.encode(entry.value),
+                        ts: 1, device: "remote"))
+            }
+            let date = Date()
+            let edits = try tx.enqueue(
+                [LocalOp(entity: .task("t1"), field: field.rawValue, value: JSONCoding.encode(text))],
+                commandID: "shared-edit", now: date)
+            try SharedIntentLedger.record(edits.map(\.id), in: "s", origin: .shared, account: account, at: date, tx: tx)
+            _ = try tx.enqueue(
+                [LocalOp(entity: .task("p1"), field: "title", value: JSONCoding.encode(title))],
+                commandID: "private-edit", now: date)
+            return try #require(edits.first)
+        }
+    }
+
+    /// Queues `text` as an approved note of `t1` behind the title edit of
+    /// ``queueApprovedEdit(of:_:personal:in:account:)``.
+    private func queueApprovedNote(
+        _ text: String, commandID: CommandID, in database: SQLiteLocalStore, account: SharedIntentAccount
+    ) async throws -> PendingOp {
+        try await database.write { tx -> PendingOp in
+            var task = try #require(try tx.task("t1"))
+            task.notes = text
+            try tx.upsertTask(task)
+            let date = Date()
+            let edits = try tx.enqueue(
+                [LocalOp(entity: .task("t1"), field: "description", value: JSONCoding.encode(text))],
+                commandID: commandID, now: date)
+            try SharedIntentLedger.record(edits.map(\.id), in: "s", origin: .shared, account: account, at: date, tx: tx)
+            return try #require(edits.first)
+        }
+    }
+
+    /// The edits wait in order, exactly as the user wrote them and alone on `t1`, and all that
+    /// is left of their approvals is one revoked record each.
+    private func expectWaitingUnapproved(
+        _ edits: PendingOp..., in database: SQLiteLocalStore, account: SharedIntentAccount
+    ) async throws {
+        let queued = try await database.pendingOps(.all, limit: nil).filter { $0.entity == .task("t1") }
+        try #require(queued.map(\.id) == edits.map(\.id))
+        let row = try #require(try await database.task("t1"))
+        for (waiting, edit) in zip(queued, edits) {
+            #expect(waiting.register == edit.register)
+            #expect(waiting.commandID == edit.commandID)
+            #expect(waiting.status == .pending)
+            let field = try #require(TaskField(rawValue: edit.field))
+            #expect(field.value(of: row) == edit.value)
+        }
+        let intents = try await database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+        try #require(intents.count == edits.count)
+        #expect(Set(intents.map(\.opID)) == Set(edits.map(\.id.rawValue)))
+        #expect(intents.allSatisfy { $0.revokedAt != nil })
+    }
+
+    @Test(
+        "A server restore revokes the approval of a shared edit, which only an explicit discard then removes",
+        arguments: [TaskField.title, .description])
+    func restoredApproval(_ field: TaskField) async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let text = "Approved before the restore"
+        let personal = "Private dentist visit"
+        let edit = try await queueApprovedEdit(
+            of: field, text, personal: personal, in: database, account: session.intentAccount)
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        // The project, its owner and the role are the ones the edit was approved for.
+        wire.on(
+            Self.sync, restoredPage(cursor: 1, owner: "creator"), restoredPage(cursor: 2, owner: "creator"))
+
+        // The answer naming the new generation offers nothing yet: the same run pulls again,
+        // from zero. A retry pulls once more, and neither stands in for the lost approval.
+        var offers: [UUID] = []
+        for cursors in [[9, 0], [9, 0, 2]] {
+            let report = await repository.syncEngine.sync()
+            #expect(report.outcome == .transferPaused)
+            #expect(report.opsSent == 0)
+            let sent = try sentExchanges(withholding: text, personal)
+            #expect(sent.map(\.cursor) == cursors)
+            #expect(sent.allSatisfy { $0.ops.isEmpty })
+            try await expectWaitingUnapproved(edit, in: database, account: session.intentAccount)
+            let offer = try #require(session.reviewableEdit)
+            #expect(offer.proposal.isRevokedShared)
+            #expect(offer.proposal.isTitle == (field == .title))
+            #expect(offer.proposal.taskID == "t1")
+            offers.append(offer.id)
+        }
+
+        let superseded = try await transport.discardBlockedEdit(offers[0])
+        #expect(!superseded)
+        try await expectWaitingUnapproved(edit, in: database, account: session.intentAccount)
+        try #require(try await transport.discardBlockedEdit(offers[1]))
+        #expect(session.reviewableEdit == nil)
+        let row = try #require(try await database.task("t1"))
+        #expect(row.title == "Shared")
+        #expect(row.notes == "Agreed")
+        #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        let left = try await database.pendingOps(.all, limit: nil)
+        #expect(left.allSatisfy { $0.entity == .task("p1") })
+        #expect(left.contains { $0.commandID == "private-edit" })
+        #expect(wire.requests(to: Self.sync).count == 3, "Discarding sends nothing")
+
+        // The private edit and the register the restore queued again, both held back until now.
+        wire.on(Self.sync, restoredPage(applied: 2, cursor: 3, owner: "creator"))
+        let resumed = await repository.syncEngine.sync()
+        #expect(resumed.outcome == .completed)
+        #expect(resumed.opsSent == 2)
+        #expect(session.currentStatus == .unlocked)
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        let sent = try sentExchanges(withholding: text, personal)
+        try #require(sent.count == 4)
+        #expect(sent[3].ops.allSatisfy { $0["entityId"] as? String == "p1" })
+        let sealed = try #require(sent[3].ops.first { $0["field"] as? String == "title" })
+        #expect((sealed["value"] as? String)?.hasPrefix("enc:v1:") == true)
+        #expect(try await database.task("t1") == row)
+    }
+
+    @Test(
+        "After a server restore no discard is offered unless a new answer lists the project with the same owner",
+        arguments: ["unlisted", "transferred"])
+    func restoredWithoutEvidence(_ scenario: String) async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let text = "Approved before the restore"
+        let personal = "Private dentist visit"
+        let edit = try await queueApprovedEdit(
+            of: .title, text, personal: personal, in: database, account: session.intentAccount)
+        try await #require(session.unlocking).unlock(recovery)
+        // The restoring answer still agrees with the approval; only the one after it does not.
+        wire.on(
+            Self.sync, restoredPage(cursor: 1, owner: "creator"),
+            restoredPage(cursor: 2, owner: scenario == "transferred" ? "successor" : nil))
+        let report = await repository.syncEngine.sync()
+        #expect(report.outcome != .completed)
+        #expect(report.opsSent == 0)
+        #expect(session.reviewableEdit == nil)
+        let sent = try sentExchanges(withholding: text, personal)
+        #expect(sent.map(\.cursor) == [9, 0])
+        #expect(sent.allSatisfy { $0.ops.isEmpty })
+        try await expectWaitingUnapproved(edit, in: database, account: session.intentAccount)
+    }
+
+    @Test("After a server restore two edits of one shared task are discarded one at a time, each on its own review")
+    func restoredWithTwoEdits() async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let title = "Shared title before restore"
+        let note = "Local shared note"
+        let personal = "Private title"
+        let first = try await queueApprovedEdit(of: .title, title, personal: personal, in: database, account: account)
+        let second = try await queueApprovedNote(note, commandID: "second-edit", in: database, account: account)
+        let transport = try #require(session.unlocking)
+        try await transport.unlock(recovery)
+        wire.on(
+            Self.sync, restoredPage(cursor: 1, owner: "creator"), restoredPage(cursor: 2, owner: "creator"))
+
+        // Only the edit queued first is offered, and a retry offers it anew.
+        var offers: [UUID] = []
+        for cursors in [[9, 0], [9, 0, 2]] {
+            let result = await repository.syncEngine.sync()
+            #expect(result.outcome == .transferPaused)
+            #expect(result.opsSent == 0)
+            let requests = try sentExchanges(withholding: title, note, personal)
+            #expect(requests.map(\.cursor) == cursors)
+            #expect(requests.allSatisfy { $0.ops.isEmpty })
+            try await expectWaitingUnapproved(first, second, in: database, account: account)
+            let offer = try #require(session.reviewableEdit)
+            #expect(offer.proposal.isRevokedShared)
+            #expect(offer.proposal.isTitle)
+            #expect(offer.proposal.taskID == "t1")
+            offers.append(offer.id)
+        }
+        let superseded = try await transport.discardBlockedEdit(offers[0])
+        #expect(!superseded)
+        try await expectWaitingUnapproved(first, second, in: database, account: account)
+
+        // Confirming the title removes that edit and its record. All others stay as they were.
+        let queued = try await database.pendingOps(.all, limit: nil)
+        let intents = try await database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+        try #require(try await transport.discardBlockedEdit(offers[1]))
+        #expect(session.reviewableEdit == nil)
+        let kept = try await database.pendingOps(.all, limit: nil)
+        #expect(kept == queued.filter { $0.id != first.id })
+        #expect(kept.contains { $0.commandID == "private-edit" })
+        let keptIntents = try await database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+        #expect(keptIntents == intents.filter { $0.opID != first.id.rawValue })
+        let repeated = try await transport.discardBlockedEdit(offers[1])
+        #expect(!repeated, "One confirmation never reaches the next edit")
+        try await expectWaitingUnapproved(second, in: database, account: account)
+        #expect(try await database.task("t1")?.title == "Shared")
+        #expect(wire.requests(to: Self.sync).count == 3, "Discarding sends nothing")
+
+        // The note needs a new pull and a review of its own.
+        let pulled = await repository.syncEngine.sync()
+        #expect(pulled.outcome == .transferPaused)
+        #expect(pulled.opsSent == 0)
+        let pulls = try sentExchanges(withholding: title, note, personal)
+        #expect(pulls.map(\.cursor) == [9, 0, 2, 2])
+        #expect(pulls.allSatisfy { $0.ops.isEmpty })
+        let latest = try #require(session.reviewableEdit)
+        #expect(latest.proposal.isRevokedShared)
+        #expect(!latest.proposal.isTitle)
+        #expect(latest.proposal.taskID == "t1")
+        for stale in offers {
+            let discarded = try await transport.discardBlockedEdit(stale)
+            #expect(!discarded)
+        }
+        #expect(session.reviewableEdit?.id == latest.id)
+        try await expectWaitingUnapproved(second, in: database, account: account)
+        try #require(try await transport.discardBlockedEdit(latest.id))
+        #expect(session.reviewableEdit == nil)
+        let row = try #require(try await database.task("t1"))
+        #expect(row.title == "Shared")
+        #expect(row.notes == "Agreed")
+        #expect(row.projectID == "s")
+        #expect(try await database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        let left = try await database.pendingOps(.all, limit: nil)
+        #expect(left.map(\.id) == queued.filter { $0.entity == .task("p1") }.map(\.id))
+        #expect(wire.requests(to: Self.sync).count == 4, "Discarding sends nothing")
+
+        // Now the private edit goes out, sealed, with the register the restore queued again.
+        wire.on(Self.sync, restoredPage(applied: 2, cursor: 3, owner: "creator"))
+        let resumed = await repository.syncEngine.sync()
+        #expect(resumed.outcome == .completed)
+        #expect(resumed.opsSent == 2)
+        #expect(session.currentStatus == .unlocked)
+        #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+        let sent = try sentExchanges(withholding: title, note, personal)
+        try #require(sent.count == 5)
+        #expect(sent[4].ops.allSatisfy { $0["entityId"] as? String == "p1" })
+        let sealed = sent[4].ops.filter { ($0["value"] as? String)?.hasPrefix("enc:v1:") == true }
+        #expect(sealed.map { $0["field"] as? String } == ["title"])
+        #expect(try await database.task("t1") == row)
+        let stored = try #require(try await database.read { try $0.syncMetadata("memberships") })
+        let memberships = try JSONDecoder().decode([ProjectMembership].self, from: stored)
+        try #require(memberships.map(\.projectID) == ["s"])
+        #expect(memberships[0].ownerID == "creator")
+    }
+
+    @Test("Restoring a server never splits one command that edited two fields of a shared task for discard")
+    func restoredWithOneCommandForTwoFields() async throws {
+        let database = try SQLiteLocalStore.inMemory()
+        let (repository, session) = try openSession(database)
+        let account = session.intentAccount
+        let title = "Shared title before restore"
+        let note = "Local shared note"
+        let personal = "Private title"
+        let first = try await queueApprovedEdit(of: .title, title, personal: personal, in: database, account: account)
+        let command = try #require(first.commandID)
+        let second = try await queueApprovedNote(note, commandID: command, in: database, account: account)
+        try await #require(session.unlocking).unlock(recovery)
+        wire.on(
+            Self.sync, restoredPage(cursor: 1, owner: "creator"), restoredPage(cursor: 2, owner: "creator"))
+        for cursors in [[9, 0], [9, 0, 2]] {
+            let result = await repository.syncEngine.sync()
+            #expect(result.outcome == .transferPaused)
+            #expect(result.opsSent == 0)
+            #expect(session.reviewableEdit == nil)
+            let requests = try sentExchanges(withholding: title, note, personal)
+            #expect(requests.map(\.cursor) == cursors)
+            #expect(requests.allSatisfy { $0.ops.isEmpty })
+            try await expectWaitingUnapproved(first, second, in: database, account: account)
+            let pending = try await database.pendingOps(.all, limit: nil)
+            #expect(pending.contains { $0.commandID == "private-edit" })
+        }
+    }
+
     // MARK: - No fallback to plaintext
 
     @Test("The account screen stays covered until a verified session can show content")
@@ -917,12 +1337,42 @@ struct EncryptedAccountSessionLifecycleTests {
         #expect(session.contentExposure == .allowed)
         login.account.encryptionEnabled = true
         session.gate.onSignedIn?(login)
+        #expect(session.isAccountDataPending)
+        #expect(session.gate.isOpeningDatabase)
+        await session.waitUntilOpened()
+        #expect(!session.gate.isOpeningDatabase)
+        #expect(session.repository != nil)
         #expect(await eventually { session.repository != nil && !session.isInTransition })
         #expect(session.account?.id == id)
         #expect(opened == [false, true])
         #expect(published == [.restricted])
         #expect(session.contentExposure == .restricted)
         #expect(!session.contentExposure.showsAccountContent(at: nil))
+    }
+
+    @Test("Sign-out during an encryption upgrade prevents the queued open")
+    func signOutDuringUpgrade() async throws {
+        defer { cleanUp() }
+        let manager = fixture.manager()
+        var login = signInResult(access: nil, userID: "u")
+        login.account.encryptionEnabled = false
+        _ = manager.store(login)
+        var opens = 0
+        let session = session(manager) { _, _, _ in
+            opens += 1
+            return OpenedRepository(repository: FixtureRepository(projects: [], tasks: []))
+        }
+        login.account.encryptionEnabled = true
+        session.gate.onSignedIn?(login)
+        #expect(session.gate.isOpeningDatabase)
+        session.gate.requestSignOut(unsentChangeCount: 0)
+        session.gate.confirmSignOut()
+        #expect(await eventually { !session.isInTransition })
+        #expect(opens == 1)
+        #expect(session.account == nil)
+        #expect(session.repository == nil)
+        #expect(!session.gate.isOpeningDatabase)
+        #expect(!session.isAccountDataPending)
     }
 
     @Test("Reauthentication removes pinned project names before the encrypted database opens, even if it fails")
@@ -949,6 +1399,11 @@ struct EncryptedAccountSessionLifecycleTests {
         }
         login.account.encryptionEnabled = true
         session.gate.onSignedIn?(login)
+        #expect(session.isAccountDataPending)
+        #expect(session.gate.isOpeningDatabase)
+        await session.waitUntilOpened()
+        #expect(!session.gate.isOpeningDatabase)
+        #expect(session.databaseUnavailable != nil)
         #expect(await eventually { session.databaseUnavailable != nil && !session.isInTransition })
         #expect(try file.load()?.range(of: name) == nil)
     }

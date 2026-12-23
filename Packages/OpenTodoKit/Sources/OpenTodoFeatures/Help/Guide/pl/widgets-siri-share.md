@@ -4,6 +4,8 @@
 
 Sprawdzaj listę **Dzisiaj** bez otwierania Dayline i dodawaj zadania, gdziekolwiek jesteś.
 
+Jeśli Twoje konto używa szyfrowania end-to-end, widżety, udostępnianie, **Dodaj zadanie** i **Ukończ zadanie** nie działają z jego zadaniami, nawet po odblokowaniu konta. Wcześniejsze otwarcie Dayline tego nie zmienia. Szybki wpis na Macu też jest niedostępny. Dodawaj zadania w samym Dayline.
+
 ## Widżet Dzisiaj
 
 Dodaj widżet **Dzisiaj** do ekranu początkowego, a na Macu do biurka lub centrum powiadomień. Zaznacz kółko, aby ukończyć zadanie, i zaznacz je ponownie, aby to cofnąć, dopóki zadanie jest jeszcze na liście. Zmiana zostaje wysłana przy następnym uruchomieniu Dayline. Powtarzające się zadania mają symbol powtarzania i są kończone w aplikacji.

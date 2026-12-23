@@ -1,4 +1,4 @@
-<!-- keywords: znajdź, filtr, wyszukaj, spotlight, wyszukiwanie offline -->
+<!-- keywords: znajdź, filtr, wyszukaj, spotlight, wyszukiwanie offline, zaszyfrowane notatki -->
 
 # Znajdź zadanie lub projekt
 
@@ -13,11 +13,11 @@ Zaznacz wynik, aby go otworzyć. Na iPhonie ostatni wiersz zamienia wyszukiwaną
 
 ## Szukaj w systemie
 
-Twoje otwarte zadania pojawiają się też w Spotlight. Przesuń w dół na ekranie początkowym iPhone’a lub naciśnij `⌘Spacja` na Macu i wpisz część tytułu.
+Twoje otwarte zadania pojawiają się też w Spotlight. Przesuń w dół na ekranie początkowym iPhone’a lub naciśnij `⌘Spacja` na Macu i wpisz część tytułu. Zadania z zaszyfrowanych kont nigdy się tam nie pojawiają.
 
 ## Jeśli czegoś brakuje
 
 - Sprawdź, czy wybrany jest właściwy **Obszar roboczy**.
 - Usunięte zadania są na liście **Kosz**.
-- Tytułów i notatek zaszyfrowanych end-to-end nie da się tu odczytać.
+- Jeśli Twoje konto używa szyfrowania end-to-end, najpierw je odblokuj. Wyszukiwanie znajdzie wtedy także zaszyfrowane tytuły i notatki.
 - Zadanie dodane przed chwilą na innym urządzeniu pojawi się po następnej synchronizacji. Zobacz [Synchronizacja i praca offline](sync-and-offline.md).

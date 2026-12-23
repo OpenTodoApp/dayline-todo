@@ -26,6 +26,12 @@ struct EncryptedLoopbackTests {
         let child: String
         /// Present when the launcher has Node: a task sealed by standard WebCrypto.
         let web: Web?
+        /// When requested, the local server's bundled web app makes the competing edit.
+        let webUI: Bool?
+        /// When requested, the launcher restores a backup taken before the first sync.
+        let restore: Bool?
+        let lostProject: String?
+        let lostTask: String?
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
     }
@@ -109,6 +115,10 @@ struct EncryptedLoopbackTests {
                     || (request.operation == .createSharedTask(notes: "Shared note") && request.title == "Updated task"
                         && request.contentRevision.map(\.field) == ["deleted_at"] && request.sourceProjectID == nil)
             }
+            if request.operation == .editTaskText(notes: "Held shared note") {
+                return request.taskID == editedTask && request.sourceProjectID?.rawValue == destination
+                    && titles.contains(request.title)
+            }
             if case .editTaskText(notes: nil) = request.operation {
                 return request.taskID == editedTask && request.sourceProjectID?.rawValue == destination
                     && titles.contains(request.title)
@@ -188,6 +198,12 @@ struct EncryptedLoopbackTests {
             server: server, client: firstClient, user: fixture.user, confirmation: confirmation, directory: directory)
         let second = try await Device(
             server: server, client: secondClient, user: fixture.user, directory: directory, batchSize: 1)
+        if fixture.restore == true {
+            let repeating = try #require(fixture.web)
+            let request = SyncRequest(device: repeating.device, cursor: 0, ops: repeating.ops)
+            let result = try await secondClient.sync(request)
+            try #require(result.applied == repeating.ops.count && result.rejected.isEmpty)
+        }
         let title = "Synthetic private trip " + UUID().uuidString
         let note = "Synthetic private note " + UUID().uuidString
         let task = TaskItem(id: id, title: title, notes: note, createdAt: Date())
@@ -216,6 +232,15 @@ struct EncryptedLoopbackTests {
         }
         let body = String(decoding: try JSONEncoder().encode(raw.ops), as: UTF8.self)
         try #require(!body.contains(title) && !body.contains(note))
+        if fixture.restore == true {
+            try await checkRestore(
+                fixture, owner: client(fixture.ownerToken), member: first, fresh: second, raw: secondClient,
+                personal: task, approved: shared, file: file)
+            await first.session.close()
+            await second.session.close()
+            try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
+            return
+        }
         try await second.transport.unlock(
             .recovery("QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"))
         let pulled = await second.engine.sync()
@@ -307,7 +332,10 @@ struct EncryptedLoopbackTests {
                 server: config, transport: network, auth: OpenTodoTokenAuth(token: .init(fixture.firstToken))),
             user: fixture.user, directory: directory)
         let fresh = try await Device(server: server, client: secondClient, user: fixture.user, directory: directory)
-        try await checkRetryAndConflict(third, network: network, other: second, fresh: fresh, raw: secondClient)
+        try await checkRetryAndConflict(
+            third, network: network, other: second, fresh: fresh, raw: secondClient,
+            webUI: fixture.webUI == true ? file : nil)
+        try await checkUnsupportedChanges(third, peer: fresh)
         await third.session.close()
         await fresh.session.close()
         await first.session.close()
@@ -316,6 +344,210 @@ struct EncryptedLoopbackTests {
         try #require(second.session.currentStatus == .blocked(.closed))
         // The launcher distinguishes success from a skipped suite or a filter matching no tests.
         try Data("passed".utf8).write(to: file.appendingPathExtension("result"))
+    }
+
+    /// The launcher puts back a backup older than `personal` while an approved shared edit is
+    /// still queued. The new generation must revoke that approval and pull again from zero
+    /// without sending anything. Only after the explicit discard does the private task go out
+    /// again, sealed, and nothing the project owner can see ever changes.
+    private func checkRestore(
+        _ fixture: Fixture, owner: OpenTodoClient, member: Device, fresh: Device, raw: OpenTodoClient,
+        personal: TaskItem, approved: String, file: URL
+    ) async throws {
+        let lostProject = ProjectID(try #require(fixture.lostProject))
+        let lostTask = TaskID(try #require(fixture.lostTask))
+        let recurring = try #require(fixture.web)
+        let recurringID = TaskID(recurring.task)
+        let saved = try #require(try await member.database.task(recurringID))
+        try #require(saved.title == recurring.title && saved.serverFacts.recurrence == "every day")
+        try #require(try await member.database.task(lostTask)?.projectID == lostProject)
+        let shared = TaskID(fixture.sharedTask)
+        let account = member.session.intentAccount
+        try #require(try await member.database.task(personal.id)?.title == personal.title)
+        let original = try #require(try await member.database.task(shared))
+        try #require(original.title == "Shared original" && original.notes == "Original shared note")
+        let changes = TaskChanges(title: .init(old: original.title, new: approved))
+        let edit = try await member.repository.perform(.update(id: .generate(), taskID: shared, changes: changes))
+        let notes = TaskChanges(notes: .init(old: original.notes, new: "Held shared note"))
+        let noteEdit = try await member.repository.perform(.update(id: .generate(), taskID: shared, changes: notes))
+        let queued = try await member.database.pendingOps(.all, limit: nil)
+        try #require(queued.map(\.commandID) == [edit, noteEdit])
+        let approvals = try await member.database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+        try #require(Set(approvals.map(\.opID)) == Set(queued.map { $0.id.rawValue }))
+        try #require(approvals.allSatisfy { $0.revokedAt == nil })
+        let before = try #require(try await member.database.syncCheckpoint().generation)
+
+        try Data("ready".utf8).write(to: file.appendingPathExtension("restore"), options: .atomic)
+        let signal = file.appendingPathExtension("restored")
+        let deadline = ContinuousClock.now.advanced(by: .seconds(120))
+        while (try? Data(contentsOf: signal)) != Data("ready".utf8) {
+            try #require(ContinuousClock.now < deadline, "The launcher did not restore the server")
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        // The server itself must have gone back before Dayline contacts it again.
+        let restored = try await raw.sync(SyncRequest(device: UUID().uuidString, cursor: 0, ops: []))
+        try #require(!restored.generation.isEmpty && restored.generation != before)
+        try #require(!restored.hasMore && !restored.ops.contains { $0.entityId == personal.id.rawValue })
+        try #require(try await owner.task(id: shared).title == original.title)
+        let visible = try await serverOps(owner).map(\.id)
+
+        // The answer naming the new generation counts no pulled ops, so these are from zero.
+        let paused = await member.engine.sync()
+        try #require(paused.outcome == .transferPaused && paused.opsSent == 0 && paused.opsPulled > 0)
+        try #require(try await member.database.syncCheckpoint().generation == restored.generation)
+        try #require(try await serverOps(raw).map(\.id) == restored.ops.map(\.id))
+        let revoked = try await member.database.read { try SharedIntentLedger.intents(for: account, in: $0) }
+        try #require(
+            Set(revoked.map(\.opID)) == Set(approvals.map(\.opID)) && revoked.allSatisfy { $0.revokedAt != nil })
+        let waiting = try await member.database.pendingOps(.command(edit), limit: nil)
+        try #require(waiting.map(\.id) == [queued[0].id])
+        try #require(try await member.database.task(shared)?.title == approved)
+        // A task without access is purged. The private series must stay intact locally.
+        try #require(try await member.database.task(lostTask) == nil)
+        try #require(try await member.database.read { try $0.project(lostProject) } == nil)
+        try #require(try await member.database.task(recurringID) == saved)
+        let offered = try #require(member.session.reviewableEdit)
+        try #require(offered.proposal.isRevokedShared && offered.proposal.isTitle)
+        try #require(offered.proposal.taskID == shared)
+
+        try #require(try await member.transport.discardBlockedEdit(offered.id))
+        try #require(member.session.reviewableEdit == nil)
+        try #require(try await member.database.commandRecord(edit).outcome == .cancelled)
+        try #require(try await member.database.task(shared)?.title == original.title)
+        try #require(try await member.database.task(shared)?.notes == "Held shared note")
+        let remaining = try await member.database.pendingOps(.command(noteEdit), limit: nil)
+        try #require(remaining.map(\.id) == [queued[1].id])
+
+        let again = await member.engine.sync()
+        try #require(again.outcome == .transferPaused && again.opsSent == 0)
+        let noteReview = try #require(member.session.reviewableEdit)
+        try #require(noteReview.id != offered.id && noteReview.proposal.isRevokedShared && !noteReview.proposal.isTitle)
+        try #require(noteReview.proposal.taskID == shared)
+        let stale = try await member.transport.discardBlockedEdit(offered.id)
+        try #require(!stale)
+        try #require(try await member.transport.discardBlockedEdit(noteReview.id))
+        try #require(try await member.database.task(shared)?.notes == original.notes)
+        try #require(try await member.database.commandRecord(noteEdit).outcome == .cancelled)
+        try #require(try await serverOps(raw).map(\.id) == restored.ops.map(\.id))
+        try #require(try await member.database.read { try $0.syncMetadata(SharedIntentLedger.key) } == nil)
+        let replay = try await member.database.pendingOps(.all, limit: nil)
+        try #require(replay.contains { $0.entity == .task(personal.id) && $0.field == "title" })
+        let withheld = [fixture.sharedProject, fixture.sharedTask, fixture.tree, fixture.child]
+        try #require(!replay.contains { withheld.contains($0.entity.id) })
+        let excluded = [lostProject.rawValue, lostTask.rawValue, recurring.task]
+        try #require(!replay.contains { excluded.contains($0.entity.id) })
+
+        let resumed = await member.engine.sync()
+        try #require(resumed.outcome == .completed && resumed.opsSent == replay.count)
+        try #require(resumed.opsAcknowledged == replay.count)
+        try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        try #require(member.session.currentStatus == .unlocked)
+        // This replica never synced before the restore: it shows what the server now holds.
+        try await fresh.transport.unlock(
+            .recovery("QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"))
+        let copied = await fresh.engine.sync()
+        try #require(copied.outcome == .completed)
+        try #require(try await fresh.database.syncCheckpoint().generation == restored.generation)
+        let replica = try #require(try await fresh.database.task(personal.id))
+        try #require(replica.title == personal.title && replica.notes == personal.notes)
+        try #require(try await fresh.database.task(shared)?.title == original.title)
+        try #require(try await fresh.database.task(recurringID) == nil)
+        try #require(try await fresh.database.task(lostTask) == nil)
+
+        // An ordinary edit goes through again.
+        let next = "Edit after the restore " + UUID().uuidString
+        let later = TaskChanges(title: .init(old: personal.title, new: next))
+        try await member.repository.perform(.update(id: .generate(), taskID: personal.id, changes: later))
+        let sent = await member.engine.sync()
+        try #require(sent.outcome == .completed && sent.opsSent == 1)
+        try #require(try await member.database.pendingOps(.all, limit: nil).isEmpty)
+        let received = await fresh.engine.sync()
+        try #require(received.outcome == .completed)
+        try #require(try await fresh.database.task(personal.id)?.title == next)
+
+        let log = try await serverOps(raw)
+        let text = String(decoding: try JSONEncoder().encode(log), as: UTF8.self)
+        let note = try #require(personal.notes)
+        try #require(!log.contains { excluded.contains($0.entityId) })
+        try #require(try await member.database.task(recurringID) == saved)
+        for secret in [personal.title, note, next, approved, "Held shared note"] {
+            try #require(!text.contains(secret))
+        }
+        for (field, count) in [("title", 2), ("description", 1)] {
+            let values = log.filter { $0.entityId == personal.id.rawValue && $0.field == field }.map(\.value)
+            let sealed = values.filter { value in
+                guard case .string(let envelope) = value else { return false }
+                return envelope.hasPrefix("enc:v1:")
+            }
+            try #require(values.count == count && sealed.count == count)
+        }
+        try #require(try await serverOps(owner).map(\.id) == visible)
+        try #require(try await owner.task(id: shared).title == original.title)
+
+        // Simulate a preference already waiting when the second client enabled encryption.
+        // Its old queue must not prevent a later encrypted pull or be reported as sent.
+        let legacy = try await fresh.database.write { tx in
+            try tx.enqueue(
+                [LocalOp(entity: UserPreferences.entity, field: "today_assignees", value: JSONCoding.encode("all"))],
+                commandID: nil, now: Date())
+        }
+        try #require(legacy.count == 1)
+        let latest = "Received during pause " + UUID().uuidString
+        let update = TaskChanges(title: .init(old: next, new: latest))
+        try await member.repository.perform(.update(id: .generate(), taskID: personal.id, changes: update))
+        let uploaded = await member.engine.sync()
+        try #require(uploaded.outcome == .completed && uploaded.opsAcknowledged == 1)
+        let beforePause = try await serverOps(raw)
+        let blocked = await fresh.engine.sync()
+        try #require(blocked.outcome == .transferPaused && blocked.opsSent == 0 && blocked.opsPulled > 0)
+        try #require(fresh.session.currentStatus == .transferPaused(.unsupportedWrite))
+        try #require(try await fresh.database.task(personal.id)?.title == latest)
+        let kept = try await fresh.database.pendingOps(.all, limit: nil)
+        try #require(kept.map(\.id) == legacy.map(\.id) && kept.first?.value == legacy.first?.value)
+        try #require(try await serverOps(raw).map(\.id) == beforePause.map(\.id))
+        try #require(!String(decoding: try JSONEncoder().encode(beforePause), as: UTF8.self).contains(latest))
+
+    }
+
+    /// A rejected local change must not strand the next ordinary upload. The peer must
+    /// actually pull the following title after each refusal, including both preferences.
+    private func checkUnsupportedChanges(_ device: Device, peer: Device) async throws {
+        let task = TaskItem(
+            id: TaskID(UUID().uuidString.lowercased()), title: "Test edits " + UUID().uuidString, createdAt: Date())
+        try await device.repository.perform(.create(id: .generate(), task: task))
+        let created = await device.engine.sync()
+        try #require(created.outcome == .completed)
+        for step in 0..<4 {
+            let current = try #require(try await device.database.task(task.id))
+            let rule = try #require(RepeatRule.parse("every 2 weeks on friday"))
+            let change = try #require(
+                Command.setRepeat(current, to: rule, today: CalendarDay(year: 2026, month: 12, day: 23)))
+            do {
+                switch step {
+                case 0: try await device.repository.perform(change)
+                case 1: try await device.repository.setKeepsOpenSubtasks(true)
+                case 2: try await device.repository.setShowsOthersTasks(false)
+                default:
+                    try await device.repository.perform(.addLocationReminder(to: current, kind: .arrive, at: Date()))
+                }
+                Issue.record("An unsupported edit was accepted in step \(step)")
+            } catch let error as CommandError {
+                try #require(step == 0 || step == 3)
+                try #require(error == .unsupported(task.id, .encryptedValue))
+            } catch let error as StructureError {
+                try #require(step == 1 || step == 2)
+                try #require(error == .notAllowed)
+            }
+            try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+            let title = "After refusal " + UUID().uuidString
+            let changes = TaskChanges(title: .init(old: current.title, new: title))
+            try await device.repository.perform(.update(id: .generate(), taskID: task.id, changes: changes))
+            let upload = await device.engine.sync()
+            try #require(upload.outcome == .completed && upload.opsAcknowledged > 0)
+            let pull = await peer.engine.sync()
+            try #require(pull.outcome == .completed)
+            try #require(try await peer.database.task(task.id)?.title == title)
+        }
     }
 
     /// Every page of the server's raw log, without a decrypting transport.
@@ -371,11 +603,30 @@ struct EncryptedLoopbackTests {
         try #require(copy.title == web.revisedTitle && copy.notes == web.notes)
     }
 
+    @MainActor
+    private func checkOfflineCopy(_ repository: LiveRepository, taskID: TaskID, text: String) async throws {
+        let first = TaskLists(repository: repository).detailModel(taskID)
+        let second = TaskLists(repository: repository).detailModel(taskID)
+        let one = Task { await first.run() }
+        let two = Task { await second.run() }
+        defer {
+            one.cancel()
+            two.cancel()
+        }
+        try #require(await eventually { first.offlineNote?.text == text && second.offlineNote == first.offlineNote })
+        let copy = try #require(first.offlineNote)
+        try #require(first.unsavedNoteDraft == nil && first.noteConflict == nil)
+        await first.discardOfflineNote(copy)
+        try #require(await eventually { first.offlineNote == nil && second.offlineNote == nil })
+        try #require(!first.discardOfflineNoteFailed)
+    }
+
     /// The server stores an upload whose answer is lost. The retry must reuse the op IDs, so
     /// nothing is duplicated. Then an offline edit loses its title to a later remote edit,
-    /// while its notes, a field nobody else changed, survive. Everything stays sealed.
+    /// while independent changes survive. The web UI also writes the description when
+    /// converting it to a document. In that case the earlier note loses on the same field.
     private func checkRetryAndConflict(
-        _ device: Device, network: FlakyTransport, other: Device, fresh: Device, raw: OpenTodoClient
+        _ device: Device, network: FlakyTransport, other: Device, fresh: Device, raw: OpenTodoClient, webUI: URL?
     ) async throws {
         try await device.transport.unlock(.passphrase("Dayline cafe\u{301} 🔏"))
         let initial = await device.engine.sync()
@@ -408,40 +659,79 @@ struct EncryptedLoopbackTests {
         let loser = "Offline private title " + UUID().uuidString
         let offlineNote = "Offline private note " + UUID().uuidString
         let offlineChanges = TaskChanges(
-            title: .init(old: title, new: loser), notes: .init(old: note, new: offlineNote))
+            title: .init(old: title, new: loser), notes: .init(old: note, new: offlineNote),
+            priority: .init(old: 4, new: 2))
         try await device.repository.perform(.update(id: .generate(), taskID: id, changes: offlineChanges))
         let offline = await device.engine.sync()
         try #require(offline.outcome == .stopped(.offline) && network.refused > 0)
-        try #require(try await device.database.pendingOps(.sendable, limit: nil).count == 2)
+        let edits = try await device.database.pendingOps(.sendable, limit: nil)
+        try #require(edits.count == 3)
         // Keep the remote edit strictly later on the hybrid clock.
         try await Task.sleep(for: .milliseconds(50))
         let winner = "Remote winning title " + UUID().uuidString
-        let remoteChanges = TaskChanges(title: .init(old: title, new: winner))
-        try await other.repository.perform(.update(id: .generate(), taskID: id, changes: remoteChanges))
-        let remote = await other.engine.sync()
-        try #require(remote.outcome == .completed && remote.opsSent == 1)
+        if let webUI {
+            // Only synthetic task data crosses this barrier. Keep the device offline until
+            // the browser has seen the original note and received its upload response.
+            let edit = ["title": title, "note": note, "winner": winner, "offlineNote": offlineNote, "id": id.rawValue]
+            try JSONEncoder().encode(edit).write(to: webUI.appendingPathExtension("edit"), options: .atomic)
+            let deadline = ContinuousClock.now.advanced(by: .seconds(90))
+            while !FileManager.default.fileExists(atPath: webUI.appendingPathExtension("edited").path) {
+                try #require(ContinuousClock.now < deadline, "The web app did not finish its edit")
+                try await Task.sleep(for: .milliseconds(100))
+            }
+        } else {
+            let remoteChanges = TaskChanges(title: .init(old: title, new: winner))
+            try await other.repository.perform(.update(id: .generate(), taskID: id, changes: remoteChanges))
+            let remote = await other.engine.sync()
+            try #require(remote.outcome == .completed && remote.opsSent == 1)
+        }
         network.set(.online)
         let merged = await device.engine.sync()
-        try #require(merged.outcome == .completed && merged.opsSent == 2)
+        try #require(merged.outcome == .completed && merged.opsSent == 3)
         try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
         try #require(device.session.currentStatus == .unlocked && device.session.reviewableEdit == nil)
         let local = try #require(try await device.database.task(id))
-        try #require(local.title == winner && local.notes == offlineNote)
+        let expectedNote = webUI == nil ? offlineNote : note
+        try #require(local.title == winner && local.notes == expectedNote && local.priority == 2)
+        try #require(local.serverFacts.hasNoteDocument == (webUI != nil))
         let back = await other.engine.sync()
         try #require(back.outcome == .completed)
         let mirrored = try #require(try await other.database.task(id))
-        try #require(mirrored.title == winner && mirrored.notes == offlineNote)
+        try #require(mirrored.title == winner && mirrored.notes == expectedNote && mirrored.priority == 2)
         // A replica with no history shows what the server itself kept.
         try await fresh.transport.unlock(
             .recovery("QCAY-FA4E-QWDI-PCEJ-RKFY-ZDMO-R6IJ-DEUT-SSKZ-NF4Y-TGNJ-XHE5-T2PQ-QLMG"))
         let copied = await fresh.engine.sync()
         try #require(copied.outcome == .completed)
         let replica = try #require(try await fresh.database.task(id))
-        try #require(replica.title == winner && replica.notes == offlineNote)
+        try #require(replica.title == winner && replica.notes == expectedNote && replica.priority == 2)
+        let saved = try await device.database.read { try $0.recoveredNote(for: id) }
+        try #require(saved?.text == (webUI == nil ? nil : offlineNote))
+        try #require(try await fresh.database.read { try $0.recoveredNote(for: id) } == nil)
+        if let saved {
+            try await checkOfflineCopy(device.repository, taskID: id, text: saved.text)
+            try #require(try await device.database.read { try $0.recoveredNote(for: id) } == nil)
+            try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
+            try #require(try await device.database.task(id)?.notes == expectedNote)
+        }
         let log = try await serverOps(raw).filter { $0.entityId == id.rawValue }
+        try #require(Set(log.map(\.id)).count == log.count)
+        try #require(log.filter { $0.field == "title" }.count == 3)
+        let descriptions = log.filter { $0.field == "description" }
+        try #require(descriptions.count == (webUI == nil ? 2 : 3))
+        if let webUI {
+            let edit = try #require(edits.first { $0.field == "description" })
+            let offlineOp = try #require(descriptions.first { $0.id == edit.id.rawValue })
+            let document = try #require(log.first { $0.field == "notes_doc" })
+            try #require(document.ts > offlineOp.ts)
+            try #require(descriptions.contains { $0.ts == document.ts && $0.device == document.device })
+            // The launcher independently opens the original sealed operation
+            // from the server log and compares it with the offline text.
+            try JSONEncoder().encode([offlineOp]).write(to: webUI.appendingPathExtension("offline"))
+        }
         let text = String(decoding: try JSONEncoder().encode(log), as: UTF8.self)
         for secret in [title, note, loser, offlineNote, winner] { try #require(!text.contains(secret)) }
-        for op in log where ["title", "description"].contains(op.field) {
+        for op in log where ["title", "description", "notes_doc"].contains(op.field) {
             guard case .string(let value) = op.value, value.hasPrefix("enc:v1:") else {
                 Issue.record("A retried or conflicting edit reached the server unsealed")
                 return

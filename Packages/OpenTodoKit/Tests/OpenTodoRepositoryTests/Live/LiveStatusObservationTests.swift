@@ -246,12 +246,14 @@ private struct Account {
 
     /// Queues changes until five commits in a row run no query: observers start and end it
     /// from other tasks, some of which may still be waiting to run. Only on a queue.
-    /// - Returns: the number of the last change; `nil` when the query still ran after five seconds.
+    /// Allow at least five probes even if the runner stalls. The time limit bounds
+    /// waiting for the query to stop. Once it stops, finish checking all five commits.
+    /// - Returns: the last change number, or `nil` if commits still run the query.
     func changesUntilUnobserved(from first: Int) async throws -> Int? {
         let deadline = ContinuousClock.now + .seconds(5)
         var number = first
         var quiet = 0
-        while ContinuousClock.now < deadline {
+        while number < first + 5 || quiet > 0 || ContinuousClock.now < deadline {
             queries.reset()
             try await queueChange(number)
             quiet = queries.count == 0 ? quiet + 1 : 0

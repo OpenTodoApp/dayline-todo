@@ -62,6 +62,7 @@ extension LiveRepository {
         let writes = try await store.write { tx in
             let snapshot = try LocalStructure.snapshot(for: command.intent, me: me, in: tx)
             let writes = try StructurePlanner.plan(command.intent, in: snapshot, now: now)
+            try EncryptedWriteGuard.check(writes, in: tx)
             if !writes.isEmpty { try LocalStructure.apply(writes, commandID: command.id, now: now, in: tx) }
             return writes
         }
@@ -105,6 +106,7 @@ extension LiveRepository {
                 let allowed = try LocalStructure.withoutRefused(inverse, of: commandID, in: tx)
                 // The server took the whole change back already: nothing is left to undo.
                 guard !allowed.isEmpty else { throw CommandError.alreadyUndone(commandID) }
+                try EncryptedWriteGuard.check(allowed, in: tx)
                 try LocalStructure.apply(allowed, commandID: inverseID, now: now, in: tx)
                 return allowed
             }
@@ -144,6 +146,7 @@ extension LiveRepository {
             }
             let op = LocalStructure.appendOp(text, appendID: appendID, to: taskID)
             guard try tx.pendingOps(.entity(op.entity), limit: nil).allSatisfy({ $0.field != op.field }) else { return }
+            guard try EncryptedWriteGuard.refusal(of: [op], in: tx) == nil else { throw NoteAppendError.notAllowed }
             try tx.applyLocalChange(LocalChange(commandID: CommandID(appendID), ops: [op], now: now))
         }
         await syncEngine.trigger(.localChange)

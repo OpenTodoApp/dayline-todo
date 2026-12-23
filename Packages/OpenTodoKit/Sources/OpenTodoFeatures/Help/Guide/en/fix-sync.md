@@ -29,6 +29,19 @@ If a project, section or label now has an encrypted name, Dayline keeps the name
 
 This can happen when your role in a shared project changed. Open the message to compare your change with the server's version. Copy anything you need, then choose **Keep Server's Version…**.
 
+## Encrypted sync is paused
+
+This applies to accounts with end-to-end encryption. If Dayline can't send a change, it stops sending changes for the whole account and **Encrypted sync paused** appears at the bottom. Your changes stay on this device. If the cause is an older edit that encrypted sync doesn't support, Dayline can still receive changes from the server. With other causes, that isn't always possible.
+
+1. Read the reason in the message. If it's about project access, check your role in the OpenTodo web app. If a change is too large, shorten the task's title or notes.
+2. Choose **Try Again**.
+3. If **Review Unsynced Edit** is still offered, copy the full text from the task first. The review may show only the beginning.
+4. In the review, choose **Cancel** to keep the edit, or **Discard Edit** to restore the last synced value. Discarding can't be undone and doesn't take back a version that was already shared.
+
+Not every change can be reviewed. If sync stays paused, [get support](get-support.md) before you sign out or delete the app.
+
+Some controls are missing or off in these accounts because encrypted sync doesn't support them yet. Use the OpenTodo web app to write comments, change reminders, set repetitions, and complete or skip repeating tasks. You also can't change **Show tasks assigned to others**, **Complete subtasks with parent** or the manual order of **Today** and **Upcoming** in Dayline.
+
 ## A task is missing on one device
 
 - Sync both devices, first the one where you made the change.

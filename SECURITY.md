@@ -14,7 +14,7 @@ We will confirm the report, keep you informed while we work on a fix, and credit
 
 ## Supported versions
 
-Dayline is in public beta. Fixes go into the latest TestFlight build; older builds are not patched.
+Please report issues with the current App Store release or the latest TestFlight build. Include which one you used. Older builds are not patched.
 
 ## Scope
 

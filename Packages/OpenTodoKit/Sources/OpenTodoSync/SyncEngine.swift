@@ -982,6 +982,15 @@ public actor SyncEngine {
                     // Only a reply failure follows a POST. Neither an outgoing refusal
                     // nor an unreadable reply may acknowledge the planned operations.
                     if failure != .invalidResponse { report.opsSent -= plan.sent.count }
+                    // A change queued before encryption can block every upload. Receive
+                    // current permissions and remote changes without sending any part
+                    // of the batch. Replan once after the last page so the session
+                    // still reports the pause if the old change remains.
+                    if failure == .unsupportedWrite, !refreshed, !plan.sent.isEmpty {
+                        pullOnly = true
+                        refreshed = true
+                        continue
+                    }
                     report.outcome = .transferPaused
                     return (report, nil)
                 }
@@ -1021,12 +1030,9 @@ public actor SyncEngine {
                     let result = try ExchangeApplier.apply(response, sent: sent, receivedAt: receivedAt, in: tx)
                     #if canImport(CryptoKit)
                     if let encrypted {
-                        if result.regenerated {
-                            try tx.setSyncMetadata(nil, for: SharedIntentLedger.key)
-                        } else {
-                            try SharedIntentLedger.reconcile(
-                                account: encrypted.intentAccount, observation: membership, in: tx)
-                        }
+                        try SharedIntentLedger.reconcile(
+                            account: encrypted.intentAccount, observation: membership,
+                            restoredAt: result.regenerated ? receivedAt : nil, in: tx)
                     }
                     #endif
                     // The server answered: what blocked the held ops is gone.
@@ -1075,6 +1081,9 @@ public actor SyncEngine {
                 // A restored server may be another installation: its version is read before
                 // the registers are sent again.
                 serverCheckIsDue()
+                // The old generation's membership pull cannot establish access after a
+                // restore. Allow one fresh pull. A second generation change stops this run.
+                refreshed = false
                 continue
             }
             if result.hasMore {

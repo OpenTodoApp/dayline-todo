@@ -4,6 +4,8 @@
 
 O app do Watch mostra **Hoje** e recebe novas tarefas por ditado. Ele funciona junto com o Dayline no seu iPhone.
 
+Se a sua conta usa criptografia de ponta a ponta, o Watch não mostra nenhuma das tarefas dela, mesmo depois que você desbloqueia a conta e abre o Dayline no iPhone. As tarefas que você dita ficam no Watch e não são adicionadas à conta. Adicione-as no Dayline no iPhone.
+
 ## Configure
 
 1. Inicie sessão no Dayline no seu iPhone.

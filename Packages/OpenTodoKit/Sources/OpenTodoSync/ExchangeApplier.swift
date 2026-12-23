@@ -121,6 +121,12 @@ enum ExchangeApplier {
         result.acknowledged = answer.acknowledged.count
         result.refused = answer.final
 
+        // "The only stale-cursor case is a changed generation" (docs/sync.md, "Log generation").
+        let generation = response.generation.isEmpty ? nil : response.generation
+        let isRestored = generation != nil && checkpoint.generation != nil && generation != checkpoint.generation
+        // Read before this answer's memberships replace it (``EncryptedRestoreReplay``).
+        let earlierDirectory = try isRestored ? TeamDirectory.read(tx) : []
+
         // The workspace directory (issue #196): replaced by every answer that lists it.
         if let workspaces = response.workspaces {
             try WorkspaceDirectory.store(workspaces, in: tx)
@@ -130,13 +136,19 @@ enum ExchangeApplier {
             try TeamDirectory.store(memberships, in: tx)
         }
 
-        // "The only stale-cursor case is a changed generation": re-emit every stored field
-        // with its stored clock, keep the outbox, cursor 0, pull from zero (Log generation).
-        let generation = response.generation.isEmpty ? nil : response.generation
-        if let generation, let stored = checkpoint.generation, generation != stored {
-            try tx.resetForNewGeneration(generation, now: receivedAt)
+        // Before the acknowledged ops leave the outbox: note edits that may turn out to have
+        // lost to the note's new document (issues #81, #49).
+        let noteEdits = try ConcurrentNoteEdits.collect(answer.acknowledged, sent: answer.sentByID, in: tx)
+
+        // Re-emit every stored field with its stored clock, keep the outbox, cursor 0, pull
+        // from zero (Log generation). An encrypted account leaves out what it cannot send.
+        if let generation, isRestored {
+            let reemitted = try tx.resetForNewGeneration(generation, now: receivedAt)
             try tx.acknowledgeOps(answer.acknowledged)
             try settleRefusals(answer, in: tx)
+            try EncryptedRestoreReplay.withhold(
+                reemitted, known: metadata.sharedProjects, directory: earlierDirectory,
+                answered: response.memberships, in: tx)
             metadata.backfillAck = 0
             metadata.firstCopyComplete = false
             try metadata.write(tx)
@@ -144,6 +156,8 @@ enum ExchangeApplier {
             result.diagnostics = try materialize(
                 answer.touched(), purged: [], refusedFields: answer.refusedFields, in: tx)
             try RefusedStructureChanges.changes(in: tx)
+            // Judged once the pull from zero is complete.
+            try ConcurrentNoteEdits.settle(noteEdits, purged: [], complete: false, in: tx)
             result.regenerated = true
             result.restamped = answer.clockSkew.count
             return result
@@ -198,6 +212,7 @@ enum ExchangeApplier {
         result.diagnostics = try materialize(touched, purged: purgedSet, refusedFields: answer.refusedFields, in: tx)
         // Issue #26: what the user entered for an item that just left the account goes too.
         try RefusedStructureChanges.changes(in: tx)
+        try ConcurrentNoteEdits.settle(noteEdits, purged: purgedSet, complete: !response.hasMore, in: tx)
 
         // Issue #159: who created which task, and what others changed. Not from a first
         // copy or a new member's catch-up pages: those replay history, not news.

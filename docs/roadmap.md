@@ -14,7 +14,7 @@ What the generator understands: one "# " title, "## " sections, "### " sub-headi
 shown on the website; text that looks like HTML is shown as text.
 
 Writing for the public page
-- Now, Next, Later. Short lines a user understands. No dates except "v1: early 2027".
+- Now, Next, Later. Short lines a user understands. No release dates.
 - No issue numbers, work package names, pull requests or github.com links outside comments
   (the generator refuses them). The one exception is the public feedback tracker,
   https://github.com/OpenTodoApp/dayline-todo: links to it, its issue list and its two forms
@@ -45,50 +45,27 @@ See what we’re working on for Dayline and what may come next. Plans can change
 
 Missing something? Suggest a feature, or vote for one with a 👍, in the [public feedback tracker](https://github.com/OpenTodoApp/dayline-todo/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc).
 
-Dayline connects to your own OpenTodo server. We compared features with OpenTodo 1.20.0. Dayline requires 1.6.0 or later and has been tested with 1.15.0. We’re checking compatibility with 1.20.0.
+Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or later. We’ve tested syncing with 1.6.0, 1.14.0, 1.15.0 and 1.25.1.
 
 ## Now
 
-**Version 1, planned for early 2027.** We’re focusing on keeping your work safe across devices and making everyday edits easier.
+**Version 1.1 is in development.** You can [download version 1.0](/start) from the App Store.
 
 ### What we’re working on
 
-- Keep note drafts available if someone else edits the same note.
-- Explain when the server declines a change to a project, section or label and help you recover your edit.
-- Show a clear way to try again if your saved tasks cannot be opened.
-- Keep the sidebar and task list usable when you open or fold an iPhone Duo.
-- Recognise German times like 8Uhr, keep the cursor where you type and show project sections on Mac. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/23))
-- Check that larger text fits and that VoiceOver reads controls clearly in English and German.
-
-### What’s in scope for version 1
-
-- iPhone, iPad, Mac and Apple Watch.
-- Today, Upcoming, Inbox and projects.
-- Quick Add that recognises dates, priorities, projects and repeat rules as you type.
-- Repeating tasks.
-- Reminders, including when you arrive at or leave a place.
-- Teams: shared projects, assigning tasks and comments.
-- A Today widget, a Control Center button, a Share extension and a Watch complication.
-- Your calendar’s events in Today and Upcoming.
-- Drag and drop for tasks, including sorting them by hand in your lists and in Today.
-- Selecting several tasks at once on iPhone.
-- Trash: look through deleted tasks and projects and restore them.
-- A preview of a task’s notes in the list.
-- Notes shown formatted (bold, lists, links, headings) in a task’s details.
-- Profile pictures from your server for you and your team.
-- A welcome that gets you connected to your server.
-
-## Next
-
-After version 1.
-
-- In development: sign in to accounts that already use end-to-end encryption, unlock them on the device with the passphrase or recovery key from the web app, and read and edit personal tasks, also offline. Personal text is encrypted before it syncs. Shared projects stay in plain text, and Dayline asks before personal content goes into one. Widgets, Siri, Spotlight, the Apple Watch and notifications show no encrypted content. Turning on encryption and changing keys stay in the web app. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/81)) <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
+- Sign in to accounts that already use end-to-end encryption, unlock them on the device with the passphrase or recovery key from the web app, and read and edit personal tasks, also offline. Personal text is encrypted before it syncs. Shared projects stay in plain text, and Dayline asks before personal content goes into one. Widgets, Share, Siri, Spotlight, Apple Watch and notifications show no content from these accounts. Turning on encryption and changing keys stay in the web app. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/81)) <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
 - Switch between OpenTodo servers and pin projects from different servers together. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/51))
 - Choose which list or project opens in a new window. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/105))
 - See where a task came from and open its original web link. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/113))
+- Open your Inbox, the next seven days and up to three favorite projects on Apple Watch.
+- Keep a local copy you can retrieve if the web app converts a note to a document while your edit is offline.
+- Keep your text when a project becomes read-only while you’re adding a task.
+- Check that larger text fits and that VoiceOver reads controls clearly in English and German.
+
+## Next
+
 - A Focus timer and time tracking, using the time entries of your OpenTodo server. <!-- OpenTodo v0.6.0; gap analysis: "Advanced project and planning tools" -->
 - Push notifications from your server while the app is closed. This needs the OpenTodo server’s Apple push relay to accept Dayline. <!-- OpenTodo v1.12.0; gap analysis: "End-to-end encryption, assistant, closed-app push" and "Per-device push categories and repeat/habit reminders" (v1.17.0) -->
-- A full Apple Watch app with more lists, and complications that show your tasks.
 - More options for repeating tasks, such as changing a single occurrence while offline. <!-- OpenTodo v0.19.0; gap analysis: "Repeating tasks and occurrence exceptions" -->
 - A place to manage your saved places. <!-- OpenTodo v0.10.0; gap analysis: "Locations, saved places and arrival/departure"; also "Home Assistant zones as saved places" (v1.17.0) -->
 

@@ -50,6 +50,16 @@ struct TaskDetailTitleSelectionTests {
         Case(
             old: "Anna 9 Uhr anrufen", new: "Anna 10 Uhr anrufen", selection: NSRange(location: 5, length: 5),
             expected: NSRange(location: 5, length: 6)),
+        // Remote insertions at the leading edge stay outside the selection.
+        Case(
+            old: "Milk\nBread", new: "Milk\nButter\nBread", selection: NSRange(location: 5, length: 5),
+            expected: NSRange(location: 12, length: 5)),
+        Case(
+            old: "Buy milk", new: "Buy fresh milk", selection: NSRange(location: 4, length: 4),
+            expected: NSRange(location: 10, length: 4)),
+        Case(
+            old: "Buy milk", new: "Buy fresh milk", selection: NSRange(location: 0, length: 4),
+            expected: NSRange(location: 0, length: 4)),
         // Emoji count as two UTF-16 units, as in NSRange.
         Case(
             old: "🌱 gießen", new: "🌱 morgen gießen", selection: NSRange(location: 3, length: 0),

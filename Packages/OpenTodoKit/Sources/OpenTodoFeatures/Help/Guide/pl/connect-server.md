@@ -4,7 +4,7 @@
 
 Potrzebujesz dwóch rzeczy: adresu, pod którym otwierasz OpenTodo w przeglądarce, i tokenu API z aplikacji internetowej OpenTodo.
 
-Jeśli używasz szyfrowania end-to-end, przed zalogowaniem przeczytaj artykuł [Co opuszcza Twoje urządzenie](privacy.md). Opisuje on wersję 1.0 oraz plany dla wersji 1.1, która jest w trakcie tworzenia. W wersji 1.0 do pracy z zaszyfrowanym tekstem używaj aplikacji internetowej OpenTodo.
+Jeśli używasz szyfrowania end-to-end, przygotuj frazę hasła lub klucz odzyskiwania z aplikacji internetowej OpenTodo. Dayline prosi o nie po zalogowaniu i w każdej nowej sesji. Artykuł [Co opuszcza Twoje urządzenie](privacy.md) wyjaśnia, co jest szyfrowane i co jest niedostępne dla zaszyfrowanych kont.
 
 ## Utwórz token
 

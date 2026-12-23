@@ -89,7 +89,7 @@ package struct SharedIntent: Codable, Hashable, Sendable {
     package let origin: SharingOrigin
     /// Unix milliseconds.
     package let recordedAt: Int64
-    /// Set once fresh memberships no longer listed the project, named another owner, or gave
+    /// Set on a server restore or when a fresh check dropped the project, changed the owner or gave
     /// this account a role that may not write this op, after this intent was recorded. A
     /// revoked intent never authorizes again, even after a new invitation or role: the edit
     /// has to be confirmed anew.
@@ -246,9 +246,10 @@ package struct SharedScopeAuthorization: Sendable, Equatable {
 /// with the same owner and a role that may write it. An op with an intent that now resolves
 /// personal is refused too: its scope changed while it waited.
 ///
-/// **Reconciling.** ``reconcile(account:observation:in:)`` drops intents of ops no longer
+/// **Reconciling.** ``reconcile(account:observation:restoredAt:in:)`` drops intents of ops no longer
 /// queued and revokes, for good, intents whose project an observation no longer lists, lists
-/// with another owner, or with a role that may no longer write the op.
+/// with another owner, or with a role that may no longer write the op. A server restore
+/// permanently revokes every remaining intent, even for an unchanged membership.
 package enum SharedIntentLedger {
     /// The `sync_meta` key.
     package static let key = "encrypted_shared_intents"
@@ -618,7 +619,7 @@ package enum SharedIntentLedger {
     package struct Reconciliation: Sendable, Equatable {
         /// Intents removed: their op is no longer queued or differs, or another account's.
         package var dropped = 0
-        /// Intents revoked by `observation`.
+        /// Intents revoked by a membership change or server restore.
         package var revoked = 0
         /// The ledger did not decode and was removed.
         package var reset = false
@@ -629,12 +630,14 @@ package enum SharedIntentLedger {
     /// with another owner, or lists with a known role that may not write the intent's op
     /// (the rule ``authorize(_:resolution:pending:account:observation:now:maximumAge:in:)``
     /// applies). Only an observation of this account's user, with well-formed entries and
-    /// made no earlier than the intent was recorded, revokes anything. Call it in the write
-    /// transaction that applies an answer of this account, with that answer's observation,
-    /// and on opening the account without one.
+    /// made no earlier than the intent was recorded, can prove a change of permissions.
+    /// On a server restore every matching approval expires unconditionally. Keep the
+    /// revoked record so edits cannot change audience and an eligible text can still
+    /// be reviewed after a fresh membership check. Never renew a revoked approval.
     @discardableResult
     package static func reconcile(
-        account: SharedIntentAccount, observation: MembershipObservation?, in tx: any LocalStoreTransaction
+        account: SharedIntentAccount, observation: MembershipObservation?, restoredAt: Date? = nil,
+        in tx: any LocalStoreTransaction
     ) throws -> Reconciliation {
         var result = Reconciliation()
         var stored: Stored
@@ -661,7 +664,13 @@ package enum SharedIntentLedger {
                 result.dropped += 1
                 continue
             }
-            guard intent.revokedAt == nil, let observation, observation.user == account.user,
+            guard intent.revokedAt == nil else { continue }
+            if let restoredAt {
+                stored.intents[id]?.revokedAt = JSONCoding.milliseconds(restoredAt)
+                result.revoked += 1
+                continue
+            }
+            guard let observation, observation.user == account.user,
                 let projects = observation.projects, observation.observedAt >= intent.recordedAt
             else { continue }
             let entry = projects[intent.projectID]

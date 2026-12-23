@@ -1,4 +1,4 @@
-<!-- keywords: gegevens, tracking, analyse, beveiliging, locatie, agenda, versleuteling, avg, gdpr, wie kan het zien -->
+<!-- keywords: gegevens, tracking, analyse, beveiliging, locatie, agenda, versleuteling, avg, gdpr, wie kan het zien, wachtwoordzin, herstelsleutel, versleuteld account -->
 
 # Wat je apparaat verlaat
 
@@ -18,25 +18,20 @@ Dayline praat met de server die je verbindt, en met geen eigen dienst. Er is gee
 
 Staat je server achter Cloudflare, dan loopt de verbinding via Cloudflare. Wie je server beheert, kan toegang hebben tot wat erop is opgeslagen.
 
-## Versleutelde accounts in versie 1.0
+## Versleutelde accounts
 
-Dayline kan versleutelde tekst niet ontgrendelen. Het toont een plaatsaanduiding voor beveiligde taaktitels, notities, projectnamen, sectienamen en labelnamen. Je kunt nog steeds een vervaldatum wijzigen of een taak voltooien als je daar toestemming voor hebt.
-
-Dayline versleutelt nieuwe tekst niet met de sleutel van je account. Dat geldt ook voor tekst die je offline toevoegt en later synchroniseert. Gebruik de ontgrendelde OpenTodo-webapp voor persoonlijke inhoud, ook voor kopieën en verplaatsingen tussen gedeelde en persoonlijke projecten. Gedeelde projecten gebruiken gewone tekst. Weet je niet zeker of versleuteling aan staat, controleer het dan in de webapp voordat je tekst invoert.
-
-## Versleutelde accounts in versie 1.1
-
-Versie 1.1 is in ontwikkeling en nog niet uitgebracht. Het gedeelte hierboven beschrijft versie 1.0. Wat voor 1.1 gepland is, kan nog veranderen:
+Gebruikt je account end-to-end-versleuteling, dan toont Dayline je taken pas nadat je het hebt ontgrendeld. Een nieuwe sessie begint bijvoorbeeld wanneer je Dayline stopt en weer opent of van server wisselt. Dayline bewaart je wachtwoordzin en herstelsleutel niet.
 
 - Dayline herkent een versleuteld account wanneer je inlogt. Je ontgrendelt het in elke nieuwe sessie op dit apparaat met de wachtwoordzin of herstelsleutel uit de OpenTodo-webapp.
 - Persoonlijke titels, notities en namen worden op het apparaat versleuteld voordat ze synchroniseren.
 - Gedeelde projecten blijven gewone tekst. Dayline vraagt het voordat persoonlijke inhoud in een gedeeld project terechtkomt en houdt wijzigingen tegen die het niet veilig kan versturen.
-- Widgets, Delen, Spotlight, Siri, Apple Watch en meldingen tonen geen inhoud van een versleuteld account, ook niet als het ontgrendeld is. Herkenning van Snel toevoegen op de server en zoeken naar adressen staan uit.
+- Widgets, Delen, Spotlight, Siri, Apple Watch en meldingen tonen geen inhoud van een versleuteld account, ook niet als het ontgrendeld is. Herkenning van Snel toevoegen op de server en zoeken naar adressen staan uit. Ook herinneringen komen niet binnen, en Snelle invoer op de Mac is niet beschikbaar.
+- Als het account ontgrendeld is, vindt zoeken in Dayline ook versleutelde titels en notities. Nieuwe concepten van Snel toevoegen blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt.
 - Versleuteling inschakelen, bestaande taken overzetten en de wachtwoordzin of herstelsleutel wijzigen blijft in de webapp.
 
 ## Houd tekst uit Snel toevoegen op het apparaat
 
-Schakel **Herken datums, prioriteiten en #projecten** uit onder **Instellingen** › **Snel toevoegen**. Je tekst wordt dan pas verstuurd wanneer je de taak bewaart.
+Standaard herkent Dayline datums, prioriteiten en projecten op dit apparaat. Heb je serverherkenning ingeschakeld, schakel dan **Serverherkenning gebruiken** uit onder **Instellingen** › **Snel toevoegen**. Je tekst wordt dan pas verstuurd wanneer je de taak bewaart. **Herken datums, prioriteiten en #projecten** kan aan blijven.
 
 ## Andere momenten waarop iets wordt doorgegeven
 

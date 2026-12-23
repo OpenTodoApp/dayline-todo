@@ -38,6 +38,43 @@ class PartitionTests(unittest.TestCase):
             self.assertIn("OpenTodoUITests/" + suite, selectors("iPhone", [area]))
             self.assertIn("OpenTodoUITests/Mac" + suite, selectors("Mac", [area]))
 
+    def test_access_revocation_is_required_on_iphone(self):
+        for suite, area in (
+            ("QuickAddRevokedProjectUITests", "ProjectsTests"),
+            ("QuickAddRevokedProjectUITests", "QuickAddTests"),
+            ("RevokedAccessUITests", "SettingsTests"),
+            ("RevokedTaskDefaultUITests", "SettingsTests"),
+            ("RevokedTaskDefaultUITests", "QuickAddTests"),
+        ):
+            selector = "OpenTodoUITests/" + suite
+            self.assertIn(selector, partition("remaining")[1])
+            self.assertIn(selector, selectors("iPhone", [area]))
+            self.assertNotIn(selector, selectors("Mac", [area]))
+            text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
+            self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
+
+    def test_server_change_requires_both_mac_windows(self):
+        suite = "MacWindowAccountUITests"
+        self.assertIn("OpenTodoUITests/" + suite, selectors("Mac", ["SettingsTests"]))
+        self.assertNotIn("OpenTodoUITests/" + suite, selectors("iPhone", ["SettingsTests"]))
+        text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
+        self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
+
+    def test_switch_during_quick_entry_runs_with_capture_and_settings(self):
+        suite = "MacQuickEntryAccountSwitchUITests"
+        for area in ("SettingsTests", "QuickAddTests"):
+            self.assertIn("OpenTodoUITests/" + suite, selectors("Mac", [area]))
+            self.assertNotIn("OpenTodoUITests/" + suite, selectors("iPhone", [area]))
+        text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
+        self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
+
+    def test_interrupted_capture_is_required_on_both_platforms(self):
+        for platform, suite in (("iPhone", "QuickAddRecoveryUITests"), ("Mac", "MacQuickEntryRecoveryUITests")):
+            selector = "OpenTodoUITests/" + suite
+            self.assertIn(selector, selectors(platform, ["QuickAddTests"]))
+            text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
+            self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
+
     def test_project_capture_is_required_in_full_and_focused_runs(self):
         phone = "OpenTodoUITests/ProjectSectionCaptureUITests"
         self.assertIn(phone, partition("editing")[1])

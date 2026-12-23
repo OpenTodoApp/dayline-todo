@@ -34,6 +34,6 @@ Las palabras reconocidas aparecen como fichas. Quita una ficha para conservar su
 Si un nombre coincide con varios proyectos, Dayline te lo dice y no adivina. Escribe más letras del nombre.
 
 > [!NOTE]
-> Una tarea sin terminar se guarda como borrador y se vuelve a abrir la próxima vez que añadas una tarea, incluso después de salir de Dayline. Las cuentas cifradas en la versión 1.1, que está en desarrollo, son una excepción. Sus borradores nuevos se guardan solo en la memoria y se pierden cuando termina la sesión, por ejemplo, al salir de Dayline.
+> Una tarea sin terminar se guarda como borrador y se vuelve a abrir la próxima vez que añadas una tarea, incluso después de salir de Dayline. Las cuentas cifradas son una excepción. Sus borradores nuevos se guardan solo en la memoria y se pierden cuando termina la sesión, por ejemplo, al salir de Dayline.
 
-Puedes desactivar el reconocimiento en **Ajustes** › **Añadido rápido** con **Reconocer fechas, prioridades y #proyectos**. En [Qué sale de tu dispositivo](privacy.md) se explica quién lee el texto. El reconocimiento del servidor envía el texto a tu servidor mientras escribes. De lo contrario, se queda en este dispositivo hasta que guardes.
+Puedes desactivar el reconocimiento en **Ajustes** › **Añadido rápido** con **Reconocer fechas, prioridades y #proyectos**. En [Qué sale de tu dispositivo](privacy.md) se explica quién lee el texto. El reconocimiento del servidor envía el texto a tu servidor mientras escribes. De lo contrario, se queda en este dispositivo hasta que guardes. También puedes desactivar solo **Usar el reconocimiento del servidor**. Dayline sigue entonces reconociendo palabras en este dispositivo.
