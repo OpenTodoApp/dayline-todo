@@ -40,7 +40,7 @@ Riguarda gli account con crittografia end-to-end. Se Dayline non può inviare un
 
 Se invece il messaggio propone **Rivedi modifiche non sincronizzate**, segui i passaggi della sezione successiva. Non tutte le modifiche si possono rivedere. Se la sincronizzazione resta in pausa, [ottieni assistenza](get-support.md) prima di uscire dall’account o eliminare l’app.
 
-In questi account alcuni controlli mancano o sono disattivati perché la sincronizzazione crittografata non li supporta ancora. Usa l’app web di OpenTodo per scrivere commenti, cambiare promemoria, impostare ripetizioni e completare o saltare attività ripetute. In Dayline non puoi cambiare nemmeno **Mostra attività assegnate ad altri**, **Completa le sottoattività con l’attività principale** e l’ordine manuale di **Oggi** e **In programma**.
+In questi account si sincronizzano anche i commenti, le ripetizioni e i promemoria. Lo stesso vale per **Mostra attività assegnate ad altri**, **Completa le sottoattività con l’attività principale** e l’ordine manuale di **Oggi** e **In programma**. Alcune modifiche non sono ancora supportate, soprattutto nei progetti condivisi. Dayline non le salva. Falle nell’app web di OpenTodo. Consulta [Lavora nei progetti condivisi](shared-projects.md) e [Ripeti un’attività](repeating-tasks.md).
 
 ## Modifiche non sincronizzate collegate tra loro
 

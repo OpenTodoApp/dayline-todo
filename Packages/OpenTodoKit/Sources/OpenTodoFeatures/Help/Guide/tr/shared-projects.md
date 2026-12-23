@@ -24,7 +24,7 @@ Bir görevi açın, artı işaretini seçin ve **Atanan kişi**’yi seçin. Ken
 
 Yorumlar bir görevin ayrıntılarının sonundadır. Projedeki herkes, yalnızca görüntüleyebilenler bile yorum yazabilir. Kendi yorumlarınızı silebilirsiniz.
 
-Hesabınız uçtan uca şifreleme kullanıyorsa Dayline yorumları gösterir ama yeni yorum gönderemez. Yorumları OpenTodo web uygulamasında yazın ve silin.
+Hesabınız uçtan uca şifreleme kullanıyorsa siz de yorum yazabilir ve silebilirsiniz. Kişisel görevlerdeki yorumlar eşzamanlanmadan önce şifrelenir. Paylaşılan projeler şifrelenmez. Bu yüzden Dayline orada bir yorumu göndermeden veya silmeden önce sorar.
 
 ## Değişikliklerden haberdar olun
 
@@ -40,4 +40,6 @@ Her iki yerde de düzenleme izniniz olmalıdır. Hesabınız uçtan uca şifrele
 
 **Görüntüleyici** rolüyle görevleri okuyabilir ama düzenleyemezsiniz. Proje sahibinden başka bir rol isteyin.
 
-Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, paylaşılan bir projede bir değişikliği paylaşmadan önce sorar ve yalnızca bazı değişiklikleri destekler: basit bir görev eklemek, bir görevin başlığını, notlarını, önceliğini veya bitiş tarihini düzenlemek, görevi tamamlamak veya yeniden açmak ve görevi projeye ya da projeden dışarı taşımak. Yinelenen veya hatırlatıcısı olan görevler ve kişi atamak, etiketleri değiştirmek, alt görev eklemek veya görev silmek gibi diğer her şey için OpenTodo web uygulamasını kullanın. Dayline desteklenmeyen değişiklikleri kaydetmez. Eşzamanlanmayı zaten bekleyen böyle bir değişiklik ise tüm hesabınızın eşzamanlamasını yine de duraklatabilir. [Eşzamanlama sorunlarını giderin](fix-sync.md) makalesine bakın.
+Hesabınız uçtan uca şifreleme kullanıyorsa Dayline, paylaşılan bir projede bir değişikliği paylaşmadan önce sorar. Bu, görev ve alt görev eklediğinizde, bunları tamamladığınızda veya yeniden açtığınızda ve başlığı, notları, tarihi, son tarihi, önceliği, etiketleri, konumu veya atanan kişiyi değiştirdiğinizde geçerlidir. Vazgeçerseniz hiçbir şey değişmez. Gönderilmiş bir değişikliği geri alırsanız Dayline yeniden sorabilir. Hatırlatıcılarınız yalnızca size aittir ve paylaşılmaz.
+
+Paylaşılan projelerdeki diğer değişiklikler için OpenTodo web uygulaması gerekir: yineleme ayarlamak veya değiştirmek, yinelenen görevleri tamamlamak, atlamak veya başka bir tarihe almak, bir görevin süresini değiştirmek, görevleri silmek, geri yüklemek veya sıralamak, görevleri başka bir bölüme ya da doğrudan başka bir paylaşılan projeye taşımak ve projeyi veya bölümlerini düzenlemek. Dayline desteklenmeyen değişiklikleri kaydetmez. Eşzamanlanmayı zaten bekleyen böyle bir değişiklik ise tüm hesabınızın eşzamanlamasını yine de duraklatabilir. [Eşzamanlama sorunlarını giderin](fix-sync.md) makalesine bakın.

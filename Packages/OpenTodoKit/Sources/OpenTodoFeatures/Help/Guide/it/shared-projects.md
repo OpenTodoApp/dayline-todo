@@ -24,7 +24,7 @@ Apri un’attività, seleziona il segno più e scegli **Assegnatario**. Le attiv
 
 I commenti si trovano alla fine dei dettagli di un’attività. Chiunque faccia parte del progetto può scriverne uno, anche chi può solo visualizzarlo. Puoi eliminare i tuoi commenti.
 
-Se il tuo account usa la crittografia end-to-end, Dayline mostra i commenti ma non può inviarne di nuovi. Scrivi ed elimina i commenti nell’app web di OpenTodo.
+Se il tuo account usa la crittografia end-to-end, puoi comunque scrivere ed eliminare commenti. Nelle attività personali vengono crittografati prima della sincronizzazione. I progetti condivisi non sono crittografati, quindi Dayline chiede conferma prima di inviare o eliminare un commento lì.
 
 ## Ricevi aggiornamenti sulle modifiche
 
@@ -40,4 +40,6 @@ Devi poter modificare in entrambi i posti. Se il tuo account usa la crittografia
 
 Con il ruolo **Lettore** puoi leggere le attività ma non modificarle. Chiedi un altro ruolo al proprietario del progetto.
 
-Se il tuo account usa la crittografia end-to-end, Dayline chiede conferma prima di condividere una modifica in un progetto condiviso e ne supporta solo alcune: aggiungere un’attività semplice, modificare titolo, note, priorità o data di scadenza di un’attività, completarla o riaprirla, e spostarla dentro o fuori. Per le attività ripetute o con promemoria, e per tutto il resto, come assegnare persone, cambiare etichette, aggiungere sottoattività o eliminare attività, usa l’app web di OpenTodo. Dayline non salva le modifiche non supportate. Una modifica di questo tipo già in attesa di sincronizzazione può ancora mettere in pausa la sincronizzazione di tutto l’account. Consulta [Risolvi i problemi di sincronizzazione](fix-sync.md).
+Se il tuo account usa la crittografia end-to-end, Dayline chiede conferma prima di condividere una modifica in un progetto condiviso. Questo vale quando aggiungi attività e sottoattività, le completi o le riapri, e quando cambi titolo, note, data, scadenza, priorità, etichette, luogo o assegnatario. Se non confermi, non cambia nulla. Se annulli una modifica già inviata, Dayline può chiedere di nuovo conferma. I tuoi promemoria sono solo tuoi e non vengono condivisi.
+
+Per altre modifiche nei progetti condivisi serve l’app web di OpenTodo: impostare o cambiare ripetizioni, completare, saltare o spostare a un’altra data attività ripetute, cambiare la durata di un’attività, eliminare, ripristinare o ordinare attività, spostarle in un’altra sezione o direttamente in un altro progetto condiviso, e modificare il progetto o le sue sezioni. Dayline non salva le modifiche non supportate. Una modifica di questo tipo già in attesa di sincronizzazione può ancora mettere in pausa la sincronizzazione di tutto l’account. Consulta [Risolvi i problemi di sincronizzazione](fix-sync.md).

@@ -24,7 +24,7 @@ Listy **Dzisiaj** i **Nadchodzące** pomijają zadania przypisane innym osobom. 
 
 Komentarze są na końcu szczegółów zadania. Każdy w projekcie może napisać komentarz, nawet osoby, które mogą tylko wyświetlać projekt. Możesz usuwać własne komentarze.
 
-Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pokazuje komentarze, ale nie może wysyłać nowych. Pisz i usuwaj komentarze w aplikacji internetowej OpenTodo.
+Jeśli Twoje konto używa szyfrowania end-to-end, również możesz pisać i usuwać komentarze. Przy zadaniach osobistych są one szyfrowane przed synchronizacją. Wspólne projekty nie są szyfrowane, dlatego Dayline pyta, zanim wyśle lub usunie w nich komentarz.
 
 ## Bądź na bieżąco ze zmianami
 
@@ -40,4 +40,6 @@ W obu miejscach potrzebujesz uprawnień do edycji. Jeśli Twoje konto używa szy
 
 Z rolą **Obserwator** możesz czytać zadania, ale nie możesz ich edytować. Poproś właściciela projektu o inną rolę.
 
-Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pyta, zanim udostępni zmianę we wspólnym projekcie, i obsługuje tylko niektóre zmiany: dodanie prostego zadania, edycję tytułu, notatek, priorytetu lub terminu zadania, jego ukończenie lub ponowne otwarcie oraz przeniesienie do projektu lub z niego. W przypadku zadań powtarzających się lub z przypomnieniem oraz wszystkich innych zmian, takich jak przypisywanie osób, zmiana etykiet, dodawanie podzadań czy usuwanie zadań, używaj aplikacji internetowej OpenTodo. Dayline nie zapisuje nieobsługiwanych zmian. Taka zmiana, która już wcześniej czekała na wysłanie, nadal może wstrzymać synchronizację całego konta. Zobacz [Rozwiąż problemy z synchronizacją](fix-sync.md).
+Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pyta, zanim udostępni zmianę we wspólnym projekcie. Dotyczy to dodawania zadań i podzadań, ich ukończenia lub ponownego otwarcia oraz zmiany tytułu, notatek, daty, ostatecznego terminu, priorytetu, etykiet, miejsca lub osoby przypisanej. Jeśli anulujesz, nic się nie zmieni. Gdy cofasz zmianę, która została już wysłana, Dayline może zapytać ponownie. Przypomnienia należą tylko do Ciebie i nie są udostępniane.
+
+Inne zmiany we wspólnych projektach wymagają aplikacji internetowej OpenTodo: ustawianie lub zmiana powtarzania, kończenie, pomijanie lub przekładanie powtarzających się zadań, zmiana czasu trwania zadania, usuwanie, przywracanie lub sortowanie zadań, przenoszenie ich do innej sekcji lub bezpośrednio do innego wspólnego projektu oraz edycja projektu lub jego sekcji. Dayline nie zapisuje nieobsługiwanych zmian. Taka zmiana, która już wcześniej czekała na wysłanie, nadal może wstrzymać synchronizację całego konta. Zobacz [Rozwiąż problemy z synchronizacją](fix-sync.md).

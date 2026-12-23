@@ -40,7 +40,7 @@ Das betrifft Konten mit Ende-zu-Ende-Verschlüsselung. Kann Dayline eine Änderu
 
 Bietet die Meldung stattdessen **Nicht synchronisierte Änderungen prüfen** an, folge den Schritten im nächsten Abschnitt. Nicht jede Änderung lässt sich prüfen. Bleibt die Synchronisierung pausiert, [hol dir Hilfe](get-support.md), bevor du dich abmeldest oder die App löschst.
 
-Einige Bedienelemente fehlen in diesen Konten oder sind aus, weil die verschlüsselte Synchronisierung sie noch nicht unterstützt. Verwende die OpenTodo-Web-App, um Kommentare zu schreiben, Erinnerungen zu ändern, Wiederholungen festzulegen und wiederkehrende Aufgaben zu erledigen oder zu überspringen. Auch **Aufgaben anderer anzeigen**, **Mit Unteraufgaben erledigen** und die eigene Reihenfolge in **Heute** und **Demnächst** kannst du in Dayline nicht ändern.
+Auch Kommentare, Wiederholungen und Erinnerungen werden in diesen Konten synchronisiert. Das gilt ebenso für **Aufgaben anderer anzeigen**, **Mit Unteraufgaben erledigen** und die eigene Reihenfolge in **Heute** und **Demnächst**. Einige Änderungen werden noch nicht unterstützt, vor allem in geteilten Projekten. Dayline speichert sie nicht. Verwende dafür die OpenTodo-Web-App. Siehe [In geteilten Projekten arbeiten](shared-projects.md) und [Eine Aufgabe wiederholen](repeating-tasks.md).
 
 ## Nicht synchronisierte Änderungen, die zusammengehören
 

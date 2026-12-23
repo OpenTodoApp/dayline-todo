@@ -40,7 +40,7 @@ This applies to accounts with end-to-end encryption. If Dayline can't send a cha
 
 If the message offers **Review Unsynced Changes** instead, follow the steps in the next section. Not every change can be reviewed. If sync stays paused, [get support](get-support.md) before you sign out or delete the app.
 
-Some controls are missing or off in these accounts because encrypted sync doesn't support them yet. Use the OpenTodo web app to write comments, change reminders, set repetitions, and complete or skip repeating tasks. You also can't change **Show tasks assigned to others**, **Complete subtasks with parent** or the manual order of **Today** and **Upcoming** in Dayline.
+Comments, repetitions and reminders also sync in these accounts. So do **Show tasks assigned to others**, **Complete subtasks with parent** and the manual order of **Today** and **Upcoming**. Some changes aren't supported yet, mostly in shared projects. Dayline doesn't save them. Use the OpenTodo web app instead. See [Work in shared projects](shared-projects.md) and [Repeat a task](repeating-tasks.md).
 
 ## Unsynced changes that belong together
 

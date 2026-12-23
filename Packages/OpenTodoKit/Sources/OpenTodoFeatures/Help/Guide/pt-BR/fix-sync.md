@@ -40,7 +40,7 @@ Isso vale para contas com criptografia de ponta a ponta. Se o Dayline não conse
 
 Se, em vez disso, a mensagem oferecer **Revisar alterações não sincronizadas**, siga os passos da próxima seção. Nem toda alteração pode ser revisada. Se a sincronização continuar pausada, [obtenha suporte](get-support.md) antes de sair da conta ou apagar o app.
 
-Nessas contas, alguns controles não aparecem ou ficam desativados porque a sincronização criptografada ainda não é compatível com eles. Use o app web do OpenTodo para escrever comentários, alterar lembretes, definir repetições e concluir ou pular tarefas que se repetem. No Dayline, você também não pode alterar **Mostrar tarefas atribuídas a outras pessoas**, **Concluir subtarefas com a tarefa principal** nem a ordem manual de **Hoje** e **Próximas**.
+Nessas contas, os comentários, as repetições e os lembretes também são sincronizados. O mesmo vale para **Mostrar tarefas atribuídas a outras pessoas**, **Concluir subtarefas com a tarefa principal** e a ordem manual de **Hoje** e **Próximas**. Algumas alterações ainda não são compatíveis, principalmente em projetos compartilhados. O Dayline não as salva. Faça-as no app web do OpenTodo. Veja [Trabalhar em projetos compartilhados](shared-projects.md) e [Repetir uma tarefa](repeating-tasks.md).
 
 ## Alterações não sincronizadas ligadas entre si
 

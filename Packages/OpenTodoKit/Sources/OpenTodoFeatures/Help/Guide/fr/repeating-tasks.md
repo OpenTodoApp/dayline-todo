@@ -11,12 +11,16 @@ Une tâche répétée passe à sa date suivante quand vous la terminez. Vous pou
 
 Choisissez **Personnaliser…** pour une règle à vous. Les règles personnalisées s’écrivent en anglais, par exemple `every last friday` ou `every 3 days after completion`.
 
+Si votre compte utilise le chiffrement de bout en bout, cela fonctionne pour vos tâches personnelles. Dans les projets partagés, définissez, modifiez ou arrêtez les répétitions dans l’app web OpenTodo.
+
 ## Terminer ou ignorer
 
 Terminez la tâche comme d’habitude. Dayline indique la date à laquelle vous l’avez terminée et la suivante. Pour sauter une date, choisissez **Ignorer** dans le menu de la tâche. La tâche avance sans compter comme terminée.
 
 > [!IMPORTANT]
 > Terminer ou ignorer une tâche répétée nécessite une connexion à votre serveur, car c’est lui qui calcule la date suivante. Hors ligne, rien ne change. Réessayez une fois la connexion revenue.
+
+Si votre compte utilise le chiffrement de bout en bout, terminer ou ignorer une tâche répétée personnelle nécessite aussi OpenTodo 1.25.1 ou une version ultérieure sur votre serveur. Avec une version antérieure, rien ne change. Utilisez l’app web OpenTodo pour terminer ou ignorer les tâches répétées des projets partagés. Il en va de même pour les tâches personnelles avec d’autres informations chiffrées, comme un lieu sous **Où** ou un lien vers leur origine. Quand vous avez terminé une tâche, d’autres appareils peuvent afficher cette date sans titre jusqu’à ce que Dayline ait synchronisé le texte.
 
 ## Arrêter la répétition
 

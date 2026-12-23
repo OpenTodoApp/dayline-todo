@@ -8,6 +8,8 @@ Ouvrez une tâche pour tout voir à son sujet. Les modifications sont enregistr�
 
 Sous les notes, vous voyez ce qui est déjà défini. Sélectionnez le signe plus pour en ajouter : une date, **Échéance**, **Répéter**, **Priorité**, **Étiquettes**, un lieu sous **Où** ou un **Rappel**. Dans les projets partagés, vous pouvez aussi attribuer la tâche à une personne.
 
+Si votre compte utilise le chiffrement de bout en bout, vous pouvez ajouter tout cela à vos tâches personnelles, mais les rappels à un endroit ne se déclenchent pas. Dans les projets partagés, vous ne pouvez ni définir de répétition ni utiliser **Ajouter à la note…**, et Dayline demande avant de partager une modification. Consultez [Travailler dans des projets partagés](shared-projects.md).
+
 ## Écrire des notes
 
 Sélectionnez les notes pour les modifier. Les titres, listes, liens et le texte en gras s’affichent mis en forme quand vous avez fini. Les notes transformées en document dans l’app web OpenTodo sont ici en lecture seule. Utilisez **Ajouter à la note…** pour ajouter du texte à la fin.
@@ -20,7 +22,7 @@ Choisis **Suggérer des sous-tâches…** pour créer des étapes sur cet appare
 
 ## Ajouter un lieu
 
-Sélectionnez le signe plus, choisissez **Où** et tapez un nom, une adresse ou des coordonnées. La recherche d’adresse interroge votre propre serveur. **Ouvrir dans Plans** transmet le lieu à Plans, et seulement quand vous le choisissez.
+Sélectionnez le signe plus, choisissez **Où** et tapez un nom, une adresse ou des coordonnées. La recherche d’adresse interroge votre propre serveur. Elle est désactivée si votre compte utilise le chiffrement de bout en bout. **Ouvrir dans Plans** transmet le lieu à Plans, et seulement quand vous le choisissez.
 
 ## Des dates dans le titre
 

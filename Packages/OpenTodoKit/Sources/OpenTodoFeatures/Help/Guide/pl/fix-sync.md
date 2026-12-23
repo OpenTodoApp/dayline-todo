@@ -40,7 +40,7 @@ Dotyczy to kont z szyfrowaniem end-to-end. Jeśli Dayline nie może wysłać zmi
 
 Jeśli komunikat proponuje zamiast tego **Przejrzyj niezsynchronizowane zmiany**, wykonaj kroki z następnej części. Nie każdą zmianę można przejrzeć. Jeśli synchronizacja pozostaje wstrzymana, [uzyskaj pomoc](get-support.md), zanim się wylogujesz lub usuniesz aplikację.
 
-Na tych kontach brakuje niektórych elementów sterujących lub są one wyłączone, bo szyfrowana synchronizacja jeszcze ich nie obsługuje. Używaj aplikacji internetowej OpenTodo, aby pisać komentarze, zmieniać przypomnienia, ustawiać powtarzanie oraz kończyć lub pomijać powtarzające się zadania. W Dayline nie można też zmienić opcji **Pokazuj zadania przypisane innym osobom** i **Ukończ podzadania z zadaniem nadrzędnym** ani ręcznej kolejności na listach **Dzisiaj** i **Nadchodzące**.
+Na tych kontach synchronizują się też komentarze, powtarzanie i przypomnienia. To samo dotyczy opcji **Pokazuj zadania przypisane innym osobom** i **Ukończ podzadania z zadaniem nadrzędnym** oraz ręcznej kolejności na listach **Dzisiaj** i **Nadchodzące**. Niektóre zmiany nie są jeszcze obsługiwane, głównie we wspólnych projektach. Dayline ich nie zapisuje. Wprowadź je w aplikacji internetowej OpenTodo. Zobacz [Pracuj we wspólnych projektach](shared-projects.md) i [Powtarzaj zadanie](repeating-tasks.md).
 
 ## Niezsynchronizowane zmiany powiązane ze sobą
 

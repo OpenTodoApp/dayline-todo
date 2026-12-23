@@ -40,7 +40,7 @@ Dit geldt voor accounts met end-to-end-versleuteling. Kan Dayline een wijziging 
 
 Biedt het bericht in plaats daarvan **Niet-gesynchroniseerde wijzigingen bekijken** aan, volg dan de stappen in het volgende gedeelte. Niet elke wijziging kan worden bekeken. Blijft de synchronisatie gepauzeerd, [vraag dan om hulp](get-support.md) voordat je uitlogt of de app verwijdert.
 
-In deze accounts ontbreken sommige regelaars of staan ze uit, omdat versleutelde synchronisatie ze nog niet ondersteunt. Gebruik de OpenTodo-webapp om opmerkingen te schrijven, herinneringen te wijzigen, herhalingen in te stellen en herhalende taken te voltooien of over te slaan. Ook **Toon taken die aan anderen zijn toegewezen**, **Voltooi subtaken met hoofdtaak** en de eigen volgorde van **Vandaag** en **Binnenkort** kun je in Dayline niet wijzigen.
+In deze accounts synchroniseren ook opmerkingen, herhalingen en herinneringen. Dat geldt ook voor **Toon taken die aan anderen zijn toegewezen**, **Voltooi subtaken met hoofdtaak** en de eigen volgorde van **Vandaag** en **Binnenkort**. Sommige wijzigingen worden nog niet ondersteund, vooral in gedeelde projecten. Dayline bewaart ze niet. Gebruik daarvoor de OpenTodo-webapp. Zie [Werken in gedeelde projecten](shared-projects.md) en [Een taak herhalen](repeating-tasks.md).
 
 ## Niet-gesynchroniseerde wijzigingen die bij elkaar horen
 

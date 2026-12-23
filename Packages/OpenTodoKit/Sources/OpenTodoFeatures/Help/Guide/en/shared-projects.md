@@ -24,7 +24,7 @@ Open a task, select the plus sign and choose **Assignee**. Your own tasks are co
 
 Comments are at the end of a task's details. Everyone in the project can write one, even people who may only view it. You can delete your own comments.
 
-If your account uses end-to-end encryption, Dayline shows comments but can't send new ones. Write and delete comments in the OpenTodo web app.
+If your account uses end-to-end encryption, you can write and delete comments too. On personal tasks they're encrypted before they sync. Shared projects aren't encrypted, so Dayline asks before it sends or deletes a comment there.
 
 ## Hear about changes
 
@@ -40,4 +40,6 @@ You need permission to edit in both places. If your account uses end-to-end encr
 
 With the role **Viewer** you can read tasks but not edit them. Ask the owner of the project for another role.
 
-If your account uses end-to-end encryption, Dayline asks before it shares a change in a shared project, and supports only some changes: adding a simple task, editing a task's title, notes, priority or due date, completing or reopening it, and moving it in or out. For tasks that repeat or have reminders, and for anything else, such as assigning people, changing labels, adding subtasks or deleting tasks, use the OpenTodo web app. Dayline doesn't save unsupported changes. One that was already waiting to sync can still pause sync for your whole account. See [Fix sync problems](fix-sync.md).
+If your account uses end-to-end encryption, Dayline asks before it shares a change in a shared project. This covers adding tasks and subtasks, completing and reopening them, and changing the title, notes, date, deadline, priority, labels, place or assignee. If you cancel, nothing changes. If you undo a change that was already sent, Dayline may ask again. Your reminders are only yours and aren't shared.
+
+Other changes in shared projects need the OpenTodo web app: setting or changing repetitions, completing, skipping or rescheduling repeating tasks, changing how long a task takes, deleting, restoring or sorting tasks, moving them to another section or directly to another shared project, and editing the project or its sections. Dayline doesn't save unsupported changes. One that was already waiting to sync can still pause sync for your whole account. See [Fix sync problems](fix-sync.md).

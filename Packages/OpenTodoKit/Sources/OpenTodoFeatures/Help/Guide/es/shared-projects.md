@@ -24,7 +24,7 @@ Abre una tarea, selecciona el signo más y elige **Responsable**. Tus propias ta
 
 Los comentarios están al final de los detalles de una tarea. Todas las personas del proyecto pueden escribir uno, incluso quienes solo pueden verlo. Puedes eliminar tus propios comentarios.
 
-Si tu cuenta usa cifrado de extremo a extremo, Dayline muestra los comentarios, pero no puede enviar nuevos. Escribe y elimina comentarios en la app web de OpenTodo.
+Si tu cuenta usa cifrado de extremo a extremo, también puedes escribir y eliminar comentarios. En tus tareas personales se cifran antes de sincronizarse. Los proyectos compartidos no están cifrados, así que Dayline pregunta antes de enviar o eliminar un comentario en ellos.
 
 ## Entérate de los cambios
 
@@ -40,4 +40,6 @@ Necesitas permiso para editar en ambos lugares. Si tu cuenta usa cifrado de extr
 
 Con el rol **Lector** puedes leer las tareas, pero no editarlas. Pide otro rol al propietario del proyecto.
 
-Si tu cuenta usa cifrado de extremo a extremo, Dayline pregunta antes de compartir un cambio en un proyecto compartido y solo admite algunos: añadir una tarea sencilla, editar el título, las notas, la prioridad o la fecha de vencimiento de una tarea, completarla o reabrirla, y moverla dentro o fuera. Para las tareas que se repiten o tienen recordatorios, y para todo lo demás, como asignar personas, cambiar etiquetas, añadir subtareas o eliminar tareas, usa la app web de OpenTodo. Dayline no guarda los cambios no admitidos. Uno que ya estaba pendiente de sincronizar todavía puede pausar la sincronización de toda la cuenta. Consulta [Soluciona problemas de sincronización](fix-sync.md).
+Si tu cuenta usa cifrado de extremo a extremo, Dayline pregunta antes de compartir un cambio en un proyecto compartido. Esto incluye añadir tareas y subtareas, completarlas o reabrirlas, y cambiar el título, las notas, la fecha, la fecha límite, la prioridad, las etiquetas, el lugar o la persona responsable. Si cancelas, no cambia nada. Si deshaces un cambio que ya se envió, Dayline puede volver a preguntar. Tus recordatorios son solo tuyos y no se comparten.
+
+Para otros cambios en proyectos compartidos necesitas la app web de OpenTodo: definir o cambiar repeticiones, completar, omitir o cambiar de fecha tareas que se repiten, cambiar la duración de una tarea, eliminar, restaurar u ordenar tareas, moverlas a otra sección o directamente a otro proyecto compartido, y editar el proyecto o sus secciones. Dayline no guarda los cambios no admitidos. Uno que ya estaba pendiente de sincronizar todavía puede pausar la sincronización de toda la cuenta. Consulta [Soluciona problemas de sincronización](fix-sync.md).

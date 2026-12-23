@@ -40,7 +40,7 @@ Bu, uçtan uca şifreleme kullanan hesaplar için geçerlidir. Dayline bir deği
 
 İletide bunun yerine **Eşzamanlanmamış Değişiklikleri İncele** sunuluyorsa sonraki bölümdeki adımları izleyin. Her değişiklik incelenemez. Eşzamanlama duraklatılmış kalırsa çıkış yapmadan ya da uygulamayı silmeden önce [destek alın](get-support.md).
 
-Bu hesaplarda bazı denetimler yoktur ya da kapalıdır, çünkü şifreli eşzamanlama bunları henüz desteklemiyor. Yorum yazmak, hatırlatıcıları değiştirmek, yineleme ayarlamak ve yinelenen görevleri tamamlamak veya atlamak için OpenTodo web uygulamasını kullanın. Dayline’da **Başkalarına atanan görevleri göster** ve **Alt görevleri üst görevle tamamla** ayarlarını, **Bugün** ve **Yaklaşan** listelerinin elle belirlenen sırasını da değiştiremezsiniz.
+Bu hesaplarda yorumlar, yinelemeler ve hatırlatıcılar da eşzamanlanır. Aynısı **Başkalarına atanan görevleri göster** ve **Alt görevleri üst görevle tamamla** ayarları ile **Bugün** ve **Yaklaşan** listelerinin elle belirlenen sırası için de geçerlidir. Bazı değişiklikler, özellikle paylaşılan projelerde, henüz desteklenmiyor. Dayline bunları kaydetmez. Bunları OpenTodo web uygulamasında yapın. [Paylaşılan projelerde çalışın](shared-projects.md) ve [Bir görevi yineleyin](repeating-tasks.md) makalelerine bakın.
 
 ## Birbirine bağlı eşzamanlanmamış değişiklikler
 

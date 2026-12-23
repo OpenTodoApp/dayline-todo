@@ -40,7 +40,7 @@ Cela concerne les comptes avec chiffrement de bout en bout. Si Dayline ne peut p
 
 Si le message propose plutôt **Vérifier les modifications non synchronisées**, suivez les étapes de la section suivante. Toutes les modifications ne peuvent pas être vérifiées. Si la synchronisation reste en pause, [obtenez de l’aide](get-support.md) avant de vous déconnecter ou de supprimer l’app.
 
-Dans ces comptes, certaines commandes sont absentes ou désactivées, car la synchronisation chiffrée ne les prend pas encore en charge. Utilisez l’app web OpenTodo pour écrire des commentaires, modifier des rappels, définir des répétitions et terminer ou ignorer des tâches répétées. Dans Dayline, vous ne pouvez pas non plus modifier **Afficher les tâches attribuées à d’autres**, **Terminer les sous-tâches avec la tâche parente** ni l’ordre manuel d’**Aujourd’hui** et **À venir**.
+Dans ces comptes, les commentaires, les répétitions et les rappels sont aussi synchronisés. Il en va de même pour **Afficher les tâches attribuées à d’autres**, **Terminer les sous-tâches avec la tâche parente** et l’ordre manuel d’**Aujourd’hui** et **À venir**. Certaines modifications ne sont pas encore prises en charge, surtout dans les projets partagés. Dayline ne les enregistre pas. Faites-les dans l’app web OpenTodo. Consultez [Travailler dans des projets partagés](shared-projects.md) et [Répéter une tâche](repeating-tasks.md).
 
 ## Modifications non synchronisées liées entre elles
 

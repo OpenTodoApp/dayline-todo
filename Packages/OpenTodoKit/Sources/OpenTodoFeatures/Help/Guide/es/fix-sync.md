@@ -40,7 +40,7 @@ Esto afecta a las cuentas con cifrado de extremo a extremo. Si Dayline no puede 
 
 Si el mensaje ofrece en su lugar **Revisar cambios sin sincronizar**, sigue los pasos de la sección siguiente. No todos los cambios se pueden revisar. Si la sincronización sigue en pausa, [obtén ayuda](get-support.md) antes de cerrar sesión o eliminar la app.
 
-En estas cuentas faltan algunos controles o están desactivados porque la sincronización cifrada aún no los admite. Usa la app web de OpenTodo para escribir comentarios, cambiar recordatorios, definir repeticiones y completar u omitir tareas que se repiten. En Dayline tampoco puedes cambiar **Mostrar tareas asignadas a otras personas**, **Completar subtareas con la tarea principal** ni el orden manual de **Hoy** y **Próximo**.
+En estas cuentas también se sincronizan los comentarios, las repeticiones y los recordatorios. Lo mismo ocurre con **Mostrar tareas asignadas a otras personas**, **Completar subtareas con la tarea principal** y el orden manual de **Hoy** y **Próximo**. Algunos cambios todavía no se admiten, sobre todo en proyectos compartidos. Dayline no los guarda. Hazlos en la app web de OpenTodo. Consulta [Trabaja en proyectos compartidos](shared-projects.md) y [Repite una tarea](repeating-tasks.md).
 
 ## Cambios sin sincronizar que van juntos
 
