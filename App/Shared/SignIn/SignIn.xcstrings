@@ -6718,103 +6718,103 @@
         }
       }
     },
-    "The web app converted this note to a document. Copy your draft to keep your changes elsewhere.": {
+    "The web app converted this note to a document. Copy your draft before moving the task or signing out.": {
       "comment": "Explains why a note saved offline was superseded: the web app converted the task’s note to a document, which is read-only in Dayline. The offline text is kept on this device, with Copy Draft and Discard Draft. “Elsewhere” means anywhere the user pastes the copied text (issues #81, #49).",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حوّل تطبيق الويب هذه الملاحظة إلى مستند. انسخ مسودتك للاحتفاظ بتغييراتك في مكان آخر."
+            "value": "حوّل تطبيق الويب هذه الملاحظة إلى مستند. انسخ مسودتك قبل نقل المهمة أو تسجيل الخروج."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Web-App hat diese Notiz in ein Dokument umgewandelt. Kopiere deinen Entwurf, um deine Änderungen an anderer Stelle zu behalten."
+            "value": "Die Web-App hat diese Notiz in ein Dokument umgewandelt. Kopiere deinen Entwurf, bevor du die Aufgabe verschiebst oder dich abmeldest."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The web app converted this note to a document. Copy your draft to keep your changes elsewhere."
+            "value": "The web app converted this note to a document. Copy your draft before moving the task or signing out."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La app web ha convertido esta nota en un documento. Copia tu borrador para conservar tus cambios en otro lugar."
+            "value": "La app web ha convertido esta nota en un documento. Copia tu borrador antes de mover la tarea o cerrar sesión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’app web a converti cette note en document. Copiez votre brouillon pour conserver vos modifications ailleurs."
+            "value": "L’app web a converti cette note en document. Copiez votre brouillon avant de déplacer la tâche ou de vous déconnecter."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "वेब ऐप ने इस नोट को दस्तावेज़ में बदल दिया है। अपने बदलाव कहीं और रखने के लिए अपना ड्राफ़्ट कॉपी करें।"
+            "value": "वेब ऐप ने इस नोट को दस्तावेज़ में बदल दिया है। कार्य को कहीं और ले जाने या साइन आउट करने से पहले अपना ड्राफ़्ट कॉपी करें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’app web ha convertito questa nota in un documento. Copia la tua bozza per conservare le modifiche altrove."
+            "value": "L’app web ha convertito questa nota in un documento. Copia la tua bozza prima di spostare l’attività o uscire dall’account."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このメモは Web アプリでドキュメントに変換されました。変更内容を別の場所に残すには、下書きをコピーしてください。"
+            "value": "このメモは Web アプリでドキュメントに変換されました。タスクの移動やサインアウトの前に、下書きをコピーしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "웹 앱에서 이 메모를 문서로 변환했습니다. 변경 사항을 다른 곳에 보존하려면 초안을 복사하세요."
+            "value": "웹 앱에서 이 메모를 문서로 변환했습니다. 할 일을 이동하거나 로그아웃하기 전에 초안을 복사하세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De webapp heeft deze notitie omgezet in een document. Kopieer je concept om je wijzigingen ergens anders te bewaren."
+            "value": "De webapp heeft deze notitie omgezet in een document. Kopieer je concept voordat je de taak verplaatst of uitlogt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikacja internetowa przekształciła tę notatkę w dokument. Skopiuj wersję roboczą, aby zachować zmiany w innym miejscu."
+            "value": "Aplikacja internetowa przekształciła tę notatkę w dokument. Skopiuj wersję roboczą, zanim przeniesiesz zadanie lub się wylogujesz."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O app web converteu esta nota em um documento. Copie seu rascunho para manter suas alterações em outro lugar."
+            "value": "O app web converteu esta nota em um documento. Copie seu rascunho antes de mover a tarefa ou sair da sessão."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Веб-приложение преобразовало эту заметку в документ. Скопируйте черновик, чтобы сохранить изменения в другом месте."
+            "value": "Веб-приложение преобразовало эту заметку в документ. Скопируйте черновик, прежде чем переместить задачу или выйти из учетной записи."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Web uygulaması bu notu bir belgeye dönüştürdü. Değişikliklerinizi başka bir yerde saklamak için taslağınızı kopyalayın."
+            "value": "Web uygulaması bu notu bir belgeye dönüştürdü. Görevi taşımadan veya çıkış yapmadan önce taslağınızı kopyalayın."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "网页版已将此备注转换为文档。请拷贝你的草稿，以便在其他位置保留更改。"
+            "value": "网页版已将此备注转换为文档。请在移动任务或退出登录前拷贝你的草稿。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "網頁 App 已將此附註轉換為文件。請拷貝你的草稿，以便在其他位置保留變更。"
+            "value": "網頁 App 已將此附註轉換為文件。請在移動任務或登出前拷貝你的草稿。"
           }
         }
       }

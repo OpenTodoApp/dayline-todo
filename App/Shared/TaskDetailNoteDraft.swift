@@ -124,7 +124,7 @@ struct OfflineNoteNotice: View {
                 title: String(localized: "Your offline note is still on this device.", table: "SignIn", locale: locale),
                 detail: String(
                     localized:
-                        "The web app converted this note to a document. Copy your draft to keep your changes elsewhere.",
+                        "The web app converted this note to a document. Copy your draft before moving the task or signing out.",
                     table: "SignIn", locale: locale))
             Text(verbatim: note.text)
                 .foregroundStyle(.secondaryText)
