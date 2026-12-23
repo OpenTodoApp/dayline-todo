@@ -137,9 +137,6 @@ struct MacShell: View {
     /// The search field's text, kept in step with the lists' search query.
     @State private var searchText = ""
     @Environment(\.serverAccounts) private var serverAccounts
-    /// Skip and the order by hand of Today and Upcoming aren't offered there
-    /// (``EncryptedSession``).
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
     @Environment(\.serverNavigation) private var serverNavigation
     @Environment(SignInGateModel.self) private var gate: SignInGateModel?
     @Environment(\.undoManager) private var undoManager
@@ -959,8 +956,7 @@ struct MacShell: View {
             var commands = selectionCommands(for: tasks)
             if tasks.count == 1, !isSearching {
                 commands.reorder = .mac(
-                    tasks[0], in: sidebarSelection, projectRows: project?.tasks ?? [], lists: lists,
-                    ordersDays: !isEncryptedSession)
+                    tasks[0], in: sidebarSelection, projectRows: project?.tasks ?? [], lists: lists)
             }
             // Task › Delete (⌘⌫) acts on the selection wherever the keyboard focus is in
             // the window (issue #422), except where ⌘⌫ deletes text: in a field with
@@ -1073,14 +1069,13 @@ struct MacShell: View {
             return bulkCommands(for: BulkSelection(Set(tasks.map(\.id)), in: tasks))
         }
         let calendar = calendar
-        let offersSkip = EncryptedSession.offers(.skip, for: task, isEncrypted: isEncryptedSession)
         return MacSelectionCommands(
             isCompleted: task.isCompleted,
             isSkipped: task.isSkippedOccurrence,
             sharedProject: SharedValue(task.projectID),
             projectOptions: lists.moveTargets,
             toggleCompletion: { toggleCompletion(of: task) },
-            skip: offersSkip ? { Task { await lists.undo.skip(task) } } : nil,
+            skip: task.canActOnOccurrence ? { Task { await lists.undo.skip(task) } } : nil,
             editTitle: { editTitle(of: task.id) },
             schedule: { option in Task { await lists.schedule(task, option, calendar: calendar) } },
             pickDate: { reveal(task.id, focusing: nil, pickingWhen: true) },

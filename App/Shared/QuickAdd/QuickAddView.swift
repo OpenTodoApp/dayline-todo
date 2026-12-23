@@ -86,7 +86,6 @@ struct QuickAddView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.serverNavigation) private var serverNavigation
     @Environment(\.serverAccounts) private var serverAccounts
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     @AppStorage(FeedbackPreference.haptics) private var haptics = true
 
@@ -95,11 +94,6 @@ struct QuickAddView: View {
     private var changingServer: Bool {
         serverNavigation?.isOpeningServer == true || serverAccounts?.session?.isChangingServer == true
     }
-
-    private var allowsRepeatRule: Bool { !isEncryptedSession }
-
-    /// Keep a typed or previously chosen rule until the user removes it.
-    private var hasRefusedRepeat: Bool { hasRepeat && !allowsRepeatRule }
 
     var body: some View {
         layout
@@ -242,9 +236,6 @@ struct QuickAddView: View {
             }
             if let hint = model.labelHint {
                 projectHintMessage(hint)
-            }
-            if hasRefusedRepeat {
-                refusedRepeatMessage
             }
             chips
         }
@@ -561,12 +552,12 @@ struct QuickAddView: View {
 
     private func submit() {
         guard !changingServer else { return }
-        guard model.canSave, !hasRefusedRepeat else {
+        guard model.canSave else {
             isTitleFocused = true
             return
         }
         Task {
-            guard !changingServer, !hasRefusedRepeat else { return }
+            guard !changingServer else { return }
             // The model moves the new row in its own window only (`QuickAddModel.arrival`).
             if await model.save(), model.lastSaved != nil {
                 TaskSounds.shared.play(.plus)
@@ -668,7 +659,7 @@ struct QuickAddView: View {
             .onAccentLabel()
         }
         .keyboardShortcut(.defaultAction)
-        .disabled(!model.canSave || hasRefusedRepeat)
+        .disabled(!model.canSave)
         .accessibilityIdentifier("quick-add-save")
         #if os(macOS)
         .background { commandReturn }
@@ -961,27 +952,6 @@ struct QuickAddView: View {
         .accessibilityIdentifier(hint.reason.isAboutLabel ? "quick-add-label-hint" : "quick-add-project-hint")
     }
 
-    /// Why the task can't be added with its rule, and what to do (``hasRefusedRepeat``).
-    private var refusedRepeatMessage: some View {
-        let message = EncryptedSession.refusedRepeatText(locale: locale)
-        return Label {
-            Text(verbatim: message)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "repeat")
-        }
-        .font(.footnote)
-        .foregroundStyle(.secondaryText)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("quick-add-repeat-unavailable")
-        .onAppear {
-            // After whatever is being read: it never interrupts typing.
-            var announcement = AttributedString(message)
-            announcement.accessibilitySpeechAnnouncementPriority = .low
-            AccessibilityNotification.Announcement(announcement).post()
-        }
-    }
-
     private func projectHintText(_ hint: QuickAddHint) -> String {
         switch hint.reason {
         case .noProject:
@@ -1045,9 +1015,7 @@ struct QuickAddView: View {
         return layout {
             dateChip
             priorityChip
-            if allowsRepeatRule || hasRepeat {
-                repeatChip
-            }
+            repeatChip
             if model.isRecognised(.project) {
                 recognisedProjectChip
             }
@@ -1247,8 +1215,7 @@ struct QuickAddView: View {
         return chip(clearing: hasRepeat ? .recurrence : nil, tint: hasRepeat ? accent.dynamicColor : nil) {
             Menu {
                 RepeatMenuItems(
-                    choices: choices, allowsRules: allowsRepeatRule, onChoose: { model.setRepeat($0) },
-                    onCustom: { isEditingCustomRepeat = true })
+                    choices: choices, onChoose: { model.setRepeat($0) }, onCustom: { isEditingCustomRepeat = true })
             } label: {
                 chipLabel(
                     hasRepeat ? choices.valueText(locale: locale) : Text("Repeat", tableName: "Repeat"),

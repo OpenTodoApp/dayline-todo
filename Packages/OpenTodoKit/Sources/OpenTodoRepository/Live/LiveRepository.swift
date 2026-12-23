@@ -1426,8 +1426,8 @@ public actor LiveRepository: Repository {
     /// final refusal drops it, so the server's value stands. An earlier change of the same
     /// field that was never handed to the network is replaced rather than sent as well.
     ///
-    /// - Throws: ``StructureError/notAllowed`` on an encrypted account, which cannot send
-    ///   preferences yet (``EncryptedWriteGuard``). An earlier change then stays as it is.
+    /// - Throws: ``StructureError/notAllowed`` if encrypted sync refuses the value
+    ///   (``EncryptedWriteGuard``). An earlier change then stays as it is.
     private func writePreference(_ op: LocalOp) async throws {
         let now = clock.now()
         try await store.write { tx in

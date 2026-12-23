@@ -249,11 +249,11 @@ struct EncryptedAccountSessionTests {
         }
     }
 
-    @Test("A reminder queued before encryption keeps both edits and reports an unsupported change")
+    @Test("An unknown reminder field queued before encryption keeps both edits and reports an unsupported change")
     func previouslyQueuedReminder() async throws {
         let (store, title) = try await plannedStore()
         let reminder = SyncOp(
-            id: "op-reminder", entity: "reminder", entityId: "r1", field: "task_id",
+            id: "op-reminder", entity: "reminder", entityId: "r1", field: "future_field",
             value: .string("t1"), ts: 2, device: "d")
         try await store.write { tx in
             _ = try tx.insertPendingOp(
@@ -277,8 +277,8 @@ struct EncryptedAccountSessionTests {
         }
     }
 
-    @Test("An unsupported older edit still lets the account receive every page without sending part of a command")
-    func pullWithOlderChanges() async throws {
+    @Test("A pre-upgrade date and reminder are sent together or held together", arguments: [true, false])
+    func pullWithOlderChanges(supported: Bool) async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let folder = root.appendingPathComponent(owner.rawValue)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -289,7 +289,9 @@ struct EncryptedAccountSessionTests {
             _ = try tx.enqueue(
                 [
                     LocalOp(entity: .task("t1"), field: "due", value: JSONCoding.encode(["date": "2032-03-15"])),
-                    LocalOp(entity: .reminder("r1"), field: "fire_at", value: JSONCoding.encode(1_962_960_000_000)),
+                    LocalOp(
+                        entity: .reminder("r1"), field: supported ? "fire_at" : "unknown_time",
+                        value: JSONCoding.encode(1_962_960_000_000)),
                 ], commandID: "move-both", now: Date())
             _ = try tx.enqueue(
                 [LocalOp(entity: UserPreferences.entity, field: "today_assignees", value: JSONCoding.encode("all"))],
@@ -308,6 +310,18 @@ struct EncryptedAccountSessionTests {
         try #require(try await database.pendingOps(.all, limit: nil) == pending)
         let (repository, session) = try openSession(database)
         try await #require(session.unlocking).unlock(recovery)
+        if supported {
+            wire.on(
+                Self.sync, Answer.json(200, #"{"applied":4,"cursor":13,"serverTime":100,"ops":[]}"#))
+            let result = await repository.syncEngine.sync()
+            #expect(result.outcome == .completed)
+            #expect(result.opsAcknowledged == 4)
+            let sent = try sentExchanges(withholding: "Private dentist visit")
+            try #require(sent.count == 1)
+            #expect(Set(sent[0].ops.compactMap { $0["field"] as? String }) == ["title", "due", "fire_at", "today_assignees"])
+            #expect(try await database.pendingOps(.all, limit: nil).isEmpty)
+            return
+        }
         wire.on(
             Self.sync,
             Answer.json(

@@ -179,6 +179,9 @@ struct SharedTextApproval: Sendable {
         _ command: Command, previous: TaskItem?, updated: TaskItem, queued: [PendingOp], at date: Date,
         in tx: any LocalStoreTransaction
     ) throws {
+        // A date change can also move a personal reminder. It belongs in the
+        // transaction and the upload, never in the consent for the shared task.
+        let queued = queued.filter { $0.entity.kind != .reminder }
         guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil,
             command.id == confirmed.commandID,
             try Self.request(command, previous: previous, updated: updated, gate: gate, in: tx) == confirmed,

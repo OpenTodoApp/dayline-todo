@@ -335,7 +335,7 @@ struct EncryptedLoopbackTests {
         try await checkRetryAndConflict(
             third, network: network, other: second, fresh: fresh, raw: secondClient,
             webUI: fixture.webUI == true ? file : nil)
-        try await checkUnsupportedChanges(third, peer: fresh)
+        try await checkSchedulingChanges(third, peer: fresh)
         await third.session.close()
         await fresh.session.close()
         await first.session.close()
@@ -488,7 +488,7 @@ struct EncryptedLoopbackTests {
         // Its old queue must not prevent a later encrypted pull or be reported as sent.
         let legacy = try await fresh.database.write { tx in
             try tx.enqueue(
-                [LocalOp(entity: UserPreferences.entity, field: "today_assignees", value: JSONCoding.encode("all"))],
+                [LocalOp(entity: UserPreferences.entity, field: "future_preference", value: JSONCoding.encode("all"))],
                 commandID: nil, now: Date())
         }
         try #require(legacy.count == 1)
@@ -509,9 +509,8 @@ struct EncryptedLoopbackTests {
 
     }
 
-    /// A rejected local change must not strand the next ordinary upload. The peer must
-    /// actually pull the following title after each refusal, including both preferences.
-    private func checkUnsupportedChanges(_ device: Device, peer: Device) async throws {
+    /// Each scheduling write and the following encrypted edit must reach a second client.
+    private func checkSchedulingChanges(_ device: Device, peer: Device) async throws {
         let task = TaskItem(
             id: TaskID(UUID().uuidString.lowercased()), title: "Test edits " + UUID().uuidString, createdAt: Date())
         try await device.repository.perform(.create(id: .generate(), task: task))
@@ -519,34 +518,37 @@ struct EncryptedLoopbackTests {
         try #require(created.outcome == .completed)
         for step in 0..<4 {
             let current = try #require(try await device.database.task(task.id))
-            let rule = try #require(RepeatRule.parse("every 2 weeks on friday"))
-            let change = try #require(
-                Command.setRepeat(current, to: rule, today: CalendarDay(year: 2026, month: 12, day: 23)))
-            do {
-                switch step {
-                case 0: try await device.repository.perform(change)
-                case 1: try await device.repository.setKeepsOpenSubtasks(true)
-                case 2: try await device.repository.setShowsOthersTasks(false)
-                default:
-                    try await device.repository.perform(.addLocationReminder(to: current, kind: .arrive, at: Date()))
-                }
-                Issue.record("An unsupported edit was accepted in step \(step)")
-            } catch let error as CommandError {
-                try #require(step == 0 || step == 3)
-                try #require(error == .unsupported(task.id, .encryptedValue))
-            } catch let error as StructureError {
-                try #require(step == 1 || step == 2)
-                try #require(error == .notAllowed)
+            switch step {
+            case 0:
+                let rule = try #require(RepeatRule.parse("every 2 weeks on friday"))
+                let change = try #require(
+                    Command.setRepeat(current, to: rule, today: CalendarDay(year: 2026, month: 12, day: 23)))
+                try await device.repository.perform(change)
+            case 1: try await device.repository.setKeepsOpenSubtasks(true)
+            case 2: try await device.repository.setShowsOthersTasks(false)
+            default:
+                try await device.repository.perform(.addLocationReminder(to: current, kind: .arrive, at: Date()))
             }
-            try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
-            let title = "After refusal " + UUID().uuidString
+            let title = "After change " + UUID().uuidString
             let changes = TaskChanges(title: .init(old: current.title, new: title))
             try await device.repository.perform(.update(id: .generate(), taskID: task.id, changes: changes))
             let upload = await device.engine.sync()
             try #require(upload.outcome == .completed && upload.opsAcknowledged > 0)
             let pull = await peer.engine.sync()
             try #require(pull.outcome == .completed)
-            try #require(try await peer.database.task(task.id)?.title == title)
+            let received = try #require(try await peer.database.task(task.id))
+            try #require(received.title == title)
+            try #require(received.serverFacts.recurrence == "every 2 weeks on friday")
+            if step == 1 || step == 2 {
+                let field = step == 1 ? "complete_subtasks" : "today_assignees"
+                let register = try await peer.database.read { try $0.fieldRegister(UserPreferences.entity, field: field) }
+                try #require(register?.value == JSONCoding.encode(step == 1 ? "keep" : "mine"))
+            }
+            if step == 3 {
+                let reminders = try await peer.database.read { try $0.reminders(ofTask: task.id) }
+                try #require(reminders.contains { $0.kind == .arrive })
+            }
+            try #require(try await device.database.pendingOps(.all, limit: nil).isEmpty)
         }
     }
 

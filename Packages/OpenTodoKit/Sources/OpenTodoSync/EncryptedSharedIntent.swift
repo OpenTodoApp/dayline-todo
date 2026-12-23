@@ -386,6 +386,11 @@ package enum SharedIntentLedger {
             for op in siblings {
                 switch resolution.decision(for: op) {
                 case .shared where resolution.sharedProjects(for: ScopeEntity(op)) == [projectID]: continue
+                // Moving a date also reschedules the viewer's private reminder.
+                // Its timestamp carries no text and receives no sharing approval.
+                case .personal where op.entity == "reminder" && op.field == "fire_at"
+                    && wire.contains(where: { $0.entity == "task" && ($0.field == "due" || $0.field == "deadline") }):
+                    continue
                 default: throw Failure.personalSource
                 }
             }

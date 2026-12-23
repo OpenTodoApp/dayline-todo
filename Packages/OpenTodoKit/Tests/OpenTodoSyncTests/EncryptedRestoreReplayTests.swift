@@ -149,9 +149,9 @@ struct EncryptedRestoreReplayTests {
     @Test(
         "One field that cannot be sent keeps its whole task out, and only that task",
         arguments: [
-            ("recurrence", JSONValue.string("every day")),
-            ("series_id", JSONValue.string("series")),
-            ("completed_by", JSONValue.string("user-1")),
+            ("recurrence", JSONValue.string("not a rule")),
+            ("series_id", JSONValue.string("enc:v1:bad")),
+            ("completed_by", JSONValue.bool(true)),
             ("a_later_field", JSONValue.bool(true)),
             ("description", JSONValue.string("enc:v1:unopened")),
             // Fits as it is, not once sealed.
@@ -167,7 +167,7 @@ struct EncryptedRestoreReplayTests {
         #expect(try await store.fieldRegisters() == registers)
     }
 
-    @Test("Kinds the transport does not place are not replayed")
+    @Test("Personal reminders and preferences replay independently of unsupported notes")
     func unsupportedKinds() async throws {
         let store = try makeStore(.inMemory)
         try await seed(store)
@@ -177,7 +177,8 @@ struct EncryptedRestoreReplayTests {
             try Self.confirm(EntityRef(kind: "note", id: "n"), ["title": .string("Page")], in: tx)
         }
         try await restore(store)
-        #expect(try await Set(queue(store).map(\.entity)) == Self.personal)
+        let wanted = Self.personal.union([.reminder("r"), UserPreferences.entity])
+        #expect(try await Set(queue(store).map(\.entity)) == wanted)
     }
 
     // MARK: - Memberships and proof
@@ -362,7 +363,7 @@ struct EncryptedRestoreReplayTests {
         }
     }
 
-    @Test("Sync completes after a restore, sealed, without repeat rules or shared text", arguments: Kind.allCases)
+    @Test("Sync restores repeat rules and reminders, keeping personal titles sealed and shared text local", arguments: Kind.allCases)
     func completes(kind: Kind) async throws {
         let device = try makeDevice(kind)
         try await seed(device.store)
@@ -382,10 +383,12 @@ struct EncryptedRestoreReplayTests {
         #expect(await engine.sync().outcome == .completed)
         #expect(try await queue(device.store).isEmpty)
         #expect(try await device.store.syncCheckpoint().generation == "generation-2")
-        #expect(server.ids("task") == ["inbox", "own"])
+        #expect(server.ids("task") == ["inbox", "own", "repeats"])
         #expect(server.ids("project") == ["p"])
         #expect(server.ids("label") == ["l"])
-        for unsent in ["section", "comment", "reminder"] { #expect(server.ids(unsent).isEmpty) }
+        #expect(server.ids("reminder") == ["r"])
+        #expect(server.values("task", "repeats")["recurrence"] == .string("every day"))
+        for unsent in ["section", "comment"] { #expect(server.ids(unsent).isEmpty) }
         guard case .string(let title)? = server.values("task", "inbox")["title"] else {
             Issue.record("The edit did not reach the server")
             return
@@ -394,7 +397,7 @@ struct EncryptedRestoreReplayTests {
             id: "", entity: "task", entityId: "inbox", field: "title", value: .null, ts: 1, device: "")
         #expect(try EncryptedContent(key: key).open(title, for: binding) == "Dentist at 10")
         let wire = String(decoding: JSONCoding.encode(server.requests.flatMap(\.ops)), as: UTF8.self)
-        for text in ["Dentist", "Errands", "Team plan", "Team part", "Team note", "Water plants", "every day"] {
+        for text in ["Dentist", "Errands", "Team plan", "Team part", "Team note", "Water plants"] {
             #expect(!wire.contains(text))
         }
         // Still on the device, for as long as the server lists the project.

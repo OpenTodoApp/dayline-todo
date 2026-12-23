@@ -154,7 +154,7 @@ struct EncryptedScopeResolverTests {
         #expect(resolution.decision(for: ScopeEntity(kind: "view", id: "v")) == .blocked(.ownershipNotProven))
     }
 
-    @Test("Kinds without a scope rule block", arguments: ["reminder", "user_prefs", "time_entry", "note"])
+    @Test("Kinds without a scope rule block", arguments: ["user_prefs", "time_entry", "note"])
     func unsupportedKinds(kind: String) throws {
         let resolution = try resolve([create(kind, "x")], known)
         #expect(resolution.decision(for: ScopeEntity(kind: kind, id: "x")) == .blocked(.unsupportedEntity))
@@ -421,6 +421,46 @@ struct EncryptedScopeResolverTests {
     // MARK: - Encrypted exchange
 
     #if canImport(CryptoKit)
+    @Test("Only known personal metadata is visible on the wire, including after an upgrade")
+    func personalMetadata() throws {
+        let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
+        let plain = [
+            op("user_prefs", "me", "complete_subtasks", .string("keep")),
+            op("user_prefs", "me", "today_assignees", .string("mine")),
+            op("user_prefs", "me", "today_manual_order", .array([.string("x")])),
+            op("user_prefs", "me", "app_link_schemes", .array([.string("obsidian:open")])),
+            op("reminder", "r", "task_id", .string("shared-task")),
+            op("reminder", "r", "kind", .string("absolute")),
+            op("reminder", "r", "fire_at", .number(1000)),
+        ]
+        let name = op("user_prefs", "me", "priority_name_2", .string("Private priority"))
+        let request = SyncRequest(device: "test", cursor: 0, ops: plain + [name])
+        let resolution = try resolve(request.ops, known)
+        #expect(request.ops.allSatisfy { resolution.decision(for: $0) == .personal })
+        let sent = try exchange.sending(request) { _ in .personal }
+        #expect(Array(sent.ops.dropLast()) == plain)
+        let sealed = try #require(sent.ops.last)
+        #expect(sealed.value != name.value)
+        #expect(try exchange.openValue(sealed) == name)
+        #expect(throws: EncryptedExchange.Failure.unresolvedScope) {
+            try exchange.sending(request) { _ in .shared }
+        }
+        for bad in [
+            op("user_prefs", "me", "future_field", .string("Secret")),
+            op("user_prefs", "me", "today_assignees", .string("Secret")),
+            op("user_prefs", "me", "app_link_schemes", .array([.string("mail://private")])),
+            op("reminder", "r", "kind", .string("unrecognized")),
+            op("reminder", "r", "fire_at", .string("Secret")),
+            op("comment", "c", "mentions", .array([.string("enc:v1:data")])),
+            op("task", "x", "estimate_minutes", .number(10081)),
+            op("task", "x", "recurrence", .string("Secret")),
+        ] {
+            #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
+                try exchange.sending(SyncRequest(device: "test", cursor: 0, ops: plain + [bad])) { _ in .personal }
+            }
+        }
+    }
+
     @Test("Only typed scheduling defaults can cross back into a personal copy")
     func copyMetadata() throws {
         let exchange = EncryptedExchange(cipher: try EncryptedContent(key: SymmetricKey(size: .bits256)))
@@ -432,11 +472,11 @@ struct EncryptedScopeResolverTests {
         let request = SyncRequest(device: "test", cursor: 0, ops: metadata)
         #expect(try exchange.sending(request) { _ in .shared }.ops == metadata)
         let defaults =
-            metadata.filter { !["recurrence", "energy"].contains($0.field) }
+            metadata.filter { $0.field != "recurrence" }
             + [op("task", "copy", "recurrence", .null)]
         let personal = SyncRequest(device: "test", cursor: 0, ops: defaults)
         #expect(try exchange.sending(personal) { _ in .personal }.ops == defaults)
-        for field in metadata where ["recurrence", "energy"].contains(field.field) {
+        for field in metadata where field.field == "recurrence" {
             let single = SyncRequest(device: "test", cursor: 0, ops: [field])
             #expect(throws: EncryptedExchange.Failure.unsupportedWrite) {
                 try exchange.sending(single) { _ in .personal }

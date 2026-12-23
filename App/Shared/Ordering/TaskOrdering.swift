@@ -175,7 +175,7 @@ extension View {
         _ task: TaskItem, lists: TaskLists, list: [TaskItem]?, targets: [TaskMoveTarget] = [],
         dayOrder: DayOrderPage? = nil
     ) -> some View {
-        modifier(TaskOrdering(task: task, lists: lists, list: list, targets: targets, page: dayOrder))
+        modifier(TaskOrdering(task: task, lists: lists, list: list, targets: targets, dayOrder: dayOrder))
     }
 
     /// Makes a row of Today's day order draggable and gives VoiceOver and the row's
@@ -205,24 +205,11 @@ extension View {
         } else {
             modifier(
                 TaskOrdering(
-                    task: task, lists: lists, list: list, targets: targets, page: dayOrder, dragged: dragged))
+                    task: task, lists: lists, list: list, targets: targets, dayOrder: dayOrder, dragged: dragged))
         }
     }
 }
 #endif
-
-extension TaskLists {
-    /// A drop of `tasks` among `rows`, the tasks of `day` in Upcoming, where the day order
-    /// can't change (``EncryptedSession``): tasks from another day or list get the day and
-    /// keep their time, and those of `rows` stay as they are.
-    /// - Returns: `true` when the change was stored or there was nothing to change.
-    func dropWithoutOrder(_ tasks: [TaskItem], among rows: [TaskItem], onDay day: CalendarDay) async -> Bool {
-        let listed = Set(rows.map(\.id))
-        let arriving = tasks.filter { !listed.contains($0.id) }
-        guard !arriving.isEmpty else { return true }
-        return await drop(arriving, onDay: day)
-    }
-}
 
 extension DynamicViewContent {
     /// The iPhone list's own way to reorder (issue #390): press a row, then drag it up or
@@ -262,9 +249,6 @@ private struct DayOrdering: ViewModifier {
     #if os(iOS)
     @Environment(\.phoneTaskSelection) private var selection
     #endif
-    /// The day order can't change there (``EncryptedSession``): the row can only be dragged
-    /// to another list.
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     private var allowsOrdering: Bool {
         #if os(iOS)
@@ -276,10 +260,9 @@ private struct DayOrdering: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if allowsOrdering {
-            let actions = isEncryptedSession ? nil : TaskReorderActions.day(task, lists: lists)
+            let actions = TaskReorderActions.day(task, lists: lists)
             content
                 .draggable(TaskDragItem(dragged?() ?? [task], owner: lists.owner))
-                .moveDisabled(isEncryptedSession)
                 .accessibilityActions {
                     if let actions {
                         TaskReorderMenuItems(actions: actions)
@@ -298,8 +281,8 @@ private struct TaskOrdering: ViewModifier {
     let lists: TaskLists
     let list: [TaskItem]?
     let targets: [TaskMoveTarget]
-    /// The page whose day order the row is in (Upcoming), or `nil`.
-    let page: DayOrderPage?
+    /// The page whose day order moves the row (Upcoming), or `nil`.
+    var dayOrder: DayOrderPage?
     /// What a drag takes along; `nil` for the row's task.
     var dragged: (() -> [TaskItem])?
 
@@ -307,11 +290,6 @@ private struct TaskOrdering: ViewModifier {
     #if os(iOS)
     @Environment(\.phoneTaskSelection) private var selection
     #endif
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
-
-    /// The page whose day order moves the row; none in an encrypted session, where the day
-    /// order can't change (``EncryptedSession``).
-    private var dayOrder: DayOrderPage? { isEncryptedSession ? nil : page }
 
     private var allowsOrdering: Bool {
         #if os(iOS)

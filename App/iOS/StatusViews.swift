@@ -68,16 +68,12 @@ extension UndoActionText {
 /// write-failure banner (``WriteFailureBanner``). The refusals a person can run into from a
 /// list or the task detail have their own text; the others share one.
 enum UnsupportedWriteText {
-    /// - Parameter isEncryptedSession: No repeating task can be completed there, with a date
-    ///   or without (``EncryptedSession``).
-    static func text(for write: UnsupportedWrite, isEncryptedSession: Bool) -> Text {
+    static func text(for write: UnsupportedWrite) -> Text {
         switch write {
         case .seriesDateTaken:
             Text("That date already has an occurrence of this repeating task.")
         case .recurringSeriesWithOpenOccurrences:
             Text("This repeating task still has open occurrences. Change it in the OpenTodo web app.")
-        case .recurringCompletion where isEncryptedSession:
-            EncryptedSession.refusedCompletion
         case .recurringCompletion:
             Text("This repeating task has no date. Complete it in the OpenTodo web app.")
         case .recurringDueChange:

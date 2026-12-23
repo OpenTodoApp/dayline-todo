@@ -186,7 +186,6 @@ struct WriteFailureBanner: View {
     let undo: UndoCoordinator
 
     @Environment(\.locale) private var locale
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     var body: some View {
         StatusBannerSurface {
@@ -231,7 +230,7 @@ struct WriteFailureBanner: View {
         case .conflict:
             Text("The task changed in the meantime.", tableName: "Status")
         case let .unsupported(write):
-            UnsupportedWriteText.text(for: write, isEncryptedSession: isEncryptedSession)
+            UnsupportedWriteText.text(for: write)
         case .needsConnection:
             Text(
                 "Completing or skipping a repeating task needs a connection to your server. Nothing was changed.",

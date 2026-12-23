@@ -247,7 +247,6 @@ struct MacWriteFailureBanner: View {
     var tasks: [TaskItem] = []
 
     @Environment(\.locale) private var locale
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -335,9 +334,6 @@ struct MacWriteFailureBanner: View {
             Text(
                 "This repeating task still has open occurrences. Change it in the OpenTodo web app.",
                 tableName: "Mac")
-        // No repeating task can be completed there, with a date or without.
-        case .recurringCompletion where isEncryptedSession:
-            EncryptedSession.refusedCompletion
         case .recurringCompletion:
             Text("This repeating task has no date. Complete it in the OpenTodo web app.", tableName: "Mac")
         case .recurringDueChange:

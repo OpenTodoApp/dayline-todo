@@ -79,9 +79,6 @@ enum LocationReminderText {
 /// The form opens through `form`: the screen that holds the sections presents it with
 /// ``SwiftUI/View/locationReminderForm(_:placeName:actions:)`` on its whole form, because
 /// a sheet attached to a section inside a form is not reliably presented.
-///
-/// In an encrypted session the reminders only show, and the footer says why
-/// (``EncryptedSession``).
 struct LocationReminderSections: View {
     let reminders: TaskDetailReminders
     let actions: WhereActions
@@ -94,7 +91,6 @@ struct LocationReminderSections: View {
 
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     var body: some View {
         if !reminders.location.isEmpty {
@@ -117,34 +113,11 @@ struct LocationReminderSections: View {
 
     // MARK: - A reminder
 
-    /// The reminder with its actions, where it can be changed.
-    @ViewBuilder
-    private func row(_ reminder: TaskDetailLocationReminder) -> some View {
-        let identifier = "location-reminder-\(reminder.id.rawValue)"
-        if isEncryptedSession {
-            rowContent(reminder)
-                .accessibilityIdentifier(identifier)
-        } else {
-            rowContent(reminder)
-                .contextMenu { menuItems(reminder) }
-                #if os(iOS)
-                .swipeActions {
-                    Button(role: .destructive) {
-                        actions.removeReminder(reminder.id)
-                    } label: {
-                        Text("Delete", tableName: "TaskDetail")
-                    }
-                }
-                #endif
-                .accessibilityIdentifier(identifier)
-        }
-    }
-
     /// Symbol, title and state, with the menu at the end. At accessibility text sizes
     /// the symbol and the menu share the first line and the text takes the whole width
     /// below them, its words kept whole (issue #268).
     @ViewBuilder
-    private func rowContent(_ reminder: TaskDetailLocationReminder) -> some View {
+    private func row(_ reminder: TaskDetailLocationReminder) -> some View {
         let symbol = Image(systemName: LocationReminderText.symbol(reminder.direction))
             .foregroundStyle(.purple)
         Group {
@@ -154,7 +127,7 @@ struct LocationReminderSections: View {
                         symbol
                             .accessibilityHidden(true)
                         Spacer(minLength: 8)
-                        if !isEncryptedSession { menu(reminder) }
+                        menu(reminder)
                     }
                     reminderText(reminder)
                         .accessibilityElement(children: .combine)
@@ -168,10 +141,21 @@ struct LocationReminderSections: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
-                    if !isEncryptedSession { menu(reminder) }
+                    menu(reminder)
                 }
             }
         }
+        .contextMenu { menuItems(reminder) }
+        #if os(iOS)
+        .swipeActions {
+            Button(role: .destructive) {
+                actions.removeReminder(reminder.id)
+            } label: {
+                Text("Delete", tableName: "TaskDetail")
+            }
+        }
+        #endif
+        .accessibilityIdentifier("location-reminder-\(reminder.id.rawValue)")
     }
 
     /// The reminder's title and, below it, its state.
@@ -239,11 +223,11 @@ struct LocationReminderSections: View {
     // MARK: - At a Place
 
     private var addSection: some View {
-        let available = reminders.availability == .available && !isEncryptedSession
+        let available = reminders.availability == .available
         return Section {
             addButton(.arrive, available: available)
             addButton(.leave, available: available)
-            if reminders.availability == .needsPoint, !isEncryptedSession, let onAddLocation {
+            if reminders.availability == .needsPoint, let onAddLocation {
                 Button(action: onAddLocation) {
                     Label {
                         Text("Add a Location…", tableName: "TaskDetail")
@@ -281,7 +265,6 @@ struct LocationReminderSections: View {
 
     /// Why nothing can be added, else where the reminder fires.
     private var addFooter: Text {
-        if isEncryptedSession { return EncryptedSession.unsupportedChange }
         switch reminders.availability {
         case .needsPoint:
             return Text("Add a location with a point on the map first.", tableName: "TaskDetail")

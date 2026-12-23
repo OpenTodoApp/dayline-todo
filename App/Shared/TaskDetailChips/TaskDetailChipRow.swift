@@ -56,8 +56,7 @@ struct TaskDetailChipRow: View {
     /// The snapshot tests' fixed time (issue #252); `nil` in the app.
     @Environment(\.fixedNow) private var fixedNow
     @Environment(\.colorScheme) private var colorScheme
-    /// Repeat rules outside shared projects and reminders can't be changed there
-    /// (``EncryptedSession``).
+    /// Shared properties need an explicit disclosure path.
     @Environment(\.isEncryptedSession) private var isEncryptedSession
     /// The accent the user chose (issue #296): the When chip's tint.
     @Environment(\.accentColorChoice) private var accent
@@ -476,7 +475,6 @@ struct TaskDetailChipRow: View {
         let calendar = calendar
         RepeatMenuItems(
             choices: choices,
-            allowsRules: !isEncryptedSession,
             onChoose: { rule in Task { await model.setRepeat(rule, calendar: calendar) } },
             onCustom: actions.customRepeat)
     }

@@ -185,7 +185,7 @@ package enum EncryptedScopeResolver {
     /// The write guard checks the entity kind before queuing. Actual scope still
     /// requires the resolver's full relationship and membership evidence on every send.
     package static func supportsEntity(_ kind: String) -> Bool {
-        kind == "project" || placedKinds.contains(kind)
+        kind == "project" || kind == "user_prefs" || kind == "reminder" || placedKinds.contains(kind)
     }
 
     /// - Parameter owner: the server user ID of the account whose request this is, as its
@@ -288,6 +288,13 @@ package enum EncryptedScopeResolver {
             guard EncryptedScopeResolver.supportsEntity(entity.kind) else {
                 return .blocked(.unsupportedEntity)
             }
+            // The account owns its singleton preferences and all reminders, including
+            // reminders attached to tasks in shared projects (OpenTodo sync, Reminders).
+            // Neither inherits task scope. Preferences have no created_at register.
+            if entity.kind == "user_prefs" {
+                return entity.id == "me" ? .personal : .blocked(.unsupportedEntity)
+            }
+            if entity.kind == "reminder" { return .personal }
             if entity.kind == "project" { return try project(entity) }
             // One read of the entity's registers proves it and names its confirmed
             // relationships. It is passed on, never kept: each entity is computed once per run.

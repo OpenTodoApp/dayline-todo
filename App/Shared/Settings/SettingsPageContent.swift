@@ -336,7 +336,6 @@ private struct PlanningSettings: View {
     @AppStorage(WhenPreferences.weekendDayKey) private var weekend = WhenWeekendDay.default
     @Environment(\.calendar) private var calendar
     @Environment(\.calendarEvents) private var calendarEvents
-    @Environment(\.isEncryptedSession) private var isEncryptedSession
 
     var body: some View {
         Section {
@@ -379,16 +378,8 @@ private struct PlanningSettings: View {
             Toggle(isOn: completesSubtasks) {
                 Text("Complete subtasks with parent", tableName: "Settings")
             }
-            .disabled(isEncryptedSession)
             .accessibilityIdentifier("settings-complete-subtasks")
             .task { await model.followCompleteSubtasks() }
-            // The account's choice still shows and applies (``EncryptedSession``).
-            if isEncryptedSession {
-                EncryptedSession.unsupportedChange
-                    .font(.footnote)
-                    .foregroundStyle(.secondaryText)
-                    .accessibilityIdentifier("settings-complete-subtasks-unavailable")
-            }
         } header: {
             #if os(iOS)
             Text("Tasks", tableName: "Settings")
