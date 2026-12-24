@@ -165,7 +165,11 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         let isBound = waitUntil("The typed draft belongs to Alpha's Personal", in: app) {
             destination.exists && !destination.isEnabled && isAlphasPersonal(destination) && !refusal.exists
         }
-        guard isBound, tapAdd(in: app), waitUntil("Quick Add closes", in: app, { !title.exists }) else { return }
+        guard isBound, tapAdd(in: app),
+            waitUntil(
+                "Quick Add closes (\(saveState(in: app, expectedTitle: fresh)))",
+                in: app, { !title.exists })
+        else { return }
         selectTab("Inbox", in: app)
         waitUntil("Alpha's Inbox lists only the fresh task, once", in: app) {
             rows("task-row-", titled: fresh, in: app).count == 1
@@ -274,6 +278,19 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         guard isOffered, let inbox else { return false }
         inbox.tap()
         return true
+    }
+
+    @MainActor
+    private func saveState(in app: XCUIApplication, expectedTitle: String) -> String {
+        // Only evaluated on timeout. Keep the task text and destination names out of the log.
+        let title = element("quick-add-title", in: app)
+        let add = app.buttons["quick-add-save"].firstMatch
+        let destination = app.buttons["capture-destination"].firstMatch
+        let unchanged = title.exists && title.value as? String == expectedTitle
+        let refused = element("quick-add-error", in: app).exists
+        let personal = destination.exists && isAlphasPersonal(destination)
+        let enabled = add.exists && add.isEnabled
+        return "title unchanged=\(unchanged), Personal=\(personal), error=\(refused), Add enabled=\(enabled)"
     }
 
     @MainActor
