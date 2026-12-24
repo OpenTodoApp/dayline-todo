@@ -33,6 +33,15 @@ Gebruikt je account end-to-end-versleuteling, dan toont Dayline je taken pas nad
 - Als het account ontgrendeld is, vindt zoeken in Dayline ook versleutelde titels en notities. Siri, Opdrachten, Snelle invoer op de Mac en de Apple Watch werken dan ook, maar niet met elke taak. De Watch bewaart de getoonde taken niet. Wat je dicteert, tegen Siri zegt of in een opdracht zet, gaat via het systeem voordat Dayline het kan versleutelen. Bij het delen zet **Kopieer tekst** de tekst onversleuteld op het klembord. Andere apps kunnen de tekst daar lezen tot je iets anders kopieert. Nieuwe concepten van Snel toevoegen blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt.
 - Versleuteling inschakelen, bestaande taken overzetten en de wachtwoordzin of herstelsleutel wijzigen blijft in de webapp.
 
+## Beperkingen van versleutelde accounts
+
+Deze beperkingen gelden ook nadat je het account hebt ontgrendeld:
+
+- Widgets tonen alleen een aantal. Je taken verschijnen niet in Spotlight en herinneringen op een locatie gaan niet af.
+- Het account staat nooit in **Gecombineerde lijsten** en kan niet de **Standaard voor nieuwe taken** zijn.
+- Raakt een wijziging van een gedeeld project zelf ook andere projecten, gebruik dan de OpenTodo-webapp, bijvoorbeeld om een project met actieve subprojecten te archiveren. Een taak kun je nog steeds [rechtstreeks naar een ander gedeeld project](shared-projects.md) verplaatsen als je online bent.
+- Gebruik de OpenTodo-webapp om een persoonlijke [herhalende taak](repeating-tasks.md) met een plaats te voltooien of over te slaan.
+
 ## Houd tekst uit Snel toevoegen op het apparaat
 
 Standaard herkent Dayline datums, prioriteiten en projecten op dit apparaat. Heb je serverherkenning ingeschakeld, schakel dan **Serverherkenning gebruiken** uit onder **Instellingen** › **Snel toevoegen**. Je tekst wordt dan pas verstuurd wanneer je de taak bewaart. **Herken datums, prioriteiten en #projecten** kan aan blijven.

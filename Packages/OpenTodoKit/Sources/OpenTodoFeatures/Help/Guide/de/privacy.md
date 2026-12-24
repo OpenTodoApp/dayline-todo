@@ -33,6 +33,15 @@ Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, zeigt Dayline deine Aufgaben ers
 - Nach dem Entsperren findet die Suche in Dayline auch verschlüsselte Titel und Notizen. Auch Siri, Kurzbefehle, die Schnelleingabe über anderen Mac-Apps und die Apple Watch funktionieren dann, aber nicht mit jeder Aufgabe. Die Watch speichert die angezeigten Aufgaben nicht. Was du diktierst, Siri sagst oder in einen Kurzbefehl schreibst, geht durch das System, bevor Dayline es verschlüsseln kann. **Text kopieren** beim Teilen legt den Text unverschlüsselt in die Zwischenablage. Andere Apps können ihn dort lesen, bis du etwas anderes kopierst. Neue Entwürfe der Schnelleingabe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren.
 - Verschlüsselung einschalten, bestehende Aufgaben umstellen und Passphrase oder Wiederherstellungsschlüssel ändern bleibt in der Web-App.
 
+## Einschränkungen bei verschlüsselten Konten
+
+Diese Einschränkungen gelten auch nach dem Entsperren:
+
+- Widgets zeigen nur eine Zahl. Deine Aufgaben erscheinen nicht in Spotlight, und Ortserinnerungen kommen nicht.
+- Das Konto erscheint nie unter **Kombinierte Listen** und kann nicht der **Standard für neue Aufgaben** sein.
+- Betrifft eine Änderung an einem geteilten Projekt selbst auch andere Projekte, brauchst du die OpenTodo-Web-App, zum Beispiel um ein Projekt mit aktiven Unterprojekten zu archivieren. Eine Aufgabe kannst du weiterhin [direkt in ein anderes geteiltes Projekt](shared-projects.md) verschieben, wenn du online bist.
+- Zum Erledigen oder Überspringen einer persönlichen [wiederkehrenden Aufgabe](repeating-tasks.md) mit Ort brauchst du die OpenTodo-Web-App.
+
 ## Text der Schnelleingabe auf dem Gerät behalten
 
 Dayline erkennt Daten, Prioritäten und Projekte standardmäßig auf diesem Gerät. Hast du die Servererkennung eingeschaltet, schalte **Servererkennung verwenden** unter **Einstellungen** › **Schnelleingabe** aus. Dein Text wird dann erst gesendet, wenn du die Aufgabe sicherst. **Daten, Prioritäten und #Projekte erkennen** kann eingeschaltet bleiben.

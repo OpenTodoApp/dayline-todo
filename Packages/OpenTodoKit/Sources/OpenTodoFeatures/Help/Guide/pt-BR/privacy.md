@@ -33,6 +33,15 @@ Se a sua conta usa criptografia de ponta a ponta, o Dayline só mostra as suas t
 - Com a conta desbloqueada, a busca no Dayline também encontra títulos e notas criptografados. A Siri, o app Atalhos, a Entrada Rápida no Mac e o Apple Watch também passam a funcionar, mas não com todas as tarefas. O Watch não salva as tarefas que mostra. O que você dita, diz à Siri ou coloca em um atalho passa pelo sistema antes que o Dayline possa criptografá-lo. Ao compartilhar, **Copiar Texto** coloca o texto sem criptografia na área de transferência. Outros apps podem lê-lo ali até você copiar outra coisa. Os novos rascunhos da Adição Rápida ficam só na memória e são perdidos quando a sessão termina.
 - Ativar a criptografia, migrar tarefas existentes e alterar a frase-senha ou a chave de recuperação continuam no app web.
 
+## Limites das contas criptografadas
+
+Estes limites continuam valendo depois que você desbloqueia a conta:
+
+- Os widgets mostram apenas um número. As suas tarefas não aparecem no Spotlight e os lembretes em um local não disparam.
+- A conta nunca aparece em **Listas Combinadas** e não pode ser escolhida em **Padrão para Novas Tarefas**.
+- Se uma alteração no próprio projeto compartilhado também afetar outros projetos, use o app web do OpenTodo, por exemplo para arquivar um projeto com subprojetos ativos. Com conexão, você ainda pode mover uma tarefa [diretamente para outro projeto compartilhado](shared-projects.md).
+- Para concluir ou pular uma tarefa pessoal [que se repete](repeating-tasks.md) e tem um lugar, use o app web do OpenTodo.
+
 ## Mantenha o texto da Adição Rápida no dispositivo
 
 Por padrão, o Dayline reconhece datas, prioridades e projetos neste dispositivo. Se você ativou o reconhecimento no servidor, desative **Usar o reconhecimento no servidor** em **Ajustes** › **Adição Rápida**. O seu texto só é enviado quando você salva a tarefa. **Reconhecer datas, prioridades e #projetos** pode continuar ativado.

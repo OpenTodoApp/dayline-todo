@@ -33,6 +33,15 @@ Si votre compte utilise le chiffrement de bout en bout, Dayline n’affiche vos 
 - Une fois le compte déverrouillé, la recherche dans Dayline trouve aussi les titres et notes chiffrés. Siri, Raccourcis, la saisie rapide sur le Mac et l’Apple Watch fonctionnent alors aussi, mais pas avec toutes les tâches. La montre n’enregistre pas les tâches qu’elle affiche. Ce que vous dictez, dites à Siri ou mettez dans un raccourci passe par le système avant que Dayline puisse le chiffrer. Lors du partage, **Copier le texte** place le texte non chiffré dans le presse-papiers. D’autres apps peuvent l’y lire jusqu’à ce que vous copiiez autre chose. Les nouveaux brouillons de l’ajout rapide restent uniquement en mémoire et sont perdus à la fin de la session.
 - Activer le chiffrement, y faire passer les tâches existantes et changer la phrase secrète ou la clé de secours restent dans l’app web.
 
+## Limites des comptes chiffrés
+
+Ces limites s’appliquent même après le déverrouillage du compte :
+
+- Les widgets n’affichent qu’un nombre. Vos tâches n’apparaissent pas dans Spotlight et les rappels à un endroit ne se déclenchent pas.
+- Le compte n’apparaît jamais dans les **Listes combinées** et ne peut pas être choisi sous **Par défaut pour les nouvelles tâches**.
+- Si une modification d’un projet partagé lui-même touche aussi d’autres projets, utilisez l’app web OpenTodo, par exemple pour archiver un projet qui contient des sous-projets actifs. Vous pouvez tout de même déplacer une tâche [directement vers un autre projet partagé](shared-projects.md) si vous êtes en ligne.
+- Pour terminer ou ignorer une [tâche répétée](repeating-tasks.md) personnelle associée à un lieu, utilisez l’app web OpenTodo.
+
 ## Garder le texte de l’ajout rapide sur l’appareil
 
 Par défaut, Dayline reconnaît les dates, priorités et projets sur cet appareil. Si vous avez activé la reconnaissance sur le serveur, désactivez **Utiliser la reconnaissance sur le serveur** dans **Réglages** › **Ajout rapide**. Votre texte n’est alors envoyé qu’au moment où vous enregistrez la tâche. **Reconnaître les dates, priorités et #projets** peut rester activé.

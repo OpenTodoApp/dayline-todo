@@ -33,6 +33,15 @@ Si tu cuenta usa cifrado de extremo a extremo, Dayline solo muestra tus tareas d
 - Con la cuenta desbloqueada, la búsqueda de Dayline también encuentra títulos y notas cifrados. Entonces también funcionan Siri, Atajos, la Entrada rápida del Mac y el Apple Watch, aunque no con todas las tareas. El reloj no guarda las tareas que muestra. Lo que dictas, le dices a Siri o pones en un atajo pasa por el sistema antes de que Dayline pueda cifrarlo. Al compartir, **Copiar texto** deja el texto sin cifrar en el portapapeles. Otras apps pueden leerlo allí hasta que copies otra cosa. Los borradores nuevos del Añadido rápido se guardan solo en la memoria y se pierden cuando termina la sesión.
 - Activar el cifrado, pasar a él las tareas existentes y cambiar la frase de contraseña o la clave de recuperación se sigue haciendo en la app web.
 
+## Límites de las cuentas cifradas
+
+Estos límites se mantienen después de desbloquear la cuenta:
+
+- Los widgets solo muestran un número. Tus tareas no aparecen en Spotlight y los recordatorios en un lugar no se activan.
+- La cuenta nunca aparece en **Listas combinadas** y no se puede elegir en **Por omisión para tareas nuevas**.
+- Si un cambio en el propio proyecto compartido afecta también a otros proyectos, usa la app web de OpenTodo, por ejemplo para archivar un proyecto con subproyectos activos. Si tienes conexión, sí puedes mover una tarea [directamente a otro proyecto compartido](shared-projects.md).
+- Para completar u omitir una tarea personal [que se repite](repeating-tasks.md) y tiene un lugar, usa la app web de OpenTodo.
+
 ## Deja el texto del Añadido rápido en el dispositivo
 
 De forma predeterminada, Dayline reconoce fechas, prioridades y proyectos en este dispositivo. Si activaste el reconocimiento del servidor, desactiva **Usar el reconocimiento del servidor** en **Ajustes** › **Añadido rápido**. Así, tu texto solo se envía cuando guardas la tarea. **Reconocer fechas, prioridades y #proyectos** puede seguir activado.

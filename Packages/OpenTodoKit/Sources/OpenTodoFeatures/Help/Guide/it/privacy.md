@@ -33,6 +33,15 @@ Se il tuo account usa la crittografia end-to-end, Dayline mostra le tue attivit�
 - Dopo lo sblocco dell’account, la ricerca in Dayline trova anche titoli e note crittografati. Allora funzionano anche Siri, Comandi Rapidi, l’Inserimento rapido su Mac e Apple Watch, ma non con tutte le attività. L’orologio non salva le attività che mostra. Ciò che detti, dici a Siri o inserisci in un comando rapido passa dal sistema prima che Dayline possa crittografarlo. Quando condividi, **Copia testo** mette il testo negli appunti senza crittografia. Altre app possono leggerlo lì finché non copi qualcos’altro. Le nuove bozze dell’aggiunta rapida restano solo in memoria e vanno perse al termine della sessione.
 - Attivare la crittografia, trasferirvi le attività esistenti e cambiare la passphrase o la chiave di recupero restano nell’app web.
 
+## Limiti degli account crittografati
+
+Questi limiti valgono anche dopo lo sblocco dell’account:
+
+- I widget mostrano solo un numero. Le tue attività non compaiono in Spotlight e i promemoria in un luogo non scattano.
+- L’account non compare mai in **Elenchi combinati** e non può essere scelto in **Predefinito per le nuove attività**.
+- Se una modifica al progetto condiviso stesso riguarda anche altri progetti, usa l’app web di OpenTodo, per esempio per archiviare un progetto con sottoprogetti attivi. Se sei online, puoi comunque spostare un’attività [direttamente in un altro progetto condiviso](shared-projects.md).
+- Per completare o saltare un’[attività ripetuta](repeating-tasks.md) personale con un luogo, usa l’app web di OpenTodo.
+
 ## Tieni il testo dell’aggiunta rapida sul dispositivo
 
 Per impostazione predefinita, Dayline riconosce date, priorità e progetti su questo dispositivo. Se hai attivato il riconoscimento sul server, disattiva **Usa il riconoscimento sul server** in **Impostazioni** › **Aggiunta rapida**. Il testo viene allora inviato solo quando salvi l’attività. **Riconosci date, priorità e #progetti** può restare attivo.

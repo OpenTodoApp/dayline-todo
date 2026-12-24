@@ -33,6 +33,15 @@ Hesabınız uçtan uca şifreleme kullanıyorsa Dayline görevlerinizi yalnızca
 - Hesabın kilidi açıldıktan sonra Dayline’daki arama, şifreli başlıkları ve notları da bulur. O zaman Siri, Kestirmeler, Mac’teki Hızlı Giriş ve Apple Watch da çalışır, ancak her görevle değil. Saat, gösterdiği görevleri kaydetmez. Dikte ettikleriniz, Siri’ye söyledikleriniz veya bir kestirmeye yazdıklarınız, Dayline bunları şifreleyebilmeden önce sistemden geçer. Paylaşırken **Metni Kopyala**, metni şifrelenmemiş olarak panoya koyar. Siz başka bir şey kopyalayana kadar diğer uygulamalar onu orada okuyabilir. Hızlı Ekle’nin yeni taslakları yalnızca bellekte tutulur ve oturum sona erdiğinde kaybolur.
 - Şifrelemeyi açmak, mevcut görevleri ona taşımak ve parola ifadesini veya kurtarma anahtarını değiştirmek web uygulamasında kalır.
 
+## Şifreli hesapların sınırları
+
+Bu sınırlar hesabın kilidini açtıktan sonra da geçerlidir:
+
+- Widget’lar yalnızca bir sayı gösterir. Görevleriniz Spotlight’ta görünmez ve bir yerdeki hatırlatıcılar çalmaz.
+- Hesap, **Birleşik Listeler** içinde hiçbir zaman görünmez ve **Yeni Görevler İçin Varsayılan** olarak seçilemez.
+- Paylaşılan bir projenin kendisinde yapacağınız değişiklik başka projeleri de etkiliyorsa OpenTodo web uygulamasını kullanın. Etkin alt projeleri olan bir projeyi arşivlemek buna örnektir. Çevrimiçiyseniz bir görevi yine de [doğrudan başka bir paylaşılan projeye](shared-projects.md) taşıyabilirsiniz.
+- Yeri olan kişisel bir [yinelenen görevi](repeating-tasks.md) tamamlamak veya atlamak için OpenTodo web uygulamasını kullanın.
+
 ## Hızlı Ekle metnini aygıtta tutun
 
 Dayline tarihleri, öncelikleri ve projeleri varsayılan olarak bu aygıtta tanır. Sunucuda tanımayı açtıysanız **Ayarlar** › **Hızlı Ekle** altında **Sunucuda tanımayı kullan**’ı kapatın. Metniniz o zaman yalnızca görevi kaydettiğinizde gönderilir. **Tarihleri, öncelikleri ve #projeleri tanı** açık kalabilir.

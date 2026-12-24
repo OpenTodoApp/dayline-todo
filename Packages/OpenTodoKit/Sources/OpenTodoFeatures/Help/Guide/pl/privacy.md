@@ -33,6 +33,15 @@ Jeśli Twoje konto używa szyfrowania end-to-end, Dayline pokazuje zadania dopie
 - Po odblokowaniu konta wyszukiwanie w Dayline znajduje także zaszyfrowane tytuły i notatki. Działają wtedy też Siri, Skróty, Szybki wpis na Macu i Apple Watch, ale nie ze wszystkimi zadaniami. Zegarek nie zapisuje zadań, które pokazuje. To, co dyktujesz, mówisz do Siri lub wpisujesz w skrócie, przechodzi przez system, zanim Dayline może to zaszyfrować. Przy udostępnianiu **Kopiuj tekst** umieszcza tekst w schowku bez szyfrowania. Inne aplikacje mogą go tam odczytać, dopóki nie skopiujesz czegoś innego. Nowe szkice szybkiego dodawania pozostają tylko w pamięci i zostają utracone po zakończeniu sesji.
 - Włączanie szyfrowania, przenoszenie do niego istniejących zadań oraz zmiana frazy hasła lub klucza odzyskiwania pozostają w aplikacji internetowej.
 
+## Ograniczenia zaszyfrowanych kont
+
+Te ograniczenia obowiązują także po odblokowaniu konta:
+
+- Widżety pokazują tylko liczbę. Twoje zadania nie pojawiają się w Spotlight, a przypomnienia w danym miejscu się nie włączają.
+- Konto nigdy nie pojawia się w sekcji **Połączone listy** i nie można go wybrać w ustawieniu **Domyślne miejsce nowych zadań**.
+- Jeśli zmiana samego wspólnego projektu obejmuje też inne projekty, użyj aplikacji internetowej OpenTodo, na przykład aby zarchiwizować projekt z aktywnymi podprojektami. Gdy masz połączenie, nadal możesz przenieść zadanie [bezpośrednio do innego wspólnego projektu](shared-projects.md).
+- Aby ukończyć lub pominąć osobiste [powtarzające się zadanie](repeating-tasks.md) z miejscem, użyj aplikacji internetowej OpenTodo.
+
 ## Zatrzymaj tekst szybkiego dodawania na urządzeniu
 
 Domyślnie Dayline rozpoznaje daty, priorytety i projekty na tym urządzeniu. Jeśli włączone jest rozpoznawanie na serwerze, wyłącz **Używaj rozpoznawania na serwerze** w sekcji **Ustawienia** › **Szybkie dodawanie**. Tekst zostanie wtedy wysłany dopiero po zachowaniu zadania. Przełącznik **Rozpoznawaj daty, priorytety i #projekty** może pozostać włączony.
