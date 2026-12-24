@@ -78,6 +78,10 @@ private struct AccountMenuContentReader: View {
 
     var body: some View {
         MenuWindow(content: content)
+            // Enabled, it would compete with the shell's split view for the keyboard: SwiftUI then
+            // names UIKit no place to start from, and after the title the arrow keys went to the
+            // sidebar instead of the list (``SelectableTaskList``).
+            .disabled(true)
             .accessibilityHidden(true)
             .onChange(of: ServerSwitcherContent(accounts: accounts, workspaces: workspaces), initial: true) {
                 content.update($1)
