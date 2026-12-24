@@ -10,6 +10,10 @@ import CoreGraphics
 /// narrowest sidebar the distances 100 and 160 are on these two, and 770 and 1082 are on the
 /// search field. A control keeps the drag for itself, and the window stays where it is.
 ///
+/// An alert in the middle of the screen can cover the title and everything else that is wide.
+/// Then only two places are left, both 12 points wide: behind the window's buttons, and
+/// between New Task and Timeline.
+///
 /// Only frames, so that ``MacTitleBarTests`` can check it without an app or a screen.
 struct MacTitleBar {
     /// How far below the window's top edge a drag starts.
@@ -17,15 +21,18 @@ struct MacTitleBar {
     /// How far down a control counts: at least the window's buttons, which are lower than the
     /// grip in a tall title bar, but not Settings' tabs, which have a row of their own.
     static let rowHeight: CGFloat = 24
-    /// The room left on both sides of a control. macOS takes a few points more than a divider's
-    /// own width.
+    /// The room left on both sides of a control. macOS takes up to 3 points more than a
+    /// divider's own width, and nothing beyond the frame of any other control.
     static let controlMargin: CGFloat = 4
     /// The room left on both sides of a system alert, more than the path itself needs.
     static let alertMargin: CGFloat = 10
-    /// The room left at the window's corners, where a drag resizes it.
-    static let edgeMargin: CGFloat = 12
-    /// What has to be left of a gap without these margins.
-    static let narrowestGap: CGFloat = 6
+    /// The room left at the window's corners, where a drag resizes it. More than what is in
+    /// front of the window's buttons, so that this is never taken for a gap.
+    static let edgeMargin: CGFloat = 20
+    /// What has to be left of a gap without these margins. They already keep the press off
+    /// its neighbors, so this is only for a press that lands up to a point beside the middle.
+    /// The 7 to 9 points between the window's own buttons stay too narrow.
+    static let narrowestGap: CGFloat = 2
 
     /// The window, in the screen's coordinates like everything below.
     let window: CGRect
