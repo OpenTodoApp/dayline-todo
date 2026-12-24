@@ -359,6 +359,13 @@ public protocol Repository: Sendable {
     func create(
         _ task: TaskItem, id: CommandID, chosenAt mark: RestoreMark, isKnown: Bool
     ) async throws -> CommandID
+    /// ``perform(_:)`` for a move into the project that the user chose at `mark`, from a list or by drag
+    /// and drop. Another owner's project can have its ID since then, and would get the task; this is
+    /// decided in the transaction that writes (issue #81). Any other change is just performed. The
+    /// default implementation performs every one.
+    /// - Returns: The command's ID, or `nil` when the ID stands for another project by now. Nothing was
+    ///   written then.
+    func perform(_ command: Command, chosenAt mark: RestoreMark) async throws -> CommandID?
     /// The tasks that have the ID of an earlier one since a restore (``TaskNamesake``, issue #81), by ID:
     /// what the Watch, the widgets and notifications need to say later which of the two a change
     /// is about. Yields right away and again after every change. The default implementation
@@ -785,6 +792,9 @@ extension Repository {
         _ task: TaskItem, id: CommandID, chosenAt mark: RestoreMark, isKnown: Bool
     ) async throws -> CommandID {
         try await perform(.create(id: id, task: task))
+    }
+    public func perform(_ command: Command, chosenAt mark: RestoreMark) async throws -> CommandID? {
+        try await perform(command)
     }
     public func namesakes() -> AsyncStream<[TaskID: TaskNamesake]> {
         AsyncStream { continuation in

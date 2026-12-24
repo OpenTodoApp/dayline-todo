@@ -1199,14 +1199,16 @@ struct MacShell: View {
         let leavesList = !isSearching && sidebarSelection?.losesTask(movedTo: projectID) == true
         let rows = visibleTasks.map(\.id)
         Task {
-            let removed = leavesList ? await lists.tasksRemoved(byMoving: tasks) : []
-            let moved: Bool
-            if tasks.count == 1, let task = tasks.first {
-                moved = await lists.move(task, toProject: projectID)
-            } else {
-                moved = await lists.moveAll(tasks, toProject: projectID).succeeded
+            await lists.undo.asChosenNow {
+                let removed = leavesList ? await lists.tasksRemoved(byMoving: tasks) : []
+                let moved: Bool
+                if tasks.count == 1, let task = tasks.first {
+                    moved = await lists.move(task, toProject: projectID)
+                } else {
+                    moved = await lists.moveAll(tasks, toProject: projectID).succeeded
+                }
+                if moved { handOverSelection(from: removed, in: rows) }
             }
-            if moved { handOverSelection(from: removed, in: rows) }
         }
     }
 

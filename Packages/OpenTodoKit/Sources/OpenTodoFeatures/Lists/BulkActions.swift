@@ -265,9 +265,11 @@ extension TaskLists {
     @discardableResult
     public func moveAll(_ tasks: [TaskItem], toProject projectID: ProjectID?) async -> BulkOutcome {
         let selection = BulkSelection(Set(tasks.map(\.id)), in: tasks).tasks
-        let plan = await SubtreePlan.read(selection.map { .move($0, toProject: projectID) }, from: repository)
         let action = UndoAction.moved(projectName: projects.name(for: projectID))
-        return await perform(plan) { _ in action }
+        return await undo.asChosenNow {
+            let plan = await SubtreePlan.read(selection.map { .move($0, toProject: projectID) }, from: repository)
+            return await perform(plan) { _ in action }
+        }
     }
 
     /// Deletes a multi-selection, each task with its subtree (``SubtreeDelete``), every

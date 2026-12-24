@@ -265,6 +265,10 @@ public final class WorkspaceScopedRepository: Repository {
         guard task.projectID != nil else { return try await perform(.create(id: id, task: task)) }
         return try await base.create(task, id: id, chosenAt: mark, isKnown: isKnown)
     }
+    /// Placed like ``perform(_:)``.
+    public func perform(_ command: Command, chosenAt mark: RestoreMark) async throws -> CommandID? {
+        try await base.perform(try await placed(command), chosenAt: mark)
+    }
     public func namesakes() -> AsyncStream<[TaskID: TaskNamesake]> { base.namesakes() }
     public func isAnother(_ shown: ShownTask) async throws -> Bool { try await base.isAnother(shown) }
     /// Placed like ``perform(_:)``.

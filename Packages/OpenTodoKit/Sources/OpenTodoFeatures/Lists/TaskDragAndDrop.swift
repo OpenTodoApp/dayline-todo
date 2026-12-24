@@ -71,6 +71,10 @@ extension TaskLists {
     /// - Parameter list: The heading's rows as shown, in manual order.
     @discardableResult
     public func drop(_ task: TaskItem, at index: Int, in list: [TaskItem], heading: TaskListHeading) async -> Bool {
+        await undo.asChosenNow { await place(task, at: index, in: list, heading: heading) }
+    }
+
+    private func place(_ task: TaskItem, at index: Int, in list: [TaskItem], heading: TaskListHeading) async -> Bool {
         guard canMove(task) else { return false }
         if case let .section(projectID, _) = heading, !(await canDropNow(in: projectID)) { return false }
         let target = TaskOrder.insertionIndex(index, moving: task.id, in: list)
@@ -144,9 +148,11 @@ extension TaskLists {
     /// position, as upstream's project change does.
     @discardableResult
     public func drop(_ task: TaskItem, onProject projectID: ProjectID?) async -> Bool {
-        guard canMove(task), await canDropNow(in: projectID) else { return false }
-        guard task.projectID != projectID else { return true }
-        return await move(task, toProject: projectID)
+        await undo.asChosenNow {
+            guard canMove(task), await canDropNow(in: projectID) else { return false }
+            guard task.projectID != projectID else { return true }
+            return await move(task, toProject: projectID)
+        }
     }
 
     /// A drop of `task` on a day in Upcoming (its week strip or its list): the due date

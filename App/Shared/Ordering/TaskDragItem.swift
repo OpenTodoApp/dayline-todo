@@ -51,12 +51,15 @@ extension TaskLists {
     /// Runs `drop` with the first dragged task that is still stored, open and movable; a
     /// drop of anything else does nothing, and one of tasks that are not all this window's
     /// owner's (issue #54) only shows ``TaskLists/refusedDrop``. Nonisolated: SwiftUI's drop
-    /// actions are not main-actor closures, so the work hops to the main actor here.
+    /// actions are not main-actor closures, so the work hops to the main actor here. The place is the
+    /// one chosen by then, however long the lookup takes (``UndoCoordinator/asChosenNow(_:)``).
     nonisolated func performDrop(_ items: [TaskDragItem], _ drop: @escaping @MainActor (TaskItem) async -> Void) {
         let refs = items.flatMap(\.refs)
         Task { @MainActor in
-            guard let task = await self.droppedTask(refs) else { return }
-            await drop(task)
+            await self.undo.asChosenNow {
+                guard let task = await self.droppedTask(refs) else { return }
+                await drop(task)
+            }
         }
     }
 
@@ -67,9 +70,11 @@ extension TaskLists {
     ) {
         let refs = items.flatMap(\.refs)
         Task { @MainActor in
-            let tasks = await self.droppedTasks(refs)
-            guard !tasks.isEmpty else { return }
-            await drop(tasks)
+            await self.undo.asChosenNow {
+                let tasks = await self.droppedTasks(refs)
+                guard !tasks.isEmpty else { return }
+                await drop(tasks)
+            }
         }
     }
 }

@@ -28,7 +28,7 @@ extension LiveRestoreOpenDetailTests {
 
     /// The server comes back from a backup without `reno`.
     /// - Parameter repository: the one that syncs, for an encrypted session.
-    private static func loseProject(
+    static func loseProject(
         _ h: Harness, generation: Int = 2, hearing repository: LiveRepository? = nil
     ) async throws {
         h.server.restoreEmptyBackup(generation: "generation-\(generation)")
@@ -39,7 +39,7 @@ extension LiveRestoreOpenDetailTests {
     }
 
     /// The server lists `reno` as `owner`'s, with the values it had.
-    private static func list(_ h: Harness, owner: String, hearing repository: LiveRepository? = nil) async throws {
+    static func list(_ h: Harness, owner: String, hearing repository: LiveRepository? = nil) async throws {
         name(h, owner: owner)
         try await settle(h, repository)
         #expect(try await h.task("paint")?.title == "Paint")
@@ -54,7 +54,7 @@ extension LiveRestoreOpenDetailTests {
         writeReno(h)
     }
 
-    private static func takeOver(
+    static func takeOver(
         _ h: Harness, _ course: Course, owner: String = "u-other", generation: Int = 2,
         hearing repository: LiveRepository? = nil
     ) async throws {

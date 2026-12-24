@@ -3,7 +3,7 @@ import OpenTodoPersistence
 import OpenTodoSync
 
 /// New tasks from a form that can have been open since before a server restore, or since before the
-/// access to its project ended (issue #81).
+/// access to its project ended, and moves into a project chosen before one (issue #81).
 extension LiveRepository {
     public nonisolated func restoreMark() async throws -> RestoreMark {
         try await store.read { tx in
@@ -29,6 +29,17 @@ extension LiveRepository {
             return try await perform(command, expected: nil, retrying: UndoProtection(command, scope: scope))
         } catch is UndoProtection.Refusal {
             throw CommandError.unsupported(task.id, .readOnlyProject)
+        }
+    }
+
+    public func perform(_ command: Command, chosenAt mark: RestoreMark) async throws -> CommandID? {
+        guard case let .move(_, _, _, to) = command, to.projectID != nil else { return try await perform(command) }
+        let protection = UndoProtection(choosing: command, at: mark)
+        do {
+            return try await perform(command, expected: nil, retrying: protection)
+        } catch {
+            guard await isRefused(protection, after: error) else { throw error }
+            return nil
         }
     }
 }

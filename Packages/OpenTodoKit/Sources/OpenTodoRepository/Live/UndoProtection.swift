@@ -87,6 +87,8 @@ struct UndoProtection: Sendable {
     private var isRetry = false
     /// Of a change made outside the app, and not of an undo: the row it was made on.
     private var shown: ShownTask?
+    /// Of a move from a list, and not of an undo.
+    private var isChoice = false
 
     /// Of the undo `inverse` of a command that carried the updates `carried`.
     init(_ inverse: Command, carried: [Command] = [], scope: UndoScope) {
@@ -165,6 +167,13 @@ struct UndoProtection: Sendable {
         self.shown = shown
     }
 
+    /// Of `command`, a move into the project that the user chose at `mark`
+    /// (``Repository/perform(_:chosenAt:)``). Only whose project that is counts.
+    init(choosing command: Command, at mark: RestoreMark) {
+        self.init(command, scope: UndoScope(mark: mark))
+        isChoice = true
+    }
+
     private mutating func addMove(of task: TaskID, copies: [String: String], to placement: TaskPlacement) {
         items.insert(.task(task))
         for (original, copy) in copies { items.formUnion([.task(TaskID(original)), .task(TaskID(copy))]) }
@@ -191,6 +200,7 @@ struct UndoProtection: Sendable {
             }
             if !isRetry { return }
         }
+        if isChoice { return try checkChosenProject(in: tx) }
         if isRetry {
             let named = items.union(targets).union(origins)
             guard try !LiveRepository.isKeptAway(named, since: scope.mark, in: tx) else { throw Refusal() }
@@ -233,6 +243,14 @@ struct UndoProtection: Sendable {
                 open.formUnion(origins.union(scope.places))
             }
         }
+    }
+
+    /// Throws ``Refusal`` when another project has the ID of the chosen one. While nobody has it, the
+    /// write itself fails and the user is told.
+    private func checkChosenProject(in tx: any LocalStoreTransaction) throws {
+        let mark = try RestoreProtection.mark(in: tx)
+        let replaced = targets.filter { $0.kind == .project && mark.keepsAside($0.id, since: scope.mark) }
+        guard try replaced.isSubset(of: RestoreProtection.protectedEntities(in: tx)) else { throw Refusal() }
     }
 
     /// What `ref` is in, as far as access follows from it: a section or note is in its project, a

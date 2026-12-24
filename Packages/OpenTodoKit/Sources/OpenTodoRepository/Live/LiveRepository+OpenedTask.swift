@@ -55,10 +55,10 @@ extension LiveRepository {
         }
     }
 
-    /// Whether `error` stopped a change because the ID stands for another task by now: a change can
-    /// also fail before its own check, because it doesn't fit that other task. The error would then
-    /// be told as one of the task that was on screen.
-    private func isRefused(_ protection: UndoProtection, after error: any Error) async -> Bool {
+    /// Whether `error` stopped a change because the ID stands for another task or project by now: a
+    /// change can also fail before its own check, because it doesn't fit that other one. The error would
+    /// then be told as one of what was on screen.
+    func isRefused(_ protection: UndoProtection, after error: any Error) async -> Bool {
         if error is UndoProtection.Refusal { return true }
         do {
             try await store.read { try protection.check(in: $0) }
