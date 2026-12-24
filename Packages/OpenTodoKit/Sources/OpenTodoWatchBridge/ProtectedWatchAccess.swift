@@ -20,6 +20,9 @@ import OpenTodoModel
 /// - **What it does not change.** Repeating tasks, whose occurrences the server completes and
 ///   cannot read here, and tasks of a shared project, whose members would get unencrypted text
 ///   without the question Dayline asks in its windows (``Port/allowsChange``).
+/// - **The task a row shows.** After a server restore another task can have an earlier one's ID.
+///   As for an ordinary account the row is marked then (``TodaySnapshot/setNamesakes(_:)``), and
+///   a change goes to ``Port/perform`` with the mark of its row. A mark says nothing of the task.
 @MainActor
 public final class ProtectedWatchAccess {
     public enum Status: Hashable, Sendable {
@@ -47,9 +50,9 @@ public final class ProtectedWatchAccess {
         public var task: @Sendable (TaskID) async throws -> TaskItem?
         /// Whether a change to this task stays in the account: not in a shared project.
         public var allowsChange: @Sendable (TaskItem) async throws -> Bool
-        /// ``PhoneWatchBridge/Port/perform``. A command it has stored before, under the same ID,
-        /// is not performed again.
-        public var perform: @Sendable (Command) async throws -> CommandID
+        /// ``PhoneWatchBridge/Port/perform``: it throws when another task has the ID of that row
+        /// now. A command it has stored before, under the same ID, is not performed again.
+        public var perform: @Sendable (Command, ShownTask) async throws -> CommandID
         /// ``PhoneWatchBridge/Port/dayStartMinutes``.
         public var dayStartMinutes: @Sendable () -> Int?
 
@@ -61,7 +64,7 @@ public final class ProtectedWatchAccess {
             lists: @escaping @MainActor @Sendable () -> AsyncStream<WatchListSource>,
             task: @escaping @Sendable (TaskID) async throws -> TaskItem?,
             allowsChange: @escaping @Sendable (TaskItem) async throws -> Bool,
-            perform: @escaping @Sendable (Command) async throws -> CommandID,
+            perform: @escaping @Sendable (Command, ShownTask) async throws -> CommandID,
             dayStartMinutes: @escaping @Sendable () -> Int? = { nil }
         ) {
             self.status = status
@@ -260,7 +263,7 @@ public final class ProtectedWatchAccess {
             }
             // The last look before the write. The reads above can take a moment.
             guard isCurrent(session) else { return .notStored }
-            _ = try await port.perform(command)
+            _ = try await port.perform(command, ShownTask(watchCommand.taskID, namesake: watchCommand.namesake))
             return .stored
         } catch is CommandError {
             return .refused
@@ -318,14 +321,16 @@ public final class ProtectedWatchAccess {
         // Shown for a minute: the days ahead have no use, so they do not leave the iPhone.
         snapshot.ahead = nil
         snapshot.coveredThrough = nil
-        guard var lists = source else { return snapshot }
-        switch change?.kind {
-        case .complete?: lists = lists.without(change?.taskID)
-        case .uncomplete?: lists = await adding(reopened: change?.taskID, to: lists)
-        case .createFromDictation?, nil: break
+        if var lists = source {
+            switch change?.kind {
+            case .complete?: lists = lists.without(change?.taskID)
+            case .uncomplete?: lists = await adding(reopened: change?.taskID, to: lists)
+            case .createFromDictation?, nil: break
+            }
+            let completed = await completedRows(on: context, in: session)
+            snapshot.setLists(WatchLists(source: lists, today: context.today, completed: completed))
         }
-        let completed = await completedRows(on: context, in: session)
-        snapshot.setLists(WatchLists(source: lists, today: context.today, completed: completed))
+        snapshot.setNamesakes(today.namesakes)
         return snapshot
     }
 

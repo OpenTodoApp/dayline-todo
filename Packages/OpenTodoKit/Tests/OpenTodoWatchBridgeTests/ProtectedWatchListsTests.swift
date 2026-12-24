@@ -45,12 +45,14 @@ struct ProtectedWatchListsTests {
         try #require(try await answer(access).content?.sessionID)
     }
 
-    private func complete(_ id: TaskID, _ command: CommandID = "c1", at date: Date = Times.now) -> WatchCommand {
-        .complete(id, id: command, issuedAt: date, accountKey: fixtureAccountKey)
+    private func complete(
+        _ id: TaskID, _ command: CommandID = "c1", at date: Date = Times.now, namesake: String? = nil
+    ) -> WatchCommand {
+        .complete(id, id: command, issuedAt: date, accountKey: fixtureAccountKey, namesake: namesake)
     }
 
-    private func reopen(_ id: TaskID, _ command: CommandID = "c2") -> WatchCommand {
-        .uncomplete(id, id: command, issuedAt: Times.now, accountKey: fixtureAccountKey)
+    private func reopen(_ id: TaskID, _ command: CommandID = "c2", namesake: String? = nil) -> WatchCommand {
+        .uncomplete(id, id: command, issuedAt: Times.now, accountKey: fixtureAccountKey, namesake: namesake)
     }
 
     private func lists(_ reply: ProtectedWatchReply) throws -> WatchLists {
@@ -201,6 +203,73 @@ struct ProtectedWatchListsTests {
             #expect(last?.outcome == .stored)
         }
         #expect(try ids(try #require(last), Self.pottery) == ["p7", "p6", "p5", "p4", "p3"])
+    }
+
+    // MARK: Another task with the same ID
+
+    /// The marks of the task's rows, in Today and in the lists.
+    private func marks(_ reply: ProtectedWatchReply, _ id: TaskID) throws -> [String?] {
+        let snapshot = try #require(reply.content?.snapshot)
+        return (snapshot.items + (snapshot.lists?.tasks ?? [])).filter { $0.id == id }.map(\.namesake)
+    }
+
+    @Test(
+        "After a restore its row is marked wherever the Watch shows it, and it can be completed and reopened",
+        arguments: [Tasks.today.id, Tasks.inbox.id, Tasks.tomorrow.id, "glaze"] as [TaskID])
+    func namesake(_ id: TaskID) async throws {
+        account.mark(id, as: "n1")
+        let access = makeAccess()
+        let first = try await answer(access)
+        let session = try #require(first.content?.sessionID)
+        #expect(try marks(first, id) == ["n1"])
+        #expect(try marks(first, "clay") == [nil])
+
+        let completed = try await answer(access, complete(id, namesake: "n1"), session: session)
+        #expect(completed.outcome == .stored)
+        #expect(try marks(completed, id) == ["n1"])
+        let reopened = try await answer(access, reopen(id, namesake: "n1"), session: session)
+        #expect(reopened.outcome == .stored)
+        #expect(try marks(reopened, id) == ["n1"])
+        #expect(account.rows == [ShownTask(id, namesake: "n1"), ShownTask(id, namesake: "n1")])
+        #expect(transport.drain().isEmpty)
+    }
+
+    @Test("Without the mark, or with an earlier one, nothing is written", arguments: [nil, "n0"])
+    func otherMark(_ namesake: String?) async throws {
+        account.mark("glaze", as: "n1")
+        let access = makeAccess()
+        let session = try await openSession(access)
+        let reply = try await answer(access, complete("glaze", namesake: namesake), session: session)
+        #expect(reply.outcome == .refused)
+        #expect(try row(reply, "glaze")?.isCompleted == false)
+        #expect(account.performed.isEmpty)
+    }
+
+    @Test("The earlier task is back: a change made on the other one is refused, one made on it is not")
+    func earlierTaskReturns() async throws {
+        account.mark("glaze", as: "n1")
+        let access = makeAccess()
+        let session = try await openSession(access)
+        account.mark("glaze", as: nil)
+        let stale = try await answer(access, complete("glaze", namesake: "n1"), session: session)
+        #expect(stale.outcome == .refused)
+        #expect(account.performed.isEmpty)
+        #expect(try marks(stale, "glaze") == [nil])
+        #expect(try await answer(access, complete("glaze", "c2"), session: session).outcome == .stored)
+        #expect(account.rows == [ShownTask("glaze")])
+    }
+
+    @Test("Lists that can't be read: Today's rows are marked all the same")
+    func namesakeWithoutLists() async throws {
+        account.mark(Tasks.today.id, as: "n1")
+        var port = account.port
+        port.lists = { AsyncStream { $0.finish() } }
+        let access = ProtectedWatchAccess(
+            accountKey: fixtureAccountKey, port: port, transport: transport, calendar: Times.calendar,
+            readLimit: .seconds(2), now: { Times.now })
+        let reply = try await answer(access)
+        #expect(reply.content?.snapshot.lists == nil)
+        #expect(try marks(reply, Tasks.today.id) == ["n1"])
     }
 
     // MARK: Loss of access

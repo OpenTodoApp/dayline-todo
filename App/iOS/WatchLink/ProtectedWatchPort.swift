@@ -55,7 +55,7 @@ extension ProtectedWatchAccess.Port {
                 let projects = try await repository.currentProjects()
                 return await !repository.currentTeam().sharesTasks(of: task.projectID, in: projects)
             },
-            perform: { try await CompletionCascade.perform($0, on: repository, fromWatch: true) },
+            perform: { try await CompletionCascade.perform($0, for: $1, on: repository, fromWatch: true) },
             dayStartMinutes: { live?.dayStartMinutes })
     }
 }

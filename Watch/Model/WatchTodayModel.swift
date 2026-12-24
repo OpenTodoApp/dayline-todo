@@ -233,7 +233,8 @@ final class WatchTodayModel {
         let shown = WatchCommand.Shown(item)
         let command: WatchCommand =
             isCompleted
-            ? .complete(taskID, accountKey: key, shown: shown) : .uncomplete(taskID, accountKey: key, shown: shown)
+            ? .complete(taskID, accountKey: key, shown: shown, namesake: item.namesake)
+            : .uncomplete(taskID, accountKey: key, shown: shown, namesake: item.namesake)
         Task {
             let outcome = await protected.perform(command)
             // Another account by now: nothing to say about this one's task.
