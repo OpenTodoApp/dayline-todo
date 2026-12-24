@@ -39,21 +39,7 @@ final class PadAppLinkUITests: XCTestCase {
         guard ready(notes, "The inspector shows the empty notes", in: app) else { return }
         // Both iPads lost the middle of a single typeText while the inspector resized.
         // Insert the link as one edit and verify it before testing the consent sheet.
-        UIPasteboard.general.string = SampleAppLink.note
-        notes.tap()
-        let focused = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: notes)
-        XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "Notes has the keyboard")
-        let paste = app.descendants(matching: .any).matching(
-            NSPredicate(
-                format: "label == 'Paste' AND (elementType == %d OR elementType == %d)",
-                XCUIElement.ElementType.menuItem.rawValue, XCUIElement.ElementType.button.rawValue)
-        ).firstMatch
-        notes.tap()
-        if !paste.waitForExistence(timeout: 3) { notes.press(forDuration: 1) }
-        guard ready(paste, "Notes offers Paste", in: app) else { return }
-        paste.tap()
-        waitForValue(SampleAppLink.note, of: notes, "The entire note was inserted")
+        guard paste(SampleAppLink.note, into: notes, "Notes", in: app) else { return }
         element("task-title-field", in: app).tap()
 
         optOutThenCancel(in: app)
@@ -93,15 +79,57 @@ final class PadAppLinkUITests: XCTestCase {
     }
 
     /// Adds the made-up app in Settings › Privacy and leaves the page open.
+    ///
+    /// Nothing is typed with `typeText` while the software keyboard is up. For that XCUITest
+    /// plugs in a virtual hardware keyboard and unplugs it again, and the sheet follows the
+    /// keyboard's frame. On the CI Mac it was still being moved when the Return of the same
+    /// `typeText` closed the keyboard. UIKit then reported one of the sheet's animations as
+    /// started twice but ended once, and every later wait for the app to idle took its full
+    /// 60 s, until the test ran out of time.
     @MainActor
     private func allowSampleApp(in app: XCUIApplication) {
         let field = app.textFields["settings-app-links-field"].firstMatch
         openPrivacy(scrollingTo: field, in: app)
-        field.tap()
-        field.typeText(SampleAppLink.scheme + "\n")
+        guard paste(SampleAppLink.scheme, into: field, "The field for an app's scheme", in: app) else { return }
+        pressReturn(in: field, of: app)
         XCTAssertTrue(
             element("settings-app-link-\(SampleAppLink.scheme)", in: app).waitForPresence(timeout: 5),
             "The app is on the list")
+    }
+
+    /// Presses Return once: with the key on screen, or typed when a hardware keyboard keeps
+    /// the software keyboard away (scripts/ci/ipad-keyboard.sh). "Done" is the key's
+    /// identifier for `submitLabel(.done)`. Its label follows the language.
+    @MainActor
+    private func pressReturn(in field: XCUIElement, of app: XCUIApplication) {
+        let key = app.keyboards.buttons.matching(identifier: "Done").firstMatch
+        if key.exists && key.isHittable { key.tap() } else { field.typeText("\n") }
+    }
+
+    /// Inserts `text` into the empty `field` as one edit, with Paste, and checks that it
+    /// arrived whole.
+    /// - Returns: Whether the field holds `text`.
+    @MainActor
+    private func paste(
+        _ text: String, into field: XCUIElement, _ name: String, in app: XCUIApplication,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        UIPasteboard.general.string = text
+        field.tap()
+        let focused = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [focused], timeout: 5), .completed, "\(name) has the keyboard", file: file, line: line)
+        let paste = app.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "label == 'Paste' AND (elementType == %d OR elementType == %d)",
+                XCUIElement.ElementType.menuItem.rawValue, XCUIElement.ElementType.button.rawValue)
+        ).firstMatch
+        field.tap()
+        if !paste.waitForExistence(timeout: 3) { field.press(forDuration: 1) }
+        guard ready(paste, "\(name) offers Paste", in: app, file: file, line: line) else { return false }
+        paste.tap()
+        return waitForValue(text, of: field, "\(name) holds the whole text", file: file, line: line)
     }
 
     /// Opens Settings › Privacy and scrolls until `target` can be used: the sheet builds its
