@@ -1,4 +1,6 @@
 #if os(iOS)
+import Dispatch
+import Observation
 import OpenTodoFeatures
 import OpenTodoModel
 import OpenTodoRepository
@@ -9,28 +11,53 @@ import UIKit
 @testable import OpenTodo
 
 /// The menus of Today's timeline while the time moves on (issue #68). The timeline is drawn
-/// again every minute. When a menu is drawn again with it, iOS replaces the items of an open
-/// one, and a tap at that moment does nothing. Invented data only.
+/// again every minute. When a menu is drawn again with it, iOS replaces an open one, and a tap
+/// at that moment does nothing. Invented data only.
 @Suite("Timeline menus while the time moves on", .serialized)
 @MainActor
 struct DayTimelineMenuTests {
-    /// Twelve minutes, so that the free time around the block moves on as well.
-    @Test("The minutes leave a block's open menu alone")
+    /// While SwiftUI doesn't know the timeline's types yet, as just after a launch, and for all menus at a
+    /// stretch: afterwards it knows them (``UnknownTypes``). Twelve minutes, so that the free time before
+    /// the block moves on as well.
+    @Test("The minutes leave an open menu alone")
     func openMenu() async throws {
-        let timeline = try await TimelineWindow()
-        defer { timeline.close() }
-        try timeline.openBlockMenu()
-        try await timeline.wait("The menu never opened") { timeline.menuBuilds > 0 }
-
-        // Just after its first drawing SwiftUI may draw a block again without asking whether it
-        // changed. What counts is that this ends, well before the block begins at 8:00.
-        var quietMinutes = 0
-        for _ in 0..<90 where quietMinutes < 12 {
+        let types = try await UnknownTypes()
+        defer { types.release() }
+        for menu in TimelineWindow.Menu.allCases {
+            let timeline = try await TimelineWindow()
+            defer { timeline.close() }
+            let freeTime = try timeline.startOfFreeTime
+            try await timeline.open(menu)
             let builds = timeline.menuBuilds
-            try await timeline.nextMinute()
-            quietMinutes = timeline.menuBuilds == builds ? quietMinutes + 1 : 0
+
+            var replacedIn: [Int] = []
+            for minute in 1...12 {
+                let before = MenuReplacements.count
+                try await timeline.nextMinute()
+                if MenuReplacements.count != before { replacedIn.append(minute) }
+            }
+            #expect(replacedIn.isEmpty, "The minutes in which iOS replaced the open menu: \(menu)")
+            #expect(timeline.menuBuilds == builds, "The open menu was built again: \(menu)")
+            #expect(timeline.isMenuOpen, "\(menu)")
+            #expect(try timeline.startOfFreeTime > freeTime, "The hours did not follow the time")
         }
-        #expect(quietMinutes == 12, "The open menu was built \(timeline.menuBuilds) times")
+        #expect(try await types.areUnknown, "SwiftUI worked out the types meanwhile, so this showed nothing")
+    }
+
+    @Test("A view is drawn again when it changes, not when only what is around it does")
+    func redrawnWhenChanged() async throws {
+        let types = try await UnknownTypes()
+        defer { types.release() }
+        let parent = RedrawParent()
+        let window = try HostWindow(
+            RedrawParentView(parent: parent) { (row: RedrawRow<Never>) in row.redrawnWhenChanged() })
+        defer { window.close() }
+        try await window.wait("Nothing was drawn") { parent.rows == ["Write notes"] }
+        for _ in 0..<12 { try await parent.redraw(in: window) }
+        #expect(parent.rows == ["Write notes"])
+        parent.title = "Write more notes"
+        try await window.wait("The change was not drawn") { parent.rows.count > 1 }
+        #expect(parent.rows == ["Write notes", "Write more notes"])
     }
 
     @Test("A block and a free time are drawn again for what they show, not for the time")
@@ -70,9 +97,13 @@ struct DayTimelineMenuTests {
 /// 11 March 2026 with a task at 8:00 and one without a time.
 private enum Sample {
     static let day = CalendarDay(year: 2026, month: 3, day: 11)
-    static let notes = TaskItem(
-        id: "notes", title: "Write notes", due: .floating(day, hour: 8), createdAt: .distantPast)
+    static let notes = {
+        var task = TaskItem(id: "notes", title: "Write notes", due: .floating(day, hour: 8), createdAt: .distantPast)
+        task.projectID = garden.id
+        return task
+    }()
     static let bill = TaskItem(id: "bill", title: "Pay the bill", due: .allDay(day), createdAt: .distantPast)
+    static let garden = Project(id: ProjectID("garden"), name: "Garden")
 
     /// `minute` past 6:00.
     static func time(minute: Int) throws -> Date {
@@ -80,9 +111,186 @@ private enum Sample {
     }
 }
 
+/// Draws a row of its title each time ``step`` changes.
+@Observable
+@MainActor
+private final class RedrawParent {
+    var step = 0
+    var title = "Write notes"
+    @ObservationIgnored private(set) var drawings = 0
+    /// The titles the row was drawn with.
+    @ObservationIgnored var rows: [String] = []
+
+    func countDrawing() { drawings += 1 }
+
+    func redraw(in window: HostWindow) async throws {
+        let before = drawings
+        step += 1
+        try await window.wait("The parent was not drawn again") { drawings > before }
+    }
+}
+
+private struct RedrawParentView<Kind, Row: View>: View {
+    let parent: RedrawParent
+    let guarded: (RedrawRow<Kind>) -> Row
+
+    var body: some View {
+        let step = parent.step
+        let _ = parent.countDrawing()
+        guarded(
+            RedrawRow(title: parent.title) { [parent] title in
+                _ = step
+                parent.rows.append(title)
+            })
+    }
+}
+
+/// `Kind` only makes another type of it.
+private struct RedrawRow<Kind>: View, Equatable {
+    let title: String
+    let drawn: (String) -> Void
+
+    var body: some View {
+        let _ = drawn(title)
+        Text(verbatim: title)
+    }
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.title == rhs.title }
+}
+
+/// Keeps SwiftUI from working out the types of views and values it meets for the first time, which it does
+/// one after the other in the background. On a busy device that takes seconds after a launch. Until then it
+/// doesn't ask a view's `==`, and a value in the environment can be new each time it is set.
+@MainActor
+private final class UnknownTypes {
+    private enum Next<Kind> {}
+    /// Another one each time: SwiftUI knows a type until the process ends.
+    private static var kind: Any.Type = Never.self
+
+    /// More than Dispatch runs at once on the queue SwiftUI uses.
+    private let blocks = 128
+    private let gate = DispatchSemaphore(value: 0)
+    private var parent = RedrawParent()
+    private var window: HostWindow?
+
+    init() async throws {
+        for _ in 0..<blocks { DispatchQueue.global().async { [gate] in gate.wait() } }
+        do {
+            try await waitUntilHeld()
+        } catch {
+            release()
+            throw error
+        }
+    }
+
+    func release() {
+        window?.close()
+        window = nil
+        for _ in 0..<blocks { gate.signal() }
+    }
+
+    /// Whether a view is drawn again although it is equal.
+    var areUnknown: Bool {
+        get async throws {
+            let window = try #require(window)
+            let before = parent.rows.count
+            try await parent.redraw(in: window)
+            return parent.rows.count > before
+        }
+    }
+
+    /// What SwiftUI has begun it still finishes, with the types it meets meanwhile.
+    private func waitUntilHeld() async throws {
+        for _ in 0..<40 {
+            try watchNewType()
+            for _ in 0..<10 where try await areUnknown { try await Task.sleep(for: .milliseconds(20)) }
+            if try await areUnknown { return }
+        }
+        Issue.record("SwiftUI could not be kept from working out types: does it still use Dispatch's default queue?")
+        throw CancellationError()
+    }
+
+    private func watchNewType() throws {
+        window?.close()
+        parent = RedrawParent()
+        func view<Kind>(of _: Kind.Type) -> AnyView {
+            Self.kind = Next<Kind>.self
+            return AnyView(RedrawParentView(parent: parent) { (row: RedrawRow<Next<Kind>>) in row.equatable() })
+        }
+        window = try HostWindow(view(of: Self.kind))
+    }
+}
+
+/// Counts how often the menu of one button is replaced while it is open.
+@MainActor
+private enum MenuReplacements {
+    static var count = 0
+    /// Counting goes through ``UIContextMenuInteraction/countedUpdate(_:)`` while there is one.
+    static weak var counted: UIContextMenuInteraction? {
+        willSet {
+            guard (newValue == nil) != (counted == nil) else { return }
+            let original = #selector(UIContextMenuInteraction.updateVisibleMenu(_:))
+            guard let update = class_getInstanceMethod(UIContextMenuInteraction.self, original),
+                let counting = class_getInstanceMethod(
+                    UIContextMenuInteraction.self, #selector(UIContextMenuInteraction.countedUpdate(_:)))
+            else { return }
+            method_exchangeImplementations(update, counting)
+        }
+    }
+}
+
+extension UIContextMenuInteraction {
+    /// Takes the place of `updateVisibleMenu(_:)`, which has this name meanwhile.
+    @objc fileprivate func countedUpdate(_ change: (UIMenu) -> UIMenu) {
+        if self === MenuReplacements.counted { MenuReplacements.count += 1 }
+        countedUpdate(change)
+    }
+}
+
+/// A view in a real window.
+@MainActor
+private final class HostWindow {
+    let window: UIWindow
+
+    init(_ view: some View) throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        show(view)
+        window.makeKeyAndVisible()
+    }
+
+    func show(_ view: some View) { window.rootViewController = UIHostingController(rootView: view) }
+
+    func close() {
+        window.isHidden = true
+        window.rootViewController = nil
+    }
+
+    func wait(_ problem: Comment, until isReady: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(8)
+        repeat {
+            window.layoutIfNeeded()
+            if isReady() { return }
+            try await Task.sleep(for: .milliseconds(32))
+        } while ContinuousClock.now < deadline
+        Issue.record(problem)
+        throw CancellationError()
+    }
+}
+
 /// The timeline in a real window, from 6:11 on.
 @MainActor
-private final class TimelineWindow {
+final class TimelineWindow {
+    /// The menus the time does not change.
+    enum Menu: CaseIterable {
+        /// The projects to choose from.
+        case filter
+        case block
+        /// The one after the block; the one before it begins now.
+        case freeTime
+    }
+
     private final class Time: Sendable {
         private let state: Mutex<Date>
 
@@ -98,43 +306,70 @@ private final class TimelineWindow {
     private(set) var menuBuilds = 0
     /// How often the timeline was drawn: it asks for its banners each time.
     private var drawings = 0
-    private let window: UIWindow
+    private let host: HostWindow
     private let time: Time
     private let clock: MinuteClock
     private let updates: Task<Void, Never>
+    private var opened: UIContextMenuInteraction?
 
     init() async throws {
         let time = Time(try Sample.time(minute: 11))
-        let lists = TaskLists(repository: FixtureRepository(tasks: [Sample.notes, Sample.bill]), now: { time.date })
+        let repository = FixtureRepository(projects: [Sample.garden], tasks: [Sample.notes, Sample.bill])
+        let lists = TaskLists(repository: repository, now: { time.date })
         self.time = time
         clock = MinuteClock(time: { time.date }, sleep: { _ in throw CancellationError() })
         updates = Task { await lists.run() }
-        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        window = UIWindow(windowScene: scene)
-        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        host = try HostWindow(EmptyView())
         let actions = DayTimelineActions(
             lists: lists, complete: { _ in },
             taskMenu: { [weak self] _ in
                 let _ = self?.countMenuBuild()
                 Button(String("Complete")) {}
             })
-        window.rootViewController = UIHostingController(
-            rootView: DayTimelineView(actions: actions, calendarEvents: nil) { [weak self] in
-                let _ = self?.countDrawing()
-            }
-            .environment(\.minuteClock, clock))
-        window.makeKeyAndVisible()
-        try await wait("The timeline never showed its menus") { blockMenu != nil }
+        let view = DayTimelineView(actions: actions, calendarEvents: nil) { [weak self] in
+            let _ = self?.countDrawing()
+        }
+        host.show(view.environment(\.minuteClock, clock))
+        // The filter, two free times and the block between them.
+        try await host.wait("The timeline never showed its menus") { menus.count == 4 }
     }
 
     func close() {
         updates.cancel()
-        blockMenu?.contextMenuInteraction?.dismissMenu()
-        window.isHidden = true
-        window.rootViewController = nil
+        opened?.dismissMenu()
+        MenuReplacements.counted = nil
+        host.close()
     }
 
-    func openBlockMenu() throws { try #require(blockMenu).performPrimaryAction() }
+    /// Opens a menu as a tap does, and counts from then on how often it is replaced.
+    func open(_ kind: Menu) async throws {
+        let button =
+            switch kind {
+            case .filter: menus.first
+            case .block: menus.first { frame($0).minX > host.window.bounds.midX }
+            // Beside the hours.
+            case .freeTime: menus.last { frame($0).minX < host.window.bounds.midX }
+            }
+        opened = try #require(button?.contextMenuInteraction)
+        button?.performPrimaryAction()
+        try await host.wait("The menu never opened") { isMenuOpen }
+        MenuReplacements.counted = opened
+    }
+
+    /// Not while counting minutes: asking for the open menu replaces it.
+    var isMenuOpen: Bool {
+        var isOpen = false
+        opened?.updateVisibleMenu {
+            isOpen = true
+            return $0
+        }
+        return isOpen
+    }
+
+    /// How far down the first free time begins.
+    var startOfFreeTime: CGFloat {
+        get throws { frame(try #require(menus.dropFirst().first)).minY }
+    }
 
     /// Moves the time on and waits until the timeline is drawn for it, and its open menu, which
     /// follows with a later turn of the run loop.
@@ -142,7 +377,7 @@ private final class TimelineWindow {
         let before = drawings
         time.date += 60
         await clock.run()
-        try await wait("The timeline does not follow the clock") { drawings > before }
+        try await host.wait("The timeline does not follow the clock") { drawings > before }
         for _ in 0..<2 {
             await withCheckedContinuation { turn in
                 RunLoop.main.perform(inModes: [.common]) { turn.resume() }
@@ -152,28 +387,17 @@ private final class TimelineWindow {
         }
     }
 
-    func wait(_ problem: Comment, until isReady: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(8)
-        repeat {
-            window.layoutIfNeeded()
-            if isReady() { return }
-            try await Task.sleep(for: .milliseconds(32))
-        } while ContinuousClock.now < deadline
-        Issue.record(problem)
-        throw CancellationError()
-    }
-
     private func countMenuBuild() { menuBuilds += 1 }
     private func countDrawing() { drawings += 1 }
 
-    /// At the trailing edge; the free time's menus begin beside the hours.
-    private var blockMenu: UIButton? {
+    /// The buttons with a menu, from top to bottom.
+    private var menus: [UIButton] {
         func buttons(in view: UIView) -> [UIButton] {
             (view as? UIButton).map { [$0] } ?? view.subviews.flatMap(buttons)
         }
-        return buttons(in: window).first {
-            $0.showsMenuAsPrimaryAction && $0.convert($0.bounds, to: window).minX > window.bounds.midX
-        }
+        return buttons(in: host.window).filter(\.showsMenuAsPrimaryAction).sorted { frame($0).minY < frame($1).minY }
     }
+
+    private func frame(_ view: UIView) -> CGRect { view.convert(view.bounds, to: host.window) }
 }
 #endif

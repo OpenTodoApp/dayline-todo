@@ -46,6 +46,7 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
     /// What the editor saved, written once its sheet is gone.
     @State private var saved: DayTimelineDraft?
     @Environment(\.calendar) private var calendar
+    @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -61,27 +62,23 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
     }
 
     var body: some View {
-        MinuteTimeline { now in
-            if let day = model.timeline(at: now) {
-                page(day, now: now)
+        page
+            .sheet(item: $editing, onDismiss: save) { draft in
+                DayTimelineEditor(
+                    draft: draft, day: model.currentDay,
+                    project: model.project(of: draft.task),
+                    canReschedule: model.canReschedule(draft.task),
+                    canResize: model.canResize(draft.task),
+                    keepsDeadline: { model.keepsDeadline($0) }
+                ) { draft in
+                    saved = draft
+                    editing = nil
+                }
             }
-        }
-        .sheet(item: $editing, onDismiss: save) { draft in
-            DayTimelineEditor(
-                draft: draft, day: model.currentDay,
-                project: model.project(of: draft.task),
-                canReschedule: model.canReschedule(draft.task),
-                canResize: model.canResize(draft.task),
-                keepsDeadline: { model.keepsDeadline($0) }
-            ) { draft in
-                saved = draft
-                editing = nil
-            }
-        }
-        #if os(iOS)
+            #if os(iOS)
         // The iPad's menu bar commands are dimmed under it (audit E-1).
         .coversWindow(while: editing != nil)
-        #endif
+            #endif
     }
 
     /// Writes once the sheet is gone: an encrypted account may have to ask before a change in
@@ -99,33 +96,50 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
 
     // MARK: - The page
 
-    private func page(_ day: DayTimeline, now: Date) -> some View {
+    /// The minutes only draw what is in the page again. What they draw must not set the environment of a
+    /// menu, as a scroll view or the language does: with a new environment iOS replaces an open menu, and
+    /// until SwiftUI has worked out a value's type, it is new every time (``DayTimelineRedraw``).
+    private var page: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.m) {
-                    if !pinsHeader { header(day) }
-                    DayTimelineHours(day: day, now: now, model: model, actions: actions, edit: edit)
-                        .padding(.horizontal, Spacing.l)
+                    if !pinsHeader { header }
+                    eachMinute { day, now in
+                        DayTimelineHours(day: day, now: now, model: model, actions: actions, edit: edit)
+                            .padding(.horizontal, Spacing.l)
+                            .task {
+                                // Let the hours take their places first.
+                                await Task.yield()
+                                guard let hour = day.firstHour(at: now, calendar: calendar) else { return }
+                                proxy.scrollTo(hour, anchor: .top)
+                            }
+                    }
+                    .typesettingLanguage(locale.language)
                 }
                 .padding(.bottom, Spacing.xl)
             }
             .safeAreaBar(edge: .top, spacing: 0) {
-                if pinsHeader { header(day) }
+                if pinsHeader { header }
             }
             #if os(iOS)
             .syncRefreshable()
             #else
-            .modifier(DayTimelineKeyboard(day: day, model: model, actions: actions, edit: edit, scroll: proxy))
+            .modifier(DayTimelineKeyboard(model: model, actions: actions, edit: edit, scroll: proxy))
             #endif
-            .task {
-                // Let the hours take their places first.
-                await Task.yield()
-                guard let hour = day.firstHour(at: now, calendar: calendar) else { return }
-                proxy.scrollTo(hour, anchor: .top)
-            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("day-timeline")
+    }
+
+    /// `content` of the day, drawn again once a minute.
+    private func eachMinute<Content: View>(
+        @ViewBuilder _ content: @escaping (DayTimeline, Date) -> Content
+    ) -> some View {
+        MinuteTimeline { now in
+            if let day = model.timeline(at: now) {
+                content(day, now)
+            }
+        }
     }
 
     /// The tasks without a time stay above the hours, so that they can be dragged to any of
@@ -137,24 +151,29 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
         return !typeSize.isAccessibilitySize
     }
 
-    private func header(_ day: DayTimeline) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            banners()
-            DayTimelineFilterPicker(day: day, model: model)
-                .padding(.horizontal, Spacing.l)
-            DayTimelineTray(day: day, model: model, actions: actions, edit: edit)
+    private var header: some View {
+        eachMinute { day, _ in
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                banners()
+                DayTimelineFilterPicker(day: day, model: model)
+                    .redrawnWhenChanged()
+                    .padding(.horizontal, Spacing.l)
+                DayTimelineTray(day: day, model: model, actions: actions, edit: edit)
+                    .redrawnWhenChanged()
+            }
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, Spacing.s)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 /// Which project's tasks are named. Nothing while no task of Today is in a project.
 private struct DayTimelineFilterPicker: View {
     let day: DayTimeline
-    @Bindable var model: DayTimelineModel
+    let model: DayTimelineModel
 
     var body: some View {
+        @Bindable var model = model
         let projects = model.filterProjects(in: day)
         if !projects.isEmpty || model.filter != .all {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -184,6 +203,13 @@ private struct DayTimelineFilterPicker: View {
     }
 }
 
+extension DayTimelineFilterPicker: Equatable {
+    /// Keeps its open menu like ``DayTimelineTaskBlock``.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.day.withoutGaps == rhs.day.withoutGaps && lhs.model === rhs.model
+    }
+}
+
 // MARK: - Without a time
 
 /// The day's all-day events and the tasks of Today without a time on this day, side by side;
@@ -191,7 +217,8 @@ private struct DayTimelineFilterPicker: View {
 private struct DayTimelineTray<TaskMenu: View>: View {
     let day: DayTimeline
     let model: DayTimelineModel
-    let actions: DayTimelineActions<TaskMenu>
+    /// Outside the main actor only `==` reads it, and only its ID, which never changes.
+    nonisolated(unsafe) let actions: DayTimelineActions<TaskMenu>
     let edit: (TaskItem) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -228,9 +255,16 @@ private struct DayTimelineTray<TaskMenu: View>: View {
         }
         ForEach(day.untimed) { task in
             DayTimelineCard(task: task, day: day, model: model, actions: actions, edit: edit)
-                .equatable()
+                .redrawnWhenChanged()
                 .id(task.id)
         }
+    }
+}
+
+extension DayTimelineTray: Equatable {
+    /// Keeps the cards' open menus like ``DayTimelineTaskBlock``: their scroll view sets the environment.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.day.withoutGaps == rhs.day.withoutGaps && lhs.model === rhs.model && lhs.actions.id == rhs.actions.id
     }
 }
 

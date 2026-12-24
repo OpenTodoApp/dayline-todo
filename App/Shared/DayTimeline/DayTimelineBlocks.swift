@@ -467,7 +467,6 @@ extension DayTimelineGap: Equatable {
 /// Return edits its title, Esc clears the selection. ⌥↑ and ⌥↓ move it by a quarter hour, with
 /// Shift they make it shorter and longer, and ⌥Return opens the editor for both.
 struct DayTimelineKeyboard<TaskMenu: View>: ViewModifier {
-    let day: DayTimeline
     let model: DayTimelineModel
     let actions: DayTimelineActions<TaskMenu>
     let edit: (TaskItem) -> Void
@@ -499,7 +498,10 @@ struct DayTimelineKeyboard<TaskMenu: View>: ViewModifier {
     }
 
     /// The tasks from the first without a time to the last of the day.
-    private var tasks: [TaskItem] { day.untimed + day.blocks.compactMap(\.task) }
+    private var tasks: [TaskItem] {
+        guard let day = model.currentDay else { return [] }
+        return day.untimed + day.blocks.compactMap(\.task)
+    }
 
     private var selected: TaskItem? {
         let selection = actions.selection.wrappedValue
