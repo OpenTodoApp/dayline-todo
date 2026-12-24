@@ -74,6 +74,12 @@ struct TaskDetailBreadcrumbMenu: View {
         .accessibilityInputLabels([Text(verbatim: path), Text("Project", tableName: "TaskDetail")])
         .accessibilityHint(Text("Moves the task to another project or section", tableName: "TaskDetail"))
         .accessibilityIdentifier("task-detail-project")
+        #if os(macOS)
+        // SwiftUI updates this menu while it is open. After a server restore the highlighted project would
+        // be the next owner's, and look the same (issue #81). With other projects it is another menu, so an
+        // open one keeps the projects it was opened with, as the list's context menu does.
+        .id(projectOptions.map(\.shown))
+        #endif
     }
 
     @Environment(\.locale) private var locale

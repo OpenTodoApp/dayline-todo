@@ -973,7 +973,9 @@ struct MacMoveMenuItems: View {
             Text("No Project", tableName: "Mac")
         }
         Divider()
-        // Keyed by the project as shown: another owner's gets an item of its own (issue #81).
+        // Keyed by the project as shown. That alone doesn't protect an open menu: SwiftUI can reuse an item
+        // for the next owner's project. The list's context menu keeps the projects it was opened with, and a
+        // move to the earlier one is refused (issue #81).
         ForEach(selection.projectOptions, id: \.shown) { row in
             Toggle(
                 isOn: Binding {
