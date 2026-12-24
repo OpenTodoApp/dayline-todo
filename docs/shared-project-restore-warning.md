@@ -168,7 +168,8 @@ Limits:
 
 - While a line is typed, an ordinary account sends it to its own server to be read (`quick-add/parse`). That continues after the project is gone. An encrypted account doesn't do this.
 - Until the device has synced, it can't know that the access ended.
-- The running app and its windows, signed builds, the system Keychain, devices and other server versions have not been tested.
+- On 1.6.0 and 1.14.0 only a project of somebody else that got another owner after a restore was tried ([protocol](1.1-verification.md#open-forms-and-open-tasks-in-the-combined-version-24-december-2026)).
+- The running app and its windows, signed builds, the system Keychain and devices have not been tested.
 
 ## When the account owns the project
 
