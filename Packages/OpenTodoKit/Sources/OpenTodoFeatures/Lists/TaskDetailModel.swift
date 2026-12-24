@@ -776,16 +776,30 @@ public final class TaskDetailModel {
 
     /// Moves the task to the top level of a project, or out of every project (`nil`).
     /// When the project changes, its subtasks at any depth move along, in the same undo
-    /// step (``TaskLists/move(_:toProject:)``).
-    public func moveToProject(_ projectID: ProjectID?) async {
+    /// step (``TaskLists/move(_:to:)``).
+    ///
+    /// For what a menu or a sheet showed: when another owner has that project by now, nothing is moved
+    /// (issue #81). The window and this detail hear of it in no fixed order, and the write compares only
+    /// with what the detail knew when the user acted (``OpenedTask/mark``).
+    public func move(to target: ShownProject?) async {
         await serially { [self] in
-            guard let before = task, let command = Command.move(before, toProject: projectID) else { return }
-            let started = startOvers
-            let stored = await SubtreeMove.perform(
-                before, toProject: projectID, undo: undo,
-                action: .moved(projectName: projects.name(for: projectID)), on: changedTask)
-            if stored, started == startOvers { showIfUnreported(command, before: before) }
+            await undo.moving(to: target, heard: changedTask.mark) { await moveNow(toProject: target?.id) }
         }
+    }
+
+    /// ``move(to:)`` into the project that has the ID now. Not for the app, as
+    /// ``TaskLists/move(_:toProject:)``.
+    package func moveToProject(_ projectID: ProjectID?) async {
+        await serially { [self] in await moveNow(toProject: projectID) }
+    }
+
+    private func moveNow(toProject projectID: ProjectID?) async {
+        guard let before = task, let command = Command.move(before, toProject: projectID) else { return }
+        let started = startOvers
+        let stored = await SubtreeMove.perform(
+            before, toProject: projectID, undo: undo,
+            action: .moved(projectName: projects.name(for: projectID)), on: changedTask)
+        if stored, started == startOvers { showIfUnreported(command, before: before) }
     }
 
     /// Moves the task to a section of its project, or out of every section (`nil`),

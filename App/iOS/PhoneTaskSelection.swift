@@ -229,10 +229,10 @@ private struct PhoneTaskSelectionModifier: ViewModifier {
                 options: TaskRowProjectOption.options(
                     sharedProject: selection.selection.sharedProject, rows: lists.moveTargets),
                 canMoveTo: lists.acceptsDrop(in:)
-            ) { projectID in
+            ) { target in
                 picker = nil
-                guard lists.acceptsDrop(in: projectID) else { return }
-                perform(.move) { await lists.moveAll($0, toProject: projectID) }
+                guard lists.acceptsDrop(in: target?.id) else { return }
+                perform(.move) { await lists.moveAll($0, to: target) }
             } onCancel: {
                 picker = nil
             }

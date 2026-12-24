@@ -37,8 +37,7 @@ struct LiveRestoreListMoveTests {
                     selection: WorkspaceSelection(account: "u-me", store: InMemoryWorkspaceChoiceStore())),
                 toastDuration: .seconds(60), now: { Fixtures.referenceDate }, calendar: Fixtures.referenceCalendar)
             reno = lists.projectSectionsModel("reno", calendar: Fixtures.referenceCalendar)
-            runs = [Task { [lists] in await lists.run() }, Task { [reno] in await reno.run() }]
-            try await showsStored()
+            try await uncover()
         }
 
         var undo: UndoCoordinator { lists.undo }
@@ -50,9 +49,10 @@ struct LiveRestoreListMoveTests {
             let inbox = try await repository.store.inboxSnapshot().map(\.id)
             let tasks = try await repository.store.projectSnapshot("reno").map(\.id)
             let isShown = await LiveRestoreOpenDetailTests.eventually {
-                self.undo.restoreMark == mark && Set(self.lists.projects.projects.map(\.id)) == projects
+                self.undo.restoreMark == mark && self.lists.projects.mark == mark
+                    && Set(self.lists.projects.projects.map(\.id)) == projects
                     && self.lists.inbox.tasks.map(\.id) == inbox && Set(self.reno.tasks.map(\.id)) == Set(tasks)
-                    && projects.contains("reno") != self.lists.team.isReadOnly("reno")
+                    && !self.lists.team.isReadOnly("reno")
             }
             try #require(isShown)
         }
@@ -61,6 +61,12 @@ struct LiveRestoreListMoveTests {
         func cover() async {
             for run in runs { run.cancel() }
             for run in runs { await run.value }
+        }
+
+        /// The screens follow the store, from what it has now: what came and went meanwhile, they never see.
+        func uncover() async throws {
+            runs = [Task { [lists] in await lists.run() }, Task { [reno] in await reno.run() }]
+            try await showsStored()
         }
 
         func close() {
@@ -118,11 +124,12 @@ struct LiveRestoreListMoveTests {
             }
             let rows = window.reno.sections.first { $0.section == nil }?.tasks ?? []
             let heading = TaskListHeading.section(project, nil)
+            let shown = lists.projects.shown(project)
             return switch self {
-            case .list: await lists.move(chosen[0], toProject: project)
-            case .selection: await lists.moveAll(chosen, toProject: project).succeeded
-            case .dropOnProject: await lists.drop(chosen[0], onProject: project)
-            case .dropAllOnProject: await lists.drop(chosen, onProject: project)
+            case .list: await lists.move(chosen[0], to: shown)
+            case .selection: await lists.moveAll(chosen, to: shown).succeeded
+            case .dropOnProject: await lists.drop(chosen[0], on: shown)
+            case .dropAllOnProject: await lists.drop(chosen, on: shown)
             case .dropOnHeading: await lists.drop(chosen[0], onHeading: heading, list: rows)
             case .dropAllOnHeading: await lists.drop(chosen, onHeading: heading, list: rows)
             case .dropAmongRows: await lists.drop(chosen[0], at: 1, in: rows, heading: heading)
@@ -137,7 +144,7 @@ struct LiveRestoreListMoveTests {
 
     /// ``LiveRestoreOpenDetailTests/makeAccount(_:owner:)`` with another private task.
     /// - Parameter owner: whose `reno` is.
-    private static func makeAccount(_ kind: StoreKind, owner: String = "u-first") async throws -> Harness {
+    static func makeAccount(_ kind: StoreKind, owner: String = "u-first") async throws -> Harness {
         let h = try await Account.makeAccount(kind, owner: owner)
         h.server.seed(TaskItem(id: "eggs", title: "Eggs", createdAt: Account.created.addingTimeInterval(60)), ts: 2)
         try await Account.settle(h)
@@ -146,7 +153,7 @@ struct LiveRestoreListMoveTests {
     }
 
     /// Another session of the account, on `held`. The lists show days, and the clock stands still.
-    private static func session(_ h: Harness, _ held: HeldStore? = nil) -> LiveRepository {
+    static func session(_ h: Harness, _ held: HeldStore? = nil) -> LiveRepository {
         LiveRepository(
             store: held ?? h.store, transport: h.client, clock: h.clock.clock, calendar: Fixtures.referenceCalendar,
             options: LiveRepository.Options(autoSync: false, jitter: { 0.5 }), dayChanges: .never, userID: "u-me")
@@ -167,7 +174,7 @@ struct LiveRestoreListMoveTests {
     }
 
     /// The titles of the tasks that the server has in `project`.
-    private static func titlesOnServer(_ h: Harness, in project: String = "reno") -> [String] {
+    static func titlesOnServer(_ h: Harness, in project: String = "reno") -> [String] {
         h.server.taskIDs.compactMap { id in
             let task = h.server.entity("task", id)
             guard task?["project_id"] == .string(project), case let .string(title)? = task?["title"] else { return nil }
@@ -175,13 +182,13 @@ struct LiveRestoreListMoveTests {
         }.sorted()
     }
 
-    private func expectNothingOffered(_ window: Window, _ note: Comment? = nil, at location: SourceLocation) {
+    func expectNothingOffered(_ window: Window, _ note: Comment? = nil, at location: SourceLocation) {
         #expect(window.undo.failure == nil, note, sourceLocation: location)
         #expect(window.undo.latestUndo == nil, note, sourceLocation: location)
     }
 
     /// Nothing changed since `before`, nothing is offered, and the server gets nothing.
-    private func expectNotMoved(
+    func expectNotMoved(
         _ h: Harness, since before: Written, _ window: Window, _ note: Comment? = nil,
         sourceLocation: SourceLocation = #_sourceLocation
     ) async throws {
@@ -193,7 +200,7 @@ struct LiveRestoreListMoveTests {
     }
 
     /// The private tasks are where they were, here and on the server.
-    private func expectPrivate(
+    func expectPrivate(
         _ h: Harness, _ note: Comment? = nil, sourceLocation: SourceLocation = #_sourceLocation
     ) async throws {
         #expect(
@@ -213,7 +220,7 @@ struct LiveRestoreListMoveTests {
     }
 
     /// The tasks are in the project once, here and on the server, and Undo is on offer.
-    private func expectMoved(
+    func expectMoved(
         _ h: Harness, _ way: Way, _ window: Window, into project: ProjectID = "reno", _ note: Comment? = nil,
         sourceLocation: SourceLocation = #_sourceLocation
     ) async throws {

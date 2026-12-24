@@ -12,7 +12,7 @@ import OpenTodoModel
 /// | ``complete`` | ``UndoCoordinator/toggleCompletion(of:playsFeedback:)`` | Completed / Reopened |
 /// | ``skip`` | ``UndoCoordinator/skip(_:)`` | Skipped |
 /// | ``schedule`` | ``TaskLists/applyWhen(_:time:to:calendar:weekStart:weekend:)`` | Due date changed |
-/// | ``move`` | ``TaskLists/move(_:toProject:)`` | Moved to … |
+/// | ``move`` | ``TaskLists/move(_:to:)`` | Moved to … |
 /// | ``priority`` | ``TaskLists/setPriority(_:_:)`` | Priority set to … |
 /// | ``delete`` | ``TaskLists/delete(_:)`` (with its subtree, issue #148) | Deleted: … |
 public enum TaskRowAction: String, Hashable, Sendable, CaseIterable, Identifiable {
@@ -104,8 +104,10 @@ public enum TaskRowScheduleItem: Hashable, Sendable, Identifiable {
 /// A project to move a task to from its row: No Project first, then every project in
 /// the Projects list's order, sub-projects indented.
 public struct TaskRowProjectOption: Hashable, Sendable, Identifiable {
-    /// `nil` for No Project.
-    public var projectID: ProjectID?
+    /// The project as it is shown, which is the one a choice of this option is about (``ShownProject``);
+    /// `nil` for No Project. A list of options is keyed by it, so that another owner's project gets a row
+    /// of its own (issue #81).
+    public var target: ShownProject?
     /// `nil` for No Project.
     public var name: String?
     /// Nesting depth (0 for top level and No Project).
@@ -113,12 +115,15 @@ public struct TaskRowProjectOption: Hashable, Sendable, Identifiable {
     /// The task is there now.
     public var isCurrent: Bool
 
-    public init(projectID: ProjectID?, name: String?, depth: Int, isCurrent: Bool) {
-        self.projectID = projectID
+    public init(target: ShownProject?, name: String?, depth: Int, isCurrent: Bool) {
+        self.target = target
         self.name = name
         self.depth = depth
         self.isCurrent = isCurrent
     }
+
+    /// `nil` for No Project.
+    public var projectID: ProjectID? { target?.id }
 
     public var id: String { projectID?.rawValue ?? "no-project" }
 
@@ -130,11 +135,11 @@ public struct TaskRowProjectOption: Hashable, Sendable, Identifiable {
     /// No Project is checked only when every selected task is outside projects.
     public static func options(sharedProject: SharedValue<ProjectID?>?, rows: [ProjectRow]) -> [TaskRowProjectOption] {
         let none = TaskRowProjectOption(
-            projectID: nil, name: nil, depth: 0, isCurrent: sharedProject == SharedValue(nil))
+            target: nil, name: nil, depth: 0, isCurrent: sharedProject == SharedValue(nil))
         return [none]
             + rows.map { row in
                 TaskRowProjectOption(
-                    projectID: row.id, name: row.project.name, depth: row.depth,
+                    target: row.shown, name: row.project.name, depth: row.depth,
                     isCurrent: sharedProject?.value == row.id)
             }
     }

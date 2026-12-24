@@ -114,6 +114,12 @@ public final class WorkspaceScopedRepository: Repository {
         scoped(base.projects()) { projects, scope, _ in scope.projects(projects) }
     }
 
+    public func listedProjects() -> AsyncStream<ListedProjects> {
+        scoped(base.listedProjects()) { listed, scope, _ in
+            ListedProjects(projects: scope.projects(listed.projects), mark: listed.mark)
+        }
+    }
+
     public func trash() -> AsyncStream<[TrashItem]> { base.trash() }
     public func restore(_ item: TrashItem.ID) async throws { try await base.restore(item) }
 

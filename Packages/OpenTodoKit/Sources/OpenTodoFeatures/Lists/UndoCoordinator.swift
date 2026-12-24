@@ -464,8 +464,9 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
 ///
 /// A change made on a screen that has a task open names that task (``OpenedTask``), because another
 /// one can have its ID when the change is written. Then nothing is written, and as after such a Retry
-/// no failure is kept: its text would name what is on screen no more. The same goes for a move from a
-/// list into a project that another owner has since the user chose it (``asChosenNow(_:)``).
+/// no failure is kept: its text would name what is on screen no more. The same goes for a move into a
+/// project that another owner has since the window showed it (``moving(to:heard:_:)``) or since the
+/// user chose it (``asChosenNow(_:)``).
 @Observable
 @MainActor
 public final class UndoCoordinator {
@@ -528,14 +529,25 @@ public final class UndoCoordinator {
     /// What ``followReach()`` last heard of a server restore, for a change that fails
     /// (``WriteFailure/mark``). Until then a change is older than every restore.
     @ObservationIgnored private(set) var restoreMark = RestoreMark()
-    /// When the user chose what ``asChosenNow(_:)`` runs.
-    @TaskLocal private static var chosenAt: RestoreMark?
+    /// What ``asChosenNow(_:)`` and ``moving(to:heard:_:)`` run.
+    @TaskLocal private static var choice: Choice?
+    /// The projects the window offers for a move. A choice among them is from the time they were read.
+    @ObservationIgnored weak var projects: ProjectsModel?
     @ObservationIgnored private let coalescingWindow: Duration
 
     /// How soon after a completion the next one still joins its undo step (issue #410):
     /// long enough for ticking off a few rows one after the other, each of which stays
     /// in its list for a moment first.
     public static let completionCoalescingWindow: Duration = .seconds(4)
+
+    /// A place that the user chose for a task.
+    private struct Choice {
+        /// When the user chose it.
+        var mark: RestoreMark
+        /// The project the user meant is out of the account, and the window lists none with its ID. The
+        /// next one that has the ID can be another owner's.
+        var isGone = false
+    }
 
     private struct Step {
         /// The step's ID in ``onPerform``.
@@ -584,11 +596,33 @@ public final class UndoCoordinator {
     /// before they write, and ``followReach()`` can hear meanwhile that the chosen project has another
     /// owner since a restore (issue #81). Inside another one, the choice stays the outer one's.
     public func asChosenNow<R: Sendable>(_ change: () async -> R) async -> R {
-        await Self.$chosenAt.withValue(choiceMark) { await change() }
+        await Self.$choice.withValue(projectChoice) { await change() }
     }
 
+    /// Runs `move` as one into `target`, chosen now from what a menu, a sheet or the sidebar shows. Not run
+    /// when the window has heard since it showed `target` that another owner has it: the user meant the
+    /// earlier one. While no project has the ID, nothing is written and the user is told, as when the
+    /// write finds it gone. Whether another owner gets it until the write, the repository decides
+    /// (``Repository/perform(_:chosenAt:)``).
+    /// - Parameter heard: What else the screen knows of a restore. It can be more than the projects say.
+    /// - Returns: `nil` when `move` was not run. No failure is kept then.
+    func moving<R: Sendable>(
+        to target: ShownProject?, heard: RestoreMark? = nil, _ move: () async -> R
+    ) async -> R? {
+        var choice = projectChoice
+        if let target, target.isReplaced(at: choice.mark) || heard.map(target.isReplaced(at:)) == true {
+            guard projects?.project(target.id) == nil else { return nil }
+            choice.isGone = true
+        }
+        return await Self.$choice.withValue(choice) { await move() }
+    }
+
+    /// Of a project chosen now. The list of projects and ``followReach()`` hear of a restore in no fixed
+    /// order, so the mark is that of the list the user chose from.
+    private var projectChoice: Choice { Self.choice ?? Choice(mark: projects?.mark ?? restoreMark) }
+
     /// Of a change that starts now.
-    private var choiceMark: RestoreMark { Self.chosenAt ?? restoreMark }
+    private var choiceMark: RestoreMark { Self.choice?.mark ?? restoreMark }
 
     /// Performs `command` and offers to undo it. A completion the repository drops keeps
     /// no failure ("A double tap" in the type's notes).
@@ -698,6 +732,8 @@ public final class UndoCoordinator {
     private func store(
         _ command: Command, with writer: Writer?, chosenAt mark: RestoreMark, on opened: OpenedTask?
     ) async throws -> CommandID {
+        // The repository's error for it.
+        if command.kind == .move, Self.choice?.isGone == true { throw StructureError.cannotMoveTask }
         if let writer { return try await writer(command) }
         if let opened { return try await store(command, on: opened) }
         guard command.kind == .move else { return try await store(command) }

@@ -83,6 +83,10 @@ public protocol Repository: Sendable {
     func planned() -> AsyncStream<[TaskItem]>
     /// All projects, in list order.
     func projects() -> AsyncStream<[Project]>
+    /// ``projects()`` with what a server restore had kept aside when they were read, for a window that
+    /// offers them as places for a task (issue #81). Also yields when only that changed. The default
+    /// implementation knows of no restore.
+    func listedProjects() -> AsyncStream<ListedProjects>
     /// The account's retained task and project tombstones, newest first.
     func trash() -> AsyncStream<[TrashItem]>
     /// Restore a retained item through the sync outbox.

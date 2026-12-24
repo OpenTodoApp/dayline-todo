@@ -87,7 +87,9 @@ struct MacCommandPalette: View {
         .onChange(of: query) { highlightMatch() }
         .onChange(of: state) { old, new in
             // A row that can no longer run is not left highlighted.
-            if !self.entries.contains(where: { $0.id == highlighted && $0.isEnabled }) { highlightMatch() }
+            let entries = self.entries
+            let kept = MacPaletteEntry.highlight(afterUpdateOf: highlighted, for: query, in: entries)
+            if kept != highlighted { highlight(entries.first { $0.id == kept }) }
             if new.status != old.status, new.status == .selectionChanged {
                 announcer.cancel()
                 ActionAnnouncement.failure(
@@ -207,9 +209,12 @@ struct MacCommandPalette: View {
     /// Picks the first match of what was typed, and nothing while the filter is empty.
     /// VoiceOver hears the picked row once typing pauses.
     private func highlightMatch() {
-        let match = MacPaletteEntry.firstMatch(for: query, in: entries)
-        highlighted = match?.id
-        announcer.announceAfterPause(match.map { spokenTitle(of: $0) })
+        highlight(MacPaletteEntry.firstMatch(for: query, in: entries))
+    }
+
+    private func highlight(_ entry: MacPaletteEntry?) {
+        highlighted = entry?.id
+        announcer.announceAfterPause(entry.map { spokenTitle(of: $0) })
     }
 
     private func moveHighlight(by offset: Int) -> KeyPress.Result {

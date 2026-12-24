@@ -57,7 +57,7 @@ struct PhoneTabs: View {
             .badge(lists.counts.badge(for: .inbox))
             // A task dropped here leaves its project (issue #336).
             .dropDestination(for: TaskDragItem.self) { items in
-                lists.performDrop(items) { task in _ = await lists.drop(task, onProject: nil) }
+                lists.performDrop(items) { task in _ = await lists.drop(task, on: nil) }
             }
 
             Tab(value: Destination.today) {

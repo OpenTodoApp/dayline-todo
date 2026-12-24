@@ -39,10 +39,10 @@ final class TaskRowActionsModel {
         Task { await lists.applyWhen(choice, to: [task], calendar: calendar, weekend: weekend) }
     }
 
-    func move(_ task: TaskItem, to projectID: ProjectID?) {
+    func move(_ task: TaskItem, to target: ShownProject?) {
         moving = nil
         Task {
-            await lists.move(task, toProject: projectID)
+            await lists.move(task, to: target)
             rowFocus?.restore(task.id)
         }
     }
@@ -94,8 +94,8 @@ struct TaskRowActionsHost: ViewModifier {
             .onAppear { model.rowFocus = rowFocus }
             .whenPickerHost(lists: lists)
             .sheet(item: $model.moving) { task in
-                TaskRowMoveSheet(options: lists.rowProjectOptions(for: task)) { projectID in
-                    model.move(task, to: projectID)
+                TaskRowMoveSheet(options: lists.rowProjectOptions(for: task)) { target in
+                    model.move(task, to: target)
                 } onCancel: {
                     model.moving = nil
                 }
@@ -152,16 +152,16 @@ struct TaskRowPriorityName: View {
 struct TaskRowMoveSheet: View {
     let options: [TaskRowProjectOption]
     var canMoveTo: (ProjectID?) -> Bool = { _ in true }
-    let onMove: (ProjectID?) -> Void
+    let onMove: (ShownProject?) -> Void
     let onCancel: () -> Void
 
     @ScaledMetric(relativeTo: .body) private var indent: CGFloat = 16
 
     var body: some View {
         NavigationStack {
-            List(options) { option in
+            List(options, id: \.target) { option in
                 Button {
-                    onMove(option.projectID)
+                    onMove(option.target)
                 } label: {
                     HStack(alignment: .firstTextBaseline) {
                         Label {

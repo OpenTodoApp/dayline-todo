@@ -252,7 +252,7 @@ struct WideSidebarLayout: View {
         Section {
             row(.inbox, "inbox", Text("Inbox"), .inbox, lists.counts.badge(for: .inbox))
                 .contextMenu { CustomizeSidebarButton() }
-                .taskDropDestination(lists: lists) { task in _ = await lists.drop(task, onProject: nil) }
+                .taskDropDestination(lists: lists) { task in _ = await lists.drop(task, on: nil) }
             ForEach(orderedRows.prefix { $0 != .projects }, id: \.self) { row in standardRow(row) }
             if let sheets, preferences.hasCombinedListsRow(in: serverAccounts?.session) {
                 combinedLists(sheets)
@@ -347,6 +347,8 @@ struct WideSidebarLayout: View {
                 .tag(SidebarRow.item(.projects))
                 if projectsOpen {
                     ForEach(projectRows) { row in
+                        // As the row shows it: a drop is about this one (issue #81).
+                        let target = lists.projects.shown(row.id)
                         projectLink(row.item)
                             .padding(.leading, row.parentName == nil ? 0 : 14)
                             .accessibilityHint(
@@ -355,7 +357,7 @@ struct WideSidebarLayout: View {
                             )
                             .tag(SidebarRow.item(.project(row.id)))
                             .taskDropDestination(lists: lists, isEnabled: lists.acceptsDrop(in: row.id)) { task in
-                                _ = await lists.drop(task, onProject: row.id)
+                                _ = await lists.drop(task, on: target)
                             }
                     }
                 }

@@ -88,6 +88,7 @@ public final class TaskLists {
         self.undo = undo
         self.parentOffer = parentOffer
         projects = ProjectsModel(repository: repository, status: status)
+        undo.projects = projects
         let labels = LabelsModel(repository: repository)
         self.labels = labels
         structure = StructureModel(repository: repository, undo: undo) { [weak labels] in labels?.labels ?? [] }

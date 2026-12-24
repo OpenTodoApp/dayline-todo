@@ -20,10 +20,17 @@ extension TaskLists {
         return tasks.contains { $0.id == task.id } ? tasks : [task]
     }
 
+    /// A drop of `tasks` on a project or the Inbox (`nil`) as the sidebar shows it: ``drop(_:onProject:)``,
+    /// unless another owner has that project by now (issue #81).
+    @discardableResult
+    public func drop(_ tasks: [TaskItem], on target: ShownProject?) async -> Bool {
+        await undo.moving(to: target) { await drop(tasks, onProject: target?.id) } ?? false
+    }
+
     /// A drop of `tasks` on a project or the Inbox (`nil`) in the sidebar, each with its
     /// subtree (``moveAll(_:toProject:)``).
     @discardableResult
-    public func drop(_ tasks: [TaskItem], onProject projectID: ProjectID?) async -> Bool {
+    package func drop(_ tasks: [TaskItem], onProject projectID: ProjectID?) async -> Bool {
         if tasks.count == 1 { return await drop(tasks[0], onProject: projectID) }
         return await undo.asChosenNow {
             guard await canDropNow(in: projectID) else { return false }

@@ -74,12 +74,24 @@ extension TaskLists {
 
     /// Moves `task` to the top level of a project, or out of every project (`nil`), with
     /// its whole subtree when the project changes (``SubtreeMove``). One undo step.
+    ///
+    /// For what a menu or a sheet showed: when another owner has that project by now, nothing is moved
+    /// (issue #81).
     /// - Returns: `true` when every change was stored (or there was nothing to change).
     @discardableResult
-    public func move(_ task: TaskItem, toProject projectID: ProjectID?) async -> Bool {
-        await SubtreeMove.perform(
-            task, toProject: projectID, undo: undo,
-            action: .moved(projectName: projects.name(for: projectID)))
+    public func move(_ task: TaskItem, to target: ShownProject?) async -> Bool {
+        await undo.moving(to: target) { await move(task, toProject: target?.id) } ?? false
+    }
+
+    /// ``move(_:to:)`` into the project that has the ID now. The app can't call it: what it shows can be
+    /// older, so it takes ``move(_:to:)``.
+    @discardableResult
+    package func move(_ task: TaskItem, toProject projectID: ProjectID?) async -> Bool {
+        await undo.asChosenNow {
+            await SubtreeMove.perform(
+                task, toProject: projectID, undo: undo,
+                action: .moved(projectName: projects.name(for: projectID)))
+        }
     }
 
     /// Deletes `task` with its whole subtree (``SubtreeDelete``, issue #148): every task

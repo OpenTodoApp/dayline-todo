@@ -63,7 +63,7 @@ struct MacSidebar: View {
                     }
                 }
                 // A task dropped here leaves its project (issue #336).
-                .tasksDropDestination(lists: lists) { tasks in _ = await lists.drop(tasks, onProject: nil) }
+                .tasksDropDestination(lists: lists) { tasks in _ = await lists.drop(tasks, on: nil) }
                 listRow(.today, count: lists.today.badgeCount) {
                     Label {
                         Text("Today", tableName: "Mac")
@@ -258,6 +258,8 @@ struct MacSidebar: View {
         case .content:
             // Sub-projects under a disclosure triangle (OutlineGroup).
             OutlineGroup(lists.projects.tree, children: \.children) { node in
+                // As the row shows it: a drop is about this one (issue #81).
+                let target = lists.projects.shown(node.id)
                 row(.project(node.id), count: counts.count(for: node.id) ?? 0) {
                     Label {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -280,7 +282,7 @@ struct MacSidebar: View {
                 .help(Text(verbatim: StructureNamePresentation.text(.project, node.project.name)))
                 // A task dropped here moves to the project, with its subtasks (issue #336).
                 .tasksDropDestination(lists: lists, isEnabled: lists.acceptsDrop(in: node.id)) { tasks in
-                    _ = await lists.drop(tasks, onProject: node.id)
+                    _ = await lists.drop(tasks, on: target)
                 }
                 .contextMenu {
                     ProjectPinButton(project: node.project, workspace: lists.workspaces.scopeID)

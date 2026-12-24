@@ -18,12 +18,16 @@ struct TaskDetailBreadcrumbMenu: View {
     var body: some View {
         let model = model
         Menu {
-            Picker(selection: Binding(get: { task.projectID }, set: { id in Task { await model.moveToProject(id) } })) {
+            Picker(
+                selection: Binding(
+                    get: { model.projects.shown(task.projectID) },
+                    set: { target in Task { await model.move(to: target) } })
+            ) {
                 Text("Inbox", tableName: "TaskDetail")
-                    .tag(ProjectID?.none)
-                ForEach(projectOptions) { row in
+                    .tag(ShownProject?.none)
+                ForEach(projectOptions, id: \.shown) { row in
                     Text(verbatim: optionName(row))
-                        .tag(ProjectID?.some(row.id))
+                        .tag(ShownProject?.some(row.shown))
                 }
             } label: {
                 Text("Project", tableName: "TaskDetail")
