@@ -345,7 +345,9 @@ final class TaskDetailTests: XCTestCase {
         // Issue #395: the Radius row is one element whose value follows the chosen preset.
         let radius = element("location-reminder-radius-value", in: app)
         XCTAssertTrue(wait(for: radius, valueContaining: "150"), "The Radius row reads the default radius")
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "300")).firstMatch.tap()
+        let preset = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "300")).firstMatch
+        guard bringWhole(preset, intoFormAround: radius, in: app) else { return }
+        preset.tap()
         // Read the screen itself: a predicate expectation describes the element after each miss,
         // which once took the rest of its 12 s on a busy CI Mac, so it had read the value only once.
         waitForScreen("The Radius row reads the chosen preset", in: app, timeout: 12) { screen in
@@ -476,6 +478,32 @@ final class TaskDetailTests: XCTestCase {
             if upward { app.swipeUp() } else { app.swipeDown() }
         }
         return element.exists && element.isHittable
+    }
+
+    /// Pulls the sheet up at `row`, a row of its form, when the form cuts `control` off, and waits
+    /// until all of `control` is inside the form and stands still.
+    ///
+    /// The reminder form opens at half height, where the sheet's lower edge cuts the radius presets
+    /// off. XCUITest calls a preset hittable all the same and taps the corner that shows, one pixel
+    /// above the edge. On a starved simulator such taps reach the presets without choosing one.
+    @MainActor
+    private func bringWhole(
+        _ control: XCUIElement, intoFormAround row: XCUIElement, in app: XCUIApplication,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        let form = app.collectionViews.containing(.any, identifier: row.identifier).firstMatch
+        if !form.frame.contains(control.frame) {
+            // Slowly and holding at the end, so the form does not scroll on once the sheet is up.
+            let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let end = start.withOffset(CGVector(dx: 0, dy: -300))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        var previous: CGRect?
+        return waitUntil("The whole control is inside the form and stands still", in: app, file: file, line: line) {
+            let frame = control.frame
+            defer { previous = frame }
+            return frame == previous && form.frame.contains(frame) && control.isHittable
+        }
     }
 
     @MainActor
