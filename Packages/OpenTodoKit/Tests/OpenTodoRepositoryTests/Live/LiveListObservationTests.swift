@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import Observation
 import OpenTodoAPI
 import OpenTodoFeatures
 import OpenTodoFixtures
@@ -9,6 +10,7 @@ import OpenTodoRepository
 import Synchronization
 import Testing
 
+@Suite(.timeLimit(.minutes(2)))
 struct LiveListObservationTests {
     @Test("Spotlight uses one date-aware account observation even with many projects")
     func spotlightObservation() async throws {
@@ -44,7 +46,7 @@ struct LiveListObservationTests {
         }
 
         #expect(await waitFor { first.hasLoaded && second.hasLoaded })
-        #expect(await waitFor { changes.activeSubscriberCount == 1 })
+        #expect(await changes.waitForActiveSubscribers(1))
         #expect(changes.subscriberCount == 1)
         h.server.write(id, "title", .string("Remote title"), ts: 100)
         await h.repository.refresh()
@@ -62,7 +64,7 @@ struct LiveListObservationTests {
 
         secondRun.cancel()
         await secondRun.value
-        #expect(await waitFor { changes.activeSubscriberCount == 0 })
+        #expect(await changes.waitForActiveSubscribers(0))
         h.server.write(id, "title", .string("While closed"), ts: 101)
         await h.repository.refresh()
         let reopened = TaskLists(repository: h.repository).today
@@ -173,13 +175,13 @@ struct LiveListObservationTests {
         ]
         let project = Project(id: "project", name: "enc:v1:c2VhbGVk")
         let h = try await Harness(kind, tasks: tasks, projects: [project], dayChanges: changes.signal)
-        var snapshots: [[TaskSummary]] = []
-        let run = Task {
-            for await items in OpenTaskCatalog.items(of: h.repository) { snapshots.append(items) }
-        }
+        let snapshots = SpotlightSnapshots()
+        let run = Task { await snapshots.follow(h.repository) }
         defer { run.cancel() }
-        #expect(await waitFor { !snapshots.isEmpty && changes.activeSubscriberCount == 1 })
-        let initial = try #require(snapshots.first)
+        #expect(await waitFor { !snapshots.all.isEmpty })
+        // The rollover below reaches only who subscribed to the day changes before it.
+        #expect(await changes.waitForActiveSubscribers(1))
+        let initial = try #require(snapshots.all.first)
         #expect(initial.map(\.id) == ["dated-orphan", "inbox", "kept", "project-task"])
         #expect(initial.first { $0.id == "inbox" }?.title == "Inbox")
         #expect(initial.first { $0.id == "project-task" }?.projectName == nil)
@@ -189,14 +191,14 @@ struct LiveListObservationTests {
         let noteEdit = edited
         try await h.store.write { try $0.upsertTask(noteEdit) }
         try await Task.sleep(for: .milliseconds(100))
-        #expect(snapshots == [initial])
+        #expect(snapshots.all == [initial])
 
         h.clock.advance(by: 86_400)
         changes.fire()
-        #expect(await waitFor { snapshots.last?.contains { $0.id == "until-rollover" } == true })
+        #expect(await waitFor { snapshots.all.last?.contains { $0.id == "until-rollover" } == true })
         let deletedAt = h.clock.now
         try await h.store.write { try $0.setProjectDeletedAt(project.id, deletedAt) }
-        #expect(await waitFor { snapshots.last?.contains { $0.id == "project-task" } == false })
+        #expect(await waitFor { snapshots.all.last?.contains { $0.id == "project-task" } == false })
     }
 
     @Test("Spotlight leaves out others' tasks while the switch is off (issue #334)", arguments: StoreKind.allCases)
@@ -209,14 +211,12 @@ struct LiveListObservationTests {
             TaskItem(id: "open", title: "Open", createdAt: now),
         ]
         let h = try await Harness(kind, tasks: tasks, userID: "u-me")
-        var snapshots: [[TaskSummary]] = []
-        let run = Task {
-            for await items in OpenTaskCatalog.items(of: h.repository) { snapshots.append(items) }
-        }
+        let snapshots = SpotlightSnapshots()
+        let run = Task { await snapshots.follow(h.repository) }
         defer { run.cancel() }
-        #expect(await waitFor { snapshots.last?.map(\.id) == ["mine", "open"] })
+        #expect(await waitFor { snapshots.all.last?.map(\.id) == ["mine", "open"] })
         try await h.repository.setShowsOthersTasks(true)
-        #expect(await waitFor { snapshots.last?.map(\.id) == ["mine", "open", "theirs"] })
+        #expect(await waitFor { snapshots.all.last?.map(\.id) == ["mine", "open", "theirs"] })
     }
 
     @Test("Projected search matches notes and detail loads them before editing")
@@ -289,12 +289,28 @@ struct LiveListObservationTests {
         #expect(try await h.store.task(task.id)?.notes == task.notes)
     }
 
+    /// `true` once `predicate` holds: checked now and after each change of the models it reads,
+    /// which must be observable. `false` only when the test is cancelled, by the suite's time
+    /// limit if the change never comes.
+    ///
+    /// There is no deadline of its own. It was five seconds of wall time until 2026-12-24, when
+    /// they ran out in CI before the first snapshot arrived: wall time also passes while the
+    /// main actor is busy with other tests and neither the snapshot nor this check has a turn.
     @MainActor
-    private func waitFor(_ predicate: () -> Bool) async -> Bool {
-        let end = ContinuousClock.now.advanced(by: .seconds(5))
-        while !predicate() && ContinuousClock.now < end {
-            try? await Task.sleep(for: .milliseconds(5))
-        }
-        return predicate()
+    private func waitFor(_ predicate: @escaping @MainActor () -> Bool) async -> Bool {
+        for await _ in Observations({ @MainActor in predicate() }) where predicate() { return true }
+        return false
+    }
+}
+
+/// Every snapshot Spotlight's feed sent, in order.
+@MainActor
+@Observable
+private final class SpotlightSnapshots {
+    private(set) var all: [[TaskSummary]] = []
+
+    /// Collects the snapshots of `repository` until the calling task is cancelled.
+    func follow(_ repository: any Repository) async {
+        for await items in OpenTaskCatalog.items(of: repository) { all.append(items) }
     }
 }

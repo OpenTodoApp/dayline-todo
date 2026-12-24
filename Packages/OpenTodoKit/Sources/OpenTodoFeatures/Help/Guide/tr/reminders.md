@@ -35,12 +35,22 @@ Bu bildirimler sistem ayarlarında Dayline için kapalıysa anahtarın etkisi ol
 
 Bu hatırlatıcıları Mac’te de ayarlayabilirsiniz. iPhone’unuzda çalarlar.
 
+## Birden fazla sunucudan hatırlatıcılar
+
+Birden fazla sunucu kullanıyorsanız belirli bir saatteki hatırlatıcılar, ertelenenler dahil, yalnızca seçili sunucudan değil hepsinden gelebilir.
+
+- Seçili sunucu her zamanki gibi eşzamanlanır. Hatırlatıcılar için Dayline diğerlerini, onu açtığınızda ve sistem arka planda yenilenmesine izin verdiğinde eşzamanlar, ama sürekli değil. Bu sırada orada bekleyen değişiklikler de gönderilebilir. Bu yalnızca oturumunuzun hâlâ açık olduğu, şifreleme kullanmayan hesaplar için geçerlidir.
+- Bir hatırlatıcıyı açtığınızda Dayline onun sunucusuna geçer. Kaydedilmemiş çalışma bunu engelleyebilir; şifreli bir hesabın kilidini ise görev açılmadan önce açmanız gerekir. **Tamamla** ve erteleme, sunucu değiştirmeden çalışır.
+- Sistem, Dayline için en fazla 64 planlanmış bildirim tutar. Ertelenenler dahil tüm sunucuların hatırlatıcıları bu sınırı paylaşır. Daha sonraki hatırlatıcılar yer açıldıkça eklenir.
+- Paylaşılan görevlerle ilgili bildirimler, bir yerdeki hatırlatıcılar ve uygulama simgesindeki sayı yalnızca seçili sunucudan gelir.
+
 ## Şifreli hesaplar
 
 Hesabınız uçtan uca şifreleme kullanıyorsa Dayline’ı her başlattığınızda hesabın kilidini açın. Ardından hatırlatıcılar gelir, bunları erteleyebilirsiniz ve uygulama simgesindeki sayıyı görürsünüz. Bazı şeyler farklıdır:
 
 - **Görev başlıklarını göster** açık olsa bile bildirimler hiçbir zaman başlık, proje, bitiş tarihi, yorum veya ad göstermez. Bir hatırlatıcı yalnızca kendi saatini gösterir.
 - Hesabın kilidini açana kadar yeni hatırlatıcı planlanmaz ve uygulama simgesinde sayı görünmez. Görevi bu arada başka bir aygıtta tamamlamış olsanız bile daha önce planlanan hatırlatıcılar yine de gelebilir. Kilidi açana kadar bir bildirimdeki **Tamamla** hiçbir şeyi değiştirmez.
+- Başka bir sunucu seçiliyken şifreli hesabınız kilitli kalır. Kilidi daha önce açtığınızda planlanan hatırlatıcılar, görev ayrıntısı olmadan yine de gelebilir. Siz hesabın kilidini yeniden açana ve Dayline bunları denetleyene kadar kalabilirler.
 - Paylaşılan projelerdeki görevlerin bildirimlerinde **Tamamla** bulunmaz, çünkü Dayline üyelere bir şey göndermeden önce size sorar. Bu görevleri uygulamada tamamlayın.
 - Tarihleri ve son tarihleri Dayline’da değiştirebilirsiniz. Bunlara bağlı hatırlatıcılar da birlikte kayar.
 - Bir görevde olsa bile bir yerdeki hatırlatıcılar çalmaz. Aksi halde sistem, yerlerinizin koordinatlarını saklardı.

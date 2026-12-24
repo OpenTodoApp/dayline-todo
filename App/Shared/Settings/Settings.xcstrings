@@ -2201,6 +2201,2026 @@
         }
       }
     },
+    "Saved before this account was encrypted. Add it to your tasks or discard it.": {
+      "comment": "Settings > Account & Server: a task from the share sheet that was saved before the account was encrypted and is still waiting. Its title and notes follow.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُفظت قبل تشفير هذا الحساب. أضفها إلى مهامك أو تجاهلها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor der Verschlüsselung dieses Kontos gesichert. Übernimm die Aufgabe oder verwirf sie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved before this account was encrypted. Add it to your tasks or discard it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se guardó antes de cifrar esta cuenta. Añádela a tus tareas o descártala."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrée avant le chiffrement de ce compte. Ajoutez-la à vos tâches ou supprimez-la."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह इस अकाउंट के एन्क्रिप्ट होने से पहले सहेजा गया था। इसे अपने कार्यों में जोड़ें या हटाएँ।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvata prima che questo account fosse crittografato. Aggiungila alle tue attività o scartala."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントが暗号化される前に保存されました。タスクに追加するか、破棄してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정이 암호화되기 전에 저장되었습니다. 할 일에 추가하거나 폐기하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaard voordat dit account werd versleuteld. Voeg de taak toe of gooi hem weg."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowano, zanim to konto zostało zaszyfrowane. Dodaj zadanie do swoich zadań lub je odrzuć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva antes de esta conta ser criptografada. Adicione-a às suas tarefas ou descarte-a."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранено до шифрования этой учетной записи. Добавьте задачу к своим или удалите ее."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesap şifrelenmeden önce kaydedildi. Görevlerinize ekleyin veya atın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此账户加密之前存储。请将其添加到你的任务，或将其丢弃。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此帳號加密之前儲存。請將其加入你的任務，或將其捨棄。"
+          }
+        }
+      }
+    },
+    "Shared tasks waiting": {
+      "comment": "Settings > Account & Server: label before the number of tasks from the share sheet that wait for the user's decision.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهام المشتركة في الانتظار"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartende geteilte Aufgaben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared tasks waiting"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tareas compartidas en espera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâches partagées en attente"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रतीक्षा में शेयर किए गए कार्य"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività condivise in attesa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中の共有タスク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중인 공유된 할 일"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachtende gedeelde taken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekujące wspólne zadania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarefas compartilhadas aguardando"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ожидающие общие задачи"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekleyen paylaşılan görevler"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待处理的共享任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待處理的共享任務"
+          }
+        }
+      }
+    },
+    "Discard…": {
+      "comment": "Button in Settings that asks before it deletes a waiting shared task or a list of widget changes.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwerfen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हटाएँ…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarta…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破棄…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폐기…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gooi weg…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzuć…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丢弃…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捨棄⋯"
+          }
+        }
+      }
+    },
+    "Discard": {
+      "comment": "Button that confirms deleting a waiting shared task or a list of widget changes.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwerfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हटाएँ"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破棄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폐기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gooi weg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzuć"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丢弃"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捨棄"
+          }
+        }
+      }
+    },
+    "Discard this shared task?": {
+      "comment": "Question before a task from the share sheet that was never added is deleted.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد تجاهل هذه المهمة المشتركة؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese geteilte Aufgabe verwerfen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this shared task?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Descartar esta tarea compartida?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette tâche partagée ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह शेयर किया गया कार्य हटाएँ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scartare questa attività condivisa?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この共有タスクを破棄しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 공유된 할 일을 폐기할까요?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze gedeelde taak weggooien?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucić to wspólne zadanie?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar esta tarefa compartilhada?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить эту общую задачу?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu paylaşılan görev atılsın mı?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要丢弃这个共享的任务吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要捨棄此共享的任務嗎？"
+          }
+        }
+      }
+    },
+    "It will be deleted from this device and can’t be restored.": {
+      "comment": "Message below the question \"Discard this shared task?\".",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ستُحذف من هذا الجهاز ولا يمكن استعادتها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie wird von diesem Gerät gelöscht und kann nicht wiederhergestellt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It will be deleted from this device and can’t be restored."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminará de este dispositivo y no se podrá recuperar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle sera supprimée de cet appareil et ne pourra pas être restaurée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह इस डिवाइस से हट जाएगा और वापस नहीं लाया जा सकेगा।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrà eliminata da questo dispositivo e non potrà essere ripristinata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスから削除され、復元できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 삭제되며 복원할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De taak wordt van dit apparaat verwijderd en kan niet worden hersteld."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zostanie usunięte z tego urządzenia i nie będzie można go przywrócić."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ela será apagada deste dispositivo e não poderá ser restaurada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Она будет удалена с этого устройства без возможности восстановления."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıttan silinecek ve geri yüklenemeyecek."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它将从此设备删除，且无法恢复。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它將從此裝置刪除，且無法復原。"
+          }
+        }
+      }
+    },
+    "This task was already added, so your changes weren’t saved. Edit the task itself, then discard this copy.": {
+      "comment": "Settings > Account & Server: the user edited a waiting shared task and saved it, but the task was already in the account with another text. \"This copy\" is the waiting entry; Discard… is the button below it.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سبقت إضافة هذه المهمة، لذلك لم تُحفظ تغييراتك. عدّل المهمة نفسها، ثم تجاهل هذه النسخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Aufgabe wurde bereits übernommen, deshalb wurden deine Änderungen nicht gesichert. Bearbeite die Aufgabe selbst und verwirf dann diese Kopie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This task was already added, so your changes weren’t saved. Edit the task itself, then discard this copy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarea ya se había añadido, así que no se han guardado tus cambios. Edita la propia tarea y luego descarta esta copia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette tâche a déjà été ajoutée, vos modifications n’ont donc pas été enregistrées. Modifiez la tâche elle-même, puis supprimez cette copie."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कार्य पहले ही जोड़ा जा चुका था, इसलिए आपके बदलाव सहेजे नहीं गए। कार्य में ही बदलाव करें, फिर यह कॉपी हटाएँ।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa attività era già stata aggiunta, quindi le tue modifiche non sono state salvate. Modifica l’attività stessa, poi scarta questa copia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このタスクはすでに追加されていたため、変更は保存されませんでした。タスク自体を編集してから、このコピーを破棄してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 할 일은 이미 추가되어 있어 변경 사항이 저장되지 않았습니다. 할 일 자체를 편집한 다음 이 사본을 폐기하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze taak was al toegevoegd, dus je wijzigingen zijn niet bewaard. Bewerk de taak zelf en gooi daarna deze kopie weg."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To zadanie zostało już wcześniej dodane, więc Twoje zmiany nie zostały zachowane. Edytuj samo zadanie, a potem odrzuć tę kopię."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarefa já tinha sido adicionada, por isso suas alterações não foram salvas. Edite a própria tarefa e depois descarte esta cópia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта задача уже была добавлена, поэтому ваши изменения не сохранены. Измените саму задачу, а затем удалите эту копию."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görev zaten eklenmişti, bu yüzden değişiklikleriniz kaydedilmedi. Görevin kendisini düzenleyin, ardından bu kopyayı atın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此任务之前已添加，因此你的更改未存储。请直接编辑该任务，然后丢弃此副本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此任務先前已加入，因此你的更改未儲存。請直接編輯該任務，然後捨棄此副本。"
+          }
+        }
+      }
+    },
+    "This task was already added and has since been deleted. It stays deleted, and this text wasn’t saved. To keep the text, create a new task, then discard this copy.": {
+      "comment": "Settings > Account & Server: the user saved a waiting shared task whose task was added earlier and deleted since. Nothing was stored. \"This copy\" is the waiting entry; Discard… is the button below it.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سبقت إضافة هذه المهمة ثم حُذفت. ستبقى محذوفة، ولم يُحفظ هذا النص. للاحتفاظ بالنص، أنشئ مهمة جديدة، ثم تجاهل هذه النسخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Aufgabe wurde bereits übernommen und seitdem gelöscht. Sie bleibt gelöscht, und dieser Text wurde nicht gesichert. Wenn du den Text behalten möchtest, erstelle eine neue Aufgabe und verwirf dann diese Kopie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This task was already added and has since been deleted. It stays deleted, and this text wasn’t saved. To keep the text, create a new task, then discard this copy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarea ya se había añadido y después se eliminó. Sigue eliminada y este texto no se ha guardado. Si quieres conservar el texto, crea una tarea nueva y luego descarta esta copia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette tâche a déjà été ajoutée, puis supprimée. Elle reste supprimée et ce texte n’a pas été enregistré. Pour conserver le texte, créez une nouvelle tâche, puis supprimez cette copie."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कार्य पहले ही जोड़ा गया था और बाद में हटा दिया गया। यह हटा हुआ ही रहेगा, और यह टेक्स्ट सहेजा नहीं गया। टेक्स्ट रखने के लिए नया कार्य बनाएँ, फिर यह कॉपी हटाएँ।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa attività era già stata aggiunta e poi è stata eliminata. Resta eliminata e questo testo non è stato salvato. Per conservare il testo, crea una nuova attività, poi scarta questa copia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このタスクはすでに追加され、その後削除されました。削除されたままになり、このテキストは保存されませんでした。テキストを残すには、新しいタスクを作成してから、このコピーを破棄してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 할 일은 이미 추가된 후 삭제되었습니다. 삭제된 상태로 유지되며 이 텍스트는 저장되지 않았습니다. 텍스트를 보관하려면 새로운 할 일을 만든 다음 이 사본을 폐기하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze taak was al toegevoegd en is daarna verwijderd. De taak blijft verwijderd en deze tekst is niet bewaard. Wil je de tekst houden, maak dan een nieuwe taak en gooi daarna deze kopie weg."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To zadanie zostało już wcześniej dodane, a potem usunięte. Pozostanie usunięte, a ten tekst nie został zachowany. Aby zachować tekst, utwórz nowe zadanie, a potem odrzuć tę kopię."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarefa já tinha sido adicionada e depois foi apagada. Ela continua apagada, e este texto não foi salvo. Para manter o texto, crie uma nova tarefa e depois descarte esta cópia."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта задача уже была добавлена, а затем удалена. Она останется удаленной, а этот текст не сохранен. Чтобы сохранить текст, создайте новую задачу, а затем удалите эту копию."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görev zaten eklenmiş, sonra da silinmişti. Silinmiş olarak kalır ve bu metin kaydedilmedi. Metni saklamak için yeni bir görev oluşturun, ardından bu kopyayı atın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此任务之前已添加，后来被删除。它将保持删除状态，此文本未存储。若要保留文本，请新建任务，然后丢弃此副本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此任務先前已加入，後來被刪除。它會維持刪除狀態，此文字未儲存。若要保留文字，請新增任務，然後捨棄此副本。"
+          }
+        }
+      }
+    },
+    "Only this waiting copy is deleted. Your tasks stay as they are.": {
+      "comment": "Message below the question \"Discard this shared task?\" once Settings said that the task was already added.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحذف هذه النسخة المنتظرة فقط. وتبقى مهامك كما هي."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur diese wartende Kopie wird gelöscht. Deine Aufgaben bleiben, wie sie sind."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only this waiting copy is deleted. Your tasks stay as they are."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se elimina esta copia en espera. Tus tareas se quedan como están."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule cette copie en attente est supprimée. Vos tâches restent telles quelles."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ प्रतीक्षा कर रही यह कॉपी हटेगी। आपके कार्य वैसे ही रहेंगे।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viene eliminata solo questa copia in attesa. Le tue attività restano come sono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中のこのコピーだけが削除されます。タスクはそのまま残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중인 이 사본만 삭제됩니다. 할 일은 그대로 유지됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen deze wachtende kopie wordt verwijderd. Je taken blijven zoals ze zijn."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięta zostanie tylko ta oczekująca kopia. Twoje zadania pozostają bez zmian."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só esta cópia em espera é apagada. Suas tarefas continuam como estão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будет удалена только эта ожидающая копия. Ваши задачи не изменятся."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca bekleyen bu kopya silinir. Görevleriniz olduğu gibi kalır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只会删除这份等待处理的副本。你的任务保持不变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只會刪除這份等待中的副本。你的任務維持不變。"
+          }
+        }
+      }
+    },
+    "Couldn’t add the task. It’s still waiting on this device. Sync, then try again.": {
+      "comment": "Settings > Account & Server: adding a waiting shared task failed and nothing was lost.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت إضافة المهمة. ما زالت في الانتظار على هذا الجهاز. أجرِ المزامنة، ثم حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufgabe konnte nicht übernommen werden. Sie wartet weiter auf diesem Gerät. Synchronisiere und versuche es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t add the task. It’s still waiting on this device. Sync, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido añadir la tarea. Sigue esperando en este dispositivo. Sincroniza y vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ajouter la tâche. Elle attend toujours sur cet appareil. Synchronisez, puis réessayez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य जोड़ा नहीं जा सका। यह अब भी इस डिवाइस पर प्रतीक्षा में है। सिंक करें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile aggiungere l’attività. È ancora in attesa su questo dispositivo. Sincronizza, poi riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクを追加できませんでした。引き続きこのデバイスで待機中です。同期してからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일을 추가할 수 없습니다. 이 기기에서 계속 대기 중입니다. 동기화한 다음 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De taak kon niet worden toegevoegd. Hij wacht nog op dit apparaat. Synchroniseer en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się dodać zadania. Nadal czeka na tym urządzeniu. Zsynchronizuj i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível adicionar a tarefa. Ela continua aguardando neste dispositivo. Sincronize e tente novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось добавить задачу. Она по-прежнему ожидает на этом устройстве. Выполните синхронизацию и повторите попытку."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev eklenemedi. Hâlâ bu aygıtta bekliyor. Eşzamanlayın, ardından yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法添加该任务。它仍在此设备上等待处理。请先同步，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法加入該任務。它仍在此裝置上等待。請先同步，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Couldn’t discard this. It’s still waiting on this device.": {
+      "comment": "Settings > Account & Server: deleting a waiting shared task or the list of widget changes failed.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التجاهل. ما زال العنصر في الانتظار على هذا الجهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwerfen fehlgeschlagen. Der Eintrag wartet weiter auf diesem Gerät."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t discard this. It’s still waiting on this device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido descartar. Sigue esperando en este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression impossible. L’élément attend toujours sur cet appareil."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे हटाया नहीं जा सका। यह अब भी इस डिवाइस पर प्रतीक्षा में है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile scartare. L’elemento è ancora in attesa su questo dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破棄できませんでした。引き続きこのデバイスで待機中です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폐기할 수 없습니다. 이 기기에서 계속 대기 중입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weggooien is niet gelukt. Het onderdeel wacht nog op dit apparaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się odrzucić. Element nadal czeka na tym urządzeniu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível descartar. O item continua aguardando neste dispositivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить. Объект по-прежнему ожидает на этом устройстве."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atılamadı. Öğe hâlâ bu aygıtta bekliyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法丢弃。该项目仍在此设备上等待处理。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法捨棄。該項目仍在此裝置上等待。"
+          }
+        }
+      }
+    },
+    "Widget Changes Not Applied": {
+      "comment": "Settings > Account & Server: heading above tasks that were completed or reopened in the widget before the account was encrypted. Dayline didn't apply these changes.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغييرات الأداة التي لم تُطبَّق"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht übernommene Widget-Änderungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Changes Not Applied"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambios del widget sin aplicar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifications du widget non appliquées"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विजेट के लागू न किए गए बदलाव"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifiche dal widget non applicate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "適用されていないウィジェットの変更"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "적용되지 않은 위젯 변경 사항"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet toegepaste widgetwijzigingen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niezastosowane zmiany z widżetu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterações do Widget Não Aplicadas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Непримененные изменения из виджета"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulanmayan Widget Değişiklikleri"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未应用的小组件更改"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未套用的小工具變更"
+          }
+        }
+      }
+    },
+    "Completed in the widget: %@": {
+      "comment": "Below a task title: when it was checked off in the widget. The placeholder is a date and time.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُكملت في الأداة: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Widget erledigt: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed in the widget: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completada en el widget: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminée dans le widget : %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विजेट में पूरा किया गया: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completata nel widget: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィジェットで完了：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위젯에서 완료: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltooid in de widget: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukończono w widżecie: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluída no widget: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выполнено в виджете: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget’ta tamamlandı: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在小组件中完成：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在小工具中完成：%@"
+          }
+        }
+      }
+    },
+    "Reopened in the widget: %@": {
+      "comment": "Below a task title: when its completion was taken back in the widget. The placeholder is a date and time.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُعيد فتحها في الأداة: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Widget wieder geöffnet: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopened in the widget: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reabierta en el widget: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouverte dans le widget : %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विजेट में फिर से खोला गया: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riaperta nel widget: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィジェットで未完了に戻した：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위젯에서 다시 열림: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heropend in de widget: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwarto ponownie w widżecie: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reaberta no widget: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снова открыто в виджете: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget’ta yeniden açıldı: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在小组件中重新打开：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在小工具中重新開啟：%@"
+          }
+        }
+      }
+    },
+    "The task is open now.": {
+      "comment": "Below a widget change that was not applied: what the task is like in Dayline now.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهمة مفتوحة الآن."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufgabe ist jetzt offen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The task is open now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tarea está pendiente ahora."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tâche est actuellement ouverte."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य अभी अधूरा है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’attività ora è aperta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このタスクは現在未完了です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 할 일은 현재 미완료 상태입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De taak staat nu open."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie jest teraz otwarte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tarefa está aberta agora."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас задача открыта."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev şu anda açık."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该任务目前未完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該任務目前未完成。"
+          }
+        }
+      }
+    },
+    "The task is completed now.": {
+      "comment": "Below a widget change that was not applied: what the task is like in Dayline now.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهمة مكتملة الآن."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufgabe ist jetzt erledigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The task is completed now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tarea está completada ahora."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tâche est actuellement terminée."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य अभी पूरा है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’attività ora è completata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このタスクは現在完了しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 할 일은 현재 완료 상태입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De taak is nu voltooid."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie jest teraz ukończone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tarefa está concluída agora."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас задача выполнена."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev şu anda tamamlanmış."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该任务目前已完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該任務目前已完成。"
+          }
+        }
+      }
+    },
+    "Task isn’t on this device": {
+      "comment": "In place of a task title: the task of a widget change was deleted or isn't stored on this device.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهمة ليست على هذا الجهاز"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgabe nicht auf diesem Gerät"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task isn’t on this device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tarea no está en este dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tâche absente de cet appareil"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य इस डिवाइस पर नहीं है"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attività non presente su questo dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスにないタスク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에 없는 할 일"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taak staat niet op dit apparaat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadania nie ma na tym urządzeniu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tarefa não está neste dispositivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задачи нет на этом устройстве"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev bu aygıtta değil"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任务不在此设备上"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任務不在此裝置上"
+          }
+        }
+      }
+    },
+    "Tapped in the widget before this account was encrypted. Dayline won’t apply these changes. Check the tasks, change them yourself if needed, then discard the list.": {
+      "comment": "Note below the list of widget changes that were not applied.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نُقر عليها في الأداة قبل تشفير هذا الحساب. لن يطبّق Dayline هذه التغييرات. راجع المهام وغيّرها بنفسك إذا لزم الأمر، ثم تجاهل القائمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor der Verschlüsselung dieses Kontos im Widget angetippt. Dayline übernimmt diese Änderungen nicht. Prüfe die Aufgaben, ändere sie bei Bedarf selbst und verwirf dann die Liste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapped in the widget before this account was encrypted. Dayline won’t apply these changes. Check the tasks, change them yourself if needed, then discard the list."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se tocaron en el widget antes de cifrar esta cuenta. Dayline no aplicará estos cambios. Revisa las tareas, cámbialas tú si hace falta y luego descarta la lista."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchées dans le widget avant le chiffrement de ce compte. Dayline n’appliquera pas ces modifications. Vérifiez les tâches, modifiez-les vous-même si nécessaire, puis supprimez la liste."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इन पर विजेट में इस अकाउंट के एन्क्रिप्ट होने से पहले टैप किया गया था। Dayline ये बदलाव लागू नहीं करेगा। कार्य देखें, ज़रूरत हो तो ख़ुद बदलें, फिर सूची हटाएँ।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toccate nel widget prima che questo account fosse crittografato. Dayline non applicherà queste modifiche. Controlla le attività, modificale tu se necessario, poi scarta l’elenco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントが暗号化される前にウィジェットでタップされました。Dayline はこれらの変更を適用しません。タスクを確認し、必要に応じて自分で変更してから、リストを破棄してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정이 암호화되기 전에 위젯에서 탭한 항목입니다. Dayline은 이 변경 사항을 적용하지 않습니다. 할 일을 확인하고 필요하면 직접 변경한 다음 목록을 폐기하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aangetikt in de widget voordat dit account werd versleuteld. Dayline past deze wijzigingen niet toe. Controleer de taken, wijzig ze zo nodig zelf en gooi daarna de lijst weg."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuknięto w widżecie, zanim to konto zostało zaszyfrowane. Dayline nie zastosuje tych zmian. Sprawdź zadania, w razie potrzeby zmień je samodzielnie, a potem odrzuć listę."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocadas no widget antes de esta conta ser criptografada. O Dayline não aplicará essas alterações. Confira as tarefas, altere-as você mesmo se necessário e depois descarte a lista."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмечено в виджете до шифрования этой учетной записи. Dayline не применит эти изменения. Проверьте задачи, при необходимости измените их вручную, а затем удалите список."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesap şifrelenmeden önce widget’ta dokunuldu. Dayline bu değişiklikleri uygulamayacak. Görevleri denetleyin, gerekirse kendiniz değiştirin, ardından listeyi atın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些更改是在此账户加密之前在小组件中轻点的。Dayline 不会应用它们。请检查任务，如有需要请自行更改，然后丢弃此列表。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這些變更是在此帳號加密之前在小工具中點按的。Dayline 不會套用它們。請檢查任務，如有需要請自行更改，然後捨棄此列表。"
+          }
+        }
+      }
+    },
+    "Discard these widget changes?": {
+      "comment": "Question before the list of widget changes that were not applied is deleted.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد تجاهل تغييرات الأداة هذه؟"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Widget-Änderungen verwerfen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard these widget changes?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Descartar estos cambios del widget?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ces modifications du widget ?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विजेट के ये बदलाव हटाएँ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scartare queste modifiche dal widget?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィジェットのこれらの変更を破棄しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 위젯 변경 사항을 폐기할까요?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze widgetwijzigingen weggooien?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucić te zmiany z widżetu?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar estas alterações do widget?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить эти изменения из виджета?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu widget değişiklikleri atılsın mı?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要丢弃这些小组件更改吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要捨棄這些小工具變更嗎？"
+          }
+        }
+      }
+    },
+    "This only clears the list. Your tasks stay as they are.": {
+      "comment": "Message below the question \"Discard these widget changes?\".",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يؤدي هذا إلى مسح القائمة فقط. وتبقى مهامك كما هي."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur die Liste wird geleert. Deine Aufgaben bleiben, wie sie sind."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This only clears the list. Your tasks stay as they are."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se vacía la lista. Tus tareas se quedan como están."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule la liste est effacée. Vos tâches restent telles quelles."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इससे सिर्फ़ सूची हटेगी। आपके कार्य वैसे ही रहेंगे।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viene svuotato solo l’elenco. Le tue attività restano come sono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストが消去されるだけです。タスクはそのまま残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록만 지워집니다. 할 일은 그대로 유지됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen de lijst wordt gewist. Je taken blijven zoals ze zijn."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To tylko czyści listę. Twoje zadania pozostają bez zmian."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso só limpa a lista. Suas tarefas continuam como estão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Будет очищен только список. Ваши задачи не изменятся."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu yalnızca listeyi temizler. Görevleriniz olduğu gibi kalır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这只会清除列表。你的任务保持不变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這只會清除列表。你的任務維持不變。"
+          }
+        }
+      }
+    },
     "Review Shared Task": {
       "localizations": {
         "ar": {

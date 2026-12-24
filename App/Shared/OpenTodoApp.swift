@@ -49,9 +49,10 @@ struct OpenTodoApp: App {
         if let recovery = QuickAddRecoveryFixture.repository { QuickAddIntentBridge.shared.follow(recovery) }
         #endif
         // Add Task says which account it uses while several are signed in (issue #60).
-        if let session = accounts.session { QuickAddIntentBridge.shared.nameAccounts(of: session) }
-        // Siri and Shortcuts use an encrypted account while it is unlocked (issue #81).
         if let session = accounts.session {
+            QuickAddIntentBridge.shared.nameAccounts(of: session)
+            QuickAddIntentBridge.shared.followCaptureDefault(of: session, views: accounts.serverViews)
+            // Siri and Shortcuts use an encrypted account while it is unlocked (issue #81).
             QuickAddIntentBridge.shared.followEncryption(of: session)
             #if os(iOS)
             PhoneWatchLink.shared.followEncryption(of: session)

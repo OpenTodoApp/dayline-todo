@@ -18,6 +18,10 @@ Dayline bağladığınız sunucuyla konuşur, kendine ait hiçbir hizmetle konu�
 
 Sunucunuz Cloudflare’in arkasındaysa bağlantı Cloudflare üzerinden geçer. Sunucunuzu çalıştıran kişi, üzerinde saklananlara erişebilir.
 
+Birden fazla hesabınız varsa paylaşım menüsünün nereye kaydedebileceğini bilmesi gerekir. Bunun için Dayline, şifreli olmayan hesaplarınızın adlarını, çalışma alanlarını ve **Yeni Görevler İçin Varsayılan** ayarını bu aygıtta yalnızca Dayline’ın ve uzantılarının okuyabildiği bir klasörde tutar. Siri hangi Gelen Kutusu’nu istediğinizi sorduğunda bu adları o da alır. Şifreli hesapların adı iki durumda da asla verilmez.
+
+Siri veya Kestirmeler ile eklediğiniz bir görev de bu klasörde bekleyebilir. Bu, görevin hesabı açık değilse ve Dayline çalışma alanının hâlâ var olduğunu sunucudan zamanında doğrulayamazsa olur. Görevin başlığı ve varsa bitiş tarihi, görev hesaba eklenene veya siz o hesaptan çıkış yapana kadar orada şifrelenmemiş olarak kalır.
+
 ## Şifreli hesaplar
 
 Hesabınız uçtan uca şifreleme kullanıyorsa Dayline görevlerinizi yalnızca hesabın kilidini açtıktan sonra gösterir. Yeni bir oturum, örneğin Dayline’dan çıkıp yeniden açtığınızda veya sunucu değiştirdiğinizde başlar. Dayline parola ifadenizi veya kurtarma anahtarınızı kaydetmez.
@@ -28,6 +32,15 @@ Hesabınız uçtan uca şifreleme kullanıyorsa Dayline görevlerinizi yalnızca
 - Dayline, widget’lara ve Spotlight’a görev metni vermez. Bu yüzden orada bu metinden hiçbir şey kaydedilmez, dizine eklenmez veya önizlenmez. **Bugün** widget’ı, hesabın kilidi açıldıktan sonra yalnızca Bugün listesindeki görev sayısını alır. Bu sayı, Dayline kapansa bile gününüz bitene kadar orada kalabilir. Başka bir uygulamadan kaydettiğiniz yeni görev, Dayline onu kilidi açılmış hesaba ekleyene kadar bu aygıtta şifreli olarak bekler. Çıkış yaptığınızda bekleyen görevler silinir. Bildirimler hiçbir zaman bir görevin adını belirtmez. Hızlı Ekle’nin sunucuda tanıması ve adres arama kapalıdır, bir yerdeki hatırlatıcılar da gelmez.
 - Hesabın kilidi açıldıktan sonra Dayline’daki arama, şifreli başlıkları ve notları da bulur. O zaman Siri, Kestirmeler, Mac’teki Hızlı Giriş ve Apple Watch da çalışır, ancak her görevle değil. Saat, gösterdiği görevleri kaydetmez. Dikte ettikleriniz, Siri’ye söyledikleriniz veya bir kestirmeye yazdıklarınız, Dayline bunları şifreleyebilmeden önce sistemden geçer. Paylaşırken **Metni Kopyala**, metni şifrelenmemiş olarak panoya koyar. Siz başka bir şey kopyalayana kadar diğer uygulamalar onu orada okuyabilir. Hızlı Ekle’nin yeni taslakları yalnızca bellekte tutulur ve oturum sona erdiğinde kaybolur.
 - Şifrelemeyi açmak, mevcut görevleri ona taşımak ve parola ifadesini veya kurtarma anahtarını değiştirmek web uygulamasında kalır.
+
+## Şifreli hesapların sınırları
+
+Bu sınırlar hesabın kilidini açtıktan sonra da geçerlidir:
+
+- Widget’lar yalnızca bir sayı gösterir. Görevleriniz Spotlight’ta görünmez ve bir yerdeki hatırlatıcılar çalmaz.
+- Hesap, **Birleşik Listeler** içinde hiçbir zaman görünmez ve **Yeni Görevler İçin Varsayılan** olarak seçilemez.
+- Paylaşılan bir projenin kendisinde yapacağınız değişiklik başka projeleri de etkiliyorsa OpenTodo web uygulamasını kullanın. Etkin alt projeleri olan bir projeyi arşivlemek buna örnektir. Çevrimiçiyseniz bir görevi yine de [doğrudan başka bir paylaşılan projeye](shared-projects.md) taşıyabilirsiniz.
+- Yeri olan kişisel bir [yinelenen görevi](repeating-tasks.md) tamamlamak veya atlamak için OpenTodo web uygulamasını kullanın.
 
 ## Hızlı Ekle metnini aygıtta tutun
 

@@ -17,6 +17,11 @@ import UniformTypeIdentifiers
 /// #81, ``isSealed``). While the app offers no key for that, there is no Save: the draft can be
 /// copied into a new task in the app.
 ///
+/// While several accounts are enrolled, or a single one with a default (issue #60), the sheet
+/// offers their Inboxes (``options``) and starts with the user's "Default for New Tasks",
+/// whichever account is open, and also when none is. Without a usable default it starts with none,
+/// and Save stays off until one is picked. The task is queued for exactly the one on screen.
+///
 /// What becomes the title and the notes is ``SharedTaskDraft`` (tested on Linux). A draft too
 /// long to sync, as shared or as edited, stays whole on screen and cannot be saved until it is
 /// shortened, on purpose or by editing; it can always be copied (audit 7).
@@ -50,9 +55,15 @@ final class ShareModel {
     /// The task is queued and the sheet is closing. It stays on screen and takes taps for a
     /// moment, so from here on neither Save nor Cancel does anything.
     private(set) var isSaved = false
-    /// The sheet opened for an encrypted account (issue #81): Save seals the task for the app
-    /// and never queues it as plain text, and a copy stays on this device's clipboard.
-    private(set) var isSealed = false
+    /// The destinations to pick from; empty when there is only the open account's Inbox.
+    private(set) var options: [ShareOption] = []
+    /// Where Save puts the task (``choose(_:)``); `nil` until the user picked one of ``options``.
+    private(set) var selection: ShareOption?
+    /// The picked destination was gone at Save: nothing was queued, and another one is to be
+    /// picked.
+    private(set) var destinationLost = false
+    /// Without ``options``: the sheet opened for an encrypted account.
+    private var opensSealed = false
 
     private let context: NSExtensionContext?
     private let container: SharedContainer?
@@ -60,8 +71,8 @@ final class ShareModel {
     @ObservationIgnored private var destination: SharedAccount?
     /// The web addresses that were shared: Shorten to Fit keeps them in the notes.
     @ObservationIgnored private var addresses: [URL] = []
-    /// The most bytes the title or the notes may take where the sheet saves to.
-    private var maximumTextBytes = ShareDestination.signedOut.maximumTextBytes
+    /// Without ``options``: the most bytes the title or the notes may take where the sheet saves to.
+    private var singleMaximumTextBytes = ShareDestination.signedOut.maximumTextBytes
     /// One sheet saves one task: every attempt uses the same IDs, so a retry replaces what a
     /// failed attempt may have left in the queue instead of adding a second task.
     private let taskID = TaskID.generate()
@@ -70,6 +81,25 @@ final class ShareModel {
     init(context: NSExtensionContext?, container: SharedContainer? = AppGroup.container) {
         self.context = context
         self.container = container
+    }
+
+    /// The task goes to an encrypted account (issue #81): Save seals it for the app and never
+    /// queues it as plain text, and a copy stays on this device's clipboard. Until a destination
+    /// is picked, the text is treated as one for the encrypted account if there is one.
+    var isSealed: Bool {
+        guard !options.isEmpty else { return opensSealed }
+        return (selection.map { [$0] } ?? options).contains { option in
+            if case .sealed = option { true } else { false }
+        }
+    }
+
+    /// Several destinations and none picked yet.
+    var needsDestination: Bool { !options.isEmpty && selection == nil }
+
+    /// The most bytes the title or the notes may take in the picked destination, or in the one
+    /// that takes most until then.
+    private var maximumTextBytes: Int {
+        selection?.maximumTextBytes ?? options.map(\.maximumTextBytes).max() ?? singleMaximumTextBytes
     }
 
     /// The draft as the user edited it.
@@ -96,7 +126,7 @@ final class ShareModel {
     }
 
     var canSave: Bool {
-        phase == .editing && !isSaved && draft.canSave
+        phase == .editing && !isSaved && !needsDestination && draft.canSave
     }
 
     /// A share could not be sealed or written for an encrypted account: besides trying again,
@@ -115,27 +145,31 @@ final class ShareModel {
         guard phase == .loading else { return }
         let shown: Phase
         // A build without the App Group (unsigned) cannot reach the app: as signed out.
-        let target = container?.shareDestination() ?? .signedOut
-        switch target {
-        case .signedOut:
+        let opening = container?.shareOpening() ?? .single(.signedOut)
+        switch opening {
+        case let .choose(offer):
+            options = offer.options
+            selection = offer.preselected
+            shown = .editing
+        case .single(.signedOut):
             phase = .signedOut
             return
-        case .openAppFirst:
+        case .single(.openAppFirst):
             phase = .openAppFirst
             return
-        case .appOnly:
+        case .single(.appOnly):
             shown = .appOnly
-        case let .inbox(account):
+        case let .single(.inbox(account)):
             // The sheet is for this account: a save after another one signed in queues
             // nothing (issue #60).
             destination = account
             shown = .editing
-        case let .sealedInbox(account):
+        case let .single(.sealedInbox(account)):
             destination = account
-            isSealed = true
+            opensSealed = true
             shown = .editing
         }
-        maximumTextBytes = target.maximumTextBytes
+        if case let .single(target) = opening { singleMaximumTextBytes = target.maximumTextBytes }
         let items = await Self.read(context?.inputItems ?? [])
         guard let draft = SharedTaskDraft(items: items) else {
             phase = .nothingToSave
@@ -145,6 +179,14 @@ final class ShareModel {
         notes = draft.notes ?? ""
         addresses = draft.addresses
         phase = shown
+    }
+
+    /// Picks where the task goes. Only one of ``options``: the sheet never saves anywhere else.
+    func choose(_ option: ShareOption?) {
+        guard phase == .editing, !isSaved, let option, options.contains(option) else { return }
+        selection = option
+        destinationLost = false
+        saveFailed = false
     }
 
     /// The draft was copied. Where only the app can make the task of it, it opens with Quick
@@ -171,10 +213,16 @@ final class ShareModel {
         guard canSave, let container else { return }
         saveFailed = false
         do {
-            switch try container.queueSharedTask(
-                draft, at: Date(), shownFor: destination, sealedOnly: isSealed, taskID: taskID,
-                commandID: commandID)
-            {
+            let result =
+                if let selection {
+                    try container.queueSharedTask(
+                        draft, to: selection, at: Date(), taskID: taskID, commandID: commandID)
+                } else {
+                    try container.queueSharedTask(
+                        draft, at: Date(), shownFor: destination, sealedOnly: isSealed, taskID: taskID,
+                        commandID: commandID)
+                }
+            switch result {
             case .queued:
                 isSaved = true
                 AppGroup.notifyApp()
@@ -183,6 +231,8 @@ final class ShareModel {
             // goes to nobody's Inbox, and what was typed stays on screen to copy.
             case .notSignedIn, .accountChanged:
                 phase = .accountChanged
+            case .destinationUnavailable:
+                pickAgain(in: container)
             case .openAppFirst:
                 phase = .openAppFirst
             // The app withheld the account's content while the sheet was open, or an encrypted
@@ -194,11 +244,23 @@ final class ShareModel {
             case .titleMissing:
                 break
             case .tooLong:
-                maximumTextBytes = container.shareDestination().maximumTextBytes
+                singleMaximumTextBytes = container.shareDestination().maximumTextBytes
             }
         } catch {
             saveFailed = true
         }
+    }
+
+    /// The picked destination is gone. What is left is offered again, and none of it is picked for
+    /// the user, not even a new default. With nothing left the draft is there to copy.
+    private func pickAgain(in container: SharedContainer) {
+        selection = nil
+        guard case let .choose(offer) = container.shareOpening() else {
+            phase = .accountChanged
+            return
+        }
+        options = offer.options
+        destinationLost = true
     }
 
     func cancel() {

@@ -29,9 +29,9 @@ Dayline erkennt den Schutz und fragt, wie du Zugang bekommst. **Im Browser fortf
 
 ## Mehrere Server verwenden
 
-Wähle unter **Einstellungen** › **Konto & Server** „Server hinzufügen“ und melde dich genauso an. Ein Serverwechsel gilt für alle Fenster. Nur der ausgewählte Server wird synchronisiert. Noch nicht synchronisierte Aufgaben bleiben bei ihrem Server und werden gesendet, sobald du ihn wieder auswählst.
+Wähle unter **Einstellungen** › **Konto & Server** „Server hinzufügen“ und melde dich genauso an. Ein Serverwechsel gilt für alle Fenster. Nicht synchronisierte Änderungen gehören weiter zu ihrem Server. Sie bleiben auf diesem Gerät, bis Dayline diesen Server synchronisiert, zum Beispiel wenn du ihn wieder auswählst.
 
-Nur der ausgewählte Server kann dich benachrichtigen. Erinnerungen der anderen Server pausieren. Wählst du einen Server wieder aus, laufen seine noch ausstehenden Erinnerungen weiter, auch auf später verschobene. Abgelaufene bleiben stumm.
+Erinnerungen mit Uhrzeit können von allen deinen Servern kommen, egal welcher ausgewählt ist. Sind **Erinnerungen** eingeschaltet und Mitteilungen erlaubt, synchronisiert Dayline auch deine anderen Server, wenn du es öffnest und wenn das System eine Aktualisierung im Hintergrund zulässt, aber nicht laufend. Das gilt nur für Konten ohne Verschlüsselung, bei denen du noch angemeldet bist. Mehr dazu steht unter [An Aufgaben erinnern lassen](reminders.md).
 
 Du kannst jedem Server einen eigenen Namen geben. Diese Namen bleiben auf diesem Gerät und ändern nichts auf dem Server.
 

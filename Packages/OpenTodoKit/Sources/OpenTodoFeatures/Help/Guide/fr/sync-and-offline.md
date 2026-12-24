@@ -6,7 +6,7 @@ Dayline conserve une copie de vos tâches sur chaque appareil. Vous pouvez lire,
 
 ## Quand Dayline se synchronise
 
-Dayline se synchronise quand vous l’ouvrez, quand vous modifiez quelque chose et régulièrement pendant que vous l’utilisez. Avec les mises à jour en direct, les modifications des autres appareils arrivent en quelques secondes. Quand l’app est fermée, le système décide quand elle peut s’actualiser.
+Dayline se synchronise quand vous l’ouvrez, quand vous modifiez quelque chose et régulièrement pendant que vous l’utilisez. Avec les mises à jour en direct, les modifications des autres appareils arrivent en quelques secondes. Quand l’app est fermée, le système décide quand elle peut s’actualiser. Avec plusieurs serveurs, cela vaut pour celui qui est sélectionné. [Connecter votre serveur](connect-server.md) explique quand les autres se synchronisent.
 
 Pour synchroniser tout de suite, choisissez **Réglages** › **Synchronisation** › **Synchroniser maintenant**, ou appuyez sur `⌘R` sur le Mac.
 

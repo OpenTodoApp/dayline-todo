@@ -48,7 +48,9 @@ The simulator tests `testCombinedResultOpensOnlyItsOwnTask` and `testCombinedCap
 
 Run `python3 scripts/qa/multi_server_loopback.py /path/to/verified/opentodo` from the repository root for the offline test. The launcher creates two disposable local servers with identical user and task IDs. It checks token isolation, local edits, reopening both databases, reconnecting in stages, revocation on A while B continues working, and renewal of A. It uses synthetic data and in-memory credentials. By default both servers run the same version. A physical Watch and a system Keychain upgrade remain separate checks.
 
-The test disconnects a client of A, saves through Quick Add and completes the task. An independent client of A must see nothing before reconnection and exactly one completed task after the first pull and the next one. The server log must contain one creation and one non-null completion. B's log must be unchanged. The separate iPhone simulator test `QuickAddTests.testOfflineQuickAddAndCompleteInInbox` covers the offline UI with fixtures. The simulator does not connect to the local servers.
+The same command also checks an account that is not open (issue #60): capture and sharing into its workspace with reminders off, one reminder plan for both accounts, the notification buttons and a revoked token. See the [results](1.1-verification.md#accounts-that-are-not-open-with-two-servers).
+
+The first test disconnects a client of A, saves through Quick Add and completes the task. An independent client of A must see nothing before reconnection and exactly one completed task after the first pull and the next one. The server log must contain one creation and one non-null completion. B's log must be unchanged. The separate iPhone simulator test `QuickAddTests.testOfflineQuickAddAndCompleteInInbox` covers the offline UI with fixtures. The simulator does not connect to the local servers.
 
 To exercise different server versions with the same task and user IDs, start with the older release. Only the second temporary database is upgraded.
 

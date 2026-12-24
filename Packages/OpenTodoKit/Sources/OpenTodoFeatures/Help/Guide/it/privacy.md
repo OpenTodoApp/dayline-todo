@@ -18,6 +18,10 @@ Dayline comunica con il server che colleghi e con nessun servizio proprio. Non e
 
 Se il tuo server è dietro Cloudflare, la connessione passa per Cloudflare. Chi gestisce il tuo server può avere accesso a ciò che vi è salvato.
 
+Con più account, il menu di condivisione deve sapere dove può salvare. Per questo Dayline conserva i nomi dei tuoi account non crittografati, i loro spazi di lavoro e **Predefinito per le nuove attività** in una cartella di questo dispositivo che solo Dayline e le sue estensioni possono leggere. Quando Siri chiede quale casella In arrivo intendi, riceve a sua volta questi nomi. Gli account crittografati non vengono mai nominati in nessuno dei due casi.
+
+Anche un’attività aggiunta con Siri o Comandi Rapidi può restare in attesa in questa cartella. Succede se il suo account non è aperto e Dayline non riesce a confermare in tempo con il server che lo spazio di lavoro esiste ancora. Il titolo dell’attività e l’eventuale data restano lì non crittografati finché l’attività non viene aggiunta all’account o non esci da quell’account.
+
 ## Account crittografati
 
 Se il tuo account usa la crittografia end-to-end, Dayline mostra le tue attività solo dopo lo sblocco. Una nuova sessione inizia, per esempio, quando esci da Dayline e lo riapri o quando cambi server. Dayline non salva la tua passphrase né la tua chiave di recupero.
@@ -28,6 +32,15 @@ Se il tuo account usa la crittografia end-to-end, Dayline mostra le tue attivit�
 - Dayline non passa il testo delle attività a widget o Spotlight, quindi lì non viene salvato, indicizzato o mostrato in anteprima. Il widget **Oggi** riceve solo il numero delle attività in Oggi dopo che hai sbloccato l’account. Questo numero può restare lì fino alla fine della tua giornata, anche se Dayline è chiuso. Quando salvi da un’altra app, la nuova attività resta crittografata su questo dispositivo finché Dayline non può aggiungerla all’account sbloccato. Uscendo dall’account elimini le attività in attesa. Le notifiche non nominano mai un’attività. Il riconoscimento dell’aggiunta rapida sul server e la ricerca di indirizzi sono disattivati e i promemoria in un luogo non arrivano.
 - Dopo lo sblocco dell’account, la ricerca in Dayline trova anche titoli e note crittografati. Allora funzionano anche Siri, Comandi Rapidi, l’Inserimento rapido su Mac e Apple Watch, ma non con tutte le attività. L’orologio non salva le attività che mostra. Ciò che detti, dici a Siri o inserisci in un comando rapido passa dal sistema prima che Dayline possa crittografarlo. Quando condividi, **Copia testo** mette il testo negli appunti senza crittografia. Altre app possono leggerlo lì finché non copi qualcos’altro. Le nuove bozze dell’aggiunta rapida restano solo in memoria e vanno perse al termine della sessione.
 - Attivare la crittografia, trasferirvi le attività esistenti e cambiare la passphrase o la chiave di recupero restano nell’app web.
+
+## Limiti degli account crittografati
+
+Questi limiti valgono anche dopo lo sblocco dell’account:
+
+- I widget mostrano solo un numero. Le tue attività non compaiono in Spotlight e i promemoria in un luogo non scattano.
+- L’account non compare mai in **Elenchi combinati** e non può essere scelto in **Predefinito per le nuove attività**.
+- Se una modifica al progetto condiviso stesso riguarda anche altri progetti, usa l’app web di OpenTodo, per esempio per archiviare un progetto con sottoprogetti attivi. Se sei online, puoi comunque spostare un’attività [direttamente in un altro progetto condiviso](shared-projects.md).
+- Per completare o saltare un’[attività ripetuta](repeating-tasks.md) personale con un luogo, usa l’app web di OpenTodo.
 
 ## Tieni il testo dell’aggiunta rapida sul dispositivo
 

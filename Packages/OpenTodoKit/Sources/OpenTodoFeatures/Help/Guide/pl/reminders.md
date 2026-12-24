@@ -35,12 +35,22 @@ Jeśli te powiadomienia są wyłączone dla Dayline w ustawieniach systemowych, 
 
 Te przypomnienia możesz ustawić także na Macu. Włączają się na Twoim iPhonie.
 
+## Przypomnienia z kilku serwerów
+
+Jeśli używasz kilku serwerów, przypomnienia o określonej godzinie, także odłożone drzemką, mogą pochodzić ze wszystkich, a nie tylko z wybranego.
+
+- Wybrany serwer synchronizuje się jak zwykle. Na potrzeby przypomnień Dayline synchronizuje pozostałe, gdy go otwierasz i gdy system pozwala mu odświeżyć się w tle, ale nie bez przerwy. Może wtedy wysłać także oczekujące tam zmiany. Dotyczy to tylko zalogowanych kont bez szyfrowania.
+- Gdy otworzysz przypomnienie, Dayline przełączy się na jego serwer. Niezachowana praca może to uniemożliwić, a zaszyfrowane konto trzeba odblokować, zanim zadanie się otworzy. **Ukończ** i drzemka działają bez zmiany serwera.
+- System przechowuje najwyżej 64 zaplanowane powiadomienia dla Dayline. Ten limit jest wspólny dla przypomnień ze wszystkich serwerów, także odłożonych drzemką. Późniejsze przypomnienia zostaną dodane, gdy zwolni się miejsce.
+- Powiadomienia o wspólnych zadaniach, przypomnienia w danym miejscu i liczba na ikonie aplikacji pochodzą tylko z wybranego serwera.
+
 ## Zaszyfrowane konta
 
 Jeśli Twoje konto używa szyfrowania end-to-end, odblokuj je po każdym uruchomieniu Dayline. Wtedy dostajesz przypomnienia, możesz je odkładać i widzisz liczbę na ikonie aplikacji. Kilka rzeczy działa inaczej:
 
 - Powiadomienia nigdy nie pokazują tytułu, projektu, terminu, komentarza ani imienia, nawet gdy opcja **Pokazuj tytuły zadań** jest włączona. Przypomnienie pokazuje tylko własną godzinę.
 - Do czasu odblokowania konta nowe przypomnienia nie są planowane, a ikona aplikacji nie pokazuje liczby. Zaplanowane wcześniej przypomnienia mogą się jednak pojawić, nawet jeśli zadanie zostało już ukończone na innym urządzeniu. **Ukończ** w powiadomieniu nic nie zmienia, dopóki konto jest zablokowane.
+- Gdy wybrany jest inny serwer, Twoje zaszyfrowane konto pozostaje zablokowane. Przypomnienia zaplanowane po wcześniejszym odblokowaniu mogą nadal się pojawiać, bez szczegółów zadania. Mogą pozostać, dopóki ponownie nie odblokujesz konta, a Dayline ich nie sprawdzi.
 - Przy zadaniach we wspólnych projektach powiadomienie nie ma przycisku **Ukończ**, bo Dayline pyta Cię, zanim wyśle coś do członków. Takie zadania ukończ w aplikacji.
 - Daty i ostateczne terminy możesz zmieniać w Dayline. Zależne od nich przypomnienia przesuną się razem z nimi.
 - Przypomnienia w danym miejscu się nie włączają, nawet jeśli zadanie je ma. W przeciwnym razie system przechowywałby współrzędne Twoich miejsc.

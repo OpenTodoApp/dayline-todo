@@ -29,9 +29,9 @@ O Dayline percebe a proteção e pergunta como passar por ela. **Continuar no Na
 
 ## Use vários servidores
 
-Em **Ajustes** › **Conta e Servidor**, escolha “Adicionar Servidor” e inicie sessão da mesma forma. A troca de servidor vale para todas as janelas. Só o servidor selecionado é sincronizado. As tarefas ainda não sincronizadas ficam com o servidor delas e são enviadas quando você o seleciona de novo.
+Em **Ajustes** › **Conta e Servidor**, escolha “Adicionar Servidor” e inicie sessão da mesma forma. A troca de servidor vale para todas as janelas. As alterações ainda não sincronizadas continuam pertencendo ao servidor delas. Elas ficam neste dispositivo até o Dayline sincronizar esse servidor, por exemplo, quando você o seleciona de novo.
 
-Só o servidor selecionado pode enviar notificações. Os lembretes dos outros servidores ficam em pausa. Quando você seleciona um servidor de novo, os lembretes dele que ainda estão por vir são retomados, inclusive os adiados. Os que já passaram ficam em silêncio.
+Os lembretes em um horário podem vir de todos os seus servidores, seja qual for o selecionado. Se **Lembretes** estiver ativado e as notificações forem permitidas, o Dayline também sincroniza os outros servidores quando você o abre e quando o sistema permite que ele atualize em segundo plano, mas não o tempo todo. Isso vale só para contas sem criptografia com a sessão ainda iniciada. Saiba mais em [Receber lembretes](reminders.md).
 
 Você pode dar a cada servidor um nome próprio. Esses nomes ficam neste dispositivo e não mudam nada no servidor.
 

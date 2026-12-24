@@ -7,7 +7,8 @@ import OpenTodoModel
 ///
 /// Each call reads the pending notifications, works out the difference
 /// (``ReminderSchedulePlan``) and applies it: removals first, then additions. Calls must
-/// not overlap; ``ReminderCoordinator`` runs them one after another.
+/// not overlap; ``ReminderCoordinator`` runs them one after another, and hands it the wanted
+/// notifications of all connected accounts at once (issue #60).
 public struct ReminderScheduler: Sendable {
     public let center: any ReminderNotificationCenter
     public var now: @Sendable () -> Date
@@ -71,13 +72,23 @@ public struct ReminderScheduler: Sendable {
     }
 
     /// Removes every pending and delivered reminder notification, snoozed ones included
-    /// (reminders turned off, sign-out, another account).
-    /// - Parameter account: Its notifications that hold nothing of a task stay.
-    public func removeAll(exceptContentFreeOf account: AccountID? = nil) async {
-        if let account {
-            await center.removeReminders(unless: { $0.isContentFree(of: account) })
-        } else {
-            await center.removeAllReminders()
+    /// (reminders turned off).
+    public func removeAll() async { await center.removeAllReminders() }
+
+    /// The same, but what `retention` keeps is left alone, pending and delivered (a sign-out,
+    /// another account).
+    func removeAll(keeping retention: ReminderRetention) async {
+        guard retention != .nothing else { return await removeAll() }
+        await center.removeReminders(unless: { retention.keeps($0) })
+    }
+
+    /// The order in which the notifications of all accounts share the system's limit: whichever
+    /// fires first, whoever it belongs to. The IDs only make it the same every time.
+    static func nearestFirst(_ requests: [ReminderNotificationRequest]) -> [ReminderNotificationRequest] {
+        requests.sorted { a, b in
+            if a.fireAt != b.fireAt { return a.fireAt < b.fireAt }
+            if a.reminderID != b.reminderID { return a.reminderID < b.reminderID }
+            return (a.accountID?.rawValue ?? "") < (b.accountID?.rawValue ?? "")
         }
     }
 }

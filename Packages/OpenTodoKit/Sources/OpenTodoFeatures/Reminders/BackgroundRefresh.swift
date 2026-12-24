@@ -166,6 +166,8 @@ extension BackgroundRefreshSteps {
                 guard !Task.isCancelled, session.account?.id == accountID,
                     (session.repository as? LiveRepository) === live,
                     BackgroundSyncGate.mayRun(isAttached: session.sync.isAttached, status: session.account?.status)
+                        // The extensions may have saved something for one of the others (issue #60).
+                        || session.maySendInactiveChanges
                 else { return }
                 await beforeSync()
                 guard !Task.isCancelled, session.account?.id == accountID, opened.isCurrent,
@@ -184,8 +186,13 @@ extension BackgroundRefreshSteps {
             },
             cancelSync: { @MainActor in
                 await opened.live?.syncEngine.cancelScheduledRuns()
+                await session.cancelInactiveScheduledRuns()
             },
             reschedule: { @MainActor in
+                // Also without reminders: a task from Siri or the share sheet may wait there.
+                if session.account?.id == accountID, !Task.isCancelled {
+                    await session.refreshInactiveAccounts(for: reminders.settings)
+                }
                 guard session.account?.id == accountID, opened.isCurrent, !Task.isCancelled
                 else { return }
                 // The run may have found an encrypted account locked or unlocked: what follows

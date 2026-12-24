@@ -664,6 +664,67 @@ struct SharedContainerWidgetCleanupTests {
     }
 }
 
+@Suite("Shared container: plain text from before the encryption (issue #81)")
+struct SharedContainerEarlierSavesTests {
+    @Test("Looking finds the account's own entries in both folders and changes no file")
+    func waiting() throws {
+        let folder = TemporaryContainer()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        let own = share("Own", account: "account-1")
+        let completion = ExtensionCommand(
+            accountID: "account-1", action: .complete("task"), issuedAt: own.issuedAt.addingTimeInterval(1),
+            source: .widget)
+        for command in [completion, own, share("Other", account: "account-2")] { try container.enqueue(command) }
+        // An earlier build's completion next to the shares, a damaged file, another version, a wrong name.
+        var old = completion
+        old.id = .generate()
+        old.issuedAt = own.issuedAt.addingTimeInterval(2)
+        try container.write(ExtensionCoder.encode(old), to: container.queueFile(old.id))
+        try container.write(Data("{".utf8), to: container.queueFile("damaged"))
+        var foreign = share("Newer", account: "account-1")
+        foreign.version = ExtensionSchema.version + 1
+        try container.write(ExtensionCoder.encode(foreign), to: container.queueFile(foreign.id))
+        try container.write(ExtensionCoder.encode(own), to: container.queueFile("another-name"))
+        let files = try #require(FileManager.default.subpaths(atPath: container.url.path))
+
+        #expect(container.waitingCommands(for: "account-1") == [own, completion, old])
+        #expect(container.waitingCommands(for: "account-3") == [])
+        #expect(Set(files) == Set(FileManager.default.subpaths(atPath: container.url.path) ?? []))
+
+        try FileManager.default.removeItem(at: container.completionsFolder)
+        try Data().write(to: container.completionsFolder)
+        #expect(container.waitingCommands(for: "account-1") == nil, "Unknown, not none")
+    }
+
+    @Test("Only the very entry is found and discarded, and nothing once its account signed out")
+    func discard() throws {
+        let folder = TemporaryContainer()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        let command = share("Shown", account: "account-1", id: "share-1")
+        try container.enqueue(command)
+        #expect(container.isQueued(command))
+        for changed in [
+            share("Edited", account: "account-1", id: "share-1"), share("Shown", account: "account-2", id: "share-1"),
+        ] {
+            #expect(!container.isQueued(changed))
+            #expect(try !container.discardCommand(changed))
+        }
+        #expect(container.queuedCommands() == [command])
+        #expect(try container.discardCommand(command))
+        #expect(!container.isQueued(command))
+        #expect(container.queuedCommands() == [])
+        #expect(try container.discardCommand(command), "Gone already")
+
+        try container.enqueue(command)
+        #expect(try container.retire("account-1") { _ in true })
+        try container.write(ExtensionCoder.encode(command), to: container.queueFile(command.id))
+        #expect(!container.isQueued(command))
+        #expect(try !container.discardCommand(command))
+    }
+}
+
 @Suite("Widget links")
 struct ExtensionLinkTests {
     @Test("Every link survives its URL; a task with its account")

@@ -149,11 +149,13 @@
             are done) in a container that only Dayline and its extensions on the same device can read. The widgets
             show them and mark the titles as private, so the system can hide them on a locked device. Tasks you complete from a widget or
             save from the share sheet wait there until the app takes them in. The container is left out of device
-            backups and cleared when you sign out.
+            backups. When you sign out, the account’s data is removed from it.
           </li>
           <li>
-            Share sheet: when you share text or a web page with Dayline, it reads only what you share and saves it
-            as a task. It uses no network.
+            Share sheet: when you share text or a web page with Dayline, it takes only what you share from the other
+            app and saves it as a task. It uses no network. In version 1.1, the container can also hold the names
+            Dayline shows for your accounts without encryption and their workspaces, and your “Default for New
+            Tasks”. The share sheet reads them so you can choose where to save.
           </li>
           <li>
             Apple Watch: in version 1.0, your iPhone sends the Watch a copy of today and the next six days, with each task’s title,
@@ -185,8 +187,18 @@
         </p>
         <p>
           With Siri and Shortcuts you can add a task, also while the device is locked, and a shortcut can read the
-          titles and projects of your tasks when you run it. Apple processes Siri requests under
+          titles and projects of your tasks when you run it. In version 1.1, if Siri asks which Inbox you mean, it also
+          gets the names Dayline shows for your accounts without encryption and their workspaces. Apple processes
+          Siri requests under
           <a href="https://www.apple.com/legal/privacy/">Apple’s privacy policy</a>.
+        </p>
+        <p>
+          In version 1.1, a task you add with Siri or Shortcuts can wait in the container that Dayline shares with its
+          extensions. This happens if the task goes to an account without encryption that isn’t open, and Dayline can’t
+          confirm with its server in time that the workspace still exists. The task’s title, any due date and its
+          destination then stay there unencrypted until the task is added to the account. If the workspace is gone, open
+          the account and check Settings › Account &amp; Server, where you can choose another Inbox for a waiting task.
+          Signing out of the account deletes its waiting tasks.
         </p>
 
         <h3>Notifications</h3>
@@ -195,7 +207,7 @@
           on for a new installation; without it, a reminder says only “Dayline reminder”; with it, it shows the
           task’s title and project. Team notifications, which you turn on separately, name the teammate; with “Show
           task titles” on they also show the task and, for a comment, its first 120 characters, otherwise only “A
-          shared task”. Signing out removes all of Dayline’s notifications. The app
+          shared task”. Signing out removes the account’s notifications. The app
           icon can show how many of your tasks are due today.
         </p>
 
@@ -288,6 +300,13 @@
           Only Dayline has the private key, in the Keychain on this device. The task waits for the account
           to be unlocked. Signing out deletes waiting tasks and the key. If saving is unavailable, you can copy text.
           This copy stays on this device, where other apps may read the clipboard.
+        </p>
+        <p>
+          Tasks you shared or added with Siri or Shortcuts before Dayline recognised the encryption can still wait in
+          the shared folder. Dayline does not add them by itself. Their text stays there unencrypted until you unlock
+          the account and add or discard them under Settings › Account &amp; Server, or until you sign out. Your edits
+          to them stay only in memory until you save them. Earlier widget changes are listed there too, but Dayline does
+          not apply them.
         </p>
         <p>
           Use the web app to enable encryption, migrate tasks or change your passphrase or recovery key.
@@ -451,12 +470,15 @@
             erledigt) in einem Speicher ab, den nur Dayline und seine Erweiterungen auf demselben Gerät lesen können.
             Die Widgets zeigen sie und kennzeichnen die Titel als privat, damit das System sie auf einem gesperrten
             Gerät ausblenden kann. Aufgaben, die du in einem Widget erledigst oder über Teilen sicherst, warten dort,
-            bis die App sie übernimmt. Dieser Speicher ist nicht in Gerätebackups enthalten und wird beim Abmelden
-            geleert.
+            bis die App sie übernimmt. Dieser Speicher ist nicht in Gerätebackups enthalten. Beim Abmelden werden die
+            Daten des Kontos daraus entfernt.
           </li>
           <li>
-            Teilen: Wenn du Text oder eine Webseite mit Dayline teilst, liest es nur das Geteilte und sichert es als
-            Aufgabe. Es nutzt dabei kein Netzwerk.
+            Teilen: Wenn du Text oder eine Webseite mit Dayline teilst, übernimmt es aus der anderen App nur das
+            Geteilte und sichert es als Aufgabe. Es nutzt dabei kein Netzwerk. In Version 1.1 kann der Speicher auch
+            die Namen enthalten, die Dayline für deine Konten ohne Verschlüsselung und deren Arbeitsbereiche anzeigt,
+            dazu deinen „Standard für neue Aufgaben“. Das Teilen-Menü liest sie, damit du wählen kannst, wohin du
+            sicherst.
           </li>
           <li>
             Apple Watch: In Version 1.0 sendet dein iPhone der Watch eine Kopie von heute und den nächsten sechs Tagen, mit Titel,
@@ -492,9 +514,19 @@
         </p>
         <p>
           Mit Siri und Kurzbefehlen kannst du eine Aufgabe hinzufügen, auch bei gesperrtem Gerät, und ein
-          Kurzbefehl kann beim Ausführen die Titel und Projekte deiner Aufgaben lesen. Siri-Anfragen verarbeitet
-          Apple nach
+          Kurzbefehl kann beim Ausführen die Titel und Projekte deiner Aufgaben lesen. Fragt Siri in Version 1.1,
+          welchen Eingang du meinst, bekommt Siri auch die Namen, die Dayline für deine Konten ohne Verschlüsselung und
+          deren Arbeitsbereiche anzeigt. Siri-Anfragen verarbeitet Apple nach
           <a href="https://www.apple.com/de/legal/privacy/">Apples Datenschutzrichtlinie</a>.
+        </p>
+        <p>
+          In Version 1.1 kann eine Aufgabe, die du mit Siri oder Kurzbefehlen hinzufügst, in dem Speicher warten, den
+          Dayline mit seinen Erweiterungen teilt. Das passiert, wenn sie für ein Konto ohne Verschlüsselung bestimmt
+          ist, das nicht geöffnet ist, und Dayline bei dessen Server nicht rechtzeitig klären kann, ob es den
+          Arbeitsbereich noch gibt. Titel, Ziel und ein eventuelles Fälligkeitsdatum liegen dann unverschlüsselt dort,
+          bis die Aufgabe in das Konto übernommen ist. Gibt es den Arbeitsbereich nicht mehr, öffne das Konto und sieh
+          unter Einstellungen › Konto &amp; Server nach. Dort kannst du für eine wartende Aufgabe einen anderen Eingang
+          wählen. Beim Abmelden von diesem Konto werden seine wartenden Aufgaben gelöscht.
         </p>
 
         <h3>Mitteilungen</h3>
@@ -504,7 +536,7 @@
           „Dayline-Erinnerung“, mit ihr zeigt sie Titel und Projekt der Aufgabe. Team-Mitteilungen, die du gesondert
           einschaltest, nennen das Teammitglied; mit „Aufgabentitel anzeigen“ zeigen sie auch die Aufgabe und bei
           einem Kommentar dessen erste 120 Zeichen, sonst nur „Eine geteilte Aufgabe“. Beim
-          Abmelden entfernt Dayline alle seine Mitteilungen. Das App-Symbol kann zeigen, wie viele deiner Aufgaben
+          Abmelden entfernt Dayline die Mitteilungen des Kontos. Das App-Symbol kann zeigen, wie viele deiner Aufgaben
           heute fällig sind.
         </p>
 
@@ -608,6 +640,13 @@
           Beim Abmelden werden wartende Aufgaben und der Schlüssel gelöscht. Ist das Sichern nicht möglich,
           kannst du Text kopieren. Die Kopie bleibt auf diesem Gerät. Andere Apps können dort
           möglicherweise die Zwischenablage lesen.
+        </p>
+        <p>
+          Aufgaben, die du geteilt oder mit Siri oder Kurzbefehlen hinzugefügt hast, bevor Dayline die Verschlüsselung
+          erkannt hat, können noch im gemeinsamen Ordner warten. Dayline übernimmt sie nicht von selbst. Ihr Text bleibt
+          dort unverschlüsselt, bis du das Konto entsperrst und sie unter Einstellungen › Konto &amp; Server übernimmst
+          oder verwirfst, oder bis du dich abmeldest. Deine Bearbeitungen bleiben bis zum Sichern nur im
+          Arbeitsspeicher. Frühere Widget-Änderungen stehen auch dort, Dayline führt sie aber nicht nachträglich aus.
         </p>
         <p>
           In der Web-App kannst du die Verschlüsselung einschalten, bestehende Aufgaben umstellen und die

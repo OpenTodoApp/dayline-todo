@@ -8,6 +8,16 @@ import Testing
 /// names the app in both languages.
 @Suite("App Intents strings")
 struct IntentStringsTests {
+    @Test("The app connects Default for New Tasks to Add Task at launch")
+    func captureDefaultIsConnected() throws {
+        let app = Self.code(Self.source("App/Shared/OpenTodoApp.swift"))
+        let connected = try #require(app.range(of: "accounts.connect()"))
+        let followed = try #require(
+            app.range(of: "QuickAddIntentBridge.shared.followCaptureDefault(of: session, views: accounts.serverViews)"))
+        let body = try #require(app.range(of: "var body: some Scene"))
+        #expect(connected.upperBound < followed.lowerBound && followed.upperBound < body.lowerBound)
+    }
+
     /// Tests/OpenTodoFeaturesTests/Intents/ → the repository root, five levels up.
     private static let root: URL = {
         var url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -102,6 +112,11 @@ struct IntentStringsTests {
             "Added “%@” to the Inbox in the “%@” account.", "Added “%@” to the Inbox in the “%@” account for %@.",
             // Issue #81: an encrypted account's answer.
             "Task added.",
+            // Issue #60: the question which Inbox is meant, and why nothing was added.
+            "Which Inbox should the task go to?", "The account open in Dayline", "No task was added.",
+            // Issue #60: the server could not confirm the Inbox yet.
+            "The task is waiting on this device until Dayline can check the Inbox.",
+            "The task needs a destination. Set Default for New Tasks in Combined Lists, or pick a project.",
         ] {
             #expect(keys.contains(key), "\(key) is used by the intent")
         }
@@ -142,6 +157,8 @@ struct IntentStringsTests {
             "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/EncryptedIntentSession.swift",
             "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/TaskChoicePage.swift",
             "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/IntentAccountName.swift",
+            "Packages/OpenTodoKit/Sources/OpenTodoFeatures/Intents/IntentCapture.swift",
+            "Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/AccountSession+IntentCapture.swift",
         ] {
             let code = Self.code(Self.source(path))
             #expect(!code.isEmpty, "\(path) is readable")

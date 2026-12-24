@@ -240,6 +240,11 @@ struct QuickAddView: View {
             chips
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Always as tall as its rows, as in the sheet's scroll view. A project's list row and
+        // the popover pass their own height down, and the stack divided that between the title
+        // and the chips: at the largest text sizes a title that wrapped squeezed the chips and
+        // moved down by half of the height they lost.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: - Title

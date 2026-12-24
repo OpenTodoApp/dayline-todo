@@ -13,7 +13,8 @@ struct DayTimelineTaskBlock<TaskMenu: View>: View {
     let height: CGFloat
     let day: DayTimeline
     let model: DayTimelineModel
-    let actions: DayTimelineActions<TaskMenu>
+    /// Outside the main actor only `==` reads it, and only its ID, which never changes.
+    nonisolated(unsafe) let actions: DayTimelineActions<TaskMenu>
     let edit: (TaskItem) -> Void
 
     @ScaledMetric(relativeTo: .subheadline) private var lineHeight: CGFloat = 20
@@ -124,6 +125,18 @@ struct DayTimelineTaskBlock<TaskMenu: View>: View {
         #else
         false
         #endif
+    }
+}
+
+extension DayTimelineTaskBlock: Equatable {
+    /// The same block is not drawn again when only the time has moved on, as it does every minute:
+    /// iOS builds an open menu again with it, and a tap at that moment does nothing.
+    ///
+    /// The free time is not shown here. `edit` is always the timeline's own.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.block == rhs.block && lhs.task == rhs.task && lhs.height == rhs.height
+            && lhs.day.withoutGaps == rhs.day.withoutGaps && lhs.model === rhs.model
+            && lhs.actions.id == rhs.actions.id
     }
 }
 
@@ -440,6 +453,13 @@ struct DayTimelineGap: View {
     }
 }
 
+extension DayTimelineGap: Equatable {
+    /// Keeps its open menu like ``DayTimelineTaskBlock``. `place` puts a task at the start of `gap`.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.gap == rhs.gap && lhs.height == rhs.height && lhs.tasks == rhs.tasks
+    }
+}
+
 #if os(macOS)
 // MARK: - The Mac's keyboard
 
@@ -447,7 +467,6 @@ struct DayTimelineGap: View {
 /// Return edits its title, Esc clears the selection. ⌥↑ and ⌥↓ move it by a quarter hour, with
 /// Shift they make it shorter and longer, and ⌥Return opens the editor for both.
 struct DayTimelineKeyboard<TaskMenu: View>: ViewModifier {
-    let day: DayTimeline
     let model: DayTimelineModel
     let actions: DayTimelineActions<TaskMenu>
     let edit: (TaskItem) -> Void
@@ -479,7 +498,10 @@ struct DayTimelineKeyboard<TaskMenu: View>: ViewModifier {
     }
 
     /// The tasks from the first without a time to the last of the day.
-    private var tasks: [TaskItem] { day.untimed + day.blocks.compactMap(\.task) }
+    private var tasks: [TaskItem] {
+        guard let day = model.currentDay else { return [] }
+        return day.untimed + day.blocks.compactMap(\.task)
+    }
 
     private var selected: TaskItem? {
         let selection = actions.selection.wrappedValue

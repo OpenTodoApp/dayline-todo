@@ -35,12 +35,22 @@ Se essas notificações estiverem desativadas para o Dayline nos ajustes do sist
 
 Você também pode configurar esses lembretes no Mac. Eles disparam no seu iPhone.
 
+## Lembretes de vários servidores
+
+Se você usa vários servidores, os lembretes em um horário, inclusive os adiados, podem vir de todos eles, não só do selecionado.
+
+- O servidor selecionado é sincronizado como sempre. Para os lembretes, o Dayline sincroniza os outros quando você o abre e quando o sistema permite que ele atualize em segundo plano, mas não o tempo todo. Nesse momento, as alterações pendentes desses servidores também podem ser enviadas. Isso vale só para contas sem criptografia com a sessão ainda iniciada.
+- Quando você abre um lembrete, o Dayline muda para o servidor dele. Um trabalho não salvo pode impedir isso, e uma conta criptografada precisa ser desbloqueada antes de a tarefa abrir. **Concluir** e adiar funcionam sem trocar de servidor.
+- O sistema guarda no máximo 64 notificações agendadas para o Dayline. Os lembretes de todos os servidores, inclusive os adiados, compartilham esse limite. Os mais distantes entram quando há espaço.
+- As notificações sobre tarefas compartilhadas, os lembretes em um local e o número no ícone do app vêm só do servidor selecionado.
+
 ## Contas criptografadas
 
 Se a sua conta usa criptografia de ponta a ponta, desbloqueie-a sempre que abrir o Dayline. Depois disso, você recebe lembretes, pode adiá-los e vê o número no ícone do app. Algumas coisas são diferentes:
 
 - As notificações nunca mostram título, projeto, data de vencimento, comentário ou nome, mesmo com **Mostrar títulos das tarefas** ativado. Um lembrete mostra só o próprio horário.
 - Até você desbloquear a conta, nenhum lembrete novo é programado e o ícone do app não mostra número. Os lembretes já programados ainda podem chegar, mesmo que você já tenha concluído a tarefa em outro dispositivo. **Concluir** em uma notificação não muda nada até você desbloquear a conta.
+- Enquanto outro servidor está selecionado, a sua conta criptografada continua bloqueada. Os lembretes agendados após um desbloqueio anterior ainda podem chegar, sem detalhes da tarefa. Eles podem permanecer até você desbloquear a conta de novo e o Dayline verificá-los.
 - Nas tarefas de projetos compartilhados, a notificação não oferece **Concluir**, porque o Dayline pergunta antes de enviar algo aos membros. Conclua essas tarefas no app.
 - Você pode alterar datas e prazos no Dayline. Os lembretes que dependem deles mudam junto.
 - Os lembretes em um local não disparam, mesmo que uma tarefa tenha um. Caso contrário, o sistema guardaria as coordenadas dos seus locais.

@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Testing
 import OpenTodoFeatures
 import OpenTodoFixtures
@@ -8,7 +9,7 @@ import OpenTodoRepository
 /// Issue #188: Upcoming's planned part (``UpcomingModel/planned``): the tasks planned by a
 /// time sector and no date, under upstream's groups, with the account's week start, and
 /// Do today with undo.
-@Suite("Upcoming: planned by time sector")
+@Suite("Upcoming: planned by time sector", .timeLimit(.minutes(2)))
 @MainActor
 struct UpcomingPlannedTests {
     /// Wednesday 11 March 2026 (ISO week 11).
@@ -36,13 +37,24 @@ struct UpcomingPlannedTests {
         return (lists, repository, run)
     }
 
+    /// `true` once `condition` holds: checked now and after each change of the models it reads.
+    /// `false` only when the test is cancelled, by the suite's time limit if the change never
+    /// comes.
+    ///
+    /// Unlike `eventually` it has no deadline of its own: wall time also passes while the main
+    /// actor is busy with other tests and the models have no turn (CI, 2026-12-24).
+    private func observed(_ condition: @escaping @MainActor () -> Bool) async -> Bool {
+        for await _ in Observations({ @MainActor in condition() }) where condition() { return true }
+        return false
+    }
+
     @Test("The sample: This week and This month; the carried-over task with a deadline stays on its deadline day")
     func sample() async {
         let (lists, run) = makeLists(makeRepository())
         defer { run.cancel() }
         let upcoming = lists.upcoming
         // Wait for both observations: the planned part and the dated days.
-        #expect(await eventually {
+        #expect(await observed {
             !upcoming.planned.isEmpty && upcoming.sections.contains { $0.day == today.adding(days: 14) }
         })
         #expect(upcoming.planned.map(\.group) == [.thisWeek, .thisMonth])
@@ -74,7 +86,7 @@ struct UpcomingPlannedTests {
         ])
         defer { run.cancel() }
         let upcoming = lists.upcoming
-        #expect(await eventually { upcoming.phase == .content && upcoming.planned.count == 8 })
+        #expect(await observed { upcoming.phase == .content && upcoming.planned.count == 8 })
         #expect(upcoming.days.isEmpty)
         #expect(
             upcoming.planned.map(\.group) == [
@@ -97,11 +109,11 @@ struct UpcomingPlannedTests {
             now: sunday, weekStart: .monday)
         defer { run.cancel() }
         let upcoming = lists.upcoming
-        #expect(await eventually { upcoming.planned.map(\.group) == [.thisWeek, .nextWeek] })
+        #expect(await observed { upcoming.planned.map(\.group) == [.thisWeek, .nextWeek] })
         #expect(upcoming.firstWeekday == 2)
 
         await repository.setWeekStart(.sunday)
-        #expect(await eventually { upcoming.planned.map(\.group) == [.carriedOver, .thisWeek] })
+        #expect(await observed { upcoming.planned.map(\.group) == [.carriedOver, .thisWeek] })
         #expect(upcoming.weekStart == .sunday && upcoming.firstWeekday == 1)
         #expect(upcoming.planned.map { $0.tasks.map(\.id.rawValue) } == [["w11"], ["w12"]])
     }
@@ -120,11 +132,12 @@ struct UpcomingPlannedTests {
         let upcoming = lists.upcoming
         // The planned part and the dated sections arrive from separate observations: wait
         // until both are in (on a loaded CI machine the sections came a moment later).
-        try #require(await eventually {
+        try #require(await observed {
             upcoming.planned.count == 1 && upcoming.sections.first?.tasks.map(\.id.rawValue) == ["dated"]
         })
-        #expect(upcoming.planned[0].tasks.map(\.id.rawValue) == ["available"])
-        #expect(upcoming.planned[0].waiting.map(\.id.rawValue) == ["someday", "deferred"])
+        let thisWeek = try #require(upcoming.planned.first)
+        #expect(thisWeek.tasks.map(\.id.rawValue) == ["available"])
+        #expect(thisWeek.waiting.map(\.id.rawValue) == ["someday", "deferred"])
         #expect(upcoming.sections.first?.tasks.map(\.id.rawValue) == ["dated"])
         #expect(upcoming.tasks.map(\.id.rawValue) == ["dated", "available", "someday", "deferred"])
     }
@@ -139,7 +152,7 @@ struct UpcomingPlannedTests {
             break
         }
         #expect(offers == false)
-        #expect(await eventually { lists.upcoming.planned.map(\.group) == [.thisWeek] })
+        #expect(await observed { lists.upcoming.planned.map(\.group) == [.thisWeek] })
     }
 
     @Test("Do today: due today, the sector cleared in the same change; Undo puts it back in its group")
@@ -150,8 +163,8 @@ struct UpcomingPlannedTests {
         ])
         defer { run.cancel() }
         let upcoming = lists.upcoming
-        #expect(await eventually { upcoming.planned.map(\.group) == [.thisWeek, .nextWeek] })
-        let garage = try #require(upcoming.planned[0].tasks.first)
+        try #require(await observed { upcoming.planned.map(\.group) == [.thisWeek, .nextWeek] })
+        let garage = try #require(upcoming.planned.first?.tasks.first)
 
         #expect(await upcoming.doToday(garage))
         let done = try #require(await repository.taskSnapshot("garage"))
@@ -159,10 +172,10 @@ struct UpcomingPlannedTests {
         #expect(done.sector == nil)
         #expect(done.deadline == today.adding(days: -1), "The deadline stays")
         #expect(lists.undo.toast?.action == .dueChanged)
-        #expect(await eventually { upcoming.planned.map(\.group) == [.nextWeek] })
+        #expect(await observed { upcoming.planned.map(\.group) == [.nextWeek] })
 
         await lists.undo.undo()
-        #expect(await eventually { upcoming.planned.map(\.group) == [.thisWeek, .nextWeek] })
+        #expect(await observed { upcoming.planned.map(\.group) == [.thisWeek, .nextWeek] })
         let restored = try #require(await repository.taskSnapshot("garage"))
         #expect(restored.due == nil && restored.sector?.wireValue == "2026-W11")
     }

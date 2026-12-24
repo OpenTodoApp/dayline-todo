@@ -35,12 +35,22 @@ If these notifications are turned off for Dayline in the system settings, the sw
 
 You can set up these reminders on the Mac as well. They go off on your iPhone.
 
+## Reminders from several servers
+
+If you use several servers, timed reminders and snoozes can come from all of them, not only from the selected one.
+
+- The selected server syncs as usual. For reminders, Dayline syncs the others when you open it and when the system lets it refresh in the background, but not continuously. This can also send changes waiting there. It covers only accounts without encryption where you're still signed in.
+- When you open a reminder, Dayline switches to its server. Unsaved work can prevent that, and an encrypted account has to be unlocked before the task opens. **Complete** and snoozing work without switching servers.
+- The system keeps at most 64 scheduled notifications for Dayline. Reminders and snoozes from all servers share them. Later reminders are added when there's room.
+- Notifications about shared tasks, reminders at a place and the number on the app icon come only from the selected server.
+
 ## Encrypted accounts
 
 If your account uses end-to-end encryption, unlock it each time you start Dayline. You then get reminders, can snooze them and see the number on the app icon. Some things are different:
 
 - Notifications never show a title, project, due date, comment or name, even if **Show task titles** is on. A reminder shows only its own time.
 - Until you unlock the account, no new reminders are scheduled and the app icon shows no number. Reminders scheduled earlier can still arrive, even if you've completed the task on another device since. **Complete** in a notification changes nothing until you've unlocked the account.
+- While another server is selected, your encrypted account stays locked. Reminders scheduled after an earlier unlock can still arrive, without task details. They can remain until you unlock the account again and Dayline has checked them.
 - For tasks in shared projects, notifications have no **Complete** button, because Dayline asks you before it sends anything to the members. Complete these tasks in the app.
 - You can change dates and deadlines in Dayline. The reminders that depend on them move along.
 - Reminders at a place don't go off, even if a task has one. The system would otherwise store the coordinates of your places.

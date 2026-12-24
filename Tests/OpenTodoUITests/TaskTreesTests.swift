@@ -41,9 +41,16 @@ final class TaskTreesTests: XCTestCase {
             XCTAssertTrue(app.buttons["parent-offer-keep-open"].firstMatch.exists, "Keep Open is offered too")
             XCTAssertTrue(parent.exists, "The parent is not completed by itself")
         }
+        // The offer slides up from behind the tab bar. A tap on a position read on the way
+        // misses Complete, and the offer and the parent stay.
+        guard waitForStableControl(complete, "Complete settles in the parent offer", in: app) else { return }
         complete.tap()
-        XCTAssertTrue(parent.waitForNonExistence(timeout: 5), "Complete completes the parent: it leaves Home")
-        XCTAssertTrue(complete.waitForNonExistence(timeout: 5), "The offer goes away")
+        waitForScreen("Complete completes the parent: it leaves Home", in: app, timeout: 5) { screen in
+            screen["project-more-menu"] != nil && screen["task-row-fixture-en-long-title"] == nil
+        }
+        waitForScreen("The offer goes away", in: app, timeout: 5) { screen in
+            screen["project-more-menu"] != nil && screen["parent-offer-complete"] == nil
+        }
     }
 
     @MainActor

@@ -14,9 +14,12 @@ import Testing
 /// starts two disposable OpenTodo servers from copies of one seeded database: the user ID and
 /// the seeded task ID are identical on both. No existing profile, login Keychain or real token
 /// is used.
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["DAYLINE_MULTI_SERVER_FIXTURE"] != nil))
+///
+/// Serialized: both tests write to the same two servers, and each compares their logs. What they
+/// check for an account that is not open (issue #60) is in `MultiServerClosedAccountTests.swift`.
+@Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["DAYLINE_MULTI_SERVER_FIXTURE"] != nil))
 struct MultiServerLoopbackTests {
-    private struct Fixture: Decodable, CustomReflectable {
+    struct Fixture: Decodable, CustomReflectable {
         struct Server: Decodable, CustomReflectable {
             let port: Int
             let token: String
@@ -24,6 +27,9 @@ struct MultiServerLoopbackTests {
             let renewalToken: String
             /// Reads the server's log beside Dayline; never given to Dayline.
             let auditToken: String
+            /// Dayline's sign-in in the test for issue #60, which revokes it on A.
+            let captureToken: String
+            let captureTokenID: String
             /// The owner's web session: only a session may revoke a token.
             let cookie: String
 
@@ -39,16 +45,29 @@ struct MultiServerLoopbackTests {
         let piece: String?
         let longRoot: String?
         let longPiece: String?
+        /// A's second workspace, beside its default one. The test for issue #60 deletes it.
+        let workspace: String
+        /// Another user's project on A that Dayline's user may edit, and the web session of its
+        /// owner, who ends that in the same test.
+        let sharedProject: String
+        let peerCookie: String
         let title: String
         let a: Server
         let b: Server
 
         var customMirror: Mirror { Mirror(self, children: [:]) }
+
+        /// The launcher's file. A test that passed writes its result next to it.
+        static func load() throws -> (fixture: Fixture, file: URL) {
+            let path = try #require(ProcessInfo.processInfo.environment["DAYLINE_MULTI_SERVER_FIXTURE"])
+            let file = URL(fileURLWithPath: path)
+            return (try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: file)), file)
+        }
     }
 
     /// Everything Dayline sends. Each server can be cut off on its own. A request to any other
     /// address, or with a credential of the other server, is counted and never sent.
-    private final class LoopbackTransport: HTTPTransport, CustomReflectable {
+    final class LoopbackTransport: HTTPTransport, CustomReflectable {
         private struct State: Sendable {
             var offline: Set<Int> = []
             var refused: [Int: Int] = [:]
@@ -61,11 +80,14 @@ struct MultiServerLoopbackTests {
         private let allowed: [Int: Set<String>]
         private let state = Mutex(State())
 
-        init(_ network: any HTTPTransport, servers: [Fixture.Server]) {
+        init(
+            _ network: any HTTPTransport, servers: [Fixture.Server],
+            tokens: (Fixture.Server) -> [String] = { [$0.token, $0.renewalToken] }
+        ) {
             self.network = network
             allowed = Dictionary(
                 uniqueKeysWithValues: servers.map { server in
-                    (server.port, Set([server.token, server.renewalToken].map { "Bearer " + $0 }))
+                    (server.port, Set(tokens(server).map { "Bearer " + $0 }))
                 })
         }
 
@@ -109,7 +131,7 @@ struct MultiServerLoopbackTests {
 
     /// One account's own SQLite store and repository. Automatic sync is off and no sync
     /// triggers are attached: only the test sends.
-    private struct Opened {
+    fileprivate struct Opened {
         let store: SQLiteLocalStore
         let repository: LiveRepository
 
@@ -135,7 +157,7 @@ struct MultiServerLoopbackTests {
 
     /// What outlives a relaunch: the files in `directory`, and the credentials, which a real
     /// launch finds in the Keychain.
-    private struct Profile {
+    struct Profile {
         let directory: URL
         let credentials = InMemoryCredentialStore()
         let network: LoopbackTransport
@@ -151,7 +173,7 @@ struct MultiServerLoopbackTests {
         }
 
         /// Selects the account and opens its database with its own client.
-        func open(_ id: AccountID, in manager: AccountManager) throws -> Opened {
+        fileprivate func open(_ id: AccountID, in manager: AccountManager) throws -> Opened {
             let selected = try manager.select(id)
             try #require(selected.problem == nil && manager.currentAccount?.id == id)
             let user = try #require(selected.account.account.userID)
@@ -165,7 +187,7 @@ struct MultiServerLoopbackTests {
     }
 
     /// The sign-in the app runs: probe, then the token check with `GET /api/v1/me`.
-    private func signIn(
+    func signIn(
         _ server: Fixture.Server, token: String, user: String, over network: any HTTPTransport
     ) async throws -> SignInResult {
         let presenter = ScriptedPresenter()
@@ -185,7 +207,7 @@ struct MultiServerLoopbackTests {
     }
 
     /// A client of the test itself, beside Dayline's transport and accounts.
-    private func auditor(_ server: Fixture.Server, over network: any HTTPTransport) throws -> OpenTodoClient {
+    func auditor(_ server: Fixture.Server, over network: any HTTPTransport) throws -> OpenTodoClient {
         let url = try #require(URL(string: server.base))
         return OpenTodoClient(
             server: try #require(ServerConfiguration(baseURL: url)), transport: network,
@@ -193,7 +215,7 @@ struct MultiServerLoopbackTests {
     }
 
     /// Every page of the server's raw log.
-    private func log(_ auditor: OpenTodoClient) async throws -> [SyncOp] {
+    func log(_ auditor: OpenTodoClient) async throws -> [SyncOp] {
         let device = UUID().uuidString
         var cursor: Int64 = 0
         var ops: [SyncOp] = []
@@ -218,11 +240,33 @@ struct MultiServerLoopbackTests {
         for title in titles { try #require(!text.contains(title)) }
     }
 
-    private func revoke(_ server: Fixture.Server, over network: any HTTPTransport) async throws {
-        let url = try #require(URL(string: server.base + "/api/v1/tokens/" + server.tokenID))
-        let response = try await network.send(
-            HTTPRequest(method: .delete, url: url, headers: ["Cookie": server.cookie, "Origin": server.base]))
+    func revoke(_ tokenID: String, of server: Fixture.Server, over network: any HTTPTransport) async throws {
+        try await delete("tokens/" + tokenID, of: server, over: network)
+    }
+
+    /// As the web app does it, in the session of `cookie`: the owner's, unless another is given.
+    func delete(
+        _ path: String, of server: Fixture.Server, as cookie: String? = nil, over network: any HTTPTransport
+    ) async throws {
+        let url = try #require(URL(string: server.base + "/api/v1/" + path))
+        let headers: HTTPHeaders = ["Cookie": cookie ?? server.cookie, "Origin": server.base]
+        let response = try await network.send(HTTPRequest(method: .delete, url: url, headers: headers))
         try #require((200..<300).contains(response.statusCode))
+    }
+
+    /// A new workspace of the owner, as the web app makes it.
+    func addWorkspace(
+        _ name: String, to server: Fixture.Server, over network: any HTTPTransport
+    ) async throws -> WorkspaceID {
+        struct Created: Decodable { let id: String }
+        let url = try #require(URL(string: server.base + "/api/v1/workspaces"))
+        let headers: HTTPHeaders = [
+            "Cookie": server.cookie, "Origin": server.base, "Content-Type": "application/json",
+        ]
+        let body = try JSONEncoder().encode(["name": name])
+        let response = try await network.send(HTTPRequest(method: .post, url: url, headers: headers, body: body))
+        try #require(response.statusCode == 201)
+        return WorkspaceID(try JSONDecoder().decode(Created.self, from: response.body).id)
     }
 
     /// Two independent installations signed in to A. Only the phone loses connectivity.
@@ -396,9 +440,7 @@ struct MultiServerLoopbackTests {
 
     @Test("Two accounts with identical IDs keep their queues, writes and credentials on their own server")
     func isolation() async throws {
-        let path = try #require(ProcessInfo.processInfo.environment["DAYLINE_MULTI_SERVER_FIXTURE"])
-        let file = URL(fileURLWithPath: path)
-        let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: file))
+        let (fixture, file) = try Fixture.load()
         let (serverA, serverB) = (fixture.a, fixture.b)
         try #require(serverA.port != serverB.port)
         let direct = URLSessionTransport(timeout: 10) { $0.connectionProxyDictionary = [:] }
@@ -527,7 +569,7 @@ struct MultiServerLoopbackTests {
         try await openB.rename(seeded, to: namesB.last, command: last)
         let lastA = try await openA.queue()
         let lastB = try await openB.queue()
-        try await revoke(serverA, over: direct)
+        try await revoke(serverA.tokenID, of: serverA, over: direct)
         network.connect(serverA)
         network.connect(serverB)
         let rejected = await openA.sync()

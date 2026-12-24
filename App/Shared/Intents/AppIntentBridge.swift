@@ -30,6 +30,9 @@ final class AppIntentBridge {
     private(set) var openRequests = PendingOpenRequests()
     /// The account's sync triggers (`AppAccounts.connect()`); `nil` on fixture data.
     @ObservationIgnored var sync: (any IntentSync)?
+    /// Sends what was stored for an account that is not open (`AppAccounts.connect()`, issue #60);
+    /// `nil` on fixture data. It checks that account and its repository itself.
+    @ObservationIgnored var sendInactive: (@MainActor (IntentTarget) async -> Void)?
     #if os(iOS)
     @ObservationIgnored var backgroundTime = AppBackgroundSync.backgroundTime(named: "Sync after Shortcut")
     @ObservationIgnored private weak var live: LiveRepository?
@@ -79,13 +82,28 @@ final class AppIntentBridge {
         openRequests.take(for: owner)
     }
 
-    /// ``syncAfterWrite()`` after an intent wrote to `target`, only while `bridge` still has
-    /// it open (issue #60). When another account opened during the write, that one has
-    /// nothing new to send, and its sync must not be stopped when the grant expires. The
-    /// change stays queued in its own account and is sent when that opens again.
+    /// Sends what an intent or the share sheet stored in `target`, with background time on
+    /// iPhone (issue #60): the open account with its own sync, any other one with the engine of
+    /// the repository that took the change (``AccountSession/sendInactiveCapture(_:)``), whether
+    /// reminders are on or not. Returns at once.
+    ///
+    /// The open account's sync is not asked for another one's change, and is not stopped when
+    /// that one's grant expires. When accounts were switched during the write, nothing is sent
+    /// here: the change stays in its own account's outbox, which the app sends with the next
+    /// refresh of the accounts that are not open.
     func syncAfterWrite(to target: IntentTarget, in bridge: QuickAddIntentBridge = .shared) {
-        guard target.isSame(as: bridge.intentTarget) else { return }
-        syncAfterWrite()
+        guard !target.isSame(as: bridge.intentTarget) else { return syncAfterWrite() }
+        guard let sendInactive else { return }
+        #if os(iOS)
+        let live = target.repository.unscoped as? LiveRepository
+        let flush = BackgroundFlush(
+            system: backgroundTime, mayRun: { true }, hasPendingChanges: { true },
+            flush: { await sendInactive(target) },
+            cancel: { await live?.syncEngine.cancelScheduledRuns() })
+        flush.start()
+        #else
+        Task { await sendInactive(target) }
+        #endif
     }
 
     /// Sends the account's changes now, with background time on iPhone, after an intent

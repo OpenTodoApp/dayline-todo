@@ -73,7 +73,7 @@ public struct BackgroundSyncRequests: Sendable {
 ///   no request leaves the device; the next background run brings the server's changes.
 /// - One flush at a time: going to the background again while one runs starts nothing.
 /// - Nothing is asked of the system while ``mayRun`` says no (signed out, "Sign in again"
-///   pending).
+///   pending, and no other account that could send).
 /// - The background time is ended exactly once: when the flush is done, or at once when
 ///   the system says the time is up; then the flush is cancelled and `cancel` stops what
 ///   the sync engine has scheduled. An exchange on the wire finishes or is dropped; each
@@ -149,7 +149,9 @@ public final class BackgroundFlush {
     /// The flush for a live account session: `before` (the extensions' queue), then, only
     /// when the account's outbox holds something to send, a sync run through the session's
     /// ``SyncScheduler``; only while an account is open and needs no new sign-in
-    /// (``BackgroundSyncGate``).
+    /// (``BackgroundSyncGate``). The accounts that are not open send what waits in their own
+    /// outboxes at the same time (issue #60, ``AccountSession/sendInactiveChanges()``), also
+    /// while the open one can't, and whether reminders are on or not.
     ///
     /// - Parameter hasPendingChanges: by default the open ``LiveRepository``'s
     ///   ``LiveRepository/hasChangesToSend()`` (`false` for any other repository).
@@ -159,9 +161,10 @@ public final class BackgroundFlush {
         hasPendingChanges: (@MainActor @Sendable () async -> Bool)? = nil
     ) {
         self.system = system
-        mayRun = {
+        let mayRunOpen: @MainActor @Sendable () -> Bool = {
             BackgroundSyncGate.mayRun(isAttached: session.sync.isAttached, status: session.account?.status)
         }
+        mayRun = { mayRunOpen() || session.maySendInactiveChanges }
         prepare = before
         makeRun = {
             let account = session.account?.id
@@ -169,13 +172,19 @@ public final class BackgroundFlush {
             let pending = hasPendingChanges ?? { await live?.hasChangesToSend() ?? false }
             return Run(
                 sendIfNeeded: {
-                    guard session.account?.id == account, (session.repository as? LiveRepository) === live,
-                        await pending(), !Task.isCancelled, session.account?.id == account,
-                        (session.repository as? LiveRepository) === live
-                    else { return }
-                    await session.sync.refresh(manual: false)
+                    async let others: Void = session.sendInactiveChanges()
+                    if mayRunOpen(), session.account?.id == account,
+                        (session.repository as? LiveRepository) === live, await pending(), !Task.isCancelled,
+                        session.account?.id == account, (session.repository as? LiveRepository) === live
+                    {
+                        await session.sync.refresh(manual: false)
+                    }
+                    await others
                 },
-                cancel: { await live?.syncEngine.cancelScheduledRuns() })
+                cancel: {
+                    await live?.syncEngine.cancelScheduledRuns()
+                    await session.cancelInactiveScheduledRuns()
+                })
         }
     }
 

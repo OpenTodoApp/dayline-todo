@@ -100,6 +100,61 @@ struct WidgetWithheldTests {
         try container.enqueue(command, refusesWithheld: true)
         #expect(container.queuedCommands() == [command])
     }
+
+    @Test("An account that turns out to be encrypted leaves the folder at once, and nothing brings its list back")
+    func withholdAccount() throws {
+        let folder = TemporaryContainer()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        #expect(try !container.withhold("account-1"), "Nothing was ever written")
+        #expect(!FileManager.default.fileExists(atPath: container.url.path))
+
+        let list = todayState(items: [item("t1")])
+        try container.writeState(list)
+        let draft = SharedTaskDraft(title: "Invented title", notes: nil)
+        guard case let .queued(waiting) = try container.queueSharedTask(draft, at: referenceNow) else {
+            Issue.record("Not queued")
+            return
+        }
+        // Another account's list is not touched, and it is still saved for.
+        #expect(try !container.withhold("account-2"))
+        #expect(container.readState() == list)
+        #expect(container.shareDestination() == .inbox(SharedAccount(id: "account-1")))
+
+        #expect(try container.withhold("account-1"))
+        #expect(try !container.withhold("account-1"), "No second reload")
+        #expect(container.shareDestination() == .appOnly)
+        #expect(throws: SharedContainerError.contentWithheld) { try container.writeState(list) }
+        #expect(container.readState() == .withholding(SharedWithheldAccount(id: "account-1")))
+        #expect(container.queuedCommands() == [waiting], "What waits stays")
+
+        // Its number and another account's list can still take the place.
+        try container.writeState(counting(3))
+        try container.writeState(todayState(account: "account-2", items: []))
+        #expect(container.shareDestination() == .inbox(SharedAccount(id: "account-2")))
+    }
+
+    @Test("A share checked before the account was withheld is refused also when another state followed")
+    func refusedAfterAnotherState() throws {
+        let folder = TemporaryContainer()
+        defer { folder.cleanUp() }
+        let container = folder.container
+        let command = ExtensionCommand(
+            id: "share-1", accountID: "account-1",
+            action: .create(taskID: "task-1", title: "Invented title", notes: nil), issuedAt: referenceNow,
+            source: .share)
+        for next in [SharedTodayState.signedOut, todayState(account: "account-2", items: [])] {
+            try container.writeState(todayState(items: []))
+            try container.withhold("account-1")
+            // The app closes the account, or another one opens.
+            try container.writeState(next)
+            #expect(throws: SharedContainerError.accountSignedOut) {
+                try container.enqueue(command, refusesWithheld: true)
+            }
+            #expect(container.queuedCommands().isEmpty)
+            try container.writeState(.signedOut)
+        }
+    }
 }
 
 private let dayEnd = referenceNow.addingTimeInterval(3_600)

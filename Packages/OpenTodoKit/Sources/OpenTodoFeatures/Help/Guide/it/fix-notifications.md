@@ -15,7 +15,7 @@ Apri la campanella e scegli **Non letta**. Scegli **Segna tutte come lette** per
 3. Controlla se una modalità Full immersion le nasconde.
 4. Apri Dayline una volta, così che possa sincronizzarsi.
 
-Dayline programma su questo dispositivo i promemoria dei prossimi sette giorni. Se non lo apri da molto tempo, i promemoria più recenti potrebbero mancare.
+Dayline programma su questo dispositivo i promemoria dei prossimi sette giorni. Se non lo apri da molto tempo, i promemoria più recenti potrebbero mancare. Se mancano solo i promemoria di un altro server, selezionalo perché si sincronizzi. Se richiesto, accedi di nuovo o sblocca l’account.
 
 ## Un promemoria è arrivato in ritardo o su un solo dispositivo
 

@@ -74,6 +74,26 @@ package struct ServerListSnapshot: Sendable {
         }
     }
 
+    /// Whether the outbox of the file holds a change to send. For an account that is not open, so
+    /// that one with nothing to send is not opened for it. The connection is read-only and closed
+    /// before this returns, and nothing is migrated: any schema has the outbox.
+    ///
+    /// - Returns: `false` also when the file is missing, cannot be read, records another user or
+    ///   belongs to an encrypted account.
+    package static func hasSendableOps(fileURL: URL, userID: String) async -> Bool {
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return false }
+        var configuration = SQLiteLocalStore.configuration(restricted: true)
+        configuration.readonly = true
+        configuration.label = "ServerOutboxCheck"
+        guard let queue = try? DatabaseQueue(path: fileURL.path, configuration: configuration) else { return false }
+        defer { try? queue.close() }
+        let found = try? await queue.read { db in
+            try checkAccount(db, userID: userID)
+            return try !SQLiteQueries.pendingOps(db, filter: .sendable, limit: 1).isEmpty
+        }
+        return found ?? false
+    }
+
     // MARK: - Checks
 
     /// Exactly this version's schema (a newer index-only migration is no difference): an

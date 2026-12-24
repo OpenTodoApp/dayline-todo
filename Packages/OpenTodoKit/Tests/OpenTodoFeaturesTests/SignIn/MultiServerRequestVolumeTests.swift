@@ -265,6 +265,147 @@ struct MultiServerRequestVolumeTests {
 
     // MARK: - Tests
 
+    @Test("Planning is local and each requested reminder refresh checks only the inactive server")
+    func connectedReminderVolume() async throws {
+        defer { accounts.cleanUp() }
+        let (session, a, b) = try await two()
+        #expect(Set(await session.connectedReminderSources().keys) == [a])
+        #expect(try servers.take().isEmpty)
+        await session.refreshConnectedReminders()
+        #expect(try servers.take() == [Self.a: .opening()], "The first one of its engine also checks the version")
+        await session.refreshConnectedReminders()
+        #expect(try servers.take() == [Self.a: .exchange()])
+        #expect(session.account?.id == b)
+        #expect(opened.accounts == [a, b, a])
+    }
+
+    /// A task from Siri in the only Inbox of `account`, which is not open.
+    private func capture(_ title: String, on account: AccountID, in session: AccountSession) async throws
+        -> IntentTarget
+    {
+        let open = IntentTarget(repository: try live(session), owner: .account(try #require(session.account?.id)))
+        let inbox = IntentInbox(id: WorkspaceRef(nil, owner: .account(account)), workspace: nil)
+        return try await session.store(TaskDraft(title: title), in: inbox, for: open) { true }.target
+    }
+
+    private func reminders(_ enabled: Bool) -> ReminderSettingsModel {
+        ReminderSettingsModel(
+            store: InMemoryReminderPreferencesStore(ReminderPreferences(isEnabled: enabled)),
+            center: FakeNotificationCenter())
+    }
+
+    @Test("A captured task goes to its own server at once, also without reminders, sent by its own repository only")
+    func inactiveCapture() async throws {
+        defer { accounts.cleanUp() }
+        let (session, a, b) = try await two()
+        let stored = try await capture("Alpha said", on: a, in: session)
+        #expect(try servers.take().isEmpty)
+
+        // Another repository of the same account, or the same one for another account, sends nothing.
+        await session.sendInactiveCapture(
+            IntentTarget(repository: FixtureRepository(projects: [], tasks: []), owner: .account(a)))
+        await session.sendInactiveCapture(IntentTarget(repository: stored.repository, owner: .account(b)))
+        #expect(try servers.take().isEmpty)
+
+        await session.sendInactiveCapture(stored)
+        #expect(try servers.take() == [Self.a: .opening("Alpha said")])
+        await session.sendInactiveCapture(try await capture("Alpha again", on: a, in: session))
+        #expect(try servers.take() == [Self.a: .exchange("Alpha again")])
+        #expect(session.account?.id == b)
+
+        // Its account opened meanwhile: that one sends it, and the late call does nothing.
+        let late = try await capture("Alpha late", on: a, in: session)
+        try await open(a, in: session)
+        #expect(try servers.take() == [Self.a: .opening("Alpha late")])
+        await session.sendInactiveCapture(late)
+        #expect(try servers.take().isEmpty)
+    }
+
+    @Test("Without reminders only an account with something to send is opened, and it sends each change once")
+    func inactiveChanges() async throws {
+        defer { accounts.cleanUp() }
+        let (session, a, b) = try await two()
+        await session.refreshInactiveAccounts(for: reminders(false))
+        #expect(try servers.take().isEmpty)
+        #expect(opened.accounts == [a, b], "Nothing to send: not opened")
+
+        // Left in A's outbox when the user switched away.
+        try await open(a, in: session)
+        try await create("Alpha queued", in: live(session))
+        try await open(b, in: session)
+        _ = try servers.take()
+        await session.refreshInactiveAccounts(for: reminders(false))
+        #expect(try servers.take() == [Self.a: .opening("Alpha queued")])
+        await session.refreshInactiveAccounts(for: reminders(false))
+        #expect(try servers.take().isEmpty)
+        // With reminders every account is asked for what changed on its server.
+        await session.refreshInactiveAccounts(for: reminders(true))
+        #expect(try servers.take() == [Self.a: .exchange()])
+    }
+
+    @Test("On the way to the background a closed account's outbox is sent, also while the open one can't")
+    func backgroundFlush() async throws {
+        defer { accounts.cleanUp() }
+        let (session, a, _) = try await two()
+        let time = BackgroundSyncTests.BackgroundTime()
+        let flush = BackgroundFlush(system: time.system, session: session)
+        #expect(flush.start())
+        await flush.waitUntilDone()
+        #expect(try servers.take().isEmpty)
+
+        _ = try await capture("Alpha said", on: a, in: session)
+        #expect(flush.start())
+        await flush.waitUntilDone()
+        #expect(try servers.take() == [Self.a: .opening("Alpha said")])
+        #expect(time.begun == time.ended)
+
+        session.gate.requestSignOut(unsentChangeCount: 0)
+        session.gate.confirmSignOut()
+        try #require(await eventually { !session.isInTransition && session.account == nil })
+        let inbox = IntentInbox(id: WorkspaceRef(nil, owner: .account(a)), workspace: nil)
+        _ = try await session.store(TaskDraft(title: "Alpha alone"), in: inbox, for: nil) { true }
+        _ = try servers.take()
+        #expect(flush.start())
+        await flush.waitUntilDone()
+        #expect(try servers.take() == [Self.a: .opening("Alpha alone")], "The sign-out closed every connection")
+        #expect(session.account == nil)
+    }
+
+    @Test("An outbox is only read for the user it belongs to, and never without its file")
+    func outboxCheck() async throws {
+        defer { accounts.cleanUp() }
+        let (session, a, _) = try await two()
+        let file = try #require(accounts.manager().databaseURL(for: a))
+        #expect(await !LiveRepository.hasChangesToSend(at: file, user: "user-1"))
+        _ = try await capture("Alpha said", on: a, in: session)
+        #expect(await LiveRepository.hasChangesToSend(at: file, user: "user-1"))
+        #expect(await !LiveRepository.hasChangesToSend(at: file, user: "user-2"))
+        let missing = file.deletingLastPathComponent().appendingPathComponent("missing.sqlite")
+        #expect(await !LiveRepository.hasChangesToSend(at: missing, user: "user-1"))
+        #expect(!FileManager.default.fileExists(atPath: missing.path))
+    }
+
+    @Test(
+        "A different user or encryption on the inactive server stops its reminders before any exchange",
+        arguments: [
+            #"{"user":{"id":"other"},"encryption":{"enabled":false}}"#,
+            #"{"user":{"id":"user-1"},"encryption":{"enabled":true}}"#,
+        ])
+    func inactiveProfileChanged(_ answer: String) async throws {
+        defer { accounts.cleanUp() }
+        let (session, a, b) = try await two()
+        accounts.fixture.transport.on("/api/v1/me", Answer.json(200, answer))
+        await session.refreshConnectedReminders()
+        #expect(try servers.take() == [Self.a: Volume(profile: 1, version: 1)])
+        #expect(session.connectedReminderAccounts == [b])
+        #expect(await session.connectedReminderSources().isEmpty)
+        #expect(session.account?.id == b)
+        #expect(session.account?.status == .active)
+        #expect(session.enrolledAccounts.first(where: { $0.id == a })?.status != .active)
+        await session.refreshConnectedReminders()
+        #expect(try servers.take().isEmpty)
+    }
+
     @Test("Enrolling a second server adds no requests to a refresh, an edit burst or a poll on the first")
     func singleServerBaseline() async throws {
         defer { accounts.cleanUp() }

@@ -346,7 +346,11 @@ final class TaskDetailTests: XCTestCase {
         let radius = element("location-reminder-radius-value", in: app)
         XCTAssertTrue(wait(for: radius, valueContaining: "150"), "The Radius row reads the default radius")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "300")).firstMatch.tap()
-        XCTAssertTrue(wait(for: radius, valueContaining: "300"), "The Radius row reads the chosen preset")
+        // Read the screen itself: a predicate expectation describes the element after each miss,
+        // which once took the rest of its 12 s on a busy CI Mac, so it had read the value only once.
+        waitForScreen("The Radius row reads the chosen preset", in: app, timeout: 12) { screen in
+            (screen["location-reminder-radius-value"]?.value as? String)?.contains("300") == true
+        }
         save.tap()
         let added = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "When I arrive at Post office")).firstMatch

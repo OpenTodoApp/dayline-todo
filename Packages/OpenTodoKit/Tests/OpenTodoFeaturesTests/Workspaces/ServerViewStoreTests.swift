@@ -63,6 +63,119 @@ final class ServerViewStoreTests {
         #expect(opened().views.initialInbox(in: available, partial: false) == nil)
     }
 
+    @Test("A default whose account is gone or encrypted is lost, not Ask Every Time, until the user chooses")
+    func lostDefault() throws {
+        let encrypted = try Self.account("work", encrypted: true)
+        let unknown = try Self.account("work", encrypted: nil)
+        for accounts in [[home], [home, encrypted], [home, unknown], []] {
+            for choice in [nil, homeOne] {
+                let store = opened()
+                store.setCaptureDefault(workOne)
+                #expect(!store.lostCaptureDefault)
+                store.reconcile(accounts: accounts)
+                #expect(store.lostCaptureDefault)
+                #expect(store.views.captureDefault == nil)
+                #expect(ServerViewStore(fileURL: file).lostCaptureDefault, "stored before the next reconcile")
+                let text = try String(contentsOf: file, encoding: .utf8)
+                #expect(!text.contains("account:work") && !text.contains("one"))
+
+                // Nothing but the user's choice ends it, not even the account coming back.
+                let next = opened()
+                next.select(.all)
+                next.save(name: "Home", sources: [homeOne])
+                next.remove(try #require(next.views.selectedView?.id))
+                next.reconcile(accounts: accounts)
+                next.setCaptureDefault(workOne)
+                #expect(next.lostCaptureDefault, "a refused account is no choice")
+                next.reconcile(accounts: [home, work])
+                #expect(opened().lostCaptureDefault)
+
+                next.setCaptureDefault(choice)
+                #expect(!next.lostCaptureDefault)
+                #expect(next.views.captureDefault == choice)
+                let restored = opened()
+                #expect(!restored.lostCaptureDefault)
+                #expect(restored.views.captureDefault == choice)
+            }
+        }
+    }
+
+    @Test("Without a default, or while its account stays, nothing is lost")
+    func keptDefault() throws {
+        let store = opened()
+        store.save(name: "Both", sources: [homeOne, workOne])
+        store.reconcile(accounts: [home])
+        #expect(!store.lostCaptureDefault, "Ask Every Time can't be lost")
+
+        store.reconcile(accounts: [home, work])
+        store.setCaptureDefault(workOne)
+        store.reconcile(accounts: [work])
+        store.reconcile(accounts: [home, try Self.account("work", status: .tokenRejected)])
+        #expect(!store.lostCaptureDefault)
+        #expect(store.views.captureDefault == workOne)
+        store.setCaptureDefault(nil)
+        #expect(!store.lostCaptureDefault, "the user cleared it")
+        #expect(!(try String(contentsOf: file, encoding: .utf8)).contains("lostCaptureDefault"))
+    }
+
+    @Test("A removed workspace loses exactly its own default, and the lists keep the source")
+    func removedWorkspace() throws {
+        let store = opened()
+        store.workspaceWasRemoved(workOne)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        store.save(name: "Both", sources: [homeOne, workOne])
+        store.setCaptureDefault(workOne)
+        for other in [homeOne, homeNone, WorkspaceRef("two", owner: workOne.owner)] {
+            store.workspaceWasRemoved(other)
+        }
+        #expect(store.views.captureDefault == workOne)
+        #expect(!store.lostCaptureDefault)
+
+        store.workspaceWasRemoved(workOne)
+        let restored = opened()
+        #expect(restored.lostCaptureDefault)
+        #expect(restored.views.captureDefault == nil)
+        #expect(restored.views.selectedView?.sources == [homeOne, workOne])
+    }
+
+    @Test("A file of an earlier build keeps its default and has lost none")
+    func earlierFile() throws {
+        try write(
+            #"{"version":1,"views":{"saved":[],"selection":{"all":{}},"#
+                + #""captureDefault":{"owner":"account:work","value":"one"}}}"#)
+        let store = opened()
+        #expect(store.isAvailable)
+        #expect(store.views.captureDefault == workOne)
+        #expect(!store.lostCaptureDefault)
+        store.reconcile(accounts: [home])
+        #expect(ServerViewStore(fileURL: file).lostCaptureDefault)
+    }
+
+    @Test("The default and its loss are stored together or not at all")
+    func lossIsStoredWithTheDefault() throws {
+        opened().setCaptureDefault(workOne)
+        let data = try Data(contentsOf: file)
+        let store = opened()
+        // A folder in the file's place can neither be read nor replaced.
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.createDirectory(
+            at: file.appendingPathComponent("blocker"), withIntermediateDirectories: true)
+        store.reconcile(accounts: [home])
+        #expect(store.lostCaptureDefault)
+        #expect(!ServerViewStore(fileURL: file).isAvailable)
+
+        // The write never happened: the next launch finds the old default and loses it again.
+        try FileManager.default.removeItem(at: file)
+        try data.write(to: file)
+        #expect(ServerViewStore(fileURL: file).views.captureDefault == workOne)
+        #expect(opened([home]).lostCaptureDefault)
+
+        // Or the same store writes it with its next change.
+        try FileManager.default.removeItem(at: file)
+        store.reconcile(accounts: [home])
+        #expect(ServerViewStore(fileURL: file).lostCaptureDefault)
+    }
+
     private func resolved(_ store: ServerViewStore) -> [WorkspaceRef] {
         store.views.resolve(available: available, current: Set(available))
     }

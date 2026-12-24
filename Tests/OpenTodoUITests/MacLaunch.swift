@@ -155,37 +155,46 @@ extension XCTestCase {
         }
     }
 
-    /// The main window has a search field at its right edge. A central system
-    /// alert can cover every grip from 40% to 70% of the width, and the sidebar
-    /// button can consume the drag at 100 points. Try the remaining title area
-    /// on the left before the far edge beyond the search field.
-    /// Check the entire drag path in both directions, including when moving back.
+    /// Drags `window` up or down by its title bar until its top edge is at `target`.
+    ///
+    /// Before each attempt it reads where the title bar has room now (``MacTitleBar``): beside
+    /// the window's controls, which would keep the drag for themselves, and with the entire
+    /// path, also when moving back, beside the system's alerts. Without such a place nothing
+    /// is dragged and the test fails here.
     @MainActor
     func dragWindow(
         _ window: XCUIElement, toY target: CGFloat, in app: XCUIApplication,
         file: StaticString = #filePath, line: UInt = #line, reached: (CGRect) -> Bool
     ) {
         let initial = window.frame
-        let width = initial.width
-        let offsets: [CGFloat] =
-            window.elementType == .dialog
-            ? [100, width / 2, width - 30, 30]
-            : [100, width / 2, width * 0.6, width * 0.4, width * 0.7, 160, width * 0.25, width * 0.3, width - 18]
-        var attempted = false
-        var grips = offsets.filter { $0 > 0 && $0 < width }
+        // The borderless Quick Entry panel has no title bar. It moves by its background.
+        let isPanel = window.elementType == .dialog
+        var controls: [CGRect] = []
+        func grips(of frame: CGRect) -> [CGFloat] {
+            if isPanel { return [100, frame.width / 2, frame.width - 30, 30].filter { $0 > 0 && $0 < frame.width } }
+            // A title bar that can't be read is not an empty one: no grip then.
+            guard let found = titleBarControls(of: window) else { return [] }
+            controls = found
+            return MacTitleBar(window: frame, controls: found).grips(to: target, clearOf: systemAlertFrames())
+        }
+
+        var dragged: [CGFloat] = []
+        var tried: [CGFloat] = []
         var corrections = 2
-        while let x = grips.first {
-            grips.removeFirst()
+        while true {
             let frame = window.frame
             if reached(frame) { return }
-            let path = CGRect(
-                x: frame.minX + x - 5, y: min(frame.minY, target) + 5,
-                width: 10, height: abs(target - frame.minY) + 10)
+            guard tried.count < 9,
+                let x = grips(of: frame).first(where: { grip in !tried.contains { abs($0 - grip) < 8 } })
+            else { break }
+            tried.append(x)
+            let path = MacTitleBar.path(of: frame, at: x, to: target)
             guard !systemAlertFrames().contains(where: { $0.intersects(path) }) else { continue }
-            let start = window.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: 10))
+            let start = window.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: x, dy: MacTitleBar.gripDepth))
             let end = start.withOffset(CGVector(dx: 0, dy: target - frame.minY))
             print("Moving Dayline window from \(frame) to y=\(target) at offset \(x)")
-            attempted = true
+            dragged.append(x)
             start.click(forDuration: 0.2, thenDragTo: end)
             // A drag can stop a few points short, leaving the edge of Quick Entry
             // under the alert. Recheck the path before using a working grip again.
@@ -193,18 +202,55 @@ extension XCTestCase {
             if reached(moved) { return }
             if abs(moved.minY - target) < abs(frame.minY - target), corrections > 0 {
                 corrections -= 1
-                grips.insert(x, at: 0)
+                tried.removeLast()
             }
         }
-        guard attempted else {
-            XCTFail("No clear drag path from \(initial) to y=\(target)", file: file, line: line)
+        // Dayline's own controls only, so that a failure says what the grips were chosen from.
+        let taken = controls.map { "\(Int($0.minX - initial.minX))–\(Int($0.maxX - initial.minX))" }
+            .joined(separator: ", ")
+        guard !dragged.isEmpty else {
+            XCTFail(
+                "No clear drag path from \(initial) to y=\(target), title bar controls at \(taken)",
+                file: file, line: line)
             return
         }
         waitUntil(
-            "Dayline window at \(window.frame) reaches y=\(target) from \(initial)", in: app, file: file, line: line
+            "Dayline window at \(window.frame) reaches y=\(target) from \(initial), dragged at \(dragged), "
+                + "title bar controls at \(taken)",
+            in: app, file: file, line: line
         ) {
             reached(window.frame)
         }
+    }
+
+    /// The frames of everything in the title bar of `window` that takes a drag for itself: the
+    /// window's buttons, what is in its toolbar, and the dividers between its columns, which
+    /// go on through the title bar. The title itself is no control, and a list that scrolls
+    /// under the toolbar isn't in it. `nil` when it can't be read, or has not even the
+    /// window's buttons.
+    @MainActor
+    private func titleBarControls(of window: XCUIElement) -> [CGRect]? {
+        guard let tree = try? window.snapshot() else { return nil }
+        var controls = tree.children.filter { $0.elementType == .button }.map(\.frame)
+        var dividers: [CGRect] = []
+        var bottom = controls.map(\.maxY).max() ?? tree.frame.minY
+
+        var pending = tree.children.map { (node: $0, isInToolbar: false) }
+        while let (node, isInToolbar) = pending.popLast() {
+            let isToolbar = node.elementType == .toolbar
+            if isToolbar { bottom = max(bottom, node.frame.maxY) }
+            // A group only holds the control, with some space around it.
+            let isHolder = [.toolbar, .group, .other].contains(node.elementType) && !node.children.isEmpty
+            if isInToolbar, !isHolder { controls.append(node.frame) }
+            if node.elementType == .splitter, node.frame.height > node.frame.width { dividers.append(node.frame) }
+            pending.append(contentsOf: node.children.map { ($0, isInToolbar || isToolbar) })
+        }
+        for divider in dividers where divider.minY <= bottom + 1 {
+            let top = tree.frame.minY
+            controls.append(CGRect(x: divider.minX, y: top, width: divider.width, height: divider.maxY - top))
+        }
+        controls.removeAll(where: \.isEmpty)
+        return controls.isEmpty ? nil : controls
     }
 
     /// The alerts of the system on screen. Their process and frame are in the window list

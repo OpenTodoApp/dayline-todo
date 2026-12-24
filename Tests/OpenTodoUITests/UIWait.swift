@@ -55,9 +55,15 @@ extension XCTestCase {
         while !condition() {
             let elapsed = ProcessInfo.processInfo.systemUptime - start
             guard elapsed < timeout else {
-                attachScreen(of: app)
+                // The attachments belong to the failure itself: CI exports only those
+                // (scripts/ci/failure-report.sh), and one added to the test is left out.
+                let attachments = screenAttachments(of: app)
                 let timing = "\(attempts) checks in \(Int(elapsed)) s, budget \(Int(timeout)) s"
-                XCTFail("\(what()): \(timing)", file: file, line: line)
+                let location = XCTSourceCodeLocation(filePath: "\(file)", lineNumber: Int(line))
+                record(
+                    XCTIssue(
+                        type: .assertionFailure, compactDescription: "failed - \(what()): \(timing)",
+                        sourceCodeContext: XCTSourceCodeContext(location: location), attachments: attachments))
                 return false
             }
             attempts += 1
@@ -66,21 +72,29 @@ extension XCTestCase {
         return true
     }
 
-    /// Attaches what `app` shows: a screenshot and its element tree. On the Mac only the
-    /// element tree: a screenshot there is cut from the real desktop and can show other apps'
-    /// windows (docs/workflow.md, "macOS UI tests").
+    /// Attaches what `app` shows to the test (``screenAttachments(of:)``).
     @MainActor
     func attachScreen(of app: XCUIApplication) {
+        for attachment in screenAttachments(of: app) { add(attachment) }
+    }
+
+    /// What `app` shows: a screenshot and its element tree. On the Mac only the element tree:
+    /// a screenshot there is cut from the real desktop and can show other apps' windows
+    /// (docs/workflow.md, "macOS UI tests").
+    @MainActor
+    private func screenAttachments(of app: XCUIApplication) -> [XCTAttachment] {
+        var attachments: [XCTAttachment] = []
         #if !os(macOS)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Screen when the wait gave up"
         screenshot.lifetime = .keepAlways
-        add(screenshot)
+        attachments.append(screenshot)
         #endif
         let tree = XCTAttachment(string: app.debugDescription)
         tree.name = "Element tree when the wait gave up"
         tree.lifetime = .keepAlways
-        add(tree)
+        attachments.append(tree)
+        return attachments
     }
 }
 

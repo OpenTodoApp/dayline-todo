@@ -35,12 +35,22 @@ Staan deze meldingen voor Dayline uit in de systeeminstellingen, dan heeft de sc
 
 Je kunt deze herinneringen ook op de Mac instellen. Ze gaan af op je iPhone.
 
+## Herinneringen van meerdere servers
+
+Gebruik je meerdere servers, dan kunnen herinneringen op een tijdstip, ook uitgestelde, van allemaal komen en niet alleen van de geselecteerde.
+
+- De geselecteerde server synchroniseert zoals altijd. Voor herinneringen synchroniseert Dayline de andere wanneer je het opent en wanneer het systeem vernieuwen op de achtergrond toestaat, maar niet voortdurend. Daarbij kunnen ook wijzigingen worden verstuurd die daar nog wachten. Dit geldt alleen voor accounts zonder versleuteling waarbij je nog bent ingelogd.
+- Open je een herinnering, dan gaat Dayline naar de bijbehorende server. Niet-bewaard werk kan dat verhinderen, en een versleuteld account moet je ontgrendelen voordat de taak opent. **Voltooi** en uitstellen werken zonder van server te wisselen.
+- Het systeem bewaart maximaal 64 geplande meldingen voor Dayline. Herinneringen van alle servers, ook uitgestelde, delen die limiet. Latere herinneringen volgen zodra er plaats is.
+- Meldingen over gedeelde taken, herinneringen op een locatie en het getal op het appsymbool komen alleen van de geselecteerde server.
+
 ## Versleutelde accounts
 
 Gebruikt je account end-to-end-versleuteling, ontgrendel het dan elke keer dat je Dayline start. Daarna krijg je herinneringen, kun je ze uitstellen en zie je het getal op het appsymbool. Een paar dingen zijn anders:
 
 - Meldingen tonen nooit een titel, project, vervaldatum, reactie of naam, ook niet als **Toon taaktitels** aan staat. Een herinnering toont alleen haar eigen tijd.
 - Totdat je het account ontgrendelt, worden er geen nieuwe herinneringen gepland en toont het appsymbool geen getal. Eerder geplande herinneringen kunnen nog wel binnenkomen, ook als je de taak intussen op een ander apparaat hebt voltooid. **Voltooi** in een melding verandert niets zolang het account vergrendeld is.
+- Zolang een andere server is geselecteerd, blijft je versleutelde account vergrendeld. Herinneringen die na een eerdere ontgrendeling zijn gepland, kunnen nog wel binnenkomen, zonder details van de taak. Ze kunnen blijven staan totdat je het account weer ontgrendelt en Dayline ze heeft gecontroleerd.
 - Bij taken in gedeelde projecten heeft de melding geen **Voltooi**, omdat Dayline het je vraagt voordat het iets naar de leden stuurt. Voltooi deze taken in de app.
 - Je kunt datums en deadlines in Dayline wijzigen. De herinneringen die ervan afhangen, schuiven mee.
 - Herinneringen op een locatie gaan niet af, ook niet als een taak er een heeft. Anders zou het systeem de coördinaten van je locaties bewaren.

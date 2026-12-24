@@ -110,8 +110,9 @@ public struct ExtensionSaves: Sendable {
             since: baseline)
     }
 
-    /// Whether a save that is not sealed is waiting, or the queue cannot say: what has to be taken
-    /// in before another account opens. A sealed share (issue #81) can wait for this one's return.
+    /// Whether a save that is not sealed is waiting, or the queue cannot say: what an account
+    /// without encryption has to take in before another one opens. An encrypted account's saves wait
+    /// for its return (issue #81).
     var mayHaveUnsealed: Bool {
         // The queue first, as below.
         guard let waiting = container.unsealedCommandIDs(for: accountID) else { return true }

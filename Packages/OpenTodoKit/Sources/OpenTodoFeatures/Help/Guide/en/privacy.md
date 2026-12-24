@@ -18,6 +18,10 @@ Dayline talks to the server you connect, and to no service of its own. There is 
 
 If your server is behind Cloudflare, the connection runs through Cloudflare. Whoever runs your server can have access to what is stored on it.
 
+With several accounts, the share sheet has to know where it can save. For that, Dayline keeps the names of your unencrypted accounts, their workspaces and **Default for New Tasks** in a folder on this device that only Dayline and its extensions can read. When Siri asks which Inbox you mean, it gets these names too. Encrypted accounts are never named in either case.
+
+A task you add with Siri or Shortcuts can wait in this folder too. This happens if its account isn't open and Dayline can't confirm with the server in time that the workspace still exists. The task's title and any due date then stay there unencrypted until the task is added to the account or you sign out of that account.
+
 ## Encrypted accounts
 
 If your account uses end-to-end encryption, Dayline shows your tasks only after you unlock it. A new session starts, for example, when you quit and reopen Dayline or switch servers. Dayline doesn't save your passphrase or recovery key.
@@ -28,6 +32,15 @@ If your account uses end-to-end encryption, Dayline shows your tasks only after 
 - Dayline gives no task text to widgets or Spotlight, so none of it is saved, indexed or previewed there. The **Today** widget gets only the number of tasks in Today after you unlock the account. That number can stay there until your day ends, even after Dayline quits. When you save from another app, the new task waits encrypted on this device until Dayline can add it to the unlocked account. Signing out deletes waiting tasks. Notifications never name a task. Quick Add recognition on the server and address search are off, and reminders at a place don't arrive.
 - Once the account is unlocked, search in Dayline also finds encrypted titles and notes. Siri, Shortcuts, Quick Entry on the Mac and Apple Watch then work too, but not with every task. The Watch doesn't save the tasks it shows. What you dictate, tell Siri or put in a shortcut goes through the system before Dayline can encrypt it. **Copy Text** in the share sheet puts the text on the clipboard unencrypted. Other apps can read it there until you copy something else. New Quick Add drafts stay in memory only and are lost when the session ends.
 - Turning on encryption, moving existing tasks to it and changing the passphrase or recovery key stay in the web app.
+
+## Limits of encrypted accounts
+
+These limits apply even after you unlock the account:
+
+- Widgets show only a number. Your tasks don't appear in Spotlight, and reminders at a place don't go off.
+- The account never appears in **Combined Lists** and can't be the **Default for New Tasks**.
+- If a change to a shared project itself also affects other projects, use the OpenTodo web app, for example to archive a project with active sub-projects. You can still move a task [directly to another shared project](shared-projects.md) while you're online.
+- To complete or skip a personal [repeating task](repeating-tasks.md) with a place, use the OpenTodo web app.
 
 ## Keep Quick Add text on the device
 

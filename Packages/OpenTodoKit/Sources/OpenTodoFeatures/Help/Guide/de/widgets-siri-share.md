@@ -1,4 +1,4 @@
-<!-- keywords: widget, siri, kurzbefehle, teilen, kontrollzentrum, aktionstaste, spotlight, sperrbildschirm, safari, automation -->
+<!-- keywords: widget, siri, kurzbefehle, teilen, kontrollzentrum, aktionstaste, spotlight, sperrbildschirm, safari, automation, verschlüsseltes konto -->
 
 # Widgets, Siri und Teilen
 
@@ -23,11 +23,25 @@ Auf dem iPhone kannst du das Steuerelement **Neue Aufgabe** ins Kontrollzentrum,
 
 Sage zu Siri zum Beispiel „Aufgabe zu Dayline hinzufügen“. Die Aktionen lassen sich auch in eigenen Kurzbefehlen verwenden.
 
+Bei mehreren Konten nutzt **Aufgabe hinzufügen** ohne Projekt den **Standard für neue Aufgaben**, auch wenn gerade ein anderes Konto geöffnet ist. Du legst ihn unter **Kombinierte Listen** im Menü **Neue Aufgabe** fest. Ist nur noch ein Konto übrig, findest du einen früher festgelegten Standard unter **Einstellungen** › **Schnelleingabe**. Ist er nicht mehr verfügbar, wähle dort einen Eingang oder **Jedes Mal fragen**. Ein verschlüsseltes Konto kann nicht der Standard sein. Ist der Standard nicht verfügbar, fragt Dayline, welchen Eingang du meinst, oder fügt nichts hinzu. Das gilt auch, wenn du keinen festgelegt hast und nicht klar ist, welchen Eingang du meinst.
+
+Auf iPhone und iPad kann Siri die möglichen Eingänge nur nennen, während Dayline auf dem entsperrten Gerät im Vordergrund ist. Lege für eine Automation einen Standard fest oder wähle in der Aktion ein Projekt aus. Das Projekt muss zum geöffneten Konto gehören. Eine Aufgabe für ein Konto, das nicht geöffnet ist, bleibt auf diesem Gerät gesichert, bis dieses Konto synchronisiert wird. Wurde der Arbeitsbereich bis dahin gelöscht, warten Aufgaben aus Siri, Kurzbefehlen oder anderen Apps möglicherweise auf einen anderen Eingang. Öffne dann dieses Konto und sieh unter **Einstellungen** › **Konto & Server** bei **Geteilte Aufgabe prüfen** nach. Eine Aufgabe, die der Server schon angenommen hat, erscheint in einem anderen Eingang dieses Kontos.
+
 ## Aus anderen Apps sichern
 
 Markiere Text oder öffne eine Webseite, wähle *Teilen* und dann *Dayline*. **Als Aufgabe sichern** legt sie in deinen **Eingang**. Dayline synchronisiert sie, sobald es das nächste Mal läuft. Wenn dein Konto Ende-zu-Ende-verschlüsselt ist, entsperre es zuerst einmal in Dayline. Beim Sichern aus einer anderen App bleibt die neue Aufgabe verschlüsselt auf diesem Gerät, bis Dayline sie im entsperrten Konto ablegen kann. Beim Abmelden werden wartende Aufgaben gelöscht. Falls du nicht sichern kannst, nutze die Zwischenablage. Wähle **Text kopieren**, öffne Dayline und füge den Text in eine neue Aufgabe ein. Öffnest du Dayline innerhalb einer Minute und ist das Konto entsperrt, erscheint die Schnelleingabe von selbst, auf dem Mac als kleines Fenster. Der Text bleibt in der Zwischenablage, bis du etwas anderes kopierst. Andere Apps können ihn dort lesen.
+
+Bei mehreren Konten ist unter **Sichern in** zuerst der **Standard für neue Aufgaben** ausgewählt. Du kannst dort einen anderen Eingang wählen. Weiß Dayline nicht, welchen Eingang du meinst, etwa weil der Standard nicht verfügbar ist, steht dort **Ziel auswählen**. Sichern kannst du dann erst, wenn du einen Eingang gewählt hast. Eine Aufgabe für ein Konto, das nicht geöffnet ist, bleibt auf diesem Gerät gesichert, bis dieses Konto synchronisiert wird. Ein verschlüsseltes Konto steht nur zur Auswahl, während es das geöffnete ist. Es erscheint als **Verschlüsseltes Konto** und kann nicht der Standard sein.
 
 Fehlt nach dem Entsperren eine Aufgabe, siehst du unter **Einstellungen** › **Konto & Server**, wie viele Aufgaben Dayline aus dem Teilen-Menü nicht übernehmen konnte.
 
 > [!NOTE]
 > Öffne Dayline einmal und melde dich an, bevor du Widgets oder das Teilen nutzt. Vorher gibt es nichts zu zeigen und kein Konto, in dem gesichert werden kann.
+
+## Vor der Verschlüsselung gesichert
+
+Hast du die Ende-zu-Ende-Verschlüsselung erst später eingeschaltet, können auf diesem Gerät noch Aufgaben warten, die du vorher aus anderen Apps gesichert oder mit Siri oder Kurzbefehlen hinzugefügt hast. Dayline übernimmt sie nicht von selbst. Ihr Text bleibt unverschlüsselt in dem Ordner, den Dayline mit seinen Erweiterungen teilt, bis du sie übernimmst oder verwirfst oder dich abmeldest.
+
+Entsperre das Konto und öffne **Einstellungen** › **Konto & Server**. Sieh dir den Text unter **Geteilte Aufgabe prüfen** an und wähle dann **Im Eingang sichern** oder **Verwerfen …**. Was du dort änderst, bleibt nur im Arbeitsspeicher. Sichere es, bevor das Konto gesperrt wird, du den Server wechselst oder Dayline beendest.
+
+Steht dort **Nicht übernommene Widget-Änderungen**, hast du diese Aufgaben vor der Verschlüsselung im Widget geändert. Dayline holt diese Änderungen nicht nach. Prüfe die Aufgaben, ändere sie bei Bedarf selbst und verwirf dann die Liste.

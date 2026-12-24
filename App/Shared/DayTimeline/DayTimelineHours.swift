@@ -15,6 +15,13 @@ extension DayTimeline {
         return hours
     }
 
+    /// The day without what moves on with the time.
+    var withoutGaps: DayTimeline {
+        var day = self
+        day.gaps = []
+        return day
+    }
+
     /// The hour to show first: the one before `now`, so that what is going on is in view.
     func firstHour(at now: Date, calendar: Calendar) -> Date? {
         let hours = hours(in: calendar)
@@ -105,6 +112,7 @@ struct DayTimelineHours<TaskMenu: View>: View {
                     DayTimelineGap(gap: gap, height: scale.height(gap), tasks: placeable) { task in
                         place(task, at: gap.lowerBound)
                     }
+                    .redrawnWhenChanged()
                     .timelineSlot(.block(gap, lane: 0, count: 1))
                 }
             }
@@ -127,7 +135,6 @@ struct DayTimelineHours<TaskMenu: View>: View {
             drop(items, atY: session.location.y)
         }
         .sensoryFeedback(.selection, trigger: target) { _, new in haptics && new != nil }
-        .typesettingLanguage(locale.language)
     }
 
     private var items: [Item] {
@@ -167,6 +174,7 @@ struct DayTimelineHours<TaskMenu: View>: View {
                 block: self.resized(block), task: task, height: scale.height(shown), day: day, model: model,
                 actions: actions, edit: edit
             )
+            .redrawnWhenChanged()
             .id(task.id)
             .timelineSlot(slot)
         case .hiddenTask:

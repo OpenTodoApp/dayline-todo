@@ -4736,107 +4736,6 @@
         }
       }
     },
-    "Only the selected server syncs. Refresh reads the local copies." : {
-      "comment" : "Note in the combined lists sheet. “Refresh” is the name of the button there: it rereads the data saved on this device and does not sync the other servers.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تتم مزامنة الخادم المحدد فقط. يقرأ زر «تحديث» النسخ المحلية."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur der ausgewählte Server wird synchronisiert. „Aktualisieren“ liest die lokalen Kopien."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only the selected server syncs. Refresh reads the local copies."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo se sincroniza el servidor seleccionado. “Actualizar” lee las copias locales."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seul le serveur sélectionné se synchronise. « Actualiser » lit les copies locales."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "केवल चुना गया सर्वर सिंक होता है। “रीफ़्रेश करें” लोकल कॉपी पढ़ता है।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si sincronizza solo il server selezionato. “Aggiorna” legge le copie locali."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "同期されるのは選択中のサーバだけです。「更新」はローカルコピーを読み込みます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "선택한 서버만 동기화됩니다. ‘새로 고침’은 로컬 사본을 읽습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alleen de geselecteerde server synchroniseert. “Vernieuw” leest de lokale kopieën."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchronizuje się tylko wybrany serwer. „Odśwież” odczytuje kopie lokalne."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Só o servidor selecionado é sincronizado. “Atualizar” lê as cópias locais."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Синхронизируется только выбранный сервер. Кнопка «Обновить» считывает локальные копии."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yalnızca seçili sunucu eşzamanlanır. “Yenile” yerel kopyaları okur."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只有所选服务器会同步。“刷新”会读取本地副本。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只有所選的伺服器會同步。「重新整理」會讀取本機副本。"
-          }
-        }
-      }
-    },
     "Open this server to update its local data." : {
       "comment" : "Message for a server whose data on this device has to be updated before its tasks can be shown. Opening the server means switching to it. “Open” is a verb.",
       "localizations" : {
@@ -5136,6 +5035,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新整理"
+          }
+        }
+      }
+    },
+    "Refresh reads the local copies." : {
+      "comment" : "Note in the combined lists sheet. “Refresh” is the name of the button there: it rereads the data saved on this device and does not sync any server.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ زر «تحديث» النسخ المحلية."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Aktualisieren“ liest die lokalen Kopien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh reads the local copies."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Actualizar” lee las copias locales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Actualiser » lit les copies locales."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“रीफ़्रेश करें” लोकल कॉपी पढ़ता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Aggiorna” legge le copie locali."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「更新」はローカルコピーを読み込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘새로 고침’은 로컬 사본을 읽습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Vernieuw” leest de lokale kopieën."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Odśwież” odczytuje kopie lokalne."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Atualizar” lê as cópias locais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка «Обновить» считывает локальные копии."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Yenile” yerel kopyaları okur."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“刷新”会读取本地副本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「重新整理」會讀取本機副本。"
           }
         }
       }
@@ -6850,102 +6850,102 @@
         }
       }
     },
-    "Switching changes all windows. Only the selected server syncs and can notify you." : {
+    "Switching changes all windows. Dayline can also sync your other servers and, with reminders on, show their timed reminders." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يسري التبديل على كل النوافذ. تتم مزامنة الخادم المحدد فقط، وهو وحده يمكنه إرسال الإشعارات إليك."
+            "value" : "يسري التبديل على كل النوافذ. يمكن لـ Dayline أيضًا مزامنة خوادمك الأخرى، وعرض تذكيراتها المحددة بوقت عند تشغيل التذكيرات."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Wechsel gilt für alle Fenster. Nur der ausgewählte Server wird synchronisiert und kann dich benachrichtigen."
+            "value" : "Ein Wechsel gilt für alle Fenster. Dayline kann auch deine anderen Server synchronisieren und bei eingeschalteten Erinnerungen ihre Erinnerungen mit Uhrzeit anzeigen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Switching changes all windows. Only the selected server syncs and can notify you."
+            "value" : "Switching changes all windows. Dayline can also sync your other servers and, with reminders on, show their timed reminders."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El cambio se aplica a todas las ventanas. Solo el servidor seleccionado se sincroniza y puede enviarte notificaciones."
+            "value" : "El cambio se aplica a todas las ventanas. Dayline también puede sincronizar los demás servidores y, con los recordatorios activados, mostrar sus recordatorios con hora."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le changement s’applique à toutes les fenêtres. Seul le serveur sélectionné se synchronise et peut vous envoyer des notifications."
+            "value" : "Le changement s’applique à toutes les fenêtres. Dayline peut aussi synchroniser vos autres serveurs et, si les rappels sont activés, afficher leurs rappels programmés."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सर्वर बदलने पर सभी विंडो बदल जाती हैं। केवल चुना गया सर्वर सिंक होता है और आपको सूचनाएँ भेज सकता है।"
+            "value" : "सर्वर बदलने पर सभी विंडो बदल जाती हैं। Dayline आपके दूसरे सर्वर भी सिंक कर सकता है और रिमाइंडर चालू होने पर उनके समय वाले रिमाइंडर दिखा सकता है।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il cambio vale per tutte le finestre. Solo il server selezionato si sincronizza e può inviarti notifiche."
+            "value" : "Il cambio vale per tutte le finestre. Dayline può sincronizzare anche gli altri server e, con i promemoria attivi, mostrare i loro promemoria a orario."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切り替えはすべてのウインドウに反映されます。同期と通知の対象になるのは選択中のサーバだけです。"
+            "value" : "切り替えはすべてのウインドウに反映されます。Dayline はほかのサーバも同期することがあり、リマインダーがオンなら、それらのサーバの時刻のリマインダーも表示できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전환하면 모든 윈도우에 적용됩니다. 선택한 서버만 동기화되고 알림을 보낼 수 있습니다."
+            "value" : "전환하면 모든 윈도우에 적용됩니다. Dayline은 다른 서버도 동기화할 수 있으며, 미리 알림이 켜져 있으면 그 서버의 시간 기반 미리 알림도 표시할 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wisselen geldt voor alle vensters. Alleen de geselecteerde server synchroniseert en kan je meldingen sturen."
+            "value" : "Wisselen geldt voor alle vensters. Dayline kan ook je andere servers synchroniseren en, met herinneringen aan, hun herinneringen met een tijdstip tonen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmiana obejmuje wszystkie okna. Tylko wybrany serwer się synchronizuje i może wysyłać powiadomienia."
+            "value" : "Zmiana obejmuje wszystkie okna. Dayline może też synchronizować pozostałe serwery, a gdy przypomnienia są włączone, pokazywać ich przypomnienia o określonej godzinie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A troca vale para todas as janelas. Só o servidor selecionado é sincronizado e pode enviar notificações."
+            "value" : "A troca vale para todas as janelas. O Dayline também pode sincronizar os outros servidores e, com os lembretes ativados, mostrar os lembretes deles com horário."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смена сервера действует для всех окон. Только выбранный сервер синхронизируется и может присылать уведомления."
+            "value" : "Смена сервера действует для всех окон. Dayline может синхронизировать и другие серверы, а если напоминания включены, показывать их напоминания по времени."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Değişiklik tüm pencerelere uygulanır. Yalnızca seçili sunucu eşzamanlanır ve size bildirim gönderebilir."
+            "value" : "Değişiklik tüm pencerelere uygulanır. Dayline diğer sunucularınızı da eşzamanlayabilir ve hatırlatıcılar açıksa onların saatli hatırlatıcılarını gösterebilir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切换会影响所有窗口。只有所选服务器会同步并可向你发送通知。"
+            "value" : "切换会影响所有窗口。Dayline 也可以同步其他服务器，并在打开提醒后显示它们的定时提醒。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "切換會套用到所有視窗。只有所選的伺服器會同步並可向你傳送通知。"
+            "value" : "切換會套用到所有視窗。Dayline 也可以同步其他伺服器，並在打開提醒後顯示它們的定時提醒。"
           }
         }
       }

@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoCredentials
 import OpenTodoFeatures
 import OpenTodoModel
 import Synchronization
@@ -346,8 +347,20 @@ struct UserNotificationFollowUpPoster: ReminderFollowUpPoster, @unchecked Sendab
     }
 
     func removeAllFollowUps() async {
-        let delivered = await center.deliveredNotifications().map(\.request.identifier)
-            .filter(ReminderFollowUpRequest.isFollowUpIdentifier)
+        await removeFollowUps(except: [])
+    }
+
+    func removeFollowUps(except connected: Set<AccountID>) async {
+        let delivered = await center.deliveredNotifications().compactMap { item -> String? in
+            let request = item.request
+            guard ReminderFollowUpRequest.isFollowUpIdentifier(request.identifier) else { return nil }
+            if let owner = ReminderFollowUpRequest.target(fromUserInfo: request.content.userInfo)?.accountID,
+                connected.contains(owner)
+            {
+                return nil
+            }
+            return request.identifier
+        }
         center.removeDeliveredNotifications(withIdentifiers: delivered)
     }
 
@@ -366,6 +379,10 @@ struct UserNotificationFollowUpPoster: ReminderFollowUpPoster, @unchecked Sendab
                 table: "Reminders")
         case .accountLocked:
             String(localized: "Unlock your account in Dayline, then complete the task there.", table: "Reminders")
+        case .accountUnavailable:
+            String(
+                localized: "This account can’t be used right now. Open it in Dayline, then complete the task there.",
+                table: "Reminders")
         case .occurrenceMoved:
             String(
                 localized:

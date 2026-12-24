@@ -15,7 +15,7 @@ Otwórz dzwonek i wybierz **Nieprzeczytane**. Wybierz **Oznacz wszystkie jako pr
 3. Sprawdź, czy nie ukrywa ich tryb skupienia.
 4. Otwórz raz Dayline, aby mógł się zsynchronizować.
 
-Dayline planuje przypomnienia na najbliższe siedem dni na tym urządzeniu. Jeśli od dawna nie był otwierany, może brakować nowszych przypomnień.
+Dayline planuje przypomnienia na najbliższe siedem dni na tym urządzeniu. Jeśli od dawna nie był otwierany, może brakować nowszych przypomnień. Jeśli brakuje tylko przypomnień z innego serwera, wybierz go, aby się zsynchronizował. W razie potrzeby zaloguj się ponownie lub odblokuj konto.
 
 ## Przypomnienie przyszło późno lub tylko na jednym urządzeniu
 

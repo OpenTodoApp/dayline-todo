@@ -23,6 +23,9 @@ import Glibc
 ///   and the shares sealed to it, which only the app can open (issue #81, `SealedShare.swift`).
 ///   They wait for their account across restarts and locks, and sign-out counts and removes
 ///   them like the queue.
+/// - `share-destinations.json`: the Inboxes the share sheet offers while several accounts are
+///   enrolled (``ShareChoices``, issue #60). Only the app writes it; a retired account's are
+///   never offered.
 /// - `queue-layout.json`: written once the completions an earlier build kept in `queue/` are
 ///   in `completions/` (``moveLegacyCompletions()``); until then the widget also looks for
 ///   them in `queue/`.
@@ -179,14 +182,38 @@ public struct SharedContainer: Hashable, Sendable {
     /// Writes `state` unless the stored one already shows the same content. A state for an
     /// account that signed out on this device (``retire(_:if:)``) is refused with
     /// ``SharedContainerError/accountSignedOut``: a publisher that is still stopping never
-    /// names the account to the extensions again.
+    /// names the account to the extensions again. So is, with
+    /// ``SharedContainerError/contentWithheld``, the list of an account that the stored state
+    /// withholds by name (``withhold(_:)``): an account that was seen encrypted stays encrypted.
     /// - Returns: `true` when the file changed (the widgets should reload).
     /// - Throws: when nothing was written: the file still holds what it held.
     @discardableResult
     public func writeState(_ state: SharedTodayState) throws -> Bool {
         try withQueueLock {
             if let owner = state.ownerID, isRetired(owner) { throw SharedContainerError.accountSignedOut }
+            if let account = state.account, storedState()?.withheldAccount?.id == account.id {
+                throw SharedContainerError.contentWithheld
+            }
             return try storeState(state)
+        }
+    }
+
+    /// `account` is known to be encrypted from now on (issue #81): its Today list leaves the folder
+    /// at once, and so do its destinations in the share sheet. A share sheet that is open already
+    /// saves nothing more for it as plain text. The state then withholds the account by name, so
+    /// a publisher of its list that has not stopped yet is refused (``writeState(_:)``).
+    ///
+    /// Another account's state and destinations stay, and so does everything that waits.
+    /// - Returns: `true` when the state changed (the widgets should reload).
+    @discardableResult
+    public func withhold(_ account: String) throws -> Bool {
+        // Nothing to lock or to create a folder for.
+        guard FileManager.default.fileExists(atPath: url.path) else { return false }
+        return try withQueueLock {
+            let isShown = storedState()?.account?.id == account
+            let changed = isShown ? try storeState(.withholding(SharedWithheldAccount(id: account))) : false
+            try removeShareChoices(of: account, signedOut: false)
+            return changed
         }
     }
 
@@ -218,6 +245,8 @@ public struct SharedContainer: Hashable, Sendable {
             try removeShareInbox(exceptFor: nil)
         } else if let account = state.withheldAccount {
             try removeShareInbox(exceptFor: account.id)
+            // Its Inbox takes no plain text any more, and its names go with its list (issue #81).
+            try removeShareChoices(of: account.id, signedOut: false)
         }
         if let stored = storedState(), stored.hasSameContent(as: state) { return false }
         try write(ExtensionCoder.encode(state), to: stateFile)
@@ -235,13 +264,19 @@ public struct SharedContainer: Hashable, Sendable {
     /// nothing is written. The extension then keeps what the user typed (audit 1).
     /// - Parameter refusesWithheld: refuses with ``SharedContainerError/contentWithheld`` while
     ///   the state is withheld (issue #81), read under the same lock: a share is never written
-    ///   as plain text once the app withheld the open account.
+    ///   as plain text once the app withheld the open account. Refuses with
+    ///   ``SharedContainerError/accountSignedOut`` once the state names another account or none,
+    ///   which can follow a withheld one before a share that was checked earlier gets the lock.
     public func enqueue(_ command: ExtensionCommand, refusesWithheld: Bool = false) throws {
         guard command.id.isWellFormed else { throw SharedContainerError.malformedCommandID }
         let data = try ExtensionCoder.encode(command)
         try withQueueLock {
             guard !isRetired(command.accountID) else { throw SharedContainerError.accountSignedOut }
-            if refusesWithheld, storedState()?.isWithheld == true { throw SharedContainerError.contentWithheld }
+            if refusesWithheld {
+                let state = storedState()
+                if state?.isWithheld == true { throw SharedContainerError.contentWithheld }
+                guard state?.account?.id == command.accountID else { throw SharedContainerError.accountSignedOut }
+            }
             try write(data, to: file(of: command))
         }
     }
@@ -263,18 +298,24 @@ public struct SharedContainer: Hashable, Sendable {
         }
     }
 
-    /// Repairs a share queued before the size check. A second window cannot overwrite
-    /// a newer edit, re-create a consumed command or move the draft to another account.
-    public func reviseShare(_ original: ExtensionCommand, for account: String, with draft: SharedTaskDraft) throws
-        -> Bool
-    {
+    /// Repairs a share queued before the size check, or one whose workspace is gone. A second
+    /// window cannot overwrite a newer edit, re-create a consumed command or move the draft to
+    /// another account.
+    /// - Parameter destination: another Inbox of the same account, for a share that was saved to
+    ///   one that is gone (issue #60); `nil` keeps the share's.
+    public func reviseShare(
+        _ original: ExtensionCommand, for account: String, with draft: SharedTaskDraft,
+        destination: ExtensionCommand.Destination? = nil
+    ) throws -> Bool {
         guard original.id.isWellFormed, original.version == ExtensionSchema.version,
             original.accountID == account, original.source == .share,
             case let .create(taskID, _, _) = original.action, taskID.isWellFormed,
-            !original.fieldsTooLongToSync.isEmpty, draft.canSave
+            !original.fieldsTooLongToSync.isEmpty || (destination != nil && original.destination != nil),
+            draft.canSave
         else { return false }
         let task = draft.taskDraft
         var updated = original
+        if let destination { updated.destination = destination }
         updated.action = .create(taskID: taskID, title: task.trimmedTitle, notes: task.notes)
         let file = queueFile(original.id)
         let data = try ExtensionCoder.encode(updated)
@@ -510,6 +551,63 @@ public struct SharedContainer: Hashable, Sendable {
         }
     }
 
+    // MARK: - Plain text from before the encryption (issue #81)
+
+    /// What still waits for `account` in the plain queue, from both folders, oldest first. Unlike
+    /// ``queuedCommands()`` it only looks: no file is removed or moved, and no other account's is
+    /// returned. Damaged files and those of another schema version are left out.
+    /// - Returns: `nil` when a folder cannot be listed, which is not the same as nothing waiting.
+    package func waitingCommands(for account: String) -> [ExtensionCommand]? {
+        var found: [CommandID: ExtensionCommand] = [:]
+        for folder in queueFolders {
+            guard let files = Self.listing(of: folder) else { return nil }
+            for file in files where file.pathExtension == "json" {
+                guard let data = try? Data(contentsOf: file), Self.version(of: data) == ExtensionSchema.version,
+                    let command = try? ExtensionCoder.decode(ExtensionCommand.self, from: data),
+                    command.accountID == account, file.lastPathComponent == Self.fileName(command.id),
+                    found[command.id] == nil
+                else { continue }
+                found[command.id] = command
+            }
+        }
+        return found.values.sorted { ($0.issuedAt, $0.id) < ($1.issuedAt, $1.id) }
+    }
+
+    /// Whether `original` still waits exactly as it was read, for an account that has not signed
+    /// out. Asked right before it is acted on.
+    package func isQueued(_ original: ExtensionCommand) -> Bool {
+        guard original.id.isWellFormed else { return false }
+        let isWaiting = try? withQueueLock {
+            !isRetired(original.accountID)
+                && files(of: original.id).contains { file in
+                    guard let data = try? Data(contentsOf: file) else { return false }
+                    return (try? ExtensionCoder.decode(ExtensionCommand.self, from: data)) == original
+                }
+        }
+        return isWaiting ?? false
+    }
+
+    /// Deletes `original` because the user said so. A file that holds anything else by now stays.
+    /// - Returns: whether nothing waits under its ID any more.
+    /// - Throws: when the file could not be read or deleted; it is still waiting then.
+    package func discardCommand(_ original: ExtensionCommand) throws -> Bool {
+        guard original.id.isWellFormed else { return false }
+        return try withQueueLock {
+            guard !isRetired(original.accountID) else { return false }
+            var isGone = true
+            for file in files(of: original.id) {
+                let data: Data
+                do { data = try Data(contentsOf: file) } catch  where Self.isMissing(error) { continue }
+                guard (try? ExtensionCoder.decode(ExtensionCommand.self, from: data)) == original else {
+                    isGone = false
+                    continue
+                }
+                try FileManager.default.removeItem(at: file)
+            }
+            return isGone
+        }
+    }
+
     /// Removes every queued command (sign-out: nothing is kept for a later account).
     public func removeAllCommands() {
         for folder in waitingFolders { try? FileManager.default.removeItem(at: folder) }
@@ -549,9 +647,9 @@ public struct SharedContainer: Hashable, Sendable {
     ///    says no, nothing changes;
     /// 2. the account is recorded as retired: from now on ``enqueue(_:)`` refuses its
     ///    commands and ``writeState(_:)`` its Today state, in every process;
-    /// 3. the signed-out state is written, and the account's commands (sealed shares too), the
-    ///    address for sealed shares and the open request are removed. Other accounts' commands
-    ///    stay.
+    /// 3. the signed-out state is written, and the account's commands (sealed shares too), its
+    ///    destinations in the share sheet, the address for sealed shares and the open request
+    ///    are removed. Other accounts' commands stay.
     ///
     /// - Parameter confirm: runs under the lock; it must not change this container, which would
     ///   wait for the lock forever.
@@ -567,6 +665,7 @@ public struct SharedContainer: Hashable, Sendable {
             // the app's reset after the sign-out, which tries again. Meanwhile the account's
             // state reads as signed out (``readState()``, audit 6).
             _ = try? storeState(.signedOut)
+            try? removeShareChoices(of: account, signedOut: true)
             removeCommands(of: account)
             try? FileManager.default.removeItem(at: openRequestFile)
             return true
@@ -635,6 +734,12 @@ public struct SharedContainer: Hashable, Sendable {
                     removeAllCommands()
                 }
                 try? FileManager.default.removeItem(at: openRequestFile)
+            }
+            // The names of whoever signed out. Without an account nobody is enrolled.
+            if let account {
+                try? removeShareChoices(of: account, signedOut: true)
+            } else {
+                _ = try? removeShareChoices()
             }
             return try storeState(.signedOut)
         }
@@ -761,7 +866,7 @@ public struct SharedContainer: Hashable, Sendable {
 
     // MARK: - Files
 
-    private func queueFile(_ id: CommandID) -> URL {
+    func queueFile(_ id: CommandID) -> URL {
         queueFolder.appendingPathComponent(Self.fileName(id), isDirectory: false)
     }
 
@@ -893,6 +998,8 @@ public enum SharedContainerError: Error, Hashable, Sendable {
     /// A share cannot be sealed (issue #81): the address is damaged or another account's, or
     /// this system has no CryptoKit.
     case shareInboxUnavailable
+    /// The app does not offer a share's destination any more (issue #60), or it is malformed.
+    case shareTargetUnavailable
     /// The queue's lock could not be taken.
     case lockUnavailable
 }

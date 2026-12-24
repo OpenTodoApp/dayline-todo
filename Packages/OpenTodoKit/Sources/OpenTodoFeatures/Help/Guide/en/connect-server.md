@@ -29,9 +29,9 @@ Dayline notices the protection and asks how to get past it. **Continue in Browse
 
 ## Use several servers
 
-Under **Settings** › **Account & Server**, choose Add Server and sign in the same way. Switching to another server changes all windows. Only the selected server syncs. Tasks that haven't synced stay with their server and are sent when you select it again.
+Under **Settings** › **Account & Server**, choose Add Server and sign in the same way. Switching to another server changes all windows. Changes that haven't synced still belong to their server. They stay on this device until Dayline syncs that server, for example when you select it again.
 
-Only the selected server can notify you. Reminders from your other servers pause. When you select a server again, its reminders and snoozes that are still ahead resume. Expired ones stay silent.
+Timed reminders can come from all your servers, whichever one is selected. If **Reminders** is on and notifications are allowed, Dayline also syncs your other servers when you open it and when the system lets it refresh in the background, but not continuously. This covers only accounts without encryption where you're still signed in. [Get reminders](reminders.md) explains more.
 
 You can give each server a name of your own. These names stay on this device and change nothing on the server.
 

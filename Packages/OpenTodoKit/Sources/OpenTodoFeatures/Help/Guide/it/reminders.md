@@ -35,12 +35,22 @@ Se queste notifiche sono disattivate per Dayline nelle impostazioni di sistema, 
 
 Puoi impostare questi promemoria anche su Mac. Scattano sul tuo iPhone.
 
+## Promemoria da più server
+
+Se usi più server, i promemoria a un orario, anche quelli posticipati, possono arrivare da tutti, non solo da quello selezionato.
+
+- Il server selezionato si sincronizza come sempre. Per i promemoria, Dayline sincronizza gli altri quando lo apri e quando il sistema gli permette di aggiornarsi in background, ma non di continuo. In quel momento può inviare anche le modifiche in attesa per quei server. Vale solo per gli account senza crittografia con l’accesso ancora attivo.
+- Quando apri un promemoria, Dayline passa al suo server. Il lavoro non salvato può impedirlo, e un account crittografato va sbloccato prima che l’attività si apra. **Completa** e posticipare funzionano senza cambiare server.
+- Il sistema conserva al massimo 64 notifiche programmate per Dayline. I promemoria di tutti i server, anche quelli posticipati, condividono questo limite. Quelli più lontani si aggiungono quando c’è posto.
+- Le notifiche sulle attività condivise, i promemoria in un luogo e il numero sull’icona dell’app arrivano solo dal server selezionato.
+
 ## Account crittografati
 
 Se il tuo account usa la crittografia end-to-end, sbloccalo ogni volta che avvii Dayline. Poi ricevi i promemoria, puoi posticiparli e vedi il numero sull’icona dell’app. Ci sono alcune differenze:
 
 - Le notifiche non mostrano mai titolo, progetto, data di scadenza, commento o nome, anche se **Mostra i titoli delle attività** è attivo. Un promemoria mostra solo la propria ora.
 - Finché non sblocchi l’account, non vengono programmati nuovi promemoria e l’icona dell’app non mostra alcun numero. I promemoria già programmati possono arrivare comunque, anche se nel frattempo hai completato l’attività su un altro dispositivo. **Completa** in una notifica non cambia nulla finché non sblocchi l’account.
+- Finché è selezionato un altro server, il tuo account crittografato resta bloccato. I promemoria programmati dopo uno sblocco precedente possono arrivare comunque, senza dettagli sull’attività. Possono restare finché non sblocchi di nuovo l’account e Dayline non li ha controllati.
 - Per le attività nei progetti condivisi la notifica non offre **Completa**, perché Dayline ti chiede conferma prima di inviare qualcosa ai membri. Completa queste attività nell’app.
 - Puoi cambiare date e scadenze in Dayline. I promemoria che ne dipendono si spostano di conseguenza.
 - I promemoria in un luogo non scattano, anche se un’attività ne ha uno. Altrimenti il sistema salverebbe le coordinate dei tuoi luoghi.

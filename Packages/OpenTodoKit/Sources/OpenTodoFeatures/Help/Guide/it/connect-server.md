@@ -29,9 +29,9 @@ Dayline rileva la protezione e ti chiede come superarla. **Continua nel browser*
 
 ## Usa più server
 
-In **Impostazioni** › **Account e server**, scegli “Aggiungi server” e accedi allo stesso modo. Il cambio di server vale per tutte le finestre. Si sincronizza solo il server selezionato. Le attività non ancora sincronizzate restano con il loro server e vengono inviate quando lo selezioni di nuovo.
+In **Impostazioni** › **Account e server**, scegli “Aggiungi server” e accedi allo stesso modo. Il cambio di server vale per tutte le finestre. Le modifiche non sincronizzate continuano ad appartenere al loro server. Restano su questo dispositivo finché Dayline non sincronizza quel server, per esempio quando lo selezioni di nuovo.
 
-Solo il server selezionato può inviarti notifiche. I promemoria degli altri server vengono sospesi. Quando selezioni di nuovo un server, riprendono i suoi promemoria non ancora scaduti, anche quelli posticipati. Quelli scaduti restano silenziosi.
+I promemoria a un orario possono arrivare da tutti i tuoi server, qualunque sia quello selezionato. Se **Promemoria** è attivo e le notifiche sono consentite, Dayline sincronizza anche gli altri server quando lo apri e quando il sistema gli permette di aggiornarsi in background, ma non di continuo. Vale solo per gli account senza crittografia con l’accesso ancora attivo. Per saperne di più, consulta [Ricevi promemoria](reminders.md).
 
 Puoi dare a ogni server un nome a tua scelta. Questi nomi restano su questo dispositivo e non cambiano nulla sul server.
 

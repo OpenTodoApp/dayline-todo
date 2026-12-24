@@ -401,6 +401,506 @@
         }
       }
     },
+    "Which Inbox should the task go to?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلى أي صندوق وارد تريد إضافة المهمة؟"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In welchen Eingang soll die Aufgabe?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which Inbox should the task go to?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿A qué Entrada quieres añadir la tarea?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À quelle boîte de réception faut-il ajouter la tâche ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य किस इनबॉक्स में जोड़ना है?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In quale In arrivo deve andare l’attività?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの受信箱にタスクを追加しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어느 수신함에 할 일을 추가할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In welke Inbox moet de taak komen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do której Skrzynki odbiorczej dodać zadanie?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A qual Entrada a tarefa deve ser adicionada?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В какие «Входящие» добавить задачу?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev hangi Gelen Kutusu’na eklensin?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要将任务添加到哪个收件箱？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將任務新增到哪個收件匣？"
+          }
+        }
+      }
+    },
+    "The account open in Dayline" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب المفتوح في Dayline"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das in Dayline geöffnete Konto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account open in Dayline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuenta abierta en Dayline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le compte ouvert dans Dayline"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline में खुला अकाउंट"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’account aperto in Dayline"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline で開いているアカウント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline에 열려 있는 계정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het account dat open is in Dayline"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto otwarte w Dayline"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conta aberta no Dayline"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учетная запись, открытая в Dayline"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline’da açık olan hesap"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 中打开的账户"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline 中開啟的帳號"
+          }
+        }
+      }
+    },
+    "The task is waiting on this device until Dayline can check the Inbox." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهمة في الانتظار على هذا الجهاز حتى يتمكن Dayline من التحقق من صندوق الوارد."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe wartet auf diesem Gerät, bis Dayline den Eingang prüfen kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task is waiting on this device until Dayline can check the Inbox."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarea espera en este dispositivo hasta que Dayline pueda comprobar la Entrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche attend sur cet appareil jusqu’à ce que Dayline puisse vérifier la boîte de réception."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक Dayline इनबॉक्स की जाँच नहीं कर पाता, तब तक कार्य इस डिवाइस पर प्रतीक्षा में है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività è in attesa su questo dispositivo finché Dayline non potrà controllare In arrivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline が受信箱を確認できるまで、タスクはこのデバイスで待機します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline이 수신함을 확인할 수 있을 때까지 할 일이 이 기기에서 대기합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak wacht op dit apparaat tot Dayline de Inbox kan controleren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie czeka na tym urządzeniu, aż Dayline będzie w stanie sprawdzić Skrzynkę odbiorczą."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa está aguardando neste dispositivo até que o Dayline possa verificar a Entrada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача ожидает на этом устройстве, пока Dayline не сможет проверить «Входящие»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayline, Gelen Kutusu’nu denetleyebilene kadar görev bu aygıtta bekliyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 能够检查收件箱之前，任务会在此设备上等待处理。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dayline 能夠檢查收件匣之前，任務會在此裝置上等待。"
+          }
+        }
+      }
+    },
+    "The task needs a destination. Set Default for New Tasks in Combined Lists, or pick a project." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج المهمة إلى وجهة. عيّن «الافتراضي للمهام الجديدة» في «القوائم المجمّعة» أو اختر مشروعًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe braucht ein Ziel. Lege in „Kombinierte Listen“ den „Standard für neue Aufgaben“ fest oder wähle ein Projekt aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task needs a destination. Set Default for New Tasks in Combined Lists, or pick a project."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarea necesita un destino. Configura “Por omisión para tareas nuevas” en “Listas combinadas” o elige un proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche a besoin d’une destination. Réglez « Par défaut pour les nouvelles tâches » dans « Listes combinées » ou choisissez un projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य के लिए एक गंतव्य चाहिए। “संयुक्त सूचियाँ” में “नए कार्यों के लिए डिफ़ॉल्ट” सेट करें या कोई प्रोजेक्ट चुनें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività ha bisogno di una destinazione. Imposta “Predefinito per le nuove attività” in “Elenchi combinati” o scegli un progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクには追加先が必要です。「統合リスト」で「新規タスクのデフォルト」を設定するか、プロジェクトを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일을 추가할 위치가 필요합니다. ‘통합 목록’에서 ‘새로운 할 일의 기본값’을 설정하거나 프로젝트를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak heeft een bestemming nodig. Stel “Standaard voor nieuwe taken” in bij “Gecombineerde lijsten” of kies een project."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie potrzebuje miejsca docelowego. Ustaw „Domyślne miejsce nowych zadań” w „Połączonych listach” lub wybierz projekt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa precisa de um destino. Defina “Padrão para Novas Tarefas” em “Listas Combinadas” ou escolha um projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для задачи нужно место назначения. Задайте «По умолчанию для новых задач» в разделе «Объединенные списки» или выберите проект."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevin bir hedefi olmalı. “Birleşik Listeler” bölümünde “Yeni Görevler İçin Varsayılan” ayarını yapın veya bir proje seçin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务需要一个目标位置。请在“合并列表”中设置“新任务的默认位置”，或选取一个项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務需要目標位置。請在「合併列表」中設定「新任務的預設位置」，或選擇一個專案。"
+          }
+        }
+      }
+    },
+    "No task was added." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تتم إضافة أي مهمة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde keine Aufgabe hinzugefügt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No task was added."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha añadido ninguna tarea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune tâche n’a été ajoutée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई कार्य नहीं जोड़ा गया।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna attività è stata aggiunta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクは追加されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가한 할 일이 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is geen taak toegevoegd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie dodano żadnego zadania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma tarefa foi adicionada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни одна задача не добавлена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir görev eklenmedi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未添加任何任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未新增任何任務。"
+          }
+        }
+      }
+    },
     "“%@” matches several labels: %@." : {
       "localizations" : {
         "ar" : {
@@ -8297,6 +8797,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除附註"
+          }
+        }
+      }
+    },
+    "The task needs a destination. Set Default for New Tasks in Dayline’s settings, or pick a project." : {
+      "comment" : "Spoken or shown when Add Task has no project and only one account is signed in, whose Default for New Tasks is missing. Default for New Tasks is a setting on the Quick Add page.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج المهمة إلى وجهة. عيّن «الافتراضي للمهام الجديدة» في إعدادات Dayline أو اختر مشروعًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe braucht ein Ziel. Lege in den Einstellungen von Dayline den „Standard für neue Aufgaben“ fest oder wähle ein Projekt aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task needs a destination. Set Default for New Tasks in Dayline’s settings, or pick a project."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tarea necesita un destino. Configura “Por omisión para tareas nuevas” en los ajustes de Dayline o elige un proyecto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche a besoin d’une destination. Réglez « Par défaut pour les nouvelles tâches » dans les réglages de Dayline ou choisissez un projet."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्य के लिए एक गंतव्य चाहिए। Dayline की सेटिंग्ज़ में “नए कार्यों के लिए डिफ़ॉल्ट” सेट करें या कोई प्रोजेक्ट चुनें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività ha bisogno di una destinazione. Imposta “Predefinito per le nuove attività” nelle impostazioni di Dayline o scegli un progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タスクには追加先が必要です。Dayline の設定で「新規タスクのデフォルト」を設定するか、プロジェクトを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "할 일을 추가할 위치가 필요합니다. Dayline 설정에서 ‘새로운 할 일의 기본값’을 설정하거나 프로젝트를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak heeft een bestemming nodig. Stel “Standaard voor nieuwe taken” in bij de instellingen van Dayline of kies een project."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie potrzebuje miejsca docelowego. Ustaw „Domyślne miejsce nowych zadań” w ustawieniach Dayline lub wybierz projekt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa precisa de um destino. Defina “Padrão para Novas Tarefas” nos ajustes do Dayline ou escolha um projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для задачи нужно место назначения. Задайте «По умолчанию для новых задач» в настройках Dayline или выберите проект."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görevin bir hedefi olmalı. Dayline ayarlarında “Yeni Görevler İçin Varsayılan” ayarını yapın veya bir proje seçin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务需要一个目标位置。请在 Dayline 的设置中设置“新任务的默认位置”，或选取一个项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務需要目標位置。請在 Dayline 的設定中設定「新任務的預設位置」，或選擇一個專案。"
           }
         }
       }

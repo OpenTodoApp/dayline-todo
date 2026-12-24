@@ -29,9 +29,9 @@ Dayline wykrywa zabezpieczenie i pyta, jak je przejść. **Kontynuuj w przegląd
 
 ## Używaj kilku serwerów
 
-W sekcji **Ustawienia** › **Konto i serwer** wybierz „Dodaj serwer” i zaloguj się w ten sam sposób. Zmiana serwera obejmuje wszystkie okna. Synchronizuje się tylko wybrany serwer. Niezsynchronizowane zadania pozostają przy swoim serwerze i zostaną wysłane, gdy ponownie go wybierzesz.
+W sekcji **Ustawienia** › **Konto i serwer** wybierz „Dodaj serwer” i zaloguj się w ten sam sposób. Zmiana serwera obejmuje wszystkie okna. Niezsynchronizowane zmiany nadal należą do swojego serwera. Pozostają na tym urządzeniu, dopóki Dayline nie zsynchronizuje tego serwera, na przykład gdy ponownie go wybierzesz.
 
-Tylko wybrany serwer może wysyłać powiadomienia. Przypomnienia z pozostałych serwerów są wstrzymywane. Gdy ponownie wybierzesz serwer, jego nadchodzące przypomnienia zostaną wznowione, także te odłożone drzemką. Te, których czas już minął, nie wywołają powiadomienia.
+Przypomnienia o określonej godzinie mogą pochodzić ze wszystkich Twoich serwerów, niezależnie od tego, który jest wybrany. Jeśli **Przypomnienia** są włączone, a powiadomienia dozwolone, Dayline synchronizuje też pozostałe serwery, gdy go otwierasz i gdy system pozwala mu odświeżyć się w tle, ale nie bez przerwy. Dotyczy to tylko zalogowanych kont bez szyfrowania. Więcej informacji zawiera artykuł [Otrzymuj przypomnienia](reminders.md).
 
 Każdemu serwerowi możesz nadać własną nazwę. Te nazwy pozostają na tym urządzeniu i niczego nie zmieniają na serwerze.
 

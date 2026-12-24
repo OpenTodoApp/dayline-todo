@@ -6,7 +6,7 @@ Dayline her aygıtta görevlerinizin bir kopyasını tutar. Bağlantı olmadan g
 
 ## Dayline ne zaman eşzamanlar
 
-Dayline, onu açtığınızda, bir şeyi değiştirdiğinizde ve kullanırken düzenli olarak eşzamanlar. Canlı güncellemelerle diğer aygıtlardaki değişiklikler saniyeler içinde gelir. Uygulama kapalıyken ne zaman yenilenebileceğine sistem karar verir.
+Dayline, onu açtığınızda, bir şeyi değiştirdiğinizde ve kullanırken düzenli olarak eşzamanlar. Canlı güncellemelerle diğer aygıtlardaki değişiklikler saniyeler içinde gelir. Uygulama kapalıyken ne zaman yenilenebileceğine sistem karar verir. Birden fazla sunucunuz varsa bu, seçili olan için geçerlidir. Diğerlerinin ne zaman eşzamanlandığını öğrenmek için [Sunucunuzu bağlayın](connect-server.md) makalesine bakın.
 
 Hemen eşzamanlamak için **Ayarlar** › **Eşzamanlama** › **Şimdi Eşzamanla**’yı seçin ya da Mac’te `⌘R` tuşlarına basın.
 

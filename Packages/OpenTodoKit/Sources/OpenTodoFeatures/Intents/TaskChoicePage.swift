@@ -38,16 +38,8 @@ public struct TaskChoicePage: Hashable, Sendable {
     public static func pages(
         of tasks: [TaskSummary], avoiding reserved: Set<String> = [], size: Int = size
     ) -> [TaskChoicePage] {
-        var used = reserved
-        let rows = tasks.map { task in
-            let text = label(of: task)
-            var label = text
-            var number = 2
-            while !used.insert(label).inserted {
-                label = "\(text) (\(number))"
-                number += 1
-            }
-            return Row(id: task.id, label: label)
+        let rows = zip(tasks, distinct(tasks.map(label(of:)), avoiding: reserved)).map {
+            Row(id: $0.id, label: $1)
         }
         return stride(from: 0, to: rows.count, by: size).map { start in
             let end = min(start + size, rows.count)
@@ -59,10 +51,30 @@ public struct TaskChoicePage: Hashable, Sendable {
     /// ``hasMore``, then anything else (Cancel). `nil` for anything else, and for a text that
     /// is not there or there twice: a task is never guessed.
     public func answer(_ chosen: String, among shown: [String]) -> Answer? {
-        let matches = shown.indices.filter { shown[$0] == chosen }
-        guard matches.count == 1, let index = matches.first else { return nil }
+        guard let index = Self.position(of: chosen, among: shown) else { return nil }
         if rows.indices.contains(index) { return .task(rows[index].id) }
         return hasMore && index == rows.count ? .more : nil
+    }
+
+    /// `texts` in their order, each different from the others and from `reserved`: a repeated
+    /// one gets a number.
+    static func distinct(_ texts: [String], avoiding reserved: Set<String>) -> [String] {
+        var used = reserved
+        return texts.map { text in
+            var label = text
+            var number = 2
+            while !used.insert(label).inserted {
+                label = "\(text) (\(number))"
+                number += 1
+            }
+            return label
+        }
+    }
+
+    /// Where `chosen` is among the options as `shown`; `nil` when it is not there or there twice.
+    static func position(of chosen: String, among shown: [String]) -> Int? {
+        let matches = shown.indices.filter { shown[$0] == chosen }
+        return matches.count == 1 ? matches.first : nil
     }
 
     /// The title on one line, with the project's name as in the ordinary picker.

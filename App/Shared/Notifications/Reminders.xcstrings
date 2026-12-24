@@ -3413,6 +3413,107 @@
           }
         }
       }
+    },
+    "This account can’t be used right now. Open it in Dayline, then complete the task there." : {
+      "comment" : "Body of a notification after Complete on a reminder of an account that is signed in but not open. The account needs a new sign-in, or its data can't be opened. Nothing was completed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن استخدام هذا الحساب الآن. افتحه في Dayline، ثم أكمل المهمة هناك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Konto lässt sich gerade nicht verwenden. Öffne es in Dayline und erledige die Aufgabe dann dort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account can’t be used right now. Open it in Dayline, then complete the task there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta no se puede usar en este momento. Ábrela en Dayline y completa allí la tarea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce compte n’est pas utilisable pour le moment. Ouvrez-le dans Dayline, puis terminez-y la tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस अकाउंट का अभी इस्तेमाल नहीं किया जा सकता। इसे Dayline में खोलें, फिर कार्य वहीं पूरा करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento questo account non può essere usato. Aprilo in Dayline, poi completa lì l’attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントは現在使用できません。Dayline でアカウントを開いてから、そこでタスクを完了してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 이 계정을 사용할 수 없습니다. Dayline에서 계정을 연 다음 거기에서 할 일을 완료하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit account kan nu niet worden gebruikt. Open het in Dayline en voltooi de taak daar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego konta nie można teraz użyć. Otwórz je w Dayline, a potem ukończ tam zadanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta não pode ser usada no momento. Abra-a no Dayline e conclua a tarefa lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас эту учетную запись нельзя использовать. Откройте ее в Dayline, затем выполните задачу там."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesap şu anda kullanılamıyor. Hesabı Dayline’da açın, ardından görevi orada tamamlayın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户目前无法使用。请在 Dayline 中打开该账户，然后在那里完成任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前無法使用此帳號。請在 Dayline 中打開該帳號，然後在那裡完成任務。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

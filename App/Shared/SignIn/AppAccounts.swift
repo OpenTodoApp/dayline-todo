@@ -209,6 +209,7 @@ final class AppAccounts {
             AppExtensionLink.shared.enrolledAccounts = { [weak session] in
                 Set(session?.enrolledAccounts.map { $0.id.rawValue } ?? [])
             }
+            AppExtensionLink.shared.connect(session: session, views: serverViews)
         }
         AppIntegrationPrivacy.apply(for: session)
         // Unlocked or locked while it stays open: its reminders and the badge follow (issue #81).
@@ -217,6 +218,8 @@ final class AppAccounts {
         }
         // Reminder notifications and the background refresh (issue #156). The signposts in
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
+        AppReminders.shared.responses.connectedSession = session
+        session?.onConnectedAccountsChange = { AppReminders.shared.connectedAccountsChanged() }
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
         session?.onAccountConfirmedUnencrypted = { [weak self] in self?.followFavorites() }
         session?.onRepositoryChange = { [weak self] repository in
@@ -257,6 +260,9 @@ final class AppAccounts {
         AppTaskEdits.shared.connect { [weak self] in self?.taskEditDrafts }
         // Siri: a change made in the background is sent before the app is suspended (WP-50).
         AppIntentBridge.shared.sync = sync
+        if let session {
+            AppIntentBridge.shared.sendInactive = { [weak session] in await session?.sendInactiveCapture($0) }
+        }
         LaunchSignpost.interval("LaunchFollowAccount") { repositoryDidChange() }
         if let sync {
             let live = liveUpdates
@@ -445,6 +451,8 @@ final class AppAccounts {
         if session?.isAccountDataPending == true {
             QuickAddIntentBridge.shared.follow(nil)
             AppQuickAddDraft.use(windows: quickAddDraftStore, quickEntry: quickEntryDraftStore)
+            // The other accounts' reminders do not wait for this one's database (issue #60).
+            AppReminders.shared.connectedAccountsChanged()
             return
         }
         // Before anything below reads the account's draft or ledger.

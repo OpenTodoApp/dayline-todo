@@ -29,9 +29,9 @@ Dayline merkt de beveiliging op en vraagt hoe je erlangs wilt. **Ga door in brow
 
 ## Gebruik meerdere servers
 
-Kies onder **Instellingen** › **Account en server** “Voeg server toe” en log op dezelfde manier in. Wisselen van server geldt voor alle vensters. Alleen de geselecteerde server synchroniseert. Taken die nog niet zijn gesynchroniseerd, blijven bij hun server en worden verstuurd zodra je die weer selecteert.
+Kies onder **Instellingen** › **Account en server** “Voeg server toe” en log op dezelfde manier in. Wisselen van server geldt voor alle vensters. Wijzigingen die nog niet zijn gesynchroniseerd, blijven bij hun server horen. Ze blijven op dit apparaat totdat Dayline die server synchroniseert, bijvoorbeeld wanneer je die weer selecteert.
 
-Alleen de geselecteerde server kan je meldingen sturen. Herinneringen van je andere servers worden gepauzeerd. Selecteer je een server weer, dan worden de herinneringen die nog moeten komen hervat, ook uitgestelde. Verlopen herinneringen blijven stil.
+Herinneringen op een tijdstip kunnen van al je servers komen, welke er ook is geselecteerd. Staat **Herinneringen** aan en zijn meldingen toegestaan, dan synchroniseert Dayline ook je andere servers wanneer je het opent en wanneer het systeem vernieuwen op de achtergrond toestaat, maar niet voortdurend. Dit geldt alleen voor accounts zonder versleuteling waarbij je nog bent ingelogd. Meer hierover lees je in [Herinneringen krijgen](reminders.md).
 
 Je kunt elke server een eigen naam geven. Deze namen blijven op dit apparaat en veranderen niets op de server.
 

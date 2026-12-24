@@ -344,4 +344,117 @@ struct ShareModelTests {
         #expect(container.queuedCommands().isEmpty)
     }
 }
+
+/// Issue #60: the destinations of several accounts in the sheet.
+@Suite("Share sheet: destinations")
+@MainActor
+struct ShareModelDestinationTests {
+    private func open(
+        _ choices: ShareChoices
+    ) async throws -> (temporary: TemporaryContainer, sheet: FakeShareSheet, model: ShareModel) {
+        let temporary = TemporaryContainer()
+        try temporary.container.writeState(todayState(account: "home", items: []))
+        try temporary.container.publishShareChoices(choices)
+        let sheet = FakeShareSheet()
+        let model = ShareModel(context: sheet, container: temporary.container)
+        await model.load()
+        return (temporary, sheet, model)
+    }
+
+    @Test("The default of another account is preselected and gets the task")
+    func preferred() async throws {
+        let (temporary, sheet, model) = try await open(
+            ShareChoices(choices: [homeWork, office], preferred: office.target))
+        defer { temporary.cleanUp() }
+        #expect(model.selection == .inbox(office))
+        #expect(model.canSave)
+        model.save()
+        #expect(sheet.completions == 1)
+        #expect(temporary.container.queuedCommands().map(\.accountID) == ["office"])
+    }
+
+    @Test("Without a default Save waits for a choice")
+    func mustChoose() async throws {
+        let (temporary, sheet, model) = try await open(ShareChoices(choices: [homeWork, office]))
+        defer { temporary.cleanUp() }
+        #expect(model.phase == .editing)
+        #expect(model.needsDestination)
+        #expect(!model.canSave)
+        model.save()
+        #expect(temporary.container.queuedCommands().isEmpty)
+        // Only what is offered can be picked.
+        model.choose(.inbox(homePersonal))
+        model.choose(nil)
+        #expect(model.needsDestination)
+        model.choose(.inbox(homeWork))
+        model.save()
+        #expect(sheet.completions == 1)
+        #expect(temporary.container.queuedCommands().first?.destination?.workspaceID == "ws-work")
+    }
+
+    @Test("A destination that is gone at Save keeps the draft and asks again, without picking the new default")
+    func lost() async throws {
+        let (temporary, sheet, model) = try await open(
+            ShareChoices(choices: [homeWork, office], preferred: homeWork.target))
+        defer { temporary.cleanUp() }
+        model.title = "Call the plumber"
+        try temporary.container.publishShareChoices(ShareChoices(choices: [office], preferred: office.target))
+        model.save()
+        #expect(model.phase == .editing)
+        #expect(model.destinationLost)
+        #expect(model.selection == nil)
+        #expect(!model.canSave)
+        #expect(model.title == "Call the plumber")
+        #expect(temporary.container.queuedCommands().isEmpty)
+        #expect(sheet.completions == 0)
+
+        model.choose(.inbox(office))
+        #expect(!model.destinationLost)
+        model.save()
+        #expect(sheet.completions == 1)
+        #expect(temporary.container.queuedCommands().map(\.accountID) == ["office"])
+    }
+
+    @Test("Nothing left to pick: the draft stays to copy, and the open account does not get it")
+    func nothingLeft() async throws {
+        let (temporary, sheet, model) = try await open(
+            ShareChoices(choices: [homeWork, office], preferred: office.target))
+        defer { temporary.cleanUp() }
+        try temporary.container.retire("office") { _ in true }
+        try temporary.container.writeState(todayState(account: "home", items: []))
+        try temporary.container.publishShareChoices(nil)
+        model.save()
+        #expect(model.phase == .accountChanged)
+        #expect(model.draftText == "Read later")
+        #expect(temporary.container.queuedCommands().isEmpty)
+        #expect(sheet.completions == 0)
+    }
+
+    @Test("The open encrypted account is an option of its own: its limit, its seal, a local copy")
+    func sealed() async throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        try container.writeState(.withheld)
+        try container.publishShareInbox(ShareInboxKey().address(for: "secret"))
+        try container.publishShareChoices(ShareChoices(choices: [office], preferred: office.target))
+        let model = ShareModel(context: FakeShareSheet(), container: container)
+        await model.load()
+        #expect(model.selection == .inbox(office))
+        #expect(!model.isSealed)
+        #expect(!model.copiesOnThisDeviceOnly)
+        // Fits an ordinary account, but no encrypted one.
+        model.notes = String(repeating: "a", count: 60_000)
+        #expect(model.canSave)
+        model.choose(.sealed(SharedAccount(id: "secret")))
+        #expect(model.isSealed)
+        #expect(model.copiesOnThisDeviceOnly)
+        #expect(model.fieldsTooLong == [.notes])
+        model.shortenToFit()
+        model.save()
+        #expect(model.isSaved)
+        #expect(container.queuedCommands().isEmpty)
+        #expect(container.sealedShares(for: "secret").count == 1)
+    }
+}
 #endif
