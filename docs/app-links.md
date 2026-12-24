@@ -21,7 +21,7 @@ Issue #120. A note, a comment or a task's origin can hold a link into another ap
 
 ## Asking first
 
-The first time a link of an entry is opened on a device, a sheet shows the whole address and offers **Open** and **Cancel**. **Don't ask again** remembers the choice for that entry, on that device, for that account:
+Every time before a link opens, a sheet shows the whole address and offers **Open** and **Cancel**, until the question is turned off for its entry. **Don't ask again** remembers the choice for that entry, on that device, for that account:
 
 - It is kept in the account's local database (`sync_meta`, `app_links_trusted`), is never sent, and goes with the account's local data on sign-out.
 - It belongs to the list entry, so a choice for `obsidian:open` does not cover all of `obsidian`.
