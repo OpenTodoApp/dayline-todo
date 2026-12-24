@@ -1,5 +1,6 @@
 import Foundation
 import OpenTodoModel
+import OpenTodoRepository
 
 /// Where Quick Add was opened, which decides where a task lands unless the user picks
 /// something else (docs/design.md, "Capture"): the open project, Today (due today),
@@ -87,6 +88,12 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     public var initialProjectID: ProjectID?
     /// The due date the context started with; a different ``due`` is an edit.
     public var initialDue: Due?
+    /// What a server restore had kept aside when the draft got its ``projectID`` (issue #81): the
+    /// ID can be another owner's project since. `nil` when that is not known, which counts as
+    /// before every restore, as in drafts stored before this existed.
+    var projectMark: RestoreMark?
+    /// The same for ``initialProjectID``.
+    var initialProjectMark: RestoreMark?
     public var taskID: TaskID
     public var commandID: CommandID
     /// Recognised words in ``title``, highlighted and left out of the saved title.
@@ -153,7 +160,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     }
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
-    /// `labelIDs`, `workspace` and ``sent`` existed, too.
+    /// `labelIDs`, `workspace`, ``projectMark`` and ``sent`` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -169,6 +176,8 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         labelIDs = try container.decodeIfPresent([LabelID].self, forKey: .labelIDs) ?? []
         initialProjectID = try container.decodeIfPresent(ProjectID.self, forKey: .initialProjectID)
         initialDue = try container.decodeIfPresent(Due.self, forKey: .initialDue)
+        projectMark = try container.decodeIfPresent(RestoreMark.self, forKey: .projectMark)
+        initialProjectMark = try container.decodeIfPresent(RestoreMark.self, forKey: .initialProjectMark)
         taskID = try container.decode(TaskID.self, forKey: .taskID)
         commandID = try container.decode(CommandID.self, forKey: .commandID)
         tokens = try container.decodeIfPresent([QuickAddToken].self, forKey: .tokens) ?? []
@@ -247,7 +256,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
             evening = false
             start = nil
         case .priority: priority = TaskItem.defaultPriority
-        case .project: projectID = initialProjectID
+        case .project: (projectID, projectMark) = (initialProjectID, initialProjectMark)
         case .recurrence: recurrence = nil
         case .labels: labelIDs = []
         }

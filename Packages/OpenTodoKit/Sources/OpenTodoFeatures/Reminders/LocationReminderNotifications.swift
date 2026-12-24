@@ -47,10 +47,12 @@ public struct LocationNotificationRequest: Hashable, Sendable {
     /// Whether the notification offers Done (``offersDone(for:at:)``). Without it, the
     /// notification offers Open and Dismiss (``category``).
     public var offersDone: Bool
+    /// ``ReminderSnapshot/namesakes`` of the task, for the buttons (issue #81).
+    public var namesake: String?
 
     public init(
         reminderID: ReminderID, taskID: TaskID, direction: LocationReminderDirection, firedAt: Date, title: String?,
-        placeName: String?, occurrence: CalendarDay? = nil, offersDone: Bool = true
+        placeName: String?, occurrence: CalendarDay? = nil, offersDone: Bool = true, namesake: String? = nil
     ) {
         self.reminderID = reminderID
         self.taskID = taskID
@@ -60,6 +62,7 @@ public struct LocationNotificationRequest: Hashable, Sendable {
         self.placeName = placeName
         self.occurrence = occurrence
         self.offersDone = offersDone
+        self.namesake = namesake
     }
 
     /// The request for `region` firing at `date`; the task's title and the place only when
@@ -138,6 +141,7 @@ public struct LocationNotificationRequest: Hashable, Sendable {
         ]
         if let accountID { info[ReminderNotificationRequest.UserInfoKey.accountID] = accountID.rawValue }
         if let occurrence { info[UserInfoKey.occurrence] = occurrence.description }
+        if let namesake { info[ReminderNotificationRequest.UserInfoKey.namesake] = namesake }
         return info
     }
 
@@ -167,6 +171,11 @@ public struct LocationNotificationRequest: Hashable, Sendable {
     /// names none (not a repeating task, or posted by a build before issue #235).
     public static func occurrence(fromUserInfo userInfo: [AnyHashable: Any]) -> CalendarDay? {
         (userInfo[UserInfoKey.occurrence] as? String).flatMap { CalendarDay($0) }
+    }
+
+    /// ``namesake`` of a delivered notification.
+    public static func namesake(fromUserInfo userInfo: [AnyHashable: Any]) -> String? {
+        userInfo[ReminderNotificationRequest.UserInfoKey.namesake] as? String
     }
 }
 

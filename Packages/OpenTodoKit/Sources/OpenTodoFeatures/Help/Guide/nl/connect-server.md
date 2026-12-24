@@ -47,6 +47,11 @@ Om een taak toe te voegen, kies je “Nieuwe taak” en daarna een server en wer
 
 ## Log uit
 
-Om een account te verwijderen, wissel je naar de bijbehorende server en laat je wachtende wijzigingen synchroniseren. Kies daarna **Log uit…** onder **Instellingen** › **Account en server**. Heb je meerdere servers, selecteer daar dan eerst de geopende server in de lijst. Alleen dit account en de kopie ervan op dit apparaat worden verwijderd. Je taken blijven op de server en je andere servers blijven verbonden. Zijn er wijzigingen die nog niet zijn verstuurd, dan waarschuwt Dayline je eerst.
+Om een account te verwijderen, wissel je naar de bijbehorende server en laat je wachtende wijzigingen synchroniseren. Kies daarna **Log uit…** onder **Instellingen** › **Account en server**. Heb je meerdere servers, selecteer daar dan eerst de geopende server in de lijst. Alleen dit account en de kopie ervan op dit apparaat worden verwijderd. Wat al op de server staat, blijft daar en je andere servers blijven verbonden. Zijn er wijzigingen die nog niet zijn verstuurd, dan waarschuwt Dayline je eerst.
+
+> [!IMPORTANT]
+> Als je uitlogt, worden ook projecten verwijderd die alleen op dit apparaat staan. Nadat de server is hersteld, kan Dayline mogelijk niet bevestigen dat een project dat van jou was en dat je hebt gedeeld, nog van jou is. Dayline bewaart het dan op dit apparaat zonder er iets van te versturen of te verwijderen, ook nadat je het bericht hebt gesloten. Deze kopie kan de enige zijn, ook als er geen wijzigingen wachten. Zie [Los synchronisatieproblemen op](fix-sync.md).
+
+Als je tussen verbonden servers wisselt, blijft elke kopie op dit apparaat. Maar als je opnieuw inlogt met een token van een ander account en de wissel bevestigt, vervangt dat account het huidige. Dayline verwijdert dan de kopie van het vervangen account, net als wanneer je uitlogt.
 
 Lukt het inloggen niet? Zie [Los inlogproblemen op](fix-sign-in.md).

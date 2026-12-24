@@ -50,6 +50,13 @@ struct LiveFlushTests {
 
         await h.repository.flush()
 
+        // The client does not repeat a request with changes (issue #81): the next run sends it.
+        #expect(h.server.syncCalls.count == 1)
+        #expect(try await h.outbox().count == opCount)
+        #expect(try await h.task(id)?.syncState == .notSynced)
+
+        await h.repository.flush()
+
         let calls = h.server.syncCalls
         #expect(calls.count == 2)
         #expect(calls[0].ops.map(\.id) == calls[1].ops.map(\.id))
@@ -66,12 +73,14 @@ struct LiveFlushTests {
         let (id, commandID) = try await h.create("Renew passport")
 
         await h.repository.flush()
+        #expect(h.server.syncCalls.count == 1, "One request for each run")
+        await h.repository.flush()
 
         // Applied on the server, but the device never heard back: still pending, input kept.
         #expect(h.server.syncCalls.count == 2)
         let pending = try await h.store.pendingOps(.command(commandID), limit: nil)
         #expect(pending.count == 12)
-        #expect(pending.allSatisfy { $0.status == .pending && $0.attempts == 1 })
+        #expect(pending.allSatisfy { $0.status == .pending && $0.attempts == 2 })
         #expect(try await h.task(id)?.syncState == .notSynced)
         var status = try await h.repository.statusSnapshot()
         #expect(status.lastError == .timeout(cfRay: nil))

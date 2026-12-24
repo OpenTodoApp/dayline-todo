@@ -27,4 +27,4 @@ Tre cose richiedono una connessione: completare o saltare un’attività ripetut
 Se due dispositivi modificano dettagli diversi, si conservano entrambi. Se modificano lo stesso dettaglio, il server tiene la modifica più recente.
 
 > [!IMPORTANT]
-> Non uscire dall’account mentre ci sono modifiche in attesa. Andrebbero perse. Dayline ti avvisa prima che succeda.
+> Non uscire dall’account mentre ci sono modifiche in attesa. Andrebbero perse. Dopo il ripristino del server, su questo dispositivo può trovarsi anche l’unica copia di un progetto, pure se non ci sono modifiche in attesa. Uscendo dall’account viene eliminata anche quella copia. [Collega il tuo server](connect-server.md) spiega di più. Dayline ti chiede conferma prima di uscire.

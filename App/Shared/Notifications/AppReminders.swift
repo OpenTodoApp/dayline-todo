@@ -519,7 +519,8 @@ final class ReminderNotificationDelegate: NSObject, @MainActor UNUserNotificatio
                 let (reminderID, taskID) = target
                 _ = await location.perform(
                     action, reminderID: reminderID, taskID: taskID,
-                    occurrence: LocationNotificationRequest.occurrence(fromUserInfo: userInfo), accountID: owner)
+                    occurrence: LocationNotificationRequest.occurrence(fromUserInfo: userInfo), accountID: owner,
+                    namesake: LocationNotificationRequest.namesake(fromUserInfo: userInfo))
                 return
             }
             #endif

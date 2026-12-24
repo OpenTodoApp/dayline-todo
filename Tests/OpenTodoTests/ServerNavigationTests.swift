@@ -261,6 +261,19 @@ struct ServerNavigationSignInTests {
         #expect(session.account?.id == club)
     }
 
+    /// Its database opens only after a complete sign-in (issue #81). The stored status stays
+    /// "active", so only the gate knows.
+    @Test("The open server's encryption is confirmed by its own sign-in too")
+    func openServerEncryption() async throws {
+        session.gate.markEncryptionUnconfirmed()
+        navigation.switchServer(to: home, accounts: accounts)
+        #expect(await eventually { session.gate.isRenewingSignIn })
+        #expect(session.account?.id == home)
+        #expect(session.account?.status == .active)
+        #expect(!navigation.failed)
+        expectNobodySignedOut()
+    }
+
     @Test("A server that can be opened opens without a question")
     func noQuestion() async throws {
         navigation.open(favorite(on: work), accounts: accounts)

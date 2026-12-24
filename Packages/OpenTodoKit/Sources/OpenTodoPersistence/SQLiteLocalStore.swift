@@ -188,7 +188,8 @@ public final class SQLiteLocalStore: LocalStore {
     ///   and writes the database as before, and SQLite keeps the index (audit A-6);
     /// - a migration fails: ``DatabaseProblem/migrationFailed``. Each migration runs in its
     ///   own transaction, so the failed one is rolled back and the earlier ones stay. The
-    ///   unsent changes are then counted in the outbox, which every schema since `v1` has.
+    ///   unsent changes are then counted in the outbox, which every schema since `v1` has,
+    ///   unless projects are kept aside (``unsentChangeCount(in:)``).
     static func migrate(_ writer: any DatabaseWriter) throws {
         let migrator = SQLiteSchema.migrator(deviceID: { SyncCheckpoint.makeDeviceID() })
         let isNewer: Bool
@@ -205,12 +206,26 @@ public final class SQLiteLocalStore: LocalStore {
         }
     }
 
+    /// The start of the `sync_meta` keys under which the sync engine keeps whole projects aside,
+    /// with their unsent changes (`WithheldProjects.keyPrefix` in OpenTodoSync, issue #81).
+    package static let withheldProjectKeyPrefix = "withheld_project."
+
     /// The outbox's changes, each counted once: ops of one command together, an op without
     /// a command on its own, whatever their status (as `LiveRepository.unsentChangeCount()`
-    /// counts them). `nil` when the outbox cannot be read.
+    /// counts them). `nil` when the outbox cannot be read, and when projects are kept aside:
+    /// they may exist only here, and what they hold is the sync engine's to read. A number
+    /// without them would say that less is lost than there is.
     private static func unsentChangeCount(in writer: any DatabaseWriter) -> Int? {
-        try? writer.read { db in
-            try Int.fetchOne(
+        try? writer.read { db -> Int? in
+            // The table is there since `v3`; a database that failed before it keeps nothing aside.
+            if try db.tableExists("sync_meta"),
+                try Bool.fetchOne(
+                    db, sql: "SELECT EXISTS (SELECT 1 FROM sync_meta WHERE key GLOB ? || '*')",
+                    arguments: [withheldProjectKeyPrefix]) == true
+            {
+                return nil
+            }
+            return try Int.fetchOne(
                 db, sql: "SELECT COUNT(DISTINCT COALESCE('c:' || command_id, 'o:' || id)) FROM pending_ops")
         }
     }

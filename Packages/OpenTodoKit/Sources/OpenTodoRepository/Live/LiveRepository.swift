@@ -116,7 +116,7 @@ public actor LiveRepository: Repository {
         public var autoSync: Bool
         /// Backoff for background re-runs after a transient failure (``RetryPolicy``
         /// rules: offline waits for ``SyncTrigger/networkAvailable``; rate limits honour
-        /// Retry-After). Each request also retries inside the client.
+        /// Retry-After). Only sync requests without changes can retry inside the client.
         public var flushRetry: RetryPolicy
         /// Ops per sync request (whole entities; the server's maximum is 1,000).
         public var batchSize: Int
@@ -164,6 +164,9 @@ public actor LiveRepository: Repository {
         /// one included, in order. Only their ops may wait in the outbox for the task when
         /// the next deletion or restore is planned. Empty for every other command.
         var creationChain: [CommandID] = []
+        /// What was in reach when `command` was written. Its undo and redo keep it: they are
+        /// about the same items (``UndoProtection``).
+        var scope = UndoScope()
     }
 
     /// How ``plan(_:now:calendar:carry:in:)`` writes a series' open occurrence records.
@@ -325,18 +328,20 @@ public actor LiveRepository: Repository {
         avatarFolder: URL? = nil
     ) {
         self.init(
-            store: store, transport: client, versionCheck: client, clock: clock, calendar: calendar,
+            store: store, transport: client, versionCheck: client, ownership: client, clock: clock, calendar: calendar,
             calendars: calendars, options: options, dayChanges: dayChanges, occurrences: client, placeSearch: client,
             quickAddParse: client, identity: client, userID: userID, avatars: client, avatarFolder: avatarFolder)
     }
 
     /// The seam behind which sync runs: `transport` sends each exchange, `versionCheck`
     /// reads the server's version before the first exchange after a reconnect (issue #31;
-    /// `nil` never reads it), `occurrences` the occurrence actions of repeating series.
+    /// `nil` never reads it), `ownership` proves the account's own projects after a server
+    /// restore (issue #81), `occurrences` the occurrence actions of repeating series.
     init(
         store: any LocalStore,
         transport: any SyncTransport,
         versionCheck: (any ServerVersionCheck)? = nil,
+        ownership: (any ProjectOwnershipSource)? = nil,
         clock: LiveRepositoryClock,
         calendar: Calendar? = nil,
         calendars: CalendarProvider = .system,
@@ -367,7 +372,7 @@ public actor LiveRepository: Repository {
         self.options = options
         let afterPull = AfterPullForwarder()
         let syncEngine = SyncEngine(
-            store: store, transport: transport, versionCheck: versionCheck,
+            store: store, transport: transport, versionCheck: versionCheck, ownership: ownership,
             clock: SyncEngineClock(now: clock.now, sleep: clock.sleep),
             configuration: SyncEngineConfiguration(
                 opsPerRequest: options.batchSize, automaticSync: options.autoSync, retry: options.flushRetry,
@@ -557,7 +562,17 @@ public actor LiveRepository: Repository {
 
     public nonisolated func reminderChanges() -> AsyncStream<Void> { store.reminderChanges() }
 
-    public nonisolated func reminderSnapshot() async throws -> ReminderSnapshot { try await store.reminderSnapshot() }
+    public nonisolated func reminderSnapshot() async throws -> ReminderSnapshot {
+        // Read before the tasks: after a restore in between, a button is refused at worst. The same
+        // when they can't be read; the reminders themselves are shown all the same.
+        let namesakes = (try? await store.read { try WithheldTasks.marks(in: $0) }) ?? [:]
+        var snapshot = try await store.reminderSnapshot()
+        if !namesakes.isEmpty {
+            let listed = Set(snapshot.tasks.map(\.id))
+            snapshot.namesakes = namesakes.filter { listed.contains($0.key) }
+        }
+        return snapshot
+    }
 
     public nonisolated func reminders(of taskID: TaskID) -> AsyncStream<[Reminder]> {
         store.observeReminders(of: taskID)
@@ -1041,12 +1056,14 @@ public actor LiveRepository: Repository {
     /// Removes the refused ops of a task and of its reminders once the user has seen the
     /// refusal; the task keeps the server's values.
     public func discardRejectedChanges(of taskID: TaskID) async throws {
-        try await store.write { tx in
-            let refused = try tx.pendingOps(.all, limit: nil).filter { op in
-                op.status.isRejected && (try? Self.owningTask(of: op, in: tx)) == taskID
-            }
-            try tx.removePendingOps(refused.map(\.id))
+        try await store.write { try Self.discardRejectedChanges(of: taskID, in: $0) }
+    }
+
+    static func discardRejectedChanges(of taskID: TaskID, in tx: any LocalStoreTransaction) throws {
+        let refused = try tx.pendingOps(.all, limit: nil).filter { op in
+            op.status.isRejected && (try? owningTask(of: op, in: tx)) == taskID
         }
+        try tx.removePendingOps(refused.map(\.id))
     }
 
     /// Tasks with unsent changes that a sync exchange deleted because the server purged
@@ -1203,10 +1220,15 @@ public actor LiveRepository: Repository {
     /// The changes that exist only on this device, read fresh from the store: pending,
     /// failed and refused ones (``rejectedChanges()``), each change counted once like in
     /// ``RepositoryStatus/pendingChangeCount``. Deleting the account's data (sign-out, an
-    /// account switch) loses them, so that warning shows this count.
+    /// account switch) loses them, so that warning shows this count. It includes projects a
+    /// server restore left without a confirmed owner (``RestoreAccessNotice``), which no other
+    /// count does.
     public func unsentChangeCount() async throws -> Int {
-        let ops = try await store.pendingOps(.all, limit: nil)
-        return Set(ops.map { op in op.commandID.map { "c:" + $0.rawValue } ?? "o:" + op.id.rawValue }).count
+        let (ops, withheld) = try await store.read { tx in
+            (try tx.pendingOps(.all, limit: nil), try RestoreAccessLoss.withheldChangeCount(tx))
+        }
+        let queued = Set(ops.map { op in op.commandID.map { "c:" + $0.rawValue } ?? "o:" + op.id.rawValue })
+        return queued.count + withheld
     }
 
     // MARK: - Writes
@@ -1252,33 +1274,42 @@ public actor LiveRepository: Repository {
 
     @discardableResult
     public func perform(_ command: Command) async throws -> CommandID {
-        try await perform(command, expected: nil)
+        guard let shown = command.reviewedRow else { return try await perform(command, expected: nil) }
+        // Move to Tomorrow in a notification, and Plan Today: the ID can belong to another task by
+        // now (issue #81).
+        _ = try await perform(command, for: shown, ifUnchangedSince: nil)
+        return command.id
     }
 
-    private func perform(_ command: Command, expected: CompletionRevision?) async throws -> CommandID {
+    /// - Parameter protection: of a change that is tried again (``performUnlessKeptAway(_:since:on:)``).
+    func perform(
+        _ command: Command, expected: CompletionRevision?, retrying protection: UndoProtection? = nil
+    ) async throws -> CommandID {
         try await performOnce(command.id) {
             // C-3: one completion of an occurrence at a time, taken before the first suspension.
             let taken = try takeOccurrence(of: command)
             return { repository in
                 defer { if let taken { repository.completingOccurrences[taken] = nil } }
-                return try await repository.performNow(command, expected: expected)
+                return try await repository.performNow(command, expected: expected, retrying: protection)
             }
         }
     }
 
     /// The run of ``perform(_:)``: its ID is reserved, and ``log`` gets the command
     /// once its change is written.
-    private func performNow(_ command: Command, expected: CompletionRevision?) async throws -> Bool {
+    private func performNow(
+        _ command: Command, expected: CompletionRevision?, retrying protection: UndoProtection?
+    ) async throws -> Bool {
         // Issue #334: a move into another sharing scope is a copy plus tombstones, planned
         // and undone like a structure change.
         if case let .move(_, taskID, _, to) = command, try await isMoveAcrossSharing(command) {
             // An encrypted session asks first (``performStructureNow(_:)``, issue #81).
             return try await performStructureNow(
-                StructureCommand(.moveTaskAcrossScopes(taskID, to: to), id: command.id))
+                StructureCommand(.moveTaskAcrossScopes(taskID, to: to), id: command.id), retrying: protection)
         }
         // Issue #221: completing an open series is an occurrence action the server plans.
         if let action = try await occurrenceAction(for: command, expected: expected) {
-            return try await actOnOccurrenceNow(action)
+            return try await actOnOccurrenceNow(action, retrying: protection)
         }
         if try await !store.pendingOps(.command(command.id), limit: 1).isEmpty {
             // Still queued from an earlier run (for example a repeated Watch delivery).
@@ -1286,7 +1317,7 @@ public actor LiveRepository: Repository {
             return false
         }
         #if canImport(CryptoKit)
-        let approval = try await confirmSharedTextEdit(command, now: clock.now())
+        let approval = try await confirmSharedTextEdit(command, retrying: protection, now: clock.now())
         #endif
         let now = clock.now()
         let calendar = calendar
@@ -1294,7 +1325,9 @@ public actor LiveRepository: Repository {
         // sector, a series keeps its dates together or ends without one, judged on the
         // stored task with its server facts (``Command/resolved(current:)``); the log
         // keeps the resolved command so that undo restores every field.
-        let (resolved, carried) = try await store.write { tx in
+        let (resolved, carried, scope) = try await store.write { tx in
+            // A sync can have applied a restore since Retry asked (issue #81).
+            try protection?.check(in: tx)
             let current = try WriteSafety.current(command.taskID, in: tx)
             // Recheck inside the write transaction, after all suspensions.
             if let expected, try Self.completionRevision(of: command.taskID, in: tx) != expected {
@@ -1356,6 +1389,14 @@ public actor LiveRepository: Repository {
                         section.projectID == task.projectID
                     else { throw CommandError.unsupported(task.id, .readOnlyProject) }
                 }
+            case let .move(_, _, _, to):
+                // A restore took the project away since it was chosen. The move would wait, and go to
+                // whoever has the ID when a project with it is listed again (issue #81).
+                if let project = to.projectID,
+                    try RestoreProtection.protectedEntities(in: tx).contains(.project(project))
+                {
+                    throw StructureError.cannotMoveTask
+                }
             case .uncomplete:
                 if let project = current?.projectID, try tx.project(project)?.isArchived == true {
                     throw CommandError.unsupported(command.taskID, .readOnlyProject)
@@ -1396,9 +1437,9 @@ public actor LiveRepository: Repository {
             try approval?.record(change, queued: queued, at: now, in: tx)
             #endif
             try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: resolved.reminderID, in: tx)
-            return (resolved, plan.carried)
+            return (resolved, plan.carried, try UndoScope(of: resolved, in: tx))
         }
-        log[command.id] = LogEntry(command: keepingLoggedNotes(resolved), carried: carried)
+        log[command.id] = LogEntry(command: keepingLoggedNotes(resolved), carried: carried, scope: scope)
         #if canImport(CryptoKit)
         if let request = approval?.confirmed {
             log[command.id]?.textDestination = (request.destinationProjectID, request.ownerID)
@@ -1539,8 +1580,21 @@ public actor LiveRepository: Repository {
         await syncEngine.trigger(.localChange)
     }
 
+    /// Takes `commandID` back, or repeats it when it is an undo itself.
+    ///
+    /// A step about something this account cannot reach any more, or that a server restore left
+    /// without a confirmed owner, is refused whole with ``CommandError/alreadyUndone(_:)``
+    /// (issue #81, ``UndoProtection``). Nothing is written, sent or asked then.
     @discardableResult
     public func undo(_ commandID: CommandID) async throws -> CommandID {
+        do {
+            return try await performUndo(commandID)
+        } catch is UndoProtection.Refusal {
+            throw CommandError.alreadyUndone(commandID)
+        }
+    }
+
+    private func performUndo(_ commandID: CommandID) async throws -> CommandID {
         if occurrenceSteps[commandID] != nil { return try await undoOccurrenceStep(commandID) }
         if structureSteps[commandID] != nil { return try await undoStructure(commandID) }
         guard let entry = log[commandID] else { throw CommandError.unknownCommand(commandID) }
@@ -1556,6 +1610,7 @@ public actor LiveRepository: Repository {
         let chain = entry.creationChain.isEmpty ? [original.id] : entry.creationChain
         // A fresh ID, so a later redo is never mistaken for the original by the server.
         let inverse = original.inverse.withID(.generate())
+        let protection = UndoProtection(inverse, carried: entry.carried, scope: entry.scope)
         let calendar = calendar
         var carried: [Command] = []
         var restore: (creation: CommandID, deletedAt: Data)?
@@ -1564,6 +1619,8 @@ public actor LiveRepository: Repository {
             // A discarded encrypted edit is refused before any approval is asked for; the
             // write below checks again in case it was discarded while the user was asked.
             if wasDiscarded?(commandID) == true { throw CommandError.alreadyUndone(commandID) }
+            // Nobody is asked about an undo that is then refused.
+            if entry.textDestination != nil { try await store.read { try protection.check(in: $0) } }
             if original.kind == .update, entry.textDestination != nil {
                 let now = clock.now()
                 if try await store.read({
@@ -1614,6 +1671,7 @@ public actor LiveRepository: Repository {
             #endif
             let now = clock.now()
             let result = try await store.write { tx -> ([Command], Data?) in
+                try protection.check(in: tx)
                 #if canImport(CryptoKit)
                 // A size preflight or an explicit discard may have retired this edit after it
                 // entered our in-memory undo history, even while the user was asked above.
@@ -1715,7 +1773,7 @@ public actor LiveRepository: Repository {
             command: keepingLoggedNotes(inverse), carried: carried, textDestination: entry.textDestination,
             isSharedDeletion: entry.isSharedDeletion,
             refusesUndo: restore != nil, confirmsRedoOf: restore,
-            creationChain: restore == nil ? [] : chain + [inverse.id])
+            creationChain: restore == nil ? [] : chain + [inverse.id], scope: entry.scope)
         await syncEngine.trigger(.localChange)
         return inverse.id
     }

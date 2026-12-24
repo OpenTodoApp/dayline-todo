@@ -31,7 +31,9 @@ public struct DatabaseUnavailable: Error, Hashable, Sendable {
     ///
     /// Only a ``DatabaseProblem/migrationFailed`` database is counted: it opened, and its
     /// schema is one this version knows. A file that did not open cannot be read, and the
-    /// outbox of a newer schema may mean something else, so neither reports a number.
+    /// outbox of a newer schema may mean something else, so neither reports a number. Nor does
+    /// one that keeps projects aside after a server restore (issue #81): they are not in the
+    /// outbox and may exist only on this device.
     public var unsentChangeCount: Int?
 
     public init(_ problem: DatabaseProblem, unsentChangeCount: Int? = nil) {

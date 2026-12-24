@@ -63,6 +63,8 @@ struct AccountRecoveryTests {
             var isOnline = true
             /// What each exchange that carried changes brought, in order.
             var batches: [[SyncOp]] = []
+            /// The user's own projects that answers list as shared; `nil` when they list none at all.
+            var shared: [String]?
         }
 
         private struct Exchange: Decodable {
@@ -79,6 +81,8 @@ struct AccountRecoveryTests {
 
         /// Revokes the token in use: only `token` works from now on.
         func replaceToken(with token: String, at host: String) { state.withLock { $0[host]?.token = token } }
+
+        func share(_ projects: [String], at host: String) { state.withLock { $0[host]?.shared = projects } }
 
         func batches(at host: String) -> [[Sent]] {
             state.withLock { $0[host]?.batches ?? [] }.map { $0.map(Sent.init) }
@@ -105,9 +109,13 @@ struct AccountRecoveryTests {
             let seed =
                 #"{"id":"seed","entity":"task","entityId":"same-task","field":"title","value":"\#(server.word)","#
                 + #""ts":1764999000000,"device":"web","seq":1}"#
+            let shared = server.shared.map { projects in
+                let entries = projects.map { #"{"projectId":"\#($0)","role":"owner","ownerId":"user-1"}"# }
+                return #""memberships":[\#(entries.joined(separator: ","))],"#
+            }
             return try Answer.json(
                 200,
-                #"{"applied":\#(new),"duplicates":\#(exchange.ops.count - new),"cursor":\#(total + 1),"#
+                #"{\#(shared ?? "")"applied":\#(new),"duplicates":\#(exchange.ops.count - new),"cursor":\#(total + 1),"#
                     + #""ops":[\#(exchange.cursor == 0 ? seed : "")],"hasMore":false,"serverTime":1765000000000,"#
                     + #""generation":"generation-1","rejected":[],"purged":[]}"#)(request)
         }
@@ -681,6 +689,53 @@ struct AccountRecoveryTests {
 
         let restored = try await rollBackAndForward(selected: a.id, [sent, b])
         try await deliver(b, in: restored)
+        checkTraffic()
+    }
+
+    /// The server lists shared projects beside its log. So nothing else tells that the late answer is
+    /// from before the sharing.
+    @Test("A switch while an answer is out keeps a project that is shared meanwhile, with an unsent edit")
+    func sharedDuringSwitch() async throws {
+        defer { cleanUp() }
+        let (a, b) = try await enrolTwo()
+        let session = launch(using: manager())
+        try await settle(session)
+        servers.setOnline(true, a.host)
+        servers.share([], at: a.host)
+        try await open(a.id, in: session)
+        let plan: ProjectID = "plan"
+        let task = try #require(try await live(session).currentTask(Self.task))
+        try await live(session).perform(
+            StructureCommand(.createProject(plan, name: "Plan", color: "#22c55e", parentID: nil, workspaceID: nil)))
+        try await live(session).perform(try #require(Command.move(task, toProject: plan)))
+        try await live(session).refresh()
+        try #require(try await kept(session).queue.isEmpty)
+        try await open(b.id, in: session)
+
+        // The server answers the first opening of A before the sharing, the second one after it.
+        network.hold("/api/v1/sync")
+        try await session.switchServer(to: a.id)
+        try #require(await eventually { network.isHolding })
+        let interrupted = try live(session)
+        let late = try servers.answer(try #require(network.requests(to: "/api/v1/sync").last))
+        try await open(b.id, in: session)
+        servers.share([plan.rawValue], at: a.host)
+        try await open(a.id, in: session)
+        let edited = try await editOffline("Alpha edited", at: a.host, in: session)
+        network.release { _ in late }
+        await interrupted.waitUntilIdle()
+
+        #expect(try await kept(session) == edited.kept)
+        #expect(try await live(session).currentProjects().map(\.id) == [plan])
+        servers.setOnline(true, a.host)
+        try await live(session).refresh()
+        let sent = try await kept(session)
+        #expect(sent.title == edited.kept.title && sent.notes == edited.kept.notes && sent.queue.isEmpty)
+        #expect(try await live(session).currentTask(Self.task)?.projectID == plan)
+        #expect(servers.batches(at: a.host).last == edited.kept.queue.map(Sent.init))
+        #expect(servers.batches(at: b.host).isEmpty)
+        try await open(b.id, in: session)
+        #expect(try await kept(session) == b.kept)
         checkTraffic()
     }
 

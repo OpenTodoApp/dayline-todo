@@ -124,6 +124,8 @@ public final class SubtaskSuggestionsModel {
     /// The task the user sees the steps for: what ``add()`` compares the stored one with.
     @ObservationIgnored private var parentID: TaskID
     @ObservationIgnored private var parentProjectID: ProjectID?
+    /// Which task had ``parentID`` then (issue #81).
+    @ObservationIgnored private var opened: OpenedTask
     private var existing: [TaskItem] = []
     @ObservationIgnored private var suggesting: Task<Void, Never>?
     /// Where ``cancelSuggesting()`` goes back to: the text, or the list for Try Again.
@@ -135,9 +137,11 @@ public final class SubtaskSuggestionsModel {
     ///   - task: The task as the detail shows it.
     ///   - title: The title as typed; empty when it is encrypted.
     ///   - notes: The notes as typed; empty when they are encrypted.
+    ///   - opened: Which task the detail shows; `nil` for the account's own.
     init(
-        task: TaskItem, title: String, notes: String, generator: SubtaskStepGenerator, repository: any Repository,
-        undo: UndoCoordinator, now: @escaping @Sendable () -> Date
+        task: TaskItem, title: String, notes: String, opened: OpenedTask? = nil,
+        generator: SubtaskStepGenerator, repository: any Repository, undo: UndoCoordinator,
+        now: @escaping @Sendable () -> Date
     ) {
         // Never an encrypted value, whatever the caller passes.
         let texts = [TextChoice.notes: notes, .title: title].filter {
@@ -150,6 +154,7 @@ public final class SubtaskSuggestionsModel {
         self.choice = choice
         parentID = task.id
         parentProjectID = task.projectID
+        self.opened = opened ?? OpenedTask(task.id)
         self.generator = generator
         // The whole account, not only the chosen workspace.
         self.repository = repository.unscoped
@@ -340,10 +345,15 @@ public final class SubtaskSuggestionsModel {
             return false
         }
         let commands = await commands(adding: steps, to: parent)
-        let outcome = await undo.performUnits(commands.map { [$0] }) { indexes in
+        let outcome = await undo.performUnits(commands.map { [$0] }, on: opened) { indexes in
             .subtaskAdded(title: Self.summary(indexes.map { SubtaskSteps.normalizedTitle(steps[$0].title) }))
         }
         if outcome.storedAll { return true }
+        if outcome.isKeptAway {
+            // After the check above. What has the ID now is not looked at for the steps.
+            problem = .taskGone
+            return false
+        }
         return await keepUnstored(of: steps)
     }
 
@@ -362,12 +372,18 @@ public final class SubtaskSuggestionsModel {
                 task = try await repository.currentTask(copy)
             }
             guard let task, !task.isDeleted else { return .failure(Refusal(problem: .taskGone)) }
+            let found = try await repository.openedTask(task.id)
+            if task.id == parentID, found.withheldKeys != opened.withheldKeys {
+                // Another project's task has the ID since a server restore. The steps are not about it.
+                return .failure(Refusal(problem: .taskGone))
+            }
             existing = try await repository.currentSubtasks(of: task.id)
             if task.isCompleted { return .failure(Refusal(problem: .taskCompleted)) }
             if team.isReadOnly(task) { return .failure(Refusal(problem: .readOnly)) }
             if task.id != parentID || task.projectID != parentProjectID {
                 parentID = task.id
                 parentProjectID = task.projectID
+                opened = found
                 return .failure(Refusal(problem: .taskMoved))
             }
             return .success(task)
@@ -435,7 +451,7 @@ extension TaskLists {
         for detail: TaskDetailModel, task: TaskItem, generator: SubtaskStepGenerator
     ) -> SubtaskSuggestionsModel {
         SubtaskSuggestionsModel(
-            task: task, title: detail.titleDraft, notes: detail.notesDraft,
+            task: task, title: detail.titleDraft, notes: detail.notesDraft, opened: detail.shownTask,
             // Sample data gives the same steps on every device.
             generator: owner == .fixtures ? .linesOnly : generator,
             repository: repository, undo: undo, now: now)

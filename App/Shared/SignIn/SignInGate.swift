@@ -107,8 +107,8 @@ struct SignInGate: ViewModifier {
                     .environment(model)
                     .transition(.opacity)
             } else {
-                // "Sign in again" is not drawn here: the lists show it above their rows
-                // (``SignInAgainSection``, ``SignInAgainBanners``). A banner in this view's
+                // "Sign in again" is not drawn over the content: the lists show it above their
+                // rows (``SignInAgainSection``, ``SignInAgainBanners``). A banner in this view's
                 // top safe area sat behind the navigation bar's title (issue #311).
                 accountContent(content)
                     .signOutConfirmation(model)
@@ -148,13 +148,20 @@ struct SignInGate: ViewModifier {
     }
 
     /// The account's content, or why its database cannot be used (issue #28): a database
-    /// that did not open is never shown as an empty account. Retry opens it again. While it
-    /// is still being opened the account has no content yet either.
+    /// that did not open is never shown as an empty account. Retry opens it again. "Sign in
+    /// again" shows above it when the account needs that: the lists that show it otherwise are
+    /// not on screen, and an encrypted account that 1.0 wrote opens only after it (issue #81).
+    /// While the database is still being opened the account has no content yet either.
     @MainActor @ViewBuilder
     private func accountContent(_ content: Content) -> some View {
         if model.account != nil, let unavailable = model.databaseUnavailable {
-            DatabaseUnavailableView(unavailable: unavailable, isRetrying: model.isRetryingDatabase) {
-                Task { await model.retryDatabase() }
+            VStack(spacing: 0) {
+                if model.signInAgainReason != nil {
+                    PinnedStatusBanners { SignInAgainBanners() }
+                }
+                DatabaseUnavailableView(unavailable: unavailable, isRetrying: model.isRetryingDatabase) {
+                    Task { await model.retryDatabase() }
+                }
             }
             .transition(.opacity)
             .takesLaunchRequests()
@@ -194,9 +201,11 @@ struct SignInGate: ViewModifier {
 
 /// "Sign in again", naming which credential stopped working (docs/design.md, flow 1 and
 /// "Expired access"): the design system's wording for `accessExpired` (Cloudflare Access)
-/// or `expired` (the OpenTodo token). Drafts and unsent changes are kept; sync is paused
-/// until the user signs in. A failure of the new sign-in that is not itself a reason to
-/// sign in again (offline, tunnel down, …) is shown in its place, with its own actions:
+/// or `expired` (the OpenTodo token), or that the account's encryption has to be confirmed
+/// again, which claims nothing about either (`SignInAgainReason`, issue #81). Drafts and
+/// unsent changes are kept; sync is paused until the user signs in. A failure of the new
+/// sign-in that is not itself a reason to sign in again (offline, tunnel down, …) is shown
+/// in its place, with its own actions:
 /// after "access denied", "Sign in with another account" runs the Access login again in a
 /// fresh session (issue #123). The lists leave errors that need a sign-in to this banner
 /// (`StatusBanner.leavingSignInToGate`), so "Sign in again" is shown once.
@@ -224,7 +233,7 @@ struct SignInAgainBanner: View {
     }
 
     private static func needsSignIn(_ model: SignInGateModel) -> Bool {
-        model.signInAgainError != nil || model.signInAgainReason?.error != nil
+        model.signInAgainError != nil || model.signInAgainReason != nil
     }
 
     var body: some View {
@@ -258,7 +267,7 @@ struct SignInAgainBanner: View {
                 Task { await model.recoverSignInAgain(SignInModel.Recovery(action)) }
             }
             .accessibilityIdentifier("signInAgain.error")
-        } else if let error = model.signInAgainReason?.error {
+        } else if let reason = model.signInAgainReason {
             if model.isSigningInAgain {
                 VStack(alignment: .leading, spacing: 12) {
                     ProgressView {
@@ -272,7 +281,7 @@ struct SignInAgainBanner: View {
                 }
                 .statusBannerSurface()
             } else {
-                ErrorBanner(error) { _ in
+                ErrorBanner(signInAgain: reason) { _ in
                     Task { await model.signInAgain() }
                 }
                 .accessibilityIdentifier("signInAgain")

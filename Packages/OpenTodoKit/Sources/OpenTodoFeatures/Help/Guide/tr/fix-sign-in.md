@@ -37,8 +37,8 @@ Sayfayı tarayıcıda yeniden yükleyin. İptal edip uygulamanın içinde kalan 
 
 Giriş yaptıktan sonra Dayline, OpenTodo web uygulamasındaki parola ifadesini veya kurtarma anahtarını ister. Bunu her yeni oturumda yeniden ister ve hesabın kilidini açmak için sunucunuza bağlantı gerekir. Bkz. [Aygıtınızdan neler çıkar](privacy.md).
 
-İptal ederseniz görevleriniz gizli kalır. Yeniden denemek için **Kilidi Aç**’ı seçin veya çıkış yapın. Dayline unutulan bir parola ifadesini sıfırlayamaz. Kurtarma anahtarınızı veya web uygulamasını kullanın.
+İptal ederseniz görevleriniz gizli kalır. Yeniden denemek için **Kilidi Aç**’ı seçin. Bunun yerine çıkış yaparsanız henüz eşzamanlanmamış değişiklikler ve yalnızca bu aygıtta bulunan projeler kaybolur. Dayline unutulan bir parola ifadesini sıfırlayamaz. Kurtarma anahtarınızı veya web uygulamasını kullanın.
 
-Şifreleme siz giriş yaptıktan sonra açıldıysa ya da hesabı Dayline’ın önceki bir sürümüyle kullandıysanız Dayline yeniden giriş yapmanızı isteyebilir. İletideki **Giriş Yap**’ı seçin. Önce çıkış yapmayın; yoksa henüz eşzamanlanmamış değişiklikler kaybolur. Kilit açmayı atlamak için uygulamayı veya verilerini asla silmeyin.
+Şifreleme siz giriş yaptıktan sonra açıldıysa ya da hesabı Dayline’ın önceki bir sürümüyle kullandıysanız Dayline yeniden giriş yapmanızı isteyebilir. İletideki **Giriş Yap**’ı seçin. Önce çıkış yapmayın; yoksa henüz eşzamanlanmamış değişiklikler ve yalnızca bu aygıtta bulunan projeler kaybolur. Kilit açmayı atlamak için uygulamayı veya verilerini asla silmeyin.
 
 Hâlâ takıldınız mı? [Destek alın](get-support.md).

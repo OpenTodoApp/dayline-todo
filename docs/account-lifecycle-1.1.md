@@ -34,7 +34,7 @@ The confirmation is now written to the account list before the account is retire
 | yes | damaged, or no shared folder | Keeps the account, but opens it only once the confirmation is off the disk. A later launch can't act on it. |
 | no | retired | Keeps the account and changes nothing. Builds before #56 also left this for accounts that were kept, so it doesn't prove a sign-out. |
 
-Whenever the account is kept, the notice "You're still signed in" warns that widgets and sharing may be unavailable. Retry asks the sign-out question again with a fresh count. If the account is already closed and cleanup failed, “Sign-out isn't finished” offers to retry cleanup. A retirement is never taken back, and an account ID in the retirement record alone never deletes anything.
+Whenever the account is kept, the notice "You're still signed in" warns that widgets and sharing may be unavailable. Retry asks the sign-out question again with a fresh count. If the account is already closed and cleanup failed, “Sign-out isn't finished” offers to retry cleanup. A retirement is never taken back, and an account ID in the retirement record alone never deletes an account or its data. In the App Group folder, what a retired account has waiting goes once a readable account list no longer names it, for example after a sign-out on 1.0 ([Returning to 1.0](architecture.md#returning-to-10)).
 
 A confirmation is not written for an account that is already retired, or while the retirement record can't be read. The old retirement would look like proof of the new confirmation.
 

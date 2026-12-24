@@ -124,13 +124,13 @@ struct TodayWidgetView: View {
                     // goes with it (issue #60). Never the stored value of an encrypted title
                     // (``TaskTitlePresentation``).
                     if row.isCompleted {
-                        Button(intent: ReopenTaskWidgetIntent(taskID: row.id, account: entry.content.account)) {
+                        Button(intent: ReopenTaskWidgetIntent(row: row, account: entry.content.account)) {
                             circle
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(actionLabel(row))
                     } else {
-                        Button(intent: CompleteTaskWidgetIntent(taskID: row.id, account: entry.content.account)) {
+                        Button(intent: CompleteTaskWidgetIntent(row: row, account: entry.content.account)) {
                             circle
                         }
                         .buttonStyle(.plain)

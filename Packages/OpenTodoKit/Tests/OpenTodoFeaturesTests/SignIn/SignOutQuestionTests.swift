@@ -156,7 +156,7 @@ struct SignOutQuestionTests {
         await shared.ask()
         let question = try #require(shared.gate.signOutRequest)
         #expect(question.unsentChangeCount == 1)
-        #expect(question.warnsAboutUnsentChanges, "Never \"your tasks stay on your server\"")
+        #expect(question.warnsAboutUnsentChanges, "The question names the unsent change")
         #expect(question.extensionSaves?.waiting == [share.id])
     }
 

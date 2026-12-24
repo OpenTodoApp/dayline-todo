@@ -5,7 +5,7 @@
 # Put data-loss warnings first. Very long releases may need to omit later lines.
 If uploads pause, copy edits before discarding them locally. Signing out deletes unsent edits and waiting shares.
 If a move between shared projects or its Undo stops halfway, check both projects and Trash before retrying. Comments, reminders and places stay with the original.
-Back up before restoring a server. Previously shared projects missing from the restored membership list are removed locally, even if you owned them.
+Back up before a server restore. If Dayline can’t confirm ownership, it keeps the project on this device. Signing out deletes that copy.
 If you return to 1.0, don’t sign in, sign out or edit. You could lose work. Reinstall 1.1 without deleting the app.
 Timed reminders cover all signed-in accounts. Team and place alerts follow the open account. Encrypted accounts refresh only when open. Background sync can lag.
 Unlock encrypted accounts in each new session. Notifications omit task content. Place alerts and Spotlight indexing stay off.

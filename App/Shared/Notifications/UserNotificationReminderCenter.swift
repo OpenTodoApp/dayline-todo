@@ -170,6 +170,20 @@ final class UserNotificationReminderCenter: ReminderNotificationCenter, @uncheck
         center.removeDeliveredNotifications(withIdentifiers: delivered.map(\.request.identifier))
     }
 
+    func deliveredTaskNotifications() async -> [DeliveredTaskNotification] {
+        Self.taskNotifications(among: await center.deliveredNotifications().map(\.request))
+    }
+
+    static func taskNotifications(among requests: [UNNotificationRequest]) -> [DeliveredTaskNotification] {
+        requests.compactMap {
+            DeliveredTaskNotification(identifier: $0.identifier, userInfo: $0.content.userInfo)
+        }
+    }
+
+    func removeDelivered(_ identifiers: [String]) async {
+        center.removeDeliveredNotifications(withIdentifiers: identifiers)
+    }
+
     /// The snoozed notifications (issue #336): only this client's prefix, and only those
     /// whose user info still reads.
     func pendingSnoozes() async -> [SnoozedReminderRequest] {

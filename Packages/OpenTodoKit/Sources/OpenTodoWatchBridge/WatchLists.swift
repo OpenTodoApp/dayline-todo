@@ -192,6 +192,11 @@ public struct WatchLists: Hashable, Sendable, Codable {
     }
 
     /// Drops the tasks no list names, and repeated ones.
+    /// ``TodaySnapshot/setNamesakes(_:)`` for these rows.
+    mutating func setNamesakes(_ namesakes: [TaskID: TaskNamesake]) {
+        for index in tasks.indices { tasks[index].setNamesake(from: namesakes) }
+    }
+
     private mutating func keepListedTasks() {
         var listed = Set(lists.flatMap(\.groups).flatMap(\.taskIDs))
         tasks = tasks.filter { listed.remove($0.id) != nil }

@@ -60,11 +60,34 @@ Nothing is written, and the sheet says why, when:
 
 - the task moved to another parent, workspace or project, changed its scheduling details or title,
   was completed or deleted, or can no longer be changed
+- the task's ID belongs to another owner's task since a server restore ([below](#after-a-server-restore))
 - the time has passed or was taken, calendar access is gone, or the day or time zone changed
 - the stored task can't be read
 
 Closing the sheet during the check cancels it. A change that can't be stored is kept for Retry in the
 window's banner, like any other change.
+
+### After a server restore
+
+The sheet and its question can stay open while the server is restored (issue
+[#81](https://github.com/OpenTodoApp/dayline-todo/issues/81)). Another owner's project can have the same
+IDs then, with a task that looks the same. The earlier one was the account's own and is
+[kept aside](shared-project-restore-warning.md#kept-aside), or it was
+[somebody else's](shared-project-restore-warning.md#when-somebody-elses-project-has-another-owner).
+
+- **The question** remembers which of the two tasks it was about (`ShownTask`). The other owner's task has
+  a [mark](shared-project-restore-warning.md#changes-made-there-that-were-still-waiting), as on the Watch,
+  in widgets and in notifications.
+- **After Schedule**, the check compares this too. If the ID belongs to the other task now, the sheet says
+  that the task has changed.
+- **In the transaction that writes**, the repository compares it again (`ScheduleReview.shown`), because a
+  restore can come after the check. The sheet is closed by then, so the window's banner says that the task
+  changed in the meantime.
+- **A refusal** writes and sends nothing and offers no Undo. Retry of a time that couldn't be stored
+  doesn't set it for the other task either, whichever of the two it was meant for.
+
+A time picked after the restore is set for the task that has the ID then, also offline. A question from
+before the restore still counts once the server confirms the account's own project.
 
 ## Privacy
 
@@ -81,6 +104,9 @@ task the user scheduled.
 - Events marked as free, tentative or declined still block time: `CalendarEvent` doesn't carry that.
 - The hours can't run past midnight.
 - The change is named like other moves to today in the undo banner.
+- While the account's own project is kept aside, a question about the other owner's task is also
+  refused after a further restore, even if the task is still the same. It has to be picked again.
+- For somebody else's project the [limits](shared-project-restore-warning.md#limits) of that record apply.
 
 ## Code
 
@@ -89,3 +115,8 @@ task the user scheduled.
 - `App/Shared/TodayPlan`: the sheet and `PlanToday.xcstrings`
 - `Packages/OpenTodoKit/Tests/OpenTodoFeaturesTests/TodayPlan`: `TodayPlannerTests` and
   `TodayPlanModelTests`
+- `Packages/OpenTodoKit/Tests/OpenTodoRepositoryTests/Live/LiveRestoreTodayPlanTests.swift`: a restore
+  while the question is open, after the check and before the write, with a simulated server. A question
+  about a task of somebody else's project was also tried on [disposable
+  servers](1.1-verification.md#open-forms-and-open-tasks-in-the-combined-version-24-december-2026), the
+  other cases were not. Nothing was tested in the running app or on a device.

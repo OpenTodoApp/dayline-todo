@@ -138,25 +138,29 @@ struct FiltersScaffold<Rows: View>: View {
             || lists.status.localDataNotice != nil || lists.status.restoreAccessNotice != nil
             || lists.status.stoppedMoveNotice != nil
         {
-            VStack(spacing: 8) {
-                if let failure = lists.undo.failure {
-                    MacWriteFailureBanner(failure: failure, undo: lists.undo)
+            PinnedStatusBanners {
+                VStack(spacing: 8) {
+                    if let failure = lists.undo.failure {
+                        MacWriteFailureBanner(failure: failure, undo: lists.undo)
+                    }
+                    MacLocalDataBanner(status: lists.status)
+                    if let notice = lists.status.restoreAccessNotice {
+                        MacRestoreAccessNoticeBanner(notice: notice) {
+                            await lists.status.dismissRestoreAccessNotice(notice)
+                        }
+                    }
+                    if let notice = lists.status.stoppedMoveNotice {
+                        MacStoppedMoveNoticeBanner { await lists.status.dismissStoppedMoveNotice(notice) }
+                    }
+                    if let notice = lists.status.purgeNotice {
+                        MacPurgeNoticeBanner(notice: notice) { await lists.status.dismissPurgeNotice() }
+                    }
+                    if let banner = lists.status.banner {
+                        MacStatusBanner(banner: banner) { await lists.status.retryFailedChanges() }
+                    }
                 }
-                MacLocalDataBanner(status: lists.status)
-                if let notice = lists.status.restoreAccessNotice {
-                    MacRestoreAccessNoticeBanner { await lists.status.dismissRestoreAccessNotice(notice) }
-                }
-                if let notice = lists.status.stoppedMoveNotice {
-                    MacStoppedMoveNoticeBanner { await lists.status.dismissStoppedMoveNotice(notice) }
-                }
-                if let notice = lists.status.purgeNotice {
-                    MacPurgeNoticeBanner(notice: notice) { await lists.status.dismissPurgeNotice() }
-                }
-                if let banner = lists.status.banner {
-                    MacStatusBanner(banner: banner) { await lists.status.retryFailedChanges() }
-                }
+                .padding()
             }
-            .padding()
         }
     }
     #endif

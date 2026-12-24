@@ -1,4 +1,4 @@
-<!-- keywords: nie synchronizuje, problem z synchronizacją, zawieszone, brakujące zadania, odrzucona zmiana, błąd, ponów, stare dane, nieudane, niezsynchronizowane zmiany, odrzucanie zmian, przywrócony serwer, kopia zapasowa, brak wspólnego projektu -->
+<!-- keywords: nie synchronizuje, problem z synchronizacją, zawieszone, brakujące zadania, odrzucona zmiana, błąd, ponów, stare dane, nieudane, niezsynchronizowane zmiany, odrzucanie zmian, przywrócony serwer, kopia zapasowa, brak wspólnego projektu, chroniony projekt -->
 
 # Rozwiąż problemy z synchronizacją
 
@@ -54,11 +54,15 @@ Dayline odrzuca te zmiany wszystkie naraz albo wcale. Jeśli coś się w nich zm
 
 W podglądzie nie można niczego wysłać ani zatwierdzić, a Dayline nigdy nie zatwierdza zmian za Ciebie. Jeśli zmiana we wspólnym projekcie nie jest już zatwierdzona, skopiuj ją, odrzuć i wprowadź ponownie. Dayline zapyta, zanim ją udostępni.
 
-## Wspólne projekty zniknęły po przywróceniu serwera
+## Wspólne projekty po przywróceniu serwera
 
 Gdy serwer zostanie przywrócony z kopii zapasowej, Twoje konto może stracić dostęp do projektów udostępnionych Ci przez inne osoby. Dayline usuwa wtedy te projekty z tego urządzenia. Nad listami pojawia się komunikat: **Wspólne projekty zostały usunięte z tego urządzenia.**
 
 Komunikat nie podaje nazw projektów. Jeśli nadal ich potrzebujesz, poproś o dostęp właściciela projektu lub serwera. **Zamknij** tylko ukrywa komunikat i nie przywraca projektów. Gdy znów uzyskasz dostęp, pojawią się po następnej synchronizacji. Jeśli stracisz dostęp z innego powodu, projekty znikną bez tego komunikatu.
+
+Inaczej jest z projektami, które należały do Ciebie i zostały przez Ciebie udostępnione. Jeśli po przywróceniu Dayline nie może potwierdzić, że projekt nadal należy do Ciebie, komunikat brzmi: **Wspólne projekty pozostają chronione na tym urządzeniu.** Dayline przechowuje projekt na tym urządzeniu i niczego w nim nie wysyła ani nie usuwa, nawet gdy wybierzesz **Zamknij**. Nie możesz samodzielnie wysłać go ponownie na serwer. Jeśli serwer potwierdzi, że projekt należy do Ciebie, komunikat się nie pojawi.
+
+Jeśli zachodzą oba przypadki, komunikat brzmi: **Niektóre wspólne projekty pozostają chronione na tym urządzeniu, inne zostały usunięte.** Nie wylogowuj się ani nie usuwaj aplikacji, dopóki projekt jest chroniony. Kopia na tym urządzeniu zostałaby utracona.
 
 ## Na jednym urządzeniu brakuje zadania
 

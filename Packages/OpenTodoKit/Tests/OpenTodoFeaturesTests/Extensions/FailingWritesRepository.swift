@@ -19,11 +19,13 @@ struct FailingWritesRepository: Repository {
     let beforeLinkChange: @Sendable () async throws -> Void
     /// Awaited after a task was read, before the reader gets it.
     let afterRead: @Sendable (TaskID) async -> Void
+    /// Awaited before an editor learns what is kept aside under a task's ID (issue #81).
+    let beforeWithheldKeys: @Sendable (TaskID) async -> Void
     /// Awaited after the projects were read once, before the reader gets them; what it throws
     /// fails the read.
     let afterProjects: @Sendable () async throws -> Void
     let failsUndo: @Sendable (CommandID) -> Bool
-    /// Whether reading a task fails, with `error`.
+    /// Whether reading a task, its subtasks or what is kept aside under its ID fails, with `error`.
     let failsRead: @Sendable (TaskID) -> Bool
     /// Whether a structure change fails, with `error`; `nil` for a repository without them.
     let failsStructure: (@Sendable (StructureCommand) -> Bool)?
@@ -35,6 +37,7 @@ struct FailingWritesRepository: Repository {
         beforeWrite: @escaping @Sendable (Command) async -> Void = { _ in },
         beforeLinkChange: @escaping @Sendable () async throws -> Void = {},
         afterRead: @escaping @Sendable (TaskID) async -> Void = { _ in },
+        beforeWithheldKeys: @escaping @Sendable (TaskID) async -> Void = { _ in },
         afterProjects: @escaping @Sendable () async throws -> Void = {},
         failsUndo: @escaping @Sendable (CommandID) -> Bool = { _ in false },
         failsRead: @escaping @Sendable (TaskID) -> Bool = { _ in false },
@@ -46,6 +49,7 @@ struct FailingWritesRepository: Repository {
         self.beforeWrite = beforeWrite
         self.beforeLinkChange = beforeLinkChange
         self.afterRead = afterRead
+        self.beforeWithheldKeys = beforeWithheldKeys
         self.afterProjects = afterProjects
         self.failsUndo = failsUndo
         self.failsRead = failsRead
@@ -64,6 +68,12 @@ struct FailingWritesRepository: Repository {
         return try await base.perform(command)
     }
 
+    func perform(_ command: Command, on opened: OpenedTask) async throws -> CommandID? {
+        await beforeWrite(command)
+        if fails(command) || failsRead(opened.id) { throw error }
+        return try await base.perform(command, on: opened)
+    }
+
     func perform(_ command: StructureCommand) async throws -> CommandID {
         guard let failsStructure else { throw StructureError.notAllowed }
         if failsStructure(command) { throw error }
@@ -80,6 +90,11 @@ struct FailingWritesRepository: Repository {
         let task = try await base.currentTask(id)
         await afterRead(id)
         return task
+    }
+
+    func currentSubtasks(of taskID: TaskID) async throws -> [TaskItem] {
+        if failsRead(taskID) { throw error }
+        return try await base.currentSubtasks(of: taskID)
     }
 
     func currentProjects() async throws -> [Project] {
@@ -133,6 +148,26 @@ struct FailingWritesRepository: Repository {
         return try await base.undo(commandID)
     }
     func retryFailed() async { await base.retryFailed() }
+    func withheldKeys(of id: TaskID) async throws -> Set<String> {
+        await beforeWithheldKeys(id)
+        if failsRead(id) { throw error }
+        return try await base.withheldKeys(of: id)
+    }
+    func undoReachChanges() -> AsyncStream<Void> { base.undoReachChanges() }
+    func undosOutOfReach(among steps: Set<CommandID>) async throws -> Set<CommandID> {
+        try await base.undosOutOfReach(among: steps)
+    }
+    func isKeptAway(tasks: Set<TaskID>, projects: Set<ProjectID>, since mark: RestoreMark) async throws -> Bool {
+        if tasks.contains(where: failsRead) { throw error }
+        return try await base.isKeptAway(tasks: tasks, projects: projects, since: mark)
+    }
+    func performUnlessKeptAway(
+        _ command: Command, since mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID? {
+        await beforeWrite(command)
+        if fails(command) { throw error }
+        return try await base.performUnlessKeptAway(command, since: mark, on: opened)
+    }
 }
 
 /// The tasks whose writes fail, changeable while a test runs (a failure that clears, as

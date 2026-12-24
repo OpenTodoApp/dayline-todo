@@ -434,6 +434,31 @@ struct SubtaskSuggestionsModelTests {
         #expect(try await subtasks().map(\.projectID) == [P.work.en, P.work.en, P.work.en])
     }
 
+    @Test("Another project's task that has the ID since a server restore gets no steps", arguments: [true, false])
+    func otherTaskWithID(isTheirsFirst: Bool) async throws {
+        let task = try #require(await repository.task(parentID))
+        let before = try await subtasks().map(\.id)
+        let undo = UndoCoordinator(repository: repository, now: { Fixtures.referenceDate })
+        if isTheirsFirst { await repository.simulateWithheld(["part"], of: parentID, showing: task) }
+        let model = SubtaskSuggestionsModel(
+            task: task, title: "", notes: Self.english,
+            opened: OpenedTask(parentID, withheldKeys: isTheirsFirst ? ["part"] : []),
+            generator: .linesOnly, repository: repository, undo: undo, now: { Fixtures.referenceDate })
+        await model.suggest()?.value
+        // Even with the same project and values: the one kept aside is out of sight, or back.
+        await repository.simulateWithheld(isTheirsFirst ? [] : ["part"], of: parentID, showing: task)
+
+        #expect(await model.add() == false)
+        #expect(model.problem == .taskGone)
+        #expect(model.proposals.count == 3)
+        #expect(try await subtasks().map(\.id) == before)
+
+        await repository.simulateWithheld(isTheirsFirst ? ["part"] : [], of: parentID, showing: task)
+        let ids = model.proposals.map(\.id)
+        #expect(await model.add())
+        #expect(try await subtasks().map(\.id) == before + ids)
+    }
+
     @Test("A copy in a shared project takes the steps with the same IDs, after asking again")
     func movedIntoSharedProject() async throws {
         await repository.setTeam(

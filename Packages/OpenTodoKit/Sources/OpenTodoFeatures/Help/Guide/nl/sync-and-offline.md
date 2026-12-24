@@ -27,4 +27,4 @@ Drie dingen hebben een verbinding nodig: een herhalende taak voltooien of oversl
 Wijzigen twee apparaten verschillende gegevens, dan blijven beide behouden. Wijzigen ze hetzelfde gegeven, dan houdt de server de laatste wijziging.
 
 > [!IMPORTANT]
-> Log niet uit terwijl er wijzigingen wachten. Ze zouden verloren gaan. Dayline waarschuwt je voordat dat gebeurt.
+> Log niet uit terwijl er wijzigingen wachten. Ze zouden verloren gaan. Nadat de server is hersteld, kan op dit apparaat ook de enige kopie van een project staan, zelfs als er geen wijzigingen wachten. Als je uitlogt, wordt ook die kopie verwijderd. In [Verbind je server](connect-server.md) lees je meer. Dayline vraagt het je voordat je uitlogt.

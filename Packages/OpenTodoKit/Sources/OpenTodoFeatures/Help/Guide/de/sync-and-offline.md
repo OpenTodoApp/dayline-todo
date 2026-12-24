@@ -27,4 +27,4 @@ Drei Dinge brauchen eine Verbindung: eine wiederkehrende Aufgabe erledigen oder 
 Ändern zwei Geräte verschiedene Details, bleibt beides erhalten. Ändern sie dasselbe Detail, behält der Server die letzte Änderung.
 
 > [!IMPORTANT]
-> Melde dich nicht ab, solange Änderungen warten. Sie gingen verloren. Dayline warnt dich vorher.
+> Melde dich nicht ab, solange Änderungen warten. Sie gingen verloren. Nach einer Wiederherstellung des Servers kann auf diesem Gerät außerdem die einzige Kopie eines Projekts liegen, auch wenn keine Änderungen warten. Beim Abmelden wird auch sie gelöscht. Mehr dazu steht unter [Server verbinden](connect-server.md). Dayline fragt dich vor dem Abmelden.

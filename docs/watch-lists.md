@@ -44,6 +44,8 @@ Notes, labels, assignees and server addresses are not sent.
 
 A Watch or iPhone app without these fields ignores them. What happens to a change then is under [Changes and reconnecting](#changes-and-reconnecting).
 
+**After a server restore (#81).** A row can also have `namesake`, a short mark, and Complete and Mark as not done send it back. It is there only for a task that has the ID of [an earlier one](shared-project-restore-warning.md#changes-made-there-that-were-still-waiting): one that is kept aside, or one from the same project under another owner. A change with the wrong mark, or without the one it needs, is rejected.
+
 ## Limits
 
 - 3 projects, 25 rows per list, 5 of them completed on the Watch that day.

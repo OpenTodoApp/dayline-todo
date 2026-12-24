@@ -37,8 +37,8 @@ Jeśli widzisz **Cloudflare blokuje aplikację**, naprawić to może tylko wła�
 
 Po zalogowaniu Dayline prosi o frazę hasła lub klucz odzyskiwania z aplikacji internetowej OpenTodo. Prosi o nie ponownie w każdej nowej sesji, a do odblokowania konta potrzebuje połączenia z Twoim serwerem. Zobacz [Co opuszcza Twoje urządzenie](privacy.md).
 
-Jeśli anulujesz, zadania pozostaną ukryte. Wybierz **Odblokuj**, aby spróbować ponownie, albo się wyloguj. Dayline nie może zresetować zapomnianej frazy hasła. Użyj klucza odzyskiwania lub aplikacji internetowej.
+Jeśli anulujesz, zadania pozostaną ukryte. Wybierz **Odblokuj**, aby spróbować ponownie. Jeśli zamiast tego się wylogujesz, utracisz niezsynchronizowane zmiany i projekty istniejące tylko na tym urządzeniu. Dayline nie może zresetować zapomnianej frazy hasła. Użyj klucza odzyskiwania lub aplikacji internetowej.
 
-Jeśli szyfrowanie włączono już po zalogowaniu albo konto było używane we wcześniejszej wersji Dayline, Dayline może poprosić o ponowne zalogowanie. Wybierz **Zaloguj się** w komunikacie. Nie wylogowuj się wcześniej, bo niezsynchronizowane zmiany zostaną utracone. Nigdy nie usuwaj aplikacji ani jej danych, aby pominąć odblokowanie.
+Jeśli szyfrowanie włączono już po zalogowaniu albo konto było używane we wcześniejszej wersji Dayline, Dayline może poprosić o ponowne zalogowanie. Wybierz **Zaloguj się** w komunikacie. Nie wylogowuj się wcześniej, bo niezsynchronizowane zmiany i projekty istniejące tylko na tym urządzeniu zostaną utracone. Nigdy nie usuwaj aplikacji ani jej danych, aby pominąć odblokowanie.
 
 Nadal nie działa? [Uzyskaj pomoc](get-support.md).

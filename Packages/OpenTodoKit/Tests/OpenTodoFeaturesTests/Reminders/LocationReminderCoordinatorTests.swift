@@ -568,6 +568,27 @@ struct LocationReminderCoordinatorTests {
         #expect(h.monitor.identifiers.isEmpty)
     }
 
+    @Test("A notification says which of two tasks with the ID it is about, only where there are two")
+    func namesake() async throws {
+        for mark in ["n1", nil] {
+            var snapshot = twoPlaces
+            snapshot.namesakes = ["shop": mark].compactMapValues(\.self)
+            let h = harness(snapshot)
+            h.coordinator.follow(h.account)
+            await h.coordinator.waitUntilIdle()
+            for (state, minutes) in [(RegionState.outside, 0.0), (.inside, 1.0)] {
+                h.coordinator.regionEvent(
+                    .init(
+                        identifier: "opentodo.region.arrive-shop", state: state,
+                        date: reminderNow.adding(minutes: minutes)))
+            }
+            await h.coordinator.waitUntilIdle()
+            let request = try #require(h.poster.posted.first)
+            #expect(request.taskID == "shop")
+            #expect(LocationNotificationRequest.namesake(fromUserInfo: request.userInfo) == mark)
+        }
+    }
+
     @Test("A plain task's notification names no occurrence")
     func plainTaskHasNoOccurrence() {
         let request = LocationNotificationRequest(

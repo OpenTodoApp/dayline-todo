@@ -26,6 +26,9 @@ import OpenTodoRepository
 ///   waits for it (``AccountSession/hasCurrentWorkspaces(_:)``). Without an answer the share
 ///   stays queued.
 ///
+/// Every run first moves what an earlier version left waiting in the shared folder, for any
+/// account on this device, to where a return to 1.0 can't delete it (issue #61).
+///
 /// It never changes which account is open. While another one opens, nothing is stored for an
 /// account that is not open, and ``takeIn(after:)`` returns only once an earlier run has ended:
 /// the session waits for it (``AccountSession/prepareForServerChange``), so no database is
@@ -177,6 +180,7 @@ public final class ShareCapture {
     }
 
     private func pass() async {
+        await secureWaitingCommands()
         let enrolled = session.enrolledAccounts
         guard enrolled.contains(where: { session.closedShareAccount($0) != nil }) else { return }
         let waiting = await Self.destinations(waitingIn: container)
@@ -187,6 +191,33 @@ public final class ShareCapture {
             else { continue }
             await takeIn(for: closed, savedTo: destinations)
         }
+    }
+
+    /// Takes what still waits, for the open account too, out of the reach of 1.0 (issue #61,
+    /// ``SharedContainer/secureWaitingCommands(of:)``). An account list that can't be read says
+    /// nothing about whose commands may stay.
+    private func secureWaitingCommands() async {
+        guard let enrolled = session.integrationAccounts?.enrolled else { return }
+        await Self.secureWaitingCommands(of: Set(enrolled), in: container)
+    }
+
+    private nonisolated static func secureWaitingCommands(
+        of enrolled: Set<String>, in container: SharedContainer
+    ) async {
+        container.secureWaitingCommands(of: enrolled)
+    }
+
+    /// Once the last account signed out nobody can take in what still waits, as at a launch while
+    /// signed out. Its own commands are gone by then. What is left belongs to an account that was
+    /// never on the list here, made by signing in on 1.0 (issue #61). Its data goes with the last
+    /// sign-out too (``AccountManager/removeUnsavedSignIns()``).
+    ///
+    /// Not while the account list can't be read: the end of a sign-in that is only in memory says
+    /// nothing about the stored accounts. There is no suspension after the look at the list, so
+    /// nobody can sign in before the removal.
+    public func clearAfterLastSignOut() {
+        guard session.integrationAccounts?.enrolled.isEmpty == true else { return }
+        container.removeAllCommands()
     }
 
     private func takeIn(for closed: ClosedShareAccount, savedTo destinations: Set<WorkspaceID?>) async {

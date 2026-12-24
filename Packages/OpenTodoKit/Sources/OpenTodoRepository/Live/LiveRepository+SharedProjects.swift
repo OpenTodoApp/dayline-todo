@@ -249,7 +249,11 @@ extension LiveRepository {
     /// Writes a confirmed change of a shared project and records its step. The request is built
     /// again in the write transaction: anything that changed while the user was asked, or a
     /// refusal of the ledger, writes nothing.
-    func performSharedProject(_ confirmed: ConfirmedProject, isInverse: Bool = false) async throws {
+    ///
+    /// - Parameter scope: of the step that an undo or redo takes back.
+    func performSharedProject(
+        _ confirmed: ConfirmedProject, isInverse: Bool = false, scope: UndoScope = UndoScope()
+    ) async throws {
         let approval = confirmed.approval
         let asked = approval.confirmed
         let now = clock.now()
@@ -262,7 +266,7 @@ extension LiveRepository {
             try approval.write(at: now, in: tx)
         }
         structureSteps[asked.commandID] = StructureStep(
-            writes: approval.writes,
+            writes: approval.writes, scope: scope,
             sharedProject: SharedProjectStep(
                 account: approval.gate.account, projectID: asked.destinationProjectID, ownerID: asked.ownerID,
                 isInverse: isInverse))
@@ -292,7 +296,10 @@ extension LiveRepository {
                 throw SharedDisclosureError.inverseUnsupported
             }
             let isDropped = shared.dropped != nil
+            let protection = UndoProtection(step)
+            // Runs before the question and again in the write.
             let plan: ProjectPlan = { tx in
+                try protection.check(applying: inverse, in: tx)
                 if isDropped { return inverse }
                 let allowed = try LocalStructure.withoutRefused(inverse, of: commandID, in: tx)
                 // The server took the whole change back already: nothing is left to undo.
@@ -305,7 +312,7 @@ extension LiveRepository {
                 let confirmed = try await confirmSharedProject(
                     shared.projectID, commandID: inverseID, gate: gate, undoing: shared, plan: plan)
             else { throw SharedDisclosureError.changed }
-            try await performSharedProject(confirmed, isInverse: !isDropped)
+            try await performSharedProject(confirmed, isInverse: !isDropped, scope: step.scope)
             return inverseID
         } catch {
             structureSteps[commandID]?.isUndone = false
@@ -321,8 +328,10 @@ extension LiveRepository {
     ) async throws -> CommandID? {
         guard shared.dropped == nil, !shared.isInverse else { return nil }
         let inverseID = CommandID.generate()
+        let protection = UndoProtection(step)
         let now = clock.now()
         let dropped = try await store.write { tx -> Bool in
+            try protection.check(in: tx)
             guard try tx.syncMetadata(AccountIdentity.key) == Data(shared.account.user.utf8) else {
                 throw SharedDisclosureError.changed
             }
@@ -334,7 +343,7 @@ extension LiveRepository {
         guard dropped else { return nil }
         var undone = shared
         undone.dropped = step.writes
-        structureSteps[inverseID] = StructureStep(writes: [], sharedProject: undone)
+        structureSteps[inverseID] = StructureStep(writes: [], scope: step.scope, sharedProject: undone)
         await syncEngine.trigger(.localChange)
         return inverseID
     }

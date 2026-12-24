@@ -37,8 +37,8 @@ Si ves **Cloudflare está bloqueando la app**, solo el propietario del servidor 
 
 Tras iniciar sesión, Dayline pide la frase de contraseña o la clave de recuperación de la app web de OpenTodo. Vuelve a pedirla en cada nueva sesión y necesita conexión con tu servidor para desbloquear la cuenta. Consulta [Qué sale de tu dispositivo](privacy.md).
 
-Si cancelas, tus tareas permanecen ocultas. Elige **Desbloquear** para volver a intentarlo, o cierra sesión. Dayline no puede restablecer una frase de contraseña olvidada. Usa tu clave de recuperación o la app web.
+Si cancelas, tus tareas permanecen ocultas. Elige **Desbloquear** para volver a intentarlo. Si en su lugar cierras sesión, pierdes los cambios que aún no se han sincronizado y los proyectos que solo existan en este dispositivo. Dayline no puede restablecer una frase de contraseña olvidada. Usa tu clave de recuperación o la app web.
 
-Si el cifrado se activó después de iniciar sesión, o si usaste la cuenta con una versión anterior de Dayline, es posible que Dayline te pida volver a iniciar sesión. Elige **Iniciar sesión** en el mensaje. No cierres sesión antes, porque se perderían los cambios que aún no se han sincronizado. Nunca borres la app ni sus datos para saltarte el desbloqueo.
+Si el cifrado se activó después de iniciar sesión, o si usaste la cuenta con una versión anterior de Dayline, es posible que Dayline te pida volver a iniciar sesión. Elige **Iniciar sesión** en el mensaje. No cierres sesión antes, porque se perderían los cambios que aún no se han sincronizado y los proyectos que solo existan en este dispositivo. Nunca borres la app ni sus datos para saltarte el desbloqueo.
 
 ¿Sigues sin poder? [Obtén ayuda](get-support.md).

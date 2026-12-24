@@ -44,7 +44,8 @@ import OpenTodoModel
 /// Fields added after the first release (``appliedCommandIDs``, ``dayStartMinutes``,
 /// ``accountKey``, ``enrolledAccountKeys``, ``signedOut``, ``withheld``, ``protected``, ``ahead``, ``coveredThrough``, ``order``,
 /// ``lists``, ``Item/deadline``,
-/// ``Item/completedAt``, ``Item/priority``, ``Item/isEvening``, ``Item/start``, ``Item/isRepeating``) are optional on the wire: an older Watch ignores
+/// ``Item/completedAt``, ``Item/priority``, ``Item/isEvening``, ``Item/start``, ``Item/isRepeating``,
+/// ``Item/namesake``) are optional on the wire: an older Watch ignores
 /// their keys, and a newer Watch reads a missing key from an older iPhone as `nil`
 /// (``WatchSchema``).
 public struct TodaySnapshot: Hashable, Sendable, Codable {
@@ -210,6 +211,19 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     /// never is.
     public mutating func setProtected(_ isProtected: Bool) {
         protected = isProtected && isWithheld && accountKey != nil ? true : nil
+    }
+
+    /// Names in every row of `namesakes` which task it shows (``Item/namesake``). A row that is
+    /// older or newer than them stays without: a change made on it is refused then.
+    public mutating func setNamesakes(_ namesakes: [TaskID: TaskNamesake]) {
+        guard !namesakes.isEmpty else { return }
+        for index in items.indices { items[index].setNamesake(from: namesakes) }
+        ahead = ahead?.map { day in
+            var day = day
+            for index in day.items.indices { day.items[index].setNamesake(from: namesakes) }
+            return day
+        }
+        lists?.setNamesakes(namesakes)
     }
 
     /// Leaves out the last task of the last day ahead; the snapshot is then complete only up
@@ -515,6 +529,10 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         /// not say which one. Encoded only when `true`; `nil` also from an older iPhone (issue
         /// #10, optional on the wire).
         public var isRepeating: Bool?
+        /// Set for a task that has the ID of an earlier one since a server restore
+        /// (``TaskNamesake/mark``, issue #81). A change made on the row names it, so the iPhone can
+        /// tell which of the two is meant. `nil` for every other task, and from an older iPhone.
+        public var namesake: String?
 
         public init(
             id: TaskID,
@@ -558,6 +576,16 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
                 start: task.due == nil ? task.start?.day : nil,
                 isRepeating: task.isRecurring
             )
+        }
+
+        /// Sets ``namesake`` when the row shows the task that `namesakes` has under its ID. One set
+        /// before stays: the row is of that time.
+        mutating func setNamesake(from namesakes: [TaskID: TaskNamesake]) {
+            guard namesake == nil, let found = namesakes[id] else { return }
+            var stored = Item(found.task, isOverdue: isOverdue)
+            stored.isEvening = isEvening
+            stored.completedAt = completedAt
+            if stored == self { namesake = found.mark }
         }
 
         /// The occurrence of a repeating task the row shows: its due date, as in
@@ -676,10 +704,14 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
     /// For `complete` and `uncomplete`: what the row showed. `nil` for a task without a due date,
     /// for a change made with a Watch app from before issue #10, and for a dictation.
     public let shown: Shown?
+    /// For `complete` and `uncomplete`: ``TodaySnapshot/Item/namesake`` of the row (issue #81,
+    /// optional on the wire). `nil` for almost every task, and from a Watch app from before it: the
+    /// iPhone then never changes a task that has the ID of an earlier one.
+    public let namesake: String?
 
     private init(
         id: CommandID, kind: Kind, payload: Payload, issuedAt: Date, accountKey: String?,
-        recognised: WatchDictation.Recognised? = nil, shown: Shown? = nil
+        recognised: WatchDictation.Recognised? = nil, shown: Shown? = nil, namesake: String? = nil
     ) {
         self.id = id
         self.kind = kind
@@ -688,22 +720,25 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
         self.accountKey = accountKey.flatMap { $0.isEmpty ? nil : $0 }
         self.recognised = kind == .createFromDictation ? recognised.flatMap { $0.isUsable ? $0 : nil } : nil
         self.shown = kind == .createFromDictation ? nil : shown
+        self.namesake = kind == .createFromDictation ? nil : namesake
     }
 
     public static func complete(
         _ taskID: TaskID, id: CommandID = .generate(), issuedAt: Date = Date(), accountKey: String? = nil,
-        shown: Shown? = nil
+        shown: Shown? = nil, namesake: String? = nil
     ) -> WatchCommand {
         WatchCommand(
-            id: id, kind: .complete, payload: .task(taskID), issuedAt: issuedAt, accountKey: accountKey, shown: shown)
+            id: id, kind: .complete, payload: .task(taskID), issuedAt: issuedAt, accountKey: accountKey, shown: shown,
+            namesake: namesake)
     }
 
     public static func uncomplete(
         _ taskID: TaskID, id: CommandID = .generate(), issuedAt: Date = Date(), accountKey: String? = nil,
-        shown: Shown? = nil
+        shown: Shown? = nil, namesake: String? = nil
     ) -> WatchCommand {
         WatchCommand(
-            id: id, kind: .uncomplete, payload: .task(taskID), issuedAt: issuedAt, accountKey: accountKey, shown: shown)
+            id: id, kind: .uncomplete, payload: .task(taskID), issuedAt: issuedAt, accountKey: accountKey, shown: shown,
+            namesake: namesake)
     }
 
     public static func createFromDictation(
@@ -751,12 +786,12 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
     func assigned(toAccount key: String?, as id: CommandID? = nil) -> WatchCommand {
         WatchCommand(
             id: id ?? self.id, kind: kind, payload: payload, issuedAt: issuedAt, accountKey: key,
-            recognised: recognised, shown: shown)
+            recognised: recognised, shown: shown, namesake: namesake)
     }
 
     var fitsWireLimits: Bool {
         guard issuedAt >= .distantPast, issuedAt <= .distantFuture else { return false }
-        let ids = [id.rawValue, taskID.rawValue, accountKey ?? ""]
+        let ids = [id.rawValue, taskID.rawValue, accountKey ?? "", namesake ?? ""]
         guard ids.allSatisfy({ $0.utf8.count <= WatchSchema.maximumIdentifierBytes }) else { return false }
         if case let .dictation(_, title) = payload { return WatchSchema.permitsTitle(title) }
         return true
@@ -770,7 +805,7 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, kind, payload, issuedAt, accountKey, recognised, shown
+        case id, kind, payload, issuedAt, accountKey, recognised, shown, namesake
     }
 
     public init(from decoder: any Decoder) throws {
@@ -795,11 +830,12 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
         // A recognition this build cannot read is left out: the whole line is the title.
         let recognised = (try? container.decodeIfPresent(WatchDictation.Recognised.self, forKey: .recognised)) ?? nil
         // Not left out when it cannot be read: without its date the change could reach another
-        // occurrence.
+        // occurrence, and without its namesake another task.
         let shown = try container.decodeIfPresent(Shown.self, forKey: .shown)
+        let namesake = try container.decodeIfPresent(String.self, forKey: .namesake)
         self.init(
             id: id, kind: kind, payload: payload, issuedAt: issuedAt, accountKey: accountKey, recognised: recognised,
-            shown: shown)
+            shown: shown, namesake: namesake)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -811,6 +847,7 @@ public struct WatchCommand: Hashable, Sendable, Codable, Identifiable {
         try container.encodeIfPresent(accountKey, forKey: .accountKey)
         try container.encodeIfPresent(recognised, forKey: .recognised)
         try container.encodeIfPresent(shown, forKey: .shown)
+        try container.encodeIfPresent(namesake, forKey: .namesake)
     }
 }
 

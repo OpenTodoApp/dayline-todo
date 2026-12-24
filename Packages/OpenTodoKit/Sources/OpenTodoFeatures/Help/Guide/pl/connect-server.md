@@ -47,6 +47,11 @@ Aby dodać zadanie, wybierz „Nowe zadanie”, a potem serwer i obszar roboczy.
 
 ## Wyloguj się
 
-Aby usunąć konto, przejdź na jego serwer i poczekaj na synchronizację oczekujących zmian. Następnie wybierz **Wyloguj się…** w sekcji **Ustawienia** › **Konto i serwer**. Jeśli masz kilka serwerów, najpierw wybierz tam na liście ten, który jest otwarty. Usunięte zostaną tylko to konto i jego kopia na tym urządzeniu. Twoje zadania zostają na serwerze, a pozostałe serwery są nadal połączone. Jeśli niektóre zmiany nie zostały jeszcze wysłane, Dayline najpierw Cię ostrzeże.
+Aby usunąć konto, przejdź na jego serwer i poczekaj na synchronizację oczekujących zmian. Następnie wybierz **Wyloguj się…** w sekcji **Ustawienia** › **Konto i serwer**. Jeśli masz kilka serwerów, najpierw wybierz tam na liście ten, który jest otwarty. Usunięte zostaną tylko to konto i jego kopia na tym urządzeniu. To, co jest już na serwerze, tam pozostaje, a pozostałe serwery są nadal połączone. Jeśli niektóre zmiany nie zostały jeszcze wysłane, Dayline najpierw Cię ostrzeże.
+
+> [!IMPORTANT]
+> Wylogowanie usuwa też projekty istniejące tylko na tym urządzeniu. Po przywróceniu serwera Dayline może nie być w stanie potwierdzić, że projekt, który należał do Ciebie i został przez Ciebie udostępniony, nadal należy do Ciebie. Przechowuje go wtedy na tym urządzeniu i niczego w nim nie wysyła ani nie usuwa, nawet po zamknięciu komunikatu. Ta kopia może być jedyna, nawet jeśli żadne zmiany nie czekają na wysłanie. Zobacz [Rozwiąż problemy z synchronizacją](fix-sync.md).
+
+Gdy przełączasz się między połączonymi serwerami, każda kopia pozostaje na tym urządzeniu. Jeśli jednak zalogujesz się ponownie z tokenem innego konta i potwierdzisz zmianę, to konto zastąpi bieżące. Dayline usunie wtedy kopię zastąpionego konta, tak jak przy wylogowaniu.
 
 Logowanie się nie udaje? Zobacz [Rozwiąż problemy z logowaniem](fix-sign-in.md).

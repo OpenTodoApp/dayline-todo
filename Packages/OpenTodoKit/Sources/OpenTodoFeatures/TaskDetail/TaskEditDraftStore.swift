@@ -35,7 +35,7 @@ public struct TaskEditDraft: Hashable, Codable, Identifiable, Sendable {
     }
 
     /// The editor that typed it.
-    public let id: UUID
+    public fileprivate(set) var id: UUID
     public var taskID: TaskID
     public var title: Edit?
     public var notes: Edit?
@@ -48,10 +48,15 @@ public struct TaskEditDraft: Hashable, Codable, Identifiable, Sendable {
     /// earlier versions.
     public var startedSubtasks: [StartedSubtask]?
     public var comment: String?
+    /// What was kept aside under the task's ID when this was typed (``Repository/withheldKeys(of:)``,
+    /// issue #81), which tells the task it is about from another one with the same ID. `nil` for
+    /// nothing, and in drafts of earlier versions.
+    public fileprivate(set) var withheldKeys: Set<String>?
 
     public init(
         id: UUID, taskID: TaskID, title: Edit? = nil, notes: Edit? = nil, unsavedNotes: String? = nil,
-        subtasks: [String] = [], startedSubtasks: [StartedSubtask]? = nil, comment: String? = nil
+        subtasks: [String] = [], startedSubtasks: [StartedSubtask]? = nil, comment: String? = nil,
+        withheldKeys: Set<String>? = nil
     ) {
         self.id = id
         self.taskID = taskID
@@ -61,11 +66,16 @@ public struct TaskEditDraft: Hashable, Codable, Identifiable, Sendable {
         self.subtasks = subtasks
         self.startedSubtasks = startedSubtasks
         self.comment = comment
+        self.withheldKeys = withheldKeys?.isEmpty == true ? nil : withheldKeys
     }
 
     public var isEmpty: Bool {
         title == nil && notes == nil && unsavedNotes == nil && subtasks.isEmpty && comment == nil
     }
+
+    /// It is about the task that is shown while `keys` are kept aside under its ID, not about
+    /// another one that has or had the ID.
+    func isAbout(taskBeside keys: Set<String>?) -> Bool { (withheldKeys ?? []) == (keys ?? []) }
 
     /// How many edits it holds: each field's text, and each subtask (the sign-out question
     /// counts them, audit B-6).
@@ -101,10 +111,51 @@ protocol TaskEditor: AnyObject {
     /// task detail does. One that stays with the task it opened, as the comment field does
     /// (the screen builds the copy's own), hands its text over to the copy's editor.
     var followsCopy: Bool { get }
+    /// What was kept aside under the task's ID when the editor found its task
+    /// (``Repository/withheldKeys(of:)``, issue #81); `nil` until that is known.
+    var withheldKeys: Set<String>? { get }
 }
 
 extension TaskEditor {
     var followsCopy: Bool { true }
+    var withheldKeys: Set<String>? { nil }
+}
+
+/// What is known about a task's ID once a snapshot of the task arrived (issue #81).
+enum WithheldKeysReading: Hashable, Sendable {
+    /// The task that has the ID now, with what is kept aside under it.
+    case known(OpenedTask)
+    /// The snapshot had no task, and there is one again: a newer snapshot follows.
+    case outdated
+    /// The store could not be read.
+    case unknown
+
+    var opened: OpenedTask? {
+        guard case .known(let opened) = self else { return nil }
+        return opened
+    }
+
+    /// The keys (``Repository/withheldKeys(of:)``), `nil` when they are not known.
+    var keys: Set<String>? { opened?.withheldKeys }
+}
+
+extension Repository {
+    /// ``openedTask(_:)`` for a snapshot of the task that just arrived.
+    /// - Parameter isGone: the snapshot had no task. A project can come back at any moment, so
+    ///   the task is then looked up again after the keys: only together they say that it is gone.
+    func readWithheldKeys(of id: TaskID, isGone: Bool) async -> WithheldKeysReading {
+        // A task of its own: the screen that asks can close meanwhile, and its drafts still
+        // have to go where they belong.
+        await Task { () async -> WithheldKeysReading in
+            do {
+                let opened = try await openedTask(id)
+                if isGone, try await currentTask(id) != nil { return .outdated }
+                return .known(opened)
+            } catch {
+                return .unknown
+            }
+        }.value
+    }
 }
 
 /// The unsaved text of one account's task details: title, notes, "Add subtask" and the
@@ -120,6 +171,11 @@ extension TaskEditor {
 /// - **One account.** The file is in the account's ``AccountDataFolder``. ``AccountSession``
 ///   closes the store with the account: from then on it holds, reads and writes nothing,
 ///   so a window still open on the old account cannot bring its text back or into another.
+/// - **A project that is kept aside** (issue #81): after a server restore a project of the
+///   account's own can be out of sight without being deleted. The drafts of its tasks then stay
+///   in the file, apart from the others (``settle(_:withheldKeys:isGone:)``): no editor gets
+///   them, also not one of another project's task with the same ID. They are back once the
+///   project is.
 /// - **A file that can't be read** is not "no drafts": it is read again before the next
 ///   write, and moved aside if that fails too.
 @MainActor
@@ -131,6 +187,20 @@ public final class TaskEditDraftStore {
     private struct Stored: Codable {
         var version: Int
         var drafts: [TaskEditDraft]
+        /// ``TaskEditDraftStore/withheld``, `nil` for none and in files of earlier versions.
+        var withheld: [TaskEditDraft]?
+    }
+
+    private struct Copy {
+        var id: TaskID
+        var withheldKeys: Set<String>?
+    }
+
+    /// Where a draft belongs (``settle(_:withheldKeys:isGone:)``).
+    private enum Place {
+        case drafts
+        case withheld
+        case nowhere
     }
 
     private static let version = 1
@@ -142,9 +212,14 @@ public final class TaskEditDraftStore {
     public let isSessionOnly: Bool
     private let files: QuickAddDraftFiles
     private var drafts: [TaskEditDraft] = []
+    /// Drafts about a task that is not the one shown under its ID now, because its project is kept
+    /// aside (issue #81). Counted and kept in the file, and otherwise left alone.
+    private var withheld: [TaskEditDraft] = []
+    /// Which draft of ``withheld`` an editor had, by the editor's ID.
+    private var putAside: [UUID: UUID] = [:]
     private var editors: [UUID: WeakEditor] = [:]
     /// Tasks that were replaced by a copy (issue #334): drafts follow the copy.
-    private var copies: [TaskID: TaskID] = [:]
+    private var copies: [TaskID: Copy] = [:]
     /// Editors whose text went to the copy of their task (``move(_:to:)``): they hold and
     /// write nothing any more.
     private var handedOver: Set<UUID> = []
@@ -166,7 +241,9 @@ public final class TaskEditDraftStore {
         self.isSessionOnly = isSessionOnly
         guard let file else { return }
         do {
-            drafts = try read(file)
+            let stored = try read(file)
+            drafts = stored.drafts
+            withheld = stored.withheld ?? []
         } catch {
             isFileUnreadable = true
         }
@@ -186,6 +263,8 @@ public final class TaskEditDraftStore {
     public func close() {
         isClosed = true
         drafts = []
+        withheld = []
+        putAside = [:]
         editors = [:]
         copies = [:]
         handedOver = []
@@ -199,20 +278,23 @@ public final class TaskEditDraftStore {
     }
 
     /// How many edits are not saved: what the open editors hold and what the file keeps
-    /// for later, as ``TaskEditDraft/editCount`` counts them. Sign-out deletes them with the
-    /// account's data, so its question counts them with the unsent changes (audit B-6).
-    /// `nil` when the file could not be read, so nobody knows (audit B-7).
+    /// for later, also for a project that is kept aside, as ``TaskEditDraft/editCount``
+    /// counts them. Sign-out deletes them with the account's data, so its question counts
+    /// them with the unsent changes (audit B-6). `nil` when the file could not be read, so
+    /// nobody knows (audit B-7).
     public var unsavedEditCount: Int? {
         guard !isClosed else { return 0 }
         var counted = drafts
+        var aside = withheld
         if isFileUnreadable, let file {
             guard let earlier = try? read(file) else { return nil }
-            counted = earlier.filter { draft in !drafts.contains { $0.id == draft.id } } + drafts
+            counted = Self.joining(earlier.drafts, drafts)
+            aside = Self.joining(earlier.withheld ?? [], withheld)
         }
         for editor in activeEditors {
             Self.set(resolved(editor.unfinishedEdit), by: editor.editorID, in: &counted)
         }
-        return counted.reduce(0) { $0 + $1.editCount }
+        return (counted + aside).reduce(0) { $0 + $1.editCount }
     }
 
     /// Writes the unsaved text of every open editor to the file, now.
@@ -226,7 +308,7 @@ public final class TaskEditDraftStore {
             Self.set(resolved(editor.unfinishedEdit), by: editor.editorID, in: &updated)
         }
         let isStored = store(updated)
-        return isSessionOnly ? drafts.isEmpty : isStored
+        return isSessionOnly ? drafts.isEmpty && withheld.isEmpty : isStored
     }
 
     /// Writes the unsaved text to the file, then saves every edit that needs no choice of
@@ -260,15 +342,44 @@ public final class TaskEditDraftStore {
         store(updated)
     }
 
+    /// The ID of the task that `editor` shows stands for another one by now: `edit` is all that the
+    /// file keeps of `editor` for the first one. Call it before `editor` starts over, and
+    /// ``settle(_:withheldKeys:isGone:)`` after it. Another editor of the task can have settled already.
+    func keep(_ edit: TaskEditDraft?, of editor: any TaskEditor) {
+        guard !isClosed, !handedOver.contains(editor.editorID) else { return }
+        let aside = draftPutAside(by: editor.editorID, beside: editor.withheldKeys)
+        var edit = resolved(edit)
+        edit?.id = aside?.id ?? editor.editorID
+        var (updated, updatedWithheld) = (drafts, withheld)
+        Self.set(aside == nil ? edit : nil, by: editor.editorID, in: &updated)
+        if let aside { Self.set(edit, by: aside.id, in: &updatedWithheld) }
+        store(updated, withheld: updatedWithheld)
+    }
+
+    /// The draft of `editor` for the task it shows, as recorded last, also when it is put aside already.
+    func recorded(of editor: any TaskEditor) -> TaskEditDraft? {
+        drafts.first { $0.id == editor.editorID }
+            ?? draftPutAside(by: editor.editorID, beside: editor.withheldKeys)
+    }
+
+    private func draftPutAside(by editorID: UUID, beside keys: Set<String>?) -> TaskEditDraft? {
+        guard let id = putAside[editorID] else { return nil }
+        return withheld.first { $0.id == id && $0.isAbout(taskBeside: keys) }
+    }
+
     /// ``record(_:)`` for an editor that has a draft here, whose text may be saved by now.
     func refresh(_ editor: any TaskEditor) {
         if drafts.contains(where: { $0.id == editor.editorID }) { record(editor) }
     }
 
-    /// The drafts of `taskID` that no open editor holds, for `editor` to take over.
+    /// The drafts of `taskID` that no open editor holds, for `editor` to take over: only those
+    /// about the task that `editor` shows.
     func drafts(of taskID: TaskID, for editor: any TaskEditor) -> [TaskEditDraft] {
         let held = Set(activeEditors.map(\.editorID))
-        return drafts.filter { $0.taskID == taskID && $0.id != editor.editorID && !held.contains($0.id) }
+        return drafts.filter {
+            $0.taskID == taskID && $0.id != editor.editorID && !held.contains($0.id)
+                && $0.isAbout(taskBeside: editor.withheldKeys)
+        }
     }
 
     /// `editor` took over `draft` except for `rest`, which stays for a later one.
@@ -303,38 +414,75 @@ public final class TaskEditDraftStore {
     /// `copy` took the place of `taskID` (issue #334): its drafts are the copy's. The text
     /// of an open editor that does not follow the copy (``TaskEditor/followsCopy``) becomes
     /// a draft that no editor holds, so the copy's own editor takes it over (audit C-5).
-    func move(_ taskID: TaskID, to copy: TaskID) {
+    /// - Parameter withheldKeys: what is kept aside under the copy's ID.
+    func move(_ taskID: TaskID, to copy: TaskID, withheldKeys: Set<String>? = nil) {
         guard !isClosed, copy != taskID else { return }
-        copies[taskID] = copy
+        copies[taskID] = Copy(id: copy, withheldKeys: withheldKeys?.isEmpty == true ? nil : withheldKeys)
         var updated = drafts.map { resolved($0) ?? $0 }
         for editor in activeEditors where !editor.followsCopy {
             guard let draft = editor.unfinishedEdit, draft.taskID == taskID else { continue }
             handedOver.insert(editor.editorID)
             Self.set(nil, by: editor.editorID, in: &updated)
-            let free = TaskEditDraft(
-                id: UUID(), taskID: copy, title: draft.title, notes: draft.notes, unsavedNotes: draft.unsavedNotes,
-                subtasks: draft.subtasks, startedSubtasks: draft.startedSubtasks, comment: draft.comment)
+            var free = draft
+            free.id = UUID()
+            free.taskID = copy
+            free.withheldKeys = copies[taskID]?.withheldKeys
             Self.set(free, by: free.id, in: &updated)
         }
         store(updated)
     }
 
-    /// The task is gone or out of the user's reach, and its text with it.
-    func forget(_ taskID: TaskID) {
+    /// Sorts the drafts of `taskID` by what is under that ID now. Call it before an editor of the
+    /// task shows or drops anything, whenever a snapshot of the task arrived.
+    ///
+    /// - A task that is gone or out of the user's reach takes its text with it.
+    /// - If its project is kept aside instead (issue #81), the text typed until then stays in the
+    ///   file for it (``withheld``). A draft that was only in an editor's field is not added.
+    /// - It is back as soon as the same is kept aside under the ID as when it was typed. Nothing
+    ///   else tells its task from another project's with the same ID, so anything else leaves it
+    ///   where it is.
+    ///
+    /// - Parameters:
+    ///   - keys: What is kept aside under the ID (``Repository/withheldKeys(of:)``). `nil` when it
+    ///     could not be read: then nothing is deleted, and nothing of a task that is gone is given out.
+    ///   - isGone: There is no task to show under the ID.
+    func settle(_ taskID: TaskID, withheldKeys keys: Set<String>?, isGone: Bool) {
         guard !isClosed else { return }
-        store(drafts.filter { $0.taskID != taskID })
+        func place(_ draft: TaskEditDraft, now place: Place) -> Place {
+            guard draft.taskID == taskID else { return place }
+            guard let keys else { return isGone ? .withheld : place }
+            let isAbout = draft.isAbout(taskBeside: keys)
+            if isGone, isAbout || keys.isEmpty { return .nowhere }
+            return isAbout ? .drafts : .withheld
+        }
+        var replaced: Set<UUID> = []
+        let aside = drafts.filter { place($0, now: .drafts) == .withheld }.map { draft in
+            // Its editor can go on with another task and must not write over it.
+            var draft = draft
+            let editorID = draft.id
+            // Recorded once more by an editor that hasn't heard yet.
+            if let earlier = draftPutAside(by: editorID, beside: draft.withheldKeys) { replaced.insert(earlier.id) }
+            draft.id = UUID()
+            putAside[editorID] = draft.id
+            return draft
+        }
+        store(
+            drafts.filter { place($0, now: .drafts) == .drafts }
+                + withheld.filter { place($0, now: .withheld) == .drafts },
+            withheld: withheld.filter { place($0, now: .withheld) == .withheld && !replaced.contains($0.id) } + aside)
     }
 
-    /// Drops the drafts of tasks that went while nobody looked, such as a shared project
-    /// that left the account.
+    /// Settles the drafts of tasks that went while nobody looked, such as a shared project
+    /// that left the account or one of its own that is kept aside or back.
     func removeDrafts(ofTasksMissingIn repository: any Repository) async {
-        for id in Set(drafts.map(\.taskID)) {
+        for id in Set((drafts + withheld).map(\.taskID)) {
             for await task in repository.task(id) {
-                guard task == nil else { break }
-                if let copy = await repository.replacement(of: id) {
-                    move(id, to: copy)
-                } else {
-                    forget(id)
+                let copy = task == nil ? await repository.replacement(of: id) : nil
+                let reading = await repository.readWithheldKeys(of: id, isGone: task == nil)
+                if reading == .outdated { continue }
+                settle(id, withheldKeys: reading.keys, isGone: task == nil && copy == nil)
+                if let copy {
+                    move(id, to: copy, withheldKeys: await repository.readWithheldKeys(of: copy, isGone: false).keys)
                 }
                 break
             }
@@ -352,7 +500,10 @@ public final class TaskEditDraftStore {
     private func resolved(_ draft: TaskEditDraft?) -> TaskEditDraft? {
         guard var draft else { return nil }
         var seen: Set<TaskID> = []
-        while let copy = copies[draft.taskID], seen.insert(draft.taskID).inserted { draft.taskID = copy }
+        while let copy = copies[draft.taskID], seen.insert(draft.taskID).inserted {
+            draft.taskID = copy.id
+            draft.withheldKeys = copy.withheldKeys
+        }
         return draft
     }
 
@@ -365,29 +516,34 @@ public final class TaskEditDraftStore {
         }
     }
 
+    /// - Parameter updatedWithheld: `nil` leaves ``withheld`` as it is.
     @discardableResult
-    private func store(_ updated: [TaskEditDraft]) -> Bool {
-        guard updated != drafts || isWriteNeeded else { return true }
+    private func store(_ updated: [TaskEditDraft], withheld updatedWithheld: [TaskEditDraft]? = nil) -> Bool {
+        let aside = updatedWithheld ?? withheld
+        guard updated != drafts || aside != withheld || isWriteNeeded else { return true }
         drafts = updated
+        withheld = aside
         guard let file else { return true }
         isWriteNeeded = true
         do {
             if isFileUnreadable { try takeInUnreadable(file) }
-            try write(JSONEncoder().encode(Stored(version: Self.version, drafts: drafts)), to: file)
+            let stored = Stored(version: Self.version, drafts: drafts, withheld: withheld.isEmpty ? nil : withheld)
+            try write(JSONEncoder().encode(stored), to: file)
             isWriteNeeded = false
         } catch {
             // Stays in memory; the next change or `recordAll()` writes it again.
         }
         // Without drafts nothing is lost, whatever the file still says: text that is stored
         // by now is recognised when it is restored.
-        return !isWriteNeeded || drafts.isEmpty
+        return !isWriteNeeded || (drafts.isEmpty && withheld.isEmpty)
     }
 
     /// The file could not be read when the store opened: its drafts join the new ones if it
     /// can be read by now, otherwise it moves aside instead of being replaced.
     private func takeInUnreadable(_ file: URL) throws {
         if let earlier = try? read(file) {
-            drafts = earlier.filter { draft in !drafts.contains { $0.id == draft.id } } + drafts
+            drafts = Self.joining(earlier.drafts, drafts)
+            withheld = Self.joining(earlier.withheld ?? [], withheld)
         } else {
             let aside = file.deletingPathExtension().appendingPathExtension("unreadable-\(UUID().uuidString).json")
             try files.move(file, aside)
@@ -395,18 +551,23 @@ public final class TaskEditDraftStore {
         isFileUnreadable = false
     }
 
+    /// `earlier`, without what `current` replaces, and `current`.
+    private static func joining(_ earlier: [TaskEditDraft], _ current: [TaskEditDraft]) -> [TaskEditDraft] {
+        earlier.filter { draft in !current.contains { $0.id == draft.id } } + current
+    }
+
     private struct UnknownVersion: Error {}
 
-    private func read(_ file: URL) throws -> [TaskEditDraft] {
+    private func read(_ file: URL) throws -> Stored {
         let data: Data
         do {
             data = try files.read(file)
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
-            return []
+            return Stored(version: Self.version, drafts: [])
         }
         let stored = try JSONDecoder().decode(Stored.self, from: data)
         guard stored.version == Self.version else { throw UnknownVersion() }
-        return stored.drafts
+        return stored
     }
 
     private func write(_ data: Data, to file: URL) throws {

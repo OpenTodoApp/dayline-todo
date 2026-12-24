@@ -94,14 +94,20 @@ final class FakeTransport: WatchTransport {
 final class FakePort: Sendable {
     private struct State {
         var performed: [Command] = []
+        var shown: [CommandID: ShownTask] = [:]
         var failures: [CommandID: any Error & Sendable] = [:]
         var progress: [CommandID: CommandProgress] = [:]
+        var hidden: Set<TaskID> = []
+        var asked: [Set<TaskID>] = []
+        var whileAsked: (@Sendable () -> Void)?
     }
 
     private let state = Mutex(State())
 
     var performed: [Command] { state.withLock { $0.performed } }
     var performedIDs: [CommandID] { performed.map(\.id) }
+    /// The row that the performed command `id` was made on.
+    func shown(_ id: CommandID) -> ShownTask? { state.withLock { $0.shown[id] } }
 
     /// `perform` of `id` throws `error` (until cleared with `nil`).
     func fail(_ id: CommandID, with error: (any Error & Sendable)?) {
@@ -112,16 +118,38 @@ final class FakePort: Sendable {
         state.withLock { $0.progress[id] = progress }
     }
 
+    /// A server restore takes `tasks` out of sight (issue #81).
+    func hide(_ tasks: Set<TaskID>) {
+        state.withLock { $0.hidden = tasks }
+    }
+
+    /// What happens while the answer about a server restore is on its way.
+    func whileAskedAboutHidden(_ action: @escaping @Sendable () -> Void) {
+        state.withLock { $0.whileAsked = action }
+    }
+
+    /// The tasks the bridge asked about, whether a restore hid them.
+    var askedAboutHidden: [Set<TaskID>] { state.withLock { $0.asked } }
+
     var port: PhoneWatchBridge.Port {
         PhoneWatchBridge.Port(
-            perform: { command in
+            perform: { command, shown in
                 try self.state.withLock { state in
                     if let failure = state.failures[command.id] { throw failure }
                     state.performed.append(command)
+                    state.shown[command.id] = shown
                     return command.id
                 }
             },
-            progress: { id, _ in self.state.withLock { $0.progress[id] } }
+            progress: { id, _ in self.state.withLock { $0.progress[id] } },
+            hiddenByRestore: { tasks in
+                let (hidden, meanwhile) = self.state.withLock { state in
+                    state.asked.append(tasks)
+                    return (state.hidden.intersection(tasks), state.whileAsked)
+                }
+                meanwhile?()
+                return hidden
+            }
         )
     }
 }
@@ -129,7 +157,7 @@ final class FakePort: Sendable {
 /// What the iPhone app wires for `FixtureRepository` (App/iOS/WatchLink).
 func fixturePort(_ repository: FixtureRepository) -> PhoneWatchBridge.Port {
     PhoneWatchBridge.Port(
-        perform: { command in try await repository.perform(command) },
+        perform: { command, _ in try await repository.perform(command) },
         progress: { commandID, taskID in
             let queued = await repository.pendingCommands().contains { $0.id == commandID }
             return CommandProgress(isQueued: queued, taskState: await repository.task(taskID)?.syncState)
@@ -145,10 +173,12 @@ func commandsEnvelope(_ commands: WatchCommand...) -> WatchEnvelope {
         switch command.payload {
         case let .task(task) where command.kind == .complete:
             return .complete(
-                task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey, shown: command.shown)
+                task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey, shown: command.shown,
+                namesake: command.namesake)
         case let .task(task):
             return .uncomplete(
-                task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey, shown: command.shown)
+                task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey, shown: command.shown,
+                namesake: command.namesake)
         case let .dictation(task, title):
             return .createFromDictation(
                 title: title, taskID: task, id: command.id, issuedAt: command.issuedAt, accountKey: fixtureAccountKey,

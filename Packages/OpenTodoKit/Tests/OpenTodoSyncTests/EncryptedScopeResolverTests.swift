@@ -19,12 +19,14 @@ struct EncryptedScopeResolverTests {
         var shared: Set<String>? = []
         var confirmed: [ScopeEntity: [String: JSONValue]] = [:]
         var queued: [ScopeEntity: [String: [JSONValue]]] = [:]
+        var withoutProject: Set<ScopeEntity> = []
 
         func storeAccountUserID() -> String? { user }
         func sharedProjectIDs() -> Set<String>? { shared }
         func confirmedValue(of entity: ScopeEntity, field: String) -> JSONValue? { confirmed[entity]?[field] }
         func isConfirmed(_ entity: ScopeEntity) -> Bool { confirmed[entity] != nil }
         func queuedValues(of entity: ScopeEntity, field: String) -> [JSONValue] { queued[entity]?[field] ?? [] }
+        func isKnownWithoutProject(_ entity: ScopeEntity) -> Bool { withoutProject.contains(entity) }
     }
 
     private func op(_ entity: String, _ id: String, _ field: String, _ value: JSONValue, opID: String? = nil) -> SyncOp
@@ -168,6 +170,27 @@ struct EncryptedScopeResolverTests {
         evidence.confirmed[task("t")] = ["title": .string("enc:v1:x")]
         let resolution = try resolve([op("task", "t", "title", .string("x"))], evidence)
         #expect(resolution.decision(for: task("t")) == .blocked(.missingRelationship))
+    }
+
+    @Test("A task whose log is known to name no project is in the Inbox, with its subtasks and comments")
+    func knownWithoutProject() throws {
+        var evidence = known
+        evidence.confirmed[task("t")] = ["title": .string("enc:v1:x"), "parent_id": .null]
+        evidence.withoutProject = [task("t")]
+        let ops = [
+            op("task", "t", "title", .string("x")), create("task", "step"), op("task", "step", "project_id", .null),
+            op("task", "step", "parent_id", .string("t")), create("comment", "c"),
+            op("comment", "c", "task_id", .string("t")),
+        ]
+        #expect(ops.allSatisfy { (try? resolve(ops, evidence).decision(for: $0)) == .personal })
+        // Whatever names a place still decides alone.
+        for (value, decision) in [
+            (JSONValue.string("s"), ScopeResolution.Decision.shared), (.string("ghost"), .blocked(.ownershipNotProven)),
+            (.number(5), .blocked(.malformedRelationship)),
+        ] {
+            evidence.queued[task("t")] = ["project_id": [value]]
+            #expect(try resolve([ops[0]], evidence).decision(for: task("t")) == decision)
+        }
     }
 
     @Test(

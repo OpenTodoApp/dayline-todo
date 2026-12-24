@@ -195,8 +195,8 @@ struct LiveWatchBridgeTests {
         return PhoneWatchBridge(
             transport: transport, storage: InMemoryWatchBridgeStorage(),
             port: PhoneWatchBridge.Port(
-                perform: { command in
-                    try await repository.performFromWatch(command)
+                perform: { command, shown in
+                    try await repository.performFromWatch(command, for: shown)
                     return command.id
                 },
                 commandSyncState: { try await repository.commandSyncStateSnapshot($0) }),

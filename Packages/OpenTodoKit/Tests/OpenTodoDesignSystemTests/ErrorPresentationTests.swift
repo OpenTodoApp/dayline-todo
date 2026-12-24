@@ -82,6 +82,43 @@ struct ErrorPresentationTests {
         #expect(token.contains("Drafts and unsent changes are kept"))
     }
 
+    @Test("Sign in again reads as the error of the credential that stopped working")
+    func signInAgainNamesTheCredential() {
+        for locale in [Self.english, Self.german] {
+            #expect(ErrorPresentation(signInAgain: .accessExpired, locale: locale)
+                == ErrorPresentation(.accessExpired, locale: locale))
+            #expect(ErrorPresentation(signInAgain: .tokenRejected, locale: locale)
+                == ErrorPresentation(.expired, locale: locale))
+        }
+    }
+
+    @Test(
+        "Unconfirmed encryption blames neither the token nor the Access session, in any language (issue #81)",
+        arguments: LocalizationTests.languages.sorted())
+    func encryptionUnconfirmed(language: String) throws {
+        let locale = Locale(identifier: language)
+        let presentation = ErrorPresentation(signInAgain: .encryptionUnconfirmed, locale: locale)
+        let token = ErrorPresentation(.expired, locale: locale)
+        let access = ErrorPresentation(.accessExpired, locale: locale)
+        #expect(presentation.title == token.title)
+        #expect(presentation.actions == [.signIn])
+        #expect(presentation.details.isEmpty)
+        // The other two name their credential in every language, this one names none.
+        let message = try #require(presentation.message)
+        #expect(token.message?.contains("OpenTodo") == true)
+        #expect(access.message?.contains("Cloudflare") == true)
+        #expect(!message.contains("OpenTodo") && !message.contains("Cloudflare"))
+    }
+
+    @Test("Unconfirmed encryption says what Dayline needs, and that the data is kept (issue #81)")
+    func encryptionUnconfirmedWords() {
+        #expect(ErrorPresentation(signInAgain: .encryptionUnconfirmed, locale: Self.english).message
+            == "Dayline needs to confirm this account's encryption again. Your data on this device is kept.")
+        #expect(ErrorPresentation(signInAgain: .encryptionUnconfirmed, locale: Self.german).message
+            == "Dayline muss die Verschlüsselung dieses Kontos erneut bestätigen. "
+            + "Deine Daten auf diesem Gerät bleiben erhalten.")
+    }
+
     @Test("Tunnel down says local data stays")
     func tunnelKeepsLocalData() {
         #expect(ErrorPresentation(.tunnelUnavailable(), locale: Self.english).message

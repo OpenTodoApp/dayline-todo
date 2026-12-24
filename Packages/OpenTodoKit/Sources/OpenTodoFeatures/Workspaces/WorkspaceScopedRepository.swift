@@ -221,6 +221,58 @@ public final class WorkspaceScopedRepository: Repository {
     public func ownAvatarVersion() -> AsyncStream<Int?> { base.ownAvatarVersion() }
     public func refreshedOwnAvatarVersion() async -> Int? { await base.refreshedOwnAvatarVersion() }
     public func replacement(of id: TaskID) async -> TaskID? { await base.replacement(of: id) }
+    public func withheldKeys(of id: TaskID) async throws -> Set<String> { try await base.withheldKeys(of: id) }
+    public func openedTask(_ id: TaskID) async throws -> OpenedTask { try await base.openedTask(id) }
+    /// Placed like ``perform(_:)``.
+    public func perform(_ command: Command, on opened: OpenedTask) async throws -> CommandID? {
+        try await base.perform(try await placed(command), on: opened)
+    }
+    public func actOnOccurrence(_ action: OccurrenceAction, on opened: OpenedTask) async throws -> CommandID? {
+        try await base.actOnOccurrence(action, on: opened)
+    }
+    public func discardRejectedChanges(on opened: OpenedTask) async throws -> Bool {
+        try await base.discardRejectedChanges(on: opened)
+    }
+    public func appendToNote(on opened: OpenedTask, text: String, appendID: String) async throws {
+        try await base.appendToNote(on: opened, text: text, appendID: appendID)
+    }
+    /// The undo history is the account's, in every workspace.
+    public func undoReachChanges() -> AsyncStream<Void> { base.undoReachChanges() }
+    public func undosOutOfReach(among steps: Set<CommandID>) async throws -> Set<CommandID> {
+        try await base.undosOutOfReach(among: steps)
+    }
+    public func isKeptAway(
+        tasks: Set<TaskID>, projects: Set<ProjectID>, since mark: RestoreMark
+    ) async throws -> Bool {
+        try await base.isKeptAway(tasks: tasks, projects: projects, since: mark)
+    }
+    /// Placed like ``perform(_:)``.
+    public func performUnlessKeptAway(
+        _ command: Command, since mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID? {
+        try await base.performUnlessKeptAway(try await placed(command), since: mark, on: opened)
+    }
+    public func actOnOccurrenceUnlessKeptAway(
+        _ action: OccurrenceAction, since mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID? {
+        try await base.actOnOccurrenceUnlessKeptAway(action, since: mark, on: opened)
+    }
+    public func restoreMark() async throws -> RestoreMark { try await base.restoreMark() }
+    /// Placed like ``perform(_:)``, which only places a task without a project.
+    public func create(
+        _ task: TaskItem, id: CommandID, chosenAt mark: RestoreMark, isKnown: Bool
+    ) async throws -> CommandID {
+        guard task.projectID != nil else { return try await perform(.create(id: id, task: task)) }
+        return try await base.create(task, id: id, chosenAt: mark, isKnown: isKnown)
+    }
+    public func namesakes() -> AsyncStream<[TaskID: TaskNamesake]> { base.namesakes() }
+    public func isAnother(_ shown: ShownTask) async throws -> Bool { try await base.isAnother(shown) }
+    /// Placed like ``perform(_:)``.
+    public func perform(
+        _ command: Command, for shown: ShownTask, ifUnchangedSince revision: CompletionRevision?
+    ) async throws -> Bool {
+        try await base.perform(try await placed(command), for: shown, ifUnchangedSince: revision)
+    }
     /// "Show tasks assigned to others" is the account's synced choice (issue #159), the
     /// same in every workspace.
     public func showsOthersTasks() -> AsyncStream<Bool> { base.showsOthersTasks() }
@@ -270,17 +322,24 @@ public final class WorkspaceScopedRepository: Repository {
     /// then. Here the workspace is checked against the account and the choice as they are
     /// now, and an Inbox task is placed from that same check, so a switch while the task is
     /// written never sends it elsewhere.
-    /// - Parameter workspace: `nil` for a task written while the account had no workspaces.
+    /// - Parameters:
+    ///   - workspace: `nil` for a task written while the account had no workspaces.
+    ///   - mark: When its project was chosen (``Repository/create(_:id:chosenAt:isKnown:)``).
+    ///     Without one, a project a restore keeps aside is refused.
+    ///   - isKnown: Whether this device has had that project, so that it is gone when it is missing.
     /// - Throws: ``WorkspaceScopeError/notShown`` or ``WorkspaceScopeError/gone`` when the
     ///   task does not belong into the workspace shown now, ``WorkspaceScopeError/unavailable``
     ///   when the account cannot say; nothing is written then.
     @discardableResult
-    public func create(_ task: TaskItem, id: CommandID, in workspace: Workspace?) async throws -> CommandID {
+    public func create(
+        _ task: TaskItem, id: CommandID, in workspace: Workspace?, chosenAt mark: RestoreMark = RestoreMark(),
+        isKnown: Bool = false
+    ) async throws -> CommandID {
         let scope = try await placementScope()
         if let problem = scope.problem(placing: workspace) { throw problem }
         var placed = task
         if task.projectID == nil, task.parentID == nil { placed.workspaceID = scope.workspaceIDForNewItems }
-        return try await base.perform(.create(id: id, task: placed))
+        return try await base.create(placed, id: id, chosenAt: mark, isKnown: isKnown)
     }
 
     /// The workspaces and the choice as they are now, read from the account and not from what

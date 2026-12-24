@@ -100,6 +100,20 @@ public struct ErrorPresentation: Hashable, Sendable {
         }
     }
 
+    /// "Sign in again" (``SignInAgainReason``): an ended Access session and a rejected token as
+    /// the errors they are, and an account whose encryption has to be confirmed again in words of
+    /// its own, because its token may still work (issue #81).
+    public init(signInAgain reason: SignInAgainReason, locale: Locale = .current) {
+        switch reason {
+        case .accessExpired: self.init(AppError.accessExpired, locale: locale)
+        case .tokenRejected: self.init(AppError.expired, locale: locale)
+        case .encryptionUnconfirmed:
+            let text = Localizer(locale: locale)
+            self.init(title: text(.signInAgainTitle), message: text(.encryptionUnconfirmedMessage),
+                      actions: [.signIn], symbolName: "person.badge.key")
+        }
+    }
+
     /// What the app shows instead of an account's content while its database cannot be used
     /// (``DatabaseUnavailable``, issue #28): which of the three it is, that the user is
     /// still signed in and nothing was deleted, and "Retry". The unsent changes are named

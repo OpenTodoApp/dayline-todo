@@ -6564,6 +6564,107 @@
         }
       }
     },
+    "Dayline needs to confirm this account's encryption again. Your data on this device is kept.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج Dayline إلى تأكيد تشفير هذا الحساب مرة أخرى. يتم الاحتفاظ ببياناتك على هذا الجهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline muss die Verschlüsselung dieses Kontos erneut bestätigen. Deine Daten auf diesem Gerät bleiben erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline needs to confirm this account's encryption again. Your data on this device is kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline tiene que volver a confirmar el cifrado de esta cuenta. Tus datos en este dispositivo se conservan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline doit confirmer à nouveau le chiffrement de ce compte. Vos données sur cet appareil sont conservées."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline को इस अकाउंट के एन्क्रिप्शन की फिर से पुष्टि करनी है। इस डिवाइस पर आपका डेटा रखा जाता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline deve confermare di nuovo la crittografia di questo account. I tuoi dati su questo dispositivo vengono conservati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline はこのアカウントの暗号化を再度確認する必要があります。このデバイス上のデータは保持されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline이 이 계정의 암호화를 다시 확인해야 합니다. 이 기기에 있는 데이터는 보존됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline moet de versleuteling van dit account opnieuw bevestigen. Je gegevens op dit apparaat blijven bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline musi ponownie potwierdzić szyfrowanie tego konta. Twoje dane na tym urządzeniu zostają zachowane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Dayline precisa confirmar novamente a criptografia desta conta. Seus dados neste dispositivo são mantidos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline нужно снова подтвердить шифрование этой учетной записи. Ваши данные на этом устройстве сохранены."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline’ın bu hesabın şifrelemesini yeniden doğrulaması gerekiyor. Bu aygıttaki verileriniz korunur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 需要重新确认此账户的加密。此设备上的数据会被保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dayline 需要重新確認此帳號的加密。此裝置上的資料會保留。"
+          }
+        }
+      }
+    },
     "Dayline tries again shortly. Your changes are kept.": {
       "extractionState": "manual",
       "localizations": {
@@ -21710,6 +21811,410 @@
           "stringUnit": {
             "state": "translated",
             "value": "伺服器從備份回復後，你無法再取用一個或多個共享專案。如果仍需要它們，請聯絡專案擁有者或你的伺服器擁有者。"
+          }
+        }
+      }
+    },
+    "Shared projects stay protected on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى مشاريع مشتركة محمية على هذا الجهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geteilte Projekte bleiben auf diesem Gerät geschützt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared projects stay protected on this device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay proyectos compartidos protegidos en este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des projets partagés restent protégés sur cet appareil."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शेयर किए गए प्रोजेक्ट इस डिवाइस पर सुरक्षित रखे गए हैं।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni progetti condivisi restano protetti su questo dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有プロジェクトをこのデバイスで保護しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유 프로젝트가 이 기기에서 보호되고 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gedeelde projecten blijven beschermd op dit apparaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wspólne projekty pozostają chronione na tym urządzeniu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projetos compartilhados continuam protegidos neste dispositivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Общие проекты остаются под защитой на этом устройстве."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşılan projeler bu aygıtta korunuyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享项目继续保留在此设备上并受到保护。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享專案繼續保留在此裝置上並受到保護。"
+          }
+        }
+      }
+    },
+    "After the server was restored from a backup, Dayline can't confirm that one or more projects you shared are still yours. Dayline keeps them on this device without sending or deleting anything, even if you dismiss this message. If you sign out, this copy is lost.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد استعادة الخادم من نسخة احتياطية، لا يستطيع Dayline تأكيد أن مشروعًا واحدًا أو أكثر من المشاريع التي شاركتها لا يزال ملكًا لك. يحتفظ Dayline بهذه المشاريع على هذا الجهاز دون إرسال أي شيء أو حذفه، حتى إذا أغلقت هذه الرسالة. إذا سجّلت الخروج، فستفقد هذه النسخة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachdem der Server aus einem Backup wiederhergestellt wurde, kann Dayline nicht bestätigen, dass ein oder mehrere von dir geteilte Projekte noch dir gehören. Dayline behält sie auf diesem Gerät, ohne etwas zu senden oder zu löschen, auch wenn du diese Meldung schließt. Wenn du dich abmeldest, geht diese Kopie verloren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the server was restored from a backup, Dayline can't confirm that one or more projects you shared are still yours. Dayline keeps them on this device without sending or deleting anything, even if you dismiss this message. If you sign out, this copy is lost."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tras restaurar el servidor desde una copia de seguridad, Dayline no puede confirmar que uno o varios proyectos que compartiste sigan siendo tuyos. Dayline los conserva en este dispositivo sin enviar ni eliminar nada, aunque descartes este mensaje. Si cierras sesión, esta copia se perderá."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis la restauration du serveur à partir d’une sauvegarde, Dayline ne peut pas confirmer qu’un ou plusieurs projets que vous avez partagés vous appartiennent toujours. Dayline les conserve sur cet appareil sans rien envoyer ni supprimer, même si vous ignorez ce message. Si vous vous déconnectez, cette copie sera perdue."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सर्वर को बैकअप से रीस्टोर किए जाने के बाद, Dayline यह पुष्टि नहीं कर सकता कि आपके शेयर किए गए एक या अधिक प्रोजेक्ट अब भी आपके हैं। Dayline उन्हें इस डिवाइस पर रखता है और कुछ भी भेजता या हटाता नहीं है, भले ही आप यह संदेश खारिज कर दें। अगर आप साइन आउट करते हैं, तो यह कॉपी खो जाएगी।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo il ripristino del server da un backup, Dayline non può confermare che uno o più progetti che hai condiviso siano ancora tuoi. Dayline li conserva su questo dispositivo senza inviare né eliminare nulla, anche se ignori questo messaggio. Se esci dall’account, questa copia andrà persa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバがバックアップから復元された後、あなたが共有した1つ以上のプロジェクトが現在もあなたのものであることを、Dayline は確認できません。Dayline はこれらをこのデバイスに保持し、何も送信したり削除したりしません。このメッセージを閉じても同じです。サインアウトすると、このコピーは失われます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버가 백업에서 복원된 후, 내가 공유한 하나 이상의 프로젝트가 여전히 내 소유인지 Dayline이 확인할 수 없습니다. 이 메시지를 닫아도 Dayline은 아무것도 보내거나 삭제하지 않고 해당 프로젝트를 이 기기에 보관합니다. 로그아웃하면 이 사본이 사라집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadat de server vanaf een back-up is hersteld, kan Dayline niet bevestigen dat een of meer projecten die je hebt gedeeld nog van jou zijn. Dayline bewaart ze op dit apparaat zonder iets te versturen of te verwijderen, ook als je dit bericht sluit. Als je uitlogt, gaat deze kopie verloren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po przywróceniu serwera z kopii zapasowej Dayline nie może potwierdzić, że jeden lub kilka udostępnionych przez Ciebie projektów nadal należy do Ciebie. Dayline przechowuje je na tym urządzeniu i niczego nie wysyła ani nie usuwa, nawet jeśli zamkniesz ten komunikat. Jeśli się wylogujesz, ta kopia zostanie utracona."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois que o servidor foi restaurado de um backup, o Dayline não consegue confirmar que um ou mais projetos que você compartilhou ainda são seus. O Dayline os mantém neste dispositivo sem enviar nem apagar nada, mesmo que você ignore esta mensagem. Se você sair da conta, esta cópia será perdida."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После восстановления сервера из резервной копии Dayline не может подтвердить, что один или несколько проектов, которыми вы поделились, по-прежнему принадлежат вам. Dayline хранит их на этом устройстве, ничего не отправляя и не удаляя, даже если вы закроете это сообщение. Если вы выйдете из учетной записи, эта копия будет потеряна."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu bir yedekten geri yüklendikten sonra Dayline, paylaştığınız bir veya daha fazla projenin hâlâ size ait olduğunu doğrulayamıyor. Bu iletiyi kapatsanız bile Dayline bu projeleri hiçbir şey göndermeden veya silmeden bu aygıtta tutar. Çıkış yaparsanız bu kopya kaybolur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器从备份恢复后，Dayline 无法确认你共享的一个或多个项目是否仍属于你。Dayline 会将它们保留在此设备上，不会发送或删除任何内容，即使你关闭此消息也是如此。如果你退出登录，此副本将会丢失。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器從備份回復後，Dayline 無法確認你共享的一個或多個專案是否仍屬於你。Dayline 會將它們保留在此裝置上，不會傳送或刪除任何內容，即使你關閉此訊息也一樣。如果你登出，此副本將會遺失。"
+          }
+        }
+      }
+    },
+    "Some shared projects stay protected on this device, others were removed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى بعض المشاريع المشتركة محمية على هذا الجهاز، وأُزيلت مشاريع أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige geteilte Projekte bleiben auf diesem Gerät geschützt, andere wurden entfernt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some shared projects stay protected on this device, others were removed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunos proyectos compartidos siguen protegidos en este dispositivo y otros se han eliminado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains projets partagés restent protégés sur cet appareil, d’autres ont été supprimés."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुछ शेयर किए गए प्रोजेक्ट इस डिवाइस पर सुरक्षित रखे गए हैं, कुछ अन्य हटा दिए गए।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni progetti condivisi restano protetti su questo dispositivo, altri sono stati rimossi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部の共有プロジェクトはこのデバイスで保護され、ほかは削除されました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일부 공유 프로젝트는 이 기기에서 보호되고 있으며, 다른 프로젝트는 제거되었습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sommige gedeelde projecten blijven beschermd op dit apparaat, andere zijn verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niektóre wspólne projekty pozostają chronione na tym urządzeniu, inne zostały usunięte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguns projetos compartilhados continuam protegidos neste dispositivo, outros foram removidos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Некоторые общие проекты остаются под защитой на этом устройстве, другие удалены."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazı paylaşılan projeler bu aygıtta korunuyor, diğerleri kaldırıldı."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分共享项目继续保留在此设备上并受到保护，其他项目已移除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分共享專案繼續保留在此裝置上並受到保護，其他專案已移除。"
+          }
+        }
+      }
+    },
+    "You no longer have access to one or more other shared projects, so they were removed from this device. If you still need them, ask the project's owner or your server's owner.": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد لديك حق الوصول إلى مشروع مشترك آخر أو أكثر، لذلك أُزيلت هذه المشاريع من هذا الجهاز. إذا كنت لا تزال بحاجة إليها، فتواصل مع مالك المشروع أو مالك خادمك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf ein oder mehrere andere geteilte Projekte hast du keinen Zugriff mehr. Sie wurden deshalb von diesem Gerät entfernt. Wenn du sie noch brauchst, wende dich an den Eigentümer des Projekts oder den Betreiber deines Servers."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You no longer have access to one or more other shared projects, so they were removed from this device. If you still need them, ask the project's owner or your server's owner."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has perdido el acceso a uno o varios proyectos compartidos más, así que se han eliminado de este dispositivo. Si aún los necesitas, pregunta al propietario del proyecto o al de tu servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous n’avez plus accès à un ou plusieurs autres projets partagés, qui ont donc été supprimés de cet appareil. Si vous en avez encore besoin, contactez le propriétaire du projet ou celui de votre serveur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अब आपके पास एक या अधिक अन्य शेयर किए गए प्रोजेक्ट का ऐक्सेस नहीं है, इसलिए उन्हें इस डिवाइस से हटा दिया गया। अगर आपको उनकी अब भी ज़रूरत है, तो प्रोजेक्ट के मालिक या अपने सर्वर के मालिक से संपर्क करें।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non hai più accesso a uno o più altri progetti condivisi, che sono stati quindi rimossi da questo dispositivo. Se ti servono ancora, chiedi al proprietario del progetto o a quello del tuo server."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの1つ以上の共有プロジェクトにアクセスできなくなったため、このデバイスから削除されました。引き続き必要な場合は、プロジェクトのオーナーまたはサーバの所有者に問い合わせてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 하나 이상의 공유 프로젝트에 더 이상 접근할 수 없어 이 기기에서 제거되었습니다. 계속 필요하다면 프로젝트 소유자 또는 서버 소유자에게 문의하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt geen toegang meer tot een of meer andere gedeelde projecten. Daarom zijn ze van dit apparaat verwijderd. Als je ze nog nodig hebt, neem dan contact op met de eigenaar van het project of van je server."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie masz już dostępu do jednego lub kilku innych wspólnych projektów, dlatego zostały usunięte z tego urządzenia. Jeśli nadal ich potrzebujesz, skontaktuj się z właścicielem projektu lub serwera."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você não tem mais acesso a um ou mais outros projetos compartilhados, por isso eles foram removidos deste dispositivo. Se ainda precisar deles, fale com o proprietário do projeto ou do seu servidor."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У вас больше нет доступа к одному или нескольким другим общим проектам, поэтому они удалены с этого устройства. Если они вам по-прежнему нужны, обратитесь к владельцу проекта или владельцу вашего сервера."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir veya daha fazla başka paylaşılan projeye artık erişiminiz yok, bu nedenle bu projeler bu aygıttan kaldırıldı. Onlara hâlâ ihtiyacınız varsa projenin sahibine veya sunucunuzun sahibine başvurun."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你无法再访问另外一个或多个共享项目，因此它们已从此设备移除。如果仍需要它们，请联系项目所有者或你的服务器所有者。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你無法再取用另外一個或多個共享專案，因此它們已從此裝置移除。如果仍需要它們，請聯絡專案擁有者或你的伺服器擁有者。"
           }
         }
       }

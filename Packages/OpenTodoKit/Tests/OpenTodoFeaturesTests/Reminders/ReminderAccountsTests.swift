@@ -18,6 +18,9 @@ private final class AccountCopy: ReminderSource {
         var snapshot: ReminderSnapshot?
         var revision: UInt64 = 1
         var listeners: [AsyncStream<Void>.Continuation] = []
+        /// What a server restore took out of sight (issue #81).
+        var hidden: Set<TaskID> = []
+        var gate: WriteGate?
     }
     private struct Closed: Error {}
 
@@ -43,9 +46,26 @@ private final class AccountCopy: ReminderSource {
         ProtectedReminders(team: Team.none, completesOccurrences: false, movesReminders: false)
     }
 
-    func set(_ snapshot: ReminderSnapshot?) {
+    /// A closed copy names none. The answer is what was true before the gate.
+    func tasksHiddenByRestore(among tasks: Set<TaskID>) async -> Set<TaskID> {
+        let (hidden, gate) = state.withLock { state in
+            (state.snapshot == nil ? [] : state.hidden.intersection(tasks), state.gate)
+        }
+        await gate?.pass()
+        return hidden
+    }
+
+    /// Holds the answers about a server restore at `gate`.
+    func hold(at gate: WriteGate) { state.withLock { $0.gate = gate } }
+
+    /// The coordinator listens for changes, so it took this copy as a source.
+    var isFollowed: Bool { state.withLock { !$0.listeners.isEmpty } }
+
+    /// - Parameter hidden: The tasks among those `snapshot` lacks that went in a server restore.
+    func set(_ snapshot: ReminderSnapshot?, hiding hidden: Set<TaskID> = []) {
         let listeners = state.withLock { state in
             state.snapshot = snapshot
+            state.hidden = hidden
             state.revision += 1
             return state.listeners
         }
@@ -460,6 +480,207 @@ struct ReminderAccountsTests {
         #expect(pending(of: alpha).isEmpty)
         #expect(pending(of: beta).map(\.title) == ["Task of Beta"])
         #expect(center.delivered == [notification(of: beta, at: -5).identifier])
+    }
+
+    // MARK: - After a server restore (issue #81)
+
+    /// Delivers one notification of every kind about `task` and returns their identifiers.
+    private func deliverAll(about task: TaskID, of account: AccountID) -> Set<String> {
+        var reminder = notification(of: account, at: -5)
+        reminder.taskID = task
+        reminder.reminderID = ReminderID("fired-\(task.rawValue)")
+        center.deliver(reminder)
+        let snoozed = SnoozedReminderRequest(reminder: reminder, fireAt: firedAt, choice: .tenMinutes)
+        center.deliver(snoozed)
+        return deliverOthers(about: task, of: account).union([reminder.identifier, snoozed.identifier])
+    }
+
+    /// The kinds that do not depend on the time reminders.
+    private func deliverOthers(about task: TaskID, of account: AccountID) -> Set<String> {
+        let followUp = ReminderFollowUpRequest(
+            reason: .needsConnection, taskID: task, title: "Leftover", accountID: account)
+        let team = TeamNotificationRequest(
+            kind: .commented, taskID: task, title: "Leftover", excerpt: "Words", accountID: account, at: firedAt)
+        var place = LocationNotificationRequest(
+            reminderID: ReminderID("place-\(task.rawValue)"), taskID: task, direction: .arrive, firedAt: firedAt,
+            title: "Leftover", placeName: "Somewhere")
+        place.accountID = account
+        center.deliver(followUp.identifier, userInfo: followUp.userInfo)
+        center.deliver(team.identifier, userInfo: team.userInfo)
+        center.deliver(place.identifier, userInfo: place.userInfo)
+        return [followUp.identifier, team.identifier, place.identifier]
+    }
+
+    @Test(
+        "After a restore every delivered kind about a lost task goes, in its account only, open or not",
+        arguments: [true, false])
+    func restoreTakesDelivered(isOpen: Bool) async {
+        let first = AccountCopy(copy(of: "Alpha", at: [10]))
+        let second = AccountCopy(copy(of: "Beta", at: [10]))
+        session.sources = [beta: second]
+        await open(alpha, first)
+        let (loser, other) = isOpen ? (alpha, beta) : (beta, alpha)
+        let lost = deliverAll(about: "t", of: loser)
+        // The same task ID in the other account, and another task in this one.
+        let kept = deliverAll(about: "t", of: other).union(deliverAll(about: "u", of: loser))
+        await settle()
+        #expect(center.delivered == lost.union(kept))
+
+        (isOpen ? first : second).set(ReminderSnapshot(), hiding: ["t"])
+        #expect(await eventually { center.delivered == kept })
+        await coordinator.waitUntilIdle()
+        #expect(center.delivered == kept)
+        #expect(pending(of: loser).isEmpty)
+        #expect(pending(of: other).count == 1)
+        #expect(center.calls.filter { $0.hasPrefix("removeDelivered") } == ["removeDelivered 5 by identifier"])
+    }
+
+    @Test("With reminders off, what the team, a place or a button posted about a lost task goes all the same")
+    func restoreWithRemindersOff() async {
+        let first = AccountCopy(copy(of: "Alpha", at: [10]))
+        await open(alpha, first)
+        await settings.setRemindersEnabled(false)
+        await coordinator.waitUntilIdle()
+        _ = deliverOthers(about: "t", of: alpha)
+        let kept = deliverOthers(about: "u", of: alpha)
+        first.set(ReminderSnapshot(), hiding: ["t"])
+        #expect(await eventually { center.delivered == kept })
+        await coordinator.waitUntilIdle()
+        #expect(center.pendingIdentifiers.isEmpty)
+    }
+
+    @Test("A task that is only missing keeps what is delivered about it, and so does an account that has no answer")
+    func missingIsNotLost() async {
+        let first = AccountCopy(copy(of: "Alpha", at: [10]))
+        let second = AccountCopy(copy(of: "Beta", at: [10]))
+        session.sources = [beta: second]
+        await open(alpha, first)
+        let mine = deliverAll(about: "t", of: alpha)
+        let delivered = mine.union(deliverAll(about: "t", of: beta))
+
+        // Not listed for the moment, deleted, or revoked without a restore.
+        first.set(ReminderSnapshot())
+        second.set(ReminderSnapshot())
+        await settle()
+        #expect(center.delivered == delivered)
+
+        // A restore took Beta's task, but its database cannot be read, or is not open.
+        second.set(nil, hiding: ["t"])
+        await settle()
+        #expect(center.delivered == delivered)
+        session.sources = [:]
+        await settle()
+        #expect(center.delivered == delivered)
+
+        second.set(ReminderSnapshot(), hiding: ["t"])
+        session.sources = [beta: second]
+        await settle()
+        #expect(center.delivered == mine)
+    }
+
+    @Test("A switch removes nothing for a restore; the account that lost the task cleans up once it can be read")
+    func restoreAcrossSwitch() async {
+        let second = AccountCopy(ReminderSnapshot())
+        second.set(ReminderSnapshot(), hiding: ["t"])
+        await open(alpha, AccountCopy(copy(of: "Alpha", at: [])))
+        let mine = notification(of: alpha, at: -5)
+        let theirs = notification(of: beta, at: -5)
+        center.deliver(mine)
+        center.deliver(theirs)
+
+        // Between two repositories nothing of either can be read.
+        await open(nil)
+        #expect(center.delivered == [mine.identifier, theirs.identifier])
+        session.sources = [beta: second]
+        coordinator.connectedAccountsChanged()
+        await settle()
+        #expect(center.delivered == [mine.identifier])
+    }
+
+    /// What can happen while an account still looks up what a restore took.
+    enum Meanwhile: CaseIterable {
+        case openedAgain, switched, otherSource, locked, newerData
+    }
+
+    @Test(
+        "An answer from before a switch, another source, a lock or newer data removes nothing",
+        arguments: Meanwhile.allCases)
+    func lateRestoreAnswer(_ event: Meanwhile) async {
+        let first = AccountCopy(copy(of: "Alpha", at: []))
+        let second = AccountCopy(copy(of: "Beta", at: []))
+        session.sources = [beta: second]
+        await open(alpha, first)
+        let isOpen = event != .otherSource && event != .locked
+        let (old, loser, other) = isOpen ? (first, alpha, beta) : (second, beta, alpha)
+        let kept = deliverOthers(about: "t", of: other)
+        let delivered = kept.union(deliverOthers(about: "t", of: loser))
+        let gate = WriteGate()
+        old.hold(at: gate)
+        old.set(ReminderSnapshot(), hiding: ["t"])
+        await gate.reached()
+
+        // The answer names the task. Before it arrives, the task is back or its account locked.
+        let back = copy(of: "Back", at: [])
+        let new = event == .newerData ? old : AccountCopy(back)
+        switch event {
+        case .openedAgain:
+            coordinator.follow(new, account: alpha)
+        case .switched:
+            session.sources = [alpha: new]
+            coordinator.follow(second, account: beta)
+        case .otherSource:
+            session.sources = [beta: new]
+            coordinator.connectedAccountsChanged()
+            #expect(await eventually { new.isFollowed })
+        case .locked:
+            session.known = ConnectedReminderAccounts.Known(accounts: [alpha, beta], locked: [beta])
+            coordinator.connectedAccountsChanged()
+        case .newerData:
+            old.set(back)
+        }
+        await gate.open()
+        await settle()
+        #expect(center.delivered == delivered)
+
+        // Once the account can be read and still lacks the task, the next answer counts.
+        session.known = ConnectedReminderAccounts.Known(accounts: [alpha, beta])
+        if event == .locked { session.sources = [beta: new] }
+        new.set(ReminderSnapshot(), hiding: ["t"])
+        await settle()
+        #expect(center.delivered == kept)
+    }
+
+    @Test("A locked account is not asked what a restore took, although its source is still there")
+    func lockedIsNotAsked() async {
+        let second = AccountCopy(copy(of: "Beta", at: []))
+        session.sources = [beta: second]
+        await open(alpha, AccountCopy(copy(of: "Alpha", at: [])))
+        let delivered = deliverOthers(about: "t", of: beta)
+
+        // The list says so at once, before the coordinator hears of it.
+        session.known = ConnectedReminderAccounts.Known(accounts: [alpha, beta], locked: [beta])
+        second.set(ReminderSnapshot(), hiding: ["t"])
+        await coordinator.reschedule().value
+        await coordinator.waitUntilIdle()
+        #expect(center.delivered == delivered)
+    }
+
+    @Test("Reminders turned off while the answer is on its way: what doesn't depend on them goes all the same")
+    func remindersOffBeforeAnswer() async {
+        let first = AccountCopy(copy(of: "Alpha", at: [10]))
+        await open(alpha, first)
+        _ = deliverOthers(about: "t", of: alpha)
+        let kept = deliverOthers(about: "u", of: alpha)
+        let gate = WriteGate()
+        first.hold(at: gate)
+        first.set(ReminderSnapshot(), hiding: ["t"])
+        await gate.reached()
+
+        await settings.setRemindersEnabled(false)
+        await gate.open()
+        await coordinator.waitUntilIdle()
+        #expect(center.delivered == kept)
+        #expect(center.pendingIdentifiers.isEmpty)
     }
 
     // MARK: - Settings, permission and time

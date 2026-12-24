@@ -29,17 +29,23 @@ struct CompleteTaskWidgetIntent: AppIntent {
     @Parameter(title: LocalizedStringResource("Account", table: "Widgets"))
     var accountID: String?
 
+    /// Which task the row showed where two have the ID (``WidgetTodayContent/Row/namesake``, issue
+    /// #81). Without one the app changes no such task.
+    @Parameter(title: LocalizedStringResource("Task", table: "Widgets"))
+    var namesake: String?
+
     init() {}
 
-    init(taskID: TaskID, account: SharedAccount?) {
-        self.taskID = taskID.rawValue
+    init(row: WidgetTodayContent.Row, account: SharedAccount?) {
+        taskID = row.id.rawValue
         accountID = account?.id
+        namesake = row.namesake
     }
 
     func perform() async throws -> some IntentResult {
         guard let container = AppGroup.container,
             case let .success(command) = WidgetCompletion.command(
-                taskID: taskID, drawnFor: accountID, state: container.readState(), at: Date())
+                taskID: taskID, namesake: namesake, drawnFor: accountID, state: container.readState(), at: Date())
         else { return .result() }
         try container.enqueue(command)
         AppGroup.notifyApp()
@@ -53,7 +59,7 @@ struct CompleteTaskWidgetIntent: AppIntent {
 /// of an older timeline entry, and the app can be taking the completion in at this very
 /// moment. The app reopens the task once, and only if it was completed no later than the
 /// tap (`ExtensionCommandIntake`). Like the completion, only for the account the row was
-/// drawn for (``WidgetCompletion/reopen(taskID:drawnFor:state:queued:at:id:)``).
+/// drawn for (``WidgetCompletion/reopen(taskID:namesake:drawnFor:state:queued:at:id:)``).
 struct ReopenTaskWidgetIntent: AppIntent {
     static let title = LocalizedStringResource("Mark Task as Not Done", table: "Widgets")
     static let isDiscoverable = false
@@ -65,11 +71,17 @@ struct ReopenTaskWidgetIntent: AppIntent {
     @Parameter(title: LocalizedStringResource("Account", table: "Widgets"))
     var accountID: String?
 
+    /// Which task the row showed where two have the ID (``WidgetTodayContent/Row/namesake``, issue
+    /// #81). Without one the app changes no such task.
+    @Parameter(title: LocalizedStringResource("Task", table: "Widgets"))
+    var namesake: String?
+
     init() {}
 
-    init(taskID: TaskID, account: SharedAccount?) {
-        self.taskID = taskID.rawValue
+    init(row: WidgetTodayContent.Row, account: SharedAccount?) {
+        taskID = row.id.rawValue
         accountID = account?.id
+        namesake = row.namesake
     }
 
     func perform() async throws -> some IntentResult {
@@ -77,7 +89,7 @@ struct ReopenTaskWidgetIntent: AppIntent {
         // readable now, nothing is withdrawn: the reopen queued after them still undoes them.
         guard let container = AppGroup.container,
             case let .success(reopening) = WidgetCompletion.reopen(
-                taskID: taskID, drawnFor: accountID, state: container.readState(),
+                taskID: taskID, namesake: namesake, drawnFor: accountID, state: container.readState(),
                 queued: container.queuedCompletions().commands ?? [], at: Date())
         else { return .result() }
         try container.enqueueReopening(reopening)

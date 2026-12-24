@@ -19,16 +19,25 @@ package enum TeamDirectory {
     /// The stored memberships; empty before the first exchange that listed them, and for a
     /// value that does not decode.
     package static func read(_ tx: any LocalStoreTransaction) throws -> [ProjectMembership] {
-        guard let data = try tx.syncMetadata(key) else { return [] }
-        return (try? JSONDecoder().decode([ProjectMembership].self, from: data)) ?? []
+        decode(try tx.syncMetadata(key))
     }
 
-    /// Replaces the stored memberships with an answer's `memberships`. Entries without a
-    /// project ID are left out, and so are members without an account ID; a project listed
-    /// twice keeps its first entry; a member without a name keeps an empty one.
+    /// The memberships in a stored value.
+    static func decode(_ data: Data?) -> [ProjectMembership] {
+        data.flatMap { try? JSONDecoder().decode([ProjectMembership].self, from: $0) } ?? []
+    }
+
+    /// Replaces the stored memberships with an answer's `memberships`.
     static func store(_ entries: [SyncResponse.Membership], in tx: any LocalStoreTransaction) throws {
+        try tx.setSyncMetadata(JSONCoding.encode(memberships(entries)), for: key)
+    }
+
+    /// An answer's `memberships` as they are stored. Entries without a project ID are left out,
+    /// and so are members without an account ID; a project listed twice keeps its first entry; a
+    /// member without a name keeps an empty one.
+    static func memberships(_ entries: [SyncResponse.Membership]) -> [ProjectMembership] {
         var seen: Set<String> = []
-        let memberships = entries.compactMap { entry -> ProjectMembership? in
+        return entries.compactMap { entry -> ProjectMembership? in
             guard let id = entry.projectId, !id.isEmpty, seen.insert(id).inserted else { return nil }
             let members = (entry.members ?? []).compactMap { member -> ProjectMember? in
                 guard let userID = member.userId, !userID.isEmpty else { return nil }
@@ -42,6 +51,5 @@ package enum TeamDirectory {
                 projectID: ProjectID(id), role: entry.role.map { ProjectRole($0) },
                 ownerID: entry.ownerId.flatMap { $0.isEmpty ? nil : UserID($0) }, members: members)
         }
-        try tx.setSyncMetadata(JSONCoding.encode(memberships), for: key)
     }
 }

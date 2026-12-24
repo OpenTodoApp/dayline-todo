@@ -170,7 +170,7 @@ final class ServerNavigation {
         begin()
         guard let session = accounts.session, let target = session.enrolledAccounts.first(where: { $0.id == id })
         else { return fail(ServerSwitchProblem.unavailable.message) }
-        guard target.status == .active else { return startSignIn(to: id, then: nil, accounts: accounts) }
+        guard !session.needsSignIn(to: target) else { return startSignIn(to: id, then: nil, accounts: accounts) }
         guard !session.isInTransition, !session.isChangingServer, !session.gate.isRenewingSignIn else {
             return fail(ServerSwitchProblem.busy.message)
         }

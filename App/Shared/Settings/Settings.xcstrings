@@ -8724,6 +8724,107 @@
         }
       }
     },
+    "Encryption must be confirmed" : {
+      "comment" : "Settings > Account & Server: status of an account that has to sign in again because Dayline no longer knows that it is encrypted. Its token may still work.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم تأكيد التشفير"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschlüsselung muss bestätigt werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encryption must be confirmed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay que confirmar el cifrado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiffrement à confirmer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्रिप्शन की पुष्टि ज़रूरी है"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crittografia da confermare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号化の確認が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호화 확인 필요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versleuteling moet worden bevestigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymagane potwierdzenie szyfrowania"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso confirmar a criptografia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно подтвердить шифрование"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifrelemenin doğrulanması gerekiyor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要确认加密"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要確認加密"
+          }
+        }
+      }
+    },
     "Every colour stays readable in light and dark mode and with Increase Contrast. Red, orange and green are kept for priorities, deadlines and sync status." : {
       "localizations" : {
         "ar" : {
@@ -15226,6 +15327,106 @@
         }
       }
     },
+    "Signing out deletes this device's copy. Any unsent changes and projects that exist only on this device will be lost. What's already on your server stays there." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يؤدي تسجيل الخروج إلى حذف النسخة الموجودة على هذا الجهاز. ستُفقد أي تغييرات غير مرسلة وأي مشاريع لا توجد إلا على هذا الجهاز. يبقى على خادمك ما هو موجود عليه بالفعل."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Abmelden wird die Kopie auf diesem Gerät gelöscht. Nicht gesendete Änderungen und Projekte, die es nur auf diesem Gerät gibt, gehen verloren. Was bereits auf deinem Server ist, bleibt dort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing out deletes this device's copy. Any unsent changes and projects that exist only on this device will be lost. What's already on your server stays there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al cerrar sesión se elimina la copia de este dispositivo. Se perderán los cambios no enviados y los proyectos que solo existan en este dispositivo. Lo que ya está en tu servidor se queda allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La déconnexion supprime la copie conservée sur cet appareil. Les modifications non envoyées et les projets présents uniquement sur cet appareil seront perdus. Ce qui se trouve déjà sur votre serveur y reste."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन आउट करने पर इस डिवाइस की कॉपी डिलीट हो जाती है। भेजे नहीं गए सभी बदलाव और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे। जो पहले से आपके सर्वर पर है, वह वहीं रहता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se esci dall’account, la copia su questo dispositivo verrà eliminata. Le modifiche non inviate e i progetti presenti solo su questo dispositivo andranno persi. Ciò che è già sul tuo server resta lì."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインアウトすると、このデバイス上のコピーが削除されます。未送信の変更と、このデバイスにしかないプロジェクトも失われます。すでにサーバにあるデータは残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그아웃하면 이 기기의 사본이 삭제됩니다. 전송되지 않은 변경 사항과 이 기기에만 있는 프로젝트도 사라집니다. 이미 서버에 있는 데이터는 그대로 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je uitlogt, wordt de kopie op dit apparaat verwijderd. Niet-verstuurde wijzigingen en projecten die alleen op dit apparaat staan, gaan verloren. Wat al op je server staat, blijft daar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wylogowanie usunie kopię z tego urządzenia. Wszystkie niewysłane zmiany i projekty istniejące tylko na tym urządzeniu zostaną utracone. To, co jest już na Twoim serwerze, tam pozostanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair da conta apaga a cópia deste dispositivo. Alterações não enviadas e projetos que existam apenas neste dispositivo serão perdidos. O que já está no seu servidor continua lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При выходе из учетной записи копия на этом устройстве будет удалена. Все неотправленные изменения и проекты, которые есть только на этом устройстве, будут потеряны. Все, что уже есть на вашем сервере, останется там."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkış yaptığınızda bu aygıttaki kopya silinir. Gönderilmemiş değişiklikler ve yalnızca bu aygıtta bulunan projeler kaybolur. Sunucunuzda zaten bulunanlar orada kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出登录会删除此设备上的副本。所有未发送的更改以及仅存在于此设备上的项目也将丢失。你的服务器上已有的内容会继续保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登出會刪除此裝置上的副本。任何未傳送的更改以及僅存在於此裝置上的專案都將遺失。你的伺服器上已有的內容會繼續保留。"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "ar" : {
@@ -19223,206 +19424,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的任務"
-          }
-        }
-      }
-    },
-    "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تبقى مهامك على خادمك. ينسى هذا الجهاز تسجيل دخولك ونسخته؛ وإذا كانت هناك تغييرات لم تُرسل بعد، فسيُطلب منك التأكيد أولًا."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Aufgaben bleiben auf deinem Server. Dieses Gerät vergisst deine Anmeldung und seine Kopie; wenn Änderungen noch nicht gesendet wurden, wirst du vorher gefragt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus tareas se quedan en tu servidor. Este dispositivo olvida tu inicio de sesión y su copia; si hay cambios que aún no se han enviado, se te preguntará antes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos tâches restent sur votre serveur. Cet appareil oublie votre connexion et sa copie ; si des modifications n’ont pas encore été envoyées, la question vous est d’abord posée."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपके कार्य आपके सर्वर पर रहते हैं। यह डिवाइस आपका साइन-इन और अपनी कॉपी भूल जाता है; अगर कुछ बदलाव अभी भेजे नहीं गए हैं, तो पहले आपसे पूछा जाता है।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le tue attività restano sul tuo server. Questo dispositivo dimentica il tuo accesso e la sua copia; se ci sono modifiche non ancora inviate, ti verrà chiesto prima."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タスクはサーバに残ります。このデバイスはサインイン情報とそのコピーを消去します。まだ送信されていない変更がある場合は、先に確認されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "할 일은 서버에 그대로 남습니다. 이 기기는 로그인 정보와 사본을 지웁니다. 아직 전송되지 않은 변경 사항이 있으면 먼저 확인합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn kopie; als er nog wijzigingen niet zijn verstuurd, wordt het je eerst gevraagd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoje zadania pozostają na Twoim serwerze. To urządzenie zapomni Twoje logowanie i swoją kopię; jeśli zmiany nie zostały jeszcze wysłane, najpierw pojawi się pytanie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suas tarefas ficam no seu servidor. Este dispositivo esquece seu login e a cópia dele; se houver alterações ainda não enviadas, você será consultado antes."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваши задачи остаются на вашем сервере. Это устройство забудет ваш вход и свою копию; если изменения еще не отправлены, вас сначала спросят."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Görevleriniz sunucunuzda kalır. Bu aygıt girişinizi ve kendi kopyasını unutur; henüz gönderilmemiş değişiklikler varsa önce size sorulur."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本；如果有尚未发送的更改，会先询问你。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的任務會保留在你的伺服器上。此裝置會忘記你的登入資訊及其副本；如果還有尚未傳送的更改，系統會先詢問你。"
-          }
-        }
-      }
-    },
-    "Your tasks stay on your server. This iPhone forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تبقى مهامك على خادمك. ينسى هذا الجهاز تسجيل دخولك ونسخته؛ وإذا كانت هناك تغييرات لم تُرسل بعد، فسيُطلب منك التأكيد أولًا."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Aufgaben bleiben auf deinem Server. Dieses Gerät vergisst deine Anmeldung und seine Kopie; wenn Änderungen noch nicht gesendet wurden, wirst du vorher gefragt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus tareas se quedan en tu servidor. Este dispositivo olvida tu inicio de sesión y su copia; si hay cambios que aún no se han enviado, se te preguntará antes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos tâches restent sur votre serveur. Cet appareil oublie votre connexion et sa copie ; si des modifications n’ont pas encore été envoyées, la question vous est d’abord posée."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपके कार्य आपके सर्वर पर रहते हैं। यह डिवाइस आपका साइन-इन और अपनी कॉपी भूल जाता है; अगर कुछ बदलाव अभी भेजे नहीं गए हैं, तो पहले आपसे पूछा जाता है।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le tue attività restano sul tuo server. Questo dispositivo dimentica il tuo accesso e la sua copia; se ci sono modifiche non ancora inviate, ti verrà chiesto prima."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タスクはサーバに残ります。このデバイスはサインイン情報とそのコピーを消去します。まだ送信されていない変更がある場合は、先に確認されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "할 일은 서버에 그대로 남습니다. 이 기기는 로그인 정보와 사본을 지웁니다. 아직 전송되지 않은 변경 사항이 있으면 먼저 확인합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn kopie; als er nog wijzigingen niet zijn verstuurd, wordt het je eerst gevraagd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoje zadania pozostają na Twoim serwerze. To urządzenie zapomni Twoje logowanie i swoją kopię; jeśli zmiany nie zostały jeszcze wysłane, najpierw pojawi się pytanie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suas tarefas ficam no seu servidor. Este dispositivo esquece seu login e a cópia dele; se houver alterações ainda não enviadas, você será consultado antes."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваши задачи остаются на вашем сервере. Это устройство забудет ваш вход и свою копию; если изменения еще не отправлены, вас сначала спросят."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Görevleriniz sunucunuzda kalır. Bu aygıt girişinizi ve kendi kopyasını unutur; henüz gönderilmemiş değişiklikler varsa önce size sorulur."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本；如果有尚未发送的更改，会先询问你。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的任務會保留在你的伺服器上。此裝置會忘記你的登入資訊及其副本；如果還有尚未傳送的更改，系統會先詢問你。"
           }
         }
       }

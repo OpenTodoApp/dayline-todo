@@ -1,0 +1,20 @@
+import OpenTodoModel
+import OpenTodoSync
+
+/// What a server restore had kept aside, and which projects had another owner since one, at one
+/// moment (issue #81). A form remembers it with the project its user chose, because the project's ID
+/// can be another owner's project by the time the task is written. It holds IDs and hashes only.
+public struct RestoreMark: Hashable, Codable, Sendable {
+    package var value: RestoreProtection.Mark
+
+    /// Of an unknown time: older than every restore.
+    public init() { value = .init() }
+
+    package init(_ value: RestoreProtection.Mark) { self.value = value }
+
+    /// Whether `project` as chosen at `earlier` is kept aside or gone now, also when another project
+    /// has its ID. Only the write itself decides (``Repository/create(_:id:chosenAt:isKnown:)``).
+    public func keepsAside(_ project: ProjectID, chosenAt earlier: RestoreMark) -> Bool {
+        value.keepsAside(project.rawValue, since: earlier.value)
+    }
+}

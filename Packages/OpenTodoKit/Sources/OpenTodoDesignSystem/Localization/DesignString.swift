@@ -200,6 +200,9 @@ enum DesignString: String, CaseIterable, Sendable {
     case signInAgainTitle = "Sign in again"
     case accessExpiredMessage = "Your Cloudflare Access session has expired. Drafts and unsent changes are kept."
     case tokenExpiredMessage = "Your OpenTodo token is no longer valid. Drafts and unsent changes are kept."
+    /// "Sign in again" for an encrypted account whose setting 1.0 dropped (issue #81). The token
+    /// may still work, so this says nothing about it.
+    case encryptionUnconfirmedMessage = "Dayline needs to confirm this account's encryption again. Your data on this device is kept."
     case accessDeniedTitle = "Your account doesn't have access to this server"
     case challengeTitle = "Cloudflare is blocking the app"
     case challengeMessage = "Note for the server owner: add a WAF skip rule for the OpenTodo API paths."
@@ -416,6 +419,15 @@ enum DesignString: String, CaseIterable, Sendable {
     case restoreAccessTitle = "Shared projects were removed from this device."
     case restoreAccessDetail =
         "After the server was restored from a backup, you no longer have access to one or more shared projects. If you still need them, ask the project's owner or your server's owner."
+    /// Projects the user owned and shared, when nothing reliable says that they are still theirs.
+    /// They stay on this device; the words promise no way to get them back onto the server.
+    case restoreOwnershipTitle = "Shared projects stay protected on this device."
+    case restoreOwnershipDetail =
+        "After the server was restored from a backup, Dayline can't confirm that one or more projects you shared are still yours. Dayline keeps them on this device without sending or deleting anything, even if you dismiss this message. If you sign out, this copy is lost."
+    /// Both at once: ``restoreOwnershipDetail`` follows, then ``restoreOthersRemovedDetail``.
+    case restoreOwnershipAndAccessTitle = "Some shared projects stay protected on this device, others were removed."
+    case restoreOthersRemovedDetail =
+        "You no longer have access to one or more other shared projects, so they were removed from this device. If you still need them, ask the project's owner or your server's owner."
 
     // MARK: A move between shared projects that may be incomplete (issue #81)
     /// Also said when the move or its undo has an unknown outcome, so it doesn't say who stopped it.

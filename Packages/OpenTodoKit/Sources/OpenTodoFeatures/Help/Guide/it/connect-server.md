@@ -47,6 +47,11 @@ Per aggiungere un’attività, scegli “Nuova attività” e poi un server e un
 
 ## Esci
 
-Per rimuovere un account, passa al suo server e lascia sincronizzare le modifiche in attesa. Poi scegli **Esci…** in **Impostazioni** › **Account e server**. Con più server, seleziona prima nell’elenco quello aperto. Vengono rimossi solo questo account e la sua copia su questo dispositivo. Le tue attività restano sul server e gli altri server restano collegati. Se alcune modifiche non sono ancora state inviate, Dayline ti avvisa prima.
+Per rimuovere un account, passa al suo server e lascia sincronizzare le modifiche in attesa. Poi scegli **Esci…** in **Impostazioni** › **Account e server**. Con più server, seleziona prima nell’elenco quello aperto. Vengono rimossi solo questo account e la sua copia su questo dispositivo. Ciò che è già sul server resta lì e gli altri server restano collegati. Se alcune modifiche non sono ancora state inviate, Dayline ti avvisa prima.
+
+> [!IMPORTANT]
+> Uscendo dall’account vengono eliminati anche i progetti presenti solo su questo dispositivo. Dopo il ripristino del server, Dayline potrebbe non riuscire a confermare che un progetto che era tuo e che hai condiviso sia ancora tuo. In questo caso lo conserva su questo dispositivo senza inviarne né eliminarne nulla, anche dopo che hai ignorato il messaggio. Questa copia può essere l’unica, anche se non ci sono modifiche in attesa. Consulta [Risolvi i problemi di sincronizzazione](fix-sync.md).
+
+Quando passi da un server collegato a un altro, ogni copia resta su questo dispositivo. Se invece accedi di nuovo con un token di un altro account e confermi il cambio, quell’account sostituisce quello attuale. Dayline elimina allora la copia dell’account sostituito, come quando esci.
 
 L’accesso non riesce? Consulta [Risolvi i problemi di accesso](fix-sign-in.md).

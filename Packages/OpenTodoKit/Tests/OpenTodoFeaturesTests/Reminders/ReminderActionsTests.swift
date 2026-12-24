@@ -144,6 +144,8 @@ struct ReminderNotificationCategoryTests {
         #expect(WatchReminderResponse.accountIDKey == ReminderNotificationRequest.UserInfoKey.accountID)
         // Issue #10: and the occurrence of a repeating task it reminds of.
         #expect(WatchReminderResponse.dueDateKey == ReminderNotificationRequest.UserInfoKey.dueDate)
+        // Issue #81: and which of two tasks with the ID it is about.
+        #expect(WatchReminderResponse.namesakeKey == ReminderNotificationRequest.UserInfoKey.namesake)
         #expect(WatchReminderResponse.completeAction == ReminderNotificationAction.complete.rawValue)
         #expect(WatchReminderResponse.openAction == ReminderNotificationAction.open.rawValue)
         #expect(WatchReminderResponse.snoozeIdentifierPrefix == SnoozedReminderRequest.identifierPrefix)

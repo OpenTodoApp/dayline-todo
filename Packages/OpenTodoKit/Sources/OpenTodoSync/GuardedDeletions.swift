@@ -9,10 +9,11 @@ import Synchronization
 /// attempted in the outbox did not leave the device. Never infer that from a timeout.
 package final class SyncSubmission: Sendable {
     private let started = Mutex(false)
-    private let check: @Sendable () async throws -> Void
+    private let check: (@Sendable () async throws -> Void)?
     package let guardedDeletion: Bool
 
-    init(guardedDeletion: Bool, check: @escaping @Sendable () async throws -> Void) {
+    /// - Parameter check: what has to be stored before the request leaves, `nil` for nothing.
+    init(guardedDeletion: Bool, check: (@Sendable () async throws -> Void)?) {
         self.guardedDeletion = guardedDeletion
         self.check = check
     }
@@ -24,7 +25,7 @@ package final class SyncSubmission: Sendable {
 
     package func submit() async throws {
         try Task.checkCancellation()
-        if guardedDeletion { try await check() }
+        try await check?()
         started.withLock { $0 = true }
     }
 }
@@ -142,10 +143,13 @@ package enum GuardedDeletions {
     /// The unit to send in the request planned now, and the tasks whose ops stay out of it.
     /// An earlier run may have stopped just after its pull. Start with a new one in that case.
     ///
-    /// - Parameter pullOnly: the engine plans such a request only right after the transport
-    ///   refused the last one before it submitted anything.
+    /// - Parameters:
+    ///   - pullOnly: the engine plans such a request only right after the transport refused the
+    ///     last one before it submitted anything.
+    ///   - closed: entities no request may touch (``ExchangePlan/closedEntities(in:)``). A unit
+    ///     with one of them waits whole.
     static func plan(
-        in tx: any LocalStoreTransaction, now: Date, pullOnly: Bool, pulled: Bool
+        in tx: any LocalStoreTransaction, now: Date, pullOnly: Bool, pulled: Bool, excluding closed: Set<EntityRef>
     ) throws -> (ready: [PendingOp], waiting: Set<EntityRef>) {
         let units = try read(tx)
         guard !units.isEmpty else { return ([], []) }
@@ -172,7 +176,9 @@ package enum GuardedDeletions {
                 try cancel(unit, queued: queued, at: now, in: tx)
                 continue
             }
-            if pulled, !pullOnly, ready.isEmpty, isFresh(unit.phase, now: now), unit.isSendable(queued) {
+            if pulled, !pullOnly, ready.isEmpty, isFresh(unit.phase, now: now), unit.isSendable(queued),
+                closed.isDisjoint(with: queued.map(\.entity))
+            {
                 guard try isUnchanged(unit, queued: queued, in: tx) else {
                     try cancel(unit, queued: queued, at: now, in: tx)
                     continue
@@ -232,12 +238,18 @@ package enum GuardedDeletions {
     }
 
     /// Whether a unit can go in the next request, and the tasks whose ops still wait.
-    static func state(in tx: any LocalStoreTransaction) throws -> (isReady: Bool, waiting: Set<EntityRef>) {
+    ///
+    /// - Parameter closed: as for ``plan(in:now:pullOnly:pulled:excluding:)``.
+    static func state(
+        in tx: any LocalStoreTransaction, excluding closed: Set<EntityRef>
+    ) throws -> (isReady: Bool, waiting: Set<EntityRef>) {
         var isReady = false
         var waiting: Set<EntityRef> = []
         for unit in try read(tx) where unit.phase != .submitted {
             let queued = try unit.queued(in: tx)
-            if case .checked = unit.phase, unit.isSendable(queued) { isReady = true }
+            if case .checked = unit.phase, unit.isSendable(queued), closed.isDisjoint(with: queued.map(\.entity)) {
+                isReady = true
+            }
             waiting.formUnion(queued.map(\.entity))
         }
         return (isReady, waiting)

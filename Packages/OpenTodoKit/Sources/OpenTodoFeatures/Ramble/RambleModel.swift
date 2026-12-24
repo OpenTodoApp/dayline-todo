@@ -153,6 +153,8 @@ public final class RambleModel: Identifiable {
         /// The account has several, so it says something to name this one.
         var isOneOfSeveral: Bool
         var projects: [Project]
+        /// What a server restore kept aside, read before ``projects`` (issue #81).
+        var mark: RestoreMark
     }
     private var place: Place?
     /// Tasks sent by a ``save()`` whose result could not be read. They can't be edited until it
@@ -508,6 +510,7 @@ public final class RambleModel: Identifiable {
             (proposals, leftOutCount) = answer
             isShortened = false
         }
+        for index in proposals.indices { proposals[index].projectMark = place.mark }
         reviewedText = text
         self.place = place
     }
@@ -528,7 +531,8 @@ public final class RambleModel: Identifiable {
 
     /// What is wrong with the selected tasks, by ID.
     public var issues: [TaskID: RambleProposalIssue] {
-        RambleProposals.issues(in: proposals, targets: Set((place?.projects ?? []).map(\.id)))
+        RambleProposals.issues(
+            in: proposals, targets: Set((place?.projects ?? []).map(\.id)), mark: place?.mark ?? RestoreMark())
     }
 
     public var selectedCount: Int { proposals.count(where: \.isSelected) }
@@ -580,7 +584,8 @@ public final class RambleModel: Identifiable {
     }
 
     public func setProject(_ projectID: ProjectID?, of id: TaskID) {
-        edit(id) { $0.projectID = projectID }
+        let mark = place?.mark ?? RestoreMark()
+        edit(id) { ($0.projectID, $0.projectMark) = (projectID, mark) }
     }
 
     public func setDue(_ due: Due?, of id: TaskID) {
@@ -687,8 +692,10 @@ public final class RambleModel: Identifiable {
             {
                 return Self.problem(problem)
             }
+            let mark = try await repository.restoreMark()
             let projects = try await currentProjects()
             place?.projects = projects
+            place?.mark = mark
         } catch {
             return unconfirmed.isEmpty ? .notChecked : .unconfirmed
         }
@@ -706,14 +713,19 @@ public final class RambleModel: Identifiable {
     }
 
     /// Stores one task where the user saw it go, or nowhere: the account and the workspace are
-    /// checked together with the write (``WorkspaceScopedRepository/create(_:id:in:)``).
+    /// checked together with the write
+    /// (``WorkspaceScopedRepository/create(_:id:in:chosenAt:isKnown:)``), and so is whether the
+    /// project is still the chosen one: a server restore can have kept it aside, or the access to
+    /// it ended. It was one of ``targets``, so this device had it.
     private func create(_ command: Command, in workspace: Workspace?) async throws -> CommandID {
         guard isAccountOpen else { throw Refusal(problem: .accountChanged) }
-        guard let scoped = repository as? WorkspaceScopedRepository, case let .create(id, task) = command else {
-            return try await repository.perform(command)
+        guard case let .create(id, task) = command else { return try await repository.perform(command) }
+        let mark = proposals.first { $0.id == task.id }?.projectMark ?? RestoreMark()
+        guard let scoped = repository as? WorkspaceScopedRepository else {
+            return try await repository.create(task, id: id, chosenAt: mark, isKnown: true)
         }
         do {
-            return try await scoped.create(task, id: id, in: workspace)
+            return try await scoped.create(task, id: id, in: workspace, chosenAt: mark, isKnown: true)
         } catch let error as WorkspaceScopeError {
             throw Refusal(problem: Self.problem(error))
         }
@@ -778,8 +790,10 @@ public final class RambleModel: Identifiable {
 
     private func currentPlace() async throws -> Place {
         let scope = try await (repository as? WorkspaceScopedRepository)?.placementScope()
+        let mark = try await repository.restoreMark()
         return Place(
-            workspace: scope?.home, isOneOfSeveral: scope?.isPartitioned == true, projects: try await currentProjects())
+            workspace: scope?.home, isOneOfSeveral: scope?.isPartitioned == true, projects: try await currentProjects(),
+            mark: mark)
     }
 
     /// The projects the user can add tasks to in the shown workspace.

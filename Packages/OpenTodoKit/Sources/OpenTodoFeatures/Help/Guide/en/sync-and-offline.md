@@ -27,4 +27,4 @@ Three things need a connection: completing or skipping a repeating task, searchi
 If two devices change different details, both are kept. If they change the same detail, the server keeps the latest change.
 
 > [!IMPORTANT]
-> Don't sign out while changes are waiting. They would be lost. Dayline warns you before that happens.
+> Don't sign out while changes are waiting. They would be lost. After a server restore, this device may also hold the only copy of a project, even if no changes are waiting. Signing out deletes that copy too. [Connect your server](connect-server.md) explains more. Dayline asks you before you sign out.

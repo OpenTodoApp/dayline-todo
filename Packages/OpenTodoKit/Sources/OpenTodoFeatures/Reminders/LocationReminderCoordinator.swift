@@ -275,9 +275,13 @@ public final class LocationReminderCoordinator {
     ///
     /// When Done wrote nothing for one of those two reasons, a follow-up says so
     /// (``ReminderFollowUpRequest/init(after:task:showsTitles:)``).
+    ///
+    /// Both buttons change only the task the notification was about. When a server restore gave
+    /// its ID to another one, which `namesake` (``LocationNotificationRequest/namesake``) tells,
+    /// nothing is written (``LocationReminderActionOutcome/notFound``, issue #81).
     public func perform(
         _ action: LocationNotificationRequest.Action, reminderID: ReminderID, taskID: TaskID,
-        occurrence: CalendarDay? = nil, accountID: AccountID? = nil
+        occurrence: CalendarDay? = nil, accountID: AccountID? = nil, namesake: String? = nil
     ) async -> LocationReminderActionOutcome {
         let outcome = await withCheckedContinuation { continuation in
             enqueue { coordinator in
@@ -286,7 +290,8 @@ public final class LocationReminderCoordinator {
                     return
                 }
                 let outcome = await coordinator.performAction(
-                    action, reminderID: reminderID, taskID: taskID, occurrence: occurrence)
+                    action, reminderID: reminderID, on: ShownTask(taskID, namesake: namesake),
+                    occurrence: occurrence)
                 continuation.resume(returning: outcome)
             }
         }
@@ -399,12 +404,13 @@ public final class LocationReminderCoordinator {
             let task = snapshot.tasks.first { $0.id == region.taskID }
             var request = LocationNotificationRequest(region, firedAt: event.date, showsTitles: showsTitles(), task: task)
             request.accountID = account.id
+            request.namesake = snapshot.namesakes[region.taskID]
             await notifications.post(request)
         }
     }
 
     private func performAction(
-        _ action: LocationNotificationRequest.Action, reminderID: ReminderID, taskID: TaskID,
+        _ action: LocationNotificationRequest.Action, reminderID: ReminderID, on shown: ShownTask,
         occurrence: CalendarDay?
     ) async -> LocationReminderActionOutcome {
         guard let repository = account?.repository else { return .notFound }
@@ -412,7 +418,7 @@ public final class LocationReminderCoordinator {
         let current = opening
         switch action {
         case .done:
-            let (outcome, task) = await complete(taskID, occurrence: occurrence, in: repository, opening: current)
+            let (outcome, task) = await complete(shown, occurrence: occurrence, in: repository, opening: current)
             if current == opening,
                 var followUp = ReminderFollowUpRequest(after: outcome, task: task, showsTitles: showsTitles())
             {
@@ -421,15 +427,17 @@ public final class LocationReminderCoordinator {
             }
             return outcome
         case .dismiss:
-            let reminders = await Self.first(repository.reminders(of: taskID)) ?? []
+            let reminders = await Self.first(repository.reminders(of: shown.id)) ?? []
             guard let reminder = reminders.first(where: { $0.id == reminderID }), !reminder.isDeleted else {
                 return .notFound
             }
             guard let command = Command.dismissReminder(reminder, at: now()) else { return .unchanged }
             guard current == opening else { return .notFound }
             do {
-                _ = try await repository.perform(command)
+                _ = try await repository.perform(command, for: shown, ifUnchangedSince: nil)
                 return .dismissed
+            } catch CommandError.taskNotFound(_) {
+                return .notFound
             } catch {
                 return .notStored
             }
@@ -438,20 +446,27 @@ public final class LocationReminderCoordinator {
 
     /// The outcome, and the task as stored when Done was used (for the follow-up).
     private func complete(
-        _ taskID: TaskID, occurrence: CalendarDay?, in repository: any Repository, opening: Int
+        _ shown: ShownTask, occurrence: CalendarDay?, in repository: any Repository, opening: Int
     ) async -> (LocationReminderActionOutcome, TaskItem?) {
         let stored: TaskItem?
-        do { stored = try await repository.currentTask(taskID) } catch { return (.notStored, nil) }
-        guard let task = stored, !task.isDeleted else {
+        let isAnother: Bool
+        do {
+            stored = try await repository.currentTask(shown.id)
+            isAnother = try await repository.isAnother(shown)
+        } catch { return (.notStored, nil) }
+        guard let task = stored, !task.isDeleted, !isAnother else {
             return (.notFound, nil)
         }
-        return (await complete(task, occurrence: occurrence, in: repository, opening: opening), task)
+        let outcome = await complete(
+            task, shown: shown, occurrence: occurrence, in: repository, opening: opening)
+        return (outcome, outcome == .notFound ? nil : task)
     }
 
     /// The same commands as completing in a list (``SubtreeCompletion``); a repeating
     /// task's `complete` goes to the server as an occurrence action (issue #221).
     private func complete(
-        _ task: TaskItem, occurrence: CalendarDay?, in repository: any Repository, opening current: Int
+        _ task: TaskItem, shown: ShownTask, occurrence: CalendarDay?, in repository: any Repository,
+        opening current: Int
     ) async -> LocationReminderActionOutcome {
         if task.isCompleted { return .unchanged }
         if task.isRecurring {
@@ -465,12 +480,13 @@ public final class LocationReminderCoordinator {
         var stored = 0
         for command in commands {
             do {
-                _ = try await repository.perform(command)
+                _ = try await repository.perform(command, for: shown, ifUnchangedSince: nil)
                 stored += 1
             } catch {
                 // The task itself was not stored: nothing happened. A subtask that could
                 // not be stored stays open, as in the lists.
                 guard stored == 0 else { continue }
+                if case CommandError.taskNotFound = error { return .notFound }
                 // The occurrence was completed or moved on while Done ran (C-3).
                 if case CommandError.occurrenceMoved = error { return .occurrenceMoved }
                 if task.isRecurring {

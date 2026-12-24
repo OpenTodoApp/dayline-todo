@@ -1,5 +1,6 @@
 import Foundation
 import OpenTodoModel
+import OpenTodoRepository
 
 /// A task as a ``RambleProposer`` returns it: unchecked, with the words of the note it says it
 /// comes from. It carries no date: the device reads that from those words.
@@ -28,6 +29,8 @@ public struct RambleProposal: Identifiable, Hashable, Sendable {
     public var title: String
     /// `nil` is the Inbox.
     public var projectID: ProjectID?
+    /// What a server restore had kept aside when the task got its ``projectID`` (issue #81).
+    var projectMark = RestoreMark()
     public var due: Due?
     public var isSelected: Bool
 
@@ -52,7 +55,8 @@ public enum RambleProposalIssue: Hashable, Sendable {
     case notAllowed
     /// Another selected task above it has the same title, project and date.
     case duplicate
-    /// Its project is gone, archived or read-only for the user.
+    /// Its project is gone, archived or read-only for the user, or kept aside after a server
+    /// restore, also when another owner's project has its ID now.
     case projectUnavailable
 }
 
@@ -163,8 +167,12 @@ public enum RambleProposals {
     }
 
     /// What is wrong with the selected tasks, by ID.
-    /// - Parameter targets: The projects a task can be created in.
-    static func issues(in proposals: [RambleProposal], targets: Set<ProjectID>) -> [TaskID: RambleProposalIssue] {
+    /// - Parameters:
+    ///   - targets: The projects a task can be created in.
+    ///   - mark: What a server restore keeps aside while `targets` are listed.
+    static func issues(
+        in proposals: [RambleProposal], targets: Set<ProjectID>, mark: RestoreMark = RestoreMark()
+    ) -> [TaskID: RambleProposalIssue] {
         var seen: Set<Key> = []
         var issues: [TaskID: RambleProposalIssue] = [:]
         for proposal in proposals where proposal.isSelected {
@@ -176,7 +184,9 @@ public enum RambleProposals {
                 issues[proposal.id] = .tooLong
             } else if EncryptedValue.isEncrypted(title) {
                 issues[proposal.id] = .notAllowed
-            } else if let project = proposal.projectID, !targets.contains(project) {
+            } else if let project = proposal.projectID,
+                !targets.contains(project) || mark.keepsAside(project, chosenAt: proposal.projectMark)
+            {
                 issues[proposal.id] = .projectUnavailable
             } else if !seen.insert(key).inserted {
                 issues[proposal.id] = .duplicate

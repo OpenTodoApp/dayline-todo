@@ -17,10 +17,14 @@ public struct TodayAhead: Hashable, Sendable {
     /// The last day ``tasks`` is complete for (the account's day, see ``DayStart``); `nil`
     /// when only today is known.
     public var through: CalendarDay?
+    /// The account's tasks that have the ID of an earlier one, in Today or not
+    /// (``TaskNamesake``, issue #81). The rows of the Watch and the widgets name them.
+    public var namesakes: [TaskID: TaskNamesake]
 
-    public init(tasks: [TaskItem], through: CalendarDay? = nil) {
+    public init(tasks: [TaskItem], through: CalendarDay? = nil, namesakes: [TaskID: TaskNamesake] = [:]) {
         self.tasks = tasks
         self.through = through
+        self.namesakes = namesakes
     }
 
     /// Only today, nothing known about the days after it.

@@ -27,4 +27,4 @@ Três coisas precisam de conexão: concluir ou pular uma tarefa que se repete, b
 Se dois dispositivos alterarem detalhes diferentes, os dois são mantidos. Se alterarem o mesmo detalhe, o servidor mantém a alteração mais recente.
 
 > [!IMPORTANT]
-> Não saia da conta enquanto houver alterações aguardando. Elas seriam perdidas. O Dayline avisa você antes que isso aconteça.
+> Não saia da conta enquanto houver alterações aguardando. Elas seriam perdidas. Após a restauração do servidor, este dispositivo também pode ter a única cópia de um projeto, mesmo que não haja alterações aguardando. Sair da conta também apaga essa cópia. [Conectar o seu servidor](connect-server.md) explica mais. O Dayline pergunta antes de você sair.

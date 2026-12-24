@@ -144,11 +144,29 @@ public final class TaskDetailModel {
     @ObservationIgnored private let editDrafts: TaskEditDraftStore?
     let editorID = UUID()
     @ObservationIgnored private var hasAdoptedDrafts = false
+    /// The task shown, once it is known which one has the ID (issue #81). When its keys change, the ID
+    /// stands for another task than the one shown before.
+    @ObservationIgnored private var opened: OpenedTask?
+    var withheldKeys: Set<String>? { opened?.withheldKeys }
+    /// What a change made now is about. Until that is known, only the account's own task.
+    var shownTask: OpenedTask { opened ?? OpenedTask(taskID) }
+    /// ``shownTask`` when the edit that is being written was asked for (``serially(_:)``).
+    @ObservationIgnored private var editedTask: OpenedTask?
+    /// How often ``startOver()`` ran: an edit asked for before it is not about the task shown now.
+    @ObservationIgnored private var startOvers = 0
+    /// The last ``settleDrafts(of:isGone:)``: the next one reads after it.
+    @ObservationIgnored private var settling: Task<Bool?, Never>?
+    /// ``typedText`` when a snapshot arrived, until it is known whose task the snapshot has. The
+    /// fields already follow that task's values then.
+    @ObservationIgnored private var typedBeforeSnapshot: TypedText?
     /// Out of ``subtaskDraft`` and not stored yet: still unsaved when the app ends now.
     @ObservationIgnored private var subtaskBeingAdded: TaskEditDraft.StartedSubtask?
     /// A refusal can arrive after the next title has already been typed. Keep the two
     /// drafts separate so that neither one replaces the other.
     @ObservationIgnored private var deferredSubtasks: [String] = []
+    /// The ``UndoCoordinator/withdrawnFailure`` of before the task was shown last. Its text went
+    /// with the task it was about, or into that task's drafts.
+    @ObservationIgnored private var settledFailureID: WriteFailure.ID?
     /// Edits that were asked for and have not finished.
     @ObservationIgnored private var editsInProgress = 0
 
@@ -315,7 +333,6 @@ public final class TaskDetailModel {
             if phase == .loaded { observeOfflineNote(for: task) }
         }
         editDrafts?.register(self)
-        adoptRecordedDrafts()
         await withDiscardingTaskGroup { group in
             group.addTask { await self.followTask() }
             group.addTask { await self.observeLabels() }
@@ -500,7 +517,9 @@ public final class TaskDetailModel {
     public func applyWhenSuggestion(calendar: Calendar) async {
         guard let suggestion = whenSuggestion(calendar: calendar) else { return }
         settledSuggestionWords = suggestion.words
+        let started = startOvers
         await commitTitle()
+        guard started == startOvers else { return }
         await serially { [self] in
             guard let task else { return }
             let planner = whenPlanner(calendar: calendar)
@@ -725,12 +744,16 @@ public final class TaskDetailModel {
                 subtask.position = last + 1
             }
             subtaskDraft = ""
+            let started = startOvers
             subtaskBeingAdded = TaskEditDraft.StartedSubtask(id: subtask.id, title: title)
-            stored = await undo.perform(.create(id: .generate(), task: subtask), action: .subtaskAdded(title: title))
+            let outcome = await undo.performOne(
+                .create(id: .generate(), task: subtask), action: .subtaskAdded(title: title), on: changedTask)
+            stored = outcome == .stored
             subtaskBeingAdded = nil
-            if !stored, let failure = undo.failure, !failure.canRetry,
-                case let .perform(.create(_, refused), _) = failure.operation, refused.id == subtask.id
-            {
+            // The ID stands for another task by now, whose field gets none of this. The title is on
+            // the device (``settleDrafts(of:isGone:)``).
+            guard started == startOvers else { return }
+            if outcome == .keptAway || (!stored && isRefused(subtask.id)) {
                 if subtaskDraft.isEmpty {
                     subtaskDraft = original
                 } else {
@@ -743,16 +766,25 @@ public final class TaskDetailModel {
         return stored
     }
 
+    /// The subtask was not stored, and Retry won't add it.
+    private func isRefused(_ subtask: TaskID) -> Bool {
+        guard let failure = undo.failure, !failure.canRetry || !isWrittenByRetry,
+            case let .perform(.create(_, refused), _) = failure.operation
+        else { return false }
+        return refused.id == subtask
+    }
+
     /// Moves the task to the top level of a project, or out of every project (`nil`).
     /// When the project changes, its subtasks at any depth move along, in the same undo
     /// step (``TaskLists/move(_:toProject:)``).
     public func moveToProject(_ projectID: ProjectID?) async {
         await serially { [self] in
             guard let before = task, let command = Command.move(before, toProject: projectID) else { return }
+            let started = startOvers
             let stored = await SubtreeMove.perform(
                 before, toProject: projectID, undo: undo,
-                action: .moved(projectName: projects.name(for: projectID)))
-            if stored { showIfUnreported(command, before: before) }
+                action: .moved(projectName: projects.name(for: projectID)), on: changedTask)
+            if stored, started == startOvers { showIfUnreported(command, before: before) }
         }
     }
 
@@ -788,7 +820,8 @@ public final class TaskDetailModel {
                 await perform(command, action: .reopened(title: task.title))
             } else {
                 let date = now()
-                guard await undo.complete(task, at: date) else { return }
+                let started = startOvers
+                guard await undo.complete(task, at: date, on: changedTask), started == startOvers else { return }
                 showIfUnreported(.complete(task, at: date), before: task)
             }
         }
@@ -802,7 +835,7 @@ public final class TaskDetailModel {
         let shown = task
         await serially { [self] in
             guard let task, let shown, task.canActOnOccurrence, task.standsOnOccurrence(of: shown) else { return }
-            await undo.skip(task)
+            await undo.skip(task, on: changedTask)
         }
     }
 
@@ -817,9 +850,9 @@ public final class TaskDetailModel {
             guard current.standsOnOccurrence(of: subtask) else { return }
             if current.isCompleted {
                 guard let reopen = Command.uncomplete(current) else { return }
-                await undo.perform(reopen, action: .reopened(title: current.title))
+                await undo.perform(reopen, action: .reopened(title: current.title), on: changedTask)
             } else {
-                await undo.complete(current, at: now())
+                await undo.complete(current, at: now(), on: changedTask)
             }
         }
     }
@@ -830,9 +863,11 @@ public final class TaskDetailModel {
     /// - Returns: `true` when every deletion was stored.
     @discardableResult
     public func delete() async -> Bool {
+        let (started, asked) = (startOvers, shownTask)
         await editQueue?.value
-        guard let task else { return false }
-        return await SubtreeDelete.perform(task, at: now(), undo: undo)
+        guard started == startOvers, let task else { return false }
+        return await SubtreeDelete.perform(
+            task, at: now(), undo: undo, on: asked.id == taskID ? asked : shownTask)
     }
 
     /// Retries changes that failed to sync.
@@ -858,7 +893,10 @@ public final class TaskDetailModel {
         keepServerVersionFailed = false
         let reason: String
         if case let .rejected(latest) = task.syncState { reason = latest } else { reason = "" }
-        guard let change = try? await repository.rejectedChange(of: taskID) else {
+        let started = startOvers
+        let change = try? await repository.rejectedChange(of: taskID)
+        guard started == startOvers else { return }
+        guard let change else {
             refusedChange = RefusedChangeSummary(taskID: taskID, reason: reason, items: [])
             return
         }
@@ -880,9 +918,7 @@ public final class TaskDetailModel {
     /// - Returns: `true` when they were removed; on `false`, ``refusedChange`` stays shown.
     @discardableResult
     public func keepServerVersion() async -> Bool {
-        do {
-            try await repository.discardRejectedChanges(of: taskID)
-        } catch {
+        guard (try? await repository.discardRejectedChanges(on: shownTask)) == true else {
             keepServerVersionFailed = true
             return false
         }
@@ -965,6 +1001,9 @@ public final class TaskDetailModel {
     private func adoptHeldNoteDraft(for task: TaskItem) {
         guard let held = heldNoteDrafts?.draft(of: task.id) else { return }
         hasShelvedNoteDraft = true
+        // Typed into another task that had this ID (issue #81): it leaves the shelf with the next
+        // look at it (``shelveNoteDraft()``). ``TaskEditDraftStore`` has the text.
+        guard held.withheldKeys == withheldKeys ?? [] else { return }
         unsavedNoteDraft = held.unsaved
         if let draft = held.draft { restoreNotes(draft, base: held.base, over: task) }
     }
@@ -991,7 +1030,10 @@ public final class TaskDetailModel {
         let conflict = noteConflict
         if conflict != nil || unsavedNoteDraft != nil {
             heldNoteDrafts.hold(
-                HeldNoteDraft(draft: conflict?.draft, base: notesDraftBase, unsaved: unsavedNoteDraft), for: taskID)
+                HeldNoteDraft(
+                    draft: conflict?.draft, base: notesDraftBase, unsaved: unsavedNoteDraft,
+                    withheldKeys: withheldKeys ?? []),
+                for: taskID)
             hasShelvedNoteDraft = true
         } else if hasShelvedNoteDraft {
             heldNoteDrafts.hold(nil, for: taskID)
@@ -1022,13 +1064,19 @@ public final class TaskDetailModel {
 
     /// Runs edits one after another, so an edit always starts from the state the
     /// previous one left (a title committed on Return and again on losing focus is
-    /// saved once).
+    /// saved once). One that waited while the model started over is dropped: it was asked
+    /// for on another task (issue #81).
     private func serially(_ edit: @escaping @MainActor () async -> Void) async {
         let previous = editQueue
+        let (started, asked) = (startOvers, shownTask)
         editsInProgress += 1
         let current = Task {
             await previous?.value
-            await edit()
+            if started == startOvers {
+                editedTask = asked
+                await edit()
+                editedTask = nil
+            }
             editsInProgress -= 1
             // Off the device's drafts once saved, on them when the write failed.
             editDrafts?.record(self)
@@ -1036,6 +1084,10 @@ public final class TaskDetailModel {
         editQueue = current
         await current.value
     }
+
+    /// What the edit that is being written is about: the task as it was when the edit was asked for,
+    /// or the copy that took its place since (issue #334).
+    private var changedTask: OpenedTask { editedTask.flatMap { $0.id == taskID ? $0 : nil } ?? shownTask }
 
     // MARK: Unsaved text when the app ends
 
@@ -1061,9 +1113,10 @@ public final class TaskDetailModel {
     /// Takes over what an earlier detail of the task could not save, also one of an earlier
     /// launch. An edit of the value that is still stored is saved now, as it would have
     /// been; one that meets another value is put into its field and waits for the user.
-    /// What has no place here stays on the device.
+    /// What has no place here stays on the device. Waits until ``withheldKeys`` say which task this is.
     private func adoptRecordedDrafts() {
-        guard !hasAdoptedDrafts, isRunning, phase == .loaded, let task, let editDrafts else { return }
+        guard !hasAdoptedDrafts, isRunning, phase == .loaded, withheldKeys != nil, let task, let editDrafts
+        else { return }
         hasAdoptedDrafts = true
         let drafts = editDrafts.drafts(of: task.id, for: self)
         guard drafts.contains(where: { $0.startedSubtasks != nil }) else { return adopt(drafts, over: task) }
@@ -1119,13 +1172,27 @@ public final class TaskDetailModel {
         return false
     }
 
-    /// A subtask of this task whose write failed and can be retried.
+    /// A subtask of this task whose write failed and can be retried, or could until a restore that
+    /// this detail hasn't heard of yet.
     private var unstoredSubtask: TaskEditDraft.StartedSubtask? {
-        guard let failure = undo.failure, failure.canRetry,
-            case let .perform(.create(_, subtask), _) = failure.operation, subtask.parentID == taskID
-        else { return nil }
-        return TaskEditDraft.StartedSubtask(id: subtask.id, title: subtask.title)
+        // Under a foreign copy of the ID the failed write is still the other task's.
+        guard isWrittenByRetry else { return nil }
+        let withdrawn = undo.withdrawnFailure.flatMap { $0.id == settledFailureID ? nil : $0 }
+        for case let failure? in [undo.failure, withdrawn] where failure.canRetry {
+            guard case let .perform(.create(_, subtask), _) = failure.operation, subtask.parentID == taskID,
+                // And one made on another task that had the ID is not this one's.
+                failure.opened?.withheldKeys ?? [] == withheldKeys ?? [],
+                // Stored by a Retry that has not finished.
+                !subtasks.contains(where: { $0.id == subtask.id })
+            else { continue }
+            return TaskEditDraft.StartedSubtask(id: subtask.id, title: subtask.title)
+        }
+        return nil
     }
+
+    /// `false` while something is kept aside under the task's ID: Retry then writes nothing about it
+    /// (``Repository/isKeptAway(tasks:projects:since:)``), also not for the task that is shown.
+    private var isWrittenByRetry: Bool { !shownTask.isBesideWithheld }
 
     /// The task's reminder `id` as last seen, unless deleted.
     private func liveReminder(_ id: ReminderID) -> Reminder? {
@@ -1136,7 +1203,8 @@ public final class TaskDetailModel {
     /// ``Repository/reminders(of:)`` reports it.
     private func performReminder(_ command: Command, action: UndoAction) async {
         let current = command.reminderID.flatMap { id in reminders.first { $0.id == id } }
-        guard await undo.perform(command, action: action) else { return }
+        let started = startOvers
+        guard await undo.perform(command, action: action, on: changedTask), started == startOvers else { return }
         guard let id = command.reminderID, reminders.first(where: { $0.id == id }) == current,
             let updated = try? command.applyToReminder(current, at: now())
         else { return }
@@ -1147,7 +1215,8 @@ public final class TaskDetailModel {
 
     private func perform(_ command: Command, action: UndoAction) async {
         guard let before = task else { return }
-        guard await undo.perform(command, action: action) else { return }
+        let started = startOvers
+        guard await undo.perform(command, action: action, on: changedTask), started == startOvers else { return }
         showIfUnreported(command, before: before)
     }
 
@@ -1186,9 +1255,6 @@ public final class TaskDetailModel {
         phase = .loaded
         if old == nil { adoptHeldNoteDraft(for: new) }
         shelveNoteDraft()
-        adoptRecordedDrafts()
-        // A retried write or a sync may have stored what the draft holds.
-        editDrafts?.refresh(self)
         if isRunning { observeOfflineNote(for: new) }
         if isRunning, new.projectID != sectionsProjectID {
             observeSections(of: new.projectID)
@@ -1196,18 +1262,83 @@ public final class TaskDetailModel {
     }
 
     /// A snapshot of ``Repository/task(_:)``: the task as stored, or `nil` when it is
-    /// unknown or gone.
+    /// unknown or gone. The drafts on the device are settled before (``settleDrafts(of:isGone:)``).
     private func receive(_ found: TaskItem?) {
         guard let found else {
             phase = .missing
             observeOfflineNote(for: nil)
             dropNoteDrafts()
-            editDrafts?.forget(taskID)
             return
         }
         if found != task || phase != .loaded {
             update(found)
         }
+    }
+
+    /// Puts the drafts on the device where they belong now (``TaskEditDraftStore/settle(_:withheldKeys:isGone:)``),
+    /// and starts over when the ID stands for another task than the one shown: its project was kept
+    /// aside or came back after a server restore (issue #81).
+    ///
+    /// - Returns: `true` when it started over; `nil` when the snapshot is outdated: it had no task and
+    ///   there is one again, or the model went on to another task meanwhile.
+    private func settleDrafts(of id: TaskID, isGone: Bool) async -> Bool? {
+        // One after another, so that what was read last also counts last.
+        let (previous, started) = (settling, startOvers)
+        let current = Task { () async -> Bool? in
+            _ = await previous?.value
+            let reading = await repository.readWithheldKeys(of: id, isGone: isGone)
+            guard reading != .outdated, started == startOvers, id == taskID else { return nil }
+            return settle(reading, isGone: isGone)
+        }
+        settling = current
+        return await current.value
+    }
+
+    private func settle(_ reading: WithheldKeysReading, isGone: Bool) -> Bool {
+        let isAnother = task != nil && reading.keys.map { $0 != withheldKeys ?? [] } == true
+        // The device keeps what it had for the task shown before the snapshot. An edit that is being
+        // written can still fail, and then has no field to go back to: it goes on the device too.
+        if isAnother {
+            let typed = typedBeforeSnapshot ?? typedText
+            let isSaving = typed.isSaving || isSavingEdits
+            editDrafts?.keep((isSaving ? typed.edit : nil) ?? typed.recorded, of: self)
+        }
+        editDrafts?.settle(taskID, withheldKeys: reading.keys, isGone: isGone)
+        guard let found = reading.opened else { return false }
+        if isGone || isAnother || opened == nil || phase != .loaded {
+            settledFailureID = undo.withdrawnFailure?.id
+        }
+        if isAnother { startOver() }
+        // Also when no task was shown: the next one has drafts of its own.
+        if found.withheldKeys != withheldKeys { hasAdoptedDrafts = false }
+        opened = found
+        return isAnother
+    }
+
+    /// Forgets the task shown, what is typed into its fields and every edit that waits: nothing of it
+    /// goes into another task that has its ID. ``followTask()`` then reads everything anew.
+    private func startOver() {
+        startOvers += 1
+        typedBeforeSnapshot = nil
+        dropNoteDrafts()
+        notesBeingSaved = nil
+        titleDraft = ""
+        titleBeingSaved = nil
+        heldTitleBase = nil
+        openedTitle = nil
+        settledSuggestionWords = nil
+        subtaskDraft = ""
+        subtaskBeingAdded = nil
+        deferredSubtasks = []
+        subtasks = []
+        reminders = []
+        origin = .absent
+        inheritedProjectIDs = []
+        explicitChainFor = nil
+        observeOfflineNote(for: nil)
+        hideRefusedChange()
+        task = nil
+        phase = .loading
     }
 
     /// This copy belongs to the old task. Never follow a move across a sharing boundary.
@@ -1264,12 +1395,14 @@ public final class TaskDetailModel {
     }
 
     /// Follows the task, its subtasks and its reminders; when the task is replaced by a
-    /// copy (a move into or out of a shared project, issue #334), follows the copy instead.
+    /// copy (a move into or out of a shared project, issue #334), follows the copy instead,
+    /// and starts again when the ID stands for another task (``startOver()``).
     private func followTask() async {
         while !Task.isCancelled {
             let id = taskID
             let replaced = await withTaskGroup(of: Bool.self) { group in
                 group.addTask { await self.observeTask(id) }
+                group.addTask { await self.observeReach(id) }
                 group.addTask {
                     await self.observeOrigin(id)
                     return false
@@ -1295,23 +1428,60 @@ public final class TaskDetailModel {
     }
 
     /// Follows the task with `id`; returns `true` once a live copy took its place
-    /// (``taskID`` is then the copy's).
+    /// (``taskID`` is then the copy's) or the model started over: the next subscription reads
+    /// the task again, and only that one takes over drafts.
     private func observeTask(_ id: TaskID) async -> Bool {
+        let started = startOvers
         for await found in repository.task(id) {
+            guard started == startOvers else { return true }
             if found == nil, let copy = await liveReplacement(of: id) {
+                let reading = await repository.readWithheldKeys(of: copy, isGone: false)
+                guard started == startOvers else { return true }
+                let keys = reading.keys
                 // The copy is the same task to the user: a draft kept for it follows.
-                if hasShelvedNoteDraft, let held = heldNoteDrafts?.draft(of: id) {
+                if hasShelvedNoteDraft, var held = heldNoteDrafts?.draft(of: id) {
+                    held.withheldKeys = keys ?? []
                     heldNoteDrafts?.hold(held, for: copy)
                     heldNoteDrafts?.hold(nil, for: id)
                 }
-                editDrafts?.move(id, to: copy)
+                editDrafts?.move(id, to: copy, withheldKeys: keys)
+                opened = reading.opened
                 origin = .absent
                 observeOfflineNote(for: nil)
                 taskID = copy
                 return true
             }
-            receive(found)
+            // The task on screen follows its snapshots at once. A first one, and one without the
+            // task, wait until it is known what becomes of the drafts. The drafts always wait: this
+            // can be another task's snapshot, and typed text does not conflict with that one.
+            let isShown = found != nil && task != nil && phase == .loaded
+            if isShown {
+                typedBeforeSnapshot = typedText
+                receive(found)
+            }
+            let isAnother = await settleDrafts(of: id, isGone: found == nil)
+            typedBeforeSnapshot = nil
+            guard started == startOvers else {
+                // Without a task there is nothing to read again.
+                if isAnother == true, found == nil { receive(nil) }
+                return true
+            }
+            guard isAnother != nil else { continue }
+            if !isShown { receive(found) }
+            adoptRecordedDrafts()
+            // A retried write or a sync may have stored what the draft holds.
+            editDrafts?.refresh(self)
             await readInheritedProjects(above: found)
+        }
+        return false
+    }
+
+    /// Looks again which task has the ID whenever something is kept aside or comes back: another
+    /// project's task can have the same values as the one shown, and then no snapshot says so (issue
+    /// #81). Returns `true` once the model started over.
+    private func observeReach(_ id: TaskID) async -> Bool {
+        for await _ in repository.undoReachChanges() where task != nil && phase == .loaded {
+            if await settleDrafts(of: id, isGone: false) == true { return true }
         }
         return false
     }
@@ -1386,7 +1556,7 @@ extension TaskDetailModel: TaskEditor {
     /// written to the device in the clear, and nothing of a task that is gone.
     var unfinishedEdit: TaskEditDraft? {
         guard let task, phase == .loaded else { return nil }
-        var draft = TaskEditDraft(id: editorID, taskID: taskID)
+        var draft = TaskEditDraft(id: editorID, taskID: taskID, withheldKeys: withheldKeys)
         let title = Self.normalizedTitle(titleDraft)
         if task.canEditTitle, !title.isEmpty, title != task.title, titleDraft != task.editableTitle,
             !isTitleTakenBack
@@ -1407,6 +1577,19 @@ extension TaskDetailModel: TaskEditor {
         draft.subtasks += deferredSubtasks
         draft.startedSubtasks = started.isEmpty ? nil : started
         return draft.isEmpty ? nil : draft
+    }
+
+    /// The unsaved text of the task shown, in the fields and on the device.
+    private struct TypedText {
+        var edit: TaskEditDraft?
+        /// An edit is being written.
+        var isSaving: Bool
+        /// What the device has of this editor.
+        var recorded: TaskEditDraft?
+    }
+
+    private var typedText: TypedText {
+        TypedText(edit: unfinishedEdit, isSaving: isSavingEdits, recorded: editDrafts?.recorded(of: self))
     }
 
     /// Saves the title and the notes as leaving their field does, after the edits in

@@ -195,8 +195,10 @@ struct MacTaskListColumn: View {
             selection: $selection, focus: focus, editTitle: actions.editTitle)
         return DayTimelineView(actions: timelineActions, calendarEvents: calendarEvents) {
             if hasBanners {
-                banners
-                    .padding(.horizontal)
+                PinnedStatusBanners {
+                    banners
+                        .padding(.horizontal)
+                }
             }
         }
         .id(lists.owner)
@@ -704,9 +706,14 @@ struct MacTaskListColumn: View {
             WaitingForSignInView()
         case .empty:
             VStack(spacing: 0) {
-                banners
-                    .padding()
+                if hasBanners {
+                    PinnedStatusBanners {
+                        banners
+                            .padding()
+                    }
+                }
                 empty()
+                    .scrollsWhenTooTall()
             }
         case .content:
             taskList(rows: rows)
@@ -725,7 +732,9 @@ struct MacTaskListColumn: View {
                 }
                 MacLocalDataBanner(status: lists.status)
                 if let notice = lists.status.restoreAccessNotice {
-                    MacRestoreAccessNoticeBanner { await lists.status.dismissRestoreAccessNotice(notice) }
+                    MacRestoreAccessNoticeBanner(notice: notice) {
+                        await lists.status.dismissRestoreAccessNotice(notice)
+                    }
                 }
                 if let notice = lists.status.stoppedMoveNotice {
                     MacStoppedMoveNoticeBanner { await lists.status.dismissStoppedMoveNotice(notice) }

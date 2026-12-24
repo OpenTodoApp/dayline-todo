@@ -190,7 +190,8 @@ final class AppExtensionLink {
     ///   - repository: the open account's repository; `nil` while none is open.
     ///   - account: the signed-in account's ID; `nil` once signed out, which resets the folder
     ///     (signed-out state, the account's commands removed and the account retired; every
-    ///     command when no account was followed, a launch while signed out). While the
+    ///     command when no account was followed, a launch while signed out, or none is left,
+    ///     ``ShareCapture/clearAfterLastSignOut()``). While the
     ///     account has no open repository (an account switch, a database that could not be
     ///     opened) the widgets show the signed-out state and the queue is kept. A command of
     ///     another account is removed by the next account's intake only once that account is
@@ -238,6 +239,7 @@ final class AppExtensionLink {
                 // Reloads the widgets also when the write failed: they read the folder
                 // again, and show nothing of a retired account (audit 6).
                 cleanup.run(step)
+                if case .signOut = step { shareCapture?.clearAfterLastSignOut() }
             }
             return
         }

@@ -37,8 +37,8 @@ Se vedi **Cloudflare sta bloccando l’app**, solo il proprietario del server pu
 
 Dopo l’accesso, Dayline chiede la passphrase o la chiave di recupero dell’app web di OpenTodo. La chiede di nuovo a ogni nuova sessione e per sbloccare l’account ha bisogno di una connessione al tuo server. Vedi [Cosa lascia il tuo dispositivo](privacy.md).
 
-Se annulli, le tue attività restano nascoste. Scegli **Sblocca** per riprovare, oppure esci. Dayline non può reimpostare una passphrase dimenticata. Usa la chiave di recupero o l’app web.
+Se annulli, le tue attività restano nascoste. Scegli **Sblocca** per riprovare. Se invece esci dall’account, perdi le modifiche non ancora sincronizzate e i progetti presenti solo su questo dispositivo. Dayline non può reimpostare una passphrase dimenticata. Usa la chiave di recupero o l’app web.
 
-Se la crittografia è stata attivata dopo il tuo accesso, o se hai usato l’account con una versione precedente di Dayline, Dayline può chiederti di accedere di nuovo. Scegli **Accedi** nel messaggio. Non uscire prima dall’account, perché le modifiche non ancora sincronizzate andrebbero perse. Non eliminare mai l’app o i suoi dati per superare lo sblocco.
+Se la crittografia è stata attivata dopo il tuo accesso, o se hai usato l’account con una versione precedente di Dayline, Dayline può chiederti di accedere di nuovo. Scegli **Accedi** nel messaggio. Non uscire prima dall’account, perché le modifiche non ancora sincronizzate e i progetti presenti solo su questo dispositivo andrebbero persi. Non eliminare mai l’app o i suoi dati per superare lo sblocco.
 
 Ancora bloccato? [Ottieni assistenza](get-support.md).

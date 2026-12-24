@@ -7,14 +7,19 @@ public struct ReminderSnapshot: Hashable, Sendable {
     public var reminders: [Reminder]
     public var projects: [Project]
     public var places: [Place]
+    /// ``TaskNamesake/mark`` of those of ``tasks`` that have the ID of an earlier one (issue #81).
+    /// A notification carries it, so its buttons never change another task.
+    public var namesakes: [TaskID: String]
 
     public init(
-        tasks: [TaskItem] = [], reminders: [Reminder] = [], projects: [Project] = [], places: [Place] = []
+        tasks: [TaskItem] = [], reminders: [Reminder] = [], projects: [Project] = [], places: [Place] = [],
+        namesakes: [TaskID: String] = [:]
     ) {
         self.tasks = tasks
         self.reminders = reminders
         self.projects = projects
         self.places = places
+        self.namesakes = namesakes
     }
 
     /// Each dependency is looked up once, including missing rows. Walk ancestry from

@@ -1,4 +1,4 @@
-<!-- keywords: pas de synchronisation, problème de synchronisation, bloqué, tâches manquantes, modification refusée, erreur, réessayer, anciennes données, échec, modifications non synchronisées, abandonner les modifications, serveur restauré, sauvegarde, projet partagé disparu -->
+<!-- keywords: pas de synchronisation, problème de synchronisation, bloqué, tâches manquantes, modification refusée, erreur, réessayer, anciennes données, échec, modifications non synchronisées, abandonner les modifications, serveur restauré, sauvegarde, projet partagé disparu, projet protégé -->
 
 # Résoudre les problèmes de synchronisation
 
@@ -54,11 +54,15 @@ Dayline abandonne toutes ces modifications ou aucune. Si quelque chose y a chang
 
 Depuis la vérification, vous ne pouvez rien envoyer ni approuver, et Dayline n’approuve jamais une modification à votre place. Si une modification dans un projet partagé n’est plus approuvée, copiez-la, abandonnez-la et saisissez-la de nouveau. Dayline vous demande confirmation avant de la partager.
 
-## Des projets partagés ont disparu après la restauration du serveur
+## Projets partagés après la restauration du serveur
 
 Quand un serveur est restauré à partir d’une sauvegarde, votre compte peut perdre l’accès à des projets que d’autres ont partagés avec vous. Dayline supprime alors ces projets de cet appareil. Au-dessus de vos listes, un message l’indique : **Des projets partagés ont été supprimés de cet appareil.**
 
 Le message ne nomme pas les projets. Si vous en avez encore besoin, demandez l’accès au propriétaire du projet ou à celui de votre serveur. **Ignorer** masque seulement le message et ne rétablit pas les projets. Quand vous y aurez de nouveau accès, ils apparaîtront après la prochaine synchronisation. Si vous perdez l’accès pour une autre raison, les projets disparaissent sans ce message.
+
+Il en va autrement des projets qui vous appartenaient et que vous avez partagés. Si Dayline ne peut pas confirmer après la restauration qu’un projet vous appartient toujours, le message indique : **Des projets partagés restent protégés sur cet appareil.** Dayline conserve le projet sur cet appareil sans rien y envoyer ni supprimer, même après avoir choisi **Ignorer**. Vous ne pouvez pas le renvoyer vous-même au serveur. Si le serveur confirme que le projet vous appartient, aucun message n’apparaît.
+
+Si les deux cas se présentent, le message indique : **Certains projets partagés restent protégés sur cet appareil, d’autres ont été supprimés.** Ne vous déconnectez pas et ne supprimez pas l’app tant qu’un projet est protégé. Vous perdriez la copie sur cet appareil.
 
 ## Une tâche manque sur un appareil
 

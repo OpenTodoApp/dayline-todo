@@ -682,10 +682,10 @@ public actor ExtensionCommandIntake {
     ///   it: a new task is then stored only while that is still there.
     private func perform(_ command: ExtensionCommand, queuedAs original: ExtensionCommand? = nil) async -> Outcome {
         switch command.action {
-        case let .complete(taskID):
-            return await complete(taskID, commandID: command.id, at: command.issuedAt)
-        case let .reopen(taskID):
-            return await reopen(taskID, commandID: command.id, tappedAt: command.issuedAt)
+        case .complete:
+            return await complete(command.shown, commandID: command.id, at: command.issuedAt)
+        case .reopen:
+            return await reopen(command.shown, commandID: command.id, tappedAt: command.issuedAt)
         case let .create(taskID, title, notes):
             let trimmedNotes = notes?.trimmingCharacters(in: .whitespacesAndNewlines)
             let draft = TaskDraft(
@@ -771,17 +771,26 @@ public actor ExtensionCommandIntake {
     ///
     /// More than one write goes by a plan on disk (audit 4): written before the first change,
     /// or nothing changes. A command with a plan (an earlier intake stored part of it, or
-    /// stopped) goes on with that plan (``carryOut(_:resuming:)``).
-    private func complete(_ taskID: TaskID, commandID: CommandID, at date: Date) async -> Outcome {
-        if let plan = ledger.plan(commandID), plan.taskID == taskID {
-            return await carryOut(plan, resuming: true)
-        }
+    /// stopped) goes on with that plan (``carryOut(_:for:resuming:)``).
+    ///
+    /// The command can have waited while the server was restored. When its ID now stands for
+    /// another task than the widget's row did, it is refused, whatever became of that task
+    /// (``Repository/isAnother(_:)``, issue #81). Every write asks that again.
+    private func complete(_ shown: ShownTask, commandID: CommandID, at date: Date) async -> Outcome {
         let stored: TaskItem?
         // A task that cannot be read now is not gone: the command stays queued.
-        do { stored = try await repository.currentTask(taskID) } catch { return .notStored }
+        do {
+            stored = try await repository.currentTask(shown.id)
+            if try await repository.isAnother(shown) { return .refused }
+        } catch {
+            return .notStored
+        }
+        if let plan = ledger.plan(commandID), plan.taskID == shown.id {
+            return await carryOut(plan, for: shown, resuming: true)
+        }
         guard let task = stored, !task.isDeleted else { return .refused }
         if let failed = ledger.legacyUnfinished(commandID) {
-            return await resumeLegacy(task, commandID: commandID, at: date, failed: failed)
+            return await resumeLegacy(task, for: shown, commandID: commandID, at: date, failed: failed)
         }
         if task.isCompleted { return .nothingToDo }
         // The widget queues task completions. A series needs an occurrence action.
@@ -793,22 +802,22 @@ public actor ExtensionCommandIntake {
         let own = Command.complete(task, at: date, id: commandID)
         guard commands.count > 1 else {
             // One write: stored whole or not at all.
-            switch await write(own) {
+            switch await write(own, for: shown) {
             case .stored: return .stored
             case .superseded: return .nothingToDo
             case .refused: return .refused
             case .failed: return .notStored
             }
         }
-        return await start(ExtensionCompletionPlan(completions: [own] + commands.dropFirst()))
+        return await start(ExtensionCompletionPlan(completions: [own] + commands.dropFirst()), for: shown)
     }
 
     /// A completion an earlier build stored with the subtasks still to do (issue #37,
     /// ``ExtensionCommandLedger/legacyUnfinished(_:)``): planned now, with the task's own
     /// completion stored, and carried out like any plan.
-    private func resumeLegacy(_ task: TaskItem, commandID: CommandID, at date: Date, failed: Set<TaskID>) async
-        -> Outcome
-    {
+    private func resumeLegacy(
+        _ task: TaskItem, for shown: ShownTask, commandID: CommandID, at date: Date, failed: Set<TaskID>
+    ) async -> Outcome {
         // Reopened (Undo) before the retry: nothing more.
         guard task.isCompleted else { return .nothingToDo }
         guard let subtree = try? await repository.subtree(of: task.id) else { return .notStored }
@@ -817,12 +826,14 @@ public actor ExtensionCommandIntake {
         ).dropFirst()
         var plan = ExtensionCompletionPlan(completions: [.complete(task, at: date, id: commandID)] + subtasks)
         plan.settle(commandID)
-        return await start(plan, resuming: true)
+        return await start(plan, for: shown, resuming: true)
     }
 
     /// Writes `plan` to the ledger, then carries it out; nothing is changed when the ledger
     /// cannot be written.
-    private func start(_ plan: ExtensionCompletionPlan, resuming: Bool = false) async -> Outcome {
+    private func start(
+        _ plan: ExtensionCompletionPlan, for shown: ShownTask, resuming: Bool = false
+    ) async -> Outcome {
         var plan = plan
         do {
             plan.revisions = try await repository.completionRevisions(of: plan.completions.map(\.taskID))
@@ -835,7 +846,7 @@ public actor ExtensionCommandIntake {
             ledger = before
             return .notStored
         }
-        return await carryOut(plan, resuming: resuming)
+        return await carryOut(plan, for: shown, resuming: resuming)
     }
 
     /// Stores what `plan` still has to store, in its order: the task's own completion, then
@@ -850,7 +861,7 @@ public actor ExtensionCommandIntake {
     /// - Returns: ``Outcome/stored`` or ``Outcome/nothingToDo`` once the plan is done (the
     ///   caller then records the command, which forgets the plan); ``Outcome/partiallyStored``
     ///   when a subtask could not be stored now (its progress is in the ledger).
-    private func carryOut(_ plan: ExtensionCompletionPlan, resuming: Bool) async -> Outcome {
+    private func carryOut(_ plan: ExtensionCompletionPlan, for shown: ShownTask, resuming: Bool) async -> Outcome {
         var plan = plan
         var wrote = false
         guard let own = plan.completions.first else { return .nothingToDo }
@@ -868,7 +879,7 @@ public actor ExtensionCommandIntake {
                 }
             }
             if !plan.isSettled(own.id) {
-                switch await write(own, expected: plan.revisions?[own.taskID]) {
+                switch await write(own, for: shown, expected: plan.revisions?[own.taskID]) {
                 case .superseded: return .nothingToDo
                 case .stored: wrote = true
                 case .refused: return .refused
@@ -914,7 +925,7 @@ public actor ExtensionCommandIntake {
                     continue
                 }
             }
-            let result = await write(completion, expected: plan.revisions?[completion.taskID])
+            let result = await write(completion, for: shown, expected: plan.revisions?[completion.taskID])
             guard !Task.isCancelled, !container.isRetired(accountID) else { return .notStored }
             switch result {
             case .stored:
@@ -951,17 +962,13 @@ public actor ExtensionCommandIntake {
         case failed
     }
 
-    private func write(_ command: Command, expected: CompletionRevision? = nil) async -> Write {
+    private func write(
+        _ command: Command, for shown: ShownTask, expected: CompletionRevision? = nil
+    ) async -> Write {
         guard !Task.isCancelled, mayWrite else { return .failed }
         do {
-            if let expected {
-                guard try await repository.performCompletion(command, ifUnchangedSince: expected) else {
-                    return .superseded
-                }
-            } else {
-                try await repository.perform(command)
-            }
-            return .stored
+            return try await repository.perform(command, for: shown, ifUnchangedSince: expected)
+                ? .stored : .superseded
         } catch is CommandError {
             return .refused
         } catch {
@@ -976,24 +983,26 @@ public actor ExtensionCommandIntake {
     /// Nothing to do when the task is open (the completion was withdrawn before the app took
     /// it in, or the task was reopened elsewhere), and when it was completed again after the
     /// tap (`tappedAt`): that later completion is not the one the user took back. A repeated
-    /// delivery is recognised by the ledger, or else by the task being open already.
-    private func reopen(_ taskID: TaskID, commandID: CommandID, tappedAt: Date) async -> Outcome {
+    /// delivery is recognised by the ledger, or else by the task being open already. Refused for
+    /// another task than the widget's row showed, as in ``complete(_:commandID:at:)``.
+    private func reopen(_ shown: ShownTask, commandID: CommandID, tappedAt: Date) async -> Outcome {
         let stored: TaskItem?
-        do { stored = try await repository.currentTask(taskID) } catch { return .notStored }
+        do {
+            stored = try await repository.currentTask(shown.id)
+            if try await repository.isAnother(shown) { return .refused }
+        } catch {
+            return .notStored
+        }
         guard let task = stored, !task.isDeleted else { return .refused }
         // The widget completes no series, so it reopens none either.
         guard !task.isRecurring else { return .refused }
         guard let completedAt = task.completedAt, completedAt <= tappedAt,
             let command = Command.uncomplete(task, id: commandID)
         else { return .nothingToDo }
-        guard mayWrite else { return .notStored }
-        do {
-            try await repository.perform(command)
-            return .stored
-        } catch is CommandError {
-            return .refused
-        } catch {
-            return .notStored
+        switch await write(command, for: shown) {
+        case .stored, .superseded: return .stored
+        case .refused: return .refused
+        case .failed: return .notStored
         }
     }
 

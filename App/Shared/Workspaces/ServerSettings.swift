@@ -102,6 +102,8 @@ struct ServerDetails: View {
             let server = session.enrolledAccounts.first { $0.id == server.id } ?? server
             let isOpen = session.account?.id == server.id
             let status = ServerStatus.of(server, in: accounts)
+            // The open server's gate can know more than the stored status (issue #81).
+            let reason = (isOpen ? session.gate.signInAgainReason : nil) ?? server.status.signInAgainReason
             Section {
                 if session.enrolledAccounts.count > 1 { ServerNameField(server: server).id(server.id) }
                 ServerConnectionRows(account: server.account)
@@ -121,7 +123,7 @@ struct ServerDetails: View {
                         if let symbol = status.symbol {
                             Image(systemName: symbol).accessibilityHidden(true)
                         }
-                        status.needsSignIn ? AccountStatusText.text(server.status) : status.text
+                        status.needsSignIn ? AccountStatusText.text(reason) : status.text
                     }
                     .foregroundStyle(status.style)
                 } label: {
@@ -267,12 +269,13 @@ struct ServerConnectionRows: View {
 }
 
 enum AccountStatusText {
-    /// Which credential needs a new sign-in, if any.
-    static func text(_ status: AccountStatus) -> Text {
-        switch status {
-        case .active: Text("Signed in", tableName: "Settings")
+    /// Why the account needs a new sign-in, if it does.
+    static func text(_ reason: SignInAgainReason?) -> Text {
+        switch reason {
+        case nil: Text("Signed in", tableName: "Settings")
         case .accessExpired: Text("Cloudflare sign-in needed", tableName: "Settings")
         case .tokenRejected: Text("New API token needed", tableName: "Settings")
+        case .encryptionUnconfirmed: Text("Encryption must be confirmed", tableName: "Settings")
         }
     }
 }
@@ -287,20 +290,14 @@ struct SignOutSection: View {
             Section {
                 SignOutButton(action: onSignOut)
             } footer: {
-                // Whole words: German "Aufgaben" moves to the next line instead of
+                // Whole words: German "Änderungen" moves to the next line instead of
                 // breaking at the largest text size (issue #268). Verbatim, as a
                 // localized Text may carry its own language over the unhyphenated
                 // typesetting language.
-                let footer =
-                    context.model.platform == .iPhone
-                    ? String(
-                        localized:
-                            "Your tasks stay on your server. This iPhone forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first.",
-                        table: "Settings")
-                    : String(
-                        localized:
-                            "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first.",
-                        table: "Settings")
+                let footer = String(
+                    localized:
+                        "Signing out deletes this device's copy. Any unsent changes and projects that exist only on this device will be lost. What's already on your server stays there.",
+                    table: "Settings")
                 Text(verbatim: footer)
                     .keepsWordsWhole(footer)
             }

@@ -195,6 +195,23 @@ struct EncryptedAccountTransportTests {
         #expect(store.itemCount == 0)
     }
 
+    @Test("A failed upload is not repeated by the client; the next exchange checks the account first", arguments: 0..<2)
+    func failedUpload(failure: Int) async throws {
+        let failures: [(ScriptedTransport.Handler, AppError)] = [
+            (Answer.openTodoError(503, "busy"), .server(statusCode: 503)),
+            ({ _ in throw URLError(.timedOut) }, .timeout()),
+        ]
+        let (reply, error) = failures[failure]
+        let transport = try session(owner, database: try await planned(request))
+        try await transport.unlock(recovery)
+        wire.on("/api/v1/sync", reply, Answer.json(200, #"{"applied":8,"cursor":10,"serverTime":100,"ops":[]}"#))
+        await #expect(throws: error) { _ = try await transport.exchange(request) }
+        #expect(wire.requests(to: "/api/v1/sync").count == 1)
+        #expect(try await transport.exchange(request).cursor == 10)
+        #expect(wire.requests(to: "/api/v1/sync").count == 2)
+        #expect(wire.requests(to: "/api/v1/me").count == 3, "One read by the unlock, one by each exchange")
+    }
+
     @Test(
         "No upload after an account switch, a change to the key record or a missing flag",
         arguments: [

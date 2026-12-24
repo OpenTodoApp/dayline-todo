@@ -574,6 +574,28 @@ public final class AccountManager: Sendable {
         return state.withLock { $0.list[account] }
     }
 
+    /// Whether the entry of `account` lost that the account is encrypted (issue #81): it does
+    /// not say (``SignedInAccount/encryptionEnabled`` is `nil`), but the Keychain holds the key
+    /// of this account's own sealed database (`CredentialKind.databaseKey`).
+    ///
+    /// Version 1.0 does not know the setting and drops it whenever it writes the list: with a
+    /// new token, and at a launch that finds the Access session expired. The key is only ever
+    /// made for an account recorded as encrypted, is stored under its ID and goes with it, so
+    /// it says nothing about another account or server. A database that does not open is no
+    /// such sign.
+    /// - Returns: `nil` when the Keychain cannot say now.
+    package func hasLostEncryption(_ account: StoredAccount) -> Bool? {
+        guard account.account.encryptionEnabled == nil else { return false }
+        do {
+            return try credentials.credential(.databaseKey, for: account.id) != nil
+        } catch {
+            // An item that does not decode is there all the same.
+            if error == .unreadable { return true }
+            state.withLock { $0.lastCredentialError = error }
+            return nil
+        }
+    }
+
     // MARK: - Changing
 
     /// Stores a finished sign-in and makes it the current, and only, account.
@@ -588,7 +610,8 @@ public final class AccountManager: Sendable {
     /// is the safety net that keeps one account per device.
     ///
     /// An account whose ID is kept keeps `true` for ``SignedInAccount/encryptionEnabled``
-    /// once it was seen encrypted, whatever the new sign-in reports (issue #81).
+    /// once it was seen encrypted, whatever the new sign-in reports (issue #81). It gets it
+    /// back when 1.0 dropped it from the list (``hasLostEncryption(_:)``).
     ///
     /// What an earlier sign-out could not delete is deleted first.
     ///
@@ -688,9 +711,16 @@ public final class AccountManager: Sendable {
         let id = existing?.id ?? reclaimed?.id ?? .generate()
         // A folder that is kept keeps what was known about its account's encryption: once
         // seen encrypted, its database is never taken for an ordinary one (issue #81).
-        account.encryptionEnabled = Self.encryptionEnabled(
-            signedIn: account.encryptionEnabled,
-            known: existing?.account.encryptionEnabled ?? reclaimed?.encryptionEnabled)
+        var known = existing?.account.encryptionEnabled ?? reclaimed?.encryptionEnabled
+        if let existing {
+            switch hasLostEncryption(existing) {
+            case true?: known = true
+            case false?: break
+            // It may have been seen encrypted, so "not encrypted" is not recorded either.
+            case nil: if account.encryptionEnabled == false { account.encryptionEnabled = nil }
+            }
+        }
+        account.encryptionEnabled = Self.encryptionEnabled(signedIn: account.encryptionEnabled, known: known)
         let stored = StoredAccount(
             id: id, account: account, status: .active, signedInAt: existing?.signedInAt ?? now,
             statusChange: AccountStatusChange(.signedIn, at: now))
@@ -1030,6 +1060,10 @@ public final class AccountManager: Sendable {
         case accepted
         /// The verdict stands: no token is stored, or the server turned it down again.
         case rejected
+        /// The server accepted the token, but the account's entry lost that the account is
+        /// encrypted (``AccountManager/hasLostEncryption(_:)``). Nothing was changed: only a new
+        /// sign-in confirms the encryption.
+        case encryptionUnconfirmed
         /// Nothing was learned (offline, the Keychain cannot be read, Access wants a
         /// login): worth another try later.
         case undecided
@@ -1066,13 +1100,19 @@ public final class AccountManager: Sendable {
         let check = OpenTodoClient(
             server: server, transport: transport, auth: ComposedAuth(providers), retryPolicy: .never,
             environment: environment)
+        var isEncryptionLost = false
         do {
             let me = try await check.me()
-            // Token validity alone cannot resume an ordinary repository after a
-            // server-side encryption change. Sign-in must reopen it sealed.
-            if me.encryptionEnabled == true, stored.account.encryptionEnabled != true { return .rejected }
             if let expected = stored.account.userID, let actual = me.user?.id, expected != actual { return .rejected }
             guard TokenScope(serverValue: me.auth?.scope ?? "").canSync else { return .rejected }
+            // An entry that lost the setting needs a new sign-in, whatever the server says now.
+            // The key can be read only while the device is unlocked, the token before that too:
+            // until the Keychain can say, the account is not made active.
+            guard let isLost = hasLostEncryption(stored) else { return .undecided }
+            isEncryptionLost = isLost
+            // Token validity alone cannot resume an ordinary repository after a
+            // server-side encryption change. Sign-in must reopen it sealed.
+            if !isLost, me.encryptionEnabled == true, stored.account.encryptionEnabled != true { return .rejected }
         } catch {
             let appError = LiveSignInService.appError(error)
             return AccountStatus(signInError: appError) == .tokenRejected ? .rejected : .undecided
@@ -1083,6 +1123,7 @@ public final class AccountManager: Sendable {
             guard state.withLock({ $0.list[account]?.status }) == .tokenRejected,
                 isInUse(token.value, by: auth, of: account)
             else { return .undecided }
+            if isEncryptionLost { return .encryptionUnconfirmed }
             setStatus(.active, of: account, because: .recheck)
             return .accepted
         }

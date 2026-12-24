@@ -20,6 +20,10 @@ import Synchronization
 ///   one names the date the Watch showed (``WatchCommand/shown``). It is for that occurrence only:
 ///   once the series stands on another date, the Repository refuses the completion
 ///   (`CommandError.occurrenceMoved`), and the Watch gets `rejected`.
+/// - **Another task with the same ID** (issue #81). A change can wait on the Watch while the server
+///   is restored, and another project's task can have the ID by then. The rows of such a task are
+///   marked (``TodaySnapshot/setNamesakes(_:)``), and a change goes to ``Port/perform`` with the
+///   mark of its row. One made on the other task's row is refused, and the Watch gets `rejected`.
 /// - **Acks.** `received` once the Repository stored the command (never before); then
 ///   `synced` only when ``Port/progress`` reports the server's confirmation, or `failed`
 ///   / `rejected`. Acks go through the queued channel and, when reachable, also as an
@@ -45,8 +49,9 @@ import Synchronization
 public actor PhoneWatchBridge {
     /// What the bridge needs from the iPhone's Repository.
     public struct Port: Sendable {
-        /// `Repository.perform(_:)`.
-        public var perform: @Sendable (Command) async throws -> CommandID
+        /// `Repository.perform(_:)` for a change made on that row of the Watch: it throws when
+        /// another task has the ID now (`LiveRepository.performFromWatch(_:for:)`, issue #81).
+        public var perform: @Sendable (Command, ShownTask) async throws -> CommandID
         /// How far a performed command got, or `nil` when the repository cannot tell.
         /// The Watch then stays at "Sent to iPhone": the bridge never reports "Synced"
         /// without the server's confirmation.
@@ -62,27 +67,34 @@ public actor PhoneWatchBridge {
         /// Watch's day turns at midnight. A changed day start restarts the Repository's
         /// Today stream, so a snapshot with the new value follows.
         public var dayStartMinutes: @Sendable () -> Int?
+        /// Those of the tasks that a server restore took out of sight (issue #81,
+        /// `LiveRepository.tasksHiddenByRestore(among:)`). The bridge keeps rows that the Watch
+        /// completed today itself, so it has to ask; the lists follow the Repository.
+        public var hiddenByRestore: @Sendable (Set<TaskID>) async -> Set<TaskID>
 
         public init(
-            perform: @escaping @Sendable (Command) async throws -> CommandID,
+            perform: @escaping @Sendable (Command, ShownTask) async throws -> CommandID,
             progress: @escaping @Sendable (_ command: CommandID, _ task: TaskID) async -> CommandProgress?,
             isRepeating: @escaping @Sendable (TaskID) async throws -> Bool = { _ in false },
-            dayStartMinutes: @escaping @Sendable () -> Int? = { nil }
+            dayStartMinutes: @escaping @Sendable () -> Int? = { nil },
+            hiddenByRestore: @escaping @Sendable (Set<TaskID>) async -> Set<TaskID> = { _ in [] }
         ) {
             self.perform = perform
             self.progress = progress
             self.isRepeating = isRepeating
             self.dayStartMinutes = dayStartMinutes
+            self.hiddenByRestore = hiddenByRestore
         }
 
         /// A port on a repository with a per-command sync state (issue #75): `progress` is
         /// ``CommandProgress/init(_:)`` of `commandSyncState`, and `nil` when that read
         /// fails.
         public init(
-            perform: @escaping @Sendable (Command) async throws -> CommandID,
+            perform: @escaping @Sendable (Command, ShownTask) async throws -> CommandID,
             commandSyncState: @escaping @Sendable (CommandID) async throws -> CommandSyncState,
             isRepeating: @escaping @Sendable (TaskID) async throws -> Bool = { _ in false },
-            dayStartMinutes: @escaping @Sendable () -> Int? = { nil }
+            dayStartMinutes: @escaping @Sendable () -> Int? = { nil },
+            hiddenByRestore: @escaping @Sendable (Set<TaskID>) async -> Set<TaskID> = { _ in [] }
         ) {
             self.init(
                 perform: perform,
@@ -91,7 +103,8 @@ public actor PhoneWatchBridge {
                     return CommandProgress(state)
                 },
                 isRepeating: isRepeating,
-                dayStartMinutes: dayStartMinutes)
+                dayStartMinutes: dayStartMinutes,
+                hiddenByRestore: hiddenByRestore)
         }
     }
 
@@ -430,7 +443,8 @@ public actor PhoneWatchBridge {
                 id: watchCommand.id, task: TaskItem(draft: draft, id: taskID, createdAt: watchCommand.issuedAt))
         }
         do {
-            _ = try await port.perform(command)
+            // The row's task: reopening an occurrence is about its record.
+            _ = try await port.perform(command, ShownTask(watchCommand.taskID, namesake: watchCommand.namesake))
             return .stored
         } catch let refusal as WatchCommandRefusal {
             return .refused(reason: refusal.reason)
@@ -477,6 +491,7 @@ public actor PhoneWatchBridge {
             guard var item = current else { return }
             item.isCompleted = true
             item.completedAt = command.issuedAt
+            item.namesake = command.namesake
             completedFromWatch[command.taskID] = item
         case .uncomplete:
             completedFromWatch[command.taskID] = nil
@@ -497,6 +512,7 @@ public actor PhoneWatchBridge {
             guard !places.isEmpty, command.concerns(item) else { return }
             item.isCompleted = true
             item.completedAt = command.issuedAt
+            item.namesake = command.namesake
             completedInLists[id] = WatchListRow(item: item, places: places)
             awaitChange(.leaves(task), of: id)
         case .uncomplete:
@@ -527,8 +543,24 @@ public actor PhoneWatchBridge {
                 guard let progress = await port.progress(entry.trackedID, entry.taskID) else { continue }
                 apply(progress, to: entry.commandID)
             }
+            await dropHiddenByRestore()
         } while refreshAgain
         isRefreshing = false
+    }
+
+    /// Rows completed on the Watch today whose task a server restore took out of sight (issue
+    /// #81): nothing else would take them off before the day ends. The next snapshot is without
+    /// them. The Watch shows its last one until it gets that.
+    private func dropHiddenByRestore() async {
+        let kept = Set(completedFromWatch.keys).union(completedInLists.keys)
+        guard !kept.isEmpty, !isClosed else { return }
+        let hidden = await port.hiddenByRestore(kept)
+        guard !hidden.isEmpty, !isClosed else { return }
+        for id in hidden {
+            completedFromWatch[id] = nil
+            completedInLists[id] = nil
+        }
+        schedulePublish()
     }
 
     private func apply(_ progress: CommandProgress, to id: CommandID) {
@@ -752,6 +784,7 @@ public actor PhoneWatchBridge {
         completedInLists = completedInLists.filter { isToday($1.item) }
         snapshot.setLists(
             listSource.map { WatchLists(source: $0, today: today, completed: Array(completedInLists.values)) })
+        if case let .ahead(ahead) = latest { snapshot.setNamesakes(ahead.namesakes) }
         return snapshot
     }
 

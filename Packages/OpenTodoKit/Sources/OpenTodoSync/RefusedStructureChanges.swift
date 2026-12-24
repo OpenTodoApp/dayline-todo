@@ -51,7 +51,7 @@ package enum RefusedStructureChanges {
         return (try? JSONDecoder().decode([Record].self, from: data)) ?? []
     }
 
-    private static func write(_ records: [Record], in tx: any LocalStoreTransaction) throws {
+    static func write(_ records: [Record], in tx: any LocalStoreTransaction) throws {
         let data: Data? = try records.isEmpty ? nil : JSONEncoder().encode(records)
         try tx.setSyncMetadata(data, for: key)
     }

@@ -282,6 +282,102 @@ public protocol Repository: Sendable {
     /// original again after that move was undone. `nil` otherwise. The task detail follows
     /// it instead of showing the task as gone. The default implementation returns `nil`.
     func replacement(of id: TaskID) async -> TaskID?
+    /// What is kept aside on this device under `id` with a project of the account's own, because
+    /// a restored server doesn't confirm that it still is (issue #81): one key for each time.
+    /// Empty for none. The task is then not shown, and ``task(_:)`` either finds none or another
+    /// project's task with the same ID. The key goes when the project comes back.
+    ///
+    /// Also a key of the owner, for a task of somebody else's project that a restore gave another one.
+    /// Nothing is kept aside for it, and it stays for good (``OpenedTask/isBesideWithheld``). Throws
+    /// when it can't be told. The default implementation returns none.
+    func withheldKeys(of id: TaskID) async throws -> Set<String>
+    /// The task under `id` for a screen that opens it (``OpenedTask``, issue #81). Throws when it
+    /// can't be told whose it is.
+    func openedTask(_ id: TaskID) async throws -> OpenedTask
+    /// ``perform(_:)`` for a change made on the screen that has `opened` open: of that task, of its
+    /// subtasks, comments and reminders. Decided in the transaction that writes (issue #81).
+    /// - Returns: The command's ID, or `nil` when the ID stands for another task by now, or the
+    ///   change would go into another project than the user chose. Nothing was written then.
+    /// - Throws: Also ``CommandError/taskNotFound(_:)`` for a new subtask whose parent is gone.
+    func perform(_ command: Command, on opened: OpenedTask) async throws -> CommandID?
+    /// The same for ``actOnOccurrence(_:)``. After `nil` nothing was sent.
+    func actOnOccurrence(_ action: OccurrenceAction, on opened: OpenedTask) async throws -> CommandID?
+    /// The same for ``discardRejectedChanges(of:)``: `false` when nothing was discarded.
+    func discardRejectedChanges(on opened: OpenedTask) async throws -> Bool
+    /// The same for ``appendToNote(_:text:appendID:)``, which then throws
+    /// ``NoteAppendError/notFound``.
+    func appendToNote(on opened: OpenedTask, text: String, appendID: String) async throws
+    /// Yields right away, and again whenever ``undosOutOfReach(among:)`` and
+    /// ``isKeptAway(tasks:projects:since:)`` may answer differently: a server restore keeps something
+    /// aside or lets it back in, an access ended, or a project has another owner since a restore
+    /// (issue #81). Dismissing
+    /// ``restoreAccessNotice()`` changes nothing here. The default implementation never yields.
+    func undoReachChanges() -> AsyncStream<Void>
+    /// Those of `steps`, IDs for ``undo(_:)``, that are refused now because they are about
+    /// something this account can't reach any more, that a restore keeps aside, or that was in a
+    /// project which another owner has since a restore (issue #81).
+    /// Nothing may name them then. A step made since in another project with the same ID is not
+    /// one of them. Throws when it can't be told. The default implementation returns none.
+    func undosOutOfReach(among steps: Set<CommandID>) async throws -> Set<CommandID>
+    /// Whether a restore keeps one of these tasks or projects out of the account (issue #81),
+    /// also when another one has its ID now, or another owner has it since `mark`: for a change made
+    /// at `mark` that was never stored and must not be made any more. Throws when it can't be told.
+    /// The default implementation returns `false`.
+    func isKeptAway(tasks: Set<TaskID>, projects: Set<ProjectID>, since mark: RestoreMark) async throws -> Bool
+    /// ``perform(_:)`` for a change that was never stored and is tried again (Retry). What
+    /// ``isKeptAway(tasks:projects:since:)`` answers is decided once more in the transaction that
+    /// writes: a sync can apply a restore after that answer (issue #81). The default
+    /// implementation performs it.
+    /// - Parameters:
+    ///   - mark: of the time when the user made the change, or of an earlier one.
+    ///   - opened: For a change made on the screen that had this task open, with its own mark as
+    ///     `mark`: the ID has to stand for it still, as for ``perform(_:on:)``.
+    /// - Returns: The command's ID, or `nil` when a restore keeps aside what `command` is about,
+    ///   also when another task or project has its ID now, or another owner has it since `mark`.
+    ///   Nothing was written then.
+    func performUnlessKeptAway(
+        _ command: Command, since mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID?
+    /// The same for ``actOnOccurrence(_:)``. After `nil` nothing was sent.
+    func actOnOccurrenceUnlessKeptAway(
+        _ action: OccurrenceAction, since mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID?
+    /// What a server restore keeps aside now, and which projects have another owner since one (issue
+    /// #81), for a form to remember with the project its user chooses, and for a change that failed.
+    /// ``undoReachChanges()`` says when it may be another one. The default implementation returns one
+    /// of an unknown time.
+    func restoreMark() async throws -> RestoreMark
+    /// Creates `task` like ``perform(_:)``, in the project the user chose at `mark`. A restore can
+    /// have kept that project aside or taken it away since then, and another owner's can have its ID;
+    /// this is decided in the transaction that writes (issue #81). The default implementation
+    /// performs it.
+    /// - Parameter isKnown: Whether this device has had the project since it was chosen. When it is
+    ///   missing in that transaction, it is gone: the access to it ended, or it was deleted for good.
+    ///   Any other missing project can be one that is not synced yet, and takes the task.
+    /// - Throws: ``CommandError/unsupported(_:_:)`` with `readOnlyProject` for a project that is kept
+    ///   aside, gone or another owner's since. Nothing was written then.
+    func create(
+        _ task: TaskItem, id: CommandID, chosenAt mark: RestoreMark, isKnown: Bool
+    ) async throws -> CommandID
+    /// The tasks that have the ID of an earlier one since a restore (``TaskNamesake``, issue #81), by ID:
+    /// what the Watch, the widgets and notifications need to say later which of the two a change
+    /// is about. Yields right away and again after every change. The default implementation
+    /// yields none, once.
+    func namesakes() -> AsyncStream<[TaskID: TaskNamesake]>
+    /// Whether the ID of `shown` now stands for another task than its row did: a restore came
+    /// between. Throws when it can't be told. The default implementation returns `false`.
+    func isAnother(_ shown: ShownTask) async throws -> Bool
+    /// Performs a completion or reopening made outside the app on the row `shown`: on the Watch, in
+    /// a widget or on a notification. It can have waited while the server was restored, so
+    /// ``isAnother(_:)`` is decided in the transaction that writes, also for the task of `command`
+    /// when that is another one that changes along, such as a subtask (issue #81).
+    /// - Parameter revision: as for ``performCompletion(_:ifUnchangedSince:)``; `nil` for any.
+    /// - Returns: `false` when the task was completed or reopened since `revision`.
+    /// - Throws: ``CommandError/taskNotFound(_:)`` when the row showed another task: the one it
+    ///   showed is not in the account any more. What ``perform(_:)`` throws, too.
+    func perform(
+        _ command: Command, for shown: ShownTask, ifUnchangedSince revision: CompletionRevision?
+    ) async throws -> Bool
     /// Open tasks assigned to the signed-in account (``TaskItem/assigneeID``, ``Team/me``),
     /// across projects, with or without a project, however they are planned (deferred and
     /// Someday ones included), in list order; never completed or deleted ones, tasks of a
@@ -654,6 +750,56 @@ extension Repository {
 
     /// No replacements: for a repository that copies no tasks.
     public func replacement(of id: TaskID) async -> TaskID? { nil }
+
+    /// Nothing kept aside: for a repository whose server is never restored.
+    public func withheldKeys(of id: TaskID) async throws -> Set<String> { [] }
+
+    /// Never: for a repository whose server is never restored.
+    public func undoReachChanges() -> AsyncStream<Void> { AsyncStream { $0.finish() } }
+    public func undosOutOfReach(among steps: Set<CommandID>) async throws -> Set<CommandID> { [] }
+    public func isKeptAway(
+        tasks: Set<TaskID>, projects: Set<ProjectID>, since mark: RestoreMark
+    ) async throws -> Bool { false }
+    public func performUnlessKeptAway(
+        _ command: Command, since mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID? {
+        guard let opened else { return try await perform(command) }
+        return try await perform(command, on: opened)
+    }
+    public func performUnlessKeptAway(_ command: Command, since mark: RestoreMark) async throws -> CommandID? {
+        try await performUnlessKeptAway(command, since: mark, on: nil)
+    }
+    public func actOnOccurrenceUnlessKeptAway(
+        _ action: OccurrenceAction, since mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID? {
+        guard let opened else { return try await actOnOccurrence(action) }
+        return try await actOnOccurrence(action, on: opened)
+    }
+    public func actOnOccurrenceUnlessKeptAway(
+        _ action: OccurrenceAction, since mark: RestoreMark
+    ) async throws -> CommandID? {
+        try await actOnOccurrenceUnlessKeptAway(action, since: mark, on: nil)
+    }
+    public func restoreMark() async throws -> RestoreMark { RestoreMark() }
+    public func create(
+        _ task: TaskItem, id: CommandID, chosenAt mark: RestoreMark, isKnown: Bool
+    ) async throws -> CommandID {
+        try await perform(.create(id: id, task: task))
+    }
+    public func namesakes() -> AsyncStream<[TaskID: TaskNamesake]> {
+        AsyncStream { continuation in
+            continuation.yield([:])
+            continuation.finish()
+        }
+    }
+    public func isAnother(_ shown: ShownTask) async throws -> Bool { false }
+    public func perform(
+        _ command: Command, for shown: ShownTask, ifUnchangedSince revision: CompletionRevision?
+    ) async throws -> Bool {
+        if let revision { return try await performCompletion(command, ifUnchangedSince: revision) }
+        try await perform(command)
+        return true
+    }
 
     /// No team data, once: for a repository that does not know it.
     public func team() -> AsyncStream<Team> {

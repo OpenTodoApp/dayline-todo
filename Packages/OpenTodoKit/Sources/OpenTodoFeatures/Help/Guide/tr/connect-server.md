@@ -47,6 +47,11 @@ Görev eklemek için “Yeni Görev”i, ardından sunucuyu ve çalışma alanı
 
 ## Çıkış yapın
 
-Bir hesabı kaldırmak için sunucusuna geçin ve bekleyen değişikliklerin eşzamanlanmasını bekleyin. Ardından **Ayarlar** › **Hesap ve Sunucu** altında **Çıkış Yap…**’ı seçin. Birden fazla sunucunuz varsa önce oradaki listede açık olan sunucuyu seçin. Yalnızca bu hesap ve bu aygıttaki kopyası kaldırılır. Görevleriniz sunucuda kalır, diğer sunucularınız bağlı kalır. Gönderilmemiş değişiklikler varsa Dayline önce sizi uyarır.
+Bir hesabı kaldırmak için sunucusuna geçin ve bekleyen değişikliklerin eşzamanlanmasını bekleyin. Ardından **Ayarlar** › **Hesap ve Sunucu** altında **Çıkış Yap…**’ı seçin. Birden fazla sunucunuz varsa önce oradaki listede açık olan sunucuyu seçin. Yalnızca bu hesap ve bu aygıttaki kopyası kaldırılır. Sunucuda zaten bulunanlar orada kalır, diğer sunucularınız bağlı kalır. Gönderilmemiş değişiklikler varsa Dayline önce sizi uyarır.
+
+> [!IMPORTANT]
+> Çıkış yaptığınızda yalnızca bu aygıtta bulunan projeler de silinir. Sunucu geri yüklendikten sonra Dayline, size ait olan ve paylaştığınız bir projenin hâlâ size ait olduğunu doğrulayamayabilir. Bu durumda iletiyi kapatsanız bile projeyi, içinde hiçbir şey göndermeden veya silmeden bu aygıtta tutar. Bekleyen değişiklik olmasa bile bu kopya tek kopya olabilir. [Eşzamanlama sorunlarını giderin](fix-sync.md) makalesine bakın.
+
+Bağlı sunucular arasında geçiş yaptığınızda her kopya bu aygıtta kalır. Ancak başka bir hesabın belirteciyle yeniden giriş yapıp geçişi onaylarsanız o hesap mevcut hesabın yerini alır. Dayline bu durumda önceki hesabın kopyasını, çıkış yaptığınızda olduğu gibi siler.
 
 Giriş yapamıyor musunuz? [Giriş sorunlarını giderin](fix-sign-in.md) makalesine bakın.

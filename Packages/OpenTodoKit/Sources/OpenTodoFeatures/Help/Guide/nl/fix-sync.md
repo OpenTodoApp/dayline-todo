@@ -1,4 +1,4 @@
-<!-- keywords: synchroniseert niet, synchronisatieprobleem, vastgelopen, ontbrekende taken, geweigerde wijziging, fout, opnieuw proberen, oude gegevens, mislukt, niet-gesynchroniseerde wijzigingen, wijzigingen weggooien, server hersteld, back-up, gedeeld project weg -->
+<!-- keywords: synchroniseert niet, synchronisatieprobleem, vastgelopen, ontbrekende taken, geweigerde wijziging, fout, opnieuw proberen, oude gegevens, mislukt, niet-gesynchroniseerde wijzigingen, wijzigingen weggooien, server hersteld, back-up, gedeeld project weg, beschermd project -->
 
 # Los synchronisatieproblemen op
 
@@ -54,11 +54,15 @@ Dayline gooit al deze wijzigingen weg of geen enkele. Is er iets aan veranderd s
 
 In het overzicht kun je niets versturen of goedkeuren, en Dayline keurt nooit namens jou een wijziging goed. Is een wijziging in een gedeeld project niet meer goedgekeurd, kopieer die dan, gooi die weg en voer die opnieuw in. Dayline vraagt het je voordat het de wijziging deelt.
 
-## Gedeelde projecten zijn weg nadat de server is hersteld
+## Gedeelde projecten nadat de server is hersteld
 
 Wanneer een server vanaf een back-up wordt hersteld, kan je account de toegang verliezen tot projecten die anderen met je hebben gedeeld. Dayline verwijdert die projecten dan van dit apparaat. Boven je lijsten staat het bericht: **Gedeelde projecten zijn van dit apparaat verwijderd.**
 
 Het bericht noemt de projecten niet. Heb je ze nog nodig, vraag dan de eigenaar van het project of van je server om toegang. **Sluit** verbergt alleen het bericht en brengt de projecten niet terug. Zodra je weer toegang hebt, verschijnen ze na de volgende synchronisatie. Verlies je de toegang om een andere reden, dan verdwijnen de projecten zonder dit bericht.
+
+Voor projecten die van jou waren en die je hebt gedeeld, is het anders. Kan Dayline na het herstel niet bevestigen dat een project nog van jou is, dan staat er: **Gedeelde projecten blijven beschermd op dit apparaat.** Dayline bewaart het project op dit apparaat zonder er iets van te versturen of te verwijderen, ook nadat je **Sluit** hebt gekozen. Je kunt het niet zelf opnieuw naar de server sturen. Bevestigt de server dat het project van jou is, dan verschijnt er geen bericht.
+
+Als beide het geval zijn, staat er: **Sommige gedeelde projecten blijven beschermd op dit apparaat, andere zijn verwijderd.** Log niet uit en verwijder de app niet zolang een project beschermd is. Je zou de kopie op dit apparaat kwijtraken.
 
 ## Een taak ontbreekt op één apparaat
 

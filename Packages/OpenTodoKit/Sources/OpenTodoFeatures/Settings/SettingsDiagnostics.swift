@@ -58,7 +58,8 @@ public struct SettingsDiagnostics: Sendable {
 
     public var app: AppInfo
     public var account: SignedInAccount?
-    public var accountStatus: AccountStatus?
+    /// Why the account needs a new sign-in, if it does.
+    public var accountStatus: SignInAgainReason?
     public var status: RepositoryStatus?
     /// Diagnostics of recent sync runs (``LiveRepository/diagnostics()``), oldest first.
     public var syncDiagnostics: [SyncDiagnostic]
@@ -80,7 +81,7 @@ public struct SettingsDiagnostics: Sendable {
     public init(
         app: AppInfo,
         account: SignedInAccount?,
-        accountStatus: AccountStatus? = nil,
+        accountStatus: SignInAgainReason? = nil,
         status: RepositoryStatus?,
         syncDiagnostics: [SyncDiagnostic] = [],
         rejectedChanges: [RejectedChange] = [],
@@ -114,7 +115,7 @@ public struct SettingsDiagnostics: Sendable {
         if let account {
             lines.append("Server version: \(account.serverVersion.map { Self.code($0, as: .version) } ?? "unknown")")
             lines.append("Connection: \(account.connectionMode.rawValue)")
-            lines.append("Account: \((accountStatus ?? .active).rawValue)")
+            lines.append("Account: \(accountStatus?.rawValue ?? AccountStatus.active.rawValue)")
         } else {
             lines.append("Account: not signed in")
         }

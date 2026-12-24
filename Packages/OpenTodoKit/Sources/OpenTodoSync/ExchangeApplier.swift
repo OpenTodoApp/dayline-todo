@@ -9,10 +9,18 @@ struct ExchangePlan: Sendable {
     /// The outbox ops in `request.ops`, in the same order.
     var sent: [PendingOp]
     var cursor: Int64
+    /// Where the store was. The answer says what follows there and nowhere else.
+    var position: UnfiledTasks.Position
+    /// The answer the store had last (``SyncMetadata/lastAnswer``).
+    var lastAnswer: UUID?
     var unsendable: [SyncDiagnostic]
     /// Values skipped while deriving rows of kinds this version added (``ExchangeApplier/catchUpRows(in:)``).
     var caughtUp: [SyncDiagnostic] = []
     var guardedDeletion = false
+    /// Some of its moves were never sent before (``UnsentMoves``).
+    var hasUnsentMoves = false
+    /// The request is empty although changes wait: it only asks for the server's generation.
+    var isProbe = false
 
     /// A response only identifies rejected operations. Check all available evidence before
     /// treating the remaining sent IDs as acknowledged, including when a proxy replays a
@@ -27,6 +35,26 @@ struct ExchangePlan: Sendable {
         return response.rejected.allSatisfy { remaining.remove(OpID($0.id)) != nil }
     }
 
+    /// Why the answer to this request must not be stored any more (``SyncEngine``, "An overtaken
+    /// answer").
+    enum Overtaken: Hashable, Sendable {
+        /// The store is somewhere else in the log.
+        case moved
+        /// The store is at the same place, but another answer was stored there, and the two list other
+        /// shared projects. Nothing says which of them is newer.
+        case relisted
+    }
+
+    /// Ask in the transaction that would store the answer. Answers that crossed without a difference
+    /// between their lists don't disturb each other.
+    func overtaken(by response: SyncResponse, in tx: any LocalStoreTransaction) throws -> Overtaken? {
+        guard try position == .current(in: tx) else { return .moved }
+        guard let memberships = response.memberships, try SyncMetadata.read(tx).lastAnswer != lastAnswer,
+            try TeamDirectory.memberships(memberships) != TeamDirectory.read(tx)
+        else { return nil }
+        return .relisted
+    }
+
     /// The features every request names (docs/sync.md v1.15.0, "Exchange"; docs/
     /// build-a-client.md, "Send the right features"): `clock_skew` (refused instead of
     /// clamped, then restamped), `invalid_ops` (one bad op refused alone), `backfill_ack`
@@ -37,19 +65,29 @@ struct ExchangePlan: Sendable {
     /// cannot be sent as failed, and marks the batch as sent (no longer cancellable by
     /// undo) before it leaves (docs/build-a-client.md, "Retry without losing or
     /// duplicating": "Remove an entry only after the answer is in").
+    ///
+    /// - Parameter isFirst: no answer of this run named the server's generation yet, and the
+    ///   transport does not check the access to shared projects by itself. The request
+    ///   is then empty when the account has shared projects: one with changes could reach a server
+    ///   that was just restored, and that puts an item it doesn't know into the account of whoever
+    ///   sends it first (docs/shared-project-restore-warning.md).
+    /// - Parameter isSubmitted: the transport submits the request before it leaves (``UnsentMoves``).
     static func prepare(
         in tx: any LocalStoreTransaction, opLimit: Int, byteLimit: Int, timeZone: TimeZone, now: Date,
-        pullOnly: Bool = false, pulled: Bool = false
+        pullOnly: Bool = false, pulled: Bool = false, isFirst: Bool = false, isSubmitted: Bool = false
     ) throws -> ExchangePlan {
         let caughtUp = try ExchangeApplier.catchUpRows(in: tx)
         let checkpoint = try tx.syncCheckpoint()
+        let position = try UnfiledTasks.Position.current(in: tx)
         let metadata = try SyncMetadata.read(tx)
         var unsendable: [SyncDiagnostic] = []
         var batch: [PendingOp] = []
         var wire: [SyncOp] = []
+        let closed = try closedEntities(in: tx)
         // Issue #81: deletions that were checked after the last pull go before everything else.
         #if canImport(CryptoKit)
-        let deletions = try GuardedDeletions.plan(in: tx, now: now, pullOnly: pullOnly, pulled: pulled)
+        let deletions = try GuardedDeletions.plan(
+            in: tx, now: now, pullOnly: pullOnly, pulled: pulled, excluding: closed)
         // Copies of a shared move that can be neither sent nor reviewed hold nothing else back.
         let isolated = try RevokedMoveCopies.isolate(in: tx)
         #else
@@ -57,8 +95,13 @@ struct ExchangePlan: Sendable {
         let isolated: Set<EntityRef> = []
         #endif
         var checked = deletions.ready
-        let held = try heldEntities(in: tx).union(deletions.waiting).union(isolated)
-        while !pullOnly && wire.isEmpty {
+        let held = try heldEntities(in: tx).union(closed).union(deletions.waiting).union(isolated)
+        let mustProbe = try !pullOnly && isFirst && RestoredProjects.needsGenerationFirst(metadata, in: tx)
+        let isEmpty = pullOnly || mustProbe
+        let isProbe =
+            try mustProbe
+            && !OutboxBatchPlanner.nextBatch(in: tx, limit: 1, byteLimit: .max, excluding: held).isEmpty
+        while !isEmpty && wire.isEmpty {
             if checked.isEmpty {
                 batch = try OutboxBatchPlanner.nextBatch(in: tx, limit: opLimit, byteLimit: byteLimit, excluding: held)
             } else {
@@ -83,6 +126,12 @@ struct ExchangePlan: Sendable {
             }
         }
         try tx.markOpsSent(batch.map(\.id))
+        #if canImport(CryptoKit)
+        let unsent = try UnsentMoves.plan(batch, isSubmitted: isSubmitted, in: tx)
+        #else
+        let unsent: Set<OpID> = []
+        #endif
+        try UnfiledTasks.noteMoves(batch.filter { !unsent.contains($0.id) }, in: tx)
         var features = features
         if !metadata.firstCopyComplete { features.append("latest_docs") }
         let offset = timeZone.secondsFromGMT(for: now) / 60
@@ -90,28 +139,53 @@ struct ExchangePlan: Sendable {
             device: checkpoint.deviceID, cursor: checkpoint.cursor, ops: wire, features: features,
             backfillAck: metadata.backfillAck, tzOffset: min(840, max(-840, offset)))
         return ExchangePlan(
-            request: request, sent: batch, cursor: checkpoint.cursor, unsendable: unsendable, caughtUp: caughtUp,
-            guardedDeletion: !deletions.ready.isEmpty)
+            request: request, sent: batch, cursor: checkpoint.cursor, position: position,
+            lastAnswer: metadata.lastAnswer, unsendable: unsendable, caughtUp: caughtUp,
+            guardedDeletion: !deletions.ready.isEmpty, hasUnsentMoves: !unsent.isEmpty, isProbe: isProbe)
     }
 
     /// Entities with an op that waits for a release (``HeldOps``); their later ops wait too.
-    static func heldEntities(in tx: any LocalStoreTransaction) throws -> Set<EntityRef> {
+    private static func heldEntities(in tx: any LocalStoreTransaction) throws -> Set<EntityRef> {
         Set(try HeldOps.current(in: tx).map(\.entity))
+    }
+
+    /// Entities whose changes no request may carry, however they were queued (issue #81):
+    /// everything in, or on its way into,
+    /// - a project whose ownership a server restore left open (``RestoredProjects``), also while the
+    ///   server lists it as the account's own but it is not back yet;
+    /// - what is protected since a restore (``RestoreProtection``), by its ID. The store has
+    ///   nothing else of it, so an old Undo step for one field doesn't show where it belongs;
+    /// - what has no known place since a restore cut a pull off (``UnplacedItems``).
+    ///
+    /// The changes stay in the outbox. They are sent once the protection ends.
+    static func closedEntities(in tx: any LocalStoreTransaction) throws -> Set<EntityRef> {
+        let listed = try SyncMetadata.read(tx).sharedProjects ?? []
+        let restored = try RestoredProjects.read(tx)
+        let open = restored.unsendable(listed: listed).union(restored.awaitingReturn)
+        let protected = try RestoreProtection.protectedEntities(in: tx)
+        let unplaced = try UnplacedItems.read(tx)
+        // The protection can last for good, but the outbox is empty most of the time.
+        guard !open.isEmpty || !protected.isEmpty || !unplaced.protected.isEmpty,
+            try !tx.pendingOps(.all, limit: 1).isEmpty
+        else { return [] }
+        return try ProjectContents(of: open, including: protected, in: tx).affected.union(unplaced.held(in: tx))
     }
 
     /// `true` when a request planned now would carry ops. Deletions that still wait for a
     /// complete pull (``GuardedDeletions``) don't count, and neither does what is left out with
-    /// the copies of a shared move (``RevokedMoveCopies``).
+    /// the copies of a shared move (``RevokedMoveCopies``) or after a restore
+    /// (``closedEntities(in:)``).
     static func hasOpsToSend(in tx: any LocalStoreTransaction) throws -> Bool {
+        let closed = try closedEntities(in: tx)
         #if canImport(CryptoKit)
-        let deletions = try GuardedDeletions.state(in: tx)
+        let deletions = try GuardedDeletions.state(in: tx, excluding: closed)
         let isolated = try RevokedMoveCopies.isolate(in: tx)
         #else
         let deletions: (isReady: Bool, waiting: Set<EntityRef>) = (false, [])
         let isolated: Set<EntityRef> = []
         #endif
         if deletions.isReady { return true }
-        let held = try heldEntities(in: tx).union(deletions.waiting).union(isolated)
+        let held = try heldEntities(in: tx).union(closed).union(deletions.waiting).union(isolated)
         return try !OutboxBatchPlanner.nextBatch(in: tx, limit: 1, byteLimit: .max, excluding: held).isEmpty
     }
 }
@@ -129,6 +203,10 @@ struct ExchangeResult: Sendable {
     var pulled = 0
     var refused: [OpRejection] = []
     var diagnostics: [SyncDiagnostic] = []
+    /// Projects were withheld with this answer (``RestoredProjects``).
+    var withheld = false
+    /// It brought withheld projects back, or stored anchors (``ProjectAnchors``).
+    var settledOwnership = false
     /// Changes others made that may be worth a notification (issue #159, ``TeamSignals``).
     var signals: [TeamSignal] = []
 }
@@ -139,14 +217,30 @@ struct ExchangeResult: Sendable {
 /// "on success delete those outbox rows, apply the returned ops with the winner rule,
 /// store the new cursor"; architecture.md, "Data flow").
 enum ExchangeApplier {
+    /// Only for an answer that was not overtaken (``ExchangePlan/overtaken(by:in:)``).
+    ///
+    /// - Parameters:
+    ///   - proven: projects proven to be the account's own since the answer before this one
+    ///     (``ProjectOwnership``). They count only if this answer names the same generation.
+    ///   - anchors: read since the answer before this one, stored on the same condition.
     static func apply(
-        _ response: SyncResponse, sent: [PendingOp], receivedAt: Date, in tx: any LocalStoreTransaction
+        _ response: SyncResponse, sent: [PendingOp], receivedAt: Date, proven: ProvenProjects? = nil,
+        anchors: ProjectAnchors? = nil, in tx: any LocalStoreTransaction
     ) throws -> ExchangeResult {
         var result = ExchangeResult()
         let checkpoint = try tx.syncCheckpoint()
+        let position = try UnfiledTasks.Position.current(in: tx)
         var metadata = try SyncMetadata.read(tx)
+        metadata.lastAnswer = UUID()
         let storedAccess = try RestoreAccessGuard.read(tx)
         var access = storedAccess
+        let storedRestored = try RestoredProjects.read(tx)
+        var restored = storedRestored
+        let storedUnplaced = try UnplacedItems.read(tx)
+        var unplaced = storedUnplaced
+        let hiddenBefore = try storedUnplaced.hidden(in: tx)
+        let storedShares = try FormerShares.read(tx)
+        var shares = storedShares
         let answer = Classification(response, sent: sent)
         result.acknowledged = answer.acknowledged.count
         result.refused = answer.final
@@ -154,8 +248,8 @@ enum ExchangeApplier {
         // "The only stale-cursor case is a changed generation" (docs/sync.md, "Log generation").
         let generation = response.generation.isEmpty ? nil : response.generation
         let isRestored = generation != nil && checkpoint.generation != nil && generation != checkpoint.generation
-        // Read before this answer's memberships replace it (``EncryptedRestoreReplay``).
-        let earlierDirectory = try isRestored ? TeamDirectory.read(tx) : []
+        // Read before this answer's memberships replace it (``EncryptedRestoreReplay``, ``FormerShares``).
+        let storedDirectory = try tx.syncMetadata(TeamDirectory.key)
 
         // The workspace directory (issue #196): replaced by every answer that lists it.
         if let workspaces = response.workspaces {
@@ -173,22 +267,49 @@ enum ExchangeApplier {
         // Re-emit every stored field with its stored clock, keep the outbox, cursor 0, pull
         // from zero (Log generation). An encrypted account leaves out what it cannot send.
         if let generation, isRestored {
+            let unfiled = try UnfiledTasks.proven(in: tx)
+            let earlierDirectory = TeamDirectory.decode(storedDirectory)
             let reemitted = try tx.resetForNewGeneration(generation, now: receivedAt)
             try tx.acknowledgeOps(answer.acknowledged)
             try settleRefusals(answer, in: tx)
             try EncryptedRestoreReplay.withhold(
                 reemitted, known: metadata.sharedProjects, directory: earlierDirectory,
-                answered: response.memberships, in: tx)
-            // Which projects the pull from zero may remove because of the restore (issue #81).
-            try RestoreAccessLoss.expect(known: metadata.sharedProjects, answered: response.memberships, in: tx)
+                answered: response.memberships, unfiled: unfiled, in: tx)
+            // The account's own projects that are missing are kept aside before anything of them is
+            // sent again; which others the pull from zero may remove is noted (issue #81).
+            let decision = restored.restart(
+                known: metadata.sharedProjects, directory: earlierDirectory,
+                anchors: try ProjectAnchors.read(tx).flatMap { $0.generation == checkpoint.generation ? $0 : nil },
+                account: try tx.syncMetadata(StoreScopeEvidence.accountUserIDKey)
+                    .flatMap { String(data: $0, encoding: .utf8) },
+                memberships: response.memberships)
+            try ProjectAnchors.restart(generation, confirmed: decision.confirmed, in: tx)
             access.restart()
-            let touched = try access.placed(answer.touched(), purged: [], hasMore: true, in: tx)
+            let kept = try keepAside(
+                decision.withhold, before: storedAccess, placements: [:], at: receivedAt, restored: &restored,
+                access: &access, in: tx)
+            // An item of any of them can be here without its project: the restore cut a pull off.
+            let hidden = try unplaced.restart(
+                isShared: hasSharedProjects(metadata, restored: storedRestored, access: storedAccess),
+                reemitted: reemitted, in: tx)
+            metadata.sharedProjects?.subtract(decision.withhold)
+            try RestoreAccessLoss.expect(
+                known: restored.awaitingRemoval, withheld: decision.withhold, answered: response.memberships, in: tx)
+            let touched = try access.placed(
+                answer.touched().union(kept.detached.keys), purged: [], hasMore: true, in: tx
+            ).subtracting(hidden)
             try access.write(replacing: storedAccess, in: tx)
+            try restored.write(replacing: storedRestored, in: tx)
+            try unplaced.write(replacing: storedUnplaced, in: tx)
+            shares.restart()
+            try shares.write(replacing: storedShares, in: tx)
             metadata.backfillAck = 0
             metadata.firstCopyComplete = false
             try metadata.write(tx)
+            try UnfiledTasks.restart(keeping: unfiled, in: tx)
             try adjustClock(serverTime: response.serverTime, receivedAt: receivedAt, restamping: answer, in: tx)
-            result.diagnostics = try materialize(touched, purged: [], refusedFields: answer.refusedFields, in: tx)
+            result.diagnostics = try materialize(
+                touched, purged: kept.entities, refusedFields: answer.refusedFields, detached: kept.detached, in: tx)
             #if canImport(CryptoKit)
             try GuardedDeletions.settle(sent: sent, complete: false, restored: true, at: receivedAt, in: tx)
             #endif
@@ -206,18 +327,60 @@ enum ExchangeApplier {
         // wrote, so they neither prove access nor make the project whole
         // (docs/shared-project-restore-warning.md, "When the account owns the project").
         var purged = response.purged.map { EntityRef(kind: EntityKind(rawValue: $0.entity), id: $0.entityId) }
-        var purgedProjects = Set(purged.filter { $0.kind == .project }.map(\.id))
+        let deletedProjects = Set(purged.filter { $0.kind == .project }.map(\.id))
+        var purgedProjects = deletedProjects
+        // The server deleted these for good, whatever else is open about them.
+        var lost = deletedProjects.intersection(storedRestored.awaitingRemoval)
+        // But no marker deletes a project of the account's own that a restore left unconfirmed.
+        let unconfirmed = try unconfirmedProjects(
+            hitBy: Set(purged), hasMemberships: response.memberships != nil, restored: restored, in: tx)
+        restored.withhold(unconfirmed)
+        restored.didPurge(deletedProjects)
+        metadata.sharedProjects?.subtract(unconfirmed)
+        let listedBefore = metadata.sharedProjects ?? []
         var left: Set<String> = []
+        var decision = RestoredProjects.Decision()
+        var replaced: Set<String> = []
         if let memberships = response.memberships {
             let listed = Set(memberships.compactMap(\.projectId))
-            left = (metadata.sharedProjects ?? []).subtracting(listed)
+            let isCurrent = proven?.generation == generation && generation == checkpoint.generation
+            // Of a project that was guarded all the time nothing is here yet, although it was listed.
+            let shown = listedBefore.filter { storedAccess.projects[$0] == nil }
+            decision = restored.settle(
+                memberships, known: shown, proven: isCurrent ? proven?.projects ?? [] : [],
+                isComplete: !response.hasMore)
+            // A withheld project stays guarded until it is back. Only another one with its ID is let in.
+            let hidden = restored.hiddenWhileListed.union(restored.awaitingReturn)
+            left = listedBefore.subtracting(listed)
+            // Before the last restore the ID stood for another project. Now the account's own one is
+            // listed, so what the store has of the other one goes, before anything is brought back.
+            left.formUnion(shown.intersection(listed).intersection(hidden))
+            left.subtract(decision.withhold)
+            // Somebody else's under another owner is another project too, let in from the next page on.
+            left.formUnion(decision.replaced)
+            replaced = decision.replaced.subtracting(hidden)
+            lost.formUnion(decision.lost.union(decision.replaced))
             for project in left {
                 purged.append(EntityRef(kind: .project, id: project))
                 purgedProjects.insert(project)
             }
             metadata.sharedProjects = listed
-            access.judge(listed: listed, left: left)
+            access.judge(listed: listed.subtracting(hidden), left: left)
+            for (project, entry) in restored.withheld where hidden.contains(project) || !listed.contains(project) {
+                // The guard forgot the project's items when another one was let in under its ID. One that
+                // the server has somewhere else by now is not of the project any more.
+                let forgotten: Set<EntityRef> =
+                    try storedAccess.projects[project] == nil
+                    ? WithheldProjects.entities(entry.parts, in: tx).filter { try tx.fieldRegisters(of: $0).isEmpty }
+                    : []
+                access.withhold(project, contents: forgotten)
+            }
         }
+        // Not all of `purgedProjects`: one that is the account's own again can be among them, because
+        // the copy of another one that had its ID goes. The memberships say which ones have left.
+        try ProjectAnchors.review(
+            response.memberships, purged: deletedProjects, confirmed: decision.confirmed, in: tx)
+        decision.withhold.formUnion(unconfirmed)
         let received = response.ops.map { op in
             ReceivedOp(
                 id: OpID(op.id), entity: EntityRef(kind: EntityKind(rawValue: op.entity), id: op.entityId),
@@ -231,6 +394,18 @@ enum ExchangeApplier {
         // removed project again. Refused ops place nothing.
         let accepted = answer.acknowledged.compactMap { answer.sentByID[$0] }
         let placements = RestoreAccessGuard.placements(accepted: accepted, received: received)
+        if let memberships = response.memberships {
+            try review(
+                &shares, listed: RestoredProjects.entries(memberships), left: left, before: storedRestored,
+                hidden: restored.hiddenWhileListed.union(restored.awaitingReturn), directory: storedDirectory,
+                placements: placements, generation: generation, in: tx)
+        }
+        let joined = try withheldProjects(
+            joinedBy: placements, touching: Set(purged).union(received.map(\.entity)), restored: restored,
+            before: storedAccess, access: access, in: tx)
+        var kept = try keepAside(
+            decision.withhold.union(joined), separate: decision.separate, before: storedAccess,
+            placements: placements, at: receivedAt, restored: &restored, access: &access, in: tx)
         let members = try tasks(inProjects: purgedProjects, placements: placements, in: tx)
         purged += members
         // "Purging a task purges its comments" (docs/sync.md, "Comments"), here also for the
@@ -245,6 +420,25 @@ enum ExchangeApplier {
         purged += try access.removals(
             pulled: response.ops, received: received, left: left, placements: placements, in: tx
         ).subtracting(purged).sorted()
+        // Nothing of these projects was sent since the restore. What only this device has of them
+        // goes too, or it would be sent now, into this account (issue #81).
+        for project in lost.sorted() {
+            let contents = try ProjectContents(of: [project], placements: placements, in: tx)
+            // Reminders are the account's own, whatever they are on.
+            let gone = contents.entities.filter { $0.kind != .reminder }
+            access.remember(gone, of: project)
+            purged += gone.subtracting(purged).sorted()
+            try tx.removePendingOps(contents.strays.map(\.id))
+            for op in contents.strays { kept.detached[op.entity, default: []].insert(op.field) }
+        }
+        // Another project that had the ID of a withheld one ended. Whatever the server had of it
+        // goes, sections and notes too, or it would mix with the account's own later.
+        for project in purgedProjects.sorted() where restored.withheld[project] != nil {
+            let contents = try ProjectContents(of: [project], placements: placements, in: tx).entities
+            let gone = try contents.filter { try $0.kind != .reminder && !tx.fieldRegisters(of: $0).isEmpty }
+            access.remember(gone, of: project)
+            purged += gone.subtracting(purged).sorted()
+        }
         let purgedSet = Set(purged)
         #if canImport(CryptoKit)
         try GuardedDeletions.beforePurge(purgedSet, at: receivedAt, in: tx)
@@ -254,27 +448,51 @@ enum ExchangeApplier {
         // one-time notice (issue #299).
         try PurgedUnsentChanges.record(purged: purged, members: members, accepted: accepted, in: tx)
 
-        // A stale answer (another request on the same store got further) never moves the
-        // cursor back; its ops are a subset of what is applied, and LWW is idempotent.
+        try unplaced.note(
+            received, isShared: hasSharedProjects(metadata, restored: restored, access: access),
+            hasMore: response.hasMore, in: tx)
+
+        // The server's cursor never moves the stored one back; LWW is idempotent.
         try tx.applyServerChanges(
             ServerChanges(
                 acknowledged: answer.acknowledged, rejected: [], ops: received, purged: purged,
                 cursor: max(checkpoint.cursor, response.cursor), generation: generation, syncedAt: receivedAt))
-        try settleRefusals(answer, in: tx)
+        try settleRefusals(answer, returned: Set(restored.personal.keys), in: tx)
 
-        var touched = answer.touched()
+        let released = try bringBack(
+            decision.release, listed: Set((response.memberships ?? []).compactMap(\.projectId)), at: receivedAt,
+            restored: &restored, access: &access, in: tx)
+        let returned = Set(released.touched.filter { $0.kind == .task }.map(\.id))
+        for project in released.projects { shares.release(project, tasks: returned) }
+        // The pages before this one were applied without a project that is back, or into one that
+        // is aside or gone now while the server lists another under its ID, or without that other one
+        // because its ID was listed as the account's own: the pull starts over.
+        let startsOver =
+            !released.projects.isEmpty || !replaced.isEmpty
+            || !decision.separate.isDisjoint(with: decision.withhold.union(listedBefore))
+        let hasMore = response.hasMore || startsOver
+        // An account that encrypts sends no shared field again.
+        let isEncrypted = try tx.syncMetadata(EncryptedRestoreReplay.encryptionMarkerKey) != nil
+        let placed = try unplaced.settle(
+            received, isComplete: !response.hasMore, requeue: !isEncrypted, hidden: hiddenBefore, at: receivedAt,
+            in: tx
+        ) { access.projects[$0] == nil && restored.withheld[$0] == nil }
+        var touched = answer.touched().union(kept.detached.keys).union(placed)
         touched.formUnion(received.map(\.entity))
-        touched = try access.placed(touched, purged: purgedSet, hasMore: response.hasMore, in: tx)
-        result.diagnostics = try materialize(touched, purged: purgedSet, refusedFields: answer.refusedFields, in: tx)
+        touched = try access.placed(touched, purged: purgedSet, hasMore: hasMore, in: tx)
+        touched = touched.subtracting(kept.entities).union(released.touched).subtracting(try unplaced.hidden(in: tx))
+        result.diagnostics = try materialize(
+            touched, purged: purgedSet.subtracting(released.touched), refusedFields: answer.refusedFields,
+            detached: kept.detached, in: tx)
         #if canImport(CryptoKit)
         // Issue #81: what this answer brought can be a reason not to delete a moved task.
-        try GuardedDeletions.settle(sent: sent, complete: !response.hasMore, at: receivedAt, in: tx)
+        try GuardedDeletions.settle(sent: sent, complete: !hasMore, at: receivedAt, in: tx)
         #endif
         // Issue #26: what the user entered for an item that just left the account goes too.
         try RefusedStructureChanges.changes(in: tx)
-        try ConcurrentNoteEdits.settle(noteEdits, purged: purgedSet, complete: !response.hasMore, in: tx)
-        // Shared projects that a server restore took get a one-time warning (issue #81).
-        try RestoreAccessLoss.settle(response, in: tx)
+        try ConcurrentNoteEdits.settle(noteEdits, purged: purgedSet, complete: !hasMore, in: tx)
+        // Shared projects that a server restore took get a one-time notice (issue #81).
+        try RestoreAccessLoss.settle(response, withheld: decision.withhold, released: released.projects, in: tx)
 
         // Issue #159: who created which task, and what others changed. Not from a first
         // copy or a new member's catch-up pages: those replay history, not news. Nothing is
@@ -291,16 +509,240 @@ enum ExchangeApplier {
         result.restamped = answer.clockSkew.count
 
         if let backfill = response.backfillSeq { metadata.backfillAck = backfill }
-        if !response.hasMore {
+        if !hasMore {
             metadata.firstCopyComplete = true
             access.completePull()
         }
+        if startsOver { try startOver(&metadata, in: tx) }
+        for project in replaced { access.release(project) }
         try metadata.write(tx)
+        // Tasks without a project need a log that was read whole (issue #81).
+        let needsStart = try UnfiledTasks.note(
+            received, of: response, refused: answer.final.compactMap { answer.sentByID[$0.opID] },
+            purged: purgedSet, from: position, isRestart: startsOver, in: tx)
+        if needsStart {
+            try startOver(&metadata, in: tx)
+            try metadata.write(tx)
+        }
         try access.write(replacing: storedAccess, in: tx)
+        try restored.write(replacing: storedRestored, in: tx)
+        try unplaced.write(replacing: storedUnplaced, in: tx)
+        try shares.write(replacing: storedShares, in: tx)
+        if response.memberships != nil { try dropClosedRepeats(in: tx) }
+        if let anchors, anchors.generation == generation, generation == checkpoint.generation {
+            try anchors.store(in: tx)
+            result.settledOwnership = true
+        }
+        if !released.projects.isEmpty { result.settledOwnership = true }
 
-        result.hasMore = response.hasMore
+        result.withheld = !decision.withhold.isEmpty
+        result.hasMore = hasMore || needsStart
         if !answer.rateLimited.isEmpty { result.temporary = .rateLimited(retryAfter: nil) }
         return result
+    }
+
+    /// The next request pulls from zero.
+    private static func startOver(_ metadata: inout SyncMetadata, in tx: any LocalStoreTransaction) throws {
+        var checkpoint = try tx.syncCheckpoint()
+        checkpoint.cursor = 0
+        try tx.setSyncCheckpoint(checkpoint)
+        metadata.backfillAck = 0
+        metadata.firstCopyComplete = false
+    }
+
+    /// Whether an answer takes something away: a purge marker, or a shared project it no longer
+    /// lists. Which tasks go with a project depends on changes the server may have taken already
+    /// without an answer that arrived. Only the answer to a request with these changes says so.
+    /// Projects a restore left undecided don't count: nothing of them was sent since.
+    static func takesAway(_ response: SyncResponse, in tx: any LocalStoreTransaction) throws -> Bool {
+        guard response.purged.isEmpty else { return true }
+        guard let memberships = response.memberships else { return false }
+        let known = try SyncMetadata.read(tx).sharedProjects ?? []
+        return try !known.subtracting(memberships.compactMap(\.projectId))
+            .isSubset(of: RestoredProjects.read(tx).undecided.keys)
+    }
+
+    /// Whether an item that names no project yet can belong to somebody else's: the account has
+    /// shared projects, or had some before a restore.
+    private static func hasSharedProjects(
+        _ metadata: SyncMetadata, restored: RestoredProjects, access: RestoreAccessGuard
+    ) -> Bool {
+        metadata.sharedProjects?.isEmpty == false || restored != RestoredProjects() || !access.projects.isEmpty
+    }
+
+    // MARK: - Projects of somebody else that may come back under another owner
+
+    /// Notes which tasks go with a project of somebody else, and marks those that another owner's
+    /// project has the IDs of (``FormerShares``). Call it before anything of the answer is applied
+    /// or removed.
+    ///
+    /// - Parameters:
+    ///   - left: the projects whose copy goes with this answer.
+    ///   - before: what was undecided before this answer.
+    ///   - hidden: projects that stay out of sight although they are listed.
+    ///   - directory: the stored team directory from before this answer.
+    private static func review(
+        _ shares: inout FormerShares, listed: [String: SyncResponse.Membership], left: Set<String>,
+        before: RestoredProjects, hidden: Set<String>, directory: Data?, placements: [EntityRef: FieldRegister],
+        generation: String?, in tx: any LocalStoreTransaction
+    ) throws {
+        // One that stays, though nobody can tell whether it is the same, is a new one for its tasks.
+        let unclear = before.undecided.filter { project, entry in
+            entry.former == nil && listed[project] != nil && !entry.isSame(project, as: listed[project])
+        }
+        let gone = left.union(unclear.keys)
+        if !gone.isEmpty {
+            let owners = Dictionary(
+                TeamDirectory.decode(directory).map { ($0.projectID.rawValue, $0.ownerID?.rawValue) },
+                uniquingKeysWith: { first, _ in first })
+            for project in gone {
+                let undecided = before.undecided[project]
+                let contents = try ProjectContents(of: [project], placements: placements, in: tx).entities
+                shares.leave(
+                    project,
+                    FormerShares.Share(
+                        owner: undecided.map(\.owner) ?? FormerShares.owner(owners[project] ?? nil, of: project),
+                        tasks: Set(contents.filter { $0.kind == .task }.map(\.id)), isRestored: undecided != nil))
+            }
+        }
+        for (project, membership) in listed where !hidden.contains(project) {
+            shares.enter(project, as: membership, generation: generation)
+        }
+    }
+
+    // MARK: - Projects a restore left without a confirmed owner
+
+    /// The account's own projects that purge `markers` are about before the restored server said
+    /// whose they are. While it lists no memberships, a marker for anything in a project counts:
+    /// the project is kept whole or not at all.
+    private static func unconfirmedProjects(
+        hitBy markers: Set<EntityRef>, hasMemberships: Bool, restored: RestoredProjects,
+        in tx: any LocalStoreTransaction
+    ) throws -> Set<String> {
+        guard !markers.isEmpty else { return [] }
+        return try restored.awaitingConfirmation.filter { project in
+            if markers.contains(EntityRef(kind: .project, id: project)) { return true }
+            guard !hasMemberships else { return false }
+            return try !ProjectContents(of: [project], in: tx).entities.isDisjoint(with: markers)
+        }
+    }
+
+    /// The withheld projects of which an answer would remove something that only this device has:
+    /// the guard drops an item with the changes that wait for it. They go aside with the project
+    /// instead. That is
+    /// - an item this device has, which the answer moves into the project;
+    /// - a change that waits for an item of the project, by its ID, when the answer brings something
+    ///   of that item or a purge marker for it (`touched`).
+    ///
+    /// - Parameter before: the guard before this answer. What the store has of a project that was
+    ///   not guarded then is another one's with the same ID, and never goes aside as the account's own.
+    private static func withheldProjects(
+        joinedBy placements: [EntityRef: FieldRegister], touching touched: Set<EntityRef>, restored: RestoredProjects,
+        before: RestoreAccessGuard, access: RestoreAccessGuard, in tx: any LocalStoreTransaction
+    ) throws -> Set<String> {
+        var projects: Set<String> = []
+        let guarded = Set(restored.withheld.keys.filter { before.projects[$0] != nil && access.projects[$0] != nil })
+        guard !guarded.isEmpty else { return projects }
+        for entity in placements.keys {
+            guard let project = try RestoreAccessGuard.project(of: entity, placements: placements, in: tx),
+                guarded.contains(project)
+            else { continue }
+            let isKnown =
+                try !tx.fieldRegisters(of: entity).isEmpty || !tx.pendingOps(.entity(entity), limit: 1).isEmpty
+            if isKnown { projects.insert(project) }
+        }
+        let waiting = Set(try tx.pendingOps(.all, limit: nil).map(\.entity))
+        guard !waiting.isEmpty else { return projects }
+        for project in guarded.subtracting(projects) {
+            var removed = departed(project, by: before)
+            removed.insert(EntityRef(kind: .project, id: project))
+            removed.formIntersection(touched)
+            // A marker for a task takes its comments too.
+            let tasks = Set(removed.filter { $0.kind == .task }.map(\.id))
+            removed.formUnion(try comments(ofTasks: tasks, pulled: [], in: tx))
+            if !removed.isDisjoint(with: waiting) { projects.insert(project) }
+        }
+        return projects
+    }
+
+    /// The items of `project` that left the store, as the guard remembers them.
+    private static func departed(_ project: String, by access: RestoreAccessGuard) -> Set<EntityRef> {
+        var entities: Set<EntityRef> = []
+        for (kind, ids) in access.projects[project] ?? [:] {
+            entities.formUnion(ids.map { EntityRef(kind: EntityKind(rawValue: kind), id: $0) })
+        }
+        return entities
+    }
+
+    /// Moves `projects` out of the store (``WithheldProjects``) and guards them, so that this
+    /// answer and later ones put nothing of them back.
+    ///
+    /// - Parameters:
+    ///   - separate: projects under whose ID the server lists another one now. What the store has
+    ///     for them goes aside likewise, but they are not guarded, and what this answer brings of
+    ///     them is no part of what is kept.
+    ///   - before: the guard before this answer. It alone knows which waiting changes are about an
+    ///     item of the project when they don't name one. Once the ID stands for another project
+    ///     they would be sent to that.
+    private static func keepAside(
+        _ projects: Set<String>, separate: Set<String> = [], before: RestoreAccessGuard,
+        placements: [EntityRef: FieldRegister], at now: Date, restored: inout RestoredProjects,
+        access: inout RestoreAccessGuard, in tx: any LocalStoreTransaction
+    ) throws -> WithheldProjects.Kept {
+        var all = WithheldProjects.Kept()
+        for project in projects.union(separate).sorted() {
+            let isSeparate = separate.contains(project)
+            let kept = try WithheldProjects.keepAside(
+                project, departed: departed(project, by: before), placements: isSeparate ? [:] : placements,
+                at: now, in: tx)
+            restored.didKeepAside(project, part: kept.part, changes: kept.changes)
+            all.detached.merge(kept.detached) { $0.union($1) }
+            if isSeparate { continue }
+            access.withhold(project, contents: kept.entities)
+            all.entities.formUnion(kept.entities)
+        }
+        return all
+    }
+
+    /// Takes out of the outbox what a restore queued again although it names something protected
+    /// (``RestoreProtection``), such as the account's own reminder on a task of a lost project. It
+    /// is never sent (``ExchangePlan/closedEntities(in:)``) and would count as an unsent change for
+    /// good. It only repeats stored fields, which stay. The user's own changes stay queued.
+    private static func dropClosedRepeats(in tx: any LocalStoreTransaction) throws {
+        let protected = try RestoreProtection.protectedEntities(in: tx)
+        guard !protected.isEmpty else { return }
+        let queued = try tx.pendingOps(.all, limit: nil).filter { $0.commandID == nil && $0.status.isSendable }
+        guard !queued.isEmpty else { return }
+        let contents = try ProjectContents(of: [], including: protected, in: tx)
+        let strays = Set(contents.strays.map(\.id))
+        let repeats = try queued.filter { op in
+            guard contents.entities.contains(op.entity) || strays.contains(op.id) else { return false }
+            return try tx.fieldRegister(op.entity, field: op.field) == op.register
+        }
+        try tx.removePendingOps(repeats.map(\.id))
+    }
+
+    /// Puts `projects` back into the store. One whose content cannot be read stays withheld.
+    private static func bringBack(
+        _ projects: Set<String>, listed: Set<String>, at now: Date, restored: inout RestoredProjects,
+        access: inout RestoreAccessGuard, in tx: any LocalStoreTransaction
+    ) throws -> (projects: Set<String>, touched: Set<EntityRef>) {
+        var released: Set<String> = []
+        var touched: Set<EntityRef> = []
+        guard !projects.isEmpty else { return (released, touched) }
+        // An account that encrypts sends nothing again that it wrote in clear text.
+        let isEncrypted = try tx.syncMetadata(EncryptedRestoreReplay.encryptionMarkerKey) != nil
+        for project in projects.sorted() {
+            guard !isEncrypted || listed.contains(project), let keys = restored.withheld[project]?.parts,
+                let contents = try WithheldProjects.contents(keys, in: tx)
+            else { continue }
+            touched.formUnion(
+                try WithheldProjects.bringBack(contents, keys: keys, requeue: !isEncrypted, at: now, in: tx))
+            restored.didRelease(project, isListed: listed.contains(project))
+            access.release(project)
+            released.insert(project)
+        }
+        return (released, touched)
     }
 
     /// The answer, op by op (docs/build-a-client.md, "Classify what came back"): every
@@ -361,16 +803,27 @@ enum ExchangeApplier {
     /// the server's values. What the user entered for a project, section or label is kept
     /// first (``RefusedStructureChanges``, issue #26). `unknown_field` ops are kept as
     /// failed and offered again on Retry.
-    private static func settleRefusals(_ answer: Classification, in tx: any LocalStoreTransaction) throws {
+    ///
+    /// What the server refuses of a project that came back after a restore stays as rejected,
+    /// although nobody typed it: only this device has it now (a comment of a former member, for
+    /// example, or a task that landed in another account), so its refusal is not dropped.
+    ///
+    /// - Parameter returned: those projects.
+    private static func settleRefusals(
+        _ answer: Classification, returned: Set<String> = [], in tx: any LocalStoreTransaction
+    ) throws {
         try RefusedStructureChanges.record(
             answer.final.compactMap { refusal in
                 answer.sentByID[refusal.opID].map { (op: $0, reason: refusal.reason) }
             }, in: tx)
         try tx.markOpsRejected(answer.final)
         let structureKinds: Set<EntityKind> = [.project, .section, .label, "note"]
+        let isReplayRefused = answer.final.contains { answer.sentByID[$0.opID]?.commandID == nil }
+        let kept = try isReplayRefused ? ProjectContents(of: returned, in: tx).entities : []
         let reemitted = answer.final.map(\.opID).filter { id in
             guard let op = answer.sentByID[id] else { return false }
-            return op.commandID == nil || structureKinds.contains(op.entity.kind)
+            if op.commandID == nil { return !kept.contains(op.entity) }
+            return structureKinds.contains(op.entity.kind)
         }
         try tx.removePendingOps(reemitted)
         try tx.markOpsFailed(answer.unknownField, error: .contract())
@@ -457,9 +910,12 @@ enum ExchangeApplier {
     /// Re-derives the rows of touched tasks, projects, sections, labels, saved locations,
     /// reminders and comments (``RowMaterializer``). Saved locations and reminders stored before
     /// this version are derived by the store's migration v7, not by ``catchUpRows(in:)``.
+    ///
+    /// - Parameter detached: fields whose waiting change left the outbox without an answer. One
+    ///   the server has no value for is empty again.
     static func materialize(
         _ touched: Set<EntityRef>, purged: Set<EntityRef>, refusedFields: [EntityRef: Set<String>] = [:],
-        in tx: any LocalStoreTransaction
+        detached: [EntityRef: Set<String>] = [:], in tx: any LocalStoreTransaction
     ) throws -> [SyncDiagnostic] {
         var diagnostics: [SyncDiagnostic] = []
         for entity in touched.sorted() where !purged.contains(entity) {
@@ -474,6 +930,10 @@ enum ExchangeApplier {
                     winners[field] = FieldRegister(
                         entity: entity, field: field, value: Data("null".utf8), ts: 0, device: "")
                 }
+            }
+            for field in detached[entity] ?? [] where winners[field] == nil && !registers.isEmpty {
+                winners[field] = FieldRegister(
+                    entity: entity, field: field, value: Data("null".utf8), ts: 0, device: "")
             }
             switch entity.kind {
             case .task:
@@ -581,5 +1041,16 @@ enum ExchangeApplier {
             }
         }
         try tx.setSyncCheckpoint(checkpoint)
+    }
+}
+
+extension RestoredProjects {
+    /// The withheld projects that a listing as the account's own can still bring back, with the last
+    /// page of the pull. Until then such a project is as closed as an unlisted one.
+    ///
+    /// After a restore these are all withheld ones. The next answer says of which the server has
+    /// another project under the ID (``Withheld/isReplaced``).
+    fileprivate var awaitingReturn: Set<String> {
+        Set(withheld.filter { $0.value.isReplaced != true }.keys)
     }
 }

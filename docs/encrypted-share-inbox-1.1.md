@@ -61,7 +61,7 @@ With several servers, the share sheet also offers plain text destinations from `
 
 ### Saved before the encryption
 
-Shares and widget actions can wait as plain text when the app learns that the account is encrypted, in `queue/` and `completions/`. Usually the app has taken them in by then. They are left when it couldn't, for example because the account's database didn't open, a share was too long or its workspace was gone. From then on the app never takes them in by itself. Until 23 December 2026 they also kept the account open: switching and adding a server failed until the user signed out.
+Shares and widget actions can wait as plain text when the app learns that the account is encrypted, in `shares/` and `widget-changes/`. What an earlier build left in `queue/` and `completions/` moves there without being taken in ([Returning to 1.0](architecture.md#returning-to-10)). Usually the app has taken them in by then. They are left when it couldn't, for example because the account's database didn't open, a share was too long or its workspace was gone. From then on the app never takes them in by itself. Until 23 December 2026 they also kept the account open: switching and adding a server failed until the user signed out.
 
 - **Switching and adding a server** no longer wait for them (`AccountSession.hasWaitingExtensionSaves`). Each file names its account. No other account's intake takes it in or removes it, and an account that is encrypted is never written to while it is closed. An ordinary account still has to take in its saves first.
 - **While the account is unlocked**, its intake lists them (`ExtensionCommandIntake.earlierSaves`) and Settings → Account & Server shows them. Nothing is listed while the account is locked, not verified or paused. A lock or a switch clears the list, also in windows that are open.
@@ -101,7 +101,7 @@ Right before a write the app checks again that the account is open and unlocked,
 
 **Sign-out.** The question counts sealed shares without opening them. On confirmation, the app counts unsent changes and drafts again. If the total grew or became unreadable, it asks again. A question that warned about an unknown number still allows sign-out. The count cannot detect a change that replaces another one, or a background write after the recount.
 
-The app also checks extension saves again under the folder lock. An additional share requires a new question. After confirmation the app retires the account under the same lock, so no later share can land. Its shares, address and key are deleted.
+The app also checks extension saves again under the folder lock. An additional share requires a new question. After confirmation the app retires the account under the same lock, so no later share can land. Its shares, address and key are deleted. 1.0 doesn't know sealed shares. If someone signs an account out there, its sealed shares stay until 1.1 runs again. 1.1 deletes them once the account is no longer on its list.
 
 **Switching accounts.** Nothing an encrypted account has waiting blocks a switch. Only that account can open its sealed shares, and what was [saved before the encryption](#saved-before-the-encryption) waits for its return too. An ordinary account's saves in the plain queue have to be taken in first.
 

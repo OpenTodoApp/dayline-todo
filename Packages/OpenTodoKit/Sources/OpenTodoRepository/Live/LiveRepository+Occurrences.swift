@@ -32,6 +32,9 @@ struct OccurrenceStep: Sendable {
 
     var kind: Kind
     var isUndone = false
+    /// What was in reach before the action was sent. Its undo and redo keep it
+    /// (``UndoProtection``).
+    var scope = UndoScope()
 }
 
 /// What an occurrence action changed, read from the registers before it was sent, so
@@ -139,12 +142,21 @@ extension LiveRepository {
     ///   series has unsent changes; whatever the request throws.
     @discardableResult
     public func actOnOccurrence(_ action: OccurrenceAction) async throws -> CommandID {
+        try await actOnOccurrence(action, redoing: nil)
+    }
+
+    /// - Parameters:
+    ///   - scope: of the action that a redo sends again; `nil` for a new one.
+    ///   - protection: of an action that is tried again (``actOnOccurrenceUnlessKeptAway(_:since:on:)``).
+    func actOnOccurrence(
+        _ action: OccurrenceAction, redoing scope: UndoScope?, retrying protection: UndoProtection? = nil
+    ) async throws -> CommandID {
         try await performOnce(action.id) {
             let taken = try takeOccurrence(
                 CompletingOccurrence(taskID: action.seriesID, date: action.date), for: action.id)
             return { repository in
                 defer { if let taken { repository.completingOccurrences[taken] = nil } }
-                return try await repository.actOnOccurrenceNow(action)
+                return try await repository.actOnOccurrenceNow(action, redoing: scope, retrying: protection)
             }
         }
     }
@@ -152,11 +164,43 @@ extension LiveRepository {
     /// The run of ``actOnOccurrence(_:)`` and of a completion of a series
     /// (``perform(_:)``), whose ID is reserved: the step is recorded once the server
     /// answered.
-    func actOnOccurrenceNow(_ action: OccurrenceAction) async throws -> Bool {
+    func actOnOccurrenceNow(
+        _ action: OccurrenceAction, redoing earlier: UndoScope? = nil, retrying protection: UndoProtection? = nil
+    ) async throws -> Bool {
         guard let occurrences else { throw CommandError.unsupported(action.seriesID, .recurringCompletion) }
-        let (sent, undo) = try await send(action, through: occurrences)
-        occurrenceSteps[action.id] = OccurrenceStep(kind: .action(sent, undo))
+        if let earlier {
+            // Before a repair of the series is written or the user is asked.
+            let protection = UndoProtection(series: action.seriesID, scope: earlier)
+            try await store.read { try protection.check(beforeRequest: true, in: $0) }
+        }
+        // Read before the request: after a restore meanwhile the step counts as older.
+        let scope =
+            if let earlier { earlier } else {
+                try await occurrenceScope(of: action.seriesID, retrying: protection)
+            }
+        do {
+            let (sent, undo) = try await send(action, through: occurrences, scope: scope, checking: protection)
+            occurrenceSteps[action.id] = OccurrenceStep(kind: .action(sent, undo), scope: scope)
+        } catch let refusal as UndoProtection.Refusal where earlier == nil {
+            // Retry is dropped only for what a restore keeps aside.
+            if protection != nil,
+                try await isKeptAway(tasks: [action.seriesID], projects: [], since: RestoreMark(scope.mark))
+            {
+                throw refusal
+            }
+            throw CommandError.taskNotFound(action.seriesID)
+        }
         return true
+    }
+
+    private func occurrenceScope(
+        of series: TaskID, retrying protection: UndoProtection? = nil
+    ) async throws -> UndoScope {
+        try await store.read { tx in
+            // Together: a restore applied after this shows in the scope.
+            try protection?.check(in: tx)
+            return try UndoScope(items: [.task(series)], places: [], in: tx)
+        }
     }
 
     /// The occurrence action that a `complete` of an open series stands for, or `nil` for
@@ -242,8 +286,8 @@ extension LiveRepository {
         case let .action(action, undo):
             occurrenceSteps[id]?.isUndone = true
             do {
-                let undoID = try await writeUndo(undo, of: id)
-                occurrenceSteps[undoID] = OccurrenceStep(kind: .undo(action))
+                let undoID = try await writeUndo(undo, of: id, scope: step.scope)
+                occurrenceSteps[undoID] = OccurrenceStep(kind: .undo(action), scope: step.scope)
                 await syncEngine.trigger(.localChange)
                 return undoID
             } catch {
@@ -257,7 +301,8 @@ extension LiveRepository {
                 // A redo that got no answer before is the same request, so it is looked up first
                 // (``settled(_:)``) instead of being sent again under a new ID.
                 let unanswered = occurrenceAttempts.values.first { $0.action == action.withID($0.action.id) }
-                return try await actOnOccurrence(unanswered?.action ?? action.withID(.generate()))
+                return try await actOnOccurrence(
+                    unanswered?.action ?? action.withID(.generate()), redoing: step.scope)
             } catch {
                 occurrenceSteps[id]?.isUndone = false
                 throw error
@@ -287,13 +332,19 @@ extension LiveRepository {
     /// Persist the exact REST operation before sending it. A retry first pulls and looks
     /// for the original completion, and never resolves a different occurrence date.
     ///
-    /// - Parameter namesOccurrence: the Watch said which date it showed. A series standing on a
-    ///   recorded date then is not completed for the free date its repair moves it to: the date
-    ///   shown is done already, and the user never saw the other (issue #10).
+    /// - Parameters:
+    ///   - shown: the row on the Watch (``performFromWatch(_:for:)``).
+    ///   - namesOccurrence: the Watch said which date it showed. A series standing on a
+    ///     recorded date then is not completed for the free date its repair moves it to: the date
+    ///     shown is done already, and the user never saw the other (issue #10).
+    /// - Throws: ``UndoProtection/Refusal`` when the row showed another task.
     func performWatchOccurrence(
-        _ requested: OccurrenceAction, retrying saved: OccurrenceAttempt? = nil, namesOccurrence: Bool = false
+        _ requested: OccurrenceAction, for shown: ShownTask, retrying saved: OccurrenceAttempt? = nil,
+        namesOccurrence: Bool = false
     ) async throws {
         guard let occurrences else { throw CommandError.unsupported(requested.seriesID, .recurringCompletion) }
+        let protection = UndoProtection(series: requested.seriesID, for: shown)
+        let scope = try await occurrenceScope(of: requested.seriesID, retrying: protection)
         let attempt: OccurrenceAttempt
         if let saved {
             attempt = saved
@@ -328,6 +379,16 @@ extension LiveRepository {
                 else { throw WatchCommandRefusal(reason: "occurrence_unverified") }
             }
             try await syncEngine.requireCheckedConnection()
+            // The request goes past the outbox, so nothing else holds it back.
+            try await store.read { tx in
+                try protection.check(in: tx)
+                do {
+                    try UndoProtection(series: action.seriesID, scope: scope).check(beforeRequest: true, in: tx)
+                } catch is UndoProtection.Refusal {
+                    // Whose project it is, is still open after a restore. The Watch asks again.
+                    throw AppError.offline
+                }
+            }
             do {
                 answer = try await occurrences.actOnWatchOccurrence(action)
             } catch let refusal as OpenTodoRefusal {
@@ -350,7 +411,7 @@ extension LiveRepository {
         let undo = OccurrenceUndo(
             seriesID: action.seriesID, series: before.series, answer: answer,
             recordBefore: answer.id == action.seriesID ? nil : before.records[answer.id])
-        occurrenceSteps[action.id] = OccurrenceStep(kind: .action(action, undo))
+        occurrenceSteps[action.id] = OccurrenceStep(kind: .action(action, undo), scope: scope)
     }
 
     private func watchCompletionEvidence(_ attempt: OccurrenceAttempt) async throws -> OccurrenceAnswer? {
@@ -373,9 +434,13 @@ extension LiveRepository {
     /// moved to) and returns the action sent with what its undo needs. A Retry after a
     /// request without an answer looks first whether that request was applied
     /// (``settled(_:)``).
-    private func send(_ requested: OccurrenceAction, through occurrences: any OccurrenceTransport) async throws
-        -> (OccurrenceAction, OccurrenceUndo)
-    {
+    ///
+    /// - Throws: ``UndoProtection/Refusal`` when a restore took the series out of reach while the
+    ///   request was prepared.
+    private func send(
+        _ requested: OccurrenceAction, through occurrences: any OccurrenceTransport, scope: UndoScope,
+        checking earlier: UndoProtection?
+    ) async throws -> (OccurrenceAction, OccurrenceUndo) {
         if let attempt = occurrenceAttempts[requested.id], let applied = try await settled(attempt) {
             return try await finish(attempt.action, answer: applied, before: attempt.before)
         }
@@ -388,6 +453,13 @@ extension LiveRepository {
         let before = try await snapshot(of: action.seriesID)
         let answer: OccurrenceAnswer
         try await syncEngine.requireCheckedConnection()
+        // The request goes past the outbox, so nothing else holds it back.
+        let protection = UndoProtection(series: action.seriesID, scope: scope)
+        try await store.read {
+            try protection.check(beforeRequest: true, in: $0)
+            // The project can also have come back while the request was prepared.
+            try earlier?.check(in: $0)
+        }
         do {
             #if canImport(CryptoKit)
             if let approval {
@@ -680,7 +752,10 @@ extension LiveRepository {
 
     // MARK: - Undo
 
-    private func writeUndo(_ undo: OccurrenceUndo, of id: CommandID) async throws -> CommandID {
+    private func writeUndo(_ undo: OccurrenceUndo, of id: CommandID, scope: UndoScope) async throws -> CommandID {
+        let protection = UndoProtection(series: undo.seriesID, record: undo.recordID, scope: scope)
+        // Without the series there is nothing a sync could still bring.
+        try await store.read { try protection.check(in: $0) }
         if !(try await isPulled(undo)) {
             let outcome = try await syncEngine.syncForOccurrence()
             if !(try await isPulled(undo)) {
@@ -689,7 +764,7 @@ extension LiveRepository {
             }
         }
         #if canImport(CryptoKit)
-        if let undoID = try await undoSharedOccurrence(undo) {
+        if let undoID = try await undoSharedOccurrence(undo, protection: protection) {
             sharedOccurrences[id]?.fillsRecord = false
             return undoID
         }
@@ -698,6 +773,7 @@ extension LiveRepository {
         let now = clock.now()
         let calendar = calendar
         try await store.write { tx in
+            try protection.check(in: tx)
             let ops = try EncryptedOccurrences.undoOps(
                 Self.undoOps(undo, now: now, calendar: calendar, in: tx), of: undo.seriesID, in: tx)
             try Self.applyUndo(ops, as: undoID, now: now, in: tx)

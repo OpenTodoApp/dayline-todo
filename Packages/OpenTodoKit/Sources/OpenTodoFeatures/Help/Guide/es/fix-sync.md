@@ -1,4 +1,4 @@
-<!-- keywords: no sincroniza, problema de sincronización, atascado, tareas que faltan, cambio rechazado, error, reintentar, datos antiguos, fallido, cambios sin sincronizar, descartar cambios, servidor restaurado, copia de seguridad, proyecto compartido desaparecido -->
+<!-- keywords: no sincroniza, problema de sincronización, atascado, tareas que faltan, cambio rechazado, error, reintentar, datos antiguos, fallido, cambios sin sincronizar, descartar cambios, servidor restaurado, copia de seguridad, proyecto compartido desaparecido, proyecto protegido -->
 
 # Soluciona problemas de sincronización
 
@@ -54,11 +54,15 @@ Dayline descarta todos estos cambios o ninguno. Si algo ha cambiado en ellos des
 
 Desde la revisión no puedes enviar ni aprobar nada, y Dayline nunca aprueba un cambio por ti. Si un cambio en un proyecto compartido ya no está aprobado, cópialo, descártalo y vuelve a introducirlo. Dayline te pregunta antes de compartirlo.
 
-## Faltan proyectos compartidos tras restaurar el servidor
+## Proyectos compartidos tras restaurar el servidor
 
 Cuando un servidor se restaura desde una copia de seguridad, tu cuenta puede perder el acceso a proyectos que otras personas compartieron contigo. Dayline elimina entonces esos proyectos de este dispositivo. Encima de tus listas aparece el mensaje: **Se han eliminado proyectos compartidos de este dispositivo.**
 
 El mensaje no indica qué proyectos son. Si aún los necesitas, pide acceso al propietario del proyecto o al de tu servidor. **Descartar** solo oculta el mensaje y no recupera los proyectos. Cuando vuelvas a tener acceso, aparecerán tras la siguiente sincronización. Si pierdes el acceso por otro motivo, los proyectos desaparecen sin este mensaje.
+
+Con los proyectos que eran tuyos y compartiste es distinto. Si, tras la restauración, Dayline no puede confirmar que un proyecto siga siendo tuyo, el mensaje dice: **Hay proyectos compartidos protegidos en este dispositivo.** Dayline conserva el proyecto en este dispositivo sin enviar ni eliminar nada de él, incluso después de elegir **Descartar**. No puedes volver a enviarlo al servidor por tu cuenta. Si el servidor confirma que el proyecto es tuyo, no aparece ningún mensaje.
+
+Si ocurren ambas cosas, el mensaje dice: **Algunos proyectos compartidos siguen protegidos en este dispositivo y otros se han eliminado.** No cierres sesión ni elimines la app mientras haya un proyecto protegido. Perderías la copia de este dispositivo.
 
 ## Falta una tarea en un dispositivo
 

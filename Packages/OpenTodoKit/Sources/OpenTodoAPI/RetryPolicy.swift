@@ -6,9 +6,10 @@ import OpenTodoModel
 ///
 /// Rules (server-contract.md, "Retry rules" and section 7):
 /// - Only requests that are safe to repeat are retried: idempotent methods (`GET`, `HEAD`,
-///   `PUT`, `DELETE`), or a `POST` that carries an `Idempotency-Key` or client-generated op
-///   IDs (``RetryPolicy/isSafeToRetry(method:hasIdempotencyKey:)``). `PATCH` is never
-///   replayed automatically.
+///   `PUT`, `DELETE`), or a `POST` that carries an `Idempotency-Key`
+///   (``RetryPolicy/isSafeToRetry(method:hasIdempotencyKey:)``) or is a sync without ops.
+///   `PATCH` and a sync with ops are never replayed automatically
+///   (``OpenTodoClient/sync(_:)``).
 /// - Retried: `tunnelUnavailable`, `timeout`, `server` (5xx) and `rateLimited`. Everything
 ///   else needs a user action or a different request, and `offline` waits for the network
 ///   path instead of a timer (the caller's job).

@@ -52,11 +52,13 @@ public struct DueReminder: Hashable, Sendable {
     /// Whether the user chose the time it fires at (issue #44,
     /// ``ReminderSelection/hasChosenTime(_:of:)``).
     public var hasChosenTime: Bool
+    /// ``ReminderSnapshot/namesakes`` of the task.
+    public var namesake: String?
 
     public init(
         reminderID: ReminderID, taskID: TaskID, fireAt: Date, taskTitle: String?, canComplete: Bool = true,
         canMoveToTomorrow: Bool = false, due: Due? = nil, project: ReminderNotificationProject? = nil,
-        hasChosenTime: Bool = false
+        hasChosenTime: Bool = false, namesake: String? = nil
     ) {
         self.reminderID = reminderID
         self.taskID = taskID
@@ -67,6 +69,7 @@ public struct DueReminder: Hashable, Sendable {
         self.due = due
         self.project = project
         self.hasChosenTime = hasChosenTime
+        self.namesake = namesake
     }
 }
 
@@ -98,7 +101,9 @@ public enum ReminderSelection {
         let due = snapshot.reminders.compactMap { reminder -> DueReminder? in
             guard seen.insert(reminder.id).inserted else { return nil }
             guard let fireAt = reminder.fireAt, fireAt > now, fireAt <= end else { return nil }
-            return dueReminder(reminder, task: tasks[reminder.taskID], projects: projects, moves: moves)
+            var due = dueReminder(reminder, task: tasks[reminder.taskID], projects: projects, moves: moves)
+            due?.namesake = snapshot.namesakes[reminder.taskID]
+            return due
         }
         let sorted = due.sorted { a, b in
             a.fireAt != b.fireAt ? a.fireAt < b.fireAt : a.reminderID < b.reminderID

@@ -51,6 +51,14 @@ import OpenTodoRepository
 ///   read with the other workspace's projects and labels, no context changes it, and a save
 ///   is refused (``workspaceFailure``). It can be saved once its workspace is shown again, or
 ///   once the user chose a project or the Inbox where they are now (``projectID``).
+/// - **The project the user meant (issue #81):** a server restore can keep the chosen project aside
+///   and list another owner's under its ID. The draft remembers when its project was chosen
+///   (``QuickAddDraft/projectMark``), also over a relaunch. Such a project counts as unavailable:
+///   nothing is saved until the user chooses again, and that other project can be the choice.
+/// - **A project that is gone (issue #81):** once this device knows that the access to the chosen
+///   project ended, or that it was deleted, nothing is saved into it, and the text doesn't go to the
+///   Inbox instead. Only a project the server's reading named and this device never had since
+///   (``unsyncedProject``) can be missing here: it comes with a later sync.
 /// - **Why a `#project` was not applied:** ``projectHint``.
 /// - **Notes:** Quick Add has no notes field; text for the notes can be attached
 ///   (``attachedNotes``, the Mac's Services › New Task in Dayline). They are never part of
@@ -256,6 +264,16 @@ public final class QuickAddModel {
     /// The workspaces, projects and choice as last delivered; `nil` until known.
     private var workspaceScope: WorkspaceScope?
     @ObservationIgnored private var scopeFollower: Task<Void, Never>?
+    /// What a server restore keeps aside, as last heard; of an unknown time until then (issue #81).
+    private(set) var restoreMark = RestoreMark()
+    @ObservationIgnored private var restoreFollower: Task<Void, Never>?
+    /// ``restoreMark`` when the line was last typed in, for a project its words name: they are
+    /// read later. `nil` for a line from the store.
+    @ObservationIgnored private var lineMark: RestoreMark?
+    /// The project only the server's last reading of the line names: this device didn't list it
+    /// when the server was asked, nor since. Any other project that is missing here is gone
+    /// (issue #81).
+    private(set) var unsyncedProject: ProjectID?
     /// What this device showed when the edited draft was begun, until the account's
     /// workspaces are known and the draft has its own (``bindDraft(in:)``).
     @ObservationIgnored private var beginning: Beginning?
@@ -356,11 +374,13 @@ public final class QuickAddModel {
         windows.join(self, storing: stored != nil)
         bindDraft(in: nil)
         followWorkspaces()
+        followRestores()
         if stored != nil { settleStoredDraft() }
     }
 
     deinit {
         scopeFollower?.cancel()
+        restoreFollower?.cancel()
         settling?.cancel()
         for follower in inlineFollowers { follower.cancel() }
         labelLoad?.cancel()
@@ -378,6 +398,7 @@ public final class QuickAddModel {
                 draft.tokens = QuickAddLine.relocate(draft.tokens, in: newValue)
                 draft.keptAsText.removeAll { !newValue.contains($0.text) }
             }
+            lineMark = restoreMark
             hints.removeAll { !newValue.contains($0.text) }
             // Words deleted and typed again are new ones: they are read, also after an ×.
             let words = QuickAddLine.words(newValue)
@@ -432,7 +453,11 @@ public final class QuickAddModel {
     /// words as text. Not for a project that is gone: the words name nothing any more, and
     /// the form says that the project is unavailable, not "Inbox".
     public func isRecognised(_ option: QuickAddOption) -> Bool {
-        if option == .project, let keptProject, keptProject == draft.projectID, projectName == nil { return false }
+        if option == .project, isProjectKeptAside { return false }
+        if option == .project, draft.projectID != nil, projectName == nil {
+            if keptProject == draft.projectID { return false }
+            if projects.hasLoaded, unsyncedProject != draft.projectID { return false }
+        }
         return draft.optionsFromWords.contains(option)
     }
 
@@ -460,6 +485,7 @@ public final class QuickAddModel {
                 $0.keepWordsAsText(for: .project)
                 if newValue != $0.projectID || lostSection { $0.initialSection = nil }
                 $0.projectID = newValue
+                $0.projectMark = restoreMark
                 if moves { $0.move(to: workspace) }
             }
             guard moves else { return }
@@ -661,12 +687,33 @@ public final class QuickAddModel {
         return team.taskTargets(projects.rows)
     }
 
-    /// The chosen project's name; `nil` without a project (or an unknown one). Also of a
-    /// project in the draft's own workspace while the window shows another one.
+    /// The chosen project's name; `nil` without a project (or an unknown one, or one kept aside
+    /// since: another owner's has its ID). Also of a project in the draft's own workspace while
+    /// the window shows another one.
     public var projectName: String? {
+        guard !isProjectKeptAside else { return nil }
         if let name = projects.name(for: draft.projectID) { return name }
         guard draft.workspace != nil, let id = draft.projectID else { return nil }
         return workspaceScope?.allProjects.first { $0.id == id }?.name
+    }
+
+    // MARK: - Server restores
+
+    /// Whether a server restore keeps the draft's project aside since it was chosen (issue #81),
+    /// as far as heard. ``save()`` finds out with the write.
+    private var isProjectKeptAside: Bool {
+        guard let project = draft.projectID else { return false }
+        return restoreMark.keepsAside(project, chosenAt: draft.projectMark ?? RestoreMark())
+    }
+
+    private func followRestores() {
+        restoreFollower = Task { [weak self, repository] in
+            for await _ in repository.undoReachChanges() {
+                guard let mark = try? await repository.restoreMark() else { continue }
+                guard !Task.isCancelled, let self else { return }
+                if mark != restoreMark { restoreMark = mark }
+            }
+        }
     }
 
     // MARK: - The draft's workspace
@@ -766,6 +813,7 @@ public final class QuickAddModel {
         draft = stored
         windows.stored(self)
         beginning = nil
+        lineMark = nil
         bindStoredDraft(in: workspaceScope)
         settleStoredDraft()
     }
@@ -783,6 +831,7 @@ public final class QuickAddModel {
     private func follow(_ scope: WorkspaceScope) {
         guard !invalidated else { return }
         workspaceScope = scope
+        if let id = unsyncedProject, listsProject(id) { unsyncedProject = nil }
         bindStoredDraft(in: scope)
         guard !isSaving, workspaceFailure == nil else { return }
         // The draft's workspace is shown again.
@@ -881,6 +930,8 @@ public final class QuickAddModel {
         guard !draft.hasChangedOptions, draft.initialSection == nil || !draft.isEdited else { return }
         guard isInDraftWorkspace(context) else { return }
         draft.initialSection = nil
+        // Opened again with nothing typed: it is about the project as it is now (issue #81).
+        if !draft.isEdited { (draft.projectMark, draft.initialProjectMark) = (restoreMark, restoreMark) }
         let fresh = QuickAddDraft.new(for: context, today: today)
         let unchanged =
             draft.context == context && draft.initialProjectID == fresh.initialProjectID
@@ -892,6 +943,7 @@ public final class QuickAddModel {
             draft.due = fresh.due
             draft.initialProjectID = fresh.initialProjectID
             draft.initialDue = fresh.initialDue
+            (draft.projectMark, draft.initialProjectMark) = (restoreMark, restoreMark)
         }
     }
 
@@ -1208,24 +1260,30 @@ public final class QuickAddModel {
             await pace()
             guard isCurrent() else { return }
             lastParseStart = .now
+            let listed = listedProjects
             let result: QuickAddParseResult?
             do {
                 result = try await parsing.parse(line)
             } catch {
                 return
             }
+            let gone = await goneProject(notIn: result)
             guard isCurrent() else { return }
-            apply(keepingChoicesByHand(result, since: editsAtStart, in: line), to: line)
+            noteUnsyncedProject(
+                in: result, beyond: parsing is any QuickAddDeviceReading ? result : nil, askedWith: listed)
+            apply(keepingChoicesByHand(result, since: editsAtStart, in: line), to: line, gone: gone)
             return
         }
         let preview = await staged.preview(line)
+        let gone = await goneProject(notIn: preview)
         guard isCurrent() else { return }
-        apply(keepingChoicesByHand(keepingServerWords(preview), since: editsAtStart, in: line), to: line)
+        apply(keepingChoicesByHand(keepingServerWords(preview), since: editsAtStart, in: line), to: line, gone: gone)
 
         await pace()
         guard isCurrent() else { return }
         let asked = ContinuousClock.now
         lastParseStart = asked
+        let listed = listedProjects
         let refined: QuickAddParseResult?
         do {
             refined = try await staged.refined(line, preview: preview)
@@ -1233,11 +1291,49 @@ public final class QuickAddModel {
             // Offline, refused or too slow: what the device read stands.
             return
         }
+        let stillGone = await goneProject(notIn: refined)
         guard isCurrent() else { return }
         // A late answer never overrides what the user chose by hand in the meantime.
         if asked.duration(to: .now) > serverBudget, handEdits != editsAtStart { return }
         serverTokens = (refined?.tokens ?? []).filter { !(preview?.tokens.contains($0) ?? false) }
-        apply(keepingChoicesByHand(refined, since: editsAtStart, in: line), to: line)
+        noteUnsyncedProject(in: refined, beyond: preview, askedWith: listed)
+        apply(keepingChoicesByHand(refined, since: editsAtStart, in: line), to: line, gone: stillGone)
+    }
+
+    /// The projects this window lists, of every workspace once they are known.
+    private var listedProjects: Set<ProjectID> {
+        Set(projects.projects.map(\.id)).union((workspaceScope?.allProjects ?? []).map(\.id))
+    }
+
+    private func listsProject(_ id: ProjectID) -> Bool {
+        projects.project(id) != nil || workspaceScope?.allProjects.contains { $0.id == id } == true
+    }
+
+    /// Finds ``unsyncedProject`` in the server's reading.
+    /// - Parameters:
+    ///   - device: The device's reading of the same line, which names only projects it has.
+    ///   - listed: ``listedProjects`` when the server was asked. The answer can be older than the
+    ///     sync that took one of them away.
+    private func noteUnsyncedProject(
+        in reading: QuickAddParseResult?, beyond device: QuickAddParseResult?, askedWith listed: Set<ProjectID>
+    ) {
+        func named(_ reading: QuickAddParseResult?) -> [ProjectID] {
+            (reading?.tokens ?? []).compactMap { if case let .project(id) = $0.value { id } else { nil } }
+        }
+        let known = listed.union(named(device))
+        let project = named(reading).first { !known.contains($0) && !listsProject($0) }
+        if project != unsyncedProject { unsyncedProject = project }
+    }
+
+    /// The project the line's words set when `reading` doesn't name it again and this device
+    /// doesn't have it any more, as stored now: the window's list can be behind (issue #81).
+    private func goneProject(notIn reading: QuickAddParseResult?) async -> ProjectID? {
+        guard let project = draft.projectID, draft.optionsFromWords.contains(.project),
+            reading?.tokens.contains(where: { $0.value == .project(project) }) != true,
+            let stored = try? await (scoped?.base ?? repository).currentProjects(),
+            !stored.contains(where: { $0.id == project })
+        else { return nil }
+        return project
     }
 
     /// Reads the line on the device when that has not happened since the last change, so
@@ -1326,8 +1422,9 @@ public final class QuickAddModel {
     /// read as a project again (`found`), although the project was not given up by the user:
     /// it is gone or takes no tasks any more, or the draft is being saved with what its chip
     /// shows. They keep the project, so that ``save()`` says it is unavailable instead of
-    /// putting the task into the Inbox (issue #59).
-    private func lostProject(in line: String, found: [QuickAddToken]) -> QuickAddToken? {
+    /// putting the task into the Inbox (issue #59). One kept aside after a restore is gone, too.
+    /// - Parameter gone: What ``goneProject(notIn:)`` says of this reading.
+    private func lostProject(in line: String, found: [QuickAddToken], gone: ProjectID?) -> QuickAddToken? {
         guard let projectID = draft.projectID, draft.optionsFromWords.contains(.project),
             let token = QuickAddLine.relocate(draft.tokens, in: line).last(where: { $0.value == .project(projectID) }),
             !found.contains(where: { $0.option == .project || $0.range.overlaps(token.range) })
@@ -1338,7 +1435,7 @@ public final class QuickAddModel {
         guard end == characters.count || characters[end].isWhitespace || ",.;:!?)".contains(characters[end]) else {
             return nil
         }
-        if isSaving { return token }
+        if isSaving || isProjectKeptAside || gone == projectID { return token }
         let project: Project?
         if draft.workspace != nil {
             project = workspaceScope?.allProjects.first { $0.id == projectID }
@@ -1351,7 +1448,9 @@ public final class QuickAddModel {
         return takesTasks ? nil : token
     }
 
-    private func apply(_ result: QuickAddParseResult?, to line: String, keepingLostProject: Bool = true) {
+    private func apply(
+        _ result: QuickAddParseResult?, to line: String, keepingLostProject: Bool = true, gone: ProjectID? = nil
+    ) {
         readLine = line
         let team = team
         var found = result?.tokens ?? []
@@ -1367,10 +1466,12 @@ public final class QuickAddModel {
             guard case let .project(id) = token.value, let team else { return true }
             return team.canWriteTasks(in: id)
         }
-        let lost = keepingLostProject ? lostProject(in: line, found: writable) : nil
+        let lost = keepingLostProject ? lostProject(in: line, found: writable, gone: gone) : nil
         if let lost { found = writable + [lost] }
         keptProject = lost == nil ? nil : draft.projectID
+        let lineMark = lineMark
         edit { draft in
+            let (project, mark) = (draft.projectID, draft.projectMark)
             let tokens = found.compactMap { QuickAddToken(value: $0.value, range: $0.range, in: line) }
                 .filter { token in
                     !draft.keptAsText.contains { $0.option == token.option && $0.text == token.text }
@@ -1414,6 +1515,10 @@ public final class QuickAddModel {
                 }
                 draft.optionsFromWords.insert(token.option)
             }
+            if draft.optionsFromWords.contains(.project) {
+                // Read again, the words still mean the project they named first.
+                draft.projectMark = draft.projectID == project ? mark : lineMark
+            }
             draft.tokens = placed
         }
     }
@@ -1448,18 +1553,18 @@ public final class QuickAddModel {
         // Read with the draft: from here on this task is saved as it was when Add was pressed.
         let notes = attachedNotes?.text
         // A draft can outlive its section, its project or the right to write there.
-        let isAvailable: Bool
+        let target: Target
         do {
             if try await wasSaved(saving, notes: notes) { return endStoredSave(of: saving) }
             (saving.taskID, saving.commandID) = (draft.taskID, draft.commandID)
-            isAvailable = try await isTargetAvailable(of: saving)
+            target = try await currentTarget(of: saving)
         } catch {
             return endSave(error is CancellationError || invalidated ? nil : Self.failure(for: error))
         }
         // Quick Entry may have ended its account session during the lookup.
         guard !invalidated, !Task.isCancelled, draft.taskDraft.canSave else { return endSave(nil) }
         // The projects are the shown workspace's: after a switch meanwhile none is the draft's.
-        guard isAvailable else { return endSave(workspaceFailure ?? Self.unavailableTarget(of: saving)) }
+        guard target != .unavailable else { return endSave(workspaceFailure ?? Self.unavailableTarget(of: saving)) }
         guard allowsSaving?() != false else { return endSave(nil) }
         let task = saving.task(createdAt: now(), notes: notes)
         // If the app ends before the draft is removed, the stored one says what was saved, also
@@ -1474,7 +1579,7 @@ public final class QuickAddModel {
         let earlier = unsettled
         unsettled = Attempt(draft: saving, notes: notes, wasSent: true)
         do {
-            let id = try await create(task, from: saving)
+            let id = try await create(task, from: saving, isKnown: target == .here)
             guard !invalidated else { return false }
             let saved = QuickAddSavedTask(id: id, task: task)
             lastSaved = saved
@@ -1530,10 +1635,15 @@ public final class QuickAddModel {
     }
 
     /// Stores the task, in the draft's workspace or not at all: the last check and the write
-    /// go together (``WorkspaceScopedRepository/create(_:id:in:)``).
-    private func create(_ task: TaskItem, from draft: QuickAddDraft) async throws -> CommandID {
-        guard let scoped else { return try await repository.perform(.create(id: draft.commandID, task: task)) }
-        return try await scoped.create(task, id: draft.commandID, in: draft.workspace)
+    /// go together (``WorkspaceScopedRepository/create(_:id:in:chosenAt:isKnown:)``).
+    /// - Parameter isKnown: This device had the draft's project a moment ago.
+    private func create(_ task: TaskItem, from draft: QuickAddDraft, isKnown: Bool) async throws -> CommandID {
+        let mark = draft.projectMark ?? RestoreMark()
+        guard let scoped else {
+            return try await repository.create(task, id: draft.commandID, chosenAt: mark, isKnown: isKnown)
+        }
+        return try await scoped.create(
+            task, id: draft.commandID, in: draft.workspace, chosenAt: mark, isKnown: isKnown)
     }
 
     /// Ends a save that created nothing. The draft stays, and stays in sight: when the inline
@@ -1551,38 +1661,52 @@ public final class QuickAddModel {
         return false
     }
 
+    /// Where a draft points.
+    private enum Target {
+        case unavailable
+        /// On this device, or the Inbox.
+        case here
+        /// ``unsyncedProject``.
+        case unsynced
+    }
+
     /// Whether `draft` can be saved where it points, from the data stored on the device,
     /// without a network request. The project is read last, and the window's own lists after
     /// it, so as little as possible can change before the write.
     /// - Throws: When that data cannot be read, which says nothing about the target.
-    private func isTargetAvailable(of draft: QuickAddDraft) async throws -> Bool {
-        guard let projectID = draft.projectID else { return true }
+    private func currentTarget(of draft: QuickAddDraft) async throws -> Target {
+        guard let projectID = draft.projectID else { return .here }
         if let section = draft.section {
             let current = try await repository.currentSections(projectID)
             guard
                 current.contains(where: {
                     $0.id == section.id && $0.projectID == projectID && $0.deletedAt == nil
                 })
-            else { return false }
+            else { return .unavailable }
         }
         let current = try await repository.currentProjects()
+        let isHere: Bool
         if let project = current.first(where: { $0.id == projectID }) {
-            guard !project.isArchived else { return false }
+            guard !project.isArchived else { return .unavailable }
+            isHere = true
+            if unsyncedProject == projectID { unsyncedProject = nil }
         } else {
             // Gone from the device. Only words of the line may name a project that is not here
             // yet: the server reads `#name` against its own list, which can be ahead of sync.
             guard draft.optionsFromWords.contains(.project), projectID != draft.initialProjectID,
-                projectID != keptProject || serverTokens.contains(where: { $0.value == .project(projectID) })
-            else { return false }
+                projectID == unsyncedProject
+            else { return .unavailable }
+            isHere = false
             // In a workspace, only what the server read for this very line may be ahead: a
             // project of another workspace, or one that was here, is not the draft's target.
             if draft.workspace != nil, let scoped {
                 guard serverTokens.contains(where: { $0.value == .project(projectID) }),
                     try await !scoped.base.currentProjects().contains(where: { $0.id == projectID })
-                else { return false }
+                else { return .unavailable }
             }
         }
-        return team?.canWriteTasks(in: projectID) != false
+        guard team?.canWriteTasks(in: projectID) != false else { return .unavailable }
+        return isHere ? .here : .unsynced
     }
 
     private static func unavailableTarget(of draft: QuickAddDraft) -> Failure {
@@ -1596,6 +1720,7 @@ public final class QuickAddModel {
         invalidated = true
         parseTask?.cancel()
         scopeFollower?.cancel()
+        restoreFollower?.cancel()
         settling?.cancel()
         settling = nil
         onSave = nil
@@ -1692,11 +1817,13 @@ public final class QuickAddModel {
     /// removed.
     private func edit(_ change: (inout QuickAddDraft) -> Void) {
         let (project, section, workspace) = (draft.projectID, draft.section?.id, draft.workspace?.id)
+        let mark = draft.projectMark
         change(&draft)
         bindDraft(in: workspaceScope)
         // Another target was chosen: what was wrong with the last one no longer applies.
         if failure?.needsAnotherTarget == true,
             (project, section, workspace) != (draft.projectID, draft.section?.id, draft.workspace?.id)
+                || mark != draft.projectMark
         {
             phase = .editing
         }
@@ -1734,9 +1861,12 @@ public final class QuickAddModel {
         settling?.cancel()
         settling = nil
         keptProject = nil
+        unsyncedProject = nil
         // What was typed on belongs where the saved task was typed.
         let (workspace, section) = typed.isEmpty ? (nil, nil) : (draft.workspace, draft.initialSection)
+        let mark = draft.initialProjectMark
         draft = .new(for: draft.context, today: today)
+        (draft.projectMark, draft.initialProjectMark) = (mark, mark)
         draft.workspace = workspace
         draft.initialSection = section
         phase = .editing

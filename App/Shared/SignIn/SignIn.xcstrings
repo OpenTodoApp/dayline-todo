@@ -1,7 +1,7 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%lld changes haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost.": {
+    "%lld changes haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost.": {
       "localizations": {
         "ar": {
           "variations": {
@@ -9,37 +9,37 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "لم يُرسل تغيير واحد إلى خادمك بعد. إذا سجّلت الخروج الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "لم يُرسل تغيير واحد إلى خادمك بعد. إذا سجّلت الخروج الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "لم يُرسل تغييران إلى خادمك بعد. إذا سجّلت الخروج الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "لم يُرسل تغييران إلى خادمك بعد. إذا سجّلت الخروج الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "لم تُرسل %lld تغييرات إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "لم تُرسل %lld تغييرات إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               }
             }
@@ -51,13 +51,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Änderung wurde noch nicht an deinen Server gesendet. Wenn du dich jetzt abmeldest, geht sie verloren. Ungespeicherte Notizentwürfe gehen verloren."
+                  "value": "%lld Änderung wurde noch nicht an deinen Server gesendet. Wenn du dich jetzt abmeldest, geht sie verloren. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Änderungen wurden noch nicht an deinen Server gesendet. Wenn du dich jetzt abmeldest, gehen sie verloren. Ungespeicherte Notizentwürfe gehen verloren."
+                  "value": "%lld Änderungen wurden noch nicht an deinen Server gesendet. Wenn du dich jetzt abmeldest, gehen sie verloren. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren."
                 }
               }
             }
@@ -69,13 +69,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld change hasn't been sent to your server yet. If you sign out now, it's lost. Any unsaved note drafts will be lost."
+                  "value": "%lld change hasn't been sent to your server yet. If you sign out now, it's lost. Any unsaved note drafts and projects that exist only on this device will be lost."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld changes haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost."
+                  "value": "%lld changes haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost."
                 }
               }
             }
@@ -87,13 +87,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld cambio aún no se ha enviado a tu servidor. Si cierras sesión ahora, se perderá. Se perderán los borradores de notas sin guardar."
+                  "value": "%lld cambio aún no se ha enviado a tu servidor. Si cierras sesión ahora, se perderá. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld cambios aún no se han enviado a tu servidor. Si cierras sesión ahora, se perderán. Se perderán los borradores de notas sin guardar."
+                  "value": "%lld cambios aún no se han enviado a tu servidor. Si cierras sesión ahora, se perderán. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo."
                 }
               }
             }
@@ -105,13 +105,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld modification n’a pas encore été envoyée à votre serveur. Si vous vous déconnectez maintenant, elle sera perdue. Les brouillons de notes non enregistrés seront perdus."
+                  "value": "%lld modification n’a pas encore été envoyée à votre serveur. Si vous vous déconnectez maintenant, elle sera perdue. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld modifications n’ont pas encore été envoyées à votre serveur. Si vous vous déconnectez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+                  "value": "%lld modifications n’ont pas encore été envoyées à votre serveur. Si vous vous déconnectez maintenant, elles seront perdues. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus."
                 }
               }
             }
@@ -123,13 +123,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी साइन आउट करते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                  "value": "%lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी साइन आउट करते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे।"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी साइन आउट करते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                  "value": "%lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी साइन आउट करते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे।"
                 }
               }
             }
@@ -141,13 +141,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld modifica non è ancora stata inviata al tuo server. Se esci ora, andrà persa. Le bozze di note non salvate andranno perse."
+                  "value": "%lld modifica non è ancora stata inviata al tuo server. Se esci ora, andrà persa. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld modifiche non sono ancora state inviate al tuo server. Se esci ora, andranno perse. Le bozze di note non salvate andranno perse."
+                  "value": "%lld modifiche non sono ancora state inviate al tuo server. Se esci ora, andranno perse. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi."
                 }
               }
             }
@@ -159,7 +159,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld件の変更がまだサーバに送信されていません。今サインアウトすると失われます。保存されていないメモの下書きも失われます。"
+                  "value": "%lld件の変更がまだサーバに送信されていません。今サインアウトすると失われます。保存されていないメモの下書きと、このデバイスにしかないプロジェクトも失われます。"
                 }
               }
             }
@@ -171,7 +171,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "변경 사항 %lld개가 아직 서버로 전송되지 않았습니다. 지금 로그아웃하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
+                  "value": "변경 사항 %lld개가 아직 서버로 전송되지 않았습니다. 지금 로그아웃하면 사라집니다. 저장되지 않은 메모 초안과 이 기기에만 있는 프로젝트도 사라집니다."
                 }
               }
             }
@@ -183,13 +183,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld wijziging is nog niet naar je server gestuurd. Als je nu uitlogt, gaat die verloren. Niet-bewaarde conceptnotities gaan verloren."
+                  "value": "%lld wijziging is nog niet naar je server gestuurd. Als je nu uitlogt, gaat die verloren. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu uitlogt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+                  "value": "%lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu uitlogt, gaan ze verloren. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren."
                 }
               }
             }
@@ -201,25 +201,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli wylogujesz się teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "%lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli wylogujesz się teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "%lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "%lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "%lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               }
             }
@@ -231,13 +231,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld alteração ainda não foi enviada ao seu servidor. Se você sair agora, ela será perdida. Rascunhos de notas não salvos serão perdidos."
+                  "value": "%lld alteração ainda não foi enviada ao seu servidor. Se você sair agora, ela será perdida. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld alterações ainda não foram enviadas ao seu servidor. Se você sair agora, elas serão perdidas. Rascunhos de notas não salvos serão perdidos."
+                  "value": "%lld alterações ainda não foram enviadas ao seu servidor. Se você sair agora, elas serão perdidas. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos."
                 }
               }
             }
@@ -249,25 +249,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld изменение еще не отправлено на ваш сервер. Если вы выйдете сейчас, оно будет потеряно. Все несохраненные черновики заметок будут потеряны."
+                  "value": "%lld изменение еще не отправлено на ваш сервер. Если вы выйдете сейчас, оно будет потеряно. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld изменения еще не отправлены на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                  "value": "%lld изменения еще не отправлены на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld изменений еще не отправлено на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                  "value": "%lld изменений еще не отправлено на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld изменения еще не отправлено на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                  "value": "%lld изменения еще не отправлено на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               }
             }
@@ -279,13 +279,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld değişiklik henüz sunucunuza gönderilmedi. Şimdi çıkış yaparsanız kaybolur. Kaydedilmemiş not taslakları kaybolur."
+                  "value": "%lld değişiklik henüz sunucunuza gönderilmedi. Şimdi çıkış yaparsanız kaybolur. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld değişiklik henüz sunucunuza gönderilmedi. Şimdi çıkış yaparsanız kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
+                  "value": "%lld değişiklik henüz sunucunuza gönderilmedi. Şimdi çıkış yaparsanız kaybolurlar. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur."
                 }
               }
             }
@@ -297,7 +297,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "有 %lld 项更改尚未发送到你的服务器。如果现在退出登录，这些更改将会丢失。所有未存储的备注草稿也将丢失。"
+                  "value": "有 %lld 项更改尚未发送到你的服务器。如果现在退出登录，这些更改将会丢失。所有未存储的备注草稿以及仅存在于此设备上的项目也将丢失。"
                 }
               }
             }
@@ -309,7 +309,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld 項更改尚未傳送到你的伺服器。如果你現在登出，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+                  "value": "%lld 項更改尚未傳送到你的伺服器。如果你現在登出，這些更改將會遺失。任何未儲存的附註草稿以及僅存在於此裝置上的專案都將遺失。"
                 }
               }
             }
@@ -5917,6 +5917,106 @@
         }
       }
     },
+    "Signing out deletes this device's copy. Any unsaved note drafts and projects that exist only on this device will be lost. What's already on your server stays there.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يؤدي تسجيل الخروج إلى حذف النسخة الموجودة على هذا الجهاز. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز. يبقى على خادمك ما هو موجود عليه بالفعل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Abmelden wird die Kopie auf diesem Gerät gelöscht. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren. Was bereits auf deinem Server ist, bleibt dort."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signing out deletes this device's copy. Any unsaved note drafts and projects that exist only on this device will be lost. What's already on your server stays there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al cerrar sesión se elimina la copia de este dispositivo. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo. Lo que ya está en tu servidor se queda allí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La déconnexion supprime la copie conservée sur cet appareil. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus. Ce qui se trouve déjà sur votre serveur y reste."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन आउट करने पर इस डिवाइस की कॉपी डिलीट हो जाती है। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे। जो पहले से आपके सर्वर पर है, वह वहीं रहता है।"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se esci dall’account, la copia su questo dispositivo verrà eliminata. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi. Ciò che è già sul tuo server resta lì."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインアウトすると、このデバイス上のコピーが削除されます。保存されていないメモの下書きと、このデバイスにしかないプロジェクトも失われます。すでにサーバにあるデータは残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그아웃하면 이 기기의 사본이 삭제됩니다. 저장되지 않은 메모 초안과 이 기기에만 있는 프로젝트도 사라집니다. 이미 서버에 있는 데이터는 그대로 남습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als je uitlogt, wordt de kopie op dit apparaat verwijderd. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren. Wat al op je server staat, blijft daar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wylogowanie usunie kopię z tego urządzenia. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone. To, co jest już na Twoim serwerze, tam pozostanie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sair da conta apaga a cópia deste dispositivo. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos. O que já está no seu servidor continua lá."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "При выходе из учетной записи копия на этом устройстве будет удалена. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны. Все, что уже есть на вашем сервере, останется там."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çıkış yaptığınızda bu aygıttaki kopya silinir. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur. Sunucunuzda zaten bulunanlar orada kalır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出登录会删除此设备上的副本。所有未存储的备注草稿以及仅存在于此设备上的项目也将丢失。你的服务器上已有的内容会继续保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登出會刪除此裝置上的副本。任何未儲存的附註草稿以及僅存在於此裝置上的專案都將遺失。你的伺服器上已有的內容會繼續保留。"
+          }
+        }
+      }
+    },
     "Siri, Shortcuts, Quick Entry on the Mac and Apple Watch work with this account while it’s unlocked, but not with every task. Widgets, Share and Spotlight get no text from its tasks. Its notifications never name a task, and location reminders stay off. Address search is unavailable. Drafts are kept in memory only and are lost when Dayline quits.": {
       "localizations": {
         "ar": {
@@ -7019,102 +7119,102 @@
         }
       }
     },
-    "This device's copy of your tasks couldn't be read, so it may hold changes that haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost.": {
+    "This device's copy of your tasks couldn't be read, so it may hold changes that haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّرت قراءة نسخة مهامك على هذا الجهاز، لذلك قد تحتوي على تغييرات لم تُرسل إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+            "value": "تعذّرت قراءة نسخة مهامك على هذا الجهاز، لذلك قد تحتوي على تغييرات لم تُرسل إلى خادمك بعد. إذا سجّلت الخروج الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Kopie deiner Aufgaben auf diesem Gerät konnte nicht gelesen werden. Sie kann Änderungen enthalten, die noch nicht an deinen Server gesendet wurden. Wenn du dich jetzt abmeldest, gehen sie verloren. Ungespeicherte Notizentwürfe gehen verloren."
+            "value": "Die Kopie deiner Aufgaben auf diesem Gerät konnte nicht gelesen werden. Sie kann Änderungen enthalten, die noch nicht an deinen Server gesendet wurden. Wenn du dich jetzt abmeldest, gehen sie verloren. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This device's copy of your tasks couldn't be read, so it may hold changes that haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost."
+            "value": "This device's copy of your tasks couldn't be read, so it may hold changes that haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se ha podido leer la copia de tus tareas de este dispositivo, así que puede contener cambios que aún no se han enviado a tu servidor. Si cierras sesión ahora, se perderán. Se perderán los borradores de notas sin guardar."
+            "value": "No se ha podido leer la copia de tus tareas de este dispositivo, así que puede contener cambios que aún no se han enviado a tu servidor. Si cierras sesión ahora, se perderán. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La copie de vos tâches sur cet appareil n’a pas pu être lue ; elle peut donc contenir des modifications qui n’ont pas encore été envoyées à votre serveur. Si vous vous déconnectez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+            "value": "La copie de vos tâches sur cet appareil n’a pas pu être lue ; elle peut donc contenir des modifications qui n’ont pas encore été envoyées à votre serveur. Si vous vous déconnectez maintenant, elles seront perdues. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी, इसलिए इसमें ऐसे बदलाव हो सकते हैं जो अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी साइन आउट करते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+            "value": "इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी, इसलिए इसमें ऐसे बदलाव हो सकते हैं जो अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी साइन आउट करते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile leggere la copia delle tue attività su questo dispositivo, quindi potrebbe contenere modifiche non ancora inviate al tuo server. Se esci ora, andranno perse. Le bozze di note non salvate andranno perse."
+            "value": "Non è stato possibile leggere la copia delle tue attività su questo dispositivo, quindi potrebbe contenere modifiche non ancora inviate al tuo server. Se esci ora, andranno perse. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイス上のタスクのコピーを読み取れなかったため、サーバにまだ送信されていない変更が含まれている可能性があります。今サインアウトすると失われます。保存されていないメモの下書きも失われます。"
+            "value": "このデバイス上のタスクのコピーを読み取れなかったため、サーバにまだ送信されていない変更が含まれている可能性があります。今サインアウトすると失われます。保存されていないメモの下書きと、このデバイスにしかないプロジェクトも失われます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기의 할 일 사본을 읽을 수 없어서 아직 서버로 전송되지 않은 변경 사항이 있을 수 있습니다. 지금 로그아웃하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
+            "value": "이 기기의 할 일 사본을 읽을 수 없어서 아직 서버로 전송되지 않은 변경 사항이 있을 수 있습니다. 지금 로그아웃하면 사라집니다. 저장되지 않은 메모 초안과 이 기기에만 있는 프로젝트도 사라집니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De kopie van je taken op dit apparaat kon niet worden gelezen, dus er kunnen wijzigingen in staan die nog niet naar je server zijn gestuurd. Als je nu uitlogt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+            "value": "De kopie van je taken op dit apparaat kon niet worden gelezen, dus er kunnen wijzigingen in staan die nog niet naar je server zijn gestuurd. Als je nu uitlogt, gaan ze verloren. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie można odczytać kopii Twoich zadań na tym urządzeniu, więc mogą w niej być zmiany jeszcze niewysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+            "value": "Nie można odczytać kopii Twoich zadań na tym urządzeniu, więc mogą w niej być zmiany jeszcze niewysłane na Twój serwer. Jeśli wylogujesz się teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível ler a cópia das suas tarefas neste dispositivo, então ela pode conter alterações ainda não enviadas ao seu servidor. Se você sair agora, elas serão perdidas. Rascunhos de notas não salvos serão perdidos."
+            "value": "Não foi possível ler a cópia das suas tarefas neste dispositivo, então ela pode conter alterações ainda não enviadas ao seu servidor. Se você sair agora, elas serão perdidas. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать копию ваших задач на этом устройстве, поэтому в ней могут быть изменения, еще не отправленные на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+            "value": "Не удалось прочитать копию ваших задач на этом устройстве, поэтому в ней могут быть изменения, еще не отправленные на ваш сервер. Если вы выйдете сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu aygıttaki görev kopyanız okunamadı, bu yüzden henüz sunucunuza gönderilmemiş değişiklikler içeriyor olabilir. Şimdi çıkış yaparsanız kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
+            "value": "Bu aygıttaki görev kopyanız okunamadı, bu yüzden henüz sunucunuza gönderilmemiş değişiklikler içeriyor olabilir. Şimdi çıkış yaparsanız kaybolurlar. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法读取此设备上你任务的副本，因此其中可能包含尚未发送到服务器的更改。如果现在退出登录，这些更改将会丢失。所有未存储的备注草稿也将丢失。"
+            "value": "无法读取此设备上你任务的副本，因此其中可能包含尚未发送到服务器的更改。如果现在退出登录，这些更改将会丢失。所有未存储的备注草稿以及仅存在于此设备上的项目也将丢失。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法讀取此裝置上的任務副本，因此其中可能有尚未傳送到你伺服器的更改。如果你現在登出，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+            "value": "無法讀取此裝置上的任務副本，因此其中可能有尚未傳送到你伺服器的更改。如果你現在登出，這些更改將會遺失。任何未儲存的附註草稿以及僅存在於此裝置上的專案都將遺失。"
           }
         }
       }
@@ -7519,207 +7619,207 @@
         }
       }
     },
-    "This token belongs to another OpenTodo account. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost.": {
+    "This token belongs to another OpenTodo account. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts and projects that exist only on this device will be lost.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. تعذّرت قراءة نسخة مهامك على هذا الجهاز. يؤدي التبديل إلى حذف تلك النسخة وأي تغييرات غير مرسلة. ستُفقد أي مسودات ملاحظات غير محفوظة."
+            "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. تعذّرت قراءة نسخة مهامك على هذا الجهاز. يؤدي التبديل إلى حذف تلك النسخة وأي تغييرات غير مرسلة. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Token gehört zu einem anderen OpenTodo-Konto. Die lokale Kopie deiner Aufgaben konnte nicht gelesen werden. Beim Kontowechsel werden diese Kopie und alle noch nicht gesendeten Änderungen gelöscht. Ungespeicherte Notizentwürfe gehen verloren."
+            "value": "Dieses Token gehört zu einem anderen OpenTodo-Konto. Die lokale Kopie deiner Aufgaben konnte nicht gelesen werden. Beim Kontowechsel werden diese Kopie und alle noch nicht gesendeten Änderungen gelöscht. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This token belongs to another OpenTodo account. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost."
+            "value": "This token belongs to another OpenTodo account. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts and projects that exist only on this device will be lost."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este token pertenece a otra cuenta de OpenTodo. No se ha podido leer la copia de tus tareas de este dispositivo. Al cambiar se eliminan esa copia y los cambios no enviados. Se perderán los borradores de notas sin guardar."
+            "value": "Este token pertenece a otra cuenta de OpenTodo. No se ha podido leer la copia de tus tareas de este dispositivo. Al cambiar se eliminan esa copia y los cambios no enviados. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce jeton appartient à un autre compte OpenTodo. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés seront perdus."
+            "value": "Ce jeton appartient à un autre compte OpenTodo. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी। अकाउंट बदलने से वह कॉपी और भेजे नहीं गए सभी बदलाव डिलीट हो जाते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+            "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी। अकाउंट बदलने से वह कॉपी और भेजे नहीं गए सभी बदलाव डिलीट हो जाते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo token appartiene a un altro account OpenTodo. Non è stato possibile leggere la copia delle tue attività su questo dispositivo. Cambiare account elimina quella copia e tutte le modifiche non inviate. Le bozze di note non salvate andranno perse."
+            "value": "Questo token appartiene a un altro account OpenTodo. Non è stato possibile leggere la copia delle tue attività su questo dispositivo. Cambiare account elimina quella copia e tutte le modifiche non inviate. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このトークンは別の OpenTodo アカウントのものです。このデバイス上のタスクのコピーを読み取れませんでした。切り替えると、そのコピーと未送信の変更が削除されます。保存されていないメモの下書きも失われます。"
+            "value": "このトークンは別の OpenTodo アカウントのものです。このデバイス上のタスクのコピーを読み取れませんでした。切り替えると、そのコピーと未送信の変更が削除されます。保存されていないメモの下書きと、このデバイスにしかないプロジェクトも失われます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안도 사라집니다."
+            "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안과 이 기기에만 있는 프로젝트도 사라집니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dit token hoort bij een ander OpenTodo-account. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities gaan verloren."
+            "value": "Dit token hoort bij een ander OpenTodo-account. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten token należy do innego konta OpenTodo. Nie można odczytać kopii Twoich zadań na tym urządzeniu. Zmiana konta usunie tę kopię i wszystkie niewysłane zmiany. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+            "value": "Ten token należy do innego konta OpenTodo. Nie można odczytać kopii Twoich zadań na tym urządzeniu. Zmiana konta usunie tę kopię i wszystkie niewysłane zmiany. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este token pertence a outra conta OpenTodo. Não foi possível ler a cópia das suas tarefas neste dispositivo. Trocar apaga essa cópia e quaisquer alterações não enviadas. Rascunhos de notas não salvos serão perdidos."
+            "value": "Este token pertence a outra conta OpenTodo. Não foi possível ler a cópia das suas tarefas neste dispositivo. Trocar apaga essa cópia e quaisquer alterações não enviadas. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот токен принадлежит другой учетной записи OpenTodo. Не удалось прочитать копию ваших задач на этом устройстве. Смена удалит эту копию и все неотправленные изменения. Все несохраненные черновики заметок будут потеряны."
+            "value": "Этот токен принадлежит другой учетной записи OpenTodo. Не удалось прочитать копию ваших задач на этом устройстве. Смена удалит эту копию и все неотправленные изменения. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu belirteç başka bir OpenTodo hesabına ait. Bu aygıttaki görev kopyanız okunamadı. Hesap değiştirmek bu kopyayı ve gönderilmemiş tüm değişiklikleri siler. Kaydedilmemiş not taslakları kaybolur."
+            "value": "Bu belirteç başka bir OpenTodo hesabına ait. Bu aygıttaki görev kopyanız okunamadı. Hesap değiştirmek bu kopyayı ve gönderilmemiş tüm değişiklikleri siler. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此令牌属于另一个 OpenTodo 账户。无法读取此设备上你任务的副本。切换将删除该副本以及所有未发送的更改。所有未存储的备注草稿也将丢失。"
+            "value": "此令牌属于另一个 OpenTodo 账户。无法读取此设备上你任务的副本。切换将删除该副本以及所有未发送的更改。所有未存储的备注草稿以及仅存在于此设备上的项目也将丢失。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此權杖屬於另一個 OpenTodo 帳號。無法讀取此裝置上的任務副本。切換會刪除該副本及任何未傳送的更改。任何未儲存的附註草稿都將遺失。"
+            "value": "此權杖屬於另一個 OpenTodo 帳號。無法讀取此裝置上的任務副本。切換會刪除該副本及任何未傳送的更改。任何未儲存的附註草稿以及僅存在於此裝置上的專案都將遺失。"
           }
         }
       }
     },
-    "This token belongs to another OpenTodo account. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost.": {
+    "This token belongs to another OpenTodo account. Switching signs this device out of the current account and deletes its local copy. Any unsaved note drafts and projects that exist only on this device will be lost. What's already on your server stays there.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي وحذف نسخته المحلية. تبقى مهامه على خادمك. ستُفقد أي مسودات ملاحظات غير محفوظة."
+            "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي وحذف نسخته المحلية. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز. يبقى على خادمك ما هو موجود عليه بالفعل."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Token gehört zu einem anderen OpenTodo-Konto. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab und löscht dessen lokale Kopie. Seine Aufgaben bleiben auf deinem Server. Ungespeicherte Notizentwürfe gehen verloren."
+            "value": "Dieses Token gehört zu einem anderen OpenTodo-Konto. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab und löscht dessen lokale Kopie. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren. Was bereits auf deinem Server ist, bleibt dort."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This token belongs to another OpenTodo account. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost."
+            "value": "This token belongs to another OpenTodo account. Switching signs this device out of the current account and deletes its local copy. Any unsaved note drafts and projects that exist only on this device will be lost. What's already on your server stays there."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual y elimina su copia local. Sus tareas se quedan en tu servidor. Se perderán los borradores de notas sin guardar."
+            "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual y elimina su copia local. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo. Lo que ya está en tu servidor se queda allí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Ses tâches restent sur votre serveur. Les brouillons de notes non enregistrés seront perdus."
+            "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus. Ce qui se trouve déjà sur votre serveur y reste."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है और उसकी लोकल कॉपी डिलीट हो जाती है। उसके कार्य आपके सर्वर पर रहते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+            "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है और उसकी लोकल कॉपी डिलीट हो जाती है। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे। जो पहले से आपके सर्वर पर है, वह वहीं रहता है।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo token appartiene a un altro account OpenTodo. Cambiare account disconnette questo dispositivo dall’account attuale ed elimina la sua copia locale. Le sue attività restano sul tuo server. Le bozze di note non salvate andranno perse."
+            "value": "Questo token appartiene a un altro account OpenTodo. Cambiare account disconnette questo dispositivo dall’account attuale ed elimina la sua copia locale. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi. Ciò che è già sul tuo server resta lì."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このトークンは別の OpenTodo アカウントのものです。切り替えると、このデバイスは現在のアカウントからサインアウトし、ローカルコピーを削除します。タスクはサーバに残ります。保存されていないメモの下書きも失われます。"
+            "value": "このトークンは別の OpenTodo アカウントのものです。切り替えると、このデバイスは現在のアカウントからサインアウトし、ローカルコピーを削除します。保存されていないメモの下書きと、このデバイスにしかないプロジェクトも失われます。すでにサーバにあるデータは残ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 할 일은 서버에 그대로 남습니다. 저장되지 않은 메모 초안도 사라집니다."
+            "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 저장되지 않은 메모 초안과 이 기기에만 있는 프로젝트도 사라집니다. 이미 서버에 있는 데이터는 그대로 남습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. De taken blijven op je server. Niet-bewaarde conceptnotities gaan verloren."
+            "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren. Wat al op je server staat, blijft daar."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta i usunie jego kopię lokalną. Jego zadania pozostaną na Twoim serwerze. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+            "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta i usunie jego kopię lokalną. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone. To, co jest już na Twoim serwerze, tam pozostanie."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este token pertence a outra conta OpenTodo. Trocar encerra a sessão deste dispositivo na conta atual e apaga a cópia local. As tarefas dela ficam no seu servidor. Rascunhos de notas não salvos serão perdidos."
+            "value": "Este token pertence a outra conta OpenTodo. Trocar encerra a sessão deste dispositivo na conta atual e apaga a cópia local. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos. O que já está no seu servidor continua lá."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи и удалит ее локальную копию. Ее задачи остаются на вашем сервере. Все несохраненные черновики заметок будут потеряны."
+            "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи и удалит ее локальную копию. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны. Все, что уже есть на вашем сервере, останется там."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar ve yerel kopyasını siler. Görevleri sunucunuzda kalır. Kaydedilmemiş not taslakları kaybolur."
+            "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar ve yerel kopyasını siler. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur. Sunucunuzda zaten bulunanlar orada kalır."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此令牌属于另一个 OpenTodo 账户。切换会使此设备退出当前账户并删除其本地副本。该账户的任务会保留在服务器上。所有未存储的备注草稿也将丢失。"
+            "value": "此令牌属于另一个 OpenTodo 账户。切换会使此设备退出当前账户并删除其本地副本。所有未存储的备注草稿以及仅存在于此设备上的项目也将丢失。你的服务器上已有的内容会继续保留。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此權杖屬於另一個 OpenTodo 帳號。切換會將此裝置登出目前的帳號，並刪除其本機副本。其任務會保留在你的伺服器上。任何未儲存的附註草稿都將遺失。"
+            "value": "此權杖屬於另一個 OpenTodo 帳號。切換會將此裝置登出目前的帳號，並刪除其本機副本。任何未儲存的附註草稿以及僅存在於此裝置上的專案都將遺失。你的伺服器上已有的內容會繼續保留。"
           }
         }
       }
     },
-    "This token belongs to another OpenTodo account. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts will be lost.": {
+    "This token belongs to another OpenTodo account. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost.": {
       "localizations": {
         "ar": {
           "variations": {
@@ -7727,37 +7827,37 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغيير واحد إلى خادمك بعد. إذا بدّلت الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغيير واحد إلى خادمك بعد. إذا بدّلت الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغييران إلى خادمك بعد. إذا بدّلت الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغييران إلى خادمك بعد. إذا بدّلت الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم تُرسل %lld تغييرات إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم تُرسل %lld تغييرات إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "ينتمي هذا الرمز إلى حساب OpenTodo آخر. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               }
             }
@@ -7769,13 +7869,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Dieses Token gehört zu einem anderen OpenTodo-Konto. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab. %lld Änderung wurde noch nicht an deinen Server gesendet. Wenn du jetzt wechselst, geht sie verloren. Ungespeicherte Notizentwürfe gehen verloren."
+                  "value": "Dieses Token gehört zu einem anderen OpenTodo-Konto. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab. %lld Änderung wurde noch nicht an deinen Server gesendet. Wenn du jetzt wechselst, geht sie verloren. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Dieses Token gehört zu einem anderen OpenTodo-Konto. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab. %lld Änderungen wurden noch nicht an deinen Server gesendet. Wenn du jetzt wechselst, gehen sie verloren. Ungespeicherte Notizentwürfe gehen verloren."
+                  "value": "Dieses Token gehört zu einem anderen OpenTodo-Konto. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab. %lld Änderungen wurden noch nicht an deinen Server gesendet. Wenn du jetzt wechselst, gehen sie verloren. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren."
                 }
               }
             }
@@ -7787,13 +7887,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "This token belongs to another OpenTodo account. Switching signs this device out of the current account. %lld change hasn't been sent to your server yet. If you switch now, it's lost. Any unsaved note drafts will be lost."
+                  "value": "This token belongs to another OpenTodo account. Switching signs this device out of the current account. %lld change hasn't been sent to your server yet. If you switch now, it's lost. Any unsaved note drafts and projects that exist only on this device will be lost."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "This token belongs to another OpenTodo account. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts will be lost."
+                  "value": "This token belongs to another OpenTodo account. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost."
                 }
               }
             }
@@ -7805,13 +7905,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambio aún no se ha enviado a tu servidor. Si cambias ahora, se perderá. Se perderán los borradores de notas sin guardar."
+                  "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambio aún no se ha enviado a tu servidor. Si cambias ahora, se perderá. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambios aún no se han enviado a tu servidor. Si cambias ahora, se perderán. Se perderán los borradores de notas sin guardar."
+                  "value": "Este token pertenece a otra cuenta de OpenTodo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambios aún no se han enviado a tu servidor. Si cambias ahora, se perderán. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo."
                 }
               }
             }
@@ -7823,13 +7923,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel. %lld modification n’a pas encore été envoyée à votre serveur. Si vous changez maintenant, elle sera perdue. Les brouillons de notes non enregistrés seront perdus."
+                  "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel. %lld modification n’a pas encore été envoyée à votre serveur. Si vous changez maintenant, elle sera perdue. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel. %lld modifications n’ont pas encore été envoyées à votre serveur. Si vous changez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+                  "value": "Ce jeton appartient à un autre compte OpenTodo. Changer déconnecte cet appareil du compte actuel. %lld modifications n’ont pas encore été envoyées à votre serveur. Si vous changez maintenant, elles seront perdues. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus."
                 }
               }
             }
@@ -7841,13 +7941,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी अकाउंट बदलते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                  "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी अकाउंट बदलते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे।"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी अकाउंट बदलते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                  "value": "यह टोकन किसी दूसरे OpenTodo अकाउंट का है। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी अकाउंट बदलते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे।"
                 }
               }
             }
@@ -7859,13 +7959,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Questo token appartiene a un altro account OpenTodo. Cambiare account disconnette questo dispositivo dall’account attuale. %lld modifica non è ancora stata inviata al tuo server. Se cambi ora, andrà persa. Le bozze di note non salvate andranno perse."
+                  "value": "Questo token appartiene a un altro account OpenTodo. Cambiare account disconnette questo dispositivo dall’account attuale. %lld modifica non è ancora stata inviata al tuo server. Se cambi ora, andrà persa. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Questo token appartiene a un altro account OpenTodo. Cambiare account disconnette questo dispositivo dall’account attuale. %lld modifiche non sono ancora state inviate al tuo server. Se cambi ora, andranno perse. Le bozze di note non salvate andranno perse."
+                  "value": "Questo token appartiene a un altro account OpenTodo. Cambiare account disconnette questo dispositivo dall’account attuale. %lld modifiche non sono ancora state inviate al tuo server. Se cambi ora, andranno perse. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi."
                 }
               }
             }
@@ -7877,7 +7977,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "このトークンは別の OpenTodo アカウントのものです。切り替えると、このデバイスは現在のアカウントからサインアウトします。%lld件の変更がまだサーバに送信されていません。今切り替えると失われます。保存されていないメモの下書きも失われます。"
+                  "value": "このトークンは別の OpenTodo アカウントのものです。切り替えると、このデバイスは現在のアカウントからサインアウトします。%lld件の変更がまだサーバに送信されていません。今切り替えると失われます。保存されていないメモの下書きと、このデバイスにしかないプロジェクトも失われます。"
                 }
               }
             }
@@ -7889,7 +7989,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 전환하면 이 기기가 현재 계정에서 로그아웃됩니다. 변경 사항 %lld개가 아직 서버로 전송되지 않았습니다. 지금 전환하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
+                  "value": "이 토큰은 다른 OpenTodo 계정의 토큰입니다. 전환하면 이 기기가 현재 계정에서 로그아웃됩니다. 변경 사항 %lld개가 아직 서버로 전송되지 않았습니다. 지금 전환하면 사라집니다. 저장되지 않은 메모 초안과 이 기기에만 있는 프로젝트도 사라집니다."
                 }
               }
             }
@@ -7901,13 +8001,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account. %lld wijziging is nog niet naar je server gestuurd. Als je nu wisselt, gaat die verloren. Niet-bewaarde conceptnotities gaan verloren."
+                  "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account. %lld wijziging is nog niet naar je server gestuurd. Als je nu wisselt, gaat die verloren. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account. %lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu wisselt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+                  "value": "Dit token hoort bij een ander OpenTodo-account. Wisselen logt dit apparaat uit bij het huidige account. %lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu wisselt, gaan ze verloren. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren."
                 }
               }
             }
@@ -7919,25 +8019,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli zmienisz konto teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli zmienisz konto teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "Ten token należy do innego konta OpenTodo. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               }
             }
@@ -7949,13 +8049,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Este token pertence a outra conta OpenTodo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alteração ainda não foi enviada ao seu servidor. Se você trocar agora, ela será perdida. Rascunhos de notas não salvos serão perdidos."
+                  "value": "Este token pertence a outra conta OpenTodo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alteração ainda não foi enviada ao seu servidor. Se você trocar agora, ela será perdida. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Este token pertence a outra conta OpenTodo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alterações ainda não foram enviadas ao seu servidor. Se você trocar agora, elas serão perdidas. Rascunhos de notas não salvos serão perdidos."
+                  "value": "Este token pertence a outra conta OpenTodo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alterações ainda não foram enviadas ao seu servidor. Se você trocar agora, elas serão perdidas. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos."
                 }
               }
             }
@@ -7967,25 +8067,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменение еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, оно будет потеряно. Все несохраненные черновики заметок будут потеряны."
+                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменение еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, оно будет потеряно. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлены на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлены на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменений еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменений еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                  "value": "Этот токен принадлежит другой учетной записи OpenTodo. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               }
             }
@@ -7997,13 +8097,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolur. Kaydedilmemiş not taslakları kaybolur."
+                  "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolur. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
+                  "value": "Bu belirteç başka bir OpenTodo hesabına ait. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolurlar. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur."
                 }
               }
             }
@@ -8015,7 +8115,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "此令牌属于另一个 OpenTodo 账户。切换会使此设备退出当前账户。有 %lld 项更改尚未发送到你的服务器。如果现在切换，这些更改将会丢失。所有未存储的备注草稿也将丢失。"
+                  "value": "此令牌属于另一个 OpenTodo 账户。切换会使此设备退出当前账户。有 %lld 项更改尚未发送到你的服务器。如果现在切换，这些更改将会丢失。所有未存储的备注草稿以及仅存在于此设备上的项目也将丢失。"
                 }
               }
             }
@@ -8027,7 +8127,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "此權杖屬於另一個 OpenTodo 帳號。切換會將此裝置登出目前的帳號。%lld 項更改尚未傳送到你的伺服器。如果你現在切換，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+                  "value": "此權杖屬於另一個 OpenTodo 帳號。切換會將此裝置登出目前的帳號。%lld 項更改尚未傳送到你的伺服器。如果你現在切換，這些更改將會遺失。任何未儲存的附註草稿以及僅存在於此裝置上的專案都將遺失。"
                 }
               }
             }
@@ -8135,207 +8235,207 @@
         }
       }
     },
-    "This token couldn't be confirmed as the account signed in on this device. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost.": {
+    "This token couldn't be confirmed as the account signed in on this device. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts and projects that exist only on this device will be lost.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. تعذّرت قراءة نسخة مهامك على هذا الجهاز. يؤدي التبديل إلى حذف تلك النسخة وأي تغييرات غير مرسلة. ستُفقد أي مسودات ملاحظات غير محفوظة."
+            "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. تعذّرت قراءة نسخة مهامك على هذا الجهاز. يؤدي التبديل إلى حذف تلك النسخة وأي تغييرات غير مرسلة. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es konnte nicht bestätigt werden, dass dieses Token zum angemeldeten Konto gehört. Die lokale Kopie deiner Aufgaben konnte nicht gelesen werden. Beim Kontowechsel werden diese Kopie und alle noch nicht gesendeten Änderungen gelöscht. Ungespeicherte Notizentwürfe gehen verloren."
+            "value": "Es konnte nicht bestätigt werden, dass dieses Token zum angemeldeten Konto gehört. Die lokale Kopie deiner Aufgaben konnte nicht gelesen werden. Beim Kontowechsel werden diese Kopie und alle noch nicht gesendeten Änderungen gelöscht. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This token couldn't be confirmed as the account signed in on this device. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts will be lost."
+            "value": "This token couldn't be confirmed as the account signed in on this device. This device’s copy of your tasks couldn’t be read. Switching deletes that copy and any unsent changes. Any unsaved note drafts and projects that exist only on this device will be lost."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. No se ha podido leer la copia de tus tareas de este dispositivo. Al cambiar se eliminan esa copia y los cambios no enviados. Se perderán los borradores de notas sin guardar."
+            "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. No se ha podido leer la copia de tus tareas de este dispositivo. Al cambiar se eliminan esa copia y los cambios no enviados. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés seront perdus."
+            "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. La copie de vos tâches sur cet appareil n’a pas pu être lue. Changer supprime cette copie et toutes les modifications non envoyées. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी। अकाउंट बदलने से वह कॉपी और भेजे नहीं गए सभी बदलाव डिलीट हो जाते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+            "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। इस डिवाइस पर आपके कार्यों की कॉपी पढ़ी नहीं जा सकी। अकाउंट बदलने से वह कॉपी और भेजे नहीं गए सभी बदलाव डिलीट हो जाते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile confermare che questo token appartenga all’account connesso su questo dispositivo. Non è stato possibile leggere la copia delle tue attività su questo dispositivo. Cambiare account elimina quella copia e tutte le modifiche non inviate. Le bozze di note non salvate andranno perse."
+            "value": "Non è stato possibile confermare che questo token appartenga all’account connesso su questo dispositivo. Non è stato possibile leggere la copia delle tue attività su questo dispositivo. Cambiare account elimina quella copia e tutte le modifiche non inviate. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このトークンが、このデバイスでサインインしているアカウントのものか確認できませんでした。このデバイス上のタスクのコピーを読み取れませんでした。切り替えると、そのコピーと未送信の変更が削除されます。保存されていないメモの下書きも失われます。"
+            "value": "このトークンが、このデバイスでサインインしているアカウントのものか確認できませんでした。このデバイス上のタスクのコピーを読み取れませんでした。切り替えると、そのコピーと未送信の変更が削除されます。保存されていないメモの下書きと、このデバイスにしかないプロジェクトも失われます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안도 사라집니다."
+            "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 이 기기의 할 일 사본을 읽을 수 없었습니다. 전환하면 해당 사본과 전송되지 않은 변경 사항이 삭제됩니다. 저장되지 않은 메모 초안과 이 기기에만 있는 프로젝트도 사라집니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities gaan verloren."
+            "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. De kopie van je taken op dit apparaat kon niet worden gelezen. Wisselen verwijdert die kopie en alle niet-verstuurde wijzigingen. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Nie można odczytać kopii Twoich zadań na tym urządzeniu. Zmiana konta usunie tę kopię i wszystkie niewysłane zmiany. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+            "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Nie można odczytać kopii Twoich zadań na tym urządzeniu. Zmiana konta usunie tę kopię i wszystkie niewysłane zmiany. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Não foi possível ler a cópia das suas tarefas neste dispositivo. Trocar apaga essa cópia e quaisquer alterações não enviadas. Rascunhos de notas não salvos serão perdidos."
+            "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Não foi possível ler a cópia das suas tarefas neste dispositivo. Trocar apaga essa cópia e quaisquer alterações não enviadas. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Не удалось прочитать копию ваших задач на этом устройстве. Смена удалит эту копию и все неотправленные изменения. Все несохраненные черновики заметок будут потеряны."
+            "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Не удалось прочитать копию ваших задач на этом устройстве. Смена удалит эту копию и все неотправленные изменения. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Bu aygıttaki görev kopyanız okunamadı. Hesap değiştirmek bu kopyayı ve gönderilmemiş tüm değişiklikleri siler. Kaydedilmemiş not taslakları kaybolur."
+            "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Bu aygıttaki görev kopyanız okunamadı. Hesap değiştirmek bu kopyayı ve gönderilmemiş tüm değişiklikleri siler. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法确认此令牌属于此设备上已登录的账户。无法读取此设备上你任务的副本。切换将删除该副本以及所有未发送的更改。所有未存储的备注草稿也将丢失。"
+            "value": "无法确认此令牌属于此设备上已登录的账户。无法读取此设备上你任务的副本。切换将删除该副本以及所有未发送的更改。所有未存储的备注草稿以及仅存在于此设备上的项目也将丢失。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法確認此權杖屬於此裝置上登入的帳號。無法讀取此裝置上的任務副本。切換會刪除該副本及任何未傳送的更改。任何未儲存的附註草稿都將遺失。"
+            "value": "無法確認此權杖屬於此裝置上登入的帳號。無法讀取此裝置上的任務副本。切換會刪除該副本及任何未傳送的更改。任何未儲存的附註草稿以及僅存在於此裝置上的專案都將遺失。"
           }
         }
       }
     },
-    "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost.": {
+    "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account and deletes its local copy. Any unsaved note drafts and projects that exist only on this device will be lost. What's already on your server stays there.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي وحذف نسخته المحلية. تبقى مهامه على خادمك. ستُفقد أي مسودات ملاحظات غير محفوظة."
+            "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي وحذف نسخته المحلية. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز. يبقى على خادمك ما هو موجود عليه بالفعل."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Token konnte nicht als das auf diesem Gerät angemeldete Konto bestätigt werden. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab und löscht dessen lokale Kopie. Seine Aufgaben bleiben auf deinem Server. Ungespeicherte Notizentwürfe gehen verloren."
+            "value": "Dieses Token konnte nicht als das auf diesem Gerät angemeldete Konto bestätigt werden. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab und löscht dessen lokale Kopie. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren. Was bereits auf deinem Server ist, bleibt dort."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account and deletes its local copy. Its tasks stay on your server. Any unsaved note drafts will be lost."
+            "value": "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account and deletes its local copy. Any unsaved note drafts and projects that exist only on this device will be lost. What's already on your server stays there."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual y elimina su copia local. Sus tareas se quedan en tu servidor. Se perderán los borradores de notas sin guardar."
+            "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual y elimina su copia local. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo. Lo que ya está en tu servidor se queda allí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Ses tâches restent sur votre serveur. Les brouillons de notes non enregistrés seront perdus."
+            "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel et supprime sa copie locale. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus. Ce qui se trouve déjà sur votre serveur y reste."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है और उसकी लोकल कॉपी डिलीट हो जाती है। उसके कार्य आपके सर्वर पर रहते हैं। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+            "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है और उसकी लोकल कॉपी डिलीट हो जाती है। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे। जो पहले से आपके सर्वर पर है, वह वहीं रहता है।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile confermare che questo token appartenga all’account connesso su questo dispositivo. Cambiare account disconnette questo dispositivo dall’account attuale ed elimina la sua copia locale. Le sue attività restano sul tuo server. Le bozze di note non salvate andranno perse."
+            "value": "Non è stato possibile confermare che questo token appartenga all’account connesso su questo dispositivo. Cambiare account disconnette questo dispositivo dall’account attuale ed elimina la sua copia locale. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi. Ciò che è già sul tuo server resta lì."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このトークンが、このデバイスでサインインしているアカウントのものか確認できませんでした。切り替えると、このデバイスは現在のアカウントからサインアウトし、ローカルコピーを削除します。タスクはサーバに残ります。保存されていないメモの下書きも失われます。"
+            "value": "このトークンが、このデバイスでサインインしているアカウントのものか確認できませんでした。切り替えると、このデバイスは現在のアカウントからサインアウトし、ローカルコピーを削除します。保存されていないメモの下書きと、このデバイスにしかないプロジェクトも失われます。すでにサーバにあるデータは残ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 할 일은 서버에 그대로 남습니다. 저장되지 않은 메모 초안도 사라집니다."
+            "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 전환하면 이 기기가 현재 계정에서 로그아웃되고 로컬 사본이 삭제됩니다. 저장되지 않은 메모 초안과 이 기기에만 있는 프로젝트도 사라집니다. 이미 서버에 있는 데이터는 그대로 남습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. De taken blijven op je server. Niet-bewaarde conceptnotities gaan verloren."
+            "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account en verwijdert de lokale kopie. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren. Wat al op je server staat, blijft daar."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta i usunie jego kopię lokalną. Jego zadania pozostaną na Twoim serwerze. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+            "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta i usunie jego kopię lokalną. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone. To, co jest już na Twoim serwerze, tam pozostanie."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Trocar encerra a sessão deste dispositivo na conta atual e apaga a cópia local. As tarefas dela ficam no seu servidor. Rascunhos de notas não salvos serão perdidos."
+            "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Trocar encerra a sessão deste dispositivo na conta atual e apaga a cópia local. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos. O que já está no seu servidor continua lá."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи и удалит ее локальную копию. Ее задачи остаются на вашем сервере. Все несохраненные черновики заметок будут потеряны."
+            "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи и удалит ее локальную копию. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны. Все, что уже есть на вашем сервере, останется там."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar ve yerel kopyasını siler. Görevleri sunucunuzda kalır. Kaydedilmemiş not taslakları kaybolur."
+            "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar ve yerel kopyasını siler. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur. Sunucunuzda zaten bulunanlar orada kalır."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法确认此令牌属于此设备上已登录的账户。切换会使此设备退出当前账户并删除其本地副本。该账户的任务会保留在服务器上。所有未存储的备注草稿也将丢失。"
+            "value": "无法确认此令牌属于此设备上已登录的账户。切换会使此设备退出当前账户并删除其本地副本。所有未存储的备注草稿以及仅存在于此设备上的项目也将丢失。你的服务器上已有的内容会继续保留。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法確認此權杖屬於此裝置上登入的帳號。切換會將此裝置登出目前的帳號，並刪除其本機副本。其任務會保留在你的伺服器上。任何未儲存的附註草稿都將遺失。"
+            "value": "無法確認此權杖屬於此裝置上登入的帳號。切換會將此裝置登出目前的帳號，並刪除其本機副本。任何未儲存的附註草稿以及僅存在於此裝置上的專案都將遺失。你的伺服器上已有的內容會繼續保留。"
           }
         }
       }
     },
-    "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts will be lost.": {
+    "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost.": {
       "localizations": {
         "ar": {
           "variations": {
@@ -8343,37 +8443,37 @@
               "zero": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغيير واحد إلى خادمك بعد. إذا بدّلت الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغيير واحد إلى خادمك بعد. إذا بدّلت الآن، فسيُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغييران إلى خادمك بعد. إذا بدّلت الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل تغييران إلى خادمك بعد. إذا بدّلت الآن، فسيُفقدان. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم تُرسل %lld تغييرات إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم تُرسل %lld تغييرات إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. لم يُرسل %lld تغييرًا إلى خادمك بعد. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة."
+                  "value": "تعذّر التأكد من أن هذا الرمز يخص الحساب المسجّل دخوله على هذا الجهاز. يؤدي التبديل إلى تسجيل خروج هذا الجهاز من الحساب الحالي. عدد التغييرات التي لم تُرسل إلى خادمك بعد: %lld. إذا بدّلت الآن، فستُفقد. ستُفقد أي مسودات ملاحظات غير محفوظة وأي مشاريع لا توجد إلا على هذا الجهاز."
                 }
               }
             }
@@ -8385,13 +8485,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Dieses Token konnte nicht als das auf diesem Gerät angemeldete Konto bestätigt werden. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab. %lld Änderung wurde noch nicht an deinen Server gesendet. Wenn du jetzt wechselst, geht sie verloren. Ungespeicherte Notizentwürfe gehen verloren."
+                  "value": "Dieses Token konnte nicht als das auf diesem Gerät angemeldete Konto bestätigt werden. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab. %lld Änderung wurde noch nicht an deinen Server gesendet. Wenn du jetzt wechselst, geht sie verloren. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Dieses Token konnte nicht als das auf diesem Gerät angemeldete Konto bestätigt werden. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab. %lld Änderungen wurden noch nicht an deinen Server gesendet. Wenn du jetzt wechselst, gehen sie verloren. Ungespeicherte Notizentwürfe gehen verloren."
+                  "value": "Dieses Token konnte nicht als das auf diesem Gerät angemeldete Konto bestätigt werden. Beim Wechsel meldet sich dieses Gerät vom aktuellen Konto ab. %lld Änderungen wurden noch nicht an deinen Server gesendet. Wenn du jetzt wechselst, gehen sie verloren. Ungespeicherte Notizentwürfe und Projekte, die es nur auf diesem Gerät gibt, gehen verloren."
                 }
               }
             }
@@ -8403,13 +8503,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account. %lld change hasn't been sent to your server yet. If you switch now, it's lost. Any unsaved note drafts will be lost."
+                  "value": "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account. %lld change hasn't been sent to your server yet. If you switch now, it's lost. Any unsaved note drafts and projects that exist only on this device will be lost."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts will be lost."
+                  "value": "This token couldn't be confirmed as the account signed in on this device. Switching signs this device out of the current account. %lld changes haven't been sent to your server yet. If you switch now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost."
                 }
               }
             }
@@ -8421,13 +8521,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambio aún no se ha enviado a tu servidor. Si cambias ahora, se perderá. Se perderán los borradores de notas sin guardar."
+                  "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambio aún no se ha enviado a tu servidor. Si cambias ahora, se perderá. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambios aún no se han enviado a tu servidor. Si cambias ahora, se perderán. Se perderán los borradores de notas sin guardar."
+                  "value": "No se ha podido confirmar que este token sea de la cuenta con la sesión iniciada en este dispositivo. Al cambiar, este dispositivo cierra la sesión de la cuenta actual. %lld cambios aún no se han enviado a tu servidor. Si cambias ahora, se perderán. Se perderán los borradores de notas sin guardar y los proyectos que solo existan en este dispositivo."
                 }
               }
             }
@@ -8439,13 +8539,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel. %lld modification n’a pas encore été envoyée à votre serveur. Si vous changez maintenant, elle sera perdue. Les brouillons de notes non enregistrés seront perdus."
+                  "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel. %lld modification n’a pas encore été envoyée à votre serveur. Si vous changez maintenant, elle sera perdue. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel. %lld modifications n’ont pas encore été envoyées à votre serveur. Si vous changez maintenant, elles seront perdues. Les brouillons de notes non enregistrés seront perdus."
+                  "value": "Ce jeton n’a pas pu être confirmé comme celui du compte connecté sur cet appareil. Changer déconnecte cet appareil du compte actuel. %lld modifications n’ont pas encore été envoyées à votre serveur. Si vous changez maintenant, elles seront perdues. Les brouillons de notes non enregistrés et les projets présents uniquement sur cet appareil seront perdus."
                 }
               }
             }
@@ -8457,13 +8557,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी अकाउंट बदलते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                  "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजा गया है। अगर आप अभी अकाउंट बदलते हैं, तो वह खो जाएगा। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे।"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी अकाउंट बदलते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
+                  "value": "इस टोकन की पुष्टि इस डिवाइस पर साइन इन अकाउंट के रूप में नहीं हो सकी। अकाउंट बदलने से यह डिवाइस मौजूदा अकाउंट से साइन आउट हो जाता है। %lld बदलाव अभी आपके सर्वर पर नहीं भेजे गए हैं। अगर आप अभी अकाउंट बदलते हैं, तो वे खो जाएँगे। सहेजे नहीं गए सभी नोट ड्राफ़्ट और केवल इस डिवाइस पर मौजूद प्रोजेक्ट खो जाएँगे।"
                 }
               }
             }
@@ -8475,13 +8575,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Non è stato possibile confermare che questo token appartenga all’account connesso su questo dispositivo. Cambiare account disconnette questo dispositivo dall’account attuale. %lld modifica non è ancora stata inviata al tuo server. Se cambi ora, andrà persa. Le bozze di note non salvate andranno perse."
+                  "value": "Non è stato possibile confermare che questo token appartenga all’account connesso su questo dispositivo. Cambiare account disconnette questo dispositivo dall’account attuale. %lld modifica non è ancora stata inviata al tuo server. Se cambi ora, andrà persa. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Non è stato possibile confermare che questo token appartenga all’account connesso su questo dispositivo. Cambiare account disconnette questo dispositivo dall’account attuale. %lld modifiche non sono ancora state inviate al tuo server. Se cambi ora, andranno perse. Le bozze di note non salvate andranno perse."
+                  "value": "Non è stato possibile confermare che questo token appartenga all’account connesso su questo dispositivo. Cambiare account disconnette questo dispositivo dall’account attuale. %lld modifiche non sono ancora state inviate al tuo server. Se cambi ora, andranno perse. Le bozze di note non salvate e i progetti presenti solo su questo dispositivo andranno persi."
                 }
               }
             }
@@ -8493,7 +8593,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "このトークンが、このデバイスでサインインしているアカウントのものか確認できませんでした。切り替えると、このデバイスは現在のアカウントからサインアウトします。%lld件の変更がまだサーバに送信されていません。今切り替えると失われます。保存されていないメモの下書きも失われます。"
+                  "value": "このトークンが、このデバイスでサインインしているアカウントのものか確認できませんでした。切り替えると、このデバイスは現在のアカウントからサインアウトします。%lld件の変更がまだサーバに送信されていません。今切り替えると失われます。保存されていないメモの下書きと、このデバイスにしかないプロジェクトも失われます。"
                 }
               }
             }
@@ -8505,7 +8605,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 전환하면 이 기기가 현재 계정에서 로그아웃됩니다. 변경 사항 %lld개가 아직 서버로 전송되지 않았습니다. 지금 전환하면 사라집니다. 저장되지 않은 메모 초안도 사라집니다."
+                  "value": "이 토큰이 이 기기에 로그인된 계정의 토큰인지 확인할 수 없었습니다. 전환하면 이 기기가 현재 계정에서 로그아웃됩니다. 변경 사항 %lld개가 아직 서버로 전송되지 않았습니다. 지금 전환하면 사라집니다. 저장되지 않은 메모 초안과 이 기기에만 있는 프로젝트도 사라집니다."
                 }
               }
             }
@@ -8517,13 +8617,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account. %lld wijziging is nog niet naar je server gestuurd. Als je nu wisselt, gaat die verloren. Niet-bewaarde conceptnotities gaan verloren."
+                  "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account. %lld wijziging is nog niet naar je server gestuurd. Als je nu wisselt, gaat die verloren. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account. %lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu wisselt, gaan ze verloren. Niet-bewaarde conceptnotities gaan verloren."
+                  "value": "Dit token kon niet worden bevestigd als het account dat op dit apparaat is ingelogd. Wisselen logt dit apparaat uit bij het huidige account. %lld wijzigingen zijn nog niet naar je server gestuurd. Als je nu wisselt, gaan ze verloren. Niet-bewaarde conceptnotities en projecten die alleen op dit apparaat staan, gaan verloren."
                 }
               }
             }
@@ -8535,25 +8635,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli zmienisz konto teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiana nie została jeszcze wysłana na Twój serwer. Jeśli zmienisz konto teraz, zostanie utracona. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostały jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmian nie zostało jeszcze wysłanych na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
+                  "value": "Nie można potwierdzić, że ten token należy do konta zalogowanego na tym urządzeniu. Zmiana konta wyloguje to urządzenie z bieżącego konta. %lld zmiany nie zostało jeszcze wysłane na Twój serwer. Jeśli zmienisz konto teraz, zostaną utracone. Wszystkie niezachowane wersje robocze notatek i projekty istniejące tylko na tym urządzeniu zostaną utracone."
                 }
               }
             }
@@ -8565,13 +8665,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alteração ainda não foi enviada ao seu servidor. Se você trocar agora, ela será perdida. Rascunhos de notas não salvos serão perdidos."
+                  "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alteração ainda não foi enviada ao seu servidor. Se você trocar agora, ela será perdida. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alterações ainda não foram enviadas ao seu servidor. Se você trocar agora, elas serão perdidas. Rascunhos de notas não salvos serão perdidos."
+                  "value": "Não foi possível confirmar que este token é da conta com sessão iniciada neste dispositivo. Trocar encerra a sessão deste dispositivo na conta atual. %lld alterações ainda não foram enviadas ao seu servidor. Se você trocar agora, elas serão perdidas. Rascunhos de notas não salvos e projetos que existam apenas neste dispositivo serão perdidos."
                 }
               }
             }
@@ -8583,25 +8683,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменение еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, оно будет потеряно. Все несохраненные черновики заметок будут потеряны."
+                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменение еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, оно будет потеряно. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлены на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлены на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменений еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменений еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок будут потеряны."
+                  "value": "Не удалось подтвердить, что этот токен относится к учетной записи, в которую выполнен вход на этом устройстве. Смена выполнит выход этого устройства из текущей учетной записи. %lld изменения еще не отправлено на ваш сервер. Если вы смените учетную запись сейчас, они будут потеряны. Все несохраненные черновики заметок и проекты, которые есть только на этом устройстве, будут потеряны."
                 }
               }
             }
@@ -8613,13 +8713,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolur. Kaydedilmemiş not taslakları kaybolur."
+                  "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolur. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolurlar. Kaydedilmemiş not taslakları kaybolur."
+                  "value": "Bu belirtecin, bu aygıtta giriş yapılmış hesaba ait olduğu doğrulanamadı. Hesap değiştirmek bu aygıtın mevcut hesaptan çıkış yapmasını sağlar. %lld değişiklik henüz sunucunuza gönderilmedi. Şimdi değiştirirseniz kaybolurlar. Kaydedilmemiş not taslakları ve yalnızca bu aygıtta bulunan projeler kaybolur."
                 }
               }
             }
@@ -8631,7 +8731,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "无法确认此令牌属于此设备上已登录的账户。切换会使此设备退出当前账户。有 %lld 项更改尚未发送到你的服务器。如果现在切换，这些更改将会丢失。所有未存储的备注草稿也将丢失。"
+                  "value": "无法确认此令牌属于此设备上已登录的账户。切换会使此设备退出当前账户。有 %lld 项更改尚未发送到你的服务器。如果现在切换，这些更改将会丢失。所有未存储的备注草稿以及仅存在于此设备上的项目也将丢失。"
                 }
               }
             }
@@ -8643,7 +8743,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "無法確認此權杖屬於此裝置上登入的帳號。切換會將此裝置登出目前的帳號。%lld 項更改尚未傳送到你的伺服器。如果你現在切換，這些更改將會遺失。任何未儲存的附註草稿都將遺失。"
+                  "value": "無法確認此權杖屬於此裝置上登入的帳號。切換會將此裝置登出目前的帳號。%lld 項更改尚未傳送到你的伺服器。如果你現在切換，這些更改將會遺失。任何未儲存的附註草稿以及僅存在於此裝置上的專案都將遺失。"
                 }
               }
             }
@@ -9548,106 +9648,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新登入後，你的任務就會顯示在這裡。"
-          }
-        }
-      }
-    },
-    "Your tasks stay on your server. This device forgets your sign-in and its local copy. Any unsaved note drafts will be lost.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تبقى مهامك على خادمك. ينسى هذا الجهاز تسجيل دخولك ونسخته المحلية. ستُفقد أي مسودات ملاحظات غير محفوظة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deine Aufgaben bleiben auf deinem Server. Dieses Gerät vergisst deine Anmeldung und seine lokale Kopie. Ungespeicherte Notizentwürfe gehen verloren."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your tasks stay on your server. This device forgets your sign-in and its local copy. Any unsaved note drafts will be lost."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus tareas se quedan en tu servidor. Este dispositivo olvida tu inicio de sesión y su copia local. Se perderán los borradores de notas sin guardar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos tâches restent sur votre serveur. Cet appareil oublie votre connexion et sa copie locale. Les brouillons de notes non enregistrés seront perdus."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आपके कार्य आपके सर्वर पर रहते हैं। यह डिवाइस आपका साइन-इन और अपनी लोकल कॉपी भूल जाता है। सहेजे नहीं गए सभी नोट ड्राफ़्ट खो जाएँगे।"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le tue attività restano sul tuo server. Questo dispositivo dimentica il tuo accesso e la sua copia locale. Le bozze di note non salvate andranno perse."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "タスクはサーバに残ります。このデバイスはサインイン情報とローカルコピーを消去します。保存されていないメモの下書きは失われます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "할 일은 서버에 그대로 남습니다. 이 기기는 로그인 정보와 로컬 사본을 지웁니다. 저장되지 않은 메모 초안은 사라집니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je taken blijven op je server. Dit apparaat vergeet je inloggegevens en zijn lokale kopie. Niet-bewaarde conceptnotities gaan verloren."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Twoje zadania pozostają na Twoim serwerze. To urządzenie zapomni Twoje logowanie i swoją kopię lokalną. Wszystkie niezachowane wersje robocze notatek zostaną utracone."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suas tarefas ficam no seu servidor. Este dispositivo esquece seu login e a cópia local. Rascunhos de notas não salvos serão perdidos."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваши задачи остаются на вашем сервере. Это устройство забудет ваш вход и свою локальную копию. Все несохраненные черновики заметок будут потеряны."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Görevleriniz sunucunuzda kalır. Bu aygıt girişinizi ve yerel kopyasını unutur. Kaydedilmemiş not taslakları kaybolur."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的任务会保留在服务器上。此设备会清除你的登录信息及其本地副本。所有未存储的备注草稿也将丢失。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的任務會保留在你的伺服器上。此裝置會忘記你的登入資訊及其本機副本。任何未儲存的附註草稿都將遺失。"
           }
         }
       }

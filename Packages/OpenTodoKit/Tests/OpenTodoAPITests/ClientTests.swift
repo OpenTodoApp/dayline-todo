@@ -209,15 +209,76 @@ struct ClientRetryTests {
         #expect(with.requests[0].body == with.requests[1].body)
     }
 
-    @Test("Sync is retried (ops carry client-generated IDs)")
-    func syncRetried() async throws {
-        let body =
-            #"{"applied":1,"duplicates":0,"ops":[],"cursor":7,"hasMore":false,"serverTime":1765000000000,"generation":"g","rejected":[],"purged":[],"memberships":[],"workspaces":[],"trashRetentionDays":30}"#
-        let transport = StubTransport([Reply.fixture("synthetic-opentodo-503-busy"), Reply.json(200, body)])
-        let response = try await makeClient(transport).sync(SyncRequest(device: "d", cursor: 0, ops: []))
+    // MARK: Sync (issue #81)
+
+    private static let syncAnswer =
+        #"{"applied":1,"duplicates":0,"ops":[],"cursor":7,"hasMore":false,"serverTime":1765000000000,"generation":"g","rejected":[],"purged":[],"memberships":[],"workspaces":[],"trashRetentionDays":30}"#
+
+    /// What a server that restarts, or the tunnel in front of it, answers before it is back.
+    enum Outage: CaseIterable, Sendable {
+        case busy503, badGateway502, tunnel530, edgeTimeout524, rateLimited429, timeout
+
+        var reply: StubTransport.Handler {
+            switch self {
+            case .busy503: Reply.fixture("synthetic-opentodo-503-busy")
+            case .badGateway502: Reply.fixture("synthetic-bad-gateway-502")
+            case .tunnel530: Reply.fixture("synthetic-tunnel-1033")
+            case .edgeTimeout524: Reply.fixture("synthetic-edge-timeout-524")
+            case .rateLimited429: Reply.fixture("synthetic-opentodo-429")
+            case .timeout: Reply.fail(.timedOut)
+            }
+        }
+
+        var error: AppError {
+            switch self {
+            case .busy503: .server(statusCode: 503)
+            case .badGateway502, .tunnel530: .tunnelUnavailable(cfRay: "0000000000000000-AAA")
+            case .edgeTimeout524: .timeout(cfRay: "0000000000000000-AAA")
+            case .rateLimited429: .rateLimited(retryAfter: 30)
+            case .timeout: .timeout(cfRay: nil)
+            }
+        }
+    }
+
+    @Test("Sync without ops is repeated after a transient failure", arguments: Outage.allCases)
+    func syncRetried(outage: Outage) async throws {
+        let sleeps = SleepRecorder()
+        let transport = StubTransport([outage.reply, Reply.json(200, Self.syncAnswer)])
+        let response = try await makeClient(transport, sleeps: sleeps).sync(
+            SyncRequest(device: "d", cursor: 0, ops: []))
         #expect(response.cursor == 7)
         #expect(response.trashRetentionDays == 30)
         #expect(transport.requests.count == 2)
+        #expect(transport.requests.first?.body == transport.requests.last?.body)
+        #expect(sleeps.recorded == [outage == .rateLimited429 ? 30 : 0.75])
+    }
+
+    /// The server that answers the second request can be another one than the first was meant
+    /// for: restored from a backup, it puts what it does not know into the sender's account.
+    @Test(
+        "Sync with ops is sent once and its failure is returned, whatever the server would answer next",
+        arguments: Outage.allCases, [false, true])
+    func syncWithOpsNotRetried(outage: Outage, checksAccount: Bool) async throws {
+        let sleeps = SleepRecorder()
+        let profile = Reply.json(200, #"{"user":{"id":"a"},"encryption":{"enabled":false}}"#)
+        let back = Reply.json(200, Self.syncAnswer)
+        let transport = StubTransport(
+            checksAccount ? [profile, outage.reply, profile, back] : [outage.reply, back])
+        var client = makeClient(transport, sleeps: sleeps)
+        if checksAccount { client = client.requiringOrdinaryAccount(userID: "a") }
+        let op = SyncOp(
+            id: "op-1", entity: "task", entityId: "t1", field: "title", value: .string("Water the plants"), ts: 1,
+            device: "d")
+        let request = SyncRequest(device: "d", cursor: 0, ops: [op])
+
+        #expect(await caught { _ = try await client.sync(request) } as? AppError == outage.error)
+        let once = checksAccount ? ["me", "sync"] : ["sync"]
+        #expect(transport.requests.map(\.url.lastPathComponent) == once)
+        #expect(sleeps.recorded.isEmpty)
+
+        // Only the caller sends the same ops again.
+        #expect(try await client.sync(request).cursor == 7)
+        #expect(transport.requests.map(\.url.lastPathComponent) == once + once)
     }
 
     @Test(

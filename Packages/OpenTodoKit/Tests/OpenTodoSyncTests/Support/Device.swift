@@ -83,14 +83,16 @@ final class Device: Sendable {
     }
 
     /// A new engine on this device's store, as after a restart; `versionCheck` reads the
-    /// server's version (issue #31), `nil` never.
+    /// server's version (issue #31), `nil` never; `ownership` proves the account's own projects
+    /// after a restore (issue #81), `nil` never.
     func engine(
         _ transport: any SyncTransport, versionCheck: (any ServerVersionCheck)? = nil,
+        ownership: (any ProjectOwnershipSource)? = nil,
         configuration: SyncEngineConfiguration = .tests, clock: SyncEngineClock? = nil
     ) -> SyncEngine {
         SyncEngine(
-            store: store, transport: transport, versionCheck: versionCheck, clock: clock ?? self.clock.engineClock,
-            configuration: configuration)
+            store: store, transport: transport, versionCheck: versionCheck, ownership: ownership,
+            clock: clock ?? self.clock.engineClock, configuration: configuration)
     }
 
     // MARK: Local edits, as the repository makes them

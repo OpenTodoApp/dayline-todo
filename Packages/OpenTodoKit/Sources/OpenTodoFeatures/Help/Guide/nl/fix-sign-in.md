@@ -37,8 +37,8 @@ Zie je **Cloudflare blokkeert de app**, dan kan alleen de eigenaar van de server
 
 Na het inloggen vraagt Dayline om de wachtwoordzin of herstelsleutel uit de OpenTodo-webapp. In elke nieuwe sessie vraagt het er opnieuw om. Voor het ontgrendelen is een verbinding met je server nodig. Zie [Wat je apparaat verlaat](privacy.md).
 
-Als je annuleert, blijven je taken verborgen. Kies **Ontgrendel** om het opnieuw te proberen, of log uit. Dayline kan een vergeten wachtwoordzin niet herstellen. Gebruik je herstelsleutel of de webapp.
+Als je annuleert, blijven je taken verborgen. Kies **Ontgrendel** om het opnieuw te proberen. Log je in plaats daarvan uit, dan raak je wijzigingen kwijt die nog niet zijn gesynchroniseerd en projecten die alleen op dit apparaat staan. Dayline kan een vergeten wachtwoordzin niet herstellen. Gebruik je herstelsleutel of de webapp.
 
-Is de versleuteling ingeschakeld nadat je was ingelogd, of heb je het account met een eerdere versie van Dayline gebruikt, dan kan Dayline je vragen opnieuw in te loggen. Kies **Log in** in het bericht. Log niet eerst uit, want dan gaan wijzigingen verloren die nog niet zijn gesynchroniseerd. Verwijder nooit de app of de gegevens ervan om het ontgrendelen over te slaan.
+Is de versleuteling ingeschakeld nadat je was ingelogd, of heb je het account met een eerdere versie van Dayline gebruikt, dan kan Dayline je vragen opnieuw in te loggen. Kies **Log in** in het bericht. Log niet eerst uit, want dan verlies je wijzigingen die nog niet zijn gesynchroniseerd en projecten die alleen op dit apparaat staan. Verwijder nooit de app of de gegevens ervan om het ontgrendelen over te slaan.
 
 Kom je er nog steeds niet uit? [Vraag om hulp](get-support.md).

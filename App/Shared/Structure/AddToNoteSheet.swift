@@ -67,6 +67,7 @@ struct AddToNoteSheet: View {
             .frame(minWidth: 400, minHeight: 280)
         #endif
         .onAppear { if focusesField { isFocused = true } }
+        .task { await model.open() }
     }
 
     private func add() {

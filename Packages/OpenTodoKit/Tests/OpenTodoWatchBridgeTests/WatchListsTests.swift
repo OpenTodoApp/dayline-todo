@@ -334,6 +334,23 @@ struct WatchListsBridgeTests {
         #expect(lists.tasks.allSatisfy { !$0.isCompleted })
     }
 
+    /// Issue #81, as for the rows of Today.
+    @Test("Completed on the Watch: the row goes from the lists when a server restore took its task out of sight")
+    func completedThenHidden() async throws {
+        let bridge = makeBridge()
+        await bridge.todayChanged(Tasks.buckets)
+        await bridge.listsChanged(source())
+        await bridge.receive(commandsEnvelope(.complete("in-1", id: "c1", issuedAt: Times.now)))
+        await bridge.listsChanged(source(inbox: [open("in-2")]))
+        #expect(transport.snapshots.last?.lists?.tasks.contains { $0.id == "in-1" } == true)
+
+        port.hide(["in-1"])
+        await bridge.refreshProgress()
+        let lists = try #require(transport.snapshots.last?.lists)
+        #expect(!lists.tasks.contains { $0.id == "in-1" })
+        #expect(lists.list(.inbox)?.groups.first?.taskIDs == ["in-2"])
+    }
+
     @Test("The snapshot after a completion waits until every list has it")
     func waitsForEveryList() async throws {
         let bridge = makeBridge(Self.waiting)

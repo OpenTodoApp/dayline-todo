@@ -41,6 +41,14 @@ public struct ErrorBanner: View {
         self.onAction = onAction
     }
 
+    /// - Parameters:
+    ///   - reason: Why the account has to sign in again.
+    ///   - onAction: Called with `.signIn` when the user asks to.
+    public init(signInAgain reason: SignInAgainReason, onAction: @escaping (ErrorAction) -> Void) {
+        makePresentation = { ErrorPresentation(signInAgain: reason, locale: $0) }
+        self.onAction = onAction
+    }
+
     public var body: some View {
         let presentation = makePresentation(locale)
         VStack(alignment: .leading, spacing: Spacing.m) {

@@ -7,8 +7,8 @@ import Testing
 // Audit R7: the Today widget decoded every queued share (title and notes, up to the share
 // sheet's limits) on each timeline only to learn which of its rows were checked off, and an
 // unreadable folder looked like an empty one. The widget's completions now have a folder of
-// their own (`completions/`), an earlier build's are moved there once, and what cannot be read
-// now is told apart from nothing.
+// their own (`widget-changes/`; `completions/` in 1.0), an earlier build's are moved out of the
+// shares once, and what cannot be read now is told apart from nothing.
 //
 // Unreadable files and folders are made without chmod (which root ignores in Linux CI): a
 // folder takes a file's place, or a file a folder's.
@@ -69,7 +69,7 @@ private func makeUnlistable(_ folder: URL) throws {
 
 @Suite("Widget completions apart from the shares (audit R7)")
 struct WidgetCompletionQueueTests {
-    @Test("A completion and a reopen go to completions/, a share to queue/; the app reads both as one queue")
+    @Test("A completion and a reopen go to widget-changes/, a share to shares/; the app reads both as one queue")
     func routing() throws {
         let temporary = TemporaryContainer()
         defer { temporary.cleanUp() }
@@ -80,8 +80,8 @@ struct WidgetCompletionQueueTests {
         for command in [shared, undone, done] { try container.enqueue(command) }
 
         let widgetFiles = [done, undone].map { "\($0.id.rawValue).json" }.sorted()
-        #expect(names(in: container.completionsFolder) == widgetFiles)
-        #expect(names(in: container.queueFolder) == ["\(shared.id.rawValue).json"])
+        #expect(names(in: container.widgetChangesFolder) == widgetFiles)
+        #expect(names(in: container.sharesFolder) == ["\(shared.id.rawValue).json"])
         #expect(container.queuedCommands() == [done, undone, shared], "Oldest first, across both folders")
         #expect(container.queuedCompletions() == .read([done, undone]), "The widget's own, never the share")
         #expect(container.queuedCommandIDs(for: "account-1") == [done.id, undone.id, shared.id])
@@ -98,7 +98,8 @@ struct WidgetCompletionQueueTests {
         #expect(container.moveLegacyCompletions(), "Nothing of an earlier build: done at once")
         #expect(container.hasMovedLegacyCompletions())
 
-        // Were the widget to look into queue/, it could not read it.
+        // Were the widget to look at the shares, it could not read them.
+        try makeUnlistable(container.sharesFolder)
         try makeUnlistable(container.queueFolder)
         #expect(container.queuedCompletions() == .read([done]))
         #expect(container.queuedCommandIDs(for: "account-1") == nil, "The sign-out question still sees it")
@@ -152,7 +153,7 @@ struct WidgetCompletionQueueTests {
         let done = completion("a")
         try container.enqueue(done)
         container.moveLegacyCompletions()
-        let blocked = container.completionsFolder.appendingPathComponent("blocked.json")
+        let blocked = container.widgetChangesFolder.appendingPathComponent("blocked.json")
         try makeUnreadable(blocked)
         #expect(container.queuedCompletions() == .unavailable, "A file that can't be read")
         #expect(container.queuedCompletions().commands == nil)
@@ -160,13 +161,15 @@ struct WidgetCompletionQueueTests {
         #expect(container.queuedCompletions() == .read([done]))
 
         let saved = container.url.appendingPathComponent("saved-completions")
-        try FileManager.default.moveItem(at: container.completionsFolder, to: saved)
-        try makeUnlistable(container.completionsFolder)
+        try FileManager.default.moveItem(at: container.widgetChangesFolder, to: saved)
+        try makeUnlistable(container.widgetChangesFolder)
         #expect(container.queuedCompletions() == .unavailable, "A folder that can't be read")
         #expect(container.queuedCommandIDs(for: "account-1") == nil)
-        try FileManager.default.removeItem(at: container.completionsFolder)
-        try FileManager.default.moveItem(at: saved, to: container.completionsFolder)
+        try FileManager.default.removeItem(at: container.widgetChangesFolder)
+        try FileManager.default.moveItem(at: saved, to: container.widgetChangesFolder)
         #expect(container.queuedCompletions() == .read([done]))
+        try makeUnlistable(container.completionsFolder)
+        #expect(container.queuedCompletions() == .unavailable, "What 1.0 left can't be read")
     }
 
     @Test("Before the move, an unreadable shares' folder leaves the widget's completions unknown too")
@@ -181,7 +184,7 @@ struct WidgetCompletionQueueTests {
         #expect(!container.hasMovedLegacyCompletions())
     }
 
-    @Test("Sign-out counts, retires and resets both folders; another account's saves stay")
+    @Test("Sign-out counts, retires and resets every folder; another account's saves stay")
     func signOutCoversBothFolders() throws {
         let temporary = TemporaryContainer()
         defer { temporary.cleanUp() }
@@ -203,15 +206,22 @@ struct WidgetCompletionQueueTests {
         #expect(container.queuedCompletions() == .read([doneB]))
         #expect(throws: SharedContainerError.accountSignedOut) { try container.enqueue(completion("d", account: "A")) }
 
-        // A launch while signed out: nobody can take anything in, both folders go.
+        // A launch while signed out: nobody can take anything in, every folder goes.
+        try container.write(ExtensionCoder.encode(shareB), to: container.queueFile(shareB.id))
+        try container.write(
+            ExtensionCoder.encode(doneB),
+            to: container.completionsFolder.appendingPathComponent(SharedContainer.fileName(doneB.id)))
         try container.reset()
         #expect(container.queuedCommands().isEmpty)
         #expect(container.queuedCompletions() == .read([]))
-        #expect(!FileManager.default.fileExists(atPath: container.completionsFolder.path))
-        #expect(!FileManager.default.fileExists(atPath: container.queueFolder.path))
+        for folder in [
+            container.sharesFolder, container.widgetChangesFolder, container.completionsFolder, container.queueFolder,
+        ] {
+            #expect(!FileManager.default.fileExists(atPath: folder.path), "\(folder.lastPathComponent)")
+        }
     }
 
-    @Test("A command is removed from whichever folder holds it, also from both after a move stopped half way")
+    @Test("A command is removed from whichever folder holds it, also from two after a move stopped half way")
     func removal() throws {
         let temporary = TemporaryContainer()
         defer { temporary.cleanUp() }
@@ -228,7 +238,7 @@ struct WidgetCompletionQueueTests {
         container.removeCommand(moved.id)
         container.removeCommand(legacy.id)
         #expect(container.queuedCommands().isEmpty)
-        #expect(names(in: container.queueFolder).isEmpty && names(in: container.completionsFolder).isEmpty)
+        #expect(names(in: container.queueFolder).isEmpty && names(in: container.widgetChangesFolder).isEmpty)
 
         // The intake's removal leaves a replacement it did not read.
         let original = completion("c")
@@ -248,10 +258,10 @@ struct WidgetCompletionQueueTests {
         let done = completion("a", at: referenceNow.addingTimeInterval(-60))
         try queueAsEarlierBuild(done, in: container)
         let undo = WidgetCompletion.Reopening(command: reopening("a"), withdrawn: [done.id])
-        try makeUnlistable(container.completionsFolder)
+        try makeUnlistable(container.widgetChangesFolder)
         #expect(throws: (any Error).self) { try container.enqueueReopening(undo) }
         #expect(container.queuedCommands() == [done])
-        try FileManager.default.removeItem(at: container.completionsFolder)
+        try FileManager.default.removeItem(at: container.widgetChangesFolder)
         let replacement = completion("a", account: "B", at: done.issuedAt, id: done.id)
         try queueAsEarlierBuild(replacement, in: container)
         try container.enqueueReopening(undo)
@@ -523,7 +533,7 @@ struct WidgetTodayTimelineTests {
 
         try container.writeState(.signedOut)
         // The queue is not read for a signed-out widget: an unreadable one changes nothing.
-        try makeUnlistable(container.completionsFolder)
+        try makeUnlistable(container.widgetChangesFolder)
         let signedOut = WidgetTodayTimeline.read(from: container, now: referenceNow, calendar: calendar)
         #expect(signedOut.entries.map(\.content.status) == [.signedOut])
         #expect(signedOut.reload == .never)
@@ -537,7 +547,7 @@ struct WidgetTodayTimelineTests {
         let today = CalendarDay(referenceNow, in: calendar)
         try container.writeState(todayState(items: [item("a", due: today), item("b", due: today)]))
         try container.enqueue(completion("a"))
-        try makeUnreadable(container.completionsFolder.appendingPathComponent("blocked.json"))
+        try makeUnreadable(container.widgetChangesFolder.appendingPathComponent("blocked.json"))
 
         let timeline = WidgetTodayTimeline.read(from: container, now: referenceNow, calendar: calendar)
         #expect(timeline.entries.first?.content.rows.map(\.id) == ["a", "b"])

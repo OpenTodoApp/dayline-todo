@@ -6,7 +6,9 @@
 
 Dayline keeps a copy of your tasks on each device, together with the changes that have not reached your server yet. When Dayline cannot use that copy, it shows one of the three messages below instead of your lists. You stay signed in. Dayline does not delete, replace or reset the copy, and **Retry** only opens the same copy again.
 
-Your tasks on the server are not affected. The only thing at risk is a change made on this device that was not sent yet. When Dayline could count those changes, the message says how many there are. When it shows no number, Dayline could not read them; that does not mean there are none.
+What is already on the server is not affected. At risk are changes made on this device that were not sent yet, and projects that exist only on this device. When Dayline could count the unsent changes, the message says how many there are. When it shows no number, Dayline could not read them; that does not mean there are none.
+
+A project can exist only on this device after your server was restored from a backup. If Dayline cannot confirm that a project you owned and shared is still yours, it keeps the project on this device and neither sends nor deletes anything in it, even after you dismiss the message about it. The number of unsent changes does not tell you whether there is such a project.
 
 ### What the messages mean
 
@@ -24,7 +26,7 @@ Your tasks on the server are not affected. The only thing at risk is a change ma
 4. Install the newest version of Dayline (TestFlight or the App Store), then open it. This is the fix for "saved by a newer version", and it helps when an update could not prepare your tasks.
 5. Restart the iPhone, unlock it and open Dayline.
 
-Do not delete the app while one of these messages is shown, unless you accept losing the changes that were not sent: deleting the app deletes the copy on this iPhone. The error screen has no Sign Out, for the same reason.
+Do not delete the app while one of these messages is shown, unless you accept losing the changes that were not sent and any projects that exist only on this device: deleting the app deletes the copy on this iPhone. The error screen has no Sign Out, for the same reason.
 
 ### Mac
 
@@ -34,22 +36,24 @@ Do not delete the app while one of these messages is shown, unless you accept lo
 4. Install the newest version of Dayline (TestFlight or the App Store), then open it.
 5. Restart the Mac and open Dayline.
 
-Do not sign out in Dayline › Settings › Account & Server while one of these messages is shown, unless you accept losing the changes that were not sent. The sign-out question says how many changes are lost, or that the copy could not be read and may hold some.
+Do not sign out in Dayline › Settings › Account & Server while one of these messages is shown, unless you accept losing the changes that were not sent and any projects that exist only on this device. The sign-out question says how many changes are lost, or that the copy could not be read and may hold some. It also warns about projects that exist only on this device, but cannot tell you whether there are any.
 
 ### If nothing helps
 
-Starting over on this device is the last resort. It deletes the copy on this device, including the changes that were not sent; everything your server has comes back after you sign in again.
+Starting over on this device is the last resort. It deletes the copy on this device, including the changes that were not sent and any projects that exist only on this device. After you sign in again, only what your server has for your account comes back.
 
 - **Mac:** Dayline › Settings › Account & Server › Sign Out…, then sign in again.
 - **iPhone:** delete Dayline, install it again and sign in.
 
-Before you do that, check on another device or in the web app which of your recent changes are already on the server.
+Before you do that, check in the web app which of your projects and recent changes are already on the server. Another device is not enough: it may show a project that it only keeps itself.
 
 ## Deutsch
 
 Dayline hält auf jedem Gerät eine Kopie deiner Aufgaben, zusammen mit den Änderungen, die deinen Server noch nicht erreicht haben. Kann Dayline diese Kopie nicht verwenden, zeigt es statt deiner Listen eine der drei Meldungen unten. Du bleibst angemeldet. Dayline löscht, ersetzt und setzt die Kopie nicht zurück, und **Erneut versuchen** öffnet nur dieselbe Kopie noch einmal.
 
-Deine Aufgaben auf dem Server sind nicht betroffen. Gefährdet ist nur eine Änderung auf diesem Gerät, die noch nicht gesendet wurde. Konnte Dayline diese Änderungen zählen, nennt die Meldung ihre Anzahl. Steht keine Zahl da, konnte Dayline sie nicht lesen; das heißt nicht, dass es keine gibt.
+Was bereits auf dem Server ist, ist nicht betroffen. Gefährdet sind Änderungen auf diesem Gerät, die noch nicht gesendet wurden, und Projekte, die es nur auf diesem Gerät gibt. Konnte Dayline die nicht gesendeten Änderungen zählen, nennt die Meldung ihre Anzahl. Steht keine Zahl da, konnte Dayline sie nicht lesen; das heißt nicht, dass es keine gibt.
+
+Nach einer Wiederherstellung des Servers aus einem Backup kann es ein Projekt nur noch auf diesem Gerät geben. Kann Dayline nicht bestätigen, dass ein Projekt, das dir gehört hat und das du geteilt hast, noch dir gehört, behält es das Projekt auf diesem Gerät. Es sendet und löscht darin nichts, auch nachdem du die Meldung dazu geschlossen hast. Die Zahl der nicht gesendeten Änderungen sagt nicht, ob es ein solches Projekt gibt.
 
 ### Was die Meldungen bedeuten
 
@@ -67,7 +71,7 @@ Deine Aufgaben auf dem Server sind nicht betroffen. Gefährdet ist nur eine Änd
 4. Installiere die neueste Version von Dayline (TestFlight oder App Store) und öffne sie. Das behebt „mit einer neueren Version gespeichert“ und hilft, wenn ein Update deine Aufgaben nicht vorbereiten konnte.
 5. Starte das iPhone neu, entsperre es und öffne Dayline.
 
-Lösche die App nicht, solange eine dieser Meldungen angezeigt wird, außer du nimmst den Verlust der nicht gesendeten Änderungen in Kauf: Mit der App wird auch die Kopie auf diesem iPhone gelöscht. Aus demselben Grund bietet die Fehleransicht kein Abmelden an.
+Lösche die App nicht, solange eine dieser Meldungen angezeigt wird, außer du nimmst den Verlust der nicht gesendeten Änderungen und der Projekte in Kauf, die es nur auf diesem Gerät gibt: Mit der App wird auch die Kopie auf diesem iPhone gelöscht. Aus demselben Grund bietet die Fehleransicht kein Abmelden an.
 
 ### Mac
 
@@ -77,13 +81,13 @@ Lösche die App nicht, solange eine dieser Meldungen angezeigt wird, außer du n
 4. Installiere die neueste Version von Dayline (TestFlight oder App Store) und öffne sie.
 5. Starte den Mac neu und öffne Dayline.
 
-Melde dich nicht in Dayline › Einstellungen › Konto & Server ab, solange eine dieser Meldungen angezeigt wird, außer du nimmst den Verlust der nicht gesendeten Änderungen in Kauf. Die Abmelde-Frage nennt, wie viele Änderungen verloren gehen, oder sagt, dass die Kopie nicht gelesen werden konnte und welche enthalten kann.
+Melde dich nicht in Dayline › Einstellungen › Konto & Server ab, solange eine dieser Meldungen angezeigt wird, außer du nimmst den Verlust der nicht gesendeten Änderungen und der Projekte in Kauf, die es nur auf diesem Gerät gibt. Die Abmelde-Frage nennt, wie viele Änderungen verloren gehen, oder sagt, dass die Kopie nicht gelesen werden konnte und welche enthalten kann. Sie warnt auch vor dem Verlust von Projekten, die es nur auf diesem Gerät gibt, kann aber nicht sagen, ob es welche gibt.
 
 ### Wenn nichts hilft
 
-Ein Neuanfang auf diesem Gerät ist der letzte Ausweg. Er löscht die Kopie auf diesem Gerät samt der nicht gesendeten Änderungen; alles, was dein Server hat, ist nach der nächsten Anmeldung wieder da.
+Ein Neuanfang auf diesem Gerät ist der letzte Ausweg. Er löscht die Kopie auf diesem Gerät samt der nicht gesendeten Änderungen und der Projekte, die es nur auf diesem Gerät gibt. Nach der nächsten Anmeldung ist nur das wieder da, was dein Server für dein Konto hat.
 
 - **Mac:** Dayline › Einstellungen › Konto & Server › Abmelden …, dann neu anmelden.
 - **iPhone:** Dayline löschen, neu installieren und anmelden.
 
-Prüfe vorher auf einem anderen Gerät oder in der Web-App, welche deiner letzten Änderungen schon auf dem Server sind.
+Prüfe vorher in der Web-App, welche deiner Projekte und letzten Änderungen schon auf dem Server sind. Ein anderes Gerät reicht dafür nicht: Es kann ein Projekt zeigen, das es nur selbst noch hat.

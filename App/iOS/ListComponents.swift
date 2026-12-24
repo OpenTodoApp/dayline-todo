@@ -152,6 +152,7 @@ struct TaskListScaffold<Rows: View, Empty: View>: View {
                 SignInAgainBanners()
                 ListStatusBanners(status: status)
                 empty()
+                    .scrollsWhenTooTall()
             }
         case .content:
             ScrollViewReader { proxy in

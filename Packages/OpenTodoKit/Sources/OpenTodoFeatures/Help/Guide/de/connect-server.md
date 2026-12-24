@@ -47,6 +47,11 @@ Um eine Aufgabe hinzuzufügen, wähle „Neue Aufgabe“ und dann Server und Arb
 
 ## Abmelden
 
-Um ein Konto zu entfernen, wechsle zu seinem Server und lass wartende Änderungen synchronisieren. Wähle dann **Abmelden …** unter **Einstellungen** › **Konto & Server**. Bei mehreren Servern wählst du dort zuerst den geöffneten in der Liste aus. Nur dieses Konto und seine Kopie auf diesem Gerät werden entfernt. Deine Aufgaben bleiben auf dem Server, und deine anderen Server bleiben verbunden. Sind noch Änderungen nicht gesendet, warnt dich Dayline vorher.
+Um ein Konto zu entfernen, wechsle zu seinem Server und lass wartende Änderungen synchronisieren. Wähle dann **Abmelden …** unter **Einstellungen** › **Konto & Server**. Bei mehreren Servern wählst du dort zuerst den geöffneten in der Liste aus. Nur dieses Konto und seine Kopie auf diesem Gerät werden entfernt. Was bereits auf dem Server ist, bleibt dort, und deine anderen Server bleiben verbunden. Sind noch Änderungen nicht gesendet, warnt dich Dayline vorher.
+
+> [!IMPORTANT]
+> Beim Abmelden werden auch Projekte gelöscht, die es nur auf diesem Gerät gibt. Nach einer Wiederherstellung des Servers kann Dayline möglicherweise nicht bestätigen, dass ein Projekt, das dir gehört hat und das du geteilt hast, noch dir gehört. Dann behält Dayline es auf diesem Gerät, ohne darin etwas zu senden oder zu löschen, auch nachdem du die Meldung geschlossen hast. Diese Kopie kann die einzige sein, auch wenn keine Änderungen warten. Siehe [Probleme beim Synchronisieren lösen](fix-sync.md).
+
+Wechselst du zwischen verbundenen Servern, bleibt jede Kopie auf diesem Gerät. Meldest du dich aber mit einem Token eines anderen Kontos erneut an und bestätigst den Wechsel, ersetzt dieses Konto das bisherige. Dayline löscht dann die Kopie des ersetzten Kontos, genau wie beim Abmelden.
 
 Die Anmeldung klappt nicht? Siehe [Probleme bei der Anmeldung lösen](fix-sign-in.md).

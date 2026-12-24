@@ -24,8 +24,8 @@ struct LiveWatchReceiptTests {
         PhoneWatchBridge(
             transport: transport, storage: storage,
             port: .init(
-                perform: { command in
-                    try await repository.performFromWatch(command)
+                perform: { command, shown in
+                    try await repository.performFromWatch(command, for: shown)
                     return command.id
                 }, commandSyncState: { try await repository.commandSyncStateSnapshot($0) },
                 isRepeating: { try await repository.currentTask($0)?.isRecurring ?? false }),

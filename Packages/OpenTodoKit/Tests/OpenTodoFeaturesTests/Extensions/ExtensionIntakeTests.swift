@@ -226,7 +226,7 @@ struct ExtensionIntakeTests {
         // Signed out: nobody can take its command in any more. The copy is one left over from
         // an earlier build, for retiring removes the queued ones.
         let file = "\(commands[0].id.rawValue).json"
-        let copy = try Data(contentsOf: folders.container.url.appendingPathComponent("completions/\(file)"))
+        let copy = try Data(contentsOf: folders.container.url.appendingPathComponent("widget-changes/\(file)"))
         #expect(try folders.container.retire("someone-else") { _ in true })
         let queue = folders.container.url.appendingPathComponent("queue", isDirectory: true)
         try FileManager.default.createDirectory(at: queue, withIntermediateDirectories: true)
@@ -286,7 +286,7 @@ struct ExtensionIntakeTests {
         let genuine = complete(T.callPlumber.en)
         try folders.container.enqueue(genuine)
         let queue = folders.container.url.appendingPathComponent("queue", isDirectory: true)
-        let completions = folders.container.url.appendingPathComponent("completions", isDirectory: true)
+        let completions = folders.container.url.appendingPathComponent("widget-changes", isDirectory: true)
         // The genuine command's content under another command's name, in its own folder and in
         // the one an earlier build used (audit R7), and a damaged file.
         let copied = completions.appendingPathComponent("\(CommandID.generate().rawValue).json")

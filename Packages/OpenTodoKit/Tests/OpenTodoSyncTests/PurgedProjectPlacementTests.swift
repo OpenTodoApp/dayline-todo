@@ -106,7 +106,8 @@ struct PurgedProjectPlacementTests {
     func leftBefore(removal: Removal) async throws {
         let (server, device) = try await synced(in: "b")
         try await move(device, to: "c")
-        server.update { $0.faults = [.lostResponse] }
+        // The first request only asks for the generation.
+        server.update { $0.faults = [.none, .lostResponse] }
         await device.engine(server).sync()
         #expect(try await device.registerValues()["task/t/project_id"] == JSONCoding.encode("b"))
         remove(removal, on: server)
@@ -216,7 +217,7 @@ struct PurgedProjectPlacementTests {
         try await device.store.applyLocalChange(
             LocalChange(commandID: .generate(), reminders: [reminder], ops: ops, now: device.clock.now))
         if answerLost {
-            server.update { $0.faults = [.lostResponse] }
+            server.update { $0.faults = [.none, .lostResponse] }
             await device.engine(server).sync()
             #expect(try await device.store.task("copy") != nil)
         }
@@ -251,7 +252,7 @@ struct PurgedProjectPlacementTests {
         try await createCopies(on: device)
         remove(.unshared, on: server)
         let transport = HookedTransport(server) { index in
-            if index == 0 { try await device.edit("copy", .priority, JSONCoding.encode(1)) }
+            if index == 1 { try await device.edit("copy", .priority, JSONCoding.encode(1)) }
         }
 
         await device.engine(transport).sync()

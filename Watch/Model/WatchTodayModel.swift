@@ -192,9 +192,12 @@ final class WatchTodayModel {
     /// The Complete button of a reminder notification, when watchOS hands it to the Watch
     /// app (issue #27): only a task this Watch shows open, of the account the notification
     /// names (issue #60), and of a repeating task only the occurrence of `due`, the date the
-    /// notification names.
-    func completeFromReminder(_ taskID: TaskID, accountKey: String?, due: CalendarDay? = nil) {
-        if store.completeFromReminder(taskID, accountKey: accountKey, due: due) { send(force: true) }
+    /// notification names. `namesake` says which task it was about (issue #81).
+    func completeFromReminder(
+        _ taskID: TaskID, accountKey: String?, due: CalendarDay? = nil, namesake: String? = nil
+    ) {
+        guard store.completeFromReminder(taskID, accountKey: accountKey, due: due, namesake: namesake) else { return }
+        send(force: true)
     }
 
     /// Whether a tapped notification of `accountKey` may show its task here (issue #60).
