@@ -135,7 +135,7 @@ struct DraftWorkspaceActions: View {
                     .accessibilityHint(Text("Switch Server or Workspace", tableName: "Servers"))
                 }
                 Button {
-                    if model.workspaceFailure != nil { model.projectID = nil }
+                    if model.workspaceFailure != nil { model.shownProject = nil }
                 } label: {
                     Label {
                         Text("Inbox", tableName: "QuickAdd")

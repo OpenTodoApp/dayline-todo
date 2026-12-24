@@ -54,7 +54,9 @@ import OpenTodoRepository
 /// - **The project the user meant (issue #81):** a server restore can keep the chosen project aside
 ///   and list another owner's under its ID. The draft remembers when its project was chosen
 ///   (``QuickAddDraft/projectMark``), also over a relaunch. Such a project counts as unavailable:
-///   nothing is saved until the user chooses again, and that other project can be the choice.
+///   nothing is saved until the user chooses again, and that other project can be the choice. A
+///   project picked from a menu or a suggestion is the one shown there (``shownProject``,
+///   ``accept(_:of:)``), however long it was open.
 /// - **A project that is gone (issue #81):** once this device knows that the access to the chosen
 ///   project ended, or that it was deleted, nothing is saved into it, and the text doesn't go to the
 ///   Inbox instead. Only a project the server's reading named and this device never had since
@@ -474,25 +476,44 @@ public final class QuickAddModel {
     /// section, also the same project again once its section is gone. Choosing a project of
     /// another workspace, or the Inbox (`nil`) while another workspace is shown, takes the
     /// draft there, also when it had no project before.
+    ///
+    /// Set here, it is the project that has the ID now. For one the user picks where it is listed, set
+    /// ``shownProject``.
     public var projectID: ProjectID? {
         get { draft.projectID }
-        set {
-            choseByHand(.project)
-            let lostSection = failure == .sectionUnavailable
-            let workspace = workspaceChosen(with: newValue)
-            let moves = workspace?.id != draft.workspace?.id
-            edit {
-                $0.keepWordsAsText(for: .project)
-                if newValue != $0.projectID || lostSection { $0.initialSection = nil }
-                $0.projectID = newValue
-                $0.projectMark = restoreMark
-                if moves { $0.move(to: workspace) }
-            }
-            guard moves else { return }
-            serverTokens = []
-            readLine = nil
-            scheduleParse()
+        set { choose(newValue, knowing: restoreMark) }
+    }
+
+    /// ``projectID`` for the menu that offers ``projectOptions``: the project as a row shows it
+    /// (``ProjectRow/shown``). A menu that was open during a server restore still passes on the earlier
+    /// project, which counts as unavailable once another owner's has its ID (issue #81). While the
+    /// draft has the earlier one, this is not the row of the other.
+    public var shownProject: ShownProject? {
+        get {
+            guard let id = draft.projectID, let listed = projects.shown(id) else { return nil }
+            let chosen = ShownProject(id, listedAt: draft.projectMark ?? RestoreMark())
+            return [restoreMark, projects.mark].contains(where: chosen.isReplaced(at:)) ? chosen : listed
         }
+        set { choose(newValue?.id, knowing: newValue?.listedAt ?? restoreMark) }
+    }
+
+    /// - Parameter mark: What was known of a restore when the user was offered `project`.
+    private func choose(_ project: ProjectID?, knowing mark: RestoreMark) {
+        choseByHand(.project)
+        let lostSection = failure == .sectionUnavailable
+        let workspace = workspaceChosen(with: project)
+        let moves = workspace?.id != draft.workspace?.id
+        edit {
+            $0.keepWordsAsText(for: .project)
+            if project != $0.projectID || lostSection { $0.initialSection = nil }
+            $0.projectID = project
+            $0.projectMark = mark
+            if moves { $0.move(to: workspace) }
+        }
+        guard moves else { return }
+        serverTokens = []
+        readLine = nil
+        scheduleParse()
     }
 
     /// The chosen due date; `nil` for none. Choosing one keeps recognised date words as
@@ -919,7 +940,25 @@ public final class QuickAddModel {
         guard parsing != nil, recognitionEnabled(), readsDraftWorkspace else { return nil }
         return QuickAddCompletion.suggestions(
             in: draft.title, caret: caret, labels: knownLabels, projects: projectOptions.map(\.project),
-            known: projects.rows.map(\.project))
+            known: projects.rows.map(\.project), shown: { projects.shown($0) })
+    }
+
+    /// Writes `item` in place of the typed reference. A project is the draft's at once, as it was
+    /// suggested: read later, its name would be the one of another owner's that came with a server
+    /// restore since (issue #81).
+    /// - Returns: Where the insertion point goes.
+    public func accept(_ item: QuickAddCompletion.Item, of completion: QuickAddCompletion) -> Int {
+        let result = completion.accepting(item, in: title)
+        title = result.line
+        // Of several projects in a line the last one counts, as when it is read.
+        let isLast = !tokens.contains { $0.option == .project && $0.range.lowerBound > completion.range.lowerBound }
+        if let project = item.project, isLast {
+            edit {
+                ($0.projectID, $0.projectMark) = (project.id, project.listedAt)
+                $0.optionsFromWords.insert(.project)
+            }
+        }
+        return result.caret
     }
 
     /// Makes `context` the draft's context. The draft takes the context's project and

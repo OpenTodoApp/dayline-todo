@@ -23,12 +23,15 @@ public struct QuickAddCompletion: Hashable, Sendable {
         public var name: String
         /// The parent project's name for a sub-project, else `nil`.
         public var detail: String?
+        /// The project as it was listed; `nil` for a label.
+        public var project: ShownProject?
         public var id: String { text }
 
-        public init(text: String, name: String, detail: String? = nil) {
+        public init(text: String, name: String, detail: String? = nil, project: ShownProject? = nil) {
             self.text = text
             self.name = name
             self.detail = detail
+            self.project = project
         }
     }
 
@@ -58,8 +61,10 @@ public struct QuickAddCompletion: Hashable, Sendable {
     ///   - known: Every project the line is read with, also the ones that are not offered
     ///     because the user may only view them: a name one of them has too needs its path.
     ///     `nil`: the same as `projects`.
+    ///   - shown: A project as the window lists it (``ProjectsModel/shown(_:)``).
     public static func suggestions(
-        in line: String, caret: Int, labels: [TaskLabel], projects: [Project], known: [Project]? = nil
+        in line: String, caret: Int, labels: [TaskLabel], projects: [Project], known: [Project]? = nil,
+        shown: (ProjectID) -> ShownProject? = { _ in nil }
     ) -> QuickAddCompletion? {
         let characters = Array(line)
         guard caret > 0, caret <= characters.count else { return nil }
@@ -81,7 +86,7 @@ public struct QuickAddCompletion: Hashable, Sendable {
             candidates = labels.filter { !EncryptedValue.isEncrypted($0.name) && !$0.name.isEmpty }
                 .map { Item(text: $0.name, name: $0.name) }
         case .project:
-            candidates = projectItems(projects, among: known ?? projects)
+            candidates = projectItems(projects, among: known ?? projects, shown: shown)
         }
         let items = ranked(candidates, typed: typed)
         guard !items.isEmpty else { return nil }
@@ -115,7 +120,9 @@ public struct QuickAddCompletion: Hashable, Sendable {
 
     /// Open, readable projects. A name that several of `known` share gets its path, so that
     /// the line reads it as exactly this project.
-    private static func projectItems(_ projects: [Project], among known: [Project]) -> [Item] {
+    private static func projectItems(
+        _ projects: [Project], among known: [Project], shown: (ProjectID) -> ShownProject?
+    ) -> [Item] {
         func readable(_ projects: [Project]) -> [Project] {
             ProjectDestinations.projects(in: projects).filter { !EncryptedValue.isEncrypted($0.name) }
         }
@@ -127,7 +134,7 @@ public struct QuickAddCompletion: Hashable, Sendable {
             let parent = project.parentID.flatMap { byID[$0] }
             let isShared = (counts[ProjectMatcher.folded(project.name)] ?? 0) > 1
             let text = isShared ? path(of: project, in: parent) ?? project.name : project.name
-            return Item(text: text, name: project.name, detail: parent?.name)
+            return Item(text: text, name: project.name, detail: parent?.name, project: shown(project.id))
         }
     }
 

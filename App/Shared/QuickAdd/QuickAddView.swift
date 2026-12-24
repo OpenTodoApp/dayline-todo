@@ -447,12 +447,11 @@ struct QuickAddView: View {
 
     /// Writes `item` in place of the typed reference and puts the insertion point after it.
     private func accept(_ item: QuickAddCompletion.Item, of completion: QuickAddCompletion) {
-        let result = completion.accepting(item, in: model.title)
         titleFocus.userTyped()
-        model.title = result.line
+        let end = model.accept(item, of: completion)
         let styled = styledLine(QuickAddEditorText(line: model.title, tokens: model.tokens))
         text = styled
-        let caret = min(max(result.caret, 0), styled.characters.count)
+        let caret = min(max(end, 0), styled.characters.count)
         selection = AttributedTextSelection(insertionPoint: styled.characters.index(styled.startIndex, offsetBy: caret))
         completionIndex = 0
         dismissedCompletion = nil
@@ -707,20 +706,21 @@ struct QuickAddView: View {
     /// accessibility sizes, in the Mac popover).
     private func targetMenu(wraps: Bool) -> some View {
         Menu {
-            Picker(selection: $model.projectID) {
+            Picker(selection: $model.shownProject) {
                 Label {
                     Text(verbatim: projectFallbackName)
                 } icon: {
                     Image(systemName: "tray")
                 }
-                .tag(ProjectID?.none)
+                .tag(ShownProject?.none)
                 ForEach(model.projectOptions) { row in
                     Label {
                         Text(verbatim: StructureNamePresentation.text(.project, row.project.name, locale: locale))
                     } icon: {
                         Image(systemName: row.depth == 0 ? "folder" : "folder.badge.minus")
                     }
-                    .tag(ProjectID?.some(row.id))
+                    // The project as this item shows it: the menu can be older than the last restore (issue #81).
+                    .tag(ShownProject?.some(row.shown))
                 }
             } label: {
                 Text("Add to", tableName: "QuickAdd")

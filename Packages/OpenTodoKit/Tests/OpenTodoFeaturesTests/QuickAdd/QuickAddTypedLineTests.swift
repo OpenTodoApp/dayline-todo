@@ -172,9 +172,7 @@ struct QuickAddTypedLineTests {
             let completion = try #require(model.completion(caret: model.title.count))
             let item = try #require(completion.items.first)
             #expect(completion.items.count == 1 && item.name == name)
-            let accepted = completion.accepting(item, in: model.title)
-            model.title = accepted.line
-            #expect(accepted.caret == model.title.count, "Typing goes on after the name")
+            #expect(model.accept(item, of: completion) == model.title.count, "Typing goes on after the name")
             if name == "🚀 Launch" { type("@wai", in: model) }
         }
         #expect(type("p1\n", in: model))
@@ -198,7 +196,8 @@ struct QuickAddTypedLineTests {
         #expect(await eventually { lists.team.isReadOnly("client-plans") })
         let completion = try #require(model.completion(caret: model.title.count))
         #expect(completion.items.map(\.text) == ["/Plans"])
-        model.title = completion.accepting(completion.items[0], in: model.title).line
+        _ = model.accept(completion.items[0], of: completion)
+        #expect(model.projectID == "plans", "At once, before the line is read")
         await model.parseNow()
         #expect(model.projectID == "plans" && model.savedTitle == "Sort")
 
