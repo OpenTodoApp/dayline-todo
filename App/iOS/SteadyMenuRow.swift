@@ -48,9 +48,18 @@ private struct MenuRowHost<Content: View>: UIViewControllerRepresentable {
 private struct HostedMenuRow<Content: View>: View {
     let content: Content
     let environment: EnvironmentValues
+    /// The host's own. When VoiceOver starts, the list's value can arrive before the host is ready,
+    /// and with that one the row stayed out of VoiceOver's reach.
+    @Environment(\.accessibilityEnabled) private var accessibilityEnabled
 
     var body: some View {
-        content.environment(\.self, environment)
+        content.environment(\.self, hosted)
+    }
+
+    private var hosted: EnvironmentValues {
+        var hosted = environment
+        hosted.accessibilityEnabled = accessibilityEnabled
+        return hosted
     }
 }
 
