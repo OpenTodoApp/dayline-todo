@@ -225,13 +225,17 @@ struct ServerSidebar: View {
     let workspaces: WorkspaceSwitcherModel
     @Binding var combinedLists: Bool
     var onWorkspaceChange: () -> Void = {}
+    #if os(iOS)
+    /// Updates of the list leave the switcher's open menu alone (``SteadyMenuRow``).
+    var keepsOpenMenu = false
+    #endif
 
     @Environment(\.serverAccounts) private var accounts
     @Environment(\.serverNavigation) private var navigation
 
     var body: some View {
         if let accounts, let session = accounts.session, session.enrolledAccounts.count > 1 {
-            ServerSwitcher(workspaces: workspaces, onWorkspaceChange: onWorkspaceChange).selectionDisabled()
+            switcher.selectionDisabled()
             CombinedListsButton(presentation: $combinedLists).selectionDisabled()
             ServerFavoritesSection(accounts: session.enrolledAccounts) { ref, workspace in
                 navigation?.open(.init(project: ref, workspace: workspace), accounts: accounts)
@@ -240,6 +244,16 @@ struct ServerSidebar: View {
         } else if workspaces.isVisible {
             WorkspaceSwitcher(model: workspaces, onChange: onWorkspaceChange).selectionDisabled()
         }
+    }
+
+    @ViewBuilder
+    private var switcher: some View {
+        let switcher = ServerSwitcher(workspaces: workspaces, onWorkspaceChange: onWorkspaceChange)
+        #if os(iOS)
+        if keepsOpenMenu { SteadyMenuRow { switcher } } else { switcher }
+        #else
+        switcher
+        #endif
     }
 }
 

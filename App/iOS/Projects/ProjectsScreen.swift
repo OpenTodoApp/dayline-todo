@@ -121,7 +121,8 @@ struct ProjectsScreen: View {
             }
         } rows: {
             if enrolled.count > 1 {
-                ServerSidebar(workspaces: lists.workspaces, combinedLists: $showsCombinedLists)
+                ServerSidebar(
+                    workspaces: lists.workspaces, combinedLists: $showsCombinedLists, keepsOpenMenu: true)
             }
             if shows(.filters) { filtersLink }
             if shows(.reporting) { reportingLink }
