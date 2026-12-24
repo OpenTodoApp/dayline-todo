@@ -141,6 +141,17 @@ A task's detail, its comments, its suggested subtasks and Add to Note can be ope
 
 `LiveRestoreOpenDetailTests` covers this with the real repository and sync against a simulated server, with the database in memory and in SQLite, `LiveRestoreFormerMemberDetailTests` the same for somebody else's project under another owner, with moves into it, and `WithheldRetryTests` the fields, Retry and the draft file. A move and a new title from screens that were open before the restore also ran against disposable 1.6.0, 1.14.0 and 1.25.1 servers ([protocol](1.1-verification.md#open-forms-and-open-tasks-in-the-combined-version-24-december-2026)). The other changes have not been tested with a real server, and none of them in the running app or on a device.
 
+## A move from a list
+
+Move to Project on a row, the same for several tasks, and a drop on a project, on one of its headings or between its rows go into a project that the user has just chosen, without a task being open. A sync can apply a restore before the move is written. If its first answer already lists the project under another owner, the private tasks would go to that account.
+
+- **The choice counts.** Each window remembers what it last heard of a restore (`UndoCoordinator.restoreMark`). A move takes that along from the moment of the choice, before Dayline looks up the dragged tasks and reads their subtasks (`UndoCoordinator.asChosenNow(_:)`). The write compares it with the chosen project in its own transaction (`Repository.perform(_:chosenAt:)`), and an encrypted account also before its question. This holds whether the earlier project was the account's own or [somebody else's](#when-somebody-elses-project-has-another-owner), and for a window that hasn't heard of the restore yet.
+- **If the project has another owner by then**, nothing is written or sent, nothing is offered for Undo or Retry, and no message comes. The tasks stay where they were. Of several tasks, the ones that were moved before the restore are not taken back, and the rest stay.
+- **While the project is gone**, the user is told that the move was not made, without Retry.
+- **Only the chosen project is compared.** Moves into other projects go on during a restore, and so does one into a project under the same owner. The new owner's project takes the task once the user chooses it in a window that knows it.
+
+`LiveRestoreListMoveTests` covers nine ways to move a task with the lists, the real repository and sync against a simulated server, most of them with the database in memory and in SQLite. The [verification log](1.1-verification.md#moves-from-a-list-after-a-restore-24-december-2026) has the results, also on disposable servers.
+
 ## Open Quick Add and Ramble forms
 
 A form can stay open while a sync takes its project away. The sync can apply a restore, or the end of the access to a shared project without one. Either way the task isn't stored in that project and nothing of it is sent. The form says that the project is unavailable and keeps the text. It doesn't move the text to the Inbox. The user chooses again.
@@ -295,7 +306,8 @@ These cases stay open without a change to the server:
 - Completing a repeating task on the Watch is checked right before the request. If the server is restored after that check and before it gets the request, only the server could refuse it.
 - Text that was only in a field of an open task, and never saved or put on the device, is gone when the task's project is kept aside or has another owner.
 - Text typed into a task of somebody else's project that has another owner since is not offered again. If the project was missing in between, the text went with it. If the first answer already listed the other owner, it stays in the draft file, and the question before signing out counts it.
-- A move from a list, of several tasks or by drag and drop doesn't remember what was known when its project was chosen. It is refused while the project is gone since a restore. But if the first answer already lists the project under another owner, and is applied between the choice and the write, the task goes to that owner. This follows from the code and has not been tested. Retry of such a move is refused.
+- A [move from a list](#a-move-from-a-list) compares the chosen project, not the tasks. If another owner's task has the ID of a dragged one by the time of the write, that one is moved into the chosen project. Changing the order of a list doesn't compare anything either. Neither brings the account's own content to somebody else.
+- A window that was just opened treats a choice as older than every restore until it has read what is kept aside. A move into a project that got another owner earlier does nothing then and has to be repeated.
 - A `#project` that nobody had read yet when its project went away names nothing any more. It is text, like the name of any unknown project: the task goes to the Inbox with the words in its title.
 - A project that is shared again takes a draft for it only after the next sync, or when the server names it in a new reading of the line.
 - What VoiceOver has already announced can't be taken back.
