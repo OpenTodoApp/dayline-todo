@@ -103,6 +103,9 @@ struct LostEncryptionSettingTests {
         let task = TaskItem(id: .generate(), title: title, createdAt: testNow)
         _ = try await opened.repository.perform(.create(id: .generate(), task: task))
         await opened.close?()
+        // The change's sync starts a quarter of a second later, also on a closed session, and
+        // writes to the database. On the device 1.1 is no longer running by then.
+        try await #require(opened.repository as? LiveRepository).closeForUpgrade()
         FileQuickAddDraftStore(url: folder.quickAddDraft).save(QuickAddDraft(context: .inbox, title: "Earlier draft"))
         return (account.id, task.id, folder)
     }
@@ -125,14 +128,19 @@ struct LostEncryptionSettingTests {
 
     func stored(_ id: AccountID) throws -> StoredAccount? { try LiveAccounts.registry(in: root).load()[id] }
 
-    /// Every file in `folder` with its bytes.
-    func contents(of folder: AccountDataFolder) throws -> [String: Data] {
+    /// Every file in `folder` with its bytes. An open account writes to its database by itself,
+    /// and SQLite removes the journal at the end of a write, which can be between the listing and
+    /// the reading here. Only that file may go missing, and only with `databaseIsOpen`.
+    func contents(of folder: AccountDataFolder, databaseIsOpen: Bool = false) throws -> [String: Data] {
         let names = try FileManager.default.subpathsOfDirectory(atPath: folder.url.path)
+        let journal = folder.database.lastPathComponent + "-journal"
         var files: [String: Data] = [:]
         for name in names {
             let url = folder.url.appendingPathComponent(name)
-            guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else { continue }
-            files[name] = try Data(contentsOf: url)
+            do {
+                guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else { continue }
+                files[name] = try Data(contentsOf: url)
+            } catch CocoaError.fileReadNoSuchFile where databaseIsOpen && name == journal {}
         }
         return files
     }
@@ -192,7 +200,7 @@ struct LostEncryptionSettingTests {
         let task = await tasks.next()
         #expect(task??.title == title)
 
-        let files = try contents(of: seeded.folder)
+        let files = try contents(of: seeded.folder, databaseIsOpen: true)
         #expect(files["QuickAdd/draft.json"] == draft)
         #expect(files["store.sqlite"]?.starts(with: Data("SQLite format 3".utf8)) == false)
         #expect(files.values.allSatisfy { $0.range(of: Data(title.utf8)) == nil })
