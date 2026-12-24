@@ -31,6 +31,12 @@ final class ManualDayChanges: Sendable {
     private struct Observers {
         var active: [UUID: AsyncStream<Void>.Continuation] = [:]
         var total = 0
+        /// Who waits for a number of active subscribers (``waitForActiveSubscribers(_:)``).
+        var watchers: [UUID: AsyncStream<Int>.Continuation] = [:]
+
+        func tellWatchers() {
+            for watcher in watchers.values { watcher.yield(active.count) }
+        }
     }
 
     private let observers = Mutex(Observers())
@@ -42,9 +48,13 @@ final class ManualDayChanges: Sendable {
             observers.withLock {
                 $0.active[id] = continuation
                 $0.total += 1
+                $0.tellWatchers()
             }
             continuation.onTermination = { [weak self] _ in
-                _ = self?.observers.withLock { $0.active.removeValue(forKey: id) }
+                self?.observers.withLock {
+                    $0.active[id] = nil
+                    $0.tellWatchers()
+                }
             }
             return stream
         }
@@ -52,6 +62,21 @@ final class ManualDayChanges: Sendable {
 
     var subscriberCount: Int { observers.withLock { $0.total } }
     var activeSubscriberCount: Int { observers.withLock { $0.active.count } }
+
+    /// `true` once `count` subscribers are active, woken by each one that comes or goes (no
+    /// polling, no deadline). `false` only when the calling task is cancelled, for example by a
+    /// test's time limit.
+    func waitForActiveSubscribers(_ count: Int) async -> Bool {
+        let (counts, watcher) = AsyncStream.makeStream(of: Int.self, bufferingPolicy: .bufferingNewest(1))
+        let id = UUID()
+        observers.withLock {
+            $0.watchers[id] = watcher
+            watcher.yield($0.active.count)
+        }
+        defer { observers.withLock { $0.watchers[id] = nil } }
+        for await active in counts where active == count { return true }
+        return false
+    }
 
     func fire() {
         for continuation in observers.withLock({ Array($0.active.values) }) { continuation.yield() }
