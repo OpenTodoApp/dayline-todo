@@ -28,10 +28,7 @@ final class RevokedAccessUITests: XCTestCase {
         let save = app.buttons["combined-save"].firstMatch
 
         // A saved view of Alpha's Team alone.
-        selectTab("Projects", in: app)
-        let lists = app.buttons["combined-lists"].firstMatch
-        scrollClearOfBottomBars(lists, in: app)
-        lists.tap()
+        guard openCombinedLists(in: app) else { return }
         let create = app.buttons["combined-new"].firstMatch
         guard waitForStableControl(create, "New View can be tapped", in: app) else { return }
         create.tap()

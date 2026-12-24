@@ -17,7 +17,7 @@ As suas tarefas abertas também aparecem no Spotlight. Passe o dedo para baixo n
 
 ## Se algo estiver faltando
 
-- Verifique se o **Espaço de trabalho** certo está escolhido.
+- Verifique se o servidor e o espaço de trabalho certos estão abertos. Veja onde trocar em [Encontrar o seu caminho](find-your-way.md).
 - As tarefas que você apagou estão na **Lixeira**.
 - Se a sua conta usa criptografia de ponta a ponta, desbloqueie-a primeiro. A busca então também encontra títulos e notas criptografados.
 - Uma tarefa que você acabou de adicionar em outro dispositivo aparece após a próxima sincronização. Veja [Sincronizar e trabalhar offline](sync-and-offline.md).

@@ -2,7 +2,7 @@ import re
 import unittest
 from pathlib import Path
 
-from apple_plan import REQUIRED_FLOWS, UI_SUITES, focused_suites, selectors, verify
+from apple_plan import MAC_SIDEBAR_CASES, REQUIRED_FLOWS, UI_SUITES, focused_suites, selectors, verify
 
 
 class ApplePlanTests(unittest.TestCase):
@@ -65,6 +65,31 @@ class ApplePlanTests(unittest.TestCase):
                 verify(report, [selector])
             if len(methods) > 1:
                 self.assertEqual(verify(report, [selector + "/" + methods[0]]), len(methods)-1)
+
+    def test_mac_run_requires_the_sidebar_and_its_progress(self):
+        cases = [dict(nodeType="Test Case", name=name, result="Passed") for name in MAC_SIDEBAR_CASES]
+        other = dict(name="Other", children=[dict(nodeType="Test Case", name="Passes", result="Passed")])
+        report = dict(devices=[dict(platform="macOS")], testNodes=[dict(name="OpenTodoTests", children=[
+            dict(name="Mac sidebar", children=cases), other])])
+        self.assertEqual(verify(report, ["OpenTodoTests"]), len(cases) + 1)
+        for case in cases:
+            case["result"] = "Skipped"
+            with self.subTest(case=case["name"]):
+                with self.assertRaisesRegex(ValueError, case["name"]):
+                    verify(report, ["OpenTodoTests"])
+                # An iPhone has no such sidebar, and the Mac's UI run has no unit tests.
+                self.assertTrue(verify(dict(report, devices=[dict(platform="iOS Simulator")]), ["OpenTodoTests"]))
+                self.assertTrue(verify(report, ["OpenTodoTests/Other"]))
+            case["result"] = "Passed"
+
+    @unittest.skipUnless(Path("Tests/OpenTodoTests").is_dir(),
+                         "needs the unit tests; the CI-only job checks out the UI tests alone")
+    def test_mac_sidebar_cases_exist(self):
+        source = Path("Tests/OpenTodoTests/MacSidebarTests.swift").read_text()
+        self.assertTrue(source.startswith("#if os(macOS)\n"))
+        self.assertIn('@Suite("Mac sidebar"', source)
+        for case in MAC_SIDEBAR_CASES:
+            self.assertRegex(source, r"@Test\(\s*" + re.escape('"' + case + '"'))
 
     def test_fail_closed_on_empty_skipped_or_unrelated_results(self):
         wanted = ["OpenTodoUITests/LaunchTests/testLaunchShowsToday"]

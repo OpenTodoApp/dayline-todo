@@ -19,6 +19,8 @@ Kopiere das Token noch einmal, ohne Leerzeichen davor oder danach. Sagt Dayline 
 
 Mit Cloudflare Access endet deine Anmeldung nach einer Zeit, die der Betreiber des Servers festlegt. Wähle in der Meldung **Anmelden** und melde dich neu an. Was du inzwischen geändert hast, wird danach gesendet.
 
+Verwendest du mehrere Server, kann ein orangefarbener Punkt an deinem Kontobild oder am Namen oben in der Seitenleiste bedeuten, dass ein anderer Server eine neue Anmeldung braucht. Öffne dort das Menü und wähle den Server mit dem Hinweis **Erneut anmelden …**. Dayline wechselt dann zu ihm und bittet dich, dich anzumelden.
+
 ## Passkeys oder dein eigener Anbieter funktionieren nicht
 
 Wähle **Im Browser fortfahren**. Das klappt mit jeder Anmeldeart deines Servers. Passkeys und Google funktionieren in der Anmeldung in der App nicht, ein Anbieter mit Passkeys wie PocketID braucht also den Browser. Danach fragt Cloudflare dich im Browser vielleicht, ob du die Anmeldung bestätigst.

@@ -1,4 +1,4 @@
-<!-- keywords: map, subproject, archief, kleur, voortgang, genest, ordenen, lijst -->
+<!-- keywords: map, subproject, archief, kleur, voortgang, genest, ordenen, lijst, favorieten, vastmaken, groep, ring -->
 
 # Projecten en subprojecten
 
@@ -21,7 +21,7 @@ Typ `#` en de naam van het project in Snel toevoegen, sleep een taak naar het pr
 
 ## Wat de ring en het getal betekenen
 
-De ring naast een project vult zich naarmate de taken worden voltooid. Het getal telt de open taken in het project zelf, zonder de subprojecten.
+De ring naast een project vult zich naarmate de taken worden voltooid. Het getal telt de open taken in het project zelf, zonder de subprojecten. Je ziet ze allebei in de navigatiekolom op de iPad en de Mac en onder **Projecten** op de iPhone, welke **Navigatiekolomsymbolen** je ook kiest.
 
 ## Bekijk de voortgang van alle projecten
 
@@ -31,7 +31,9 @@ Het percentage toont hoeveel taken in het project voltooid zijn. Een streepje be
 
 ## Maak projecten van meerdere servers vast
 
-Heb je meer dan één server toegevoegd, open dan het menu van een project en kies “Voeg toe aan favorieten”. Vastgemaakte projecten van al je servers staan dan bij elkaar. Kies er een om naar de bijbehorende server te wisselen en het project te openen. Favorieten blijven op dit apparaat.
+Heb je meer dan één server toegevoegd, open dan het menu van een project en kies **Voeg toe aan favorieten**. Vastgemaakte projecten van al je servers staan dan onder **Favorieten**: in de navigatiekolom of, op de iPhone, boven in **Projecten**. Kies er een om naar de bijbehorende server te wisselen en het project te openen. Hoort het bij een andere server of werkruimte, dan staat die naam eronder. Favorieten hebben geen ring of getal en blijven op dit apparaat.
+
+In het menu van een favoriet verander je met **Omhoog**, **Omlaag** en **Verplaats naar groep** de plek. Waar je groepen beheert en de favorieten van een server verbergt, lees je in [Je weg vinden](find-your-way.md).
 
 Je kunt alleen projecten vastmaken van accounts waarvan Dayline heeft bevestigd dat ze geen end-to-end-versleuteling gebruiken. Is een account versleuteld, of weet Dayline dat nog niet, dan kun je de projecten ervan niet vastmaken.
 

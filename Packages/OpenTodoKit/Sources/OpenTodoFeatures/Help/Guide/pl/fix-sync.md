@@ -63,7 +63,7 @@ Komunikat nie podaje nazw projektów. Jeśli nadal ich potrzebujesz, poproś o d
 ## Na jednym urządzeniu brakuje zadania
 
 - Zsynchronizuj oba urządzenia, najpierw to, na którym wprowadzono zmianę.
-- Sprawdź, czy oba używają tego samego konta i tego samego obszaru roboczego (**Obszar roboczy**).
+- Sprawdź, czy oba używają tego samego konta i mają otwarty ten sam obszar roboczy.
 - Zajrzyj na listy **Ukończone** i **Kosz**.
 
 ## Zmiany docierają z opóźnieniem

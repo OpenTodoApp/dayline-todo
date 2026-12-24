@@ -63,7 +63,7 @@ Il messaggio non indica quali progetti sono. Se ti servono ancora, chiedi l’ac
 ## Un’attività manca su un dispositivo
 
 - Sincronizza entrambi i dispositivi, prima quello su cui hai fatto la modifica.
-- Controlla che entrambi usino lo stesso account e lo stesso **Spazio di lavoro**.
+- Controlla che entrambi usino lo stesso account e abbiano aperto lo stesso spazio di lavoro.
 - Guarda in **Completate** e nel **Cestino**.
 
 ## Le modifiche arrivano in ritardo

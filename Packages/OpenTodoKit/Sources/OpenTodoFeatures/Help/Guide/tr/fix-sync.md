@@ -63,7 +63,7 @@ Bir sunucu yedekten geri yüklendiğinde hesabınız, başkalarının sizinle pa
 ## Bir görev bir aygıtta eksik
 
 - Önce değişikliği yaptığınız aygıt olmak üzere iki aygıtı da eşzamanlayın.
-- İkisinin de aynı hesabı ve **Çalışma Alanı**’nı kullandığını kontrol edin.
+- İkisinin de aynı hesabı kullandığını ve aynı çalışma alanını açtığını kontrol edin.
 - **Tamamlananlar**’a ve **Çöp Kutusu**’na bakın.
 
 ## Değişiklikler geç geliyor

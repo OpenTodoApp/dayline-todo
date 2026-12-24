@@ -1,4 +1,4 @@
-<!-- keywords: cartella, sottoprogetto, archivia, colore, avanzamento, annidato, riordina, elenco -->
+<!-- keywords: cartella, sottoprogetto, archivia, colore, avanzamento, annidato, riordina, elenco, preferiti, fissare, gruppo, anello -->
 
 # Progetti e sottoprogetti
 
@@ -21,7 +21,7 @@ Scrivi `#` e il nome del progetto nell’aggiunta rapida, trascina un’attivit�
 
 ## Cosa significano l’anello e il numero
 
-L’anello accanto a un progetto si riempie man mano che le sue attività vengono completate. Il numero conta le attività aperte del progetto stesso, senza i suoi sottoprogetti.
+L’anello accanto a un progetto si riempie man mano che le sue attività vengono completate. Il numero conta le attività aperte del progetto stesso, senza i suoi sottoprogetti. Li vedi entrambi nella barra laterale su iPad e Mac e in **Progetti** su iPhone, qualunque sia la tua scelta per **Icone della barra laterale**.
 
 ## Guarda l’avanzamento di tutti i progetti
 
@@ -31,7 +31,9 @@ La percentuale indica quante attività del progetto sono completate. Un trattino
 
 ## Fissa progetti di più server
 
-Se hai aggiunto più di un server, apri il menu di un progetto e scegli “Aggiungi ai preferiti”. I progetti fissati di tutti i tuoi server appaiono insieme. Scegline uno per passare al suo server e aprirlo. I preferiti restano su questo dispositivo.
+Se hai aggiunto più di un server, apri il menu di un progetto e scegli **Aggiungi ai preferiti**. I progetti fissati di tutti i tuoi server appaiono quindi in **Preferiti**: nella barra laterale o, su iPhone, in cima a **Progetti**. Scegline uno per passare al suo server e aprirlo. Se appartiene a un altro server o spazio di lavoro, quel nome è indicato sotto. I preferiti non hanno anello né numero e restano su questo dispositivo.
+
+Nel menu di un preferito, **Sposta su**, **Sposta giù** e **Sposta in un gruppo** ne cambiano la posizione. Per sapere dove gestire i gruppi e nascondere i preferiti di un server, consulta [Orientati in Dayline](find-your-way.md).
 
 Puoi fissare solo i progetti degli account per cui Dayline ha confermato che non usano la crittografia end-to-end. Se un account è crittografato, o Dayline non lo sa ancora, i suoi progetti non si possono fissare.
 

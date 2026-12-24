@@ -1,4 +1,4 @@
-<!-- keywords: folder, podprojekt, archiwum, kolor, postęp, zagnieżdżony, kolejność, lista -->
+<!-- keywords: folder, podprojekt, archiwum, kolor, postęp, zagnieżdżony, kolejność, lista, ulubione, przypnij, grupa, pierścień -->
 
 # Projekty i podprojekty
 
@@ -21,7 +21,7 @@ Wpisz `#` i nazwę projektu w szybkim dodawaniu, przeciągnij zadanie na projekt
 
 ## Co oznaczają pierścień i liczba
 
-Pierścień obok projektu wypełnia się w miarę kończenia zadań. Liczba pokazuje otwarte zadania samego projektu, bez jego podprojektów.
+Pierścień obok projektu wypełnia się w miarę kończenia zadań. Liczba pokazuje otwarte zadania samego projektu, bez jego podprojektów. Jedno i drugie widać na pasku bocznym na iPadzie i Macu oraz w sekcji **Projekty** na iPhonie, niezależnie od wyboru w ustawieniu **Ikony paska bocznego**.
 
 ## Zobacz postęp wszystkich projektów
 
@@ -31,7 +31,9 @@ Wartość procentowa pokazuje, jaka część zadań w projekcie jest ukończona.
 
 ## Przypinaj projekty z kilku serwerów
 
-Jeśli masz dodany więcej niż jeden serwer, otwórz menu projektu i wybierz „Dodaj do ulubionych”. Przypięte projekty ze wszystkich serwerów są widoczne razem. Wybierz jeden z nich, aby przejść na jego serwer i go otworzyć. Ulubione pozostają na tym urządzeniu.
+Jeśli masz dodany więcej niż jeden serwer, otwórz menu projektu i wybierz **Dodaj do ulubionych**. Przypięte projekty ze wszystkich serwerów są wtedy widoczne w sekcji **Ulubione**: na pasku bocznym lub, na iPhonie, na górze sekcji **Projekty**. Wybierz jeden z nich, aby przejść na jego serwer i go otworzyć. Jeśli projekt należy do innego serwera lub obszaru roboczego, pod spodem widać tę nazwę. Ulubione nie mają pierścienia ani liczby i pozostają na tym urządzeniu.
+
+W menu ulubionego projektu polecenia **Przenieś w górę**, **Przenieś w dół** i **Przenieś do grupy** zmieniają jego miejsce. Gdzie zarządzać grupami i ukryć ulubione z danego serwera, przeczytasz w artykule [Jak się poruszać](find-your-way.md).
 
 Przypinać można tylko projekty z kont, co do których Dayline ma potwierdzenie, że nie używają szyfrowania end-to-end. Jeśli konto jest zaszyfrowane lub Dayline jeszcze tego nie wie, jego projektów nie można przypiąć.
 

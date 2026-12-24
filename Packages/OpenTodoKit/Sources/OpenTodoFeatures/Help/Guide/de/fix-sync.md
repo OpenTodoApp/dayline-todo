@@ -63,7 +63,7 @@ Die Meldung nennt die Projekte nicht. Wenn du sie noch brauchst, bitte den Eigen
 ## Auf einem Gerät fehlt eine Aufgabe
 
 - Synchronisiere beide Geräte, zuerst das, auf dem du etwas geändert hast.
-- Prüfe, ob beide dasselbe Konto und denselben **Arbeitsbereich** verwenden.
+- Prüfe, ob beide dasselbe Konto verwenden und denselben Arbeitsbereich geöffnet haben.
 - Sieh in **Erledigt** und im **Papierkorb** nach.
 
 ## Änderungen kommen spät an

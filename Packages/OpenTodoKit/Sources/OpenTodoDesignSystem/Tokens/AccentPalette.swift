@@ -433,7 +433,14 @@ extension ShapeStyle where Self == AccentSubtle {
 extension AccentColorChoice {
     /// The accent as a dynamic colour that follows light and dark mode and Increase
     /// Contrast, for `.tint` at the app's root (system controls need a `Color`).
-    public var dynamicColor: Color { dynamicColor(opacity: 1) }
+    ///
+    /// Always the same colour for a choice: a dynamic platform colour made again counts as another
+    /// one. The root sets its tint whenever the system reads the preferences again, and a new tint
+    /// updates the whole app. iOS then starts an open menu over at its first item.
+    public var dynamicColor: Color { Self.dynamicColors[self] ?? dynamicColor(opacity: 1) }
+
+    private static let dynamicColors = Dictionary(
+        uniqueKeysWithValues: allCases.map { ($0, $0.dynamicColor(opacity: 1)) })
 
     /// The accent as a dynamic colour with `opacity` in the platform colour itself, for
     /// text views that draw an `AttributedString`'s colours (Quick Add's recognised

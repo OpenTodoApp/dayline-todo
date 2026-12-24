@@ -19,6 +19,8 @@ Copia di nuovo il token, senza spazi prima o dopo. Se Dayline dice **Questo toke
 
 Con Cloudflare Access, l’accesso termina dopo un tempo stabilito dal proprietario del server. Scegli **Accedi** nel messaggio ed esegui di nuovo l’accesso. Le modifiche fatte nel frattempo vengono inviate subito dopo.
 
+Se usi più server, un punto arancione sulla foto del tuo account o accanto al nome in cima alla barra laterale può indicare che un altro server richiede un nuovo accesso. Apri lì il menu e scegli il server con l’indicazione **Accedi di nuovo…**. Dayline passa a quel server e ti chiede di accedere.
+
 ## Le passkey o il tuo provider non funzionano
 
 Scegli **Continua nel browser**. Funziona con tutti i metodi di accesso del tuo server. Le passkey e Google non funzionano nell’accesso dentro l’app, quindi un provider che accede con le passkey, come PocketID, ha bisogno del browser. Cloudflare potrebbe poi chiederti nel browser di confermare l’accesso.

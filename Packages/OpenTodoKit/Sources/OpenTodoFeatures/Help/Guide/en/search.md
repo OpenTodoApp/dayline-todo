@@ -17,7 +17,7 @@ Your open tasks also appear in Spotlight. Swipe down on the iPhone's Home Screen
 
 ## If something is missing
 
-- Check that the right **Workspace** is chosen.
+- Check that the right server and workspace are open. [Find your way around](find-your-way.md) shows where to switch.
 - Tasks you deleted are in the **Trash**.
 - If your account uses end-to-end encryption, unlock it first. Search then also finds encrypted titles and notes.
 - A task you just added on another device appears after the next sync. See [Sync and working offline](sync-and-offline.md).

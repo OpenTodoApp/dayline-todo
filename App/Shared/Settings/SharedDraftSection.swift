@@ -1,12 +1,17 @@
 import Accessibility
+import OpenTodoDesignSystem
 import OpenTodoExtensionBridge
 import OpenTodoFeatures
+import OpenTodoModel
+import OpenTodoRepository
 import SwiftUI
 
 /// A sealed share that couldn't be imported is counted but never opened here.
 /// Ordinary drafts from earlier builds can be shortened before saving. A share whose workspace is
 /// gone gets another Inbox of its account here (issue #60). What an encrypted account's extensions
 /// saved before it was encrypted is decided here too, while the account is unlocked (issue #81).
+/// Tasks from Siri and Shortcuts wait in the same queue, and nothing in it tells them from a share.
+/// So the texts name no source, except for sealed shares, which only the share sheet makes.
 struct SharedDraftSection: View {
     /// Says why something still waits. A test listens here.
     var announce: @MainActor (String) -> Void = { AccessibilityNotification.Announcement($0).post() }
@@ -47,7 +52,7 @@ extension ShareReview.Editor {
     var saveFailure: LocalizedStringResource? {
         if failed {
             return LocalizedStringResource(
-                "Couldn’t update the shared task. Copy your edits before leaving.", table: "Settings")
+                "Couldn’t update the waiting task. Copy your edits before leaving.", table: "Settings")
         }
         switch earlierResult {
         case .kept:
@@ -102,14 +107,14 @@ private struct SharedDraftEditor: View {
                     LabeledContent {
                         Text(waiting, format: .number)
                     } label: {
-                        Text("Shared tasks waiting", tableName: "Settings")
+                        Text("Tasks waiting", tableName: "Settings")
                     }
                 }
             }
             if editor.places.isEmpty {
                 if !editor.isEarlier {
                     Text(
-                        "This shared task is waiting on this device. Edit it to fit before saving.",
+                        "This task is waiting on this device. Edit it to fit before saving.",
                         tableName: "Settings")
                 }
             } else {
@@ -131,6 +136,7 @@ private struct SharedDraftEditor: View {
                 case .notes: Text("The notes are too long to sync.", tableName: "Settings")
                 }
             }
+            if let due = editor.command.due { WaitingDueRow(due: due) }
             if !editor.places.isEmpty {
                 Picker(selection: $editor.place) {
                     ForEach(editor.places) { place in
@@ -166,7 +172,7 @@ private struct SharedDraftEditor: View {
             .accessibilityIdentifier("settings-share-save")
             if editor.isEarlier { discardButton }
         } header: {
-            Text("Review Shared Task", tableName: "Settings")
+            Text("Review Waiting Task", tableName: "Settings")
         } footer: {
             if let failure = discardFailed ? discardFailure : editor.saveFailure { Text(failure) }
         }
@@ -197,7 +203,7 @@ private struct SharedDraftEditor: View {
         }
         .accessibilityIdentifier("settings-share-discard")
         .confirmationDialog(
-            Text("Discard this shared task?", tableName: "Settings"), isPresented: $confirmsDiscard,
+            Text("Discard this waiting task?", tableName: "Settings"), isPresented: $confirmsDiscard,
             titleVisibility: .visible
         ) {
             Button(role: .destructive) {
@@ -235,6 +241,36 @@ private struct SharedDraftEditor: View {
             // After a lock or a switch, or once another share is shown, there is no footer to read.
             guard let failure, AppExtensionLink.shared.shareReview.editor === editor else { return }
             announce(String(localized: failure))
+        }
+    }
+}
+
+/// The due date the task is saved with, for reading only. It stands as on every other task, with the
+/// time in the user's zone and the original one beside it.
+private struct WaitingDueRow: View {
+    let due: Due
+
+    @Environment(\.calendar) private var calendar
+    @Environment(\.locale) private var locale
+    /// The Mac's Settings window has the account's day start only from here.
+    @Environment(\.repository) private var repository
+
+    var body: some View {
+        MinuteTimeline { now in
+            // A past date is named as on a completed task: "Overdue for 3 days" would hide the
+            // date and the time that are saved.
+            let presentation = DuePresentation(
+                due: due, now: now, calendar: calendar, locale: locale, isCompleted: true,
+                dayStartMinutes: repository.dayStartMinutes)
+            LabeledContent {
+                Text(verbatim: presentation.displayText).foregroundStyle(.secondaryText)
+            } label: {
+                Text("Due Date", tableName: "QuickAdd")
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
+            .accessibilityAddTraits(.isStaticText)
+            .accessibilityIdentifier("settings-share-due")
         }
     }
 }

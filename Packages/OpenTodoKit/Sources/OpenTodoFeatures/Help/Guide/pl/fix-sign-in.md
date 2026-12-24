@@ -19,6 +19,8 @@ Skopiuj token jeszcze raz, bez spacji przed nim ani po nim. Jeśli Dayline pokaz
 
 Przy Cloudflare Access logowanie wygasa po czasie ustalonym przez właściciela serwera. Wybierz **Zaloguj się** w komunikacie i zaloguj się jeszcze raz. Zmiany wprowadzone w międzyczasie zostaną potem wysłane.
 
+Jeśli używasz kilku serwerów, pomarańczowa kropka na zdjęciu konta lub obok nazwy na górze paska bocznego może oznaczać, że ponownego logowania wymaga inny serwer. Otwórz tam menu i wybierz serwer oznaczony **Zaloguj się ponownie…**. Dayline przełączy się na niego i poprosi o zalogowanie.
+
 ## Klucze dostępu lub własny dostawca nie działają
 
 Wybierz **Kontynuuj w przeglądarce**. Działa to z każdą metodą logowania Twojego serwera. Klucze dostępu i Google nie działają przy logowaniu w aplikacji, więc dostawca logujący kluczami dostępu, taki jak PocketID, wymaga przeglądarki. Cloudflare może potem poprosić w przeglądarce o potwierdzenie logowania.

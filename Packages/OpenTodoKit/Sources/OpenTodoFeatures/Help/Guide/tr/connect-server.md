@@ -1,4 +1,4 @@
-<!-- keywords: giriş, giriş yap, api belirteci, api token, belirteç, cloudflare, url, adres, hesap, http, https, hizmet belirteci, çıkış yap, oidc, geçiş anahtarı, passkey, kimlik sağlayıcı, pocketid, keycloak, authentik -->
+<!-- keywords: giriş, giriş yap, api belirteci, api token, belirteç, cloudflare, url, adres, hesap, http, https, hizmet belirteci, çıkış yap, oidc, geçiş anahtarı, passkey, kimlik sağlayıcı, pocketid, keycloak, authentik, sunucu değiştir, sunucu ekle, birleşik listeler -->
 
 # Sunucunuzu bağlayın
 
@@ -29,22 +29,24 @@ Dayline korumayı fark eder ve nasıl geçileceğini sorar. **Tarayıcıda Devam
 
 ## Birden fazla sunucu kullanın
 
-**Ayarlar** › **Hesap ve Sunucu** altında “Sunucu Ekle”yi seçin ve aynı şekilde giriş yapın. Başka bir sunucuya geçmek tüm pencereleri değiştirir. Henüz eşzamanlanmamış değişiklikler kendi sunucusuna ait kalır. Dayline o sunucuyu eşzamanlayana kadar bu aygıtta kalırlar. Örneğin o sunucuyu yeniden seçtiğinizde eşzamanlanırlar.
+iPhone’da ve iPad’de **Ayarlar** › **Hesap ve Sunucu** bölümünü açın ve **Sunucu Ekle…**’yi seçin. Mac’te *Dosya* › **Sunucu Ekle…**’yi seçin. Ardından aynı şekilde giriş yapın. Dayline yeni sunucuyu hemen açar.
+
+Geçiş yapmak için sunucularınızın bulunduğu menüyü kullanın. Menünün yeri için [Yolunuzu bulun](find-your-way.md) makalesine bakın. Başka bir sunucuya geçmek tüm pencereleri değiştirir. Henüz eşzamanlanmamış değişiklikler kendi sunucusuna ait kalır. Dayline o sunucuyu eşzamanlayana kadar bu aygıtta kalırlar. Örneğin o sunucuyu yeniden seçtiğinizde eşzamanlanırlar.
 
 Belirli bir saatteki hatırlatıcılar, hangisi seçili olursa olsun tüm sunucularınızdan gelebilir. **Hatırlatıcılar** açıksa ve bildirimlere izin verildiyse Dayline, onu açtığınızda ve sistem arka planda yenilenmesine izin verdiğinde diğer sunucularınızı da eşzamanlar, ama sürekli değil. Bu yalnızca oturumunuzun hâlâ açık olduğu, şifreleme kullanmayan hesaplar için geçerlidir. Daha fazla bilgi için [Hatırlatıcı alın](reminders.md) makalesine bakın.
 
-Her sunucuya kendi istediğiniz adı verebilirsiniz. Bu adlar bu aygıtta kalır ve sunucuda hiçbir şeyi değiştirmez.
+Sunucularınızın bulunduğu menüdeki **Sunucuları Yönet…**, tüm sunucularınızı gösteren **Ayarlar** › **Hesap ve Sunucu** bölümünü açar. Orada yeniden giriş yapabilir veya bir sunucuya kendi istediğiniz adı verebilirsiniz. Bu adlar bu aygıtta kalır ve sunucuda hiçbir şeyi değiştirmez.
 
-“Birleşik Listeler” birden fazla sunucudaki görevleri bir arada gösterir. Kenar çubuğundan ya da Dayline sekmeleri gösterdiğinde “Projeler”den açın. En az iki sunucu gerekir ve seçili hesap şifreleme kullanmamalıdır. Şifreli hesaplar burada hiçbir zaman görünmez. Bir sunucu yeniden giriş istiyorsa, onu seçip yeniden giriş yapana kadar görevleri gizli kalır.
+**Birleşik Listeler** birden fazla sunucudaki görevleri bir arada gösterir. iPhone’da ve iPad’de aynı menüden, Mac’te kenar çubuğundaki **Favoriler** altından ya da *Görüntü* menüsünden açın. En az iki sunucu gerekir ve seçili hesap şifreleme kullanmamalıdır. Şifreli hesaplar burada hiçbir zaman görünmez. Bir sunucu yeniden giriş istiyorsa, onu seçip yeniden giriş yapana kadar görevleri gizli kalır.
 
 “Gelen Kutusu” veya “Yaklaşan” gibi bir liste seçin ya da bir görev arayın. “Yeni Görünüm”, seçtiğiniz çalışma alanlarını kendi verdiğiniz bir adla kaydeder. Bu görünümü kullanırken listeler ve arama yalnızca o çalışma alanlarını kapsar. Görünümler bu aygıtta kalır.
 
 Seçili olmayan sunucular, son eşzamanlama zamanıyla birlikte “Yerel kopya” olarak gösterilir. “Yenile” bu kopyaları yeniden okur ama sunuculara bağlanmaz. Başka bir sunucudaki görevi açtığınızda tüm pencereler o sunucuya geçer ve o sunucu eşzamanlanır.
 
-Görev eklemek için “Yeni Görev”i, ardından sunucuyu ve çalışma alanını seçin. Bir varsayılan belirlediyseniz veya yalnızca bir çalışma alanı gösteriliyorsa Hızlı Ekle doğrudan orada açılır. Başka bir sunucuya eklemek de tüm pencereleri değiştirir. Yazmaya başlamadan önce üstteki sunucuyu ve çalışma alanını kontrol edin. Bunları yalnızca Hızlı Ekle boşken değiştirebilirsiniz.
+Görev eklemek için “Yeni Görev”i, ardından sunucuyu ve çalışma alanını seçin. **Ayarlar** › **Hızlı Ekle** altında **Yeni Görevler İçin Varsayılan** ayarını belirlediyseniz veya yalnızca bir çalışma alanı gösteriliyorsa Hızlı Ekle doğrudan orada açılır. Başka bir sunucuya eklemek de tüm pencereleri değiştirir. Yazmaya başlamadan önce üstteki sunucuyu ve çalışma alanını kontrol edin. Bunları yalnızca Hızlı Ekle boşken değiştirebilirsiniz.
 
 ## Çıkış yapın
 
-Bir hesabı kaldırmak için sunucusunu seçin ve bekleyen değişikliklerin eşzamanlanmasını bekleyin. Ardından **Ayarlar** › **Hesap ve Sunucu** altında **Çıkış Yap…**’ı seçin. Yalnızca bu hesap ve bu aygıttaki kopyası kaldırılır. Görevleriniz sunucuda kalır, diğer sunucularınız bağlı kalır. Gönderilmemiş değişiklikler varsa Dayline önce sizi uyarır.
+Bir hesabı kaldırmak için sunucusuna geçin ve bekleyen değişikliklerin eşzamanlanmasını bekleyin. Ardından **Ayarlar** › **Hesap ve Sunucu** altında **Çıkış Yap…**’ı seçin. Birden fazla sunucunuz varsa önce oradaki listede açık olan sunucuyu seçin. Yalnızca bu hesap ve bu aygıttaki kopyası kaldırılır. Görevleriniz sunucuda kalır, diğer sunucularınız bağlı kalır. Gönderilmemiş değişiklikler varsa Dayline önce sizi uyarır.
 
 Giriş yapamıyor musunuz? [Giriş sorunlarını giderin](fix-sign-in.md) makalesine bakın.

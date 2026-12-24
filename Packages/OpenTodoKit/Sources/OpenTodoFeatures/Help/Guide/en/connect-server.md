@@ -1,4 +1,4 @@
-<!-- keywords: login, sign in, api token, cloudflare, url, account, http, https, service token, sign out, oidc, passkey, identity provider, pocketid, keycloak, authentik -->
+<!-- keywords: login, sign in, api token, cloudflare, url, account, http, https, service token, sign out, oidc, passkey, identity provider, pocketid, keycloak, authentik, switch server, add server, combined lists -->
 
 # Connect your server
 
@@ -29,22 +29,24 @@ Dayline notices the protection and asks how to get past it. **Continue in Browse
 
 ## Use several servers
 
-Under **Settings** › **Account & Server**, choose Add Server and sign in the same way. Switching to another server changes all windows. Changes that haven't synced still belong to their server. They stay on this device until Dayline syncs that server, for example when you select it again.
+On iPhone and iPad, open **Settings** › **Account & Server** and choose **Add Server…**. On the Mac, choose *File* › **Add Server…**. Then sign in the same way. Dayline opens the new server right away.
+
+To switch, use the menu with your servers. [Find your way around](find-your-way.md) shows where it is. Switching to another server changes all windows. Changes that haven't synced still belong to their server. They stay on this device until Dayline syncs that server, for example when you select it again.
 
 Timed reminders can come from all your servers, whichever one is selected. If **Reminders** is on and notifications are allowed, Dayline also syncs your other servers when you open it and when the system lets it refresh in the background, but not continuously. This covers only accounts without encryption where you're still signed in. [Get reminders](reminders.md) explains more.
 
-You can give each server a name of your own. These names stay on this device and change nothing on the server.
+**Manage Servers…** in the menu with your servers opens **Settings** › **Account & Server** with all of them. There you can sign in again or give a server a name of your own. These names stay on this device and change nothing on the server.
 
-Combined Lists shows tasks from several servers together. Open it from the sidebar, or from Projects when Dayline shows tabs. You need at least two servers, and the selected account can't use encryption. Encrypted accounts are never included. If a server needs a new sign-in, its tasks stay hidden until you select it and sign in again.
+**Combined Lists** shows tasks from several servers together. On iPhone and iPad, open it from the same menu, on the Mac under **Favorites** in the sidebar or from the *View* menu. You need at least two servers, and the selected account can't use encryption. Encrypted accounts are never included. If a server needs a new sign-in, its tasks stay hidden until you select it and sign in again.
 
 Choose a list such as Inbox or Upcoming, or search for a task. New View saves a selection of workspaces under a name of your own. While that view is selected, lists and search cover only those workspaces. Views stay on this device.
 
 Servers that aren't selected appear as Local copy with the time of their last sync. Refresh reads these copies again but doesn't contact the servers. Opening a task from another server switches all windows to that server, which then syncs.
 
-To add a task, choose New Task and pick a server and workspace. If you've set a default or only one workspace is shown, Quick Add opens there directly. Adding to another server also switches all windows. Before you type, check the server and workspace at the top. You can change them only while Quick Add is empty.
+To add a task, choose New Task and pick a server and workspace. If you've set **Default for New Tasks** under **Settings** › **Quick Add** or only one workspace is shown, Quick Add opens there directly. Adding to another server also switches all windows. Before you type, check the server and workspace at the top. You can change them only while Quick Add is empty.
 
 ## Sign out
 
-To remove an account, select its server and let waiting changes sync. Then choose **Sign Out…** under **Settings** › **Account & Server**. Only this account and its copy on this device are removed. Your tasks stay on the server, and your other servers stay connected. Dayline warns you first if some changes haven't been sent.
+To remove an account, switch to its server and let waiting changes sync. Then choose **Sign Out…** under **Settings** › **Account & Server**. With several servers, first select the open one in the list there. Only this account and its copy on this device are removed. Your tasks stay on the server, and your other servers stay connected. Dayline warns you first if some changes haven't been sent.
 
 Signing in fails? See [Fix sign-in problems](fix-sign-in.md).

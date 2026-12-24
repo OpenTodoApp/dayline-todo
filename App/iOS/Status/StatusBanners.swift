@@ -102,11 +102,16 @@ struct StatusBannerView: View {
 
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
+    @Environment(\.accountBannerName) private var serverName
 
     var body: some View {
         StatusBannerSurface(hasActions: banner.offersRetry) {
             Label {
                 VStack(alignment: .leading, spacing: 4) {
+                    // Which server, with several; without a network it's none in particular.
+                    if let serverName, !isOffline {
+                        Text(verbatim: serverName).font(.subheadline.weight(.medium))
+                    }
                     title.font(.headline)
                     ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
                         detail
@@ -144,6 +149,10 @@ struct StatusBannerView: View {
         case let .needsAttention(error):
             Text(verbatim: ErrorPresentation(error, locale: locale).title)
         }
+    }
+
+    private var isOffline: Bool {
+        if case .offline = banner { true } else { false }
     }
 
     private var details: [Text] {

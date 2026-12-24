@@ -80,6 +80,8 @@ def selectors(platform, suites):
     if platform == "iPhone":
         if {"ProjectsTests", "QuickAddTests"}.intersection(suites):
             chosen.add("QuickAddRevokedProjectUITests")
+        if "ProjectsTests" in suites:
+            chosen.add("ProjectProgressUITests")
         if "SettingsTests" in suites:
             chosen.add("RevokedAccessUITests")
         if {"SettingsTests", "QuickAddTests"}.intersection(suites):
@@ -113,6 +115,13 @@ SECTION_FLOWS = ("testSectionsFoldIndependently", "testInlineAddLandsInPlanningA
 OVERVIEW_FLOWS = ("testOpenWorkFromOverview", "testArchiveAndRestoreWork", "testFiltersAndBack",
                   "testReportingOpensWithFilters")
 REQUIRED_FLOWS = {
+    "AccountMenuUITests": (
+        "testOneServerOpensSettingsFromEveryTab", "testEveryTabHasTheSameMenu", "testSwitchingWorkspaceAndServer",
+        "testAccessibilityAudit", "testManageServersOpensAccountAndServer",
+        "testCustomizingTheProjectsTabWithOneServer", "testGermanAtTheLargestTextSize",
+        "testOpenMenuKeepsItsPlaceWhenACountChanges",
+    ),
+    "ProjectProgressUITests": ("testProjectsTab", "testProjectsTabAtTheLargestTextSize"),
     "CompletedTests": ("testBackFromTheDetailReturnsToTheCompletedRowOrItsNeighbour",
                        "testArchivedProjectsTaskCannotBeReopened"),
     "MacFocusTests": (
@@ -259,8 +268,22 @@ REQUIRED_FLOWS = {
 }
 
 
+# Any passing case satisfies OpenTodoTests. On a Mac these have to pass as well: only they check
+# each project's ring, open tasks and spoken progress there, in every icon style and width.
+MAC_SIDEBAR_CASES = (
+    "Every project says how much is done and shows its ring and its open tasks",
+    "Without an account, as on the demo data, the projects show the same",
+    "Combined Lists and a favorite show no count and no progress",
+    "The header is there only where there is something to choose",
+)
+
+
 def verify(report, required):
     passed = [path for root in report["testNodes"] for path in passed_paths(root)]
+    if "OpenTodoTests" in required and any(d.get("platform") == "macOS" for d in report.get("devices", ())):
+        for case in MAC_SIDEBAR_CASES:
+            if not any({"OpenTodoTests", "Mac sidebar", case} <= set(path) for path in passed):
+                raise ValueError("No passing cases for OpenTodoTests/Mac sidebar/" + case)
     for selector in required:
         parts = selector.split("/")
         methods = REQUIRED_FLOWS.get(parts[1], ()) if len(parts) == 2 and parts[0] == "OpenTodoUITests" else ()

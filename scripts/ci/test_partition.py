@@ -1,9 +1,22 @@
 import re
 import unittest
 from pathlib import Path
-from partition import (DRAG, LARGEST_TEXT, PAD_FLOWS, PAD_SUITE, SMALL_IPAD_SKIPS,
-                       UNREQUIRED_WIDE, WIDE, load_groups, partition)
+from partition import (DRAG, LARGEST_TEXT, MIXED_SUITES, PAD_FLOWS, PAD_SUITE, SMALL_IPAD_SKIPS,
+                       TALL_SIDEBAR, UNREQUIRED_WIDE, WIDE, load_groups, partition)
 from apple_plan import REQUIRED_FLOWS, UI_SUITES, selectors, verify
+
+
+def suite_methods():
+    """The test methods of each suite by file. A suite can go on in an extension in another file,
+    and its cases still run and are reported under the suite's name."""
+    found = {}
+    for file in Path("Tests/OpenTodoUITests").glob("*.swift"):
+        source = file.read_text()
+        for name, body in re.findall(r"(?ms)^(?:@\w+ )*(?:final class|extension) (\w+)[^\n]*\{\n(.*?)^\}", source):
+            methods = re.findall(r"func (test\w+)\(", body)
+            if methods:
+                found.setdefault(name, {}).setdefault(file.stem, set()).update(methods)
+    return found
 
 
 class PartitionTests(unittest.TestCase):
@@ -29,6 +42,36 @@ class PartitionTests(unittest.TestCase):
             if suite == "FutureTests":
                 self.assertEqual(locations, ["remaining"])
         self.assertIn("OpenTodoTests", partition("remaining")[1])
+        # A suite that no group requires could be skipped as a whole without a failure.
+        self.assertEqual(sources - set().union(*groups.values()) - set(MIXED_SUITES), {PAD_SUITE.split("/")[1]})
+
+    def test_a_file_that_adds_to_another_suite_stays_out_of_the_manifest(self):
+        # The private controller maps such a file to one group (partition.py, MIXED_SUITES).
+        mixed = {file for suite, files in suite_methods().items() for file in files
+                 if len(files) > 1 and file != suite}
+        self.assertIn("ProjectProgressUITests", mixed)
+        self.assertFalse(mixed & set().union(*load_groups().values()))
+        for suite in MIXED_SUITES:
+            self.assertIn(suite, mixed)
+            self.assertIn("OpenTodoUITests/" + suite, partition("remaining")[1])
+            self.assertNotIn("-skip-testing:OpenTodoUITests/" + suite, partition("remaining")[0])
+
+    def test_account_menu_and_project_progress_are_required(self):
+        for suite in ("AccountMenuUITests", "ProjectProgressUITests"):
+            self.assertEqual({suite: set(REQUIRED_FLOWS[suite])}, suite_methods()[suite])
+            self.assertIn("OpenTodoUITests/" + suite, partition("remaining")[1])
+            for group in ("wide", "ipad", "small-ipad"):
+                self.assertFalse([item for item in sum(partition(group), []) if "/" + suite in item])
+        self.assertIn("OpenTodoUITests/ProjectProgressUITests", selectors("iPhone", ["ProjectsTests"]))
+        # Each icon style on its own, and every other case that a file adds to the wide suite.
+        for style in ("Clear", "Color", "Compact"):
+            self.assertIn(WIDE + f"testProjectProgressWith{style}Icons", TALL_SIDEBAR)
+        added = [methods for file, methods in suite_methods()["WideSidebarUITests"].items()
+                 if file != "WideSidebarUITests"]
+        self.assertEqual({flow.split("/")[-1] for flow in TALL_SIDEBAR}, set().union(*added))
+        self.assertLessEqual({"-skip-testing:" + flow for flow in TALL_SIDEBAR}, set(partition("wide")[0]))
+        self.assertFalse(set(TALL_SIDEBAR) & set(partition("wide")[1]))
+        self.assertFalse(set(TALL_SIDEBAR) & set(SMALL_IPAD_SKIPS))
 
     def test_every_compact_suite_blocks_its_own_group(self):
         # Suites without named flows (REQUIRED_FLOWS) still need a passing case of their own.
@@ -50,7 +93,7 @@ class PartitionTests(unittest.TestCase):
         # group therefore needs both groups. The private controller keeps its own list of these,
         # so check it before moving such a suite (docs/ci-throughput-1.1.md).
         suites = {case.split("/")[1] for case in LARGEST_TEXT}
-        self.assertEqual(suites - set(load_groups()["remaining"]),
+        self.assertEqual(suites - set(load_groups()["remaining"]) - set(MIXED_SUITES),
                          {"OnboardingTests", "PhoneShellUITests", "QuickAddTests", "SignInFlowTests"})
 
     def test_focused_runs_every_class_of_an_approved_suite_file(self):
@@ -95,6 +138,8 @@ class PartitionTests(unittest.TestCase):
         suite = "MacWindowAccountUITests"
         self.assertIn("OpenTodoUITests/" + suite, selectors("Mac", ["SettingsTests"]))
         self.assertNotIn("OpenTodoUITests/" + suite, selectors("iPhone", ["SettingsTests"]))
+        full = Path("scripts/ci/mac-ui-tests.sh").read_text().split("local required=(", 1)[1].split(")", 1)[0].split()
+        self.assertIn("OpenTodoUITests/" + suite, full)
         text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
         self.assertEqual(set(REQUIRED_FLOWS[suite]), set(re.findall(r"func (test\w+)\(", text)))
 
@@ -146,7 +191,8 @@ class PartitionTests(unittest.TestCase):
 
     def test_new_phone_flows_cannot_be_masked_by_another_passing_method(self):
         for suite in ("FocusRestorationTests", "OnboardingTests", "QuickAddTests", "SignInFlowTests",
-                      "TaskDetailTests", "PhoneShellUITests", "AccessibilityVisualAuditTests"):
+                      "TaskDetailTests", "PhoneShellUITests", "AccessibilityVisualAuditTests",
+                      "AccountMenuUITests", "ProjectProgressUITests"):
             source = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()
             methods = REQUIRED_FLOWS[suite]
             for method in methods:
@@ -181,14 +227,12 @@ class PartitionTests(unittest.TestCase):
 
     def test_wide_requires_each_flow_on_each_destination(self):
         suites, cases = [], []
-        for suite, file in (("WideSidebarUITests", "WideSidebarUITests"),
-                            ("WideAccessibilityAuditTests", "AccessibilityVisualAuditTests")):
+        for suite in ("WideSidebarUITests", "WideAccessibilityAuditTests"):
             methods = REQUIRED_FLOWS[suite]
-            source = Path("Tests/OpenTodoUITests", file + ".swift").read_text().split("class " + suite)[1]
             # Every method is required everywhere, only on an iPad, or named with its reason.
             by_device = [case.split("/")[-1] for case in PAD_FLOWS + UNREQUIRED_WIDE if case.split("/")[1] == suite]
             self.assertFalse(set(methods) & set(by_device))
-            self.assertEqual(set(methods) | set(by_device), set(re.findall(r"func (test\w+)\(", source)))
+            self.assertEqual(set(methods) | set(by_device), set().union(*suite_methods()[suite].values()))
             children = [dict(nodeType="Test Case", name=name + "()", result="Passed") for name in methods]
             suites.append(dict(name=suite, children=children))
             cases += children
@@ -211,12 +255,18 @@ class PartitionTests(unittest.TestCase):
         suites.append(dict(name=PAD_SUITE.split("/")[1], children=links))
         for group in ("ipad", "small-ipad"):
             self.assertEqual(verify(report, partition(group)[1]), len(cases) + len(pad))
+            for case, flow in zip(pad, PAD_FLOWS):
+                case["result"] = "Skipped"
+                if group == "ipad" or flow not in SMALL_IPAD_SKIPS:
+                    with self.subTest(group=group, flow=flow), self.assertRaisesRegex(ValueError, flow):
+                        verify(report, partition(group)[1])
+                case["result"] = "Passed"
         # The iPad mini leaves out only iPad flows it can't show, each named with its reason,
         # and doesn't require them; the iPad Pro still does.
         self.assertTrue(SMALL_IPAD_SKIPS)
         self.assertLessEqual(set(SMALL_IPAD_SKIPS), set(PAD_FLOWS))
         self.assertTrue(all(reason.strip() for reason in SMALL_IPAD_SKIPS.values()))
-        tablet = partition("wide")[0] + ["-only-testing:" + PAD_SUITE]
+        tablet = ["-only-testing:" + suite for suite in partition("wide")[1] + [PAD_SUITE]]
         self.assertEqual(partition("ipad")[0], tablet)
         self.assertEqual(
             partition("small-ipad")[0], tablet + ["-skip-testing:" + case for case in SMALL_IPAD_SKIPS])
@@ -240,12 +290,12 @@ class PartitionTests(unittest.TestCase):
         self.assertEqual(filters, ["-only-testing:" + case for case in LARGEST_TEXT])
         self.assertEqual(required, list(LARGEST_TEXT))
         groups = load_groups()
-        suites = groups["navigation"] + groups["editing"] + groups["remaining"]
+        suites = groups["navigation"] + groups["editing"] + groups["remaining"] + list(MIXED_SUITES)
         expected = {
             f"OpenTodoUITests/{suite}/{method}"
             for suite in suites
-            for method in re.findall(r"func (test\w+AtLargestTextSize\w*)\(", Path(
-                "Tests/OpenTodoUITests", suite + ".swift").read_text())
+            for method in set().union(*suite_methods()[suite].values())
+            if re.search("At(The)?LargestTextSize", method)
         }
         self.assertEqual(set(required), expected)
         cases = []

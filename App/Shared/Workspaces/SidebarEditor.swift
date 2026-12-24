@@ -16,81 +16,156 @@ extension SidebarPreferences {
     }
 }
 
-/// "Edit Sidebar…" with its sheet (issue #57), for a row or a bar of the sidebar. Shows
-/// nothing with fewer than two accounts.
+/// The sheet that edits ``SidebarPreferences`` and the groups of favorites: which lists show,
+/// on iPhone and iPad also in which order, and with several servers what the favorites show.
 ///
-/// It presents the sheet itself, so it does not work inside a `Menu`: there, present
-/// ``SidebarEditor`` from a view that stays.
-struct SidebarEditButton: View {
-    private let accounts: [StoredAccount]
-    private let preferences: SidebarPreferences
-
-    @State private var isEditing = false
-
-    #if os(iOS)
-    private static let minHeight: CGFloat = 44
-    #else
-    private static let minHeight: CGFloat = 32
-    #endif
-
-    /// - Parameter accounts: Every signed-in account.
-    init(accounts: [StoredAccount], preferences: SidebarPreferences = .shared) {
-        self.accounts = accounts
-        self.preferences = preferences
-    }
-
-    var body: some View {
-        if SidebarPreferences.isOffered(for: accounts) {
-            Button {
-                isEditing = true
-            } label: {
-                Label(ServerFavoritesText.editSidebarAction, systemImage: "slider.horizontal.3")
-                    .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .leading)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("sidebar-edit")
-            .sheet(isPresented: $isEditing) {
-                SidebarEditor(accounts: accounts, preferences: preferences)
-            }
-            #if os(iOS)
-            .coversWindow(while: isEditing)
-            #endif
-        }
-    }
-}
-
-/// The sheet that edits ``SidebarPreferences``. Every choice is a labelled switch, applies at
-/// once and can be reached with the keyboard.
+/// Every choice applies at once and can be reached with the keyboard and with VoiceOver. Reset
+/// asks first. It takes back what this sheet chose, never a favorite or a group.
+///
+/// The Mac keeps the order of its lists: ⌘1 to ⌘4 and the help follow it.
 struct SidebarEditor: View {
     private let accounts: [StoredAccount]
     private let preferences: SidebarPreferences
+    private let isCompact: Bool
     private let favorites = ServerFavorites.shared
 
     @Environment(\.dismiss) private var dismiss
+    @State private var naming: FavoriteGroupNaming?
+    @State private var asksToReset = false
 
-    /// - Parameter accounts: Every signed-in account.
-    init(accounts: [StoredAccount], preferences: SidebarPreferences = .shared) {
+    /// - Parameters:
+    ///   - accounts: Every signed-in account.
+    ///   - compact: For the iPhone's Projects tab: without Today and Upcoming, which have a
+    ///     tab of their own, and with the projects always shown.
+    init(accounts: [StoredAccount], preferences: SidebarPreferences = .shared, compact: Bool = false) {
         self.accounts = accounts
         self.preferences = preferences
+        isCompact = compact
     }
 
     var body: some View {
-        NavigationStack {
+        content
+            .namesFavoriteGroup($naming)
+            .confirmationDialog(
+                ServerFavoritesText.resetQuestion, isPresented: $asksToReset, titleVisibility: .visible
+            ) {
+                Button(ServerFavoritesText.reset, role: .destructive) { preferences.reset() }
+                    .accessibilityIdentifier("sidebar-editor-reset-confirm")
+                Button(ServerFavoritesText.cancel, role: .cancel) {}
+            } message: {
+                Text(ServerFavoritesText.resetNote)
+            }
+            .onAppear { preferences.loadIfNeeded() }
+    }
+
+    private var hasSeveralServers: Bool { SidebarPreferences.hasSeveralServers(accounts) }
+
+    // MARK: The two platforms
+
+    #if os(macOS)
+    private var content: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(ServerFavoritesText.customizeSidebar)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Text(ServerFavoritesText.appliesAtOnce)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 4)
+
             Form {
-                Group {
-                    rows
-                    favoritesLayout
+                Section {
+                    Toggle(isOn: .constant(true)) {
+                        Text("Inbox")
+                        Text(ServerFavoritesText.alwaysShown)
+                    }
+                    .disabled(true)
+                    .accessibilityIdentifier("sidebar-editor-inbox")
+                    ForEach(SidebarStandardRow.allCases, id: \.self, content: rowToggle)
+                } header: {
+                    Text(ServerFavoritesText.lists)
+                }
+                if hasSeveralServers {
+                    Section {
+                        combinedListsToggle
+                        groupsToggle
+                        groupRows
+                    } header: {
+                        Text(ServerFavoritesText.favorites)
+                    }
                     servers
-                    reset
+                }
+            }
+            .formStyle(.grouped)
+            .toggleStyle(.checkbox)
+            .disabled(!preferences.isAvailable)
+
+            Divider()
+            // Outside the form, so both stay in sight however many groups and servers there are.
+            HStack {
+                resetButton
+                Spacer()
+                Button(ServerFavoritesText.done) { dismiss() }
+                    .keyboardShortcut(.defaultAction)
+                    .accessibilityIdentifier("sidebar-editor-done")
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+        }
+        .onExitCommand { dismiss() }
+        .frame(width: 420)
+        .frame(minHeight: 420, idealHeight: hasSeveralServers ? 600 : 530, maxHeight: 720)
+    }
+    #else
+    private var content: some View {
+        NavigationStack {
+            List {
+                Group {
+                    Section {
+                        ForEach(movableRows, id: \.self, content: movableRow)
+                            .onMove { from, to in
+                                preferences.moveRows(
+                                    fromOffsets: from, toOffset: to, for: accounts, compact: isCompact)
+                            }
+                    } header: {
+                        Text(ServerFavoritesText.lists)
+                    } footer: {
+                        Text(isCompact ? ServerFavoritesText.appliesAtOnce : ServerFavoritesText.inboxStays)
+                    }
+                    Section {
+                        ForEach(pinnedRows, id: \.self, content: rowToggle)
+                    } header: {
+                        Text(ServerFavoritesText.pinnedToEnd)
+                    }
+                    if hasSeveralServers {
+                        Section {
+                            combinedListsToggle
+                            groupsToggle
+                            groupRows
+                        } header: {
+                            Text(ServerFavoritesText.favorites)
+                        }
+                        servers
+                    }
+                    Section {
+                        resetButton
+                    } footer: {
+                        Text(ServerFavoritesText.resetNote)
+                    }
                 }
                 .disabled(!preferences.isAvailable)
             }
-            .formStyle(.grouped)
-            .navigationTitle(ServerFavoritesText.editSidebar)
-            #if os(iOS)
+            .toggleStyle(SidebarCheckStyle())
+            // The grips show at once: sorting is what the rows are for here.
+            .environment(\.editMode, .constant(.active))
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(ServerFavoritesText.done) { dismiss() }
@@ -98,50 +173,151 @@ struct SidebarEditor: View {
                 }
             }
         }
-        .onAppear { preferences.loadIfNeeded() }
-        #if os(macOS)
-        .onExitCommand { dismiss() }
-        .frame(minWidth: 430, minHeight: 480)
-        #endif
     }
 
-    private var rows: some View {
-        Section {
-            ForEach(SidebarStandardRow.allCases, id: \.self) { row in
-                Toggle(
-                    isOn: Binding {
-                        preferences.isShown(row)
-                    } set: { isShown in
-                        preferences.setShown(isShown, row: row)
-                    }
-                ) {
-                    title(of: row)
-                }
-                .accessibilityIdentifier("sidebar-editor-row-\(row.rawValue)")
+    /// The Projects tab is a list of its own, not a sidebar.
+    private var title: Text {
+        isCompact
+            ? Text("Customize Entries", tableName: "AccountMenu") : Text(ServerFavoritesText.customizeSidebar)
+    }
+
+    private var movableRows: [SidebarStandardRow] {
+        preferences.movableRows(for: accounts, compact: isCompact)
+    }
+
+    private var pinnedRows: [SidebarStandardRow] {
+        preferences.orderedRows(for: accounts, compact: isCompact).filter(\.isPinnedToEnd)
+    }
+
+    /// Its place can be changed by dragging the grip, or with the actions VoiceOver, Switch
+    /// Control and a keyboard have.
+    private func movableRow(_ row: SidebarStandardRow) -> some View {
+        rowToggle(row)
+            .contextMenu {
+                moveButton(row, up: true)
+                moveButton(row, up: false)
             }
-        } header: {
-            Text(ServerFavoritesText.showInSidebar)
-        } footer: {
-            Text(ServerFavoritesText.alwaysShown)
+            .accessibilityActions {
+                moveButton(row, up: true)
+                moveButton(row, up: false)
+            }
+    }
+
+    @ViewBuilder private func moveButton(_ row: SidebarStandardRow, up: Bool) -> some View {
+        if preferences.canMoveRow(row, up: up, for: accounts, compact: isCompact) {
+            Button(
+                up ? ServerFavoritesText.moveUp : ServerFavoritesText.moveDown,
+                systemImage: up ? "arrow.up" : "arrow.down"
+            ) {
+                preferences.moveRow(row, up: up, for: accounts, compact: isCompact)
+                AccessibilityNotification.Announcement(place(of: row)).post()
+            }
         }
     }
 
-    private var favoritesLayout: some View {
-        Section {
-            Toggle(
-                ServerFavoritesText.groupFavorites,
-                isOn: Binding {
-                    preferences.groupsFavorites
-                } set: { groups in
-                    preferences.setGroupsFavorites(groups)
-                }
-            )
-            .accessibilityIdentifier("sidebar-editor-groups")
-        } header: {
-            Text(ServerFavoritesText.favorites)
-        } footer: {
+    /// "Projects, 2 of 6", after a move that VoiceOver can't see.
+    private func place(of row: SidebarStandardRow) -> String {
+        let rows = movableRows
+        let position = (rows.firstIndex(of: row) ?? 0) + 1
+        return ServerText.place(of: row.name, position: position, count: rows.count)
+    }
+    #endif
+
+    // MARK: Lists
+
+    private func rowToggle(_ row: SidebarStandardRow) -> some View {
+        let canBeHidden = row.canBeHidden(compact: isCompact)
+        return Toggle(
+            isOn: Binding {
+                !canBeHidden || preferences.isShown(row)
+            } set: { isShown in
+                preferences.setShown(isShown, row: row)
+            }
+        ) {
+            Text(verbatim: row.name)
+            if !canBeHidden { Text(ServerFavoritesText.alwaysShown) }
+        }
+        .disabled(!canBeHidden)
+        .accessibilityIdentifier("sidebar-editor-row-\(row.rawValue)")
+    }
+
+    // MARK: Favorites
+
+    private var combinedListsToggle: some View {
+        Toggle(
+            isOn: Binding {
+                preferences.showsCombinedLists
+            } set: { shows in
+                preferences.setShowsCombinedLists(shows)
+            }
+        ) {
+            Text(verbatim: ServerText.combinedLists)
+        }
+        .accessibilityIdentifier("sidebar-editor-combined-lists")
+    }
+
+    private var groupsToggle: some View {
+        Toggle(
+            isOn: Binding {
+                preferences.groupsFavorites
+            } set: { groups in
+                preferences.setGroupsFavorites(groups)
+            }
+        ) {
+            Text(ServerFavoritesText.groupFavorites)
             Text(ServerFavoritesText.groupFavoritesNote)
         }
+        .accessibilityIdentifier("sidebar-editor-groups")
+    }
+
+    /// The groups with their commands in sight: elsewhere they are only in a context menu.
+    @ViewBuilder private var groupRows: some View {
+        if preferences.groupsFavorites {
+            ForEach(favorites.groups) { group in
+                HStack(spacing: 4) {
+                    Text(verbatim: group.name)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    groupButton(ServerFavoritesText.moveUp, "arrow.up", group) {
+                        favorites.moveGroup(group.id, up: true)
+                    }
+                    .disabled(group.id == favorites.groups.first?.id)
+                    groupButton(ServerFavoritesText.moveDown, "arrow.down", group) {
+                        favorites.moveGroup(group.id, up: false)
+                    }
+                    .disabled(group.id == favorites.groups.last?.id)
+                    groupButton(ServerFavoritesText.renameGroupAction, "pencil", group) {
+                        naming = .rename(group.id)
+                    }
+                    groupButton(ServerFavoritesText.deleteGroup, "trash", group) {
+                        favorites.removeGroup(group.id)
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("sidebar-editor-group-\(group.id.uuidString)")
+            }
+            Button(ServerFavoritesText.newGroupAction, systemImage: "plus") { naming = .new(nil) }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("sidebar-editor-new-group")
+        }
+    }
+
+    /// The group's name is in the label, because VoiceOver reads the buttons one by one.
+    private func groupButton(
+        _ title: String, _ symbol: String, _ group: ServerFavorites.Group, action: @escaping () -> Void
+    ) -> some View {
+        #if os(iOS)
+        let side: CGFloat = 44
+        #else
+        let side: CGFloat = 22
+        #endif
+        return Button(action: action) {
+            Image(systemName: symbol)
+                .frame(minWidth: side, minHeight: side)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .help(title)
+        .accessibilityLabel(Text(verbatim: title + ", " + group.name))
     }
 
     /// The accounts that may have favorites, by the name this device gives them.
@@ -157,7 +333,12 @@ struct SidebarEditor: View {
                             preferences.setShowsFavorites(shows, of: account.id)
                         }
                     ) {
-                        serverName(of: account)
+                        // The server below the name unless the name says it: two accounts can
+                        // have the same local name.
+                        let name = favorites.displayName(for: account)
+                        let server = account.account.server.displayName
+                        Text(verbatim: name)
+                        if !name.contains(server) { Text(verbatim: server) }
                     }
                     .accessibilityIdentifier("sidebar-editor-server-\(account.id.rawValue)")
                 }
@@ -169,39 +350,47 @@ struct SidebarEditor: View {
         }
     }
 
-    private var reset: some View {
-        Section {
-            Button(ServerFavoritesText.resetSidebar) { preferences.reset() }
-                .disabled(preferences.isDefault)
-                .accessibilityIdentifier("sidebar-editor-reset")
-        } footer: {
-            Text(ServerFavoritesText.resetNote)
-        }
+    private var resetButton: some View {
+        Button(ServerFavoritesText.resetToDefault) { asksToReset = true }
+            .disabled(preferences.isDefault || !preferences.isAvailable)
+            .accessibilityIdentifier("sidebar-editor-reset")
+    }
+}
+
+#if os(iOS)
+/// A check mark before the title, so the row's end is free for its grip. Assistive technology
+/// and the tests get the switch it stands for.
+private struct SidebarCheckStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Check(configuration: configuration)
     }
 
-    /// The name, and the server below it unless the name says it: two accounts can have the
-    /// same local name.
-    private func serverName(of account: StoredAccount) -> some View {
-        let name = favorites.displayName(for: account)
-        let server = account.account.server.displayName
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: name)
-            if !name.contains(server) {
-                Text(verbatim: server).font(.caption).foregroundStyle(.secondary)
+    private struct Check: View {
+        let configuration: Configuration
+        @Environment(\.isEnabled) private var isEnabled
+
+        var body: some View {
+            Button {
+                configuration.isOn.toggle()
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: configuration.isOn ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(configuration.isOn ? AnyShapeStyle(.accentText) : AnyShapeStyle(.secondary))
+                    VStack(alignment: .leading, spacing: 2) { configuration.label }
+                        .foregroundStyle(Color.primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(minHeight: 44)
+                .opacity(isEnabled ? 1 : 0.5)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityRepresentation {
+                Toggle(isOn: configuration.$isOn) { configuration.label }
+                    .toggleStyle(.switch)
             }
         }
     }
-
-    private func title(of row: SidebarStandardRow) -> Text {
-        switch row {
-        case .today: Text("Today")
-        case .upcoming: Text("Upcoming")
-        case .assigned: TeamText.assignedToMe
-        case .filters: FiltersText.title
-        case .reporting: ReportingText.title
-        case .projects: Text("Projects")
-        case .completed: CompletedText.title
-        case .trash: Text("Trash", tableName: "Trash")
-        }
-    }
 }
+#endif

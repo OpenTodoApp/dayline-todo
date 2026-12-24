@@ -5,97 +5,6 @@ import OpenTodoModel
 import OpenTodoRepository
 import SwiftUI
 
-/// The account button at the top trailing edge of every root screen (docs/ux-concept.md
-/// §3.1, owner decision Q1), as in Apple's own iOS 26 apps. It opens Settings. The
-/// account's profile picture from the server when it has one (issue #397), else its
-/// initial when the server named the account, otherwise a person symbol; an orange dot
-/// (and the words "Sync problem" for VoiceOver) when syncing needs attention.
-struct AccountToolbarItem: ToolbarContent {
-    let account: SignedInAccount?
-    let hasSyncProblem: Bool
-    let action: () -> Void
-
-    /// Everything the avatar resolves its look from: accent, light or dark mode,
-    /// Increase Contrast, text size, the screen's scale and the account's picture.
-    @Environment(\.self) private var environment
-    /// Light or dark, read on its own as well, so the item's bitmap is the one of the mode
-    /// the bar is in now (issue #380: a bitmap drawn once kept the light accent in dark
-    /// mode).
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            // A title and an image, not a custom view: where iPhone Duo shows the bars
-            // vertically, the system only draws an item's icon there when it is an image
-            // (a custom view stays tappable but invisible), and an overflow menu shows
-            // both (issue #187).
-            Button(action: action) {
-                Label {
-                    Text("Account and Settings", tableName: "Settings")
-                } icon: {
-                    avatarImage
-                }
-            }
-            .accessibilityLabel(Text("Account and Settings", tableName: "Settings"))
-            .accessibilityValue(hasSyncProblem ? Text("Sync problem", tableName: "Settings") : Text(verbatim: ""))
-            .accessibilityIdentifier("account-button")
-        }
-        .sharedBackgroundVisibility(.hidden)
-    }
-
-    /// ``AccountAvatar`` drawn into a bitmap in the current environment, kept in its own
-    /// colours (bar items are otherwise tinted as templates). The padding leaves room
-    /// for the sync-problem dot, which sits just outside the circle. The same look is drawn
-    /// once (``AvatarImageCache``).
-    @MainActor private var avatarImage: Image {
-        var resolved = environment
-        resolved.colorScheme = colorScheme
-        let picture = resolved.ownAvatarPicture
-        let look = AvatarImageCache.Look(name: account?.accountName, hasSyncProblem: hasSyncProblem, in: resolved)
-        let image = AvatarImageCache.toolbar.image(for: look, picture: picture?.image) {
-            let renderer = ImageRenderer(
-                content: AccountAvatar(account: account, hasSyncProblem: hasSyncProblem, picture: picture)
-                    .padding(2)
-                    .environment(\.self, resolved))
-            renderer.scale = resolved.displayScale
-            return renderer.cgImage
-        }
-        guard let image else { return Image(systemName: "person.crop.circle.fill") }
-        return Image(decorative: image, scale: environment.displayScale).renderingMode(.original)
-    }
-}
-
-/// The account's profile picture (issue #397), else its initial on the accent (text in
-/// ``OnAccent``, so it stays readable in dark mode), or a person symbol (``AvatarCircle``);
-/// an orange dot on a sync problem.
-private struct AccountAvatar: View {
-    let account: SignedInAccount?
-    let hasSyncProblem: Bool
-    /// The account's own picture, decoded; `nil` shows the initial.
-    var picture: AvatarPicture?
-    var diameter: CGFloat = 32
-    /// The largest it grows with the text size.
-    var maximumDiameter: CGFloat = .infinity
-
-    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
-
-    private var size: CGFloat { min(diameter * scale, maximumDiameter) }
-
-    var body: some View {
-        AvatarCircle(picture: picture, name: account?.accountName, size: size, fill: .accent)
-            .overlay(alignment: .topTrailing) {
-                if hasSyncProblem {
-                    Circle()
-                        .fill(StatusTint(.attention))
-                        .overlay(Circle().stroke(.background, lineWidth: 2))
-                        .frame(width: size * 0.36, height: size * 0.36)
-                        .offset(x: 2, y: -2)
-                }
-            }
-            .accessibilityHidden(true)
-    }
-}
-
 /// Settings on iPhone (WP-42, docs/ux-concept.md §5): a sheet from the account button,
 /// shaped like the system Settings app. The account card opens Account & Server; the
 /// pages are pushed; settings that wait for another package are listed under "Coming
@@ -106,15 +15,20 @@ struct SettingsSheet: View {
     let status: StatusModel
     /// `nil` hides Sign Out (no sign-in gate, for example in previews, or the demo data).
     let onSignOut: (@MainActor () -> Void)?
+    /// Closes the sheet, then opens the server and its sign-in; `nil` starts it from here.
+    var onSignIn: (@MainActor (StoredAccount.ID) -> Void)?
     /// Show Welcome and, on the demo data, Connect a Server (issue #193); `nil` hides them.
     var onboarding: SettingsOnboardingActions?
+    /// The page that is open at first, for Manage Servers.
+    var start: SettingsPage?
 
     @Environment(\.repository) private var repository
     @Environment(\.teamModel) private var team
 
     var body: some View {
         SettingsSheetContent(
-            account: account, status: status, onSignOut: onSignOut, onboarding: onboarding, repository: repository
+            account: account, status: status, onSignOut: onSignOut, onSignIn: onSignIn, onboarding: onboarding,
+            start: start, repository: repository
         )
         // Settings shows the account: ask for its picture's version now (issue #397).
         .task { await team?.refreshOwnAvatar() }
@@ -125,29 +39,41 @@ private struct SettingsSheetContent: View {
     let account: SignedInAccount?
     let status: StatusModel
     let onSignOut: (@MainActor () -> Void)?
+    let onSignIn: (@MainActor (StoredAccount.ID) -> Void)?
     let onboarding: SettingsOnboardingActions?
 
     @State private var model: SettingsModel
     /// The open pages: a Settings page, or Help and its articles.
-    @State private var path = NavigationPath()
+    @State private var path: NavigationPath
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.serverAccounts) private var accounts
     @Environment(SignInGateModel.self) private var gate: SignInGateModel?
 
     init(
         account: SignedInAccount?, status: StatusModel, onSignOut: (@MainActor () -> Void)?,
-        onboarding: SettingsOnboardingActions?, repository: any Repository
+        onSignIn: (@MainActor (StoredAccount.ID) -> Void)?,
+        onboarding: SettingsOnboardingActions?, start: SettingsPage?, repository: any Repository
     ) {
         self.account = account
         self.status = status
         self.onSignOut = onSignOut
+        self.onSignIn = onSignIn
         self.onboarding = onboarding
         _model = State(initialValue: SettingsModel(repository: repository, platform: .iPhone))
+        _path = State(initialValue: start.map { NavigationPath([$0]) } ?? NavigationPath())
+    }
+
+    /// The open server's name on this device, while there are several.
+    private var serverName: String? {
+        guard let session = accounts?.session, session.enrolledAccounts.count > 1 else { return nil }
+        return session.account.map(ServerFavorites.shared.displayName(for:))
     }
 
     private var context: SettingsContext {
         SettingsContext(
             account: account, accountStatus: gate?.signInAgainReason, status: status, model: model,
-            signInDiagnostics: gate?.signInDiagnostics, onSignOut: onSignOut, onboarding: onboarding)
+            signInDiagnostics: gate?.signInDiagnostics, onSignOut: onSignOut, onSignIn: onSignIn,
+            onboarding: onboarding)
     }
 
     var body: some View {
@@ -162,7 +88,7 @@ private struct SettingsSheetContent: View {
                 } else {
                     Section {
                         NavigationLink(value: SettingsPage.account) {
-                            AccountCard(account: account, status: status)
+                            AccountCard(account: account, status: status, serverName: serverName)
                         }
                         .accessibilityIdentifier("settings-page-account")
                     }
@@ -270,6 +196,8 @@ private struct SettingsSheetContent: View {
 private struct AccountCard: View {
     let account: SignedInAccount?
     let status: StatusModel
+    /// With several servers, the open one's name on this device.
+    var serverName: String?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.ownAvatarPicture) private var picture
@@ -286,9 +214,10 @@ private struct AccountCard: View {
                 maximumDiameter: 80)
             VStack(alignment: .leading, spacing: 2) {
                 if let account {
-                    ServerNameText(name: account.accountName ?? account.server.displayName)
+                    let title = serverName ?? account.accountName ?? account.server.displayName
+                    ServerNameText(name: title)
                         .font(.title3.weight(.semibold))
-                    if account.accountName != nil {
+                    if title != account.server.displayName {
                         ServerNameText(name: account.server.displayName)
                             .font(.subheadline)
                             .foregroundStyle(.secondaryText)

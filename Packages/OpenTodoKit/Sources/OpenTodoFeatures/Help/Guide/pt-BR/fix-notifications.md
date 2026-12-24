@@ -15,7 +15,7 @@ Abra o sino e escolha **Não lida**. Escolha **Marcar Todas como Lidas** para li
 3. Verifique se um Foco as está ocultando.
 4. Abra o Dayline uma vez para que ele possa sincronizar.
 
-O Dayline agenda neste dispositivo os lembretes dos próximos sete dias. Se ele não for aberto por muito tempo, lembretes mais novos podem faltar. Se faltam só os lembretes de outro servidor, selecione-o para que ele seja sincronizado. Se for pedido, inicie sessão de novo ou desbloqueie a conta.
+O Dayline agenda neste dispositivo os lembretes dos próximos sete dias. Se ele não for aberto por muito tempo, lembretes mais novos podem faltar. Se faltam só os lembretes de outro servidor, troque para ele, para que seja sincronizado. Se for pedido, inicie sessão de novo ou desbloqueie a conta.
 
 ## Um lembrete chegou atrasado ou só em um dispositivo
 

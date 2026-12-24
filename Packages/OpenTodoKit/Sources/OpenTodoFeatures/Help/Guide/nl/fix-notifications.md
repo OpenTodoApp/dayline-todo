@@ -15,7 +15,7 @@ Open de bel en kies **Ongelezen**. Kies **Markeer alles als gelezen** om de indi
 3. Controleer of een focus ze verbergt.
 4. Open Dayline één keer zodat het kan synchroniseren.
 
-Dayline plant de herinneringen van de komende zeven dagen op dit apparaat. Is het lang niet geopend, dan kunnen nieuwere herinneringen ontbreken. Ontbreken alleen herinneringen van een andere server, selecteer die dan zodat hij synchroniseert. Log opnieuw in of ontgrendel het account als daarom wordt gevraagd.
+Dayline plant de herinneringen van de komende zeven dagen op dit apparaat. Is het lang niet geopend, dan kunnen nieuwere herinneringen ontbreken. Ontbreken alleen herinneringen van een andere server, wissel dan naar die server zodat hij synchroniseert. Log opnieuw in of ontgrendel het account als daarom wordt gevraagd.
 
 ## Een herinnering kwam te laat of op maar één apparaat
 

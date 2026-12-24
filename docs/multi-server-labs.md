@@ -4,16 +4,16 @@
 
 Use two disposable servers with a project and a task that have identical IDs but different titles on each. Keep personal accounts out of this check.
 
-1. Sign in to A. Add B in Settings and give each server a local name. Switch back to A. Check that each remembers its workspace and that a switch changes every window.
+1. Sign in to A. Add B in Settings › Account & Server (on the Mac Settings › Account or File › Add Server…) and give each server a name in its details there. Switch back to A. Check that each remembers its workspace and that a switch changes every window.
 2. On each ordinary account, pin a project. Group the pins, reorder them and relaunch. Open B’s favorite from A, then A’s from B. Verify the task title and Quick Add destination each time. Encrypted accounts must never cache project names as favorites.
 3. Edit offline in A, switch to B, edit there and relaunch. Bring the servers back one at a time. Verify each pending change reaches only its intended server. Repeat with an expired token in A and verify B stays usable.
-4. Choose Edit Sidebar and hide Filters. Hide A’s favorites and change to a flat list. Check the same choices in another window and after relaunch. Reset the sidebar. Names, groups, pins and their order must survive.
+4. Choose Customize Sidebar… (Customize Entries… in the iPhone’s Projects tab, under Edit) and hide Filters & Labels. Under Show Favorites From turn off A, and turn off Group Favorites. Check the same choices in another window and after relaunch. Choose Reset to Default…. Names, groups, pins and their order must survive.
 5. On a paired Watch, queue a completion and a dictated task for A without connectivity. Switch to B on the phone and reconnect. B must receive neither action. Return to A and verify that both arrive once. Repeat with a queued widget or Share extension action.
 6. Sign out of A after it syncs. B’s data, pins and queued captures must survive. Check keyboard navigation, VoiceOver and large text across both sidebar layouts.
 
-The simulator-only UI test `LabSidebarUITests.testServerFavoriteOpensOnlyItsOwnProject` exercises both directions with in-memory accounts. The regular picker and the Labs browser use different storage. The companion test `testRegularSidebarCanHideAndRestoreFiltersAcrossServers` switches servers from the picker with a hidden standard list.
+The simulator-only UI test `LabSidebarUITests.testServerFavoriteOpensOnlyItsOwnProject` exercises both directions with in-memory accounts. The regular picker and the Labs browser use different storage. The companion test `testRegularSidebarCanHideAndRestoreFiltersAcrossServers` switches servers in the account menu with a hidden standard list.
 
-After opening two ordinary accounts, open Projects and choose a workspace under the other server. Its Inbox should open in the initiating window. The other windows change accounts too. The picker shows the last known Inbox and Today counts from this launch. It keeps workspace names and counts in memory only for active accounts known to be unencrypted. A server with no snapshot still has a switch button. Dayline checks the workspace against the reopened account's local directory before selecting it. Changes made remotely while offline become visible on sync.
+After opening two ordinary accounts, open the account menu on iPhone or iPad, or the menu of the sidebar’s header on the Mac, and choose a workspace under the other server. Its Inbox should open in the initiating window. The other windows change accounts too. The menu shows the last known Inbox and Today counts from this launch. It keeps workspace names and counts in memory only for active accounts known to be unencrypted. A server with no snapshot still has a switch button. Dayline checks the workspace against the reopened account's local directory before selecting it. Changes made remotely while offline become visible on sync.
 
 `testChooseInactiveWorkspaceOpensOnlyItsInbox` uses identical Team workspace and task IDs on Alpha and Beta. It checks both sections and verifies the Inbox title after switching in each direction. `AccountSessionServerWorkTests` checks SQLite queues, Undo, late edits from old windows, drafts and remembered workspaces across switches and simulated restarts.
 
@@ -21,14 +21,14 @@ After opening two ordinary accounts, open Projects and choose a workspace under 
 
 Try a favorite, workspace or task shortcut while the current account has a draft that cannot be saved or a pending extension save. Resolve the specific problem in the alert and try again. A target that needs new credentials should ask for sign-in. A removed project or workspace should still report that it is unavailable.
 
-Use two accounts confirmed as unencrypted. Open each once on this build. Give A a personal workspace and a team workspace, and B a team workspace with the same ID as A’s. Make the titles distinguishable. Use Projects on iPhone or the sidebar on iPad and Mac.
+Use two accounts confirmed as unencrypted. Open each once on this build. Give A a personal workspace and a team workspace, and B a team workspace with the same ID as A’s. Make the titles distinguishable. Combined Lists is in the account menu on iPhone and iPad, and in the sidebar’s Favorites and the View menu on the Mac.
 
 1. Choose Combined Lists. Check that All Workspaces shows three sources. Create a view containing just the two team workspaces. Compare Inbox, Today, Upcoming, Assigned to Me and a search with the individual lists. Each source shows its own count. Recurring tasks appear once in Upcoming. Device calendar events appear once per day outside the server groups, using the active account’s day start for Today and the next seven days.
-2. Edit the view, hide a server’s favorites in Edit Sidebar, close and reopen the app. The saved view and its membership should survive. Delete the view and check that All Workspaces returns.
+2. Edit the view, hide a server’s favorites in Customize Sidebar…, close and reopen the app. The saved view and its membership should survive. Delete the view and check that All Workspaces returns.
 3. Edit on the selected server in a second window. The list should update live. Refresh reads the other accounts’ local copies, including pending edits. It must leave the active server, sync and credentials alone. Check an overdue task across each account’s day boundary.
 4. Force a sign-in failure on one account. Its entry should be unavailable while other servers remain usable. A missing workspace on a readable server has a separate message. Remove the last account in a saved selection while keeping two others enrolled. Its selection must stay empty. Encrypted and unverified accounts are excluded.
 5. Tap the Team task on B. All windows switch to B. Check its title in task detail, edit it and use Undo. Repeat with completion. Return to A and verify that the identically named ID on A never changed. Remove the workspace on B while its row is visible and verify that opening a stale result fails safely.
-6. With both sources visible, choose New Task and select B’s Team. Verify the destination in Quick Add before typing. Save offline, switch to A and return to B. Check for one new task in B’s Team. Repeat with a default Inbox in the New Task menu and with a saved view that contains just A’s Team. A single available route in a complete one-source view wins over the default. Choose Ask Every Time to clear the default.
+6. With both sources visible, choose New Task and select B’s Team. Verify the destination in Quick Add before typing. Save offline, switch to A and return to B. Check for one new task in B’s Team. Repeat with a default Inbox, set in the New Task menu or in Settings › Quick Add, and with a saved view that contains just A’s Team. A single available route in a complete one-source view wins over the default. Choose Ask Every Time to clear the default.
 7. Begin a draft in B’s Team, then select Personal in a second window. The draft must retain Team. Try saving, relaunch and return to Team. Check that the draft only saves there unless you explicitly change its destination. Repeat in Quick Entry on Mac. A server change opens that account’s own form. The destination menu locks once editing starts.
 
 The simulator tests `testCombinedResultOpensOnlyItsOwnTask` and `testCombinedCaptureRequiresDestinationAndSavesOnBeta` cover entry into the detail and capture flows. The test `testCombinedRegularListsKeepSearchInSavedWorkspace` uses identical task IDs, chooses only Beta’s Team and searches inside the saved view. `testCombinedListsIdentifyServersAtLargestTextSize` scrolls to the two tasks and checks the German interface exposes each task’s server and workspace at the largest accessibility text size. `AccountSessionServerWorkTests` exercises separate SQLite files without a network.
@@ -80,7 +80,7 @@ On Mac, put two windows side by side and switch accounts in Settings. Open a rem
 The app tests use synthetic windows and account data. `MacWindowRestorationTests` checks the owner and destination written to scene storage. `MacAccountChangeRoutingTests` checks window order and delayed task reads. `PadAccountRoutingTests` changes the content in two hosted views in reverse focus order. `AccountDragPayloadTests` checks the encoded drag and `AccountRoutingTests` exercises the drop against matching IDs. These checks do not drive system link delivery or an OS-managed relaunch.
 
 1. Keep A selected with an unsent change and B enrolled. Revoke A’s token. In Sign In Again, enter B’s server with another user. Dayline should explain that the server is already connected before it offers to remove anything. Verify A’s pending task and both accounts after relaunch.
-2. Repeat with B’s own user. Switch to B through the picker to renew B. No action on B should retire A’s widget or Share queue.
+2. Repeat with B’s own user. Switch to B to renew B. No action on B should retire A’s widget or Share queue.
 3. Leave an old sign-out confirmation open while changing servers in another window. Confirming it must never sign out the new server, including when neither account exposes extension saves.
 
 The automated cases are in `AccountSessionServersTests`. The two-server network test exercises credentials and replay separately from the picker.
@@ -103,13 +103,15 @@ Only the server being opened or used receives requests. A manual upload that fin
 
 ### Simulator screenshots
 
+These pictures predate the account menu. The server row and Edit Sidebar… are no longer in Projects: servers and workspaces are in the menu of the account button, and Customize Entries… is under Edit.
+
 The regular Projects tab shows two projects named Launch. The account name below each title identifies its server. The iPhone 17e simulator uses the in-memory Alpha and Beta accounts on iOS 27.2.
 
 | Light | Dark | German, largest text |
 | --- | --- | --- |
 | ![Alpha and Beta favorites on the Projects tab](images/multi-server/light.png) | ![The same two favorites in dark mode](images/multi-server/dark.png) | ![Both account names at the largest accessibility text size](images/multi-server/large-de.png) |
 
-`testGermanServerFavoritesAtLargestTextSize` checks the spoken labels and scrolls the edit button above Quick Add before opening and closing the editor. It does not exercise VoiceOver itself.
+`testGermanServerFavoritesAtLargestTextSize` checks the spoken labels, then opens the editor from Edit and closes it. It does not exercise VoiceOver itself.
 
 The iPhone 18 Pro simulator shows the same two Team workspaces in the regular picker. At accessibility text sizes and with VoiceOver enabled, the server name travels with each workspace button so it stays identifiable when its section heading scrolls away.
 
@@ -117,7 +119,7 @@ The iPhone 18 Pro simulator shows the same two Team workspaces in the regular pi
 | --- | --- | --- |
 | ![Beta and Alpha with workspace counts](images/multi-server/workspaces-light.png) | ![Both groups in dark mode](images/multi-server/workspaces-dark.png) | ![The inactive Team button includes its server name](images/multi-server/workspaces-large-de.png) |
 
-Combined Lists uses one section per server and identifies each task by server and workspace. Within each workspace, Today separates Overdue, Today and This Evening. Upcoming labels each day, including tasks listed by a deadline or start alone. These headings follow the day start of the account that supplies the rows. An inactive account has a Local copy label. Refresh reads the local databases again. Only the selected account syncs. The time is the last successful sync, so a local edit can be newer than that time.
+Combined Lists uses one section per server and identifies each task by server and workspace. Within each workspace, Today separates Overdue, Today and This Evening. Upcoming labels each day, including tasks listed by a deadline or start alone. These headings follow the day start of the account that supplies the rows. An inactive account has a Local copy label. Refresh reads the local databases again. Other eligible accounts can sync independently for reminders or to send captured tasks. The time is the last successful sync, so a local edit can be newer than that time.
 
 | Light | Dark | German, largest text |
 | --- | --- | --- |

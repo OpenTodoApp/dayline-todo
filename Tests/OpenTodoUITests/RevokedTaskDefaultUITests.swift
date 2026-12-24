@@ -120,8 +120,7 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         let teamRow = element("combined-task-account:switch-qa-Alpha-team-inbox", in: app)
 
         // A draft for the default, Alpha's Team.
-        presentCombinedLists(in: app)
-        guard reveal(teamRow, "Combined Lists shows Alpha's Team", in: app),
+        guard openCombinedLists(in: app), reveal(teamRow, "Combined Lists shows Alpha's Team", in: app),
             chooseDefault("Alpha · Team", in: app), tapNewTask(in: app),
             waitUntil(
                 "New Task opens Quick Add for the default", in: app,
@@ -139,7 +138,7 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         guard discardDraft(in: app) else { return }
 
         // Each source in Combined Lists has one Open Workspace button.
-        presentCombinedLists(in: app)
+        guard openCombinedLists(in: app) else { return }
         let sources = buttons(labelled: "Open Workspace", in: app)
         let showsOnlyPersonal = waitUntil("Combined Lists shows Alpha's Personal alone", in: app) {
             guard sources.count == 1, let name = sources.firstMatch.value as? String else { return false }
@@ -210,21 +209,12 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         refusal.exists && refusal.label.contains("Workspace no longer available") && isAlphasTeam(destination)
     }
 
-    @MainActor
-    private func presentCombinedLists(in app: XCUIApplication) {
-        selectTab("Projects", in: app)
-        let lists = app.buttons["combined-lists"].firstMatch
-        scrollClearOfBottomBars(lists, in: app)
-        lists.tap()
-    }
-
     /// Opens Combined Lists and returns once both servers have answered: `alphaRow` is Alpha's,
     /// and Beta's Team comes last. New Task doesn't offer a server that is still loading.
     @MainActor
     private func openCombinedLists(showing alphaRow: XCUIElement, in app: XCUIApplication) -> Bool {
-        presentCombinedLists(in: app)
         let betaRow = element("combined-task-account:switch-qa-Beta-team-inbox", in: app)
-        return reveal(alphaRow, "Combined Lists shows Alpha's task", in: app)
+        return openCombinedLists(in: app) && reveal(alphaRow, "Combined Lists shows Alpha's task", in: app)
             && reveal(betaRow, "Combined Lists shows Beta's Team", in: app)
     }
 

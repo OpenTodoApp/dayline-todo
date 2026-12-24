@@ -13,8 +13,13 @@ import SwiftUI
 /// It also follows the window for requests from outside the app (``RequestWindowHost``): it
 /// stays when the account, and with it the window's content, changes.
 @MainActor
+@Observable
 final class MacMainWindows {
     static let shared = MacMainWindows()
+
+    /// More than one main window is open, on screen or not: a switch of the server changes them
+    /// all.
+    var hasSeveral: Bool { windows.count > 1 }
 
     /// Each main window, by the ID of its registering view; a closed window's goes with it.
     private var windows: [UUID: () -> NSWindow?] = [:]

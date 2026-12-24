@@ -10,7 +10,7 @@ Su iPhone, Dayline segue la dimensione del testo del sistema, fino alle dimensio
 
 ## Scegli le icone di navigazione
 
-In **Impostazioni** › **Aspetto**, scegli **Icone della barra laterale**. Trasparente usa il tuo colore di evidenziazione. Colore dà a ogni destinazione un colore proprio. Compatta usa icone più semplici e tenui e avvicina le righe su Mac. Su iPhone, le icone corrispondenti compaiono nella barra dei pannelli. Ogni dispositivo ricorda la propria scelta.
+In **Impostazioni** › **Aspetto**, scegli **Icone della barra laterale**. Trasparente usa il tuo colore di evidenziazione. Colore dà a ogni destinazione un colore proprio. Compatta usa icone più semplici e tenui e avvicina le righe su Mac. Su iPhone, le icone corrispondenti compaiono nella barra dei pannelli. Ogni dispositivo ricorda la propria scelta. Con ogni scelta i progetti mantengono l’anello di avanzamento e il numero.
 
 ## Usa VoiceOver
 

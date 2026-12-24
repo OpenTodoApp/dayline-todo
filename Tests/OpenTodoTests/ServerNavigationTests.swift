@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoCredentials
 import OpenTodoFeatures
 import OpenTodoModel
+import OpenTodoRepository
 import Testing
 @testable import OpenTodo
 
@@ -111,3 +112,171 @@ struct ServerNavigationTests {
         #expect(!ServerNavigation.canOpen(request, owner: owner, scope: added))
     }
 }
+
+#if os(macOS) || targetEnvironment(simulator)
+/// A favorite, a workspace or a server whose sign-in stopped working leads to that sign-in and
+/// then on to what was chosen (issue #57). Nobody is signed out on the way, and nothing opens
+/// that was not chosen. Invented servers, every one with the same project ID.
+@MainActor
+@Suite("Signing in on the way to another server")
+struct ServerNavigationSignInTests {
+    private let session: AccountSession
+    private let accounts: AppAccounts
+    private let navigation = ServerNavigation()
+    private let home = AccountID(rawValue: "Home")
+    private let work = AccountID(rawValue: "Work")
+    private let club = AccountID(rawValue: "Club")
+
+    init() async throws {
+        let servers: [(String, AccountStatus)] = [("Home", .active), ("Work", .active), ("Club", .tokenRejected)]
+        session = try SwitchingFixture.session(
+            of: servers.map { name, status in
+                .init(
+                    name, status: status,
+                    repository: FixtureRepository(projects: [Project(id: "p", name: "\(name) p")], tasks: []))
+            })
+        accounts = AppAccounts.make(fixtures: session)
+        await session.waitUntilOpened()
+    }
+
+    private func favorite(on account: AccountID) -> ServerNavigation.Request {
+        .init(project: ProjectRef("p", owner: .account(account)), workspace: nil)
+    }
+
+    private func eventually(_ condition: () -> Bool) async -> Bool {
+        let deadline = ContinuousClock.now + .seconds(10)
+        while !condition() {
+            guard ContinuousClock.now < deadline else { return false }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        return true
+    }
+
+    /// Every account is still signed in, whichever is open.
+    private func expectNobodySignedOut() {
+        #expect(session.enrolledAccounts.map(\.id) == [home, work, club])
+    }
+
+    /// Chooses the favorite on Club and answers the question with Sign In.
+    private func signInToClub() async throws {
+        navigation.open(favorite(on: club), accounts: accounts)
+        let offer = try #require(navigation.signInOffer)
+        navigation.acceptSignIn(offer, accounts: accounts)
+        #expect(navigation.openingAccount == club)
+        #expect(await eventually { session.gate.isRenewingSignIn })
+        #expect(session.account?.id == club)
+        #expect(!navigation.isOpeningServer)
+    }
+
+    private func finishSignIn() async throws {
+        let flow = try #require(session.gate.signIn)
+        // The server's own address is filled in: the user confirms it and pastes a new token.
+        #expect(flow.serverText == session.account?.account.server.signInText)
+        await flow.submitServer()
+        flow.apiToken = "ot_renewed-fixture"
+        await flow.submitAPIToken()
+        #expect(flow.step == .done)
+        flow.finish()
+    }
+
+    @Test("The window asks before it signs in, and does nothing when the user declines")
+    func asks() async throws {
+        let request = favorite(on: club)
+        navigation.open(request, accounts: accounts)
+        #expect(navigation.signInOffer?.request == request)
+        #expect(navigation.signInOffer?.server.id == club)
+        #expect(!navigation.failed, "A question, not an error")
+        navigation.signInOffer = nil
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(session.account?.id == home)
+        #expect(navigation.pending == nil)
+        #expect(!navigation.isOpeningServer)
+        expectNobodySignedOut()
+    }
+
+    @Test("After the sign-in the chosen project opens")
+    func follows() async throws {
+        try await signInToClub()
+        #expect(navigation.pending == nil, "Not before the sign-in has succeeded")
+        try await finishSignIn()
+        #expect(await eventually { navigation.pending != nil })
+        #expect(navigation.pending?.owner == .account(club))
+        #expect(navigation.pending?.project == "p")
+        #expect(session.account?.status == .active)
+        #expect(!navigation.failed)
+        expectNobodySignedOut()
+    }
+
+    @Test("Closing the sign-in drops the choice; a later sign-in leads nowhere")
+    func cancelled() async throws {
+        try await signInToClub()
+        session.gate.cancelSignInAgain()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(navigation.pending == nil)
+        #expect(!navigation.failed)
+        #expect(session.account?.id == club)
+        expectNobodySignedOut()
+
+        await session.gate.signInAgain()
+        try await finishSignIn()
+        #expect(await eventually { session.account?.status == .active })
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(navigation.pending == nil)
+    }
+
+    @Test("Another choice during the sign-in replaces the first one")
+    func replaced() async throws {
+        try await signInToClub()
+        session.gate.cancelSignInAgain()
+        navigation.open(favorite(on: work), accounts: accounts)
+        #expect(await eventually { navigation.pending != nil })
+        #expect(navigation.pending?.owner == .account(work))
+        #expect(session.account?.id == work)
+        expectNobodySignedOut()
+    }
+
+    @Test("Choosing the server itself signs in to it, and opens no project")
+    func server() async throws {
+        navigation.switchServer(to: club, accounts: accounts)
+        #expect(navigation.signInOffer == nil, "Its row says Sign In Again")
+        #expect(await eventually { session.gate.isRenewingSignIn })
+        #expect(session.account?.id == club)
+        try await finishSignIn()
+        #expect(await eventually { session.account?.status == .active })
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(navigation.pending == nil)
+        #expect(!navigation.failed)
+        expectNobodySignedOut()
+    }
+
+    @Test("The open server's own sign-in starts without a switch")
+    func openServer() async throws {
+        navigation.switchServer(to: club, accounts: accounts)
+        #expect(await eventually { session.gate.isRenewingSignIn })
+        session.gate.cancelSignInAgain()
+        let repository = accounts.repositoryID
+        navigation.switchServer(to: club, accounts: accounts)
+        #expect(await eventually { session.gate.isRenewingSignIn })
+        #expect(accounts.repositoryID == repository)
+        #expect(session.account?.id == club)
+    }
+
+    @Test("A server that can be opened opens without a question")
+    func noQuestion() async throws {
+        navigation.open(favorite(on: work), accounts: accounts)
+        #expect(navigation.signInOffer == nil)
+        #expect(navigation.openingAccount == work)
+        #expect(await eventually { navigation.pending?.owner == .account(work) })
+        #expect(navigation.openingAccount == nil)
+        expectNobodySignedOut()
+    }
+
+    @Test("A server that signed out meanwhile is an error, not a sign-in")
+    func signedOut() {
+        navigation.open(favorite(on: AccountID(rawValue: "Gone")), accounts: accounts)
+        #expect(navigation.signInOffer == nil)
+        #expect(navigation.failed)
+        #expect(session.account?.id == home)
+    }
+}
+#endif

@@ -1,4 +1,4 @@
-<!-- keywords: dossier, sous-projet, archiver, couleur, progression, imbriqué, réorganiser, liste -->
+<!-- keywords: dossier, sous-projet, archiver, couleur, progression, imbriqué, réorganiser, liste, favoris, épingler, groupe, anneau -->
 
 # Projets et sous-projets
 
@@ -21,7 +21,7 @@ Tapez `#` et le nom du projet dans l’ajout rapide, faites glisser une tâche s
 
 ## Ce que signifient l’anneau et le nombre
 
-L’anneau à côté d’un projet se remplit à mesure que ses tâches sont terminées. Le nombre compte les tâches ouvertes du projet lui-même, sans ses sous-projets.
+L’anneau à côté d’un projet se remplit à mesure que ses tâches sont terminées. Le nombre compte les tâches ouvertes du projet lui-même, sans ses sous-projets. Les deux s’affichent dans la barre latérale de l’iPad et du Mac et, sur l’iPhone, dans **Projets**, quel que soit votre choix pour **Icônes de la barre latérale**.
 
 ## Voir la progression de tous les projets
 
@@ -31,7 +31,9 @@ Le pourcentage indique la part des tâches du projet qui sont terminées. Un tir
 
 ## Épingler des projets de plusieurs serveurs
 
-Si vous avez ajouté plus d’un serveur, ouvrez le menu d’un projet et choisissez « Ajouter aux favoris ». Les projets épinglés de tous vos serveurs apparaissent alors ensemble. Choisissez-en un pour passer à son serveur et l’ouvrir. Les favoris restent sur cet appareil.
+Si vous avez ajouté plus d’un serveur, ouvrez le menu d’un projet et choisissez **Ajouter aux favoris**. Les projets épinglés de tous vos serveurs apparaissent alors sous **Favoris** : dans la barre latérale ou, sur l’iPhone, en haut de **Projets**. Choisissez-en un pour passer à son serveur et l’ouvrir. S’il appartient à un autre serveur ou espace de travail, ce nom figure en dessous. Les favoris n’ont ni anneau ni nombre et restent sur cet appareil.
+
+Dans le menu d’un favori, **Monter**, **Descendre** et **Déplacer vers un groupe** changent sa place. Pour savoir où gérer les groupes et masquer les favoris d’un serveur, consultez [Vous repérer dans Dayline](find-your-way.md).
 
 Vous pouvez épingler uniquement les projets des comptes pour lesquels Dayline a confirmé l’absence de chiffrement de bout en bout. Si un compte est chiffré, ou si Dayline ne le sait pas encore, ses projets ne peuvent pas être épinglés.
 

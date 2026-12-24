@@ -1,4 +1,4 @@
-<!-- keywords: ordner, unterprojekt, archiv, farbe, fortschritt, verschachtelt, sortieren, liste -->
+<!-- keywords: ordner, unterprojekt, archiv, farbe, fortschritt, verschachtelt, sortieren, liste, favoriten, anheften, gruppe, ring -->
 
 # Projekte und Unterprojekte
 
@@ -21,7 +21,7 @@ Schreibe in der Schnelleingabe `#` und den Namen des Projekts, ziehe eine Aufgab
 
 ## Was Ring und Zahl bedeuten
 
-Der Ring neben einem Projekt füllt sich, je mehr seiner Aufgaben erledigt sind. Die Zahl nennt die offenen Aufgaben im Projekt selbst, ohne Unterprojekte.
+Der Ring neben einem Projekt füllt sich, je mehr seiner Aufgaben erledigt sind. Die Zahl nennt die offenen Aufgaben im Projekt selbst, ohne Unterprojekte. Beides siehst du auf dem iPad und dem Mac in der Seitenleiste und auf dem iPhone unter **Projekte**, egal welche **Symbole der Seitenleiste** du wählst.
 
 ## Fortschritt vergleichen
 
@@ -31,7 +31,9 @@ Die Prozentzahl zeigt den Anteil der erledigten Aufgaben im Projekt. Ein Strich 
 
 ## Projekte mehrerer Server anheften
 
-Wenn du mehr als einen Server hinzugefügt hast, öffne das Menü eines Projekts und wähle „Zu Favoriten hinzufügen“. Angeheftete Projekte aller Server stehen dann zusammen. Wähle eines aus, um zu seinem Server zu wechseln und es zu öffnen. Favoriten bleiben auf diesem Gerät.
+Wenn du mehr als einen Server hinzugefügt hast, öffne das Menü eines Projekts und wähle **Zu Favoriten hinzufügen**. Angeheftete Projekte aller Server stehen dann unter **Favoriten**: in der Seitenleiste oder auf dem iPhone ganz oben in **Projekte**. Wähle eines aus, um zu seinem Server zu wechseln und es zu öffnen. Gehört es zu einem anderen Server oder Arbeitsbereich, steht dessen Name darunter. Favoriten haben weder Ring noch Zahl und bleiben auf diesem Gerät.
+
+Im Menü eines Favoriten änderst du mit **Nach oben**, **Nach unten** und **In Gruppe verschieben** seinen Platz. Wo du Gruppen verwaltest und die Favoriten eines Servers ausblendest, steht unter [Dich zurechtfinden](find-your-way.md).
 
 Anheften kannst du nur Projekte aus Konten, bei denen Dayline sicher weiß, dass sie keine Ende-zu-Ende-Verschlüsselung nutzen. Ist ein Konto verschlüsselt oder ist das noch unbekannt, lassen sich seine Projekte nicht anheften.
 

@@ -2,12 +2,9 @@ import OpenTodoFeatures
 import OpenTodoModel
 import SwiftUI
 
-/// The workspace switcher's texts (issue #196), from Workspaces.xcstrings. The wording
+/// The texts about workspaces (issue #196), from Workspaces.xcstrings. The wording
 /// follows the web app's (upstream web/src/locales, v1.15.0).
 enum WorkspaceText {
-    /// "Workspace": the switcher's accessibility label.
-    static var title: Text { Text("Workspace", tableName: "Workspaces") }
-
     /// A workspace's name: the default workspace's untouched "Personal" translated, any
     /// other name as the server sends it.
     static func name(of workspace: Workspace) -> Text {
@@ -15,12 +12,14 @@ enum WorkspaceText {
         return Text(verbatim: workspace.name)
     }
 
+    /// ``name(of:)`` as a string, for a sentence or a value that is compared.
+    static func plainName(of workspace: Workspace) -> String {
+        workspace.usesTranslatedDefaultName ? String(localized: "Personal", table: "Workspaces") : workspace.name
+    }
+
     /// "Server · Workspace", for a row that has to name its server itself.
     static func title(of workspace: Workspace, on server: String) -> String {
-        let name =
-            workspace.usesTranslatedDefaultName
-            ? String(localized: "Personal", table: "Workspaces") : workspace.name
-        return server + " · " + name
+        server + " · " + plainName(of: workspace)
     }
 
     /// Under a workspace's name in the menu: its open Inbox and Today tasks.
@@ -33,7 +32,7 @@ enum WorkspaceText {
         Text("Create and manage workspaces in the OpenTodo web app.", tableName: "Workspaces")
     }
 
-    /// The switcher's accessibility hint.
+    /// The accessibility hint of the Mac sidebar's header, while it only switches workspaces.
     static var hint: Text {
         Text("Shows the lists, projects and labels of another workspace.", tableName: "Workspaces")
     }

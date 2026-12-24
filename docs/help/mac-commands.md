@@ -6,7 +6,9 @@ German menu wording. A command that needs a selected task is dimmed until a task
 selected. With several tasks selected (see "Several tasks at once"), the Task menu acts on
 all of them.
 
-Source of truth for the menus: `App/macOS/MacCommands.swift`; strings: `App/macOS/Mac.xcstrings`.
+Source of truth for the menus: `App/macOS/MacCommands.swift` and `App/macOS/MacServerCommands.swift`;
+strings: `App/macOS/Mac.xcstrings`, and `App/Shared/Workspaces/Servers.xcstrings` for servers, favorites
+and the sidebar.
 
 ## File (Ablage)
 
@@ -17,6 +19,7 @@ Source of truth for the menus: `App/macOS/MacCommands.swift`; strings: `App/macO
 | New Window | Neues Fenster | ⇧⌘N | Another window with its own list, selection, search and undo history. |
 | New Project… | Neues Projekt … | – | A new top-level project: its name and colour. Undo deletes it again. |
 | Labels… | Labels … | – | The labels: add (New Label… / Neues Label … under the list), edit, delete and drag them into order. |
+| Add Server… | Server hinzufügen … | – | Signs in to a further server. Dimmed on the demo data. |
 
 ## Edit (Bearbeiten)
 
@@ -33,17 +36,24 @@ Source of truth for the menus: `App/macOS/MacCommands.swift`; strings: `App/macO
 
 | Command (EN) | Befehl (DE) | Shortcut | What it does |
 |---|---|---|---|
-| Inbox | Eingang | ⌘1 | Shows the Inbox and puts the keyboard in the list. |
+| Inbox | Eingang | ⌘1 | Shows the Inbox and puts the keyboard in the list. ⌘1 to ⌘4 also open a list that is hidden from the sidebar. |
 | Today | Heute | ⌘2 | Shows Today (Overdue, the day's tasks, This Evening). |
 | Upcoming | Demnächst | ⌘3 | Shows Upcoming: the next seven days, then later days with tasks. |
 | Completed | Erledigt | ⌘4 | Shows every completed task, newest first, by the day it was completed. Show More (Mehr anzeigen) at the end lists 50 older ones at a time. |
+| Switch Server | Server wechseln | – | Opens a server, or one of its workspaces, in all windows. The open one is checked. A server marked Sign In Again (Erneut anmelden) opens with its sign-in. |
+| Combined Lists | Kombinierte Listen | – | Opens the combined lists over this window. Dimmed when they are not available, for example while the open account is end-to-end encrypted. |
+| Favorites | Favoriten | – | Opens a pinned project on its own server, in the sidebar's groups. Dimmed without favorites. |
+| Workspaces | Arbeitsbereiche | – | Switches the workspace in all windows. The open one is checked. In place of Switch Server while one server with several workspaces is signed in. |
 | Show Completed | Erledigte anzeigen | ⇧⌘H | Also lists the selected project's completed tasks below its open ones, with how many there are. Checked while on; kept for each project on this Mac. Dimmed when no project is selected. |
 | Show Inspector / Hide Inspector | Inspektor einblenden / Inspektor ausblenden | ⌥⌘I | Shows or hides the task's details on the right. |
-| Switch Server | Server wechseln | | With several accounts, opens a server or one of its workspaces in all windows. |
-| Combined Lists | Kombinierte Listen | | Opens the combined lists in this window when available. |
-| Favorites | Favoriten | | Opens a pinned project on its own server, even with the sidebar hidden. |
 | Show Sidebar / Hide Sidebar | Seitenleiste einblenden / Seitenleiste ausblenden | ⌃⌘S | The system's sidebar toggle. |
+| Customize Sidebar… | Seitenleiste anpassen … | – | Chooses which lists the sidebar shows. Works with one account and while the sidebar is hidden. Dimmed on the demo data. |
 | Refresh | Aktualisieren | ⌘R | Syncs with your server now: sends your changes and fetches everyone else's. Dimmed while signed out. |
+
+Switch Server, Combined Lists and Favorites are in the menu only while several servers are signed in,
+Workspaces only while the one server has several. They work with the sidebar hidden, and are dimmed
+while the account changes or a sheet covers the window. With one server and one workspace the menu has
+none of them.
 
 ## Task (Aufgabe)
 
@@ -87,10 +97,10 @@ is dimmed.
 
 | Command (EN) | Befehl (DE) | What it does |
 |---|---|---|
-| Add to Favorites / Remove from Favorites | Zu Favoriten hinzufügen / Aus Favoriten entfernen | Pins or unpins the selected project on an eligible account with several servers connected. |
 | Edit… | Bearbeiten … | The project's name and colour. |
 | New Sub-project… | Neues Unterprojekt … | A new project in this one. |
 | Sections… | Abschnitte … | Adds, renames, deletes and orders its sections. |
+| Add to Favorites / Remove from Favorites | Zu Favoriten hinzufügen / Aus Favoriten entfernen | Pins or unpins the project. In the menu only while several servers are signed in; dimmed if the project's account can't have favorites, such as an encrypted one. |
 | Move Up / Move Down | Nach oben / Nach unten | Moves it among the projects beside it. |
 | Archive… / Restore | Archivieren … / Wiederherstellen | Archives the project, or brings an archived one back. |
 | Delete… | Löschen … | Moves the project to the Trash, after asking. |
@@ -126,13 +136,28 @@ the list is ordered by hand), Edit Title (Titel bearbeiten), Copy (Kopieren) and
 
 ## In the sidebar
 
-The context menu of a project (Control-click) has Edit… (Bearbeiten …: name and colour), New
-Sub-project… (Neues Unterprojekt …), Sections… (Abschnitte …: add, rename, delete and drag
-the project's sections), Move Up (Nach oben), Move Down (Nach unten) and Delete… (Löschen …).
-Deleting moves the project to the Trash with its tasks and moves its sub-projects up a level;
-it can be restored from the Trash (Papierkorb) at the end of the sidebar. In a project shared with you, only what
-your role allows is offered, and a shared project is deleted in the web app. Every change can
-be undone with ⌘Z.
+The order of the lists is fixed. With several servers, or several workspaces on one, the sidebar
+starts with a header that stays in place while the lists scroll. It names the open server and
+workspace. Its menu switches them and has Add Server… (Server hinzufügen …), Manage Servers…
+(Server verwalten …), which opens Settings › Account, and Customize Sidebar… (Seitenleiste
+anpassen …). With one server and one workspace there is no header: use the File and View menus.
+
+The context menu of a list (Control-click) has Hide “…” („…“ ausblenden) and Customize Sidebar….
+The Inbox can't be hidden. For a moment after hiding a list, Undo (Widerrufen) above Help brings it
+back; ⌘Z doesn't. In the Customize Sidebar sheet, Return chooses Done (Fertig) and Esc closes it.
+
+With several servers, the context menu of a favorite moves it (Move Up, Move Down, Move to Group:
+Nach oben, Nach unten, In Gruppe verschieben) or removes it from the favorites. The context menu of
+a group renames, moves or deletes it. Deleting a group keeps its favorites.
+
+The context menu of a project has Edit… (Bearbeiten …: name and colour), New Sub-project… (Neues
+Unterprojekt …), Sections… (Abschnitte …: add, rename, delete and drag the project's sections), Move
+Up (Nach oben), Move Down (Nach unten), Archive… (Archivieren …) and Delete… (Löschen …). With
+several servers it starts with Add to Favorites (Zu Favoriten hinzufügen), as long as the project's
+account can have favorites. Deleting moves the project to the Trash with its tasks and moves its
+sub-projects up a level; it can be restored from the Trash (Papierkorb) at the end of the sidebar. In
+a project shared with you, only what your role allows is offered, and a shared project is deleted in
+the web app. Every change to a project can be undone with ⌘Z. Adding or removing a favorite can't.
 
 ## Several tasks at once
 

@@ -298,7 +298,8 @@ run_tests() {
         # bundle flows explicitly without turning their unrelated skips into failures.
         local required=(OpenTodoUITests/MacFocusTests OpenTodoUITests/MacProjectSectionCaptureUITests OpenTodoUITests/MacLabSidebarUITests OpenTodoUITests/MacNotificationBellUITests
                         OpenTodoUITests/MacProjectOverviewUITests OpenTodoUITests/MacHelpUITests
-                        OpenTodoUITests/MacKeyboardCaptureUITests OpenTodoUITests/MacAppLinkUITests)
+                        OpenTodoUITests/MacKeyboardCaptureUITests OpenTodoUITests/MacAppLinkUITests
+                        OpenTodoUITests/MacWindowAccountUITests)
         if [[ -n "${ONLY_TESTING:-}" ]]; then required=("${only[@]}"); fi
         xcrun xcresulttool get test-results tests --path "$RESULT_BUNDLE" |
             python3 scripts/ci/apple_plan.py /dev/stdin "${required[@]}" || status=$?

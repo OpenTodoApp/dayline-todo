@@ -41,6 +41,7 @@ struct SearchScreen: View {
             }
         }
         .navigationTitle(Text("Search", tableName: "Search"))
+        .listSubtitle()
         // On the search tab's root, so the field belongs to this page and not to a
         // pushed project. `.always`: never hidden by scrolling.
         .searchable(
@@ -76,6 +77,8 @@ struct SearchScreen: View {
         let projects = model.goToProjects
         if projects.isEmpty {
             VStack(spacing: 0) {
+                AccountPlaceLine()
+                    .padding(.horizontal, Spacing.l)
                 SignInAgainBanners()
                 ContentUnavailableView {
                     Label {
@@ -89,6 +92,7 @@ struct SearchScreen: View {
             }
         } else {
             List {
+                AccountPlaceSection()
                 SignInAgainSection()
                 Section {
                     ForEach(projects) { project in
@@ -121,6 +125,7 @@ struct SearchScreen: View {
             // A change made on a result that couldn't be stored shows here, where it was
             // made, and so does the sync status (issue #126), as above every task list,
             // after "Sign in again" (issue #311).
+            AccountPlaceSection()
             SignInAgainSection()
             ListStatusSection(status: lists.status)
             if showsOfflineHint {

@@ -47,6 +47,9 @@ final class AppAccounts {
     @ObservationIgnored private var networkPath: NetworkPathObserver?
     /// A missing network path affects every server. A single rejected login does not.
     private(set) var isOffline = false
+    /// The sign-in to a further server is open in a sheet of its own, which also shows the
+    /// Cloudflare login it may need (``SwiftUI/View/addServerSheet(isPresented:)``).
+    var isAddingServer = false
     /// Whether anybody can see the app: the scene phase, and on the Mac whether a window
     /// has a visible part (issue #414). The foreground sync poll follows it.
     @ObservationIgnored private var visibility = AppVisibility()
@@ -525,16 +528,23 @@ final class AppAccounts {
     }
     #endif
 
+    #if DEBUG && (os(macOS) || (os(iOS) && targetEnvironment(simulator)))
+    /// The accounts of a ``SwitchingFixture`` session.
+    static func make(fixtures session: AccountSession) -> AppAccounts {
+        AppAccounts(
+            mode: .fixtures, gate: session.gate, accessLogin: nil, session: session,
+            onboarding: OnboardingLaunchOptions.current.makeModel(mode: .fixtures, hasStoredAccount: true),
+            fixtureRepository: FixtureRepository(projects: [], tasks: []))
+    }
+    #endif
+
     static func make(_ mode: AppLaunchMode = .current) -> AppAccounts {
         switch mode {
         case .fakeSignIn, .fixtures:
             #if DEBUG
             #if os(macOS) || (os(iOS) && targetEnvironment(simulator))
             if mode == .fixtures, SwitchingFixture.requested, let session = try? SwitchingFixture.session() {
-                return AppAccounts(
-                    mode: mode, gate: session.gate, accessLogin: nil, session: session,
-                    onboarding: OnboardingLaunchOptions.current.makeModel(mode: mode, hasStoredAccount: true),
-                    fixtureRepository: FixtureRepository(projects: [], tasks: []))
+                return make(fixtures: session)
             }
             #endif
             return AppAccounts(

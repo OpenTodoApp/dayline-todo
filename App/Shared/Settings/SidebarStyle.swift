@@ -47,6 +47,16 @@ struct SidebarGlyph: View {
     let icon: SidebarIcon
     let style: SidebarStyle
     @ScaledMetric(relativeTo: .body) private var size: CGFloat = 19
+    #if os(iOS)
+    /// The accent fills the selected row while the sidebar has the focus. A tinted symbol would
+    /// vanish on it, so there it is drawn like the row's name.
+    @Environment(\.backgroundProminence) private var prominence
+    private var tint: AnyShapeStyle {
+        prominence == .increased ? AnyShapeStyle(.primary) : style.tint(for: icon)
+    }
+    #else
+    private var tint: AnyShapeStyle { style.tint(for: icon) }
+    #endif
 
     var body: some View {
         Image(decorative: icon.asset(style))
@@ -54,7 +64,7 @@ struct SidebarGlyph: View {
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)
-            .foregroundStyle(style.tint(for: icon))
+            .foregroundStyle(tint)
             .accessibilityHidden(true)
     }
 }
@@ -83,6 +93,9 @@ struct SidebarStyleSettings: View {
                 .accessibilityLabel(option.title)
                 .accessibilityIdentifier("settings-sidebar-\(option.rawValue)")
             }
+            #if os(iOS)
+            SidebarCustomizeRow()
+            #endif
         } header: {
             Text("Sidebar icons", tableName: "Settings")
         }

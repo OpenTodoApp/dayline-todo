@@ -10,7 +10,7 @@ Auf dem iPhone folgt Dayline der Textgröße des Systems bis zur größten Stufe
 
 ## Symbole auswählen
 
-Öffne **Einstellungen** › **Darstellung** › **Symbole der Seitenleiste**. „Klar“ verwendet deine Akzentfarbe. „Farbe“ unterscheidet die Ziele durch Farben. „Kompakt“ zeigt schlichtere, dezente Symbole und rückt die Zeilen am Mac enger zusammen. Auf dem iPhone siehst du die passenden Symbole in der Tableiste. Jedes Gerät merkt sich deine Auswahl.
+Öffne **Einstellungen** › **Darstellung** › **Symbole der Seitenleiste**. „Klar“ verwendet deine Akzentfarbe. „Farbe“ unterscheidet die Ziele durch Farben. „Kompakt“ zeigt schlichtere, dezente Symbole und rückt die Zeilen am Mac enger zusammen. Auf dem iPhone siehst du die passenden Symbole in der Tableiste. Jedes Gerät merkt sich deine Auswahl. Projekte behalten bei jeder Auswahl ihren Fortschrittsring und ihre Zahl.
 
 ## VoiceOver verwenden
 

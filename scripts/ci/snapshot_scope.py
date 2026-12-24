@@ -18,6 +18,8 @@ SCREENS = {
     "When": "whenPicker(_:) whenPickerEnd(_:) whenPickerChangedTime(_:) deadlineSheet(_:)",
     "Projects": ("projects(_:) projectsWithArchivedProject(_:) projectsRightToLeft(_:) projectsInWorkspace(_:) "
                  "projectsShared(_:) projectsWithOwnPicture(_:) projectsOnDuo(_:_:) projectOnDuo(_:_:) "
+                 "regularWidthProjectProgress(_:) regularWidthServers(_:_:) todayWithServers(_:) "
+                 "projectsWithServers(_:) switchNotice(_:) "
                  "regularWidthProject(_:_:) projectEditor(_:) projectEditorOnDuo(_:) projectEditorLightSwatches(_:) "
                  "sectionsEditor(_:) sharedProject(_:) sharedProjectWithPictures(_:) viewerProject(_:)"),
     "Settings": ("settings(_:) settingsQuickAdd(_:) settingsTodayUpcoming(_:) settingsCalendarEvents(_:) "

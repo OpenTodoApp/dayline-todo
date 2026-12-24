@@ -355,8 +355,6 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        # Follows the running test for the shared launch helper (UITestObserver.swift, #302).
-        INFOPLIST_KEY_NSPrincipalClass: OpenTodoUITestObserver
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).uitests
         TEST_TARGET_NAME: OpenTodo
     dependencies:

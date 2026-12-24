@@ -20,6 +20,10 @@ struct TodayScreen: View {
 
     private var model: TodayModel { lists.today }
 
+    /// The open server and workspace, which the subtitle names after the date.
+    @Environment(\.accountPlace) private var place
+    @Environment(\.locale) private var locale
+
     /// The snapshot tests' fixed time (``EnvironmentValues/fixedNow``); `nil` (the clock)
     /// in the app.
     @Environment(\.fixedNow) private var fixedNow
@@ -33,6 +37,11 @@ struct TodayScreen: View {
     /// Now on the account's day (``DayStart``): the subtitle names the day the list shows.
     private var accountNow: Date {
         DayStart(minutes: dayStartMinutes).accountTime(fixedNow ?? Date(), in: calendar)
+    }
+
+    private var abbreviatesDate: Bool {
+        guard let place, !typeSize.isAccessibilitySize else { return typeSize.isAccessibilitySize }
+        return !place.leavesRoom(for: accountNow.formatted(HeaderDateFormat.full.locale(locale)), at: typeSize)
     }
 
     /// The account's today (``UpcomingModel/today``, which follows the day start).
@@ -57,10 +66,11 @@ struct TodayScreen: View {
         .navigationTitle(Text("Today"))
         // At the accessibility text sizes the weekday and month are abbreviated, so the
         // one-line subtitle never cuts the month ("Samstag, 12. Dezem…", issue #409);
-        // VoiceOver reads the full date.
-        .navigationSubtitle(
-            Text(accountNow, format: HeaderDateFormat.style(isAccessibilitySize: typeSize.isAccessibilitySize))
-                .accessibilityLabel(Text(accountNow, format: HeaderDateFormat.full))
+        // VoiceOver reads the full date. The open server or workspace after it needs the room
+        // as well.
+        .listSubtitle(
+            Text(accountNow, format: HeaderDateFormat.style(isAccessibilitySize: abbreviatesDate)),
+            spoken: Text(accountNow, format: HeaderDateFormat.full)
         )
         // Plan Today (issue #45), Select (issue #366) and, while someone else shares a
         // project, "Show tasks assigned to others" (issue #159).
@@ -121,6 +131,8 @@ struct TodayScreen: View {
             timelineMenu(task)
         }
         return DayTimelineView(actions: actions, calendarEvents: calendarEvents) {
+            AccountPlaceLine()
+                .padding(.horizontal, Spacing.l)
             SignInAgainBanners()
             ListStatusBanners(status: lists.status)
         }
@@ -254,7 +266,7 @@ struct InboxScreen: View {
             .listSectionSeparator(.hidden, edges: .top)
         }
         .navigationTitle(Text("Inbox"))
-        .navigationSubtitle(model.tasks.isEmpty ? Text(verbatim: "") : Text("\(model.tasks.count) to sort"))
+        .listSubtitle(model.tasks.isEmpty ? nil : Text("\(model.tasks.count) to sort"))
         // Select (issue #366).
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

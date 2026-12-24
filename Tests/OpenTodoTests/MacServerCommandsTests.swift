@@ -3,12 +3,13 @@ import Foundation
 import OpenTodoCredentials
 import OpenTodoFeatures
 import OpenTodoModel
+import OpenTodoRepository
 import Testing
 @testable import OpenTodo
 
 /// View › Switch Server, Combined Lists and Favorites, and Project › Add to Favorites: what
-/// the sidebar offers with several servers, also while it is hidden (issues #57 and #61).
-/// Invented data only.
+/// the sidebar offers with several servers, also while it is hidden (issues #57 and #61). And
+/// View › Workspaces, with one server. Invented data only.
 @Suite("Mac server commands")
 @MainActor
 struct MacServerCommandsTests {
@@ -58,9 +59,24 @@ struct MacServerCommandsTests {
             offersCombinedLists: offersCombinedLists, isBusy: isBusy)
     }
 
-    private func makeWindow(_ menu: MacServerMenu?, ran: Ran, isCovered: Bool = false) -> MacWindowCommands {
+    /// The workspaces in the menu of a window that shows Home's lists.
+    private func workspaceMenu(
+        _ accounts: [StoredAccount]? = nil, open: StoredAccount? = nil, owner: RouteOwner? = nil,
+        showsContent: Bool = true, workspaces: [Workspace]? = nil, isBusy: Bool = false
+    ) -> MacWorkspaceMenu? {
+        MacWorkspaceMenu(
+            accounts: accounts ?? [home], open: (open ?? home).id, owner: owner ?? .account(home.id),
+            showsContent: showsContent, workspaces: workspaces ?? [personal, garden], current: garden.id,
+            isBusy: isBusy)
+    }
+
+    private func makeWindow(
+        _ menu: MacServerMenu? = nil, workspaces: MacWorkspaceMenu? = nil, ran: Ran, isCovered: Bool = false
+    ) -> MacWindowCommands {
         let commands = MacWindowCommands(undo: MacUndoMenu(firstResponder: { nil }, send: { _ in }))
-        commands.update(MacWindowMenu(offersNewTask: true, isCovered: isCovered, servers: menu)) {
+        commands.update(
+            MacWindowMenu(offersNewTask: true, isCovered: isCovered, servers: menu, workspaces: workspaces)
+        ) {
             ran.commands.append($0)
         }
         return commands
@@ -203,6 +219,106 @@ struct MacServerCommandsTests {
         #expect(back.commands.isEmpty)
         #expect(backWindow.menu.servers == nil)
     }
+
+    // MARK: Workspaces of the only server
+
+    @Test("One server with several workspaces offers them, and nothing that needs several servers")
+    func workspacesOfOneServer() throws {
+        let shown = try #require(workspaceMenu())
+        #expect(shown.workspaces == [personal, garden])
+        #expect(shown.current == garden.id)
+        #expect(shown.allows(personal.id, of: owner(home)))
+        #expect(!shown.allows("shed", of: owner(home)))
+
+        let ran = Ran()
+        let window = makeWindow(menu([home]), workspaces: shown, ran: ran)
+        #expect(window.menu.servers == nil)
+        window.run(.server(.openWorkspace(personal.id, owner: owner(home))))
+        window.run(.server(.showCombinedLists))
+        #expect(ran.commands.isEmpty)
+        window.run(.openWorkspace(personal.id, owner: owner(home)))
+        #expect(ran.commands == [.openWorkspace(personal.id, owner: owner(home))])
+    }
+
+    @Test("Nothing to choose, or several servers: no Workspaces in the menu")
+    func noWorkspaceMenu() {
+        #expect(workspaceMenu(workspaces: [garden]) == nil)
+        #expect(workspaceMenu(workspaces: []) == nil)
+        // They are in Switch Server.
+        #expect(workspaceMenu([home, work]) == nil)
+        #expect(menu([home, work]) != nil)
+    }
+
+    @Test("The menu names no workspace of a locked account or of one that is not the open one")
+    func foreignWorkspaces() throws {
+        #expect(workspaceMenu(showsContent: false) == nil)
+        #expect(workspaceMenu([work], open: work) == nil)
+        #expect(workspaceMenu(owner: .demo) == nil)
+        // Signed out, a window can still show the lists of the account that left.
+        func signedOut(_ owner: RouteOwner) -> MacWorkspaceMenu? {
+            MacWorkspaceMenu(
+                accounts: [], open: nil, owner: owner, showsContent: true, workspaces: [personal, garden],
+                current: garden.id, isBusy: false)
+        }
+        #expect(signedOut(owner(home)) == nil)
+        #expect(signedOut(.demo) != nil)
+
+        // Two servers can use the same workspace ID: a command of an older menu does nothing.
+        let ran = Ran()
+        let window = makeWindow(workspaces: workspaceMenu(), ran: ran)
+        window.run(.openWorkspace(personal.id, owner: owner(work)))
+        #expect(ran.commands.isEmpty)
+    }
+
+    @Test("Another workspace opens in its own window only, not under a sheet and not during an account change")
+    func workspaceWindows() {
+        let command = MacWindowCommand.openWorkspace(personal.id, owner: owner(home))
+        let front = Ran()
+        let back = Ran()
+        let backWindow = makeWindow(workspaces: workspaceMenu(), ran: back)
+        makeWindow(workspaces: workspaceMenu(), ran: front).run(command)
+        #expect(front.commands == [command])
+        makeWindow(workspaces: workspaceMenu(), ran: back, isCovered: true).run(command)
+        makeWindow(workspaces: workspaceMenu(isBusy: true), ran: back).run(command)
+        backWindow.detach()
+        backWindow.run(command)
+        #expect(back.commands.isEmpty)
+        #expect(backWindow.menu.workspaces == nil)
+    }
+
+    /// The window's own lists and session, as the header reads them.
+    @Test("The menu lists what the sidebar's header does, and follows a choice made there")
+    func sameAsHeader() async throws {
+        func fixture(_ names: [String]) async throws -> AppAccounts {
+            let session = try SwitchingFixture.session(
+                of: names.map {
+                    .init($0, repository: FixtureRepository(projects: [], tasks: [], workspaces: [personal, garden]))
+                })
+            await session.waitUntilOpened()
+            return AppAccounts.make(fixtures: session)
+        }
+        let accounts = try await fixture(["Home"])
+        let lists = TaskLists(repository: accounts.repository, owner: .account(AccountID(rawValue: "Home")))
+        let running = Task { await lists.workspaces.run() }
+        defer { running.cancel() }
+        func shown(_ accounts: AppAccounts) -> MacWorkspaceMenu? {
+            MacWorkspaceMenu(accounts, navigation: ServerNavigation(), lists: lists)
+        }
+        #expect(shown(accounts) == nil)
+        for _ in 0..<500 where !lists.workspaces.isVisible { try await Task.sleep(for: .milliseconds(10)) }
+        let before = try #require(shown(accounts))
+        #expect(before.workspaces == [personal, garden])
+        #expect(before.current == lists.workspaces.currentWorkspace?.id)
+        #expect(!before.isBusy)
+
+        #expect(lists.workspaces.choose(garden.id))
+        #expect(shown(accounts)?.current == garden.id)
+
+        #expect(shown(try await fixture(["Home", "Work"])) == nil)
+        #expect(shown(try await fixture(["Work"])) == nil, "Another account is open now")
+    }
+
+    // MARK: Favorites and titles
 
     @Test("Project › Add to Favorites runs through the window where the project can be a favorite")
     func projectFavorite() {

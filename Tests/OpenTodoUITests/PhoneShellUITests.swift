@@ -353,7 +353,7 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(boxes.waitForExistence(timeout: 5), "Back leads to the project")
     }
 
-    /// Switching the workspace in Projects closes the details the other tabs still had
+    /// Switching the workspace in the account menu closes the details the other tabs still had
     /// open, so neither returning to a tab nor switching back shows one again.
     @MainActor
     func testWorkspaceSwitchClosesDetailsInOtherTabs() {

@@ -1,4 +1,4 @@
-<!-- keywords: carpeta, subproyecto, archivar, color, progreso, anidado, reordenar, lista -->
+<!-- keywords: carpeta, subproyecto, archivar, color, progreso, anidado, reordenar, lista, favoritos, fijar, grupo, anillo -->
 
 # Proyectos y subproyectos
 
@@ -21,7 +21,7 @@ Escribe `#` y el nombre del proyecto en el Añadido rápido, arrastra una tarea 
 
 ## Qué significan el anillo y el número
 
-El anillo junto a un proyecto se llena a medida que se completan sus tareas. El número cuenta las tareas abiertas del propio proyecto, sin sus subproyectos.
+El anillo junto a un proyecto se llena a medida que se completan sus tareas. El número cuenta las tareas abiertas del propio proyecto, sin sus subproyectos. Ambos se ven en la barra lateral del iPad y del Mac y, en el iPhone, en **Proyectos**, sea cual sea tu elección en **Iconos de la barra lateral**.
 
 ## Mira el progreso de todos los proyectos
 
@@ -31,7 +31,9 @@ El porcentaje indica cuántas tareas del proyecto están completadas. Un guion s
 
 ## Fija proyectos de varios servidores
 
-Si has añadido más de un servidor, abre el menú de un proyecto y elige “Añadir a favoritos”. Los proyectos fijados de todos tus servidores aparecen juntos. Elige uno para cambiar a su servidor y abrirlo. Los favoritos se quedan en este dispositivo.
+Si has añadido más de un servidor, abre el menú de un proyecto y elige **Añadir a favoritos**. Los proyectos fijados de todos tus servidores aparecen entonces en **Favoritos**: en la barra lateral o, en el iPhone, al principio de **Proyectos**. Elige uno para cambiar a su servidor y abrirlo. Si pertenece a otro servidor o espacio de trabajo, ese nombre aparece debajo. Los favoritos no tienen anillo ni número y se quedan en este dispositivo.
+
+En el menú de un favorito, **Subir**, **Bajar** y **Mover a grupo** cambian su posición. Consulta [Oriéntate en Dayline](find-your-way.md) para saber dónde gestionar los grupos y ocultar los favoritos de un servidor.
 
 Solo puedes fijar proyectos de cuentas en las que Dayline ha confirmado que no se usa el cifrado de extremo a extremo. Si una cuenta está cifrada, o Dayline aún no lo sabe, sus proyectos no se pueden fijar.
 

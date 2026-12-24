@@ -35,6 +35,8 @@ final class ShellCommands {
     private let presentations: PresentationTracker
     @ObservationIgnored private var navigation: Binding<NavigationState>?
     @ObservationIgnored private var openWindow: OpenWindowAction?
+    @ObservationIgnored private var sheets: ShellSheets?
+    private(set) var servers: WindowServers?
 
     init(
         task: OpenTaskActions, owner: RouteOwner, quickAdd: QuickAddModel, searchField: SearchFieldRequest,
@@ -48,9 +50,14 @@ final class ShellCommands {
     }
 
     /// The shell's navigation, once it is restored.
-    func attach(navigation: Binding<NavigationState>, openWindow: OpenWindowAction?) {
+    func attach(
+        navigation: Binding<NavigationState>, openWindow: OpenWindowAction?, sheets: ShellSheets? = nil,
+        servers: WindowServers? = nil
+    ) {
         self.navigation = navigation
         self.openWindow = openWindow
+        self.sheets = sheets
+        self.servers = servers
     }
 
     func update(_ shown: Shown) {
@@ -93,6 +100,8 @@ extension ShellCommands: PadWindowCommands {
         case .find, .show: return true
         case .closeTask: return openTask != nil
         case .openInWindow: return shown.supportsMultipleWindows && task.continuity.model != nil
+        case .combinedLists: return sheets != nil && servers?.accounts.session?.canShowCombinedLists == true
+        case .customizeSidebar: return sheets != nil && SidebarPreferences.isOffered(for: servers?.enrolled ?? [])
         }
     }
 
@@ -114,6 +123,10 @@ extension ShellCommands: PadWindowCommands {
             if let model = task.continuity.model {
                 openWindow?(id: AppWindow.task, value: TaskRef(model.taskID, owner: owner))
             }
+        case .combinedLists:
+            sheets?.showsCombinedLists = true
+        case .customizeSidebar:
+            sheets?.editsSidebar = true
         }
     }
 

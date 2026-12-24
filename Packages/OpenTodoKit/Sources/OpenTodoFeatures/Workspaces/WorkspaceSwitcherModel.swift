@@ -3,9 +3,9 @@ import Observation
 import OpenTodoModel
 import OpenTodoRepository
 
-/// The workspace switcher at the top of the Mac sidebar and of the iPhone's Projects tab
-/// (issue #196): the account's workspaces with their Inbox and Today counts, the current
-/// one marked, and the choice.
+/// The workspaces in the header of the Mac sidebar and in the account menu of iPhone and iPad
+/// (issues #196 and #57): the account's workspaces with their Inbox and Today counts, the
+/// current one marked, and the choice.
 ///
 /// Hidden while the account has fewer than two workspaces (``isVisible``): then every list
 /// shows everything, as before. There is no "All": upstream has none ("Per-workspace
@@ -85,6 +85,12 @@ public final class WorkspaceSwitcherModel {
             return PickerSnapshot(workspaces: workspaces, counts: [workspace.id: accountCounts])
         }
         return PickerSnapshot(workspaces: workspaces, counts: counts)
+    }
+
+    /// Whether these are the workspaces of `repository`. A menu can be older than the account
+    /// the app has opened since.
+    public func switches(_ repository: any Repository) -> Bool {
+        self.repository === repository as AnyObject
     }
 
     /// Shows `id` in every list of this account's windows on this device and remembers it.

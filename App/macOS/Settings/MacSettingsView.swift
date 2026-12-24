@@ -10,6 +10,8 @@ import SwiftUI
 /// repository and is rebuilt when a sign-in or sign-out changes it.
 struct MacSettingsView: View {
     let accounts: AppAccounts
+    /// Opens servers from this window. It stays when the account, and with it the content, changes.
+    @State private var servers = ServerNavigation()
 
     var body: some View {
         MacSettingsContent(repository: accounts.repository, gate: accounts.gate, onboarding: accounts.onboarding)
@@ -19,6 +21,8 @@ struct MacSettingsView: View {
             .environment(\.routeOwner, RouteOwner(accounts))
             .environment(\.liveUpdates, accounts.liveUpdates)
             .environment(\.isEncryptedSession, accounts.session?.isEncryptedSession == true)
+            .environment(\.serverNavigation, servers)
+            .alert(servers.failureMessage, isPresented: Bindable(servers).failed) {}
             .appAccent()
     }
 }
@@ -32,6 +36,7 @@ private struct MacSettingsContent: View {
     /// The account's team, for its own profile picture on the Account page (issue #397).
     @State private var team: TeamModel
     @Environment(\.serverAccounts) private var serverAccounts
+    @Environment(\.serverNavigation) private var serverNavigation
     @State private var signOutOwner: RouteOwner?
     @State private var signOutRequest: SignInGateModel.SignOutRequest?
     @AppStorage(SettingsLaunchOptions.macTabKey) private var selection: SettingsPage = .account
@@ -54,7 +59,15 @@ private struct MacSettingsContent: View {
         }
         return SettingsContext(
             account: gate.account, accountStatus: gate.signInAgainReason, status: status, model: model,
-            signInDiagnostics: gate.signInDiagnostics, onSignOut: onSignOut, onboarding: onboardingActions)
+            signInDiagnostics: gate.signInDiagnostics, onSignOut: onSignOut, onSignIn: signIn(to:),
+            onboarding: onboardingActions)
+    }
+
+    /// The sign-in shows over the main windows, which can all be closed or behind this one.
+    private func signIn(to server: StoredAccount.ID) {
+        guard let serverAccounts else { return }
+        showMainWindow()
+        serverNavigation?.switchServer(to: server, accounts: serverAccounts)
     }
 
     /// Show Welcome, and Connect a Server on the demo data (issue #193): both show in the
@@ -85,11 +98,8 @@ private struct MacSettingsContent: View {
         TabView(selection: $selection) {
             ForEach(SettingsPage.macTabs) { page in
                 Tab(value: page) {
-                    Form {
-                        SettingsPageContent(page: page, context: context)
-                    }
-                    .formStyle(.grouped)
-                    .accessibilityIdentifier("settings-\(page.rawValue)")
+                    content(of: page)
+                        .accessibilityIdentifier("settings-\(page.rawValue)")
                 } label: {
                     Label {
                         page.title
@@ -163,6 +173,17 @@ private struct MacSettingsContent: View {
                 get: { signOutRequest?.extensionSaves?.retirementFailed == true },
                 set: { if !$0 { signOutRequest = nil } }
             ))
+    }
+
+    @ViewBuilder private func content(of page: SettingsPage) -> some View {
+        if page == .account, serverAccounts?.session?.account != nil {
+            MacAccountSettings(context: context)
+        } else {
+            Form {
+                SettingsPageContent(page: page, context: context)
+            }
+            .formStyle(.grouped)
+        }
     }
 
     /// Counts the changes that would be lost (fresh from the store), then asks.

@@ -22,6 +22,8 @@ struct CountStringsTests {
         // The position of a change in the review, not the number of changes.
         "Edit %lld",
         "%@ · %lld open", "%lld Waiting", "%lld completed", "%lld in Inbox · %lld today", "%lld more",
+        // A list's place in Customize Sidebar: "Reporting, 2 of 5".
+        "%@, %lld of %lld",
         "%lld of %lld", "%lld of %lld done", "%lld selected", "%lld unread",
         "All day · Day %lld of %lld", "Completed, %lld",
         "Every month on day %lld", "From week %lld", "HTTP status %lld", "Other reminders: %lld", "P%lld",

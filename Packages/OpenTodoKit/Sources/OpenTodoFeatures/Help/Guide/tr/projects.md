@@ -1,4 +1,4 @@
-<!-- keywords: klasör, alt proje, arşiv, renk, ilerleme, iç içe, sırala, liste -->
+<!-- keywords: klasör, alt proje, arşiv, renk, ilerleme, iç içe, sırala, liste, favoriler, sabitle, grup, halka -->
 
 # Projeler ve alt projeler
 
@@ -21,7 +21,7 @@ Hızlı Ekle’de `#` ve projenin adını yazın, bir görevi projenin üzerine 
 
 ## Halka ve sayı ne anlama gelir
 
-Bir projenin yanındaki halka, görevleri tamamlandıkça dolar. Sayı, alt projeleri hariç projenin kendisindeki açık görevleri sayar.
+Bir projenin yanındaki halka, görevleri tamamlandıkça dolar. Sayı, alt projeleri hariç projenin kendisindeki açık görevleri sayar. İkisini de iPad’de ve Mac’te kenar çubuğunda, iPhone’da **Projeler**’de görürsünüz; **Kenar çubuğu simgeleri** için ne seçtiğiniz fark etmez.
 
 ## Projeler genelinde ilerlemeyi görün
 
@@ -31,7 +31,9 @@ Yüzde, projedeki görevlerin ne kadarının tamamlandığını gösterir. Tire,
 
 ## Birden fazla sunucudan proje sabitleyin
 
-Birden fazla sunucu eklediyseniz bir projenin menüsünü açın ve “Favorilere Ekle”yi seçin. Tüm sunucularınızdaki sabitlenmiş projeler birlikte görünür. Sunucusuna geçip projeyi açmak için birini seçin. Favoriler bu aygıtta kalır.
+Birden fazla sunucu eklediyseniz bir projenin menüsünü açın ve **Favorilere Ekle**’yi seçin. Tüm sunucularınızdaki sabitlenmiş projeler **Favoriler** altında görünür: kenar çubuğunda ya da iPhone’da **Projeler**’in en üstünde. Sunucusuna geçip projeyi açmak için birini seçin. Proje başka bir sunucuya veya çalışma alanına aitse o ad projenin altında görünür. Favorilerde halka veya sayı yoktur ve favoriler bu aygıtta kalır.
+
+Bir favorinin menüsündeki **Yukarı Taşı**, **Aşağı Taşı** ve **Gruba Taşı** onun yerini değiştirir. Grupları nerede yöneteceğinizi ve bir sunucunun favorilerini nerede gizleyeceğinizi [Yolunuzu bulun](find-your-way.md) makalesinde bulursunuz.
 
 Yalnızca Dayline’ın uçtan uca şifreleme kullanmadığını doğruladığı hesapların projelerini sabitleyebilirsiniz. Bir hesap şifreliyse ya da Dayline bunu henüz bilmiyorsa projeleri sabitlenemez.
 

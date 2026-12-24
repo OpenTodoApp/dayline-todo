@@ -102,6 +102,37 @@ struct MacWindowCommandsTests {
         }
     }
 
+    /// Neither needs a second server, and neither depends on the sidebar being on screen.
+    @Test("Add Server and Customize Sidebar run where they are offered, and never under a sheet")
+    func serversAndSidebar() {
+        let commands = Self.commands()
+        let ran = Ran()
+        let both: [MacWindowCommand] = [.addServer, .customizeSidebar]
+        // The demo data: no account, so no lists of one to choose.
+        commands.update(Self.shell) { ran.commands.append($0) }
+        for command in both {
+            #expect(!commands.menu.allows(command), "\(command)")
+            commands.run(command)
+        }
+        #expect(ran.commands.isEmpty)
+
+        var signedIn = Self.shell
+        signedIn.offersAddServer = true
+        signedIn.offersSidebarEditor = true
+        #expect(signedIn.servers == nil, "One server")
+        commands.update(signedIn) { ran.commands.append($0) }
+        for command in both { commands.run(command) }
+        #expect(ran.commands == both)
+
+        signedIn.isCovered = true
+        commands.update(signedIn) { ran.commands.append($0) }
+        for command in both {
+            #expect(!commands.menu.allows(command), "\(command)")
+            commands.run(command)
+        }
+        #expect(ran.commands == both)
+    }
+
     @Test("A closed window's commands do nothing and let go of the window")
     func detached() {
         let commands = Self.commands()

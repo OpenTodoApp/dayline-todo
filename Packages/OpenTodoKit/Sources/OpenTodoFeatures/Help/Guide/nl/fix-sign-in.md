@@ -19,6 +19,8 @@ Kopieer het token opnieuw, zonder spaties ervoor of erna. Zegt Dayline **Dit tok
 
 Met Cloudflare Access verloopt je login na een tijd die de eigenaar van de server instelt. Kies **Log in** in het bericht en log nog een keer in. Wijzigingen die je in de tussentijd hebt gemaakt, worden daarna verstuurd.
 
+Gebruik je meerdere servers, dan kan een oranje stip op je accountafbeelding of naast de naam boven in de navigatiekolom betekenen dat je bij een andere server opnieuw moet inloggen. Open daar het menu en kies de server met de vermelding **Log opnieuw in…**. Dayline wisselt dan naar die server en vraagt je in te loggen.
+
 ## Toegangssleutels of je eigen provider werken niet
 
 Kies **Ga door in browser**. Dat werkt met elke inlogmethode van je server. Toegangssleutels en Google werken niet bij het inloggen in de app, dus een provider die met toegangssleutels inlogt, zoals PocketID, heeft de browser nodig. Cloudflare kan je daarna in de browser vragen het inloggen te bevestigen.

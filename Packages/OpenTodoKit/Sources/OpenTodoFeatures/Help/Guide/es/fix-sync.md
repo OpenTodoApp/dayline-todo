@@ -63,7 +63,7 @@ El mensaje no indica qué proyectos son. Si aún los necesitas, pide acceso al p
 ## Falta una tarea en un dispositivo
 
 - Sincroniza ambos dispositivos, primero aquel en el que hiciste el cambio.
-- Comprueba que ambos usan la misma cuenta y el mismo **Espacio de trabajo**.
+- Comprueba que ambos usan la misma cuenta y tienen abierto el mismo espacio de trabajo.
 - Mira en **Completadas** y en la **Papelera**.
 
 ## Los cambios llegan tarde

@@ -1,4 +1,4 @@
-<!-- keywords: gezinme, listeler, sekmeler, kenar çubuğu, denetçi, gelen kutusu, bugün, yaklaşan, genel bakış, çalışma alanı -->
+<!-- keywords: gezinme, listeler, sekmeler, kenar çubuğu, denetçi, gelen kutusu, bugün, yaklaşan, genel bakış, çalışma alanı, sunucu değiştir, çalışma alanı değiştir, hesap menüsü, özelleştir, liste gizle, sıra -->
 
 # Yolunuzu bulun
 
@@ -15,14 +15,34 @@ Dayline’da birkaç sabit liste ve kendi projeleriniz vardır. iPhone’da bunl
 
 iPhone’da **Tamamlananlar** ve **Çöp Kutusu**, **Projeler**’in sonundadır.
 
+Bir listenin veya projenin yanındaki sayı, açık görevlerini sayar. Her projede ilerlemesini gösteren bir halka da vardır. Daha fazla bilgi için [Projeler ve alt projeler](projects.md) makalesine bakın.
+
 ## Görev ayrıntıları
 
 iPhone’da açmak için bir göreve dokunun. iPad’de görev, listesinin yanında açılır. Mac’te bir görev seçin; ayrıntıları sağdaki denetçide görünür. Denetçiyi göstermek ya da gizlemek için `⌥⌘I` tuşlarına basın.
 
-## Çalışma alanları
+## Sunucular ve çalışma alanları
 
-Hesabınızda birden fazla çalışma alanı varsa listelerin üstünde, iPhone’da ise **Projeler**’de bir **Çalışma Alanı** menüsü görünür. Kimin listelerini, projelerini ve etiketlerini göreceğinizi bu menü belirler. Çalışma alanlarını OpenTodo web uygulamasında oluşturur ve yönetirsiniz.
+Birden fazla sunucunuz veya çalışma alanınız varsa Dayline hangisinin açık olduğunu gösterir. Geçişi de aynı yerden yaparsınız:
+
+- iPhone’da ve dar bir iPad penceresinde sağ üstteki hesap resminize dokunun. Ad, listenin başlığının altındadır.
+- iPad’de veya geniş ekranlı bir iPhone’da kenar çubuğunun en üstündeki ada dokunun. Kenar çubuğu gizliyse hesap resminize dokunun.
+- Mac’te kenar çubuğunun en üstündeki adı tıklayın.
+
+Kimin listelerini, projelerini ve etiketlerini göreceğinizi açık olan çalışma alanı belirler. Çalışma alanlarını OpenTodo web uygulamasında oluşturur ve yönetirsiniz. Sunucu eklemek ve yönetmek için [Sunucunuzu bağlayın](connect-server.md) makalesine bakın.
+
+## Listelerinizi seçin
+
+İhtiyacınız olmayan listeleri gizleyebilirsiniz, tek bir sunucuyla bile. Seçiminiz yalnızca bu aygıtta geçerlidir:
+
+- iPhone’da **Projeler**’i açın, *Düzenle*’ye dokunun ve **Öğeleri Özelleştir…**’i seçin. Sekmeler ve projeleriniz her zaman görünür.
+- iPad’de kenar çubuğundaki bir listeye dokunup basılı tutun ve **Kenar Çubuğunu Özelleştir…**’i seçin.
+- Mac’te kenar çubuğundaki bir listeyi Control tuşuyla tıklayın ve **Kenar Çubuğunu Özelleştir…**’i seçin. Bu komut *Görüntü* menüsünde de bulunur, kenar çubuğu gizliyken bile.
+
+iPhone’da ve iPad’de bu komutu **Ayarlar** › **Görünüm** altında da bulursunuz. Açılan pencerede listeleri sürükleyerek sıralarını da değiştirebilir veya bir listenin menüsünde **Yukarı Taşı** ve **Aşağı Taşı** komutlarını kullanabilirsiniz. Mac’te sıra sabittir. **Gelen Kutusu** her zaman görünür.
+
+Birden fazla sunucunuz varsa **Birleşik Listeler** ile her sunucunun favorilerinin görünüp görünmeyeceğini de burada seçer ve favori gruplarınızı yönetirsiniz. **Varsayılana Sıfırla…** ilk listeleri geri getirir, favorilerinizi ve gruplarınızı korur.
 
 ## Ayarlar
 
-iPhone’da ve iPad’de sağ üstteki hesap resminize dokunun. Mac’te `⌘,` tuşlarına basın.
+iPhone’da ve iPad’de sağ üstteki hesap resminize dokunun. Birden fazla sunucunuz veya çalışma alanınız varsa geçiş yaptığınız menüde **Ayarlar**’ı seçin. Mac’te `⌘,` tuşlarına basın.

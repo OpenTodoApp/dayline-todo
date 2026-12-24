@@ -119,7 +119,7 @@ For ordinary accounts:
 ## Known differences
 
 - Today on the Watch covers all workspaces of the account, as before. The lists cover the current one.
-- The order of the favorites can be changed only in the iPhone's sidebar, which needs two or more accounts.
+- The order of the favorites can be changed only in the iPhone's Favorites section, which needs two or more accounts.
 
 ## Tests and previews
 

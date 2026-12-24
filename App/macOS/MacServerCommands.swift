@@ -61,7 +61,9 @@ struct MacServerMenu: Equatable {
         favorites: ServerFavorites = .shared, preferences: SidebarPreferences = .shared,
         offersCombinedLists: Bool, isBusy: Bool
     ) {
-        guard SidebarPreferences.isOffered(for: accounts), let current, owner == .account(current) else { return nil }
+        guard SidebarPreferences.hasSeveralServers(accounts), let current, owner == .account(current) else {
+            return nil
+        }
         servers = accounts.map { account in
             let isCurrent = account.id == current
             return Server(
@@ -113,6 +115,92 @@ struct MacServerMenu: Equatable {
                 group.rows.contains { $0.ref == ref && $0.workspace == workspace }
             }
         }
+    }
+}
+
+/// View › Workspaces: the open server's workspaces while it is the only one, so that a hidden
+/// sidebar doesn't keep its header's choice away. With several servers they are in Switch
+/// Server (``MacServerMenu``), and nothing about servers appears here.
+struct MacWorkspaceMenu: Equatable {
+    /// Whose workspaces these are.
+    let owner: RouteOwner
+    let workspaces: [Workspace]
+    /// The workspace the lists show.
+    let current: WorkspaceID
+    /// The account is changing or signing in again: the menu is dimmed, as the header is.
+    let isBusy: Bool
+
+    /// `nil` where the header offers no workspaces either: with only one, or none. Also in a
+    /// window whose lists (`owner`) are not the open account's, or not its demo or fixture data
+    /// without one, and while the account is locked, so the menu never names another account's
+    /// workspaces.
+    ///
+    /// - Parameters:
+    ///   - open: The open account; `nil` without one.
+    ///   - showsContent: The open account isn't locked.
+    @MainActor
+    init?(
+        accounts: [StoredAccount], open: StoredAccount.ID?, owner: RouteOwner, showsContent: Bool,
+        workspaces: [Workspace], current: WorkspaceID?, isBusy: Bool
+    ) {
+        guard !SidebarPreferences.hasSeveralServers(accounts), showsContent, workspaces.count > 1,
+            let current, workspaces.contains(where: { $0.id == current })
+        else { return nil }
+        if let open {
+            guard owner == .account(open) else { return nil }
+        } else if case .account = owner {
+            return nil
+        }
+        self.owner = owner
+        self.workspaces = workspaces
+        self.current = current
+        self.isBusy = isBusy
+    }
+
+    /// The menu of a window that shows `lists`.
+    @MainActor
+    init?(_ accounts: AppAccounts?, navigation: ServerNavigation?, lists: TaskLists) {
+        let session = accounts?.session
+        self.init(
+            accounts: session?.enrolledAccounts ?? [], open: session?.account?.id, owner: lists.owner,
+            showsContent: session.map { $0.contentExposure.showsAccountContent(at: $0.encryptedSessionStatus) } ?? true,
+            workspaces: lists.workspaces.workspaces, current: lists.workspaces.current,
+            isBusy: MacSidebarHeader.isBusy(accounts, navigation))
+    }
+
+    /// Whether the menu lists `workspace` of `owner` and it can be chosen now.
+    func allows(_ workspace: WorkspaceID, of owner: RouteOwner) -> Bool {
+        !isBusy && owner == self.owner && workspaces.contains { $0.id == workspace }
+    }
+}
+
+/// View › Workspaces of the key window, with a check mark on the one its lists show.
+struct MacWorkspaceMenuItems: View {
+    let menu: MacWorkspaceMenu
+    let window: MacWindowCommands
+
+    var body: some View {
+        Menu {
+            Section {
+                ForEach(menu.workspaces) { workspace in
+                    let command = MacWindowCommand.openWorkspace(workspace.id, owner: menu.owner)
+                    Toggle(
+                        isOn: Binding {
+                            workspace.id == menu.current
+                        } set: { _ in
+                            window.run(command)
+                        }
+                    ) {
+                        WorkspaceText.name(of: workspace)
+                    }
+                    .disabled(!window.menu.allows(command))
+                }
+            }
+            Section { WorkspaceText.managedInWebApp }
+        } label: {
+            Text("Workspaces", tableName: "Servers")
+        }
+        .disabled(menu.isBusy || window.menu.isCovered)
     }
 }
 

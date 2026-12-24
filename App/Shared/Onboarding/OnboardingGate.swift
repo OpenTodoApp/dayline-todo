@@ -68,6 +68,8 @@ struct SettingsOnboardingActions {
 /// What the iPhone's Settings sheet does once it has closed.
 enum SettingsFollowUp: Equatable {
     case signOut
+    /// Open this server, if it isn't, and sign in to it again.
+    case signIn(StoredAccount.ID)
     case showWelcome
     case connectServer
 }
