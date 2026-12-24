@@ -45,7 +45,11 @@ The palette omits unavailable actions and explains why below the heading.
   ↑/↓ stay with the input method. The next Return runs the picked row, also in Korean, where many
   apps need only one. A click still runs a row at once.
 - The window works each command out again when it runs. If the selected tasks are no longer the
-  ones the palette was opened for, or the project is no longer offered, nothing is changed.
+  ones the palette was opened for, or the project is no longer offered, nothing is changed. After
+  a server restore another owner's project can have the ID and the name of the highlighted one. It
+  counts as another project ([why](shared-project-restore-warning.md#a-move-from-a-list)).
+- When a sync takes the highlighted row away, a row that matches what was typed can be highlighted
+  in its place, but never one that moves the tasks. Typing or an arrow key picks one.
 - Each window has its own palette. An account change rebuilds the window, and a closed window
   refuses commands.
 - ⌘K does nothing while Quick Add, Quick Entry, a sheet or a popover is in front of the list. While
