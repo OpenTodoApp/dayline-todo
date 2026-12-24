@@ -80,30 +80,24 @@ final class PadAppLinkUITests: XCTestCase {
 
     /// Adds the made-up app in Settings › Privacy and leaves the page open.
     ///
-    /// Nothing is typed with `typeText` while the software keyboard is up. For that XCUITest
-    /// plugs in a virtual hardware keyboard and unplugs it again, and the sheet follows the
-    /// keyboard's frame. On the CI Mac it was still being moved when the Return of the same
-    /// `typeText` closed the keyboard. UIKit then reported one of the sheet's animations as
-    /// started twice but ended once, and every later wait for the app to idle took its full
-    /// 60 s, until the test ran out of time.
+    /// The Add button adds it, not Return: Return puts the keyboard away while the sheet
+    /// stays, and UIKit animates the sheet for that even with animations off. QuartzCore
+    /// (iOS 27.2) then reports the start of these animations from two threads within
+    /// microseconds. Now and then both report the same one, UIKit counts an animation that
+    /// never ends, and every later wait for the app to idle takes its full 60 s. After Add the
+    /// keyboard stays and goes with the sheet, without these animations. `SettingsTests`
+    /// covers Return in this field on iPhone.
     @MainActor
     private func allowSampleApp(in app: XCUIApplication) {
         let field = app.textFields["settings-app-links-field"].firstMatch
         openPrivacy(scrollingTo: field, in: app)
         guard paste(SampleAppLink.scheme, into: field, "The field for an app's scheme", in: app) else { return }
-        pressReturn(in: field, of: app)
+        let add = app.buttons["settings-app-links-add"].firstMatch
+        guard ready(add, "The app can be added", in: app) else { return }
+        add.tap()
         XCTAssertTrue(
             element("settings-app-link-\(SampleAppLink.scheme)", in: app).waitForPresence(timeout: 5),
             "The app is on the list")
-    }
-
-    /// Presses Return once: with the key on screen, or typed when a hardware keyboard keeps
-    /// the software keyboard away (scripts/ci/ipad-keyboard.sh). "Done" is the key's
-    /// identifier for `submitLabel(.done)`. Its label follows the language.
-    @MainActor
-    private func pressReturn(in field: XCUIElement, of app: XCUIApplication) {
-        let key = app.keyboards.buttons.matching(identifier: "Done").firstMatch
-        if key.exists && key.isHittable { key.tap() } else { field.typeText("\n") }
     }
 
     /// Inserts `text` into the empty `field` as one edit, with Paste, and checks that it
