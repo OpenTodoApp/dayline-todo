@@ -125,4 +125,5 @@ other, so a task moves twice.
 - `EstimateRows.swift` and `SQLiteSchema.swift` (`v21`) in OpenTodoPersistence, `TaskField` in
   OpenTodoSync
 - Tests: `OpenTodoFeaturesTests/DayTimeline`, `EstimateCommandTests`, `EstimateWireTests`,
-  `EstimateStoreTests`, `EstimateSyncTests` and `LiveEstimateTests`
+  `EstimateStoreTests`, `EstimateSyncTests` and `LiveEstimateTests`. `DayTimelineMenuTests` in
+  OpenTodoTests keeps an open menu as it is while the minutes pass.

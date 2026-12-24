@@ -13,7 +13,8 @@ struct DayTimelineTaskBlock<TaskMenu: View>: View {
     let height: CGFloat
     let day: DayTimeline
     let model: DayTimelineModel
-    let actions: DayTimelineActions<TaskMenu>
+    /// Outside the main actor only `==` reads it, and only its ID, which never changes.
+    nonisolated(unsafe) let actions: DayTimelineActions<TaskMenu>
     let edit: (TaskItem) -> Void
 
     @ScaledMetric(relativeTo: .subheadline) private var lineHeight: CGFloat = 20
@@ -124,6 +125,18 @@ struct DayTimelineTaskBlock<TaskMenu: View>: View {
         #else
         false
         #endif
+    }
+}
+
+extension DayTimelineTaskBlock: Equatable {
+    /// The same block is not drawn again when only the time has moved on, as it does every minute:
+    /// iOS builds an open menu again with it, and a tap at that moment does nothing.
+    ///
+    /// The free time is not shown here. `edit` is always the timeline's own.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.block == rhs.block && lhs.task == rhs.task && lhs.height == rhs.height
+            && lhs.day.withoutGaps == rhs.day.withoutGaps && lhs.model === rhs.model
+            && lhs.actions.id == rhs.actions.id
     }
 }
 
@@ -437,6 +450,13 @@ struct DayTimelineGap: View {
         let length = text.length(minutes: minutes)
         guard TimeInterval(minutes * 60) > gap.upperBound.timeIntervalSince(gap.lowerBound) else { return length }
         return String(localized: "\(length), longer than this free time", table: "Timeline", locale: locale)
+    }
+}
+
+extension DayTimelineGap: Equatable {
+    /// Keeps its open menu like ``DayTimelineTaskBlock``. `place` puts a task at the start of `gap`.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.gap == rhs.gap && lhs.height == rhs.height && lhs.tasks == rhs.tasks
     }
 }
 

@@ -5,6 +5,8 @@ import SwiftUI
 
 /// What the window around the timeline does with a task.
 struct DayTimelineActions<TaskMenu: View> {
+    /// New whenever the window makes them again: closures can't be compared.
+    let id = UUID()
     let lists: TaskLists
     /// Completes the task, with the window's Undo.
     let complete: (TaskItem) -> Void
@@ -226,6 +228,7 @@ private struct DayTimelineTray<TaskMenu: View>: View {
         }
         ForEach(day.untimed) { task in
             DayTimelineCard(task: task, day: day, model: model, actions: actions, edit: edit)
+                .equatable()
                 .id(task.id)
         }
     }
@@ -256,7 +259,8 @@ private struct DayTimelineCard<TaskMenu: View>: View {
     let task: TaskItem
     let day: DayTimeline
     let model: DayTimelineModel
-    let actions: DayTimelineActions<TaskMenu>
+    /// Outside the main actor only `==` reads it, and only its ID, which never changes.
+    nonisolated(unsafe) let actions: DayTimelineActions<TaskMenu>
     let edit: (TaskItem) -> Void
 
     @Environment(\.locale) private var locale
@@ -332,5 +336,13 @@ private struct DayTimelineCard<TaskMenu: View>: View {
         #else
         false
         #endif
+    }
+}
+
+extension DayTimelineCard: Equatable {
+    /// Keeps its open menu like ``DayTimelineTaskBlock``.
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.task == rhs.task && lhs.day.withoutGaps == rhs.day.withoutGaps && lhs.model === rhs.model
+            && lhs.actions.id == rhs.actions.id
     }
 }
