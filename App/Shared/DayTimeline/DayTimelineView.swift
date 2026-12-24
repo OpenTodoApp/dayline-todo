@@ -343,7 +343,7 @@ private struct DayTimelineCard<TaskMenu: View>: View {
                 Button {
                     edit(task)
                 } label: {
-                    Image(systemName: "clock.badge.plus")
+                    Image(systemName: "clock")
                         .foregroundStyle(.tint)
                         .frame(minWidth: CompletionButton.minimumHitSize, minHeight: CompletionButton.minimumHitSize)
                         .contentShape(.rect)
