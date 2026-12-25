@@ -400,7 +400,7 @@ public final class QuickAddModel {
         // Another window's draft stays that window's (audit E-8).
         let stored = store.load().flatMap { windows.isHeld($0) ? nil : $0 }
         var opened = stored ?? .new(for: .inbox, today: CalendarDay(now(), in: calendar))
-        let unproven = opened.holdUnprovenProject()
+        opened.holdUnprovenProject()
         draft = opened
         typing = QuickAddTyping(
             stored: draft.title, among: typedAmong, typedAt: draft.typedMark, fingerprint: draft.typedAmong)
@@ -408,7 +408,7 @@ public final class QuickAddModel {
         bindDraft(in: nil)
         followWorkspaces()
         followRestores()
-        if stored != nil { settleStoredDraft(of: unproven) }
+        if stored != nil { settleStoredDraft() }
     }
 
     deinit {
@@ -863,14 +863,14 @@ public final class QuickAddModel {
     /// Opens with `stored`, a draft of the store that no window holds.
     private func take(_ stored: QuickAddDraft) {
         var stored = stored
-        let unproven = stored.holdUnprovenProject()
+        stored.holdUnprovenProject()
         draft = stored
         windows.stored(self)
         beginning = nil
         typing = QuickAddTyping(
             stored: stored.title, among: typedAmong, typedAt: stored.typedMark, fingerprint: stored.typedAmong)
         bindStoredDraft(in: workspaceScope)
-        settleStoredDraft(of: unproven)
+        settleStoredDraft()
     }
 
     private func followWorkspaces() {
@@ -1089,9 +1089,7 @@ public final class QuickAddModel {
     /// drop the text.
     ///
     /// ``save()`` asks again when this has no answer yet, and ``waitUntilReady()``, too.
-    /// - Parameter unproven: The project the draft had in the store, when it waits to be named again
-    ///   (``QuickAddDraft/holdUnprovenProject()``): a task saved from it is there.
-    private func settleStoredDraft(of unproven: ProjectID? = nil) {
+    private func settleStoredDraft() {
         let opened = draft
         let notes = attachedNotes
         let edits = handEdits
@@ -1103,7 +1101,8 @@ public final class QuickAddModel {
                 } else {
                     Attempt(draft: opened, notes: notes?.text, wasSent: false)
                 }
-            if let unproven { unsettled?.hold(unproven) }
+            // The words wait for the user to name the project again. A task saved from the draft is there.
+            if let project = opened.heldProject { unsettled?.hold(project) }
         }
         settling?.cancel()
         settling = Task { [weak self, repository] in

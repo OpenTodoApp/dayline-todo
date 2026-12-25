@@ -130,21 +130,41 @@ struct LiveEarlierDraftTests {
         _ h: Harness, _ window: Window, _ disk: Disk, words: String = "#Attic", readBy reader: Reader = .device,
         knowsProjects: Bool = true
     ) async throws -> QuickAddModel {
-        let start = Self.title.utf16.count + 1
-        let project = words == "#Garden" ? "garden" : Self.new.rawValue
+        Self.answer(h, words, words == "#Garden" ? "garden" : Self.new)
+        let add = Self.open(h, window, disk.store, readBy: reader, knowsProjects: knowsProjects)
+        await add.waitUntilReady()
+        try await forms.hears(add, h)
+        return add
+    }
+
+    /// The server takes `words`, which come `offset` characters after the title, for `project`; `nil` for none.
+    private static func answer(
+        _ h: Harness, _ words: String, _ project: ProjectID?, after offset: Int = 1, unmatched: [String] = []
+    ) {
+        let start = title.utf16.count + offset
+        let left = unmatched.map { "\"\($0)\"" }.joined(separator: ",")
+        let fields = project.map { "\"project_id\":\"\($0.rawValue)\"" } ?? ""
+        let chip = "{\"kind\":\"project\",\"text\":\"Name\",\"start\":\(start),\"end\":\(start + words.utf16.count)}"
         h.server.update {
             $0.quickAddAnswer = """
-                {"title":"\(Self.title)","fields":{"project_id":"\(project)"},"unmatched":[],"origin":null,
-                 "chips":[{"kind":"project","text":"Name","start":\(start),"end":\(start + words.utf16.count)}]}
+                {"title":"\(title)","fields":{\(fields)},"unmatched":[\(left)],"origin":null,
+                 "chips":[\(project == nil ? "" : chip)]}
                 """
         }
+    }
+
+    /// Quick Add with the draft of `store`, which may be stored as a task: the repository was not heard yet.
+    private static func open(
+        _ h: Harness, _ window: Window, _ store: any QuickAddDraftStore, readBy reader: Reader = .device,
+        knowsProjects: Bool = true
+    ) -> QuickAddModel {
         let (calendar, now) = (Fixtures.referenceCalendar, Fixtures.referenceDate)
         let repository = window.lists.repository
         let projects =
             knowsProjects
             ? window.lists.projects : ProjectsModel(repository: repository, status: StatusModel(repository: repository))
         let add = QuickAddModel(
-            repository: repository, projects: projects, store: disk.store,
+            repository: repository, projects: projects, store: store,
             parsing: LocalFirstQuickAddParser(
                 local: LocalQuickAddParser(repository: repository, calendar: calendar, now: { now }),
                 server: ServerQuickAddParser(repository: h.repository, calendar: calendar, now: { now }),
@@ -153,8 +173,6 @@ struct LiveEarlierDraftTests {
             parseDelay: .seconds(3_600), serverInterval: .zero, calendar: calendar, now: { now })
         add.team = window.lists.team
         #expect(add.presentRestoredDraft())
-        await add.waitUntilReady()
-        try await forms.hears(add, h)
         return add
     }
 
@@ -438,6 +456,301 @@ struct LiveEarlierDraftTests {
         try Self.retype("#Attic", in: add)
         #expect(await add.save())
         #expect(try await h.store.projectSnapshot(Self.new).count == 2)
+    }
+
+    // MARK: - Ended before it is known that the task is stored
+
+    /// With workspaces the draft is written without the user as soon as they are known: it gets the one it belongs to.
+    private static func addWorkspace(to h: Harness) async throws {
+        let personal = Workspace(id: "ws-personal", name: "Personal", isDefault: true)
+        try await h.store.write { try $0.setSyncMetadata(JSONEncoder().encode([personal]), for: "workspaces") }
+    }
+
+    /// A session that ends while the repository is still asked whether the draft's task is stored. This version has
+    /// written the draft by then, as one that waits.
+    /// - Parameters:
+    ///   - hasWorkspaces: Whether the draft is written before `work`, the first time (``addWorkspace(to:)``).
+    ///   - work: What happens meanwhile.
+    /// - Returns: The file as the end left it.
+    private func endEarly(
+        _ h: Harness, _ disk: Disk, hasWorkspaces: Bool = false, readBy reader: Reader = .device,
+        after work: @MainActor (QuickAddModel) async throws -> Void
+    ) async throws -> Disk {
+        if hasWorkspaces { try await Self.addWorkspace(to: h) }
+        let held = HeldStore(h.store)
+        let window = try await Window(Lists.session(h, held))
+        defer { window.close() }
+        let isWritten = !hasWorkspaces || disk.draft?.workspace != nil
+        let (writes, written) = AsyncStream.makeStream(of: Void.self)
+        var files = QuickAddDraftFiles()
+        files.write = {
+            try $0.write(to: $1, options: .atomic)
+            written.yield()
+        }
+        await held.reads.arm()
+        let add = Self.open(h, window, FileQuickAddDraftStore(url: disk.url, files: files), readBy: reader)
+        try await held.reads.reached()
+        if !isWritten { for await _ in writes { break } }
+        try await work(add)
+        // Whatever the session would still do, the next one finds this.
+        let left = try Disk(Data(contentsOf: disk.url))
+        add.invalidate()
+        await held.reads.release()
+        return left
+    }
+
+    /// 1.0.0 stored the task of `disk`'s draft, and ended before it removed the draft.
+    private static func store(_ disk: Disk, in h: Harness) async throws -> QuickAddDraft {
+        let draft = try #require(disk.draft)
+        try await h.repository.perform(.create(id: draft.commandID, task: draft.task(createdAt: h.clock.now)))
+        return draft
+    }
+
+    /// What the session does that ends too early, without the user.
+    enum Early: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        /// The account has workspaces.
+        case opens
+        /// The line is read again, as at every opening.
+        case reads
+        /// The same with the server's answer.
+        case asks
+        var testDescription: String { rawValue }
+
+        var reader: Reader { self == .asks ? .server : .device }
+    }
+
+    @Test(
+        "A draft whose task is stored is dropped also when a session ended before that was known",
+        arguments: Early.allCases, [false, true])
+    func savedAndEndedEarly(_ early: Early, isAddedAtOnce: Bool) async throws {
+        for (times, opensLate) in [(1, false), (1, true), (2, true)] {
+            let note: Comment = "ended early \(times)x, opened after the sync: \(opensLate)"
+            let h = try await Lists.makeAccount(.sqlite)
+            var disk = try Disk(File.serverOnly.data)
+            let draft = try await Self.store(disk, in: h)
+            for _ in 1...times {
+                disk = try await endEarly(h, disk, hasWorkspaces: early == .opens, readBy: early.reader) { add in
+                    Self.answer(h, "#Attic", Self.new)
+                    if early != .opens { await add.parseNow() }
+                }
+                let left = try #require(disk.draft, note)
+                #expect(left.projectID == QuickAddModel.untoldProject && left.title == draft.title, note)
+                #expect((left.taskID, left.commandID) == (draft.taskID, draft.commandID), note)
+            }
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            if opensLate { try await Self.sync(.own, h, window) }
+
+            let add = Self.open(h, window, disk.store, readBy: early.reader)
+            if isAddedAtOnce { #expect(await add.save(), note) } else { await add.waitUntilReady() }
+            #expect(add.title.isEmpty && !add.isPresented && disk.draft == nil, note)
+            if !opensLate { try await Self.sync(.own, h, window) }
+            await h.repository.flush()
+            #expect(Self.sent(h) == [.string("new")], note)
+            #expect(try await h.store.projectSnapshot(Self.new).map(\.id) == [draft.taskID], note)
+        }
+    }
+
+    /// The window that had opened the draft is closed, or built anew. The next one takes the draft from the store.
+    @Test("A draft whose task is stored is dropped also by the next window")
+    func savedAndWindowClosed() async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        try await Self.addWorkspace(to: h)
+        let disk = try Disk(File.serverOnly.data)
+        let draft = try await Self.store(disk, in: h)
+        let held = HeldStore(h.store)
+        let window = try await Window(Lists.session(h, held))
+        defer { window.close() }
+        let (writes, written) = AsyncStream.makeStream(of: Void.self)
+        var files = QuickAddDraftFiles()
+        files.write = {
+            try $0.write(to: $1, options: .atomic)
+            written.yield()
+        }
+        let store = FileQuickAddDraftStore(url: disk.url, files: files)
+        await held.reads.arm()
+        var first: QuickAddModel? = Self.open(h, window, store)
+        weak let closed = first
+        try await held.reads.reached()
+        for await _ in writes { break }
+        first = nil
+        try #require(await Account.eventually { closed == nil })
+        await held.reads.release()
+
+        let add = Self.open(h, window, store)
+        await add.waitUntilReady()
+        #expect(add.title.isEmpty && !add.isPresented && disk.draft == nil)
+        try await Self.sync(.own, h, window)
+        #expect(try await h.store.projectSnapshot(Self.new).map(\.id) == [draft.taskID])
+        #expect(Self.sent(h) == [.string("new")])
+    }
+
+    /// "Not stored" can be too early: a write can still end, and a sync can bring the task.
+    @Test("A draft whose task turns up only in a later session is dropped as well", arguments: [false, true])
+    func savedLater(isRead: Bool) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let disk = try Disk(File.serverOnly.data)
+        let draft = try #require(disk.draft)
+        var add = try await quickAdd(h, window, disk)
+        if isRead { await add.parseNow() }
+        #expect(add.draft.taskID == draft.taskID && add.projectID == QuickAddModel.untoldProject)
+        add.invalidate()
+        try await h.repository.perform(.create(id: draft.commandID, task: draft.task(createdAt: h.clock.now)))
+        try await Self.sync(.own, h, window)
+
+        add = try await quickAdd(h, window, disk)
+        #expect(add.title.isEmpty && !add.isPresented && disk.draft == nil)
+        #expect(Self.sent(h) == [.string("new")])
+    }
+
+    /// What the user changes in the session that ends too early.
+    enum Change: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case typedOn
+        /// `#Shed` instead, which only the server has. Nothing but the word tells it from the stored task.
+        case otherName
+        case priority, otherProject, inbox, cleared
+        var testDescription: String { rawValue }
+
+        /// The title without the words that name a project.
+        @MainActor var title: String {
+            switch self {
+            case .typedOn: LiveEarlierDraftTests.title + " and the bank"
+            case .otherName, .priority: LiveEarlierDraftTests.title
+            case .otherProject, .inbox, .cleared: LiveEarlierDraftTests.title + " #Attic"
+            }
+        }
+        /// Whether the user has said by then where the text goes.
+        var isSettled: Bool { self == .otherProject || self == .inbox || self == .cleared }
+
+        @MainActor
+        func perform(in add: QuickAddModel, _ h: Harness) async throws {
+            switch self {
+            case .typedOn: Keys.type(" and the bank", in: add)
+            case .otherName:
+                h.server.write("project", "shed", "name", .string("Shed"), ts: 3)
+                LiveEarlierDraftTests.answer(h, "#Shed", "shed")
+                Keys.delete("#Attic".count, in: add)
+                Keys.type("#Shed", in: add)
+                await add.parseNow()
+            case .priority: add.priority = 1
+            case .otherProject: add.shownProject = try #require(add.projectOptions.first { $0.id == "garden" }).shown
+            case .inbox: add.shownProject = nil
+            case .cleared: add.clear(.project)
+            }
+        }
+    }
+
+    /// The other side of ``savedAndEndedEarly(_:isAddedAtOnce:)``: only the same text in the same place is the task.
+    @Test("What the user changed before the end stays, as a task of its own", arguments: Change.allCases)
+    func changedAndEndedEarly(_ change: Change) async throws {
+        for isKnown in [false, true] {
+            let note: Comment = "opened after the sync: \(isKnown)"
+            let h = try await Lists.makeAccount(.sqlite)
+            let first = try Disk(File.serverOnly.data)
+            let draft = try await Self.store(first, in: h)
+            let disk = try await endEarly(h, first, readBy: change == .otherName ? .server : .device) { add in
+                try await change.perform(in: add, h)
+            }
+            let left = try #require(disk.draft, note)
+            #expect(left.taskID == draft.taskID && left.savedTitle == change.title, note)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            if isKnown { try await Self.sync(.own, h, window) }
+
+            let add = try await quickAdd(h, window, disk)
+            #expect(add.isPresented && add.title == left.title && add.savedTitle == change.title, note)
+            #expect(add.projectID == left.projectID && add.priority == left.priority, note)
+            #expect(add.draft.taskID != draft.taskID, note)
+            #expect(await add.save() == change.isSettled, note)
+            if !isKnown { try await Self.sync(.own, h, window) }
+            await h.repository.flush()
+            let stored = try #require(try await h.task(draft.taskID), note)
+            #expect(stored.title == Self.title && stored.projectID == Self.new && stored.priority == 4, note)
+            #expect(Self.sent(h).filter { $0 == .string("new") }.count == 1, note)
+            #expect(Self.sent(h).count == (change.isSettled ? 2 : 1), note)
+            if change.isSettled {
+                #expect(add.lastSaved?.task.projectID == (change == .otherProject ? "garden" : nil), note)
+            } else {
+                #expect(add.failure == .projectUnavailable && disk.draft?.savedTitle == change.title, note)
+            }
+        }
+    }
+
+    /// Nothing was stored: the text waits on under its IDs, and nobody gets it before the user names the project.
+    @Test("A draft that was not saved waits on when sessions end early", arguments: Early.allCases, Since.allCases)
+    func waitsAndEndedEarly(_ early: Early, _ since: Since) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        var disk = try Disk(File.serverOnly.data)
+        let draft = try #require(disk.draft)
+        for _ in 1...2 {
+            disk = try await endEarly(h, disk, hasWorkspaces: early == .opens, readBy: early.reader) { add in
+                Self.answer(h, "#Attic", Self.new)
+                if early != .opens { await add.parseNow() }
+            }
+        }
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        try await Self.sync(since, h, window)
+        var add = try await quickAdd(h, window, disk)
+        try await expectWaiting(h, since: try await Written(h), add, disk)
+        #expect((add.draft.taskID, add.draft.commandID) == (draft.taskID, draft.commandID))
+        add.invalidate()
+        add = try await quickAdd(h, window, disk)
+        try Self.retype("#Attic", in: add)
+        try await expectSaved(h, add, disk, into: Self.new)
+        #expect(add.lastSaved?.task.id == draft.taskID)
+    }
+
+    // MARK: - Several names, and marks in a name
+
+    /// 1.0.0 took what the server named, as 1.1 did: the first word, and all of it (``LiveServerAnswerProjectTests``).
+    /// Garden is on this device. The words that wait don't give way to it, and not to what the server says later.
+    @Test(
+        "It doesn't go to a project of this device that is named beside it or inside it",
+        arguments: ["#Attic #Garden", "#Garden&Attic"], Reader.allCases)
+    func severalNames(_ words: String, _ reader: Reader) async throws {
+        let name = words.hasPrefix("#Attic") ? "#Attic" : words
+        let token = QuickAddToken(value: .project(Self.new), range: 16..<(16 + name.count), text: name)
+        let stored = QuickAddDraft(
+            context: .inbox, title: Self.title + " " + words, projectID: Self.new, tokens: [token],
+            optionsFromWords: [.project])
+        /// What a 1.25.1 server says: with the project, or when it is gone there.
+        func answer(_ h: Harness, isThere: Bool) {
+            if isThere {
+                Self.answer(h, name, Self.new, unmatched: words == name ? [] : ["#Garden"])
+            } else if words == name {
+                Self.answer(h, name, nil, unmatched: [name])
+            } else {
+                Self.answer(h, "#Garden", "garden", after: 1 + "#Attic ".count, unmatched: [name])
+            }
+        }
+        for isThere in [true, false] {
+            let note: Comment = "The server has the project: \(isThere)"
+            let h = try await Lists.makeAccount(.sqlite)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let disk = try Disk(try Self.stored(stored))
+            var add = try await quickAdd(h, window, disk, readBy: reader)
+            answer(h, isThere: isThere)
+            h.server.update { $0.network = .offline }
+            try await expectWaiting(h, since: try await Written(h), add, disk, "Offline; \(note)")
+            await add.parseNow()
+            try await expectWaiting(h, since: try await Written(h), add, disk, "Offline, read; \(note)")
+            h.server.update { $0.network = .up }
+            try await expectWaiting(h, since: try await Written(h), add, disk, "Online; \(note)")
+            await add.parseNow()
+            try await expectWaiting(h, since: try await Written(h), add, disk, "Online, read; \(note)")
+            add.invalidate()
+
+            if isThere { try await Self.sync(.shared, h, window) }
+            add = try await quickAdd(h, window, disk, readBy: reader)
+            answer(h, isThere: isThere)
+            try await expectWaiting(h, since: try await Written(h), add, disk, "Opened again; \(note)")
+            await add.parseNow()
+            try await expectWaiting(h, since: try await Written(h), add, disk, "Opened again, read; \(note)")
+        }
     }
 
     /// The file of `draft` as 1.0.0 would have it: without what came later.

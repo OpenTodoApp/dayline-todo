@@ -52,9 +52,13 @@ public enum QuickAddContext: Hashable, Sendable, Codable {
 public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// Where capture started.
     public var context: QuickAddContext
-    public var title: String
+    public var title: String {
+        didSet { if title != oldValue { heldProject = nil } }
+    }
     /// `nil`: no project.
-    public var projectID: ProjectID?
+    public var projectID: ProjectID? {
+        didSet { if projectID != QuickAddModel.untoldProject { heldProject = nil } }
+    }
     /// A section belongs to exactly one project. A different target never inherits it.
     public var initialSection: ProjectSection?
     public var section: ProjectSection? {
@@ -106,6 +110,10 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// `false` only in a draft from the store that doesn't say so: earlier versions also took one that only the
     /// server knew, and noted nothing of it. Opening the draft settles it (``holdUnprovenProject()``).
     private(set) var isProjectProven = true
+    /// The project that ``holdUnprovenProject()`` took out, while the line stays as it was and waits. Only to recognise
+    /// a task that was stored from this draft (``QuickAddModel/settleStoredDraft()``), also when the app ends before
+    /// that is known: the draft is written without the project by then. Nothing is ever saved into it for this.
+    private(set) var heldProject: ProjectID?
     public var taskID: TaskID
     public var commandID: CommandID
     /// Recognised words in ``title``, highlighted and left out of the saved title.
@@ -172,8 +180,8 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     }
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
-    /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong``, ``isProjectProven`` and ``sent``
-    /// existed, too.
+    /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong``, ``isProjectProven``,
+    /// ``heldProject`` and ``sent`` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -196,6 +204,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         // The first versions with the hash didn't say it, but went by it.
         isProjectProven =
             try container.decodeIfPresent(Bool.self, forKey: .isProjectProven) ?? (typedAmong != nil)
+        heldProject = try container.decodeIfPresent(ProjectID.self, forKey: .heldProject)
         taskID = try container.decode(TaskID.self, forKey: .taskID)
         commandID = try container.decode(CommandID.self, forKey: .commandID)
         tokens = try container.decodeIfPresent([QuickAddToken].self, forKey: .tokens) ?? []
@@ -261,7 +270,8 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// have had then, has to be named again by the user. Until then the words stand for
     /// ``QuickAddModel/untoldProject``, as when they are read now. A project chosen by hand stays, and so does the
     /// one the form was opened in, which was here.
-    /// - Returns: The project it had; `nil` when the draft stays as it is.
+    /// - Returns: The project it had, now ``heldProject``; `nil` when the draft stays as it is.
+    @discardableResult
     mutating func holdUnprovenProject() -> ProjectID? {
         defer { isProjectProven = true }
         guard !isProjectProven, optionsFromWords.contains(.project), let project = projectID,
@@ -271,6 +281,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         for index in tokens.indices where tokens[index].option == .project {
             tokens[index].value = .project(QuickAddModel.untoldProject)
         }
+        heldProject = project
         return project
     }
 
