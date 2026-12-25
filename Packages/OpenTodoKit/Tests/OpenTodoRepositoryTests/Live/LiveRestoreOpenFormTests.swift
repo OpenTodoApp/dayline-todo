@@ -75,7 +75,7 @@ struct LiveRestoreOpenFormTests {
 
     /// The server comes back from a backup without `reno`, and nothing proves whose it was. Then
     /// it can list another owner's project with the ID.
-    private static func restoreServer(
+    static func restoreServer(
         _ h: Harness, _ after: After, name: String = "reno", hearing repository: LiveRepository? = nil
     ) async throws {
         h.server.restoreEmptyBackup(generation: "generation-2")

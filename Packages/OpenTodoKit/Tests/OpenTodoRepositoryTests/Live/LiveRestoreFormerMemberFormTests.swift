@@ -30,7 +30,7 @@ extension LiveRestoreOpenFormTests {
 
     /// The server comes back without `reno`, and then lists it as `owner`'s, with the same name and
     /// section.
-    private static func takeOver(
+    static func takeOver(
         _ h: Harness, _ course: Course, owner: String = "u-other", generation: Int = 2,
         hearing repository: LiveRepository? = nil
     ) async throws {
