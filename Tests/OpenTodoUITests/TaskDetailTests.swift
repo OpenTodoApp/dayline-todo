@@ -255,9 +255,8 @@ final class TaskDetailTests: XCTestCase {
         let app = openMilkInInbox()
 
         // Deadline: + › Deadline opens the Deadline sheet; Tomorrow applies and closes it.
-        // Undo goes away after a few seconds, so Undo and its text (the detail's
-        // subtitle, issue #178) are checked and Undo is tapped first (TransientUI.swift);
-        // the chip is checked afterwards. Then Tomorrow is picked again and stays.
+        // Check the transient subtitle and tap Undo while it names the change.
+        // Redo then takes its place. Pick Tomorrow again to keep the deadline.
         let deadline = element("task-detail-deadline", in: app)
         XCTAssertFalse(deadline.exists, "No Deadline chip without a deadline")
         let tomorrow = element("deadline-choice-tomorrow", in: app)
@@ -270,7 +269,12 @@ final class TaskDetailTests: XCTestCase {
             XCTAssertTrue(undoText.waitForExistence(timeout: 2), "The detail says what Undo undoes")
         }
         undo.tap()
-        XCTAssertTrue(undoText.waitForNonExistence(timeout: 5), "The undo text goes with Undo")
+        let redo = app.buttons["redo-button"]
+        checkTransientUI(redo, "Redo replaces Undo after the deadline change is undone") {
+            let confirmation = navigationBarText("Undid: Deadline changed", in: app)
+            XCTAssertTrue(confirmation.waitForExistence(timeout: 5), "The detail confirms what was undone")
+        }
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 5), "The same change cannot be undone twice")
         XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 5), "Picking a choice closes the sheet")
         XCTAssertTrue(deadline.waitForNonExistence(timeout: 5), "Undo removes the deadline again")
 
