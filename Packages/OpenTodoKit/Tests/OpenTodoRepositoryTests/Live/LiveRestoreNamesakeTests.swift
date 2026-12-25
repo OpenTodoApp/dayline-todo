@@ -83,13 +83,13 @@ struct LiveRestoreNamesakeTests {
 
     /// As ``expectKept``, for words of which nothing tells any more what they meant.
     private func expectUntold(
-        _ h: Harness, since before: Written, _ add: QuickAddModel, _ note: Comment? = nil,
-        sourceLocation: SourceLocation = #_sourceLocation
+        _ h: Harness, since before: Written, _ add: QuickAddModel, titled title: String = Self.title,
+        _ note: Comment? = nil, sourceLocation: SourceLocation = #_sourceLocation
     ) async throws {
         for _ in 1...2 {
             #expect(await add.save() == false, note, sourceLocation: sourceLocation)
             #expect(add.failure == .projectUnavailable, note, sourceLocation: sourceLocation)
-            #expect(add.savedTitle == Self.title && add.isPresented, note, sourceLocation: sourceLocation)
+            #expect(add.savedTitle == title && add.isPresented, note, sourceLocation: sourceLocation)
             #expect(add.projectID == QuickAddModel.untoldProject, note, sourceLocation: sourceLocation)
             #expect(add.projectName == nil && !add.isRecognised(.project), note, sourceLocation: sourceLocation)
         }
@@ -98,7 +98,7 @@ struct LiveRestoreNamesakeTests {
         await h.repository.flush()
         #expect(h.server.sentOps.count == before.sent, note, sourceLocation: sourceLocation)
         #expect(
-            !h.server.taskIDs.contains { h.server.entity("task", $0)?["title"] == .string(Self.title) }, note,
+            !h.server.taskIDs.contains { h.server.entity("task", $0)?["title"] == .string(title) }, note,
             sourceLocation: sourceLocation)
     }
 
@@ -235,6 +235,138 @@ struct LiveRestoreNamesakeTests {
         try await expectSaved(h, add)
     }
 
+    // MARK: - Names that no project had
+
+    /// An account in which `#Reno` names nothing until the restore brings the namesake.
+    private func accountWithoutReno(_ start: Start = .memberFirstAnswer) async throws -> Harness {
+        let h = try await Lists.makeAccount(.sqlite, owner: start.owner)
+        try await Keys.name(["reno": "Flat"], in: h)
+        return h
+    }
+
+    /// The project that has the name now can be the user's own or, as here, another owner's from the backup. The
+    /// device can't tell which one was meant, and the user had seen neither when typing.
+    @Test(
+        "A name that no project had before the restore isn't the namesake's until it is typed again",
+        arguments: Keys.Edit.allCases, [Start.memberFirstAnswer, .ownAfterGap])
+    func unknownBefore(_ edit: Keys.Edit, _ start: Start) async throws {
+        for isRead in [false, true] {
+            let note: Comment = "read before the restore: \(isRead)"
+            let h = try await accountWithoutReno(start)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let add = forms.quickAdd(window)
+            Keys.type(Self.title + " #Reno", in: add)
+            if isRead { await add.parseNow() }
+            #expect(add.projectID == nil)
+            try await Self.restore(h, start)
+            try await hears(window, add, h)
+            let before = try await Written(h)
+
+            edit.perform(in: add)
+
+            try await expectUntold(h, since: before, add, titled: edit.title, note)
+            try Keys.retype(in: add)
+            try await expectSaved(h, add, titled: edit.title, note)
+        }
+    }
+
+    @Test("Added at once after the restore, an unknown name waits, or stays text if it was read as text before")
+    func unknownAddedAtOnce() async throws {
+        for isRead in [false, true] {
+            let note: Comment = "read before the restore: \(isRead)"
+            let h = try await accountWithoutReno()
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let add = forms.quickAdd(window)
+            Keys.type(Self.title + " #Reno", in: add)
+            if isRead { await add.parseNow() }
+            try await Self.restore(h, .memberFirstAnswer)
+            try await hears(window, add, h)
+            if isRead {
+                // As the form showed it: a task of the Inbox.
+                try await expectSaved(h, add, into: nil, titled: Self.title + " #Reno", note)
+            } else {
+                try await expectUntold(h, since: try await Written(h), add, note)
+                add.shownProject = try #require(add.projectOptions.first { $0.id == Self.namesake }).shown
+                try await expectSaved(h, add, titled: Self.title + " #Reno", note)
+            }
+        }
+    }
+
+    /// The default of an ordinary account, with the parser it has.
+    @Test("An unknown name isn't the namesake's when lines are read on this device only", arguments: [false, true])
+    func unknownOnDeviceOnly(_ isRead: Bool) async throws {
+        let h = try await accountWithoutReno()
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let add = asking(h, window, "#Reno", Self.namesake, mode: .defaultValue)
+        Keys.type(Self.title + " #Reno", in: add)
+        if isRead { await add.parseNow() }
+        try await Self.restore(h, .memberFirstAnswer)
+        try await hears(window, add, h)
+        let before = try await Written(h)
+
+        for key in [" to", "day"] {
+            Keys.type(key, in: add)
+            await add.parseNow()
+        }
+
+        try await expectUntold(h, since: before, add)
+        try Keys.retype(in: add)
+        try await expectSaved(h, add)
+        #expect(h.server.state.withLock { $0.quickAddParses.isEmpty })
+    }
+
+    /// How `#Reno` came into a draft whose workspace isn't shown while the restore is synced.
+    enum Elsewhere: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case typedBefore, typedMeanwhile
+        /// Typed before, and named by the server before the sync.
+        case answeredBefore
+        var testDescription: String { rawValue }
+    }
+
+    /// The window lists only the projects of the workspace it shows.
+    @Test(
+        "An unknown name isn't the namesake's either when another workspace was shown during the restore",
+        arguments: Elsewhere.allCases)
+    func unknownElsewhere(_ line: Elsewhere) async throws {
+        let h = try await accountWithoutReno()
+        let spaces = [Workspace(id: "ws-own", name: "Own", isDefault: true), Workspace(id: "ws-other", name: "Other")]
+        let directory = try JSONEncoder().encode(spaces)
+        try await h.store.write { try $0.setSyncMetadata(directory, for: "workspaces") }
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let selection = try #require(window.lists.repository as? WorkspaceScopedRepository).selection
+        let isAnswered = line == .answeredBefore
+        let add = isAnswered ? asking(h, window, "#Reno", Self.namesake) : forms.quickAdd(window)
+        Keys.type(Self.title, in: add)
+        try #require(await Account.eventually { add.draft.workspace?.id == "ws-own" })
+        if line != .typedMeanwhile { Keys.type(" #Reno", in: add) }
+        if isAnswered {
+            h.server.restoreEmptyBackup(generation: "generation-2")
+            h.server.update { $0.memberships = [] }
+            Self.list(h)
+            await add.parseNow()
+            #expect(add.projectID == Self.namesake)
+        }
+        selection.choose("ws-other")
+        try #require(await Account.eventually { window.lists.projects.projects.isEmpty })
+        if line == .typedMeanwhile { Keys.type(" #Reno", in: add) }
+        if isAnswered { try await Account.settle(h) } else { try await Self.restore(h, .memberFirstAnswer) }
+        #expect(await add.save() == false && add.failure == .otherWorkspace)
+        selection.choose("ws-own")
+        try await hears(window, add, h)
+        try #require(await Account.eventually { add.workspaceFailure == nil && add.failure == nil })
+        let before = try await Written(h)
+
+        Keys.type(" today", in: add)
+
+        try await expectUntold(h, since: before, add)
+        try Keys.retype(in: add)
+        try await expectSaved(h, add)
+    }
+
     // MARK: - Longer, shorter and unfinished names
 
     /// The name of `reno`, what was typed of it, the namesake's name and what was typed on.
@@ -309,7 +441,8 @@ struct LiveRestoreNamesakeTests {
 
     /// Quick Add with the server's reading: it takes `words`, right after the title, for `project`.
     private func asking(
-        _ h: Harness, _ window: Window, _ words: String, _ project: ProjectID = "reno", answers: Hold = Hold()
+        _ h: Harness, _ window: Window, _ words: String, _ project: ProjectID = "reno", answers: Hold = Hold(),
+        mode: QuickAddRecognitionMode = .automatic
     ) -> QuickAddModel {
         Self.answer(h, words, project)
         let (calendar, now) = (Fixtures.referenceCalendar, Fixtures.referenceDate)
@@ -319,7 +452,7 @@ struct LiveRestoreNamesakeTests {
                 base: LocalFirstQuickAddParser(
                     local: LocalQuickAddParser(repository: window.lists.repository, calendar: calendar, now: { now }),
                     server: ServerQuickAddParser(repository: h.repository, calendar: calendar, now: { now }),
-                    timeout: .seconds(60), mode: { .automatic }),
+                    timeout: .seconds(60), mode: { mode }),
                 hold: answers))
     }
 
@@ -377,11 +510,12 @@ struct LiveRestoreNamesakeTests {
         try await expectSaved(h, add)
     }
 
-    /// The device never knew what `#flat` means, and nobody had asked the server.
+    /// The device never knew what `#flat` means, and nobody had asked the server. If the namesake has that name,
+    /// the device reads it as well after the restore.
     @Test(
         "A name that only the server knows and had not read before the restore isn't the namesake's",
-        arguments: Start.allCases)
-    func serverReadsFirst(_ start: Start) async throws {
+        arguments: Start.allCases, ["Reno", "flat"])
+    func serverReadsFirst(_ start: Start, _ name: String) async throws {
         // Asked after the restore, or before the device heard of it and answered after that.
         for isLate in [false, true] {
             let note: Comment = "asked before the device heard of the restore: \(isLate)"
@@ -395,12 +529,12 @@ struct LiveRestoreNamesakeTests {
                 await answers.arm()
                 let reading = Task { await add.parseNow() }
                 try await answers.reached()
-                try await Self.restore(h, start)
+                try await Self.restore(h, start, as: name)
                 try await hears(window, add, h)
                 await answers.release()
                 await reading.value
             } else {
-                try await Self.restore(h, start)
+                try await Self.restore(h, start, as: name)
                 try await hears(window, add, h)
             }
             let before = try await Written(h)
@@ -487,6 +621,103 @@ struct LiveRestoreNamesakeTests {
         Keys.type(" " + words, in: add)
         await add.parseNow()
         try await expectSaved(h, add)
+    }
+
+    /// What the user does once the device has synced the restore.
+    enum AfterSync: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case adds, typesOn, pauses, retypesLastLetter
+        var testDescription: String { rawValue }
+
+        @MainActor
+        func perform(in add: QuickAddModel) async {
+            switch self {
+            case .adds: break
+            case .typesOn, .pauses: Keys.type(" today", in: add)
+            case .retypesLastLetter:
+                Keys.delete(1, in: add)
+                Keys.type("t", in: add)
+            }
+            if self == .pauses || self == .retypesLastLetter { await add.parseNow() }
+        }
+    }
+
+    /// The restored server names the namesake for `#flat`, which nobody had read before. The device has not synced.
+    private func answerBeforeSync(_ h: Harness, _ add: QuickAddModel, as name: String) async throws {
+        Keys.type(Self.title + " #flat", in: add)
+        h.server.restoreEmptyBackup(generation: "generation-2")
+        h.server.update { $0.memberships = [] }
+        Self.list(h, as: name)
+        await add.parseNow()
+        #expect(add.projectID == Self.namesake && add.projectName == nil)
+    }
+
+    /// Until the sync the answer looks like one about a new project. The sync tells that the server was restored.
+    @Test(
+        "An answer from before the restore was synced doesn't give the namesake the text after it",
+        arguments: AfterSync.allCases, ["Reno", "flat"])
+    func answeredBefore(_ then: AfterSync, _ name: String) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let add = asking(h, window, "#flat", Self.namesake)
+        try await answerBeforeSync(h, add, as: name)
+        try await Account.settle(h)
+        try await hears(window, add, h)
+        let before = try await Written(h)
+
+        await then.perform(in: add)
+
+        try await expectUntold(h, since: before, add)
+        // Also when the line is read once more, by the server too.
+        Keys.type(" p1", in: add)
+        await add.parseNow()
+        try await expectUntold(h, since: before, add)
+        // Typed again, without a pause.
+        try #require(add.title.hasPrefix(Self.title))
+        Keys.delete(add.title.count - Self.title.count, in: add)
+        Keys.type(" #flat", in: add)
+        await add.parseNow()
+        try await expectSaved(h, add)
+    }
+
+    @Test("The namesake that an earlier answer named takes the text once the user picks it in the menu")
+    func answeredBeforeThenChosen() async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let add = asking(h, window, "#flat", Self.namesake)
+        try await answerBeforeSync(h, add, as: "Reno")
+        try await Account.settle(h)
+        try await hears(window, add, h)
+
+        add.shownProject = try #require(add.projectOptions.first { $0.id == Self.namesake }).shown
+
+        try await expectSaved(h, add, titled: Self.title + " #flat")
+    }
+
+    /// The draft keeps the project of an answer when the next one names none.
+    @Test(
+        "An answer that the server took back before the sync doesn't give the namesake the text either",
+        arguments: [false, true], ["Reno", "flat"])
+    func answerTakenBack(_ typesOn: Bool, _ name: String) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let add = asking(h, window, "#flat", Self.namesake)
+        try await answerBeforeSync(h, add, as: name)
+        h.server.update {
+            $0.quickAddAnswer = #"{"title":"","fields":{},"unmatched":[],"origin":null,"chips":[]}"#
+        }
+        Keys.type(" about", in: add)
+        await add.parseNow()
+        #expect(add.projectID == Self.namesake && !add.isRecognised(.project))
+        try await Account.settle(h)
+        try await hears(window, add, h)
+        let before = try await Written(h)
+
+        if typesOn { Keys.type(" it", in: add) }
+
+        try await expectUntold(h, since: before, add, titled: Self.title + " about" + (typesOn ? " it" : ""))
     }
 
     // MARK: - Picked, stored and encrypted
@@ -795,6 +1026,35 @@ struct LiveRestoreNamesakeTests {
         #expect(await asked.count == 1)
     }
 
+    @Test(
+        "An encrypted account isn't asked about the namesake either when no project had the name before",
+        arguments: [false, true])
+    func encryptedUnknown(_ isRead: Bool) async throws {
+        let h = try await accountWithoutReno()
+        let asked = Account.Asked()
+        let repository = try await Account.encryptedSession(h, asked)
+        let window = try await Window(repository)
+        defer { window.close() }
+        let add = forms.quickAdd(window)
+        Keys.type(Self.title + " #Reno", in: add)
+        if isRead { await add.parseNow() }
+        #expect(add.projectID == nil)
+        h.server.restoreEmptyBackup(generation: "generation-2")
+        h.server.update { $0.memberships = [] }
+        Self.list(h)
+        try await Account.settle(h, repository)
+        try await hears(window, add, h)
+        let before = try await Written(h)
+
+        Keys.type(" today", in: add)
+
+        try await expectUntold(h, since: before, add)
+        #expect(await asked.count == 0)
+        try Keys.retype(in: add)
+        #expect(await add.save())
+        #expect(await asked.count == 1)
+    }
+
     @Test("An encrypted account isn't asked about the namesake for a stored line either")
     func encryptedStoredUnread() async throws {
         let h = try await Lists.makeAccount(.sqlite)
@@ -900,20 +1160,6 @@ struct LiveRestoreNamesakeTests {
         try await expectKept(h, since: before, add)
         try Keys.retype(in: add)
         try await expectSaved(h, add, into: "reno")
-    }
-
-    @Test("A name that no project had before the restore names the one that has it now", arguments: [false, true])
-    func unknownBefore(_ isRead: Bool) async throws {
-        let h = try await Lists.makeAccount(.sqlite)
-        let window = try await Window(Lists.session(h))
-        defer { window.close() }
-        let add = forms.quickAdd(window)
-        Keys.type(Self.title + " #Attic", in: add)
-        if isRead { await add.parseNow() }
-        try await Self.restore(h, .memberFirstAnswer, as: "Attic")
-        try await hears(window, add, h)
-        Keys.type(" today", in: add)
-        try await expectSaved(h, add)
     }
 
     @Test("Another project takes the text of a line typed on after the restore", arguments: [false, true])

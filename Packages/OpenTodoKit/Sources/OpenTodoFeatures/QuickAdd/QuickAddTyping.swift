@@ -130,6 +130,11 @@ struct QuickAddTyping {
         return keys[earlier].moment
     }
 
+    /// Whether any part of the name at `range` was typed at such a moment. The `#` doesn't count.
+    func contains(_ range: Range<Int>, where isSuch: (Moment) -> Bool) -> Bool {
+        keys[line[range].first == "#" ? range.dropFirst() : range].contains { isSuch($0.moment) }
+    }
+
     /// Every `#word` of `line`, up to the first space or punctuation mark.
     private static func words(of line: [Character]) -> [Range<Int>] {
         line.indices.filter { line[$0] == "#" }.map { start in
