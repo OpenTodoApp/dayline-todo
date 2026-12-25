@@ -363,6 +363,7 @@ struct AccountRecoveryTests {
     }
 
     private static func writeAndExit() async throws {
+        ExitTestTurn.endProcess(after: 180)
         let child = AccountRecoveryTests()
         let (a, b) = try await child.queueTwo()
         let data = try JSONEncoder().encode([Receipt(a), Receipt(b)])
@@ -377,8 +378,10 @@ struct AccountRecoveryTests {
 
     @Test("An abrupt process exit with two open stores preserves both offline queues")
     func processExit() async throws {
-        let result = try await #require(processExitsWith: .exitCode(42), observing: [\.standardOutputContent]) {
-            try await AccountRecoveryTests.writeAndExit()
+        let result = try await ExitTestTurn.take {
+            try await #require(processExitsWith: .exitCode(42), observing: [\.standardOutputContent]) {
+                try await AccountRecoveryTests.writeAndExit()
+            }
         }
         let prefix = "recovery-test-"
         let lines = String(decoding: result.standardOutputContent, as: UTF8.self).split(separator: "\n")
