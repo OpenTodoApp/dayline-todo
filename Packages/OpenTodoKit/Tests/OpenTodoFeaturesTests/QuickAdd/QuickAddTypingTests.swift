@@ -1,3 +1,4 @@
+import Foundation
 import OpenTodoModel
 import OpenTodoRepository
 import Testing
@@ -78,6 +79,39 @@ struct QuickAddTypingTests {
         #expect(typing.typedAt(5..<10) == nil)
         typing.pick(5..<10, among: [Project(id: "reno", name: "Reno")], shownAt: RestoreMark())
         #expect(typing.typedAt(5..<10) != nil)
+    }
+
+    /// What was known of a restore of the server's data `generation`.
+    private static func mark(_ generation: String) throws -> RestoreMark {
+        try JSONDecoder().decode(
+            RestoreMark.self, from: Data(#"{"value":{"generation":"\#(generation)","guarded":[],"withheld":{}}}"#.utf8))
+    }
+
+    @Test("A line is stored with the time of its #words, or an earlier one than now if they are of several")
+    func storedTime() throws {
+        let (first, second, third) = (try Self.mark("1"), try Self.mark("2"), try Self.mark("3"))
+        func listed(_ mark: RestoreMark, _ name: String = "Reno") -> ListedProjects {
+            ListedProjects(projects: [Project(id: "reno", name: name)], mark: mark)
+        }
+        var typing = QuickAddTyping(stored: "Call", among: listed(second), typedAt: first)
+        #expect(typing.oldestMark == nil, "Nothing in it can name a project")
+        typing.change(to: "Call #R", at: RestoreMark(), among: listed(second))
+        #expect(typing.oldestMark == second)
+        typing.change(to: "Call #R", at: RestoreMark(), among: listed(third))
+        typing.change(to: "Call #R #1", at: RestoreMark(), among: listed(third))
+        typing.change(to: "Call #0 #R #1", at: RestoreMark(), among: listed(third, "Flat"))
+        #expect(typing.oldestMark == second)
+        typing.change(to: "Call #0", at: RestoreMark(), among: listed(third, "Flat"))
+        #expect(typing.oldestMark == third)
+
+        // Stored once more, typed on but not read.
+        typing = QuickAddTyping(stored: "Call #Reno", among: listed(second), typedAt: first)
+        typing.change(to: "Call #Reno to", at: RestoreMark(), among: listed(second))
+        #expect(typing.oldestMark == first)
+        // Before the window has a list.
+        typing = QuickAddTyping()
+        typing.change(to: "#Reno", at: first)
+        #expect(typing.oldestMark == nil)
     }
 
     /// A list of names pasted over another one. It took minutes while every `#word` was looked for in the whole

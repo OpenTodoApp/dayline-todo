@@ -60,6 +60,11 @@ package enum RestoreProtection {
         /// restore, counts as the one it was made in.
         package init() {}
 
+        /// Whether a restore has taken projects away, or given them another owner, as far as is still recorded.
+        package var hasLostProjects: Bool {
+            !guarded.isEmpty || !withheld.isEmpty || takeovers?.isEmpty == false
+        }
+
         /// Whether the project that had the ID `project` at `earlier` is kept aside at this mark, or
         /// has another owner. The rule of ``protectedEntities(since:in:)`` for one project, without
         /// the store.

@@ -17,4 +17,11 @@ public struct RestoreMark: Hashable, Codable, Sendable {
     public func keepsAside(_ project: ProjectID, chosenAt earlier: RestoreMark) -> Bool {
         value.keepsAside(project.rawValue, since: earlier.value)
     }
+
+    /// Whether a server was restored after `earlier`. When the time of `earlier` isn't known, one that took
+    /// projects away counts: nothing else tells.
+    package func isAfterRestore(since earlier: RestoreMark?) -> Bool {
+        guard let earlier, earlier != RestoreMark() else { return value.hasLostProjects }
+        return earlier != self
+    }
 }

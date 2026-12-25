@@ -88,14 +88,14 @@ struct LiveRestoreShownQuickAddTests {
     /// However often Add is pressed, nothing changed since `before`, the server gets nothing, and the form
     /// keeps the text and says that the project is unavailable.
     func expectKept(
-        _ h: Harness, since before: Written, _ add: QuickAddModel, titled title: String = Self.title,
-        _ note: Comment? = nil, sourceLocation: SourceLocation = #_sourceLocation
+        _ h: Harness, since before: Written, _ add: QuickAddModel, naming project: ProjectID = "reno",
+        titled title: String = Self.title, _ note: Comment? = nil, sourceLocation: SourceLocation = #_sourceLocation
     ) async throws {
         for _ in 1...2 {
             #expect(await add.save() == false, note, sourceLocation: sourceLocation)
             #expect(add.failure == .projectUnavailable, note, sourceLocation: sourceLocation)
             #expect(add.savedTitle == title, note, sourceLocation: sourceLocation)
-            #expect(add.projectID == "reno", "Not the Inbox either", sourceLocation: sourceLocation)
+            #expect(add.projectID == project, "Not the Inbox either", sourceLocation: sourceLocation)
             #expect(add.isPresented, note, sourceLocation: sourceLocation)
         }
         #expect(try await Written(h) == before, note, sourceLocation: sourceLocation)

@@ -60,6 +60,8 @@ import OpenTodoRepository
 ///   its word was typed, however long the user types on before the line is read (``QuickAddTyping``).
 ///   A restore can also bring another project with the name under an ID of its own. The words don't
 ///   move on to that one either, until they are typed again (``earlierProject(than:in:isOnDevice:)``).
+///   When nothing tells what the words mean, they name no project of this device, which counts as
+///   unavailable, too (``untoldProject``).
 /// - **A project that is gone (issue #81):** once this device knows that the access to the chosen
 ///   project ended, or that it was deleted, nothing is saved into it, and the text doesn't go to the
 ///   Inbox instead. Only a project the server's reading named and this device never had since
@@ -376,7 +378,7 @@ public final class QuickAddModel {
         // Another window's draft stays that window's (audit E-8).
         let stored = store.load().flatMap { windows.isHeld($0) ? nil : $0 }
         draft = stored ?? .new(for: .inbox, today: CalendarDay(now(), in: calendar))
-        typing = QuickAddTyping(stored: draft.title, among: typedAmong)
+        typing = QuickAddTyping(stored: draft.title, among: typedAmong, typedAt: draft.typedMark)
         windows.join(self, storing: stored != nil)
         bindDraft(in: nil)
         followWorkspaces()
@@ -399,12 +401,12 @@ public final class QuickAddModel {
         get { draft.title }
         set {
             guard newValue != draft.title else { return }
+            typing.change(to: newValue, at: restoreMark, among: typedAmong)
             edit { draft in
                 draft.title = newValue
                 draft.tokens = QuickAddLine.relocate(draft.tokens, in: newValue)
                 draft.keptAsText.removeAll { !newValue.contains($0.text) }
             }
-            typing.change(to: newValue, at: restoreMark, among: typedAmong)
             hints.removeAll { !newValue.contains($0.text) }
             serverTokens.removeAll { !newValue.contains($0.text) }
             // Words deleted and typed again are new ones: they are read, also after an ×.
@@ -839,7 +841,7 @@ public final class QuickAddModel {
         draft = stored
         windows.stored(self)
         beginning = nil
-        typing = QuickAddTyping(stored: stored.title, among: typedAmong)
+        typing = QuickAddTyping(stored: stored.title, among: typedAmong, typedAt: stored.typedMark)
         bindStoredDraft(in: workspaceScope)
         settleStoredDraft()
     }
@@ -1411,33 +1413,60 @@ public final class QuickAddModel {
     /// The project that words of the line named until now, with what was known of a restore then.
     private typealias EarlierProject = (words: QuickAddToken, mark: RestoreMark?)
 
+    /// Stands for the project of words when nothing tells which one they mean, or not yet: a server was restored
+    /// since they were typed, or could have been. No project has this ID, so the draft can't be saved until the
+    /// user chooses or types again, or the next readings tell.
+    static let untoldProject = ProjectID("dayline.untold-since-restore")
+
     /// The project that the words named when they were typed, or read last, when `reading` takes them for
     /// another one only because the first is gone or a server was restored since (issue #81). They go on to
     /// mean the first one, however long the user types on next to them. `nil` when `reading` stands.
     ///
     /// The names are looked up in the list the window had then. Nobody is asked, and the store is read only
-    /// when the words would change their project.
-    /// - Parameter isOnDevice: Whether this device read the line. The server can name a project before this
-    ///   device has heard of anything. Its answer stands where the device only knew a longer name.
+    /// when the words name another project than the draft's. When a server was restored since they were typed,
+    /// that list can't always tell: a line from the store is opened with a later one, and some names only the
+    /// server knows. Then it is ``untoldProject``.
+    /// - Parameter isOnDevice: Whether this device read the line. The server can name a project that this device
+    ///   doesn't have yet: a new one, or one that a restore brought. Both look the same until the next sync. If
+    ///   the words are short for another one here, it is ``untoldProject`` until then.
     private func earlierProject(
         than reading: QuickAddParseResult?, in line: String, isOnDevice: Bool = true
     ) async -> EarlierProject? {
-        guard draft.title == line,
+        guard
             let now = reading?.tokens.last(where: { $0.option == .project })
-                .flatMap({ QuickAddToken(value: $0.value, range: $0.range, in: line) })
+                .flatMap({ QuickAddToken(value: $0.value, range: $0.range, in: line) }),
+            case let .project(nowNamed) = now.value,
+            !(nowNamed == draft.projectID && draft.optionsFromWords.contains(.project) && draft.tokens.contains(now))
         else { return nil }
+        // A list that comes while the store is read says nothing of the line.
+        let firstListed = projects.firstListed
+        // Read after the line was, so a restore that `reading` knows of counts here, too.
+        let heard = try? await repository.restoreMark()
+        guard draft.title == line else { return nil }
         let (project, projectMark) = (draft.projectID.map(QuickAddToken.Value.project), draft.projectMark)
         // Read as it already, also when only the server knows the name.
         let isFromWords = draft.optionsFromWords.contains(.project)
-        var read = draft.tokens.last { $0.value == project && $0.range == now.range && isFromWords }
-        let byServer = serverTokens.last { $0.option == .project && $0.text == now.text }
+        let untold = QuickAddToken(value: .project(Self.untoldProject), range: now.range, text: now.text)
+        var read = draft.tokens.last {
+            $0.value == project && $0.range == now.range && isFromWords && $0.value != untold.value
+        }
+        let byServer = serverTokens.last {
+            $0.option == .project && $0.text == now.text && $0.value != untold.value
+        }
         if read == nil, let byServer { read = QuickAddToken(value: byServer.value, range: now.range, text: now.text) }
         var known: (moment: QuickAddTyping.Moment, words: QuickAddToken?)?
         func named(at moment: QuickAddTyping.Moment) -> QuickAddToken? {
             if let read { return read }
             if let known, known.moment === moment { return known.words }
-            let listed = moment.listed ?? projects.firstListed
-            let words = ProjectMatcher.token(at: now.range.lowerBound, in: line, among: listed?.projects ?? [])
+            let listed = moment.listed ?? firstListed
+            var words = ProjectMatcher.token(at: now.range.lowerBound, in: line, among: listed?.projects ?? [])
+            let mark = heard ?? restoreMark
+            let typedMark = moment.mark == nil ? typing.storedMark : listed?.mark ?? mark
+            if (listed?.mark ?? mark).isAfterRestore(since: typedMark)
+                || (words == nil && !isOnDevice && mark.isAfterRestore(since: typedMark))
+            {
+                words = untold
+            }
             known = (moment, words)
             return words
         }
@@ -1449,16 +1478,15 @@ public final class QuickAddModel {
         else { return nil }
         let isDrafts = words.value == project
         let earlier = (words, isDrafts ? projectMark : typed.mark)
-        let listed = typed.listed ?? projects.firstListed
+        let listed = typed.listed ?? firstListed
         if !isOnDevice {
             let name = listed?.projects.first { $0.id == id }?.name
             let isSpelledOut = name.map { ProjectMatcher.isSpelledOut($0, by: words.text) } ?? false
             if isSpelledOut || byServer?.value == words.value { return earlier }
         }
-        // Read after the line was, so a restore that `reading` knows of counts here, too.
-        guard let stored = try? await (scoped?.base ?? repository).currentProjects(),
-            let mark = try? await repository.restoreMark()
+        guard let mark = heard, let stored = try? await (scoped?.base ?? repository).currentProjects()
         else { return earlier }
+        if !isOnDevice, !stored.contains(where: { $0.id == nowNamed }) { return (untold, typed.mark) }
         // A line from the store can be older than every list of this window, and is if its time isn't known.
         let isTimeKnown = projectMark != nil && projectMark != RestoreMark()
         let isOlder = isDrafts && (isTimeKnown ? projectMark != mark : typed.mark == nil)
@@ -1980,6 +2008,7 @@ public final class QuickAddModel {
     /// holds another window's draft by then (audit E-8).
     private func keepDraft() {
         if draft.isEdited {
+            draft.typedMark = typing.oldestMark
             store.save(draft)
             windows.stored(self)
         } else if windows.writer === self {

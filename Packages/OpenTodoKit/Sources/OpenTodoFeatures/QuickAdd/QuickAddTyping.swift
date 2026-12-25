@@ -16,7 +16,8 @@ struct QuickAddTyping {
     final class Moment: Sendable {
         /// What was known of a restore; `nil` in a line from the store.
         let mark: RestoreMark?
-        /// The projects as the window listed them; `nil` before it had a list.
+        /// The projects as the window listed them; `nil` before it had a list. For a line from the store it is
+        /// the list it was opened with, which can be from after a restore (``QuickAddTyping/storedMark``).
         let listed: ListedProjects?
 
         init(mark: RestoreMark?, listed: ListedProjects?) {
@@ -31,17 +32,25 @@ struct QuickAddTyping {
         var isRead = false
     }
 
+    /// What was known of a restore when the line from the store was typed (``QuickAddDraft/typedMark``).
+    let storedMark: RestoreMark?
     private var line: [Character]
     private var keys: [Key]
+    /// Every `#word` of the line.
+    private var words: [Range<Int>]
     /// The last one, for the next key.
     private var latest: Moment
 
-    /// - Parameter listed: What the window lists now, for a line from the store.
-    init(stored line: String = "", among listed: ListedProjects? = nil) {
+    /// - Parameters:
+    ///   - listed: What the window lists now, for a line from the store.
+    ///   - mark: When that line was typed; `nil` when it doesn't say.
+    init(stored line: String = "", among listed: ListedProjects? = nil, typedAt mark: RestoreMark? = nil) {
         let moment = Moment(mark: nil, listed: listed)
         self.line = Array(line)
         keys = self.line.map { _ in Key(moment: moment) }
+        words = Self.words(of: self.line)
         latest = moment
+        storedMark = mark
     }
 
     /// The line is `text` now. What is new in it was typed at `mark`, with `listed` in the window.
@@ -56,16 +65,38 @@ struct QuickAddTyping {
         keys.replaceSubrange(replaced, with: repeatElement(Key(moment: latest), count: typed.count))
         // One change can replace the whole line (dictation, a paste). A `#word` that is still in it was not
         // typed again.
-        let words = Self.words(of: new).filter { $0.overlaps(typed) }
-        if !words.isEmpty {
+        let newWords = Self.words(of: new)
+        let typedWords = newWords.filter { $0.overlaps(typed) }
+        if !typedWords.isEmpty {
             let earlier = Dictionary(
-                Self.words(of: line).filter { $0.overlaps(replaced) }.map { (line[$0], $0) },
+                words.filter { $0.overlaps(replaced) }.map { (line[$0], $0) },
                 uniquingKeysWith: { first, _ in first })
-            for word in words {
+            for word in typedWords {
                 if let same = earlier[new[word]] { keys.replaceSubrange(word, with: self.keys[same]) }
             }
         }
-        (line, self.keys) = (new, keys)
+        (line, self.keys, words) = (new, keys, newWords)
+    }
+
+    /// What was known of a restore when the `#words` were typed, for ``QuickAddDraft/typedMark``. If they are of
+    /// several times it is an earlier one than now. `nil` without a `#word`, and when it isn't known. As in
+    /// ``moment(of:isNew:isReplaced:)`` the `#` itself doesn't count.
+    var oldestMark: RestoreMark? {
+        guard !words.isEmpty else { return nil }
+        let now = mark(of: latest)
+        var seen = latest
+        for word in words {
+            for key in keys[word.dropFirst()] where key.moment !== latest && key.moment !== seen {
+                seen = key.moment
+                let mark = mark(of: seen)
+                if mark != now { return mark }
+            }
+        }
+        return now
+    }
+
+    private func mark(of moment: Moment) -> RestoreMark? {
+        moment.mark == nil ? storedMark : moment.listed?.mark
     }
 
     /// The characters at `range` name the one of `projects` that they fit, which was shown at `mark`.

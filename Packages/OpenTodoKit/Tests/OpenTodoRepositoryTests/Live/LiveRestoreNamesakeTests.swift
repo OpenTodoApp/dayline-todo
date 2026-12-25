@@ -81,6 +81,27 @@ struct LiveRestoreNamesakeTests {
             sourceLocation: sourceLocation)
     }
 
+    /// As ``expectKept``, for words of which nothing tells any more what they meant.
+    private func expectUntold(
+        _ h: Harness, since before: Written, _ add: QuickAddModel, _ note: Comment? = nil,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async throws {
+        for _ in 1...2 {
+            #expect(await add.save() == false, note, sourceLocation: sourceLocation)
+            #expect(add.failure == .projectUnavailable, note, sourceLocation: sourceLocation)
+            #expect(add.savedTitle == Self.title && add.isPresented, note, sourceLocation: sourceLocation)
+            #expect(add.projectID == QuickAddModel.untoldProject, note, sourceLocation: sourceLocation)
+            #expect(add.projectName == nil && !add.isRecognised(.project), note, sourceLocation: sourceLocation)
+        }
+        #expect(try await Written(h) == before, note, sourceLocation: sourceLocation)
+        #expect(try await h.store.projectSnapshot(Self.namesake).isEmpty, note, sourceLocation: sourceLocation)
+        await h.repository.flush()
+        #expect(h.server.sentOps.count == before.sent, note, sourceLocation: sourceLocation)
+        #expect(
+            !h.server.taskIDs.contains { h.server.entity("task", $0)?["title"] == .string(Self.title) }, note,
+            sourceLocation: sourceLocation)
+    }
+
     private func expectSaved(
         _ h: Harness, _ add: QuickAddModel, into project: ProjectID? = Self.namesake, titled title: String = Self.title,
         _ note: Comment? = nil, sourceLocation: SourceLocation = #_sourceLocation
@@ -356,12 +377,57 @@ struct LiveRestoreNamesakeTests {
         try await expectSaved(h, add)
     }
 
+    /// The device never knew what `#flat` means, and nobody had asked the server.
+    @Test(
+        "A name that only the server knows and had not read before the restore isn't the namesake's",
+        arguments: Start.allCases)
+    func serverReadsFirst(_ start: Start) async throws {
+        // Asked after the restore, or before the device heard of it and answered after that.
+        for isLate in [false, true] {
+            let note: Comment = "asked before the device heard of the restore: \(isLate)"
+            let h = try await Lists.makeAccount(.sqlite, owner: start.owner)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let answers = Hold()
+            let add = asking(h, window, "#flat", Self.namesake, answers: answers)
+            Keys.type(Self.title + " #flat", in: add)
+            if isLate {
+                await answers.arm()
+                let reading = Task { await add.parseNow() }
+                try await answers.reached()
+                try await Self.restore(h, start)
+                try await hears(window, add, h)
+                await answers.release()
+                await reading.value
+            } else {
+                try await Self.restore(h, start)
+                try await hears(window, add, h)
+            }
+            let before = try await Written(h)
+
+            for key in [" to", "day"] {
+                Keys.type(key, in: add)
+                await add.parseNow()
+            }
+
+            try await expectUntold(h, since: before, add, note)
+            let asked = h.server.state.withLock { $0.quickAddParses.count }
+            #expect(asked == (isLate ? 3 : 2), "One question for each pause")
+            // Typed again, without a pause.
+            Keys.delete(" #flat today".count, in: add)
+            Keys.type(" #flat", in: add)
+            await add.parseNow()
+            try await expectSaved(h, add, note)
+        }
+    }
+
     /// The device has not heard of the restore, and the server already names the namesake.
     @Test(
-        "A server restored a moment ago doesn't make the project its namesake", arguments: ["#Reno", "#flat"],
-        [false, true])
+        "A server restored a moment ago doesn't make the project its namesake",
+        arguments: ["#Reno", "#Re", "#flat"], [false, true])
     func aheadOfSync(_ words: String, _ isRead: Bool) async throws {
-        guard isRead || words == "#Reno" else { return }
+        // Without a reading, `#flat` looks like the name of a new project: `newOnTheServer`.
+        guard isRead || words != "#flat" else { return }
         let h = try await Lists.makeAccount(.sqlite)
         let window = try await Window(Lists.session(h))
         defer { window.close() }
@@ -378,12 +444,49 @@ struct LiveRestoreNamesakeTests {
             await add.parseNow()
         }
 
-        #expect(add.projectID == "reno")
-        // As far as this device knows, nothing happened. The sync then finds out.
-        _ = await add.save()
+        if words == "#Re" {
+            // It can also be a new project, "Re". The text waits in the form.
+            try await expectUntold(h, since: try await Written(h), add)
+        } else {
+            #expect(add.projectID == "reno")
+            // As far as this device knows, nothing happened. The sync then finds out.
+            _ = await add.save()
+        }
         try await Account.settle(h)
         #expect(Lists.titlesOnServer(h, in: Self.namesake.rawValue).isEmpty)
         #expect(!h.server.sentOps.contains { $0.value == .string(Self.namesake.rawValue) })
+    }
+
+    @Test(
+        "A project named by a server that was restored a moment ago stays out after the sync too",
+        arguments: ["#Reno", "#Re", "#flat"], [false, true])
+    func syncedLater(_ words: String, _ isRead: Bool) async throws {
+        guard isRead || words != "#flat" else { return }
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let add = asking(h, window, words)
+        Keys.type(Self.title + " " + words, in: add)
+        if isRead { await add.parseNow() }
+        h.server.restoreEmptyBackup(generation: "generation-2")
+        h.server.update { $0.memberships = [] }
+        Self.list(h)
+        Self.answer(h, words, Self.namesake)
+        Keys.type(" to", in: add)
+        await add.parseNow()
+        #expect(add.projectID == (words == "#Re" ? QuickAddModel.untoldProject : "reno"))
+        try await Account.settle(h)
+        try await hears(window, add, h)
+        let before = try await Written(h)
+
+        Keys.type("day", in: add)
+        await add.parseNow()
+
+        try await expectKept(h, since: before, add)
+        Keys.delete((" " + words + " today").count, in: add)
+        Keys.type(" " + words, in: add)
+        await add.parseNow()
+        try await expectSaved(h, add)
     }
 
     // MARK: - Picked, stored and encrypted
@@ -513,6 +616,120 @@ struct LiveRestoreNamesakeTests {
         }
     }
 
+    /// What the line meant was not known when the app ended, and the window never listed the earlier projects.
+    @Test("A line stored before it was read isn't the namesake's either after the restore", arguments: Start.allCases)
+    func storedUnread(_ start: Start) async throws {
+        for pauses in [false, true] {
+            let note: Comment = "read before Add: \(pauses)"
+            let h = try await Lists.makeAccount(.sqlite, owner: start.owner)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let draft = try await stored(window, isRead: false)
+            #expect(draft.projectID == nil && draft.typedMark == window.lists.projects.mark)
+            try await Self.restore(h, start)
+            try await window.showsStored()
+            var add = forms.quickAdd(window, draft: draft)
+            try await hears(window, add, h)
+            let before = try await Written(h)
+
+            Keys.type(" today", in: add)
+            if pauses { await add.parseNow() }
+
+            // Also when the app ends again: before it was read once more, and after that.
+            for _ in 1...2 {
+                add.invalidate()
+                add = forms.quickAdd(window, draft: try Self.relaunched(add))
+                try await hears(window, add, h)
+                try await expectUntold(h, since: before, add, note)
+            }
+            try Keys.retype(in: add)
+            try await expectSaved(h, add, note)
+        }
+    }
+
+    /// As at launch, or in a panel that was just opened.
+    @Test("Neither when the window has no projects yet, or the draft doesn't say when it was typed")
+    func storedUnreadElsewhere() async throws {
+        for (hasList, saysWhen) in [(false, true), (false, false), (true, false)] {
+            let note: Comment = "the window has its projects: \(hasList), the draft says when: \(saysWhen)"
+            let h = try await Lists.makeAccount(.sqlite)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            var draft = try await stored(window, isRead: false)
+            if !saysWhen { draft = try Self.fromEarlierVersion(draft) }
+            try await Self.restore(h, .memberFirstAnswer)
+            let (calendar, now) = (Fixtures.referenceCalendar, Fixtures.referenceDate)
+            let projects = ProjectsModel(repository: h.repository, status: StatusModel(repository: h.repository))
+            if hasList {
+                projects.apply(try await h.repository.currentProjects(), at: try await h.repository.restoreMark())
+            }
+            let add = QuickAddModel(
+                repository: h.repository, projects: projects, store: InMemoryQuickAddDraftStore(draft: draft),
+                parsing: LocalQuickAddParser(repository: h.repository, calendar: calendar, now: { now }),
+                parseDelay: .seconds(3_600), calendar: calendar, now: { now })
+            add.present(in: .inbox)
+            #expect(projects.hasLoaded == hasList && add.title == Self.title + " #Reno")
+
+            try await expectUntold(h, since: try await Written(h), add, note)
+        }
+    }
+
+    @Test("A stored line that was not read means what it says when no server was restored", arguments: [true, false])
+    func storedUnreadWithoutRestore(_ saysWhen: Bool) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        var draft = try await stored(window, isRead: false)
+        if !saysWhen { draft = try Self.fromEarlierVersion(draft) }
+        // Something else came with a sync.
+        try await Keys.name(["garden": "Flat"], in: h)
+        try await window.showsStored()
+        let add = forms.quickAdd(window, draft: draft)
+        try await expectSaved(h, add, into: "reno")
+    }
+
+    @Test("A stored line that names no project is an Inbox task, also after a restore")
+    func storedUnknown() async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        var draft = try await stored(window, isRead: false)
+        draft.title = Self.title + " #Attic"
+        try await Self.restore(h, .memberFirstAnswer)
+        try await window.showsStored()
+        let add = forms.quickAdd(window, draft: draft)
+        try await expectSaved(h, add, into: nil, titled: Self.title + " #Attic")
+    }
+
+    /// The rest of the line can be older.
+    @Test("A name typed again after the restore is the namesake's, also when it is stored before it was read")
+    func storedAfterwards() async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        var add = forms.quickAdd(window)
+        Keys.type(Self.title + " #Reno", in: add)
+        try await Self.restore(h, .memberFirstAnswer)
+        try await hears(window, add, h)
+        try Keys.retype(in: add)
+        add.invalidate()
+        add = forms.quickAdd(window, draft: try Self.relaunched(add))
+        try await expectSaved(h, add)
+    }
+
+    /// The draft as the store gives it back.
+    private static func relaunched(_ add: QuickAddModel) throws -> QuickAddDraft {
+        try JSONDecoder().decode(QuickAddDraft.self, from: JSONEncoder().encode(add.draft))
+    }
+
+    /// `draft` as a version stored it that didn't note when a line was typed.
+    private static func fromEarlierVersion(_ draft: QuickAddDraft) throws -> QuickAddDraft {
+        var fields = try #require(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any])
+        #expect(fields.removeValue(forKey: "typedMark") != nil)
+        return try JSONDecoder().decode(QuickAddDraft.self, from: JSONSerialization.data(withJSONObject: fields))
+    }
+
     /// The draft with `#Reno` that a form of the window leaves in the store.
     /// - Parameter known: The account, when the form knows of its restores as the user types.
     private func stored(_ window: Window, isRead: Bool, known: Harness? = nil) async throws -> QuickAddDraft {
@@ -521,7 +738,7 @@ struct LiveRestoreNamesakeTests {
         Keys.type(Self.title + " #Reno", in: add)
         if isRead { await add.parseNow() }
         defer { add.invalidate() }
-        return try JSONDecoder().decode(QuickAddDraft.self, from: JSONEncoder().encode(add.draft))
+        return try Self.relaunched(add)
     }
 
     /// As at launch, or in a panel that was just opened.
@@ -572,6 +789,30 @@ struct LiveRestoreNamesakeTests {
         Keys.type(" today", in: add)
 
         try await expectKept(h, since: before, add)
+        #expect(await asked.count == 0)
+        try Keys.retype(in: add)
+        #expect(await add.save())
+        #expect(await asked.count == 1)
+    }
+
+    @Test("An encrypted account isn't asked about the namesake for a stored line either")
+    func encryptedStoredUnread() async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let asked = Account.Asked()
+        let repository = try await Account.encryptedSession(h, asked)
+        let window = try await Window(repository)
+        defer { window.close() }
+        let draft = try await stored(window, isRead: false)
+        h.server.restoreEmptyBackup(generation: "generation-2")
+        h.server.update { $0.memberships = [] }
+        Self.list(h)
+        try await Account.settle(h, repository)
+        try await window.showsStored()
+        let add = forms.quickAdd(window, draft: draft)
+        try await hears(window, add, h)
+
+        try await expectUntold(h, since: try await Written(h), add)
+
         #expect(await asked.count == 0)
         try Keys.retype(in: add)
         #expect(await add.save())
@@ -739,25 +980,67 @@ struct LiveRestoreNamesakeTests {
         try await expectSaved(h, add, into: "garden")
     }
 
-    @Test("What the server reads otherwise than the device still counts without a restore")
-    func serverReadsOtherwise() async throws {
+    @Test(
+        "What the server reads otherwise than the device still counts if the device has the project",
+        arguments: [false, true])
+    func serverReadsOtherwise(_ isRestoredBefore: Bool) async throws {
         let h = try await Lists.makeAccount(.sqlite)
+        if isRestoredBefore { try await Self.restore(h, .memberFirstAnswer) }
         let window = try await Window(Lists.session(h))
         defer { window.close() }
-        // The device has "Reno" for "#Re", and the server a project the device doesn't have yet.
+        // The device has a "Reno" for "#Re", and the server "Garden", which has another name there by now.
         let answers = Hold()
-        let add = asking(h, window, "#Re", "attic", answers: answers)
+        let add = asking(h, window, "#Re", "garden", answers: answers)
         Keys.type(Self.title + " #Re", in: add)
         await add.parseNow()
-        #expect(add.projectID == "attic" && add.isRecognised(.project))
+        #expect(add.projectID == "garden" && add.isRecognised(.project))
         await answers.arm()
         Keys.type(" today", in: add)
         let reading = Task { await add.parseNow() }
         try await answers.reached()
-        #expect(add.projectID == "attic" && add.isRecognised(.project), "Before the server has answered again")
+        #expect(add.projectID == "garden" && add.isRecognised(.project), "Before the server has answered again")
         await answers.release()
         await reading.value
-        #expect(add.projectID == "attic" && add.isRecognised(.project))
-        #expect(await add.save())
+        #expect(add.projectID == "garden" && add.isRecognised(.project))
+        try await expectSaved(h, add, into: "garden")
+    }
+
+    /// Until the sync this looks the same as a server that was restored: the server names a project that the
+    /// device doesn't have.
+    @Test("A new project that only the server has takes the text, after the sync if the words are short for another")
+    func newOnTheServer() async throws {
+        for words in ["#Attic", "#Re"] {
+            let h = try await Lists.makeAccount(.sqlite)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let add = asking(h, window, words, Self.namesake)
+            Self.list(h, as: String(words.dropFirst()))
+            Keys.type(Self.title + " " + words, in: add)
+            await add.parseNow()
+            if words == "#Re" {
+                try await expectUntold(h, since: try await Written(h), add)
+                try await Account.settle(h)
+                try await hears(window, add, h)
+                Keys.type(" today", in: add)
+                await add.parseNow()
+            }
+            #expect(add.projectID == Self.namesake && add.isRecognised(.project))
+            try await expectSaved(h, add)
+        }
+    }
+
+    @Test("Before the sync the user can still choose the project that the short name has on this device")
+    func chosenBeforeSync() async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let add = asking(h, window, "#Re", Self.namesake)
+        Self.list(h, as: "Re")
+        Keys.type(Self.title + " #Re", in: add)
+        await add.parseNow()
+        #expect(await add.save() == false)
+        add.shownProject = try #require(add.projectOptions.first { $0.id == "reno" }).shown
+        #expect(add.failure == nil && add.projectName == "Reno")
+        try await expectSaved(h, add, into: "reno", titled: Self.title + " #Re")
     }
 }

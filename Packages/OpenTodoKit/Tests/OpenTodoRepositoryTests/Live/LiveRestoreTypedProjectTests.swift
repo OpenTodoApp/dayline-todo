@@ -34,9 +34,9 @@ struct LiveRestoreTypedProjectTests {
         }
     }
 
-    /// Deletes `count` characters at the end, one key at a time.
+    /// Deletes `count` characters at the end, one key at a time. The line is empty if it was saved by mistake.
     static func delete(_ count: Int, in add: QuickAddModel) {
-        for _ in 0..<count { add.title.removeLast() }
+        for _ in 0..<count where !add.title.isEmpty { add.title.removeLast() }
     }
 
     /// Deletes the line back to the `#Reno` in it and types it again, without a pause.
@@ -277,11 +277,13 @@ struct LiveRestoreTypedProjectTests {
         await answers.release()
         await reading.value
 
-        #expect(add.projectID == (typesOn ? nil : "reno"), "The answer is about the line it was asked for")
+        // Nothing tells which project the server meant by the name before the restore, not even that it was this one.
+        let untold = QuickAddModel.untoldProject
+        #expect(add.projectID == (typesOn ? nil : untold), "The answer is about the line it was asked for")
         if typesOn { await add.parseNow() }
         let asked = h.server.state.withLock { $0.quickAddParses.count }
         #expect(asked == (typesOn ? 2 : 1))
-        try await forms.expectKept(h, since: before, add)
+        try await forms.expectKept(h, since: before, add, naming: untold)
         #expect(h.server.state.withLock { $0.quickAddParses.count } == asked, "A save asks nobody")
     }
 

@@ -94,6 +94,9 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     var projectMark: RestoreMark?
     /// The same for ``initialProjectID``.
     var initialProjectMark: RestoreMark?
+    /// The same for the `#words` of ``title``, of the oldest one: the line can be stored before it is read, and
+    /// opened after a restore. `nil` without any, when it is not known, and in drafts stored before this existed.
+    var typedMark: RestoreMark?
     public var taskID: TaskID
     public var commandID: CommandID
     /// Recognised words in ``title``, highlighted and left out of the saved title.
@@ -160,7 +163,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     }
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
-    /// `labelIDs`, `workspace`, ``projectMark`` and ``sent`` existed, too.
+    /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark`` and ``sent`` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -178,6 +181,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         initialDue = try container.decodeIfPresent(Due.self, forKey: .initialDue)
         projectMark = try container.decodeIfPresent(RestoreMark.self, forKey: .projectMark)
         initialProjectMark = try container.decodeIfPresent(RestoreMark.self, forKey: .initialProjectMark)
+        typedMark = try container.decodeIfPresent(RestoreMark.self, forKey: .typedMark)
         taskID = try container.decode(TaskID.self, forKey: .taskID)
         commandID = try container.decode(CommandID.self, forKey: .commandID)
         tokens = try container.decodeIfPresent([QuickAddToken].self, forKey: .tokens) ?? []
