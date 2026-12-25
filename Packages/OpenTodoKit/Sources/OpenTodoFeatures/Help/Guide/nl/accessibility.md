@@ -10,7 +10,7 @@ Op de iPhone volgt Dayline de tekstgrootte van het systeem, tot en met de groots
 
 ## Kies navigatiesymbolen
 
-Kies in **Instellingen** › **Weergave** de optie **Navigatiekolomsymbolen**. Transparant gebruikt je accentkleur. Kleur geeft elke bestemming een eigen kleur. Compact gebruikt eenvoudigere, gedempte symbolen en zet de rijen op de Mac dichter bij elkaar. Op de iPhone verschijnen de bijpassende symbolen in de tabbalk. Elk apparaat onthoudt zijn eigen keuze.
+Kies in **Instellingen** › **Weergave** de optie **Navigatiekolomsymbolen**. Transparant gebruikt je accentkleur. Kleur geeft elke bestemming een eigen kleur. Compact gebruikt eenvoudigere, gedempte symbolen en zet de rijen op de Mac dichter bij elkaar. Op de iPhone verschijnen de bijpassende symbolen in de tabbalk. Elk apparaat onthoudt zijn eigen keuze. Projecten houden bij elke keuze hun voortgangsring en getal.
 
 ## Gebruik VoiceOver
 

@@ -1,4 +1,4 @@
-<!-- keywords: login, anmelden, api-token, cloudflare, adresse, konto, http, https, service-token, abmelden, oidc, passkey, identitätsanbieter, pocketid, keycloak, authentik -->
+<!-- keywords: login, anmelden, api-token, cloudflare, adresse, konto, http, https, service-token, abmelden, oidc, passkey, identitätsanbieter, pocketid, keycloak, authentik, server wechseln, server hinzufügen, kombinierte listen -->
 
 # Server verbinden
 
@@ -29,22 +29,24 @@ Dayline erkennt den Schutz und fragt, wie du Zugang bekommst. **Im Browser fortf
 
 ## Mehrere Server verwenden
 
-Wähle unter **Einstellungen** › **Konto & Server** „Server hinzufügen“ und melde dich genauso an. Ein Serverwechsel gilt für alle Fenster. Nicht synchronisierte Änderungen gehören weiter zu ihrem Server. Sie bleiben auf diesem Gerät, bis Dayline diesen Server synchronisiert, zum Beispiel wenn du ihn wieder auswählst.
+Öffne auf dem iPhone und iPad **Einstellungen** › **Konto & Server** und wähle **Server hinzufügen …**. Wähle auf dem Mac *Ablage* › **Server hinzufügen …**. Melde dich dann genauso an. Dayline öffnet den neuen Server sofort.
+
+Zum Wechseln nutzt du das Menü mit deinen Servern. Wo du es findest, steht unter [Dich zurechtfinden](find-your-way.md). Ein Serverwechsel gilt für alle Fenster. Nicht synchronisierte Änderungen gehören weiter zu ihrem Server. Sie bleiben auf diesem Gerät, bis Dayline diesen Server synchronisiert, zum Beispiel wenn du ihn wieder auswählst.
 
 Erinnerungen mit Uhrzeit können von allen deinen Servern kommen, egal welcher ausgewählt ist. Sind **Erinnerungen** eingeschaltet und Mitteilungen erlaubt, synchronisiert Dayline auch deine anderen Server, wenn du es öffnest und wenn das System eine Aktualisierung im Hintergrund zulässt, aber nicht laufend. Das gilt nur für Konten ohne Verschlüsselung, bei denen du noch angemeldet bist. Mehr dazu steht unter [An Aufgaben erinnern lassen](reminders.md).
 
-Du kannst jedem Server einen eigenen Namen geben. Diese Namen bleiben auf diesem Gerät und ändern nichts auf dem Server.
+**Server verwalten …** im Menü mit deinen Servern öffnet **Einstellungen** › **Konto & Server** mit allen deinen Servern. Dort kannst du dich erneut anmelden oder einem Server einen eigenen Namen geben. Diese Namen bleiben auf diesem Gerät und ändern nichts auf dem Server.
 
-Unter „Kombinierte Listen“ siehst du Aufgaben mehrerer Server zusammen. Du öffnest sie in der Seitenleiste oder, wenn Dayline Tabs zeigt, unter „Projekte“. Dafür brauchst du mindestens zwei Server, und das ausgewählte Konto darf keine Verschlüsselung verwenden. Verschlüsselte Konten erscheinen dort nie. Verlangt ein Server eine neue Anmeldung, bleiben seine Aufgaben verborgen, bis du ihn auswählst und dich erneut anmeldest.
+Unter **Kombinierte Listen** siehst du Aufgaben mehrerer Server zusammen. Auf dem iPhone und iPad öffnest du sie im selben Menü, auf dem Mac unter **Favoriten** in der Seitenleiste oder im Menü *Darstellung*. Dafür brauchst du mindestens zwei Server, und das ausgewählte Konto darf keine Verschlüsselung verwenden. Verschlüsselte Konten erscheinen dort nie. Verlangt ein Server eine neue Anmeldung, bleiben seine Aufgaben verborgen, bis du ihn auswählst und dich erneut anmeldest.
 
 Wähle eine Liste wie „Eingang“ oder „Demnächst“ oder suche nach einer Aufgabe. „Neue Ansicht“ sichert eine Auswahl von Arbeitsbereichen unter einem eigenen Namen. Solange diese Ansicht ausgewählt ist, umfassen Listen und Suche nur diese Arbeitsbereiche. Ansichten bleiben auf diesem Gerät.
 
 Nicht ausgewählte Server sind als „Lokale Kopie“ gekennzeichnet, mit dem Zeitpunkt ihrer letzten Synchronisierung. „Aktualisieren“ liest diese Kopien neu ein, fragt aber die Server nicht ab. Öffnest du eine Aufgabe eines anderen Servers, wechseln alle Fenster zu diesem Server. Er wird dann synchronisiert.
 
-Um eine Aufgabe hinzuzufügen, wähle „Neue Aufgabe“ und dann Server und Arbeitsbereich. Hast du einen Standard festgelegt oder wird nur ein Arbeitsbereich angezeigt, öffnet sich die Schnelleingabe direkt dafür. Auch beim Hinzufügen auf einem anderen Server wechseln alle Fenster. Prüfe oben den Server und den Arbeitsbereich, bevor du schreibst. Ändern kannst du sie nur, solange die Schnelleingabe leer ist.
+Um eine Aufgabe hinzuzufügen, wähle „Neue Aufgabe“ und dann Server und Arbeitsbereich. Hast du unter **Einstellungen** › **Schnelleingabe** einen **Standard für neue Aufgaben** festgelegt oder wird nur ein Arbeitsbereich angezeigt, öffnet sich die Schnelleingabe direkt dafür. Auch beim Hinzufügen auf einem anderen Server wechseln alle Fenster. Prüfe oben den Server und den Arbeitsbereich, bevor du schreibst. Ändern kannst du sie nur, solange die Schnelleingabe leer ist.
 
 ## Abmelden
 
-Um ein Konto zu entfernen, wähle seinen Server aus und lass wartende Änderungen synchronisieren. Wähle dann **Abmelden …** unter **Einstellungen** › **Konto & Server**. Nur dieses Konto und seine Kopie auf diesem Gerät werden entfernt. Deine Aufgaben bleiben auf dem Server, und deine anderen Server bleiben verbunden. Sind noch Änderungen nicht gesendet, warnt dich Dayline vorher.
+Um ein Konto zu entfernen, wechsle zu seinem Server und lass wartende Änderungen synchronisieren. Wähle dann **Abmelden …** unter **Einstellungen** › **Konto & Server**. Bei mehreren Servern wählst du dort zuerst den geöffneten in der Liste aus. Nur dieses Konto und seine Kopie auf diesem Gerät werden entfernt. Deine Aufgaben bleiben auf dem Server, und deine anderen Server bleiben verbunden. Sind noch Änderungen nicht gesendet, warnt dich Dayline vorher.
 
 Die Anmeldung klappt nicht? Siehe [Probleme bei der Anmeldung lösen](fix-sign-in.md).

@@ -30,12 +30,10 @@ final class WideSidebarUITests: XCTestCase {
     @MainActor
     func testCombinedListOpensTheOtherServersTask() throws {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
-        // On a landscape iPhone the server controls can fill the sidebar before
-        // its lazy list creates Today. The footer stays pinned at every height.
+        // On a landscape iPhone the lazy list may not have made Today yet. The footer
+        // stays pinned at every height.
         try requireWideSidebar(element("sidebar-help", in: app))
-        let button = element("combined-lists", in: app)
-        waitUntil("Combined Lists is ready in the sidebar", in: app) { button.exists && button.isHittable }
-        button.tap()
+        guard openCombinedLists(in: app) else { return }
         let beta = element("combined-task-account:switch-qa-Beta-team-inbox", in: app)
         XCTAssertTrue(element("combined-new", in: app).waitForPresence(timeout: 8))
         // A full-screen swipe can start in the search toolbar in landscape.
@@ -622,12 +620,6 @@ final class WideSidebarUITests: XCTestCase {
         reveal(home, from: sidebar, in: app)
         home.tap()
         waitUntil("Home is open", in: app) { home.isSelected }
-        let switcher = element("workspace-switcher", in: app)
-        // The switcher can be partly visible behind the navigation bar after scrolling to Home.
-        for _ in 0..<8 {
-            if switcher.exists, switcher.isHittable, switcher.frame.minY >= app.frame.minY + 44 { break }
-            drag(from: sidebar, by: 160)
-        }
 
         switchWorkspace(to: "team", named: "Team", in: app)
         let offsite = element("task-row-fixture-en-plan-offsite", in: app)
@@ -761,29 +753,6 @@ final class WideSidebarUITests: XCTestCase {
     @MainActor
     private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
-    }
-}
-
-extension XCTestCase {
-    /// Chooses a workspace of the `workspaces` fixtures in the switcher on screen (the
-    /// sidebar's, or the Projects tab's) and waits for the menu to close. The caller checks
-    /// the lists, which show whether the switch happened.
-    @MainActor
-    func switchWorkspace(
-        to id: String, named name: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
-    ) {
-        let switcher = app.descendants(matching: .any).matching(identifier: "workspace-switcher").firstMatch
-        waitUntil("The workspace switcher can be tapped", in: app, file: file, line: line) {
-            switcher.exists && switcher.isHittable
-        }
-        switcher.tap()
-        let item = app.buttons.matching(
-            NSPredicate(
-                format: "identifier == %@ OR label BEGINSWITH %@", "workspace-fixture-en-workspace-\(id)", "\(name),")
-        ).firstMatch
-        waitUntil("The menu lists \(name)", in: app, file: file, line: line) { item.exists && item.isHittable }
-        item.tap()
-        waitUntil("The menu closes after choosing \(name)", in: app, file: file, line: line) { !item.exists }
     }
 }
 #endif

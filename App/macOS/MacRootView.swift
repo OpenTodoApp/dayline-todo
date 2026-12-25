@@ -97,6 +97,12 @@ struct MacShell: View {
     @State private var showsLabels = false
     /// Combined Lists is open (issue #57): one sheet for the sidebar's button and the View menu.
     @State private var showsCombinedLists = false
+    /// Customize Sidebar is open, from the sidebar or the View menu.
+    @State private var showsSidebarEditor = false
+    /// What had the keyboard when it opened, and gets it back.
+    @State private var focusBeforeEditor: MacFocus?
+    /// The sign-in to a further server is open, from the sidebar's header or the File menu.
+    @State private var showsAddServer = false
     /// Plan Today is open (issue #45).
     @State private var isPlanningToday = false
     /// Schedule › Pick Date… asks the inspector to open its When popover (issue #318):
@@ -139,6 +145,7 @@ struct MacShell: View {
     @State private var searchText = ""
     @Environment(\.serverAccounts) private var serverAccounts
     @Environment(\.serverNavigation) private var serverNavigation
+    @Environment(\.openSettings) private var openSettings
     @Environment(SignInGateModel.self) private var gate: SignInGateModel?
     @Environment(\.undoManager) private var undoManager
     @Environment(\.calendar) private var calendar
@@ -180,7 +187,7 @@ struct MacShell: View {
                 lists: lists, counts: counts, selection: sidebarBinding,
                 editor: $structureEditor, deletion: $structureDeletion,
                 sectionsProject: $sectionsProject, failure: $structureFailure,
-                showsCombinedLists: $showsCombinedLists)
+                showsCombinedLists: $showsCombinedLists, actions: sidebarActions)
                 .toolbar {
                     ToolbarItem(placement: .navigation) {
                         NotificationBell(lists: lists, onOpen: { handle(.task($0)) })
@@ -260,6 +267,10 @@ struct MacShell: View {
             LabelsManagerSheet(lists: lists)
         }
         .combinedListsSheet(isPresented: $showsCombinedLists)
+        .addServerSheet(isPresented: $showsAddServer)
+        .sheet(isPresented: $showsSidebarEditor, onDismiss: returnFocusAfterEditor) {
+            SidebarEditor(accounts: enrolled)
+        }
         .planToday(isPresented: $isPlanningToday, lists: lists, onClose: focusList)
         .structureDeletion($structureDeletion, structure: lists.structure)
         .structureFailureAlert($structureFailure)
@@ -847,6 +858,8 @@ struct MacShell: View {
         MacWindowMenu(
             offersNewTask: true,
             offersRamble: newTaskWithRambleAction != nil,
+            offersAddServer: serverAccounts?.session?.canAddServer == true,
+            offersSidebarEditor: SidebarPreferences.isOffered(for: enrolled),
             isCovered: isCovered,
             showsCompleted: selectedProjectID.map { completedVisibility.showsCompleted(in: $0) },
             isInspectorShown: inspectorColumn,
@@ -856,11 +869,52 @@ struct MacShell: View {
             selection: taskMenuCommands.map(MacSelectionMenu.init),
             project: isCovered ? nil : projectCommands.map(MacProjectMenu.init),
             canRetrySync: (lists.status.status?.failedChangeCount ?? 0) > 0,
-            servers: serverMenu)
+            servers: serverMenu,
+            workspaces: workspaceMenu)
+    }
+
+    private var enrolled: [StoredAccount] { serverAccounts?.session?.enrolledAccounts ?? [] }
+
+    /// What the sidebar's header and context menus start here. They stay while a server opens,
+    /// so each asks once more whether it may.
+    private var sidebarActions: MacSidebarActions {
+        var actions = MacSidebarActions()
+        if serverAccounts?.session?.canAddServer == true {
+            actions.addServer = { if !isCovered { showsAddServer = true } }
+        }
+        if SidebarPreferences.isOffered(for: enrolled) {
+            actions.customize = { if !isCovered { customizeSidebar() } }
+        }
+        actions.manageServers = {
+            UserDefaults.standard.set(SettingsPage.account.rawValue, forKey: SettingsLaunchOptions.macTabKey)
+            openSettings()
+        }
+        return actions
+    }
+
+    private func customizeSidebar() {
+        focusBeforeEditor = focus
+        showsSidebarEditor = true
+    }
+
+    /// The keyboard goes back to where it was: the sheet can open from the menu bar over any part
+    /// of the window. The sidebar, when it was nowhere and is there to be looked at.
+    private func returnFocusAfterEditor() {
+        let previous = focusBeforeEditor ?? (columnVisibility == .detailOnly ? .list : .sidebar)
+        focusBeforeEditor = nil
+        Task {
+            await Task.yield()
+            focus = previous
+        }
     }
 
     /// The signed-in servers for the View menu; `nil` with fewer than two.
     private var serverMenu: MacServerMenu? { MacServerMenu(serverAccounts, lists: lists) }
+
+    /// The only server's workspaces for the View menu; `nil` with fewer than two.
+    private var workspaceMenu: MacWorkspaceMenu? {
+        MacWorkspaceMenu(serverAccounts, navigation: serverNavigation, lists: lists)
+    }
 
     /// Runs a command of the menu bar, worked out from the window's state at this moment.
     /// A sheet or popover this view doesn't know, such as the When popover, is asked about
@@ -875,6 +929,10 @@ struct MacShell: View {
             MacSelectionKeys.perform { structureEditor = .newProject(parent: nil) }
         case .manageLabels:
             MacSelectionKeys.perform { showsLabels = true }
+        case .addServer:
+            MacSelectionKeys.perform { showsAddServer = true }
+        case .customizeSidebar:
+            MacSelectionKeys.perform(customizeSidebar)
         case .focusSearch:
             MacSelectionKeys.perform { searchFocused = true }
         case .commandPalette:
@@ -900,7 +958,19 @@ struct MacShell: View {
             if !isCovered { projectCommands?.run(command) }
         case let .server(command):
             MacSelectionKeys.perform { performServer(command) }
+        case let .openWorkspace(id, owner):
+            // Asks the account as it is now, as `performServer` does.
+            MacSelectionKeys.perform {
+                if !isCovered, workspaceMenu?.allows(id, of: owner) == true { chooseWorkspace(id) }
+            }
         }
+    }
+
+    /// Shows another workspace of the open server, as the sidebar's header does.
+    private func chooseWorkspace(_ id: WorkspaceID) {
+        // The previous workspace's project is not in this one.
+        if lists.workspaces.choose(id), selectedProjectID != nil { select(.inbox) }
+        focusList()
     }
 
     /// View › Switch Server, Combined Lists and Favorites, as the sidebar does them. Asks the
@@ -914,9 +984,7 @@ struct MacShell: View {
                 serverNavigation?.open(.init(workspace: id, owner: owner), accounts: serverAccounts)
                 return
             }
-            // The previous workspace's project is not in this one.
-            if lists.workspaces.choose(id), selectedProjectID != nil { select(.inbox) }
-            focusList()
+            chooseWorkspace(id)
         case let .switchServer(id):
             serverNavigation?.switchServer(to: id, accounts: serverAccounts)
         case .showCombinedLists:
@@ -1020,6 +1088,7 @@ struct MacShell: View {
     private var isCovered: Bool {
         quickAdd.isPresented || ramble.model != nil || movingTasks != nil || palette != nil || structureEditor != nil
             || sectionsProject != nil || showsLabels || showsCombinedLists || isPlanningToday
+            || showsSidebarEditor || showsAddServer
             || structureDeletion != nil || structureFailure != nil || lists.refusedDrop.isShown
     }
 

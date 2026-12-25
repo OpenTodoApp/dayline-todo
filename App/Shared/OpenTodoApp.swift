@@ -186,9 +186,12 @@ private struct AccountWindow: ViewModifier {
                 \.isEncryptedSession, recoveryFixture == nil && accounts.session?.isEncryptedSession == true)
             .environment(\.serverNavigation, servers)
             .alert(servers.failureMessage, isPresented: Bindable(servers).failed) {}
+            .offersServerSignIn(servers, accounts: accounts)
             // The first-run onboarding, and Show Welcome from Settings (issue #193).
             .onboardingGate(accounts.onboarding)
             #if os(iOS)
+            // A switch changes every window: the others say so (``SwitchNotice``).
+            .modifier(SwitchNoticeHost(accounts: accounts, window: requestWindow))
             // Applies to the main and standalone task windows, outside the repository ID.
             .modifier(RequestWindowHost(window: requestWindow))
             #endif

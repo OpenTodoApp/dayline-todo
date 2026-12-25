@@ -15,7 +15,7 @@ Abre la campana y elige **Sin leer**. Elige **Marcar todas como leídas** para q
 3. Comprueba si un modo de concentración las oculta.
 4. Abre Dayline una vez para que pueda sincronizar.
 
-Dayline programa en este dispositivo los recordatorios de los siete días siguientes. Si no la abres desde hace mucho, pueden faltar recordatorios más recientes. Si solo faltan recordatorios de otro servidor, selecciónalo para que se sincronice. Si se te pide, inicia sesión de nuevo o desbloquea la cuenta.
+Dayline programa en este dispositivo los recordatorios de los siete días siguientes. Si no la abres desde hace mucho, pueden faltar recordatorios más recientes. Si solo faltan recordatorios de otro servidor, cambia a ese servidor para que se sincronice. Si se te pide, inicia sesión de nuevo o desbloquea la cuenta.
 
 ## Un recordatorio llegó tarde o solo en un dispositivo
 

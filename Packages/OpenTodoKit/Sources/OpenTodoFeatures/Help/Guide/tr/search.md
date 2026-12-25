@@ -17,7 +17,7 @@ Açık görevleriniz Spotlight’ta da görünür. iPhone’un ana ekranında a�
 
 ## Bir şey eksikse
 
-- Doğru **Çalışma Alanı**’nın seçili olduğunu kontrol edin.
+- Doğru sunucunun ve çalışma alanının açık olduğunu kontrol edin. Nereden geçiş yapacağınızı [Yolunuzu bulun](find-your-way.md) makalesinde bulursunuz.
 - Sildiğiniz görevler **Çöp Kutusu**’ndadır.
 - Hesabınız uçtan uca şifreleme kullanıyorsa önce kilidini açın. Arama o zaman şifreli başlıkları ve notları da bulur.
 - Başka bir aygıtta az önce eklediğiniz bir görev bir sonraki eşzamanlamadan sonra görünür. [Eşzamanlama ve çevrimdışı çalışma](sync-and-offline.md) makalesine bakın.

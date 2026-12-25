@@ -10,7 +10,7 @@ iPhone’da Dayline, en büyük erişilebilirlik boyutlarına kadar sistemin met
 
 ## Gezinme simgelerini seçin
 
-**Ayarlar** › **Görünüm** içinde **Kenar çubuğu simgeleri**’ni seçin. Saydam, vurgu renginizi kullanır. Renk, her hedefe kendi rengini verir. Kompakt daha sade, soluk simgeler kullanır ve Mac’te satırları birbirine yaklaştırır. iPhone’da eşleşen simgeler sekme çubuğunda görünür. Her aygıt kendi seçimini hatırlar.
+**Ayarlar** › **Görünüm** içinde **Kenar çubuğu simgeleri**’ni seçin. Saydam, vurgu renginizi kullanır. Renk, her hedefe kendi rengini verir. Kompakt daha sade, soluk simgeler kullanır ve Mac’te satırları birbirine yaklaştırır. iPhone’da eşleşen simgeler sekme çubuğunda görünür. Her aygıt kendi seçimini hatırlar. Projelerin ilerleme halkası ve sayısı her seçimde görünür.
 
 ## VoiceOver’ı kullanın
 

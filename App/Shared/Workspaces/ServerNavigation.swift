@@ -81,17 +81,46 @@ final class ServerNavigation {
         var destination: SidebarItem { project.map(SidebarItem.project) ?? .inbox }
     }
 
+    /// A request that leads to a server whose sign-in stopped working. The window asks before
+    /// it signs in (``acceptSignIn(_:accounts:)``), and the request goes on afterwards.
+    struct SignInOffer: Identifiable {
+        let request: Request
+        let server: StoredAccount
+        var id: UUID { request.id }
+    }
+
     private(set) var pending: Request?
+    var signInOffer: SignInOffer?
     private var opening: UUID?
     /// Also covers the interval between a menu selection and the session starting the switch.
     var isOpeningServer: Bool { opening != nil }
+    /// The server that is being opened, for "Switching to …".
+    private(set) var openingAccount: StoredAccount.ID?
+    /// What to open once the open server is signed in to.
+    @ObservationIgnored private var resuming: Request?
+    /// Waits for that sign-in to end, one way or the other.
+    @ObservationIgnored private var signIn: Task<Void, Never>?
     private(set) var failureMessage = ServerSwitchProblem.unavailable.message
     var failed = false
 
-    func open(_ request: Request, accounts: AppAccounts) {
+    /// Forgets what this window was about to open: the user chose something else.
+    private func begin() {
         failed = false
         pending = nil
+        signInOffer = nil
+        stopOpening()
+        resuming = nil
+        signIn?.cancel()
+        signIn = nil
+    }
+
+    private func stopOpening() {
         opening = nil
+        openingAccount = nil
+    }
+
+    func open(_ request: Request, accounts: AppAccounts) {
+        begin()
         guard let session = accounts.session else { return reject(request, problem: .unavailable) }
         guard !session.isInTransition, !session.isChangingServer, !session.gate.isRenewingSignIn else {
             return reject(request, problem: .busy)
@@ -99,12 +128,16 @@ final class ServerNavigation {
         guard let target = session.enrolledAccounts.first(where: { RouteOwner.account($0.id) == request.owner }),
             target.account.encryptionEnabled == false
         else { return reject(request) }
-        guard target.status == .active else { return reject(request, problem: .signIn) }
+        guard target.status == .active else {
+            signInOffer = SignInOffer(request: request, server: target)
+            return
+        }
         guard target.id != session.account?.id else {
             pending = request
             return
         }
         opening = request.id
+        openingAccount = target.id
         Task {
             guard opening == request.id else { return }
             do throws(ServerChangeError) {
@@ -117,7 +150,7 @@ final class ServerNavigation {
                 return
             }
             guard opening == request.id else { return }
-            opening = nil
+            stopOpening()
             guard let current = session.account, current.id == target.id,
                 current.account.server == target.account.server, current.account.userID == target.account.userID,
                 current.status == .active, current.account.encryptionEnabled == false,
@@ -131,33 +164,119 @@ final class ServerNavigation {
     }
 
     /// Opens a server itself, without a destination to check: this device knows none of its
-    /// workspaces, or it needs a new sign-in. This window says why it did not open.
+    /// workspaces, or it needs a new sign-in, which starts as soon as it is open. This window
+    /// says why it did not open.
     func switchServer(to id: StoredAccount.ID, accounts: AppAccounts) {
-        failed = false
-        pending = nil
-        opening = nil
-        guard let session = accounts.session, session.enrolledAccounts.contains(where: { $0.id == id }) else {
-            return fail(ServerSwitchProblem.unavailable.message)
-        }
+        begin()
+        guard let session = accounts.session, let target = session.enrolledAccounts.first(where: { $0.id == id })
+        else { return fail(ServerSwitchProblem.unavailable.message) }
+        guard target.status == .active else { return startSignIn(to: id, then: nil, accounts: accounts) }
         guard !session.isInTransition, !session.isChangingServer, !session.gate.isRenewingSignIn else {
             return fail(ServerSwitchProblem.busy.message)
         }
         guard id != session.account?.id else { return }
         let attempt = UUID()
         opening = attempt
+        openingAccount = id
         Task {
             guard opening == attempt else { return }
             do throws(ServerChangeError) {
                 try await session.switchServer(to: id)
-                if opening == attempt { opening = nil }
+                if opening == attempt { stopOpening() }
             } catch {
                 if opening == attempt { fail(ServerSwitchProblem(error).message) }
             }
         }
     }
 
+    // MARK: Signing in on the way
+
+    /// The user answered ``signInOffer`` with Sign In.
+    func acceptSignIn(_ offer: SignInOffer, accounts: AppAccounts) {
+        begin()
+        startSignIn(to: offer.server.id, then: offer.request, accounts: accounts)
+    }
+
+    /// Opens the server unless it is open already, and starts its sign-in. Nobody is signed
+    /// out, and `request` is followed only once that sign-in succeeded.
+    private func startSignIn(to id: StoredAccount.ID, then request: Request?, accounts: AppAccounts) {
+        guard let session = accounts.session, session.enrolledAccounts.contains(where: { $0.id == id }) else {
+            return fail(ServerSwitchProblem.unavailable.message)
+        }
+        let gate = session.gate
+        guard !session.isInTransition, !session.isChangingServer, !gate.isRenewingSignIn, !gate.isSigningInAgain
+        else { return fail(ServerSwitchProblem.busy.message) }
+        let attempt = UUID()
+        opening = attempt
+        openingAccount = id
+        Task {
+            guard opening == attempt else { return }
+            do throws(ServerChangeError) {
+                if session.account?.id != id { try await session.switchServer(to: id) }
+                await session.waitUntilOpened()
+            } catch {
+                if opening == attempt { fail(ServerSwitchProblem(error).message) }
+                return
+            }
+            guard opening == attempt else { return }
+            stopOpening()
+            guard session.account?.id == id else { return fail(ServerSwitchProblem.unavailable.message) }
+            // Another window can have signed in by now, or the server accepted the token again.
+            guard gate.signInAgainReason != nil else {
+                pending = request
+                return
+            }
+            resuming = request
+            // Returns once the token's form is open, or the Cloudflare login has ended.
+            await gate.signInAgain()
+            if let request, resuming == request { resume(request, afterSigningInTo: id, session: session) }
+        }
+    }
+
+    /// Where the sign-in of the open server stands.
+    enum SignInProgress: Equatable {
+        /// The form or the Cloudflare login is open, or a login failed and can be repeated
+        /// where the lists say so.
+        case waiting
+        case signedIn
+        /// The user closed it, or another account is open.
+        case ended
+
+        @MainActor
+        init(of id: StoredAccount.ID, in session: AccountSession) {
+            let gate = session.gate
+            if session.account?.id != id || gate.account == nil {
+                self = .ended
+            } else if gate.signInAgainReason == nil {
+                self = session.account?.status == .active ? .signedIn : .waiting
+            } else if gate.isRenewingSignIn || gate.isSigningInAgain || gate.signInAgainError != nil {
+                self = .waiting
+            } else {
+                self = .ended
+            }
+        }
+    }
+
+    /// Follows `request` once the open server is signed in to. Drops it when the user closes
+    /// the sign-in: going there much later, after a sign-in for another reason, would surprise.
+    private func resume(_ request: Request, afterSigningInTo id: StoredAccount.ID, session: AccountSession) {
+        let states = Observations { @MainActor [weak session] in
+            session.map { SignInProgress(of: id, in: $0) } ?? .ended
+        }
+        signIn = Task { [weak self] in
+            for await state in states {
+                guard !Task.isCancelled, let self else { return }
+                if state == .waiting { continue }
+                if state == .signedIn { pending = request }
+                resuming = nil
+                signIn = nil
+                return
+            }
+        }
+    }
+
     private func fail(_ message: Text) {
-        opening = nil
+        stopOpening()
         pending = nil
         failureMessage = message
         failed = true
@@ -264,6 +383,31 @@ final class ServerNavigation {
 }
 
 extension View {
+    /// Asks before a favorite or another choice on a server whose sign-in stopped working leads
+    /// to that sign-in, at the root of the window that asked.
+    func offersServerSignIn(_ navigation: ServerNavigation, accounts: AppAccounts) -> some View {
+        alert(
+            ServerText.signInQuestion(
+                navigation.signInOffer.map { ServerFavorites.shared.displayName(for: $0.server) } ?? ""),
+            isPresented: Binding(
+                get: { navigation.signInOffer != nil }, set: { if !$0 { navigation.signInOffer = nil } }),
+            presenting: navigation.signInOffer
+        ) { offer in
+            Button {
+                navigation.acceptSignIn(offer, accounts: accounts)
+            } label: {
+                Text("Sign In…", tableName: "Servers")
+            }
+            .keyboardShortcut(.defaultAction)
+            Button(role: .cancel) {
+            } label: {
+                Text("Cancel", tableName: "Servers")
+            }
+        } message: { _ in
+            ServerText.signInReason
+        }
+    }
+
     func followsServerNavigation(_ lists: TaskLists, open: @escaping (ServerNavigation.Request) -> Void) -> some View {
         modifier(FollowServerNavigation(lists: lists, open: open))
     }

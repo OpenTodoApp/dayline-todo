@@ -17,7 +17,7 @@ Le tue attività aperte compaiono anche in Spotlight. Scorri verso il basso nell
 
 ## Se manca qualcosa
 
-- Controlla di aver scelto lo **Spazio di lavoro** giusto.
+- Controlla che siano aperti il server e lo spazio di lavoro giusti. Per sapere dove cambiarli, consulta [Orientati in Dayline](find-your-way.md).
 - Le attività che hai eliminato sono nel **Cestino**.
 - Se il tuo account usa la crittografia end-to-end, sbloccalo prima. La ricerca trova allora anche titoli e note crittografati.
 - Un’attività appena aggiunta su un altro dispositivo compare dopo la sincronizzazione successiva. Consulta [Sincronizzazione e lavoro offline](sync-and-offline.md).

@@ -19,6 +19,8 @@ Copie o token de novo, sem espaços antes ou depois. Se o Dayline disser **Este 
 
 Com o Cloudflare Access, o seu login termina depois de um tempo definido pelo responsável pelo servidor. Escolha **Iniciar Sessão** na mensagem e faça login mais uma vez. As alterações feitas nesse meio-tempo são enviadas depois.
 
+Se você usa vários servidores, um ponto laranja na sua foto de conta ou ao lado do nome no topo da barra lateral pode indicar que outro servidor pede um novo início de sessão. Abra o menu ali e escolha o servidor marcado com **Iniciar Sessão Novamente…**. O Dayline então troca para ele e pede que você inicie sessão.
+
 ## Chaves-senha ou o seu próprio provedor não funcionam
 
 Escolha **Continuar no Navegador**. Funciona com todos os métodos de login do seu servidor. Chaves-senha e Google não funcionam no login dentro do app, então um provedor que inicia sessão com chaves-senha, como o PocketID, precisa do navegador. O Cloudflare pode então pedir no navegador que você confirme o login.

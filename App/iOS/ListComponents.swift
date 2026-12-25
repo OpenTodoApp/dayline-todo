@@ -142,11 +142,13 @@ struct TaskListScaffold<Rows: View, Empty: View>: View {
             UnavailableView(error: error) { await status.retryFailedChanges() }
         case .waitingForSignIn:
             VStack(spacing: 0) {
+                placeLine
                 SignInAgainBanners()
                 WaitingForSignInView()
             }
         case .empty:
             VStack(spacing: 0) {
+                placeLine
                 SignInAgainBanners()
                 ListStatusBanners(status: status)
                 empty()
@@ -156,6 +158,7 @@ struct TaskListScaffold<Rows: View, Empty: View>: View {
                 SelectableTaskList(
                     tasks: taskIDs ?? rowIDs.map { TaskID(rawValue: $0) }, isSelectable: kind == .tasks
                 ) {
+                    AccountPlaceSection()
                     SignInAgainSection()
                     ListStatusSection(status: status)
                     rows()
@@ -185,6 +188,12 @@ struct TaskListScaffold<Rows: View, Empty: View>: View {
                 }
             }
         }
+    }
+
+    /// The open server and workspace, at the accessibility text sizes (``AccountPlaceLine``).
+    private var placeLine: some View {
+        AccountPlaceLine()
+            .padding(.horizontal, Spacing.l)
     }
 
     private func restore(with proxy: ScrollViewProxy) {

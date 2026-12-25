@@ -10,7 +10,7 @@ Na iPhonie Dayline stosuje rozmiar tekstu systemu, aż do największych rozmiar�
 
 ## Wybierz ikony nawigacji
 
-W sekcji **Ustawienia** › **Wygląd** wybierz **Ikony paska bocznego**. Przezroczyste używają Twojego koloru wyróżniającego. Kolor nadaje każdemu miejscu własny kolor. Kompaktowy używa prostszych, stonowanych ikon i zbliża do siebie wiersze na Macu. Na iPhonie pasujące ikony pojawiają się na pasku kart. Każde urządzenie pamięta własny wybór.
+W sekcji **Ustawienia** › **Wygląd** wybierz **Ikony paska bocznego**. Przezroczyste używają Twojego koloru wyróżniającego. Kolor nadaje każdemu miejscu własny kolor. Kompaktowy używa prostszych, stonowanych ikon i zbliża do siebie wiersze na Macu. Na iPhonie pasujące ikony pojawiają się na pasku kart. Każde urządzenie pamięta własny wybór. Projekty zachowują pierścień postępu i liczbę przy każdym wyborze.
 
 ## Używaj VoiceOver
 

@@ -2,84 +2,24 @@ import OpenTodoFeatures
 import OpenTodoModel
 import SwiftUI
 
+/// The other signed-in servers, where the window can't show the open one: at the sign-in and
+/// while an encrypted account is locked. Everywhere else the account menu and the Mac sidebar's
+/// header list them.
+///
 /// The regular account session has one active server. Offline edits stay in the previous
 /// account's store until that account syncs, for example when it is selected again (issue #60).
 struct ServerSwitcher: View {
     @Environment(\.serverAccounts) private var accounts
-    @Environment(\.serverNavigation) private var navigation
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @State private var problem: ServerSwitchProblem?
-    var includesCurrent = true
-    var workspaces: WorkspaceSwitcherModel?
-    var onWorkspaceChange: () -> Void = {}
 
     var body: some View {
         if let accounts, let session = accounts.session,
             session.enrolledAccounts.count > (session.account == nil ? 0 : 1)
         {
             Menu {
-                if let workspaces, let current = session.account, !workspaces.workspaces.isEmpty {
-                    Section {
-                        ForEach(workspaces.workspaces) { workspace in
-                            Button {
-                                if workspaces.choose(workspace.id) { onWorkspaceChange() }
-                            } label: {
-                                if workspaces.scopeID == workspace.id {
-                                    Label {
-                                        workspaceName(workspace, on: current)
-                                    } icon: {
-                                        Image(systemName: "checkmark")
-                                    }
-                                } else {
-                                    workspaceName(workspace, on: current)
-                                }
-                                WorkspaceText.counts(workspaces.pickerCounts(for: workspace.id))
-                            }
-                            .accessibilityAddTraits(workspaces.scopeID == workspace.id ? .isSelected : [])
-                            .accessibilityIdentifier("workspace-\(workspace.id.rawValue)")
-                        }
-                    } header: {
-                        Text(verbatim: ServerFavorites.shared.displayName(for: current))
-                    }
-                }
-                ForEach(session.enrolledAccounts) { server in
-                    let selected = session.account?.id == server.id
-                    let rows = accounts.workspaceDirectory.rows(for: server)
-                    if !selected, server.status == .active, workspaces != nil, let navigation, !rows.isEmpty {
-                        Section {
-                            ForEach(rows) { row in
-                                Button {
-                                    let request = ServerNavigation.Request(
-                                        workspace: row.id, owner: .account(server.id))
-                                    navigation.open(request, accounts: accounts)
-                                } label: {
-                                    workspaceName(row.workspace, on: server)
-                                    WorkspaceText.counts(row.counts)
-                                }
-                                .accessibilityIdentifier("server-workspace-\(server.id.rawValue)-\(row.id.rawValue)")
-                            }
-                        } header: {
-                            let name = ServerFavorites.shared.displayName(for: server)
-                            let detail = String(localized: "Last known counts", table: "Servers")
-                            Text(verbatim: name + " · " + detail)
-                        }
-                    } else if !selected || (workspaces?.workspaces.isEmpty ?? true) {
-                        serverButton(server, selected: selected, session: session)
-                    }
-                }
+                ServerSwitcherMenuItems(workspaces: nil)
             } label: {
                 Label {
-                    if includesCurrent, let current = session.account {
-                        VStack(alignment: .leading) {
-                            Text(verbatim: ServerFavorites.shared.displayName(for: current))
-                            if let workspace = workspaces?.currentWorkspace {
-                                WorkspaceText.name(of: workspace).font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    } else {
-                        Text("Switch Server", tableName: "Servers")
-                    }
+                    Text("Switch Server", tableName: "Servers")
                 } icon: {
                     Image(systemName: "server.rack")
                 }
@@ -87,173 +27,284 @@ struct ServerSwitcher: View {
                 .contentShape(Rectangle())
             }
             .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
-            .accessibilityHint(
-                Text(
-                    "Switching changes all windows. Dayline can also sync your other servers and, with reminders on, show their timed reminders.",
-                    tableName: "Servers")
-            )
+            .accessibilityHint(ServerText.scope)
             .accessibilityIdentifier("server-switcher")
-            .alert(
-                (problem ?? .unavailable).message,
-                isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })
-            ) {}
+        }
+    }
+}
+
+/// What a menu lists to change the workspace or the server: the open server's workspaces, then
+/// the other servers. Each platform puts it into a menu of its own and adds what else belongs
+/// there. A server that does not open says so at the window (``ServerNavigation``).
+///
+/// The other servers' workspaces and counts are what this device last knew of them. A server it
+/// knows nothing about is listed by its name.
+struct ServerSwitcherMenuItems: View {
+    @Environment(\.serverAccounts) private var accounts
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    let workspaces: WorkspaceSwitcherModel?
+    /// What to list; `nil` reads it here, and again with every change.
+    var content: ServerSwitcherContent?
+    /// The screen's text size, where the menu's own is another one. Not from the environment: a
+    /// value set there makes iOS start an open menu over with every update of the screen.
+    var textSize: DynamicTypeSize?
+    var onWorkspaceChange: () -> Void = {}
+
+    /// From this many servers on, each other one takes one row, so the menu stays short.
+    static let groupsServersFrom = 4
+
+    var body: some View {
+        ServerSwitcherRows(
+            content: content ?? ServerSwitcherContent(accounts: accounts, workspaces: workspaces),
+            namesServers: (textSize ?? typeSize).isAccessibilitySize || voiceOver,
+            workspaces: workspaces, onWorkspaceChange: onWorkspaceChange)
+    }
+}
+
+/// What ``ServerSwitcherMenuItems`` lists, as a value.
+struct ServerSwitcherContent: Equatable {
+    typealias Counts = [WorkspaceRef: WorkspaceCounts]
+
+    struct Row: Equatable, Identifiable {
+        let workspace: Workspace
+        var counts: WorkspaceCounts
+        var id: WorkspaceID { workspace.id }
+    }
+
+    struct Server: Equatable, Identifiable {
+        let account: StoredAccount
+        /// Its name on this device.
+        let name: String
+        /// Its workspaces, as last known. Empty where the server itself is the only choice.
+        var rows: [Row]
+        var id: StoredAccount.ID { account.id }
+        var owner: RouteOwner { .account(account.id) }
+    }
+
+    /// The open server, without its workspaces; `nil` without an account.
+    private(set) var open: Server?
+    /// The open server's workspaces, or the only ones there are. Empty without a choice.
+    private(set) var workspaces: [Row] = []
+    /// The workspace the lists show.
+    private(set) var current: WorkspaceID?
+    private(set) var others: [Server] = []
+
+    /// Whether there is another server, or was one before the sign-in.
+    var hasSeveralServers: Bool { serverCount > 1 }
+    var serverCount: Int { others.count + (open == nil ? 0 : 1) }
+
+    /// The open workspaces belong to the account, or to the fixture or demo data without one.
+    private var owner: RouteOwner { open?.owner ?? .fixtures }
+
+    /// Every row's counts.
+    var counts: Counts {
+        var counts = Counts()
+        for row in workspaces { counts[WorkspaceRef(row.id, owner: owner)] = row.counts }
+        for server in others {
+            for row in server.rows { counts[WorkspaceRef(row.id, owner: server.owner)] = row.counts }
+        }
+        return counts
+    }
+
+    /// The same rows with these counts. A row without one keeps its own.
+    func showing(_ counts: Counts) -> Self {
+        func replaced(_ rows: [Row], of owner: RouteOwner) -> [Row] {
+            rows.map { Row(workspace: $0.workspace, counts: counts[WorkspaceRef($0.id, owner: owner)] ?? $0.counts) }
+        }
+        var content = self
+        content.workspaces = replaced(workspaces, of: owner)
+        content.others = others.map { Server(account: $0.account, name: $0.name, rows: replaced($0.rows, of: $0.owner)) }
+        return content
+    }
+}
+
+extension ServerSwitcherContent {
+    /// What there is to choose now.
+    @MainActor
+    init(accounts: AppAccounts?, workspaces model: WorkspaceSwitcherModel?) {
+        self.init()
+        let session = accounts?.session
+        let servers = session?.enrolledAccounts ?? []
+        open = session?.account.map { Self.server($0, rows: []) }
+        others = servers.filter { $0.id != open?.id }.map { account in
+            // Only where the menu names workspaces: the sign-in has none to go to.
+            let rows = model == nil || account.status != .active ? nil : accounts?.workspaceDirectory.rows(for: account)
+            return Self.server(account, rows: (rows ?? []).map { Row(workspace: $0.workspace, counts: $0.counts) })
+        }
+        guard let model, servers.count > 1 || model.isVisible else { return }
+        current = model.scopeID
+        workspaces = model.workspaces.map { Row(workspace: $0, counts: model.pickerCounts(for: $0.id)) }
+    }
+
+    @MainActor
+    private static func server(_ account: StoredAccount, rows: [Row]) -> Server {
+        Server(account: account, name: ServerFavorites.shared.displayName(for: account), rows: rows)
+    }
+}
+
+/// The rows of ``ServerSwitcherMenuItems``.
+private struct ServerSwitcherRows: View {
+    @Environment(\.serverAccounts) private var accounts
+    @Environment(\.serverNavigation) private var navigation
+    let content: ServerSwitcherContent
+    /// A menu section header can scroll out of sight or be skipped when moving by button.
+    let namesServers: Bool
+    let workspaces: WorkspaceSwitcherModel?
+    let onWorkspaceChange: () -> Void
+
+    var body: some View {
+        let open = content.hasSeveralServers ? content.open : nil
+        if !content.workspaces.isEmpty {
+            Section {
+                ForEach(content.workspaces) { row in
+                    openWorkspaceButton(row, on: open)
+                }
+            } header: {
+                if let open {
+                    Text(verbatim: open.name)
+                } else {
+                    Text("Workspaces", tableName: "Servers")
+                }
+            }
+        } else if let open {
+            serverButton(open, selected: true)
+        }
+        if let accounts, let current = content.open?.account, current.status != .active {
+            Button {
+                navigation?.switchServer(to: current.id, accounts: accounts)
+            } label: {
+                Label {
+                    ServerText.signInAgain
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                }
+            }
+            .accessibilityIdentifier("server-sign-in")
+        }
+        if content.serverCount >= ServerSwitcherMenuItems.groupsServersFrom {
+            Section {
+                ForEach(content.others) { server in
+                    compactRow(server)
+                }
+            } header: {
+                Text(verbatim: lastKnown(String(localized: "Other Servers", table: "Servers")))
+            }
+        } else {
+            ForEach(content.others) { server in
+                if server.rows.isEmpty {
+                    serverButton(server, selected: false)
+                } else {
+                    Section {
+                        workspaceButtons(server)
+                    } header: {
+                        Text(verbatim: lastKnown(server.name))
+                    }
+                }
+            }
         }
     }
 
-    /// A menu section header can scroll out of sight or be skipped when moving by button.
-    private func workspaceName(_ workspace: Workspace, on server: StoredAccount) -> Text {
-        guard typeSize.isAccessibilitySize || voiceOver else { return WorkspaceText.name(of: workspace) }
-        let row = WorkspaceText.title(of: workspace, on: ServerFavorites.shared.displayName(for: server))
-        if accounts?.session?.account?.id == server.id { return Text(verbatim: row) }
-        return Text(verbatim: row + " · " + String(localized: "Last known counts", table: "Servers"))
+    /// One of many servers: its only workspace, or a submenu with them.
+    @ViewBuilder private func compactRow(_ server: ServerSwitcherContent.Server) -> some View {
+        if server.rows.isEmpty {
+            serverButton(server, selected: false)
+        } else if server.rows.count == 1, let row = server.rows.first {
+            Button {
+                open(row, on: server)
+            } label: {
+                Text(verbatim: server.name)
+                WorkspaceText.counts(row.counts)
+            }
+            .accessibilityIdentifier("server-workspace-\(server.id.rawValue)-\(row.id.rawValue)")
+        } else {
+            Menu {
+                workspaceButtons(server)
+            } label: {
+                Text(verbatim: server.name)
+            }
+            .accessibilityIdentifier("server-choice-\(server.id.rawValue)")
+        }
     }
 
-    private func serverButton(_ server: StoredAccount, selected: Bool, session: AccountSession) -> some View {
-        Button {
-            Task {
-                do throws(ServerChangeError) {
-                    try await session.switchServer(to: server.id)
-                } catch { problem = ServerSwitchProblem(error) }
+    private func openWorkspaceButton(
+        _ row: ServerSwitcherContent.Row, on server: ServerSwitcherContent.Server?
+    ) -> some View {
+        let selected = content.current == row.id
+        return Button {
+            choose(row.id)
+        } label: {
+            if selected {
+                Label {
+                    name(of: row.workspace, on: server, isOpen: true)
+                } icon: {
+                    Image(systemName: "checkmark")
+                }
+            } else {
+                name(of: row.workspace, on: server, isOpen: true)
             }
+            WorkspaceText.counts(row.counts)
+        }
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("workspace-\(row.id.rawValue)")
+    }
+
+    private func workspaceButtons(_ server: ServerSwitcherContent.Server) -> some View {
+        ForEach(server.rows) { row in
+            Button {
+                open(row, on: server)
+            } label: {
+                name(of: row.workspace, on: server, isOpen: false)
+                WorkspaceText.counts(row.counts)
+            }
+            .accessibilityIdentifier("server-workspace-\(server.id.rawValue)-\(row.id.rawValue)")
+        }
+    }
+
+    /// Nothing happens when these are no longer the open account's workspaces: a menu can be older
+    /// than a switch in another window. The model knows whether the workspace is still there.
+    private func choose(_ workspace: WorkspaceID) {
+        guard let workspaces, accounts.map({ workspaces.switches($0.repository) }) ?? true else { return }
+        if workspaces.choose(workspace) { onWorkspaceChange() }
+    }
+
+    /// ``ServerNavigation`` checks the account now, and the workspace once the server is open.
+    private func open(_ row: ServerSwitcherContent.Row, on server: ServerSwitcherContent.Server) {
+        guard let accounts else { return }
+        navigation?.open(.init(workspace: row.id, owner: server.owner), accounts: accounts)
+    }
+
+    private func name(of workspace: Workspace, on server: ServerSwitcherContent.Server?, isOpen: Bool) -> Text {
+        guard let server, namesServers else { return WorkspaceText.name(of: workspace) }
+        let row = WorkspaceText.title(of: workspace, on: server.name)
+        return Text(verbatim: isOpen ? row : lastKnown(row))
+    }
+
+    private func lastKnown(_ title: String) -> String {
+        title + " · " + String(localized: "Last known counts", table: "Servers")
+    }
+
+    private func serverButton(_ server: ServerSwitcherContent.Server, selected: Bool) -> some View {
+        let needsSignIn = server.account.status != .active
+        return Button {
+            if let accounts { navigation?.switchServer(to: server.id, accounts: accounts) }
         } label: {
             Label {
-                Text(verbatim: ServerFavorites.shared.displayName(for: server))
+                Text(verbatim: server.name)
             } icon: {
-                Image(systemName: selected ? "checkmark" : "server.rack")
+                Image(
+                    systemName: selected
+                        ? "checkmark" : needsSignIn ? "exclamationmark.triangle.fill" : "server.rack")
             }
-            if server.status != .active {
-                Text("Sign In Again", tableName: "Servers")
+            if needsSignIn {
+                ServerText.signInAgain
             } else {
-                Text(verbatim: server.account.server.displayName)
+                Text(verbatim: server.account.account.server.displayName)
             }
         }
         .accessibilityIdentifier("server-choice-\(server.id.rawValue)")
         .disabled(selected)
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-struct ServerSettings: View {
-    @Environment(\.serverAccounts) private var accounts
-    @State private var login: Login?
-    @State private var rename: StoredAccount?
-    @State private var name = ""
-    @State private var failed = false
-
-    private struct Login: Identifiable {
-        let id = UUID()
-        let model: SignInModel
-    }
-
-    var body: some View {
-        if let accounts, let session = accounts.session, let current = session.account {
-            Section {
-                ServerSwitcher()
-                if session.enrolledAccounts.count > 1 {
-                    Button {
-                        name = ServerFavorites.shared.localName(for: current) ?? ""
-                        rename = current
-                    } label: {
-                        Text("Rename Locally…", tableName: "Servers")
-                    }
-                    .alert(
-                        Text("Rename Locally…", tableName: "Servers"),
-                        isPresented: Binding(get: { rename != nil }, set: { if !$0 { rename = nil } }),
-                        presenting: rename
-                    ) { server in
-                        TextField(text: $name) { Text("Server Name", tableName: "Servers") }
-                        Button(role: .cancel) {
-                        } label: {
-                            Text("Cancel", tableName: "SignIn")
-                        }
-                        Button {
-                            if session.account?.id == server.id { ServerFavorites.shared.rename(server, to: name) }
-                        } label: {
-                            Text("Save", tableName: "Servers")
-                        }
-                    }
-                }
-                // A Section can install a presenter on every row in the Form, which
-                // closes Settings when several rows try to show the same sign-in.
-                // Keep its single presenter alive while the account is changing.
-                if session.canAddServer || login != nil || failed {
-                    Button {
-                        let model = session.makeServerSignInModel { result in
-                            login = nil
-                            if case .failure = result { failed = true }
-                        }
-                        login = Login(model: model)
-                    } label: {
-                        Label {
-                            Text("Add Server…", tableName: "Servers")
-                        } icon: {
-                            Image(systemName: "plus")
-                        }
-                    }
-                    .accessibilityIdentifier("settings-add-server")
-                    .sheet(item: $login) { flow in
-                        SignInFlowView(
-                            model: flow.model,
-                            onCancel: {
-                                accounts.accessLogin?.finish(.cancelled)
-                                accounts.browserLogin?.cancel()
-                                login = nil
-                            }
-                        )
-                        .environment(session.gate)
-                        .environment(accounts.browserLogin)
-                        .accessLoginSheet(accounts.accessLogin)
-                    }
-                    .alert(
-                        Text("Couldn’t add this server. Check your drafts and server address.", tableName: "Servers"),
-                        isPresented: $failed
-                    ) {}
-                }
-            } header: {
-                Text("Servers", tableName: "Servers")
-            } footer: {
-                Text(
-                    "Switching changes all windows. Dayline can also sync your other servers and, with reminders on, show their timed reminders.",
-                    tableName: "Servers")
-            }
-            .disabled(session.isInTransition || session.isChangingServer || session.gate.isRenewingSignIn)
-        }
-    }
-}
-
-struct ServerSidebar: View {
-    let workspaces: WorkspaceSwitcherModel
-    @Binding var combinedLists: Bool
-    var onWorkspaceChange: () -> Void = {}
-    #if os(iOS)
-    /// Updates of the list leave the switcher's open menu alone (``SteadyMenuRow``).
-    var keepsOpenMenu = false
-    #endif
-
-    @Environment(\.serverAccounts) private var accounts
-    @Environment(\.serverNavigation) private var navigation
-
-    var body: some View {
-        if let accounts, let session = accounts.session, session.enrolledAccounts.count > 1 {
-            switcher.selectionDisabled()
-            CombinedListsButton(presentation: $combinedLists).selectionDisabled()
-            ServerFavoritesSection(accounts: session.enrolledAccounts) { ref, workspace in
-                navigation?.open(.init(project: ref, workspace: workspace), accounts: accounts)
-            }
-            SidebarEditButton(accounts: session.enrolledAccounts).selectionDisabled()
-        } else if workspaces.isVisible {
-            WorkspaceSwitcher(model: workspaces, onChange: onWorkspaceChange).selectionDisabled()
-        }
-    }
-
-    @ViewBuilder
-    private var switcher: some View {
-        let switcher = ServerSwitcher(workspaces: workspaces, onWorkspaceChange: onWorkspaceChange)
-        #if os(iOS)
-        if keepsOpenMenu { SteadyMenuRow { switcher } } else { switcher }
-        #else
-        switcher
-        #endif
     }
 }
 

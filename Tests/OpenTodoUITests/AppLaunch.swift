@@ -91,69 +91,9 @@ extension XCUIApplication {
         app.launchArguments = AppLaunchArguments.make(
             defaults: defaultPairs, flags: flags, resetsNavigation: resetsNavigation,
             keepsTransientUI: keepsTransientUI)
-        app.launchRetryingBackgroundAssertion()
+        // A failed launch can end the test even with continueAfterFailure enabled. Marking it
+        // expected can report success before the first assertion runs (issue #302).
+        app.launch()
         return app
     }
-
-    /// Launches the app, and launches it once more if XCTest fails the first launch with
-    /// ``LaunchRetry/backgroundAssertionFailure`` (issue #302).
-    ///
-    /// On Xcode Cloud, the first UI test of a run (`AccessibilityAuditTests`, right after the
-    /// app-hosted unit tests on the same simulator) failed in `launch()` with "Failed to get
-    /// background assertion for target app with pid …": the simulator had started the app,
-    /// but XCTest couldn't take the process assertion that keeps it running while the test
-    /// drives it. That is the simulator being busy, not the app, so this one failure, and
-    /// only in `launch()`, is recorded as an expected failure (the result bundle and the log
-    /// keep it, with its reason) and the app is launched a second time, as its own activity.
-    /// Any other launch failure, and the same failure on the second launch, fails the test as
-    /// before.
-    ///
-    /// While the first launch runs, the test's `continueAfterFailure` is `true`, so the
-    /// failure can't end the test before the second launch; the test's own value is restored
-    /// right after. The running test comes from ``UITestObserver``, the bundle's principal
-    /// class; without it the app is launched once, with no retry.
-    @MainActor
-    private func launchRetryingBackgroundAssertion() {
-        guard let test = UITestObserver.current else {
-            launch()
-            return
-        }
-        let failedOnce = LaunchFailureFlag()
-        let options = XCTExpectedFailure.Options()
-        options.isStrict = false
-        options.issueMatcher = { issue in
-            guard issue.compactDescription.contains(LaunchRetry.backgroundAssertionFailure) else { return false }
-            failedOnce.isSet = true
-            return true
-        }
-        let continuesAfterFailure = test.continueAfterFailure
-        test.continueAfterFailure = true
-        XCTExpectFailure(
-            "The simulator couldn't hold the app's process at launch (issue #302); it is launched once more",
-            options: options
-        ) {
-            launch()
-        }
-        test.continueAfterFailure = continuesAfterFailure
-        guard failedOnce.isSet else { return }
-        let note = "Launch failed with \"\(LaunchRetry.backgroundAssertionFailure)\"; launching once more (issue #302)"
-        print("OpenTodoUITests: \(test.name): \(note)")
-        XCTContext.runActivity(named: note) { _ in
-            launch()
-        }
-    }
-}
-
-/// The one launch failure ``XCUIApplication/launchRetryingBackgroundAssertion()`` retries.
-enum LaunchRetry {
-    /// The start of the failure XCTest records when it can't hold the launched app's
-    /// process: "Failed to get background assertion for target app with pid …".
-    static let backgroundAssertionFailure = "Failed to get background assertion for target app"
-}
-
-/// Set by the issue matcher of ``XCUIApplication/launchRetryingBackgroundAssertion()``
-/// when the first launch failed with ``LaunchRetry/backgroundAssertionFailure``. Read and
-/// written on the main thread only.
-private final class LaunchFailureFlag: @unchecked Sendable {
-    var isSet = false
 }

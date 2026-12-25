@@ -1,4 +1,4 @@
-<!-- keywords: pasta, subprojeto, arquivar, cor, progresso, aninhado, reordenar, lista, projeto -->
+<!-- keywords: pasta, subprojeto, arquivar, cor, progresso, aninhado, reordenar, lista, projeto, favoritos, fixar, grupo, anel -->
 
 # Projetos e subprojetos
 
@@ -21,7 +21,7 @@ Digite `#` e o nome do projeto na Adição Rápida, arraste uma tarefa para o pr
 
 ## O que o anel e o número significam
 
-O anel ao lado de um projeto se preenche conforme as tarefas são concluídas. O número conta as tarefas abertas do próprio projeto, sem os subprojetos.
+O anel ao lado de um projeto se preenche conforme as tarefas são concluídas. O número conta as tarefas abertas do próprio projeto, sem os subprojetos. Você vê os dois na barra lateral do iPad e do Mac e em **Projetos** no iPhone, seja qual for a sua escolha em **Ícones da barra lateral**.
 
 ## Veja o progresso dos projetos
 
@@ -31,7 +31,9 @@ A porcentagem mostra quantas tarefas do projeto estão concluídas. Um traço si
 
 ## Fixe projetos de vários servidores
 
-Se você adicionou mais de um servidor, abra o menu de um projeto e escolha “Adicionar aos Favoritos”. Os projetos fixados de todos os seus servidores aparecem juntos. Escolha um para trocar para o servidor dele e abri-lo. Os favoritos ficam neste dispositivo.
+Se você adicionou mais de um servidor, abra o menu de um projeto e escolha **Adicionar aos Favoritos**. Os projetos fixados de todos os seus servidores aparecem então em **Favoritos**: na barra lateral ou, no iPhone, no topo de **Projetos**. Escolha um para trocar para o servidor dele e abri-lo. Se ele for de outro servidor ou espaço de trabalho, esse nome aparece abaixo. Os favoritos não têm anel nem número e ficam neste dispositivo.
+
+No menu de um favorito, **Mover para Cima**, **Mover para Baixo** e **Mover para Grupo** mudam a posição dele. Veja onde gerenciar grupos e ocultar os favoritos de um servidor em [Encontrar o seu caminho](find-your-way.md).
 
 Você só pode fixar projetos de contas que o Dayline confirmou que não usam criptografia de ponta a ponta. Se uma conta é criptografada, ou se o Dayline ainda não sabe, os projetos dela não podem ser fixados.
 

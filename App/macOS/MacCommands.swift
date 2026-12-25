@@ -79,6 +79,8 @@ enum MacWindowCommand: Hashable {
     case newProject
     /// File › Labels…: the labels sheet (issue #320).
     case manageLabels
+    /// File › Add Server…: the sign-in to a further server.
+    case addServer
     /// Edit › Find….
     case focusSearch
     /// Edit › Command Palette….
@@ -91,6 +93,8 @@ enum MacWindowCommand: Hashable {
     case print
     /// View › Show Inspector or Hide Inspector.
     case toggleInspector
+    /// View › Customize Sidebar…, also while the sidebar is hidden and with one account.
+    case customizeSidebar
     /// Task › Retry Sync.
     case retrySync
     /// The Task menu, on the selection.
@@ -99,6 +103,8 @@ enum MacWindowCommand: Hashable {
     case project(MacProjectCommand)
     /// View › Switch Server, Combined Lists and Favorites, with several servers (issue #57).
     case server(MacServerCommand)
+    /// View › Workspaces, with one server that has several (issue #57).
+    case openWorkspace(WorkspaceID, owner: RouteOwner)
 }
 
 /// The Task menu's commands on the selected tasks (``MacSelectionCommands``).
@@ -135,6 +141,10 @@ struct MacWindowMenu: Equatable {
     var offersNewTask = false
     /// File › New Task with Ramble…, only while Ramble is available.
     var offersRamble = false
+    /// File › Add Server…: not on the demo data, and not while the account list can't be changed.
+    var offersAddServer = false
+    /// View › Customize Sidebar…: an account is signed in.
+    var offersSidebarEditor = false
     /// Quick Add or one of the window's sheets is in front of the list: the commands on the
     /// window's content are dimmed (audit F-12).
     var isCovered = false
@@ -154,12 +164,17 @@ struct MacWindowMenu: Equatable {
     var canRetrySync = false
     /// The signed-in servers; `nil` (no items at all) with fewer than two.
     var servers: MacServerMenu?
+    /// The workspaces of the only server; `nil` (no item at all) with fewer than two, and with
+    /// several servers.
+    var workspaces: MacWorkspaceMenu?
 
     /// Whether `command` can run now.
     func allows(_ command: MacWindowCommand) -> Bool {
         switch command {
         case .newTask: offersNewTask && !isCovered
         case .newTaskWithRamble: offersRamble && !isCovered
+        case .addServer: offersAddServer && !isCovered
+        case .customizeSidebar: offersSidebarEditor && !isCovered
         case .newProject, .manageLabels, .focusSearch, .commandPalette, .show: !isCovered
         case .toggleShowsCompleted: showsCompleted != nil && !isCovered
         case .toggleInspector: offersInspector && !isCovered
@@ -168,6 +183,7 @@ struct MacWindowMenu: Equatable {
         case let .task(command): selection?.allows(command) ?? false
         case let .project(command): project?.allows(command) ?? false
         case let .server(command): !isCovered && servers?.allows(command) == true
+        case let .openWorkspace(id, owner): !isCovered && workspaces?.allows(id, of: owner) == true
         }
     }
 }
@@ -441,7 +457,8 @@ extension FocusedValues {
 /// - File: New Task ⌘N (Quick Entry when no task window is in front), New Task with Ramble… ⌥⌘N
 ///   (only while Ramble is available), New Window ⇧⌘N, Quick Entry (the floating
 ///   panel, ``QuickEntryController``) and Show Quick Entry in Menu Bar (off by default).
-///   New Project… and Labels… (issue #320) add a project and open the labels sheet.
+///   New Project… and Labels… (issue #320) add a project and open the labels sheet, and Add
+///   Server… signs in to a further server.
 ///   Page Setup… ⇧⌘P and Print… ⌘P print the window's list (``MacListPrinter``, audit F-20).
 /// - Edit: Undo ⌘Z and Redo ⇧⌘Z name the action ("Undo Complete"): every command is
 ///   registered with the window's `UndoManager` (``MacUndoRegistrar``), and the two
@@ -452,9 +469,10 @@ extension FocusedValues {
 ///   search field, and Command Palette… ⌘K opens ``MacCommandPalette``. The system's
 ///   Copy ⌘C and Delete act on the selected tasks while the list has the keyboard.
 /// - View: Inbox ⌘1, Today ⌘2, Upcoming ⌘3, Completed ⌘4, with several servers Switch
-///   Server, Combined Lists and Favorites (``MacServerMenuItems``), Show Completed ⇧⌘H (the
+///   Server, Combined Lists and Favorites (``MacServerMenuItems``), with several workspaces on
+///   the only server Workspaces (``MacWorkspaceMenuItems``), Show Completed ⇧⌘H (the
 ///   selected project's completed tasks, #168; dimmed without a project), Show/Hide
-///   Inspector ⌥⌘I, and the system's sidebar toggle.
+///   Inspector ⌥⌘I, the system's sidebar toggle and Customize Sidebar… (``SidebarEditor``).
 /// - Task: Complete ⌘↩ (or Mark as Not Done), Skip (a repeating task's current
 ///   occurrence, issue #221; also in the context menu), When… ⌘S (the When popover, WP-37b),
 ///   Schedule, Move to Project… ⇧⌘M (a sheet that works with the keyboard only),
@@ -536,6 +554,13 @@ struct MacCommands: Commands {
             }
             .disabled(!allows(.manageLabels))
 
+            Button {
+                window?.run(.addServer)
+            } label: {
+                ServerText.addServer
+            }
+            .disabled(!allows(.addServer))
+
             Divider()
 
             Button {
@@ -600,9 +625,14 @@ struct MacCommands: Commands {
 
             Divider()
 
-            // The top of the sidebar with several servers (issues #57 and #61).
+            // The top of the sidebar with several servers (issues #57 and #61), or with several
+            // workspaces on the only one.
             if let window, let servers = window.menu.servers {
                 MacServerMenuItems(menu: servers, window: window)
+
+                Divider()
+            } else if let window, let workspaces = window.menu.workspaces {
+                MacWorkspaceMenuItems(menu: workspaces, window: window)
 
                 Divider()
             }
@@ -637,6 +667,14 @@ struct MacCommands: Commands {
             .disabled(!allows(.toggleInspector))
 
             Divider()
+        }
+
+        // Next to the system's Show Sidebar, so that a hidden sidebar can be changed too.
+        CommandGroup(after: .sidebar) {
+            Button(ServerFavoritesText.customizeSidebarAction) {
+                window?.run(.customizeSidebar)
+            }
+            .disabled(!allows(.customizeSidebar))
         }
 
         CommandMenu(Text("Task", tableName: "Mac")) {

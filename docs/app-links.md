@@ -46,7 +46,7 @@ The Watch app shows none of these.
 
 - `AppLink`, `AppLinkEntry`, `AppLinkSettings` (OpenTodoModel): grammar, list, decision, stored values. No other part judges an address.
 - `Repository.appLinks()`, `currentAppLinks()`, `changeAppLinks(_:)`: the list with this device's choices. A change to both is one transaction.
-- `AppLinksModel` (OpenTodoFeatures): decides on the stored list when a link is activated and again when **Open** is chosen, so an app taken off the list elsewhere does not open from a screen that has not caught up.
+- `AppLinksModel` (OpenTodoFeatures): decides on the stored list when a link is activated and again when **Open** is chosen, so an app taken off the list elsewhere does not open from a screen that has not caught up. In Settings a change shows at once. A list that was read before the change and arrives after it is not shown; the model reads the list again when the change is stored.
 - `AppLinkActions` (OpenTodoDesignSystem): the environment value that notes, comments and the origin use. Without it, app links are text.
 - `View.opensAppLinks(_:)` (App/Shared/AppLinks): sets that value on a task's detail and shows the confirmation.
 

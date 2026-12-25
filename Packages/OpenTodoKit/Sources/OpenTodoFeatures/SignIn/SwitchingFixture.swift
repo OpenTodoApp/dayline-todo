@@ -27,6 +27,14 @@ public enum SwitchingFixture {
     /// Posted once Alpha's repository takes no more tasks for Launch.
     nonisolated static let launchRevokedNotification = "dayline.fixture.alpha-launch-revoked"
 
+    /// With `--growing-alpha-inbox`, a UI test posts this Darwin notification when Alpha's Inbox is
+    /// to get one more task, as from a sync, so its counts change whatever is on screen.
+    /// ``taskAddedNotification`` answers. The test repeats the names.
+    nonisolated static let addTaskNotification = "dayline.fixture.add-alpha-task"
+    /// Posted once Alpha's repository has the task.
+    nonisolated static let taskAddedNotification = "dayline.fixture.alpha-task-added"
+    private static var growing: FixtureRepository?
+
     /// With `--hold-alpha-save`, Alpha's first new task is held before it is stored, so a UI test
     /// can switch servers during the save. This Darwin notification says that it is held. The test
     /// then posts ``storeHeldSaveNotification`` or ``failHeldSaveNotification``, and
@@ -171,6 +179,10 @@ public enum SwitchingFixture {
             revocable = repositories[AccountID(rawValue: "switch-qa-Alpha")]
             observeLaunchRevocation()
         }
+        if ProcessInfo.processInfo.arguments.contains("--growing-alpha-inbox") {
+            growing = repositories[AccountID(rawValue: "switch-qa-Alpha")]
+            observeGrowth()
+        }
         if holdsSave, let alpha = repositories[AccountID(rawValue: "switch-qa-Alpha")] {
             holdFirstSave(of: alpha)
         }
@@ -200,6 +212,51 @@ public enum SwitchingFixture {
         return session
     }
 
+    /// One of the servers of ``session(of:signIn:)``. Its account ID is its name.
+    public struct Server {
+        let name: String
+        let status: AccountStatus
+        let repository: FixtureRepository
+
+        public init(_ name: String, status: AccountStatus = .active, repository: FixtureRepository) {
+            self.name = name
+            self.status = status
+            self.repository = repository
+        }
+    }
+
+    /// A session with exactly these servers, the first one open, for the app's own tests and
+    /// previews. Every sign-in confirms the user the servers already have.
+    public static func session(of servers: [Server], signIn: FakeSignInService? = nil) throws -> AccountSession {
+        let credentials = InMemoryCredentialStore()
+        let accounts = try servers.map { server in
+            let id = AccountID(rawValue: server.name)
+            try credentials.setCredential(StoredCredential(value: "fixture"), .openTodoToken, for: id)
+            return StoredAccount(
+                id: id,
+                account: SignedInAccount(
+                    server: try ServerAddress(parsing: server.name.lowercased() + ".example.test"),
+                    connectionMode: .tunnelOnly, accountName: server.name, userID: "user", encryptionEnabled: false),
+                status: server.status, signedInAt: Date(timeIntervalSince1970: 0))
+        }
+        let manager = AccountManager(
+            registry: InMemoryAccountRegistry(
+                AccountList(accounts: accounts, currentID: accounts.first?.id, format: .multiple)),
+            credentials: credentials, presenter: nil, transport: Offline(), dataDirectory: nil,
+            allowsMultipleAccounts: true)
+        let repositories = Dictionary(uniqueKeysWithValues: zip(accounts.map(\.id), servers.map(\.repository)))
+        let token = TokenInfo(scope: .full, accountName: nil, userID: "user", encryptionEnabled: false)
+        let session = AccountSession(
+            manager: manager, signInService: signIn ?? FakeSignInService(.init(tokenValidation: [.success(token)])),
+            transport: PausableTransport(Offline())
+        ) { account, _, _ in
+            guard let repository = repositories[account.id] else { throw AccountStorageError.registry }
+            return OpenedRepository(repository: repository)
+        }
+        session.combinedFixtures = repositories
+        return session
+    }
+
     /// Never removed: the fixture lives as long as the app.
     private static func observeRevocation() {
         CFNotificationCenterAddObserver(
@@ -217,6 +274,20 @@ public enum SwitchingFixture {
         guard let repository = revocable else { return }
         await repository.simulatePurge(of: "team-inbox")
         await repository.setWorkspaces([Workspace(id: "default", name: "Personal", isDefault: true)])
+    }
+
+    /// Never removed, like ``observeRevocation()``.
+    private static func observeGrowth() {
+        CFNotificationCenterAddObserver(
+            CFNotificationCenterGetDarwinNotifyCenter(), nil,
+            { _, _, _, _, _ in
+                Task { @MainActor in
+                    guard let repository = SwitchingFixture.growing else { return }
+                    _ = try? await repository.create(TaskDraft(title: "Return book"))
+                    SwitchingFixture.post(SwitchingFixture.taskAddedNotification)
+                }
+            },
+            addTaskNotification as CFString, nil, .deliverImmediately)
     }
 
     /// Never removed, like ``observeRevocation()``.

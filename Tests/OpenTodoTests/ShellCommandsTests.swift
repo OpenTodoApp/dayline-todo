@@ -136,6 +136,25 @@ struct ShellCommandsTests {
         #expect(shell.navigation.openTask == nil)
     }
 
+    @Test("Combined Lists and Customize Sidebar need an account, and Combined Lists a second one")
+    func serverCommandsWithoutAnAccount() {
+        let shell = Shell()
+        let sheets = ShellSheets()
+        let lists = TaskLists(repository: FixtureRepository())
+        let servers = WindowServers(
+            accounts: .make(.fixtures), navigation: ServerNavigation(), workspaces: lists.workspaces)
+        shell.commands.attach(
+            navigation: Binding { shell.navigation } set: { shell.navigation = $0 }, openWindow: nil,
+            sheets: sheets, servers: servers)
+        shell.commands.update(ShellCommands.Shown(isActive: true, isRegular: true, newTaskContext: .inbox))
+        #expect(shell.commands.canPerform(.find))
+        for command in [PadWindowCommand.combinedLists, .customizeSidebar] {
+            #expect(!shell.commands.canPerform(command))
+            shell.commands.perform(command)
+        }
+        #expect(!sheets.isPresenting)
+    }
+
     @Test("A task's own window has the Task menu and none of the lists' commands")
     func taskWindow() {
         let commands = TaskWindowCommands(
@@ -146,6 +165,9 @@ struct ShellCommandsTests {
         #expect(!commands.canPerform(.find))
         #expect(!commands.canPerform(.closeTask))
         #expect(!commands.canPerform(.openInWindow))
+        #expect(!commands.canPerform(.combinedLists))
+        #expect(!commands.canPerform(.customizeSidebar))
+        #expect(commands.servers == nil)
     }
 }
 #endif

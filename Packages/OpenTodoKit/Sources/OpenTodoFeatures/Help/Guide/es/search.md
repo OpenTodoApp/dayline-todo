@@ -17,7 +17,7 @@ Tus tareas abiertas también aparecen en Spotlight. Desliza hacia abajo en la pa
 
 ## Si falta algo
 
-- Comprueba que está elegido el **Espacio de trabajo** correcto.
+- Comprueba que están abiertos el servidor y el espacio de trabajo correctos. Consulta [Oriéntate en Dayline](find-your-way.md) para saber dónde cambiar.
 - Las tareas que eliminaste están en la **Papelera**.
 - Si tu cuenta usa cifrado de extremo a extremo, desbloquéala primero. Así, la búsqueda también encuentra títulos y notas cifrados.
 - Una tarea que acabas de añadir en otro dispositivo aparece tras la siguiente sincronización. Consulta [Sincronización y trabajo sin conexión](sync-and-offline.md).

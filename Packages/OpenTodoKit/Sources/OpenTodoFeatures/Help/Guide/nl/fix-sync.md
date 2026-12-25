@@ -63,7 +63,7 @@ Het bericht noemt de projecten niet. Heb je ze nog nodig, vraag dan de eigenaar 
 ## Een taak ontbreekt op één apparaat
 
 - Synchroniseer beide apparaten, eerst het apparaat waarop je de wijziging hebt gemaakt.
-- Controleer of beide hetzelfde account en dezelfde **Werkruimte** gebruiken.
+- Controleer of beide hetzelfde account gebruiken en dezelfde werkruimte open hebben.
 - Kijk in **Voltooid** en in de **Prullenmand**.
 
 ## Wijzigingen komen laat binnen

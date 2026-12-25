@@ -63,7 +63,7 @@ A mensagem não diz quais são os projetos. Se ainda precisar deles, peça acess
 ## Uma tarefa falta em um dispositivo
 
 - Sincronize os dois dispositivos, primeiro aquele em que você fez a alteração.
-- Verifique se os dois usam a mesma conta e o mesmo **Espaço de trabalho**.
+- Verifique se os dois usam a mesma conta e estão com o mesmo espaço de trabalho aberto.
 - Procure em **Concluídas** e na **Lixeira**.
 
 ## As alterações chegam atrasadas

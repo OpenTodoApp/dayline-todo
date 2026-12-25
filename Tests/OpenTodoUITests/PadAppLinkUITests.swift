@@ -39,21 +39,7 @@ final class PadAppLinkUITests: XCTestCase {
         guard ready(notes, "The inspector shows the empty notes", in: app) else { return }
         // Both iPads lost the middle of a single typeText while the inspector resized.
         // Insert the link as one edit and verify it before testing the consent sheet.
-        UIPasteboard.general.string = SampleAppLink.note
-        notes.tap()
-        let focused = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: notes)
-        XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "Notes has the keyboard")
-        let paste = app.descendants(matching: .any).matching(
-            NSPredicate(
-                format: "label == 'Paste' AND (elementType == %d OR elementType == %d)",
-                XCUIElement.ElementType.menuItem.rawValue, XCUIElement.ElementType.button.rawValue)
-        ).firstMatch
-        notes.tap()
-        if !paste.waitForExistence(timeout: 3) { notes.press(forDuration: 1) }
-        guard ready(paste, "Notes offers Paste", in: app) else { return }
-        paste.tap()
-        waitForValue(SampleAppLink.note, of: notes, "The entire note was inserted")
+        guard paste(SampleAppLink.note, into: notes, "Notes", in: app) else { return }
         element("task-title-field", in: app).tap()
 
         optOutThenCancel(in: app)
@@ -93,15 +79,51 @@ final class PadAppLinkUITests: XCTestCase {
     }
 
     /// Adds the made-up app in Settings › Privacy and leaves the page open.
+    ///
+    /// The Add button adds it, not Return: Return puts the keyboard away while the sheet
+    /// stays, and UIKit animates the sheet for that even with animations off. QuartzCore
+    /// (iOS 27.2) then reports the start of these animations from two threads within
+    /// microseconds. Now and then both report the same one, UIKit counts an animation that
+    /// never ends, and every later wait for the app to idle takes its full 60 s. After Add the
+    /// keyboard stays and goes with the sheet, without these animations. `SettingsTests`
+    /// covers Return in this field on iPhone.
     @MainActor
     private func allowSampleApp(in app: XCUIApplication) {
         let field = app.textFields["settings-app-links-field"].firstMatch
         openPrivacy(scrollingTo: field, in: app)
-        field.tap()
-        field.typeText(SampleAppLink.scheme + "\n")
+        guard paste(SampleAppLink.scheme, into: field, "The field for an app's scheme", in: app) else { return }
+        let add = app.buttons["settings-app-links-add"].firstMatch
+        guard ready(add, "The app can be added", in: app) else { return }
+        add.tap()
         XCTAssertTrue(
             element("settings-app-link-\(SampleAppLink.scheme)", in: app).waitForPresence(timeout: 5),
             "The app is on the list")
+    }
+
+    /// Inserts `text` into the empty `field` as one edit, with Paste, and checks that it
+    /// arrived whole.
+    /// - Returns: Whether the field holds `text`.
+    @MainActor
+    private func paste(
+        _ text: String, into field: XCUIElement, _ name: String, in app: XCUIApplication,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        UIPasteboard.general.string = text
+        field.tap()
+        let focused = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [focused], timeout: 5), .completed, "\(name) has the keyboard", file: file, line: line)
+        let paste = app.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "label == 'Paste' AND (elementType == %d OR elementType == %d)",
+                XCUIElement.ElementType.menuItem.rawValue, XCUIElement.ElementType.button.rawValue)
+        ).firstMatch
+        field.tap()
+        if !paste.waitForExistence(timeout: 3) { field.press(forDuration: 1) }
+        guard ready(paste, "\(name) offers Paste", in: app, file: file, line: line) else { return false }
+        paste.tap()
+        return waitForValue(text, of: field, "\(name) holds the whole text", file: file, line: line)
     }
 
     /// Opens Settings › Privacy and scrolls until `target` can be used: the sheet builds its

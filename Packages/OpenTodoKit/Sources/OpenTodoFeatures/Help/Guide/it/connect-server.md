@@ -1,4 +1,4 @@
-<!-- keywords: accesso, accedere, login, token api, cloudflare, url, indirizzo, account, http, https, token di servizio, esci, oidc, passkey, provider di identità, pocketid, keycloak, authentik -->
+<!-- keywords: accesso, accedere, login, token api, cloudflare, url, indirizzo, account, http, https, token di servizio, esci, oidc, passkey, provider di identità, pocketid, keycloak, authentik, cambiare server, aggiungere server, elenchi combinati -->
 
 # Collega il tuo server
 
@@ -29,22 +29,24 @@ Dayline rileva la protezione e ti chiede come superarla. **Continua nel browser*
 
 ## Usa più server
 
-In **Impostazioni** › **Account e server**, scegli “Aggiungi server” e accedi allo stesso modo. Il cambio di server vale per tutte le finestre. Le modifiche non sincronizzate continuano ad appartenere al loro server. Restano su questo dispositivo finché Dayline non sincronizza quel server, per esempio quando lo selezioni di nuovo.
+Su iPhone e iPad, apri **Impostazioni** › **Account e server** e scegli **Aggiungi server…**. Su Mac, scegli *File* › **Aggiungi server…**. Poi accedi allo stesso modo. Dayline apre subito il nuovo server.
+
+Per cambiare server, usa il menu con i tuoi server. Per sapere dove si trova, consulta [Orientati in Dayline](find-your-way.md). Il cambio di server vale per tutte le finestre. Le modifiche non sincronizzate continuano ad appartenere al loro server. Restano su questo dispositivo finché Dayline non sincronizza quel server, per esempio quando lo selezioni di nuovo.
 
 I promemoria a un orario possono arrivare da tutti i tuoi server, qualunque sia quello selezionato. Se **Promemoria** è attivo e le notifiche sono consentite, Dayline sincronizza anche gli altri server quando lo apri e quando il sistema gli permette di aggiornarsi in background, ma non di continuo. Vale solo per gli account senza crittografia con l’accesso ancora attivo. Per saperne di più, consulta [Ricevi promemoria](reminders.md).
 
-Puoi dare a ogni server un nome a tua scelta. Questi nomi restano su questo dispositivo e non cambiano nulla sul server.
+Nel menu con i tuoi server, **Gestisci server…** apre **Impostazioni** › **Account e server**, dove li trovi tutti. Lì puoi accedere di nuovo o dare a un server un nome a tua scelta. Questi nomi restano su questo dispositivo e non cambiano nulla sul server.
 
-In “Elenchi combinati” vedi insieme le attività di più server. Si apre dalla barra laterale, oppure da “Progetti” quando Dayline mostra i pannelli. Servono almeno due server e l’account selezionato non deve usare la crittografia. Gli account crittografati non compaiono mai. Se un server richiede un nuovo accesso, le sue attività restano nascoste finché non lo selezioni e accedi di nuovo.
+In **Elenchi combinati** vedi insieme le attività di più server. Su iPhone e iPad si apre dallo stesso menu, su Mac sotto **Preferiti** nella barra laterale o dal menu *Vista*. Servono almeno due server e l’account selezionato non deve usare la crittografia. Gli account crittografati non compaiono mai. Se un server richiede un nuovo accesso, le sue attività restano nascoste finché non lo selezioni e accedi di nuovo.
 
 Scegli un elenco, come “In arrivo” o “In programma”, oppure cerca un’attività. “Nuova vista” salva una selezione di spazi di lavoro con un nome a tua scelta. Finché quella vista è selezionata, gli elenchi e la ricerca comprendono solo quegli spazi di lavoro. Le viste restano su questo dispositivo.
 
 I server non selezionati sono indicati come “Copia locale” con l’ora dell’ultima sincronizzazione. “Aggiorna” rilegge queste copie, ma non contatta i server. Se apri un’attività di un altro server, tutte le finestre passano a quel server, che a quel punto si sincronizza.
 
-Per aggiungere un’attività, scegli “Nuova attività” e poi un server e uno spazio di lavoro. Se hai impostato una destinazione predefinita o è visibile un solo spazio di lavoro, l’aggiunta rapida si apre direttamente lì. Anche l’aggiunta su un altro server cambia tutte le finestre. Prima di scrivere, controlla il server e lo spazio di lavoro in alto. Puoi cambiarli solo finché l’aggiunta rapida è vuota.
+Per aggiungere un’attività, scegli “Nuova attività” e poi un server e uno spazio di lavoro. Se hai impostato **Predefinito per le nuove attività** in **Impostazioni** › **Aggiunta rapida** o è visibile un solo spazio di lavoro, l’aggiunta rapida si apre direttamente lì. Anche l’aggiunta su un altro server cambia tutte le finestre. Prima di scrivere, controlla il server e lo spazio di lavoro in alto. Puoi cambiarli solo finché l’aggiunta rapida è vuota.
 
 ## Esci
 
-Per rimuovere un account, seleziona il suo server e lascia sincronizzare le modifiche in attesa. Poi scegli **Esci…** in **Impostazioni** › **Account e server**. Vengono rimossi solo questo account e la sua copia su questo dispositivo. Le tue attività restano sul server e gli altri server restano collegati. Se alcune modifiche non sono ancora state inviate, Dayline ti avvisa prima.
+Per rimuovere un account, passa al suo server e lascia sincronizzare le modifiche in attesa. Poi scegli **Esci…** in **Impostazioni** › **Account e server**. Con più server, seleziona prima nell’elenco quello aperto. Vengono rimossi solo questo account e la sua copia su questo dispositivo. Le tue attività restano sul server e gli altri server restano collegati. Se alcune modifiche non sono ancora state inviate, Dayline ti avvisa prima.
 
 L’accesso non riesce? Consulta [Risolvi i problemi di accesso](fix-sign-in.md).

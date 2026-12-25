@@ -15,7 +15,7 @@ Ouvrez la cloche et choisissez **Non lue**. Choisissez **Tout marquer comme lu**
 3. Vérifiez si un mode de concentration les masque.
 4. Ouvrez Dayline une fois pour qu’il puisse se synchroniser.
 
-Dayline programme sur cet appareil les rappels des sept prochains jours. S’il n’a pas été ouvert depuis longtemps, des rappels plus récents peuvent manquer. S’il ne manque que les rappels d’un autre serveur, sélectionnez-le pour qu’il se synchronise. Si Dayline le demande, reconnectez-vous ou déverrouillez le compte.
+Dayline programme sur cet appareil les rappels des sept prochains jours. S’il n’a pas été ouvert depuis longtemps, des rappels plus récents peuvent manquer. S’il ne manque que les rappels d’un autre serveur, passez à ce serveur pour qu’il se synchronise. Si Dayline le demande, reconnectez-vous ou déverrouillez le compte.
 
 ## Un rappel est arrivé en retard ou sur un seul appareil
 

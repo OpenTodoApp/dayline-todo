@@ -80,7 +80,7 @@ extension View {
             .modifier(
                 SignInGate(
                     model: accounts.gate, accessLogin: accounts.accessLogin, browserLogin: accounts.browserLogin,
-                    onboarding: accounts.onboarding)
+                    onboarding: accounts.onboarding, isAddingServer: accounts.isAddingServer)
             )
     }
 }
@@ -95,12 +95,14 @@ struct SignInGate: ViewModifier {
     /// The onboarding (issue #193): the demo data shows the content without an account,
     /// and a sign-in started from the onboarding or the demo can be cancelled back to it.
     let onboarding: OnboardingModel
+    /// "Add Server…" shows the login its sign-in needs over its own sheet.
+    var isAddingServer = false
 
     func body(content: Content) -> some View {
         Group {
             if model.account == nil, let signIn = model.signIn, !onboarding.showsContentWithoutAccount {
                 SignInFlowView(model: signIn, onCancel: cancelBackToOnboarding, alternatives: alternatives)
-                    .safeAreaInset(edge: .bottom) { ServerSwitcher(includesCurrent: false) }
+                    .safeAreaInset(edge: .bottom) { ServerSwitcher() }
                     // For the storage notice at the top of the form (``StorageNoticeSection``).
                     .environment(model)
                     .transition(.opacity)
@@ -136,8 +138,9 @@ struct SignInGate: ViewModifier {
                 get: { model.replacementRefused },
                 set: { if !$0 { model.dismissReplacementRefusal() } })
         ) {}
-        // Not while the flow that renews the token is open: its own sheet shows the login.
-        .accessLoginSheet(model.isRenewingSignIn ? nil : accessLogin)
+        // Not while the flow that renews the token is open, or the one that adds a server: its
+        // own sheet shows the login.
+        .accessLoginSheet(model.isRenewingSignIn || isAddingServer ? nil : accessLogin)
         .environment(browserLogin)
         .animation(.default, value: model.account)
         .animation(.default, value: model.databaseUnavailable)
@@ -208,6 +211,10 @@ struct SignInAgainBanner: View {
     let model: SignInGateModel
 
     @Environment(BrowserAccessLogin.self) private var browserLogin: BrowserAccessLogin?
+    #if os(iOS)
+    /// Which server, while several are signed in.
+    @Environment(\.accountBannerName) private var serverName
+    #endif
 
     /// Whether the banner has anything to show: "Sign in again", or a problem with what
     /// the device keeps of the account (``StorageNoticeBanner``).
@@ -223,6 +230,15 @@ struct SignInAgainBanner: View {
     var body: some View {
         VStack(spacing: Spacing.m) {
             if Self.needsSignIn(model) {
+                #if os(iOS)
+                if let serverName {
+                    Text(verbatim: serverName)
+                        .font(.subheadline.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("signInAgain.server")
+                }
+                #endif
                 content
                     // An opaque base under the banner's own fill (issue #311): it never shows
                     // what is behind it, on a list's clear row or above the Mac's list. No

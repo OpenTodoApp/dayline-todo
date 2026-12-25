@@ -19,6 +19,8 @@ Copiez de nouveau le jeton, sans espace avant ni après. Si Dayline indique **Ce
 
 Avec Cloudflare Access, votre connexion expire après une durée fixée par le propriétaire du serveur. Choisissez **Se connecter** dans le message et reconnectez-vous. Les modifications faites entre-temps sont envoyées ensuite.
 
+Si vous utilisez plusieurs serveurs, un point orange sur la photo de votre compte ou près du nom en haut de la barre latérale peut signaler qu’un autre serveur demande une nouvelle connexion. Ouvrez-y le menu et choisissez le serveur qui porte la mention **Se reconnecter…**. Dayline passe alors à ce serveur et vous demande de vous connecter.
+
 ## Les clés d’identification ou votre propre fournisseur ne fonctionnent pas
 
 Choisissez **Continuer dans le navigateur**. Cela fonctionne avec toutes les méthodes de connexion de votre serveur. Les clés d’identification et Google ne fonctionnent pas dans la connexion intégrée à l’app : un fournisseur qui se connecte avec des clés d’identification, comme PocketID, a donc besoin du navigateur. Cloudflare peut ensuite vous demander dans le navigateur de confirmer la connexion.

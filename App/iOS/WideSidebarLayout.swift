@@ -12,10 +12,17 @@ import SwiftUI
 /// under it, in portrait either (issue #382). Where the window has no room for the sidebar, the
 /// list and a task, the sidebar goes away while the task is open (``WideSidebarVisibility``).
 ///
+/// With several servers or workspaces the account stands above the sidebar's lists, by name
+/// (``AccountSidebarHeader``), and moves to the list's bar while the sidebar is hidden. The
+/// order and the choice of the rows are the user's (``SidebarPreferences``): the Inbox is
+/// always first; Completed, Trash and Help stay in the footer.
+///
 /// It shares ``NavigationState`` with the tab bar's layout (``PhoneTabs``), which keeps the
 /// list, the open task and the search text across resizing and folding.
 struct WideSidebarLayout: View {
     @Environment(\.serverAccounts) private var serverAccounts
+    @Environment(\.serverNavigation) private var serverNavigation
+    @Environment(\.shellSheets) private var sheets
     private var enrolled: [StoredAccount] { serverAccounts?.session?.enrolledAccounts ?? [] }
     private var preferences: SidebarPreferences { .shared }
     @AppStorage(SidebarStyle.key) private var sidebarStyle = SidebarStyle.clear
@@ -38,7 +45,6 @@ struct WideSidebarLayout: View {
     @Environment(\.wideTaskList) private var wide
     @State private var model: ProjectsOverviewModel
     @State private var showsHelp = false
-    @State private var showsCombinedLists = false
     @State private var projectsOpen = true
     @State private var labelsOpen = false
     @State private var archiveOpen = false
@@ -84,11 +90,10 @@ struct WideSidebarLayout: View {
                 archiveOpen = true
             }
         }
-        .combinedListsSheet(isPresented: $showsCombinedLists)
         .sheet(isPresented: $showsHelp) {
             SidebarHelpSheet()
         }
-        .coversWindow(while: showsHelp || showsCombinedLists)
+        .coversWindow(while: showsHelp)
         .task { await model.run() }
         // The bar offers Add Task on every list of the column (``CaptureEmptyState``).
         .environment(\.showsCaptureAccessory, accessory != nil)
@@ -183,21 +188,48 @@ struct WideSidebarLayout: View {
         return .handled
     }
 
+    /// What the header and the list's title name.
+    private var place: AccountPlace {
+        AccountPlace(account: account, accounts: serverAccounts, workspaces: lists.workspaces)
+    }
+
+    private var header: some View {
+        SteadyMenuRow {
+            AccountSidebarHeader(
+                account: account, hasSyncProblem: lists.status.banner != nil, place: place,
+                workspaces: lists.workspaces, onShowSettings: onShowSettings
+            )
+            .equatable()
+        }
+    }
+
     private func sidebar(isShort: Bool) -> some View {
-        List(selection: selection) {
-            ServerSidebar(workspaces: lists.workspaces, combinedLists: $showsCombinedLists)
+        // Pinned above the lists, except where whole names at an accessibility text size would
+        // take a short window's height from them.
+        let scrollsHeader = isShort && typeSize.isAccessibilitySize
+        return List(selection: selection) {
+            if place.offersMenu, scrollsHeader { header.selectionDisabled() }
             destinations(isShort: isShort)
+            favorites
             groups
         }
         .onKeyPress(keys: [.leftArrow, .rightArrow, .space, .return], phases: .down, action: openOrClose)
         .onChange(of: shownItem) { keyboardHeading = nil }
         .onChange(of: preferences.hiddenRows(for: enrolled)) {
+            if keyboardHeading == .archived, !preferences.shows(.projects, for: enrolled) { keyboardHeading = nil }
             if !preferences.shows(shownItem.standardRow, for: enrolled) {
                 navigation = navigation.selectingWideSidebarItem(.inbox)
             }
         }
         .listStyle(.sidebar)
         .environment(\.defaultMinListRowHeight, 44)
+        .safeAreaBar(edge: .top) {
+            if place.offersMenu, !scrollsHeader {
+                header
+                    .padding(.horizontal, Spacing.s)
+                    .padding(.bottom, Spacing.xs)
+            }
+        }
         .safeAreaBar(edge: .bottom) {
             Group {
                 if isShort || typeSize.isAccessibilitySize { footerIcons } else { footer }
@@ -208,17 +240,23 @@ struct WideSidebarLayout: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    /// The rows the user shows, in the user's order, without what the footer has.
+    private var orderedRows: [SidebarStandardRow] {
+        preferences.orderedRows(for: enrolled, compact: false).filter { row in
+            row != .completed && row != .trash && preferences.shows(row, for: enrolled, compact: false)
+        }
+    }
+
+    /// The Inbox, the rows above the projects, and Search.
     private func destinations(isShort: Bool) -> some View {
         Section {
             row(.inbox, "inbox", Text("Inbox"), .inbox, lists.counts.badge(for: .inbox))
+                .contextMenu { CustomizeSidebarButton() }
                 .taskDropDestination(lists: lists) { task in _ = await lists.drop(task, onProject: nil) }
-            row(.today, "today", Text("Today"), .today, lists.counts.badge(for: .today))
-            row(.upcoming, "upcoming", Text("Upcoming"), .upcoming)
-            if lists.team.offersAssignedToMe {
-                link(.assigned, "assigned", TeamText.assignedToMe, lists.assigned.tasks.count) { AssignedToMeIcon() }
+            ForEach(orderedRows.prefix { $0 != .projects }, id: \.self) { row in standardRow(row) }
+            if let sheets, preferences.hasCombinedListsRow(in: serverAccounts?.session) {
+                combinedLists(sheets)
             }
-            row(.filters, "filters", FiltersText.title, .filters)
-            row(.reporting, "reporting", ReportingText.title, .reporting)
             if !isShort && !typeSize.isAccessibilitySize {
                 link(.search, "search", Text("Search")) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondaryText)
@@ -227,8 +265,63 @@ struct WideSidebarLayout: View {
         }
     }
 
+    @ViewBuilder private func standardRow(_ standard: SidebarStandardRow) -> some View {
+        Group {
+            switch standard {
+            case .today:
+                row(.today, "today", Text("Today"), .today, lists.counts.badge(for: .today))
+            case .upcoming:
+                row(.upcoming, "upcoming", Text("Upcoming"), .upcoming)
+            case .assigned:
+                if lists.team.offersAssignedToMe {
+                    link(.assigned, "assigned", TeamText.assignedToMe, lists.assigned.tasks.count) {
+                        AssignedToMeIcon().keepsColorOnSelection()
+                    }
+                }
+            case .filters:
+                row(.filters, "filters", FiltersText.title, .filters)
+            case .reporting:
+                row(.reporting, "reporting", ReportingText.title, .reporting)
+            case .projects, .completed, .trash:
+                EmptyView()
+            }
+        }
+        .contextMenu { CustomizeSidebarButton() }
+    }
+
+    /// A row of its own for the user who chose it; the account menu always has it.
+    private func combinedLists(_ sheets: ShellSheets) -> some View {
+        Button {
+            sheets.showsCombinedLists = true
+        } label: {
+            line(Text("Combined Lists", tableName: "Servers"), 0) {
+                Image(systemName: "square.stack.3d.up")
+                    .foregroundStyle(sidebarStyle.tint(for: .projects))
+                    .accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(.plain)
+        .pointerHighlight()
+        // While the server changes. It stays in its place.
+        .disabled(serverAccounts?.session?.canShowCombinedLists != true)
+        .selectionDisabled()
+        .contextMenu { CustomizeSidebarButton() }
+        .accessibilityIdentifier("wide-sidebar-combined")
+    }
+
+    /// The favorite projects of every server, below the lists.
+    @ViewBuilder private var favorites: some View {
+        if let serverAccounts, enrolled.count > 1 {
+            ServerFavoritesSection(
+                accounts: enrolled, workspaces: lists.workspaces, onCustomize: { sheets?.editsSidebar = true },
+                open: { ref, workspace in
+                    serverNavigation?.open(.init(project: ref, workspace: workspace), accounts: serverAccounts)
+                })
+        }
+    }
+
     @ViewBuilder private var groups: some View {
-        if preferences.shows(.projects, for: enrolled) {
+        if orderedRows.contains(.projects) {
             Section {
                 HStack(spacing: 0) {
                     line(Text("Projects"), 0) { SidebarGlyph(icon: .projects, style: sidebarStyle) }
@@ -250,6 +343,7 @@ struct WideSidebarLayout: View {
                         .accessibilityIdentifier("wide-group-projects")
                     }
                 }
+                .contextMenu { CustomizeSidebarButton() }
                 .tag(SidebarRow.item(.projects))
                 if projectsOpen {
                     ForEach(projectRows) { row in
@@ -267,6 +361,12 @@ struct WideSidebarLayout: View {
                 }
             }
         }
+        let below = orderedRows.drop { $0 != .projects }.dropFirst()
+        if !below.isEmpty {
+            Section {
+                ForEach(below, id: \.self) { row in standardRow(row) }
+            }
+        }
         Section {
             heading(.labels, Text("Labels", tableName: "Projects"), model.labels.count, $labelsOpen)
             if labelsOpen {
@@ -275,20 +375,26 @@ struct WideSidebarLayout: View {
                         .label(label.id), "label-\(label.id.rawValue)", Text(labelName: label.name),
                         model.labelCount(for: label.id) ?? 0
                     ) {
-                        SidebarLabelIcon(color: label.color)
+                        SidebarLabelIcon(color: label.color).keepsColorOnSelection()
                     }
                 }
             }
-            heading(.archived, Text("Archived", tableName: "Projects"), model.archivedItems.count, $archiveOpen)
-            if archiveOpen {
-                ForEach(model.archivedItems) { item in projectLink(item) }
+            // They go with the projects, as on the Mac.
+            if orderedRows.contains(.projects) {
+                heading(.archived, Text("Archived", tableName: "Projects"), model.archivedItems.count, $archiveOpen)
+                if archiveOpen {
+                    ForEach(model.archivedItems) { item in projectLink(item) }
+                }
             }
         }
     }
 
+    /// A project, sub-project or archived project: its progress ring in its colour, its name and
+    /// its open tasks, whatever the icon style and the width.
     private func projectLink(_ item: ProjectListItem) -> some View {
         link(.project(item.id), "project-\(item.id.rawValue)", Text(projectName: item.project.name), item.openCount) {
             ProjectProgressRing(color: item.project.color, progress: item.progress)
+                .keepsColorOnSelection()
         }
         .accessibilityValue(ProjectProgressRing.accessibilityValue(item.progress))
         .contextMenu { ProjectPinButton(project: item.project, workspace: lists.workspaces.scopeID) }
@@ -406,14 +512,12 @@ struct WideSidebarLayout: View {
 
     /// A row of the list: the system selects it, marks it and moves through the rows with the
     /// arrow keys.
-    @ViewBuilder private func link<Icon: View>(
+    private func link<Icon: View>(
         _ item: WideSidebarItem, _ id: String, _ title: Text, _ count: Int = 0, @ViewBuilder icon: () -> Icon
     ) -> some View {
-        if preferences.shows(item.standardRow, for: enrolled) {
-            line(title, count, icon: icon)
-                .marked(id, isSelected: item == shownItem)
-                .tag(SidebarRow.item(item))
-        }
+        line(title, count, icon: icon)
+            .marked(id, isSelected: item == shownItem)
+            .tag(SidebarRow.item(item))
     }
 
     private func line<Icon: View>(_ title: Text, _ count: Int, @ViewBuilder icon: () -> Icon) -> some View {
@@ -427,6 +531,8 @@ struct WideSidebarLayout: View {
                         if count > 0 { badge }
                     }
                     title.fixedSize(horizontal: false, vertical: true)
+                        // VoiceOver: the name before the count, as at the other sizes.
+                        .accessibilitySortPriority(1)
                 }
                 .padding(.vertical, 6)
             } else {
@@ -463,21 +569,28 @@ struct WideSidebarLayout: View {
     /// The chosen list with what it has pushed. An inline title leaves the column for tasks.
     private func column(_ item: WideSidebarItem, sidebarShown: Bool) -> some View {
         let bar = WideCaptureBar(accessory: accessory)
+        let place = place
+        // The sidebar's header has the account and its name; without it the list's bar does.
+        let headerShown = sidebarShown && place.offersMenu
+        let listPlace = headerShown ? nil : place
         return NavigationStack(path: path(item)) {
-            root(item)
+            root(item, place: listPlace)
                 .navigationBarTitleDisplayMode(sidebarShown ? .inline : .automatic)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         NotificationBell(lists: lists, onOpen: onOpenTask)
                     }
-                    AccountToolbarItem(account: account, hasSyncProblem: lists.status.banner != nil) {
-                        onShowSettings()
+                    if !headerShown {
+                        AccountToolbarItem(
+                            account: account, hasSyncProblem: lists.status.banner != nil, place: place,
+                            workspaces: lists.workspaces, textSize: typeSize, action: onShowSettings)
                     }
                 }
                 .parentCompletionOffer(lists.parentOffer)
                 .wideCaptureBar(bar)
                 .phoneListRoutes(
-                    lists: lists, onOpenTask: onOpenTask, anchor: anchor, captureBar: bar, continuity: continuity)
+                    lists: lists, onOpenTask: onOpenTask, anchor: anchor, captureBar: bar, continuity: continuity,
+                    place: listPlace)
         }
         .environment(\.taskListLeadingMargin, sidebarShown ? 20 : nil)
         .taskRowActionsHost(lists: lists)
@@ -487,34 +600,36 @@ struct WideSidebarLayout: View {
         .scrollEdgeEffectStyle(.hard, for: [.top, .bottom])
     }
 
-    /// The chosen list.
+    /// The chosen list. It names `place` below its title; `nil` while the sidebar does.
     @ViewBuilder
-    private func root(_ item: WideSidebarItem) -> some View {
+    private func root(_ item: WideSidebarItem, place: AccountPlace?) -> some View {
         switch item {
         case .inbox:
-            InboxScreen(lists: lists, scrollAnchor: anchor(.inbox))
+            InboxScreen(lists: lists, scrollAnchor: anchor(.inbox)).environment(\.accountPlace, place)
         case .today:
-            TodayScreen(lists: lists, scrollAnchor: anchor(.today))
+            TodayScreen(lists: lists, scrollAnchor: anchor(.today)).environment(\.accountPlace, place)
         case .upcoming:
-            UpcomingScreen(lists: lists, scrollAnchor: anchor(.upcoming))
+            UpcomingScreen(lists: lists, scrollAnchor: anchor(.upcoming)).environment(\.accountPlace, place)
         case .reporting:
-            ReportingView(lists: lists, onOpen: onOpenTask).id(lists.owner)
+            ReportingView(lists: lists, onOpen: onOpenTask).id(lists.owner).namesPlaceAbove(place)
         case .filters:
-            FiltersAndLabelsView(lists: lists, onOpen: onOpenTask)
+            FiltersAndLabelsView(lists: lists, onOpen: onOpenTask).namesPlaceAbove(place)
         case .assigned:
-            AssignedScreen(lists: lists, scrollAnchor: anchor(.assigned))
+            AssignedScreen(lists: lists, scrollAnchor: anchor(.assigned)).namesPlace(place)
         case .search:
-            SearchScreen(lists: lists, query: searchQuery)
+            SearchScreen(lists: lists, query: searchQuery).environment(\.accountPlace, place)
         case let .project(id):
-            ProjectScreen(lists: lists, projectID: id, scrollAnchor: anchor(.project(id)))
+            ProjectScreen(lists: lists, projectID: id, scrollAnchor: anchor(.project(id))).namesPlace(place)
         case let .label(id):
-            LabelScreen(lists: lists, labelID: id, scrollAnchor: anchor(.label(id)))
+            LabelScreen(lists: lists, labelID: id, scrollAnchor: anchor(.label(id))).namesPlace(place)
         case .completed:
-            CompletedScreen(lists: lists, scrollAnchor: anchor(.completed))
+            CompletedScreen(lists: lists, scrollAnchor: anchor(.completed)).namesPlace(place)
         case .trash:
-            TrashScreen(lists: lists)
+            TrashScreen(lists: lists).namesPlaceAbove(place)
         case .projects:
-            ProjectsScreen(lists: lists, scrollAnchor: anchor(.projects))
+            // The sidebar beside it has the favorites and Combined Lists.
+            ProjectsScreen(lists: lists, scrollAnchor: anchor(.projects), isBesideSidebar: true)
+                .environment(\.accountPlace, place)
         }
     }
 
@@ -677,6 +792,26 @@ private struct WideCaptureBarHost: ViewModifier {
                 }
                 .animation(motion.animation, value: selectionBar.active == nil)
             }
+    }
+}
+
+extension View {
+    /// A project's ring, a label's tag or the user's avatar in its own colours, also on the selected row, which the
+    /// accent fills while the sidebar has the focus: a disc in the list's background behind it.
+    fileprivate func keepsColorOnSelection() -> some View {
+        modifier(ColorOnSelection())
+    }
+}
+
+private struct ColorOnSelection: ViewModifier {
+    @Environment(\.backgroundProminence) private var prominence
+
+    func body(content: Content) -> some View {
+        content.background {
+            if prominence == .increased {
+                Circle().fill(Color(uiColor: .systemBackground)).padding(-3)
+            }
+        }
     }
 }
 #endif

@@ -19,6 +19,8 @@ Copy the token again, without spaces before or after it. If Dayline says **This 
 
 With Cloudflare Access, your login ends after a time that the server's owner sets. Choose **Sign In** in the message and log in once more. Changes you made in the meantime are sent afterwards.
 
+If you use several servers, an orange dot on your account picture or beside the name at the top of the sidebar can mean that another server needs you to sign in again. Open the menu there and choose the server marked **Sign In Again…**. Dayline then switches to it and asks you to sign in.
+
 ## Passkeys or your own provider don't work
 
 Choose **Continue in Browser**. It works with every sign-in method of your server. Passkeys and Google don't work in the login inside the app, so a provider that signs in with passkeys, such as PocketID, needs the browser. Cloudflare may then ask you in the browser to confirm the sign-in.

@@ -17,7 +17,7 @@ Deine offenen Aufgaben erscheinen auch in Spotlight. Wische auf dem Home-Bildsch
 
 ## Wenn etwas fehlt
 
-- Prüfe, ob der richtige **Arbeitsbereich** gewählt ist.
+- Prüfe, ob der richtige Server und Arbeitsbereich geöffnet sind. Wo du wechselst, steht unter [Dich zurechtfinden](find-your-way.md).
 - Gelöschte Aufgaben liegen im **Papierkorb**.
 - Nutzt dein Konto Ende-zu-Ende-Verschlüsselung, entsperre es zuerst. Dann findet die Suche auch verschlüsselte Titel und Notizen.
 - Eine Aufgabe, die du gerade auf einem anderen Gerät hinzugefügt hast, erscheint nach der nächsten Synchronisierung. Siehe [Synchronisieren und offline arbeiten](sync-and-offline.md).

@@ -201,6 +201,16 @@ struct AccentPaletteTests {
         }
     }
 
+    #if canImport(SwiftUI)
+    /// The root sets its tint again whenever the system reads the preferences again. Another colour
+    /// would update the whole app and start an open menu over (issue #57).
+    @Test("A choice's dynamic colour is always the same one", arguments: AccentColorChoice.allCases)
+    func dynamicColorIsStable(_ choice: AccentColorChoice) {
+        #expect(choice.dynamicColor == choice.dynamicColor)
+        #expect(AccentColorChoice.allCases.count { $0.dynamicColor == choice.dynamicColor } == 1)
+    }
+    #endif
+
     @Test("The preference defaults to Iris and stores the raw value")
     func preference() throws {
         let suite = "AccentPaletteTests.\(UUID().uuidString)"

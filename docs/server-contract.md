@@ -929,8 +929,8 @@ Mapped to the facts above; the trade-offs are in docs/architecture.md, "Workspac
 | Current workspace is device state | `WorkspaceSelection`: UserDefaults on this device, one key per account (its random local ID), never synced; gone → default |
 | Every list, count, search shows the current workspace | `WorkspaceScopedRepository` filters Inbox, Today, Upcoming, Planned, projects, labels, label lists, search, Completed and the counts |
 | No "All" | None |
-| Switcher with Inbox and Today counts, default first | Top of the Mac sidebar; the iPhone's Projects tab (top left) |
-| One workspace sees everything | Nothing filtered; **the switcher is hidden** (the web app shows it) |
+| Switcher with Inbox and Today counts, default first | The header of the Mac sidebar; on iPhone and iPad the account menu, in every tab and above the sidebar's lists |
+| One workspace sees everything | Nothing filtered; **no workspace is listed to switch to** (the web app shows its switcher) |
 | New Inbox task in the current workspace, nothing in the default | Quick Add, Quick Entry and the task intents write `workspace_id` on a new task without project or parent, only outside the default |
 | Leaving a project for the Inbox keeps the workspace | A move to no project and no parent writes `workspace_id` in the same batch when it differs (`TaskPlacement.workspace`); undo writes the old value |
 | Gone workspace: toast; links and notifications switch | Not built: the default opens silently; opening a task of another workspace from a notification or Spotlight does not switch |

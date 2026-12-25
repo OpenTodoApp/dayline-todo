@@ -17,7 +17,7 @@ Vos tâches ouvertes apparaissent aussi dans Spotlight. Balayez vers le bas sur 
 
 ## S’il manque quelque chose
 
-- Vérifiez que le bon **Espace de travail** est choisi.
+- Vérifiez que le bon serveur et le bon espace de travail sont ouverts. Pour savoir où en changer, consultez [Vous repérer dans Dayline](find-your-way.md).
 - Les tâches que vous avez supprimées sont dans la **Corbeille**.
 - Si votre compte utilise le chiffrement de bout en bout, déverrouillez-le d’abord. La recherche trouve alors aussi les titres et notes chiffrés.
 - Une tâche que vous venez d’ajouter sur un autre appareil apparaît après la prochaine synchronisation. Consultez [Synchronisation et travail hors ligne](sync-and-offline.md).

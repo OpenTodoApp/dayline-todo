@@ -1501,102 +1501,102 @@
         }
       }
     },
-    "This shared task is waiting on this device. Edit it to fit before saving.": {
+    "This task is waiting on this device. Edit it to fit before saving.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هذه المهمة المشتركة في الانتظار على هذا الجهاز. حرّرها لتتناسب مع الحدود قبل الحفظ."
+            "value": "هذه المهمة في الانتظار على هذا الجهاز. حرّرها لتتناسب مع الحدود قبل الحفظ."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese geteilte Aufgabe wartet auf diesem Gerät. Kürze sie vor dem Sichern."
+            "value": "Diese Aufgabe wartet auf diesem Gerät. Kürze sie vor dem Sichern."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This shared task is waiting on this device. Edit it to fit before saving."
+            "value": "This task is waiting on this device. Edit it to fit before saving."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta tarea compartida está esperando en este dispositivo. Edítala para que quepa antes de guardarla."
+            "value": "Esta tarea está esperando en este dispositivo. Edítala para que quepa antes de guardarla."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette tâche partagée attend sur cet appareil. Modifiez-la pour qu’elle tienne avant de l’enregistrer."
+            "value": "Cette tâche attend sur cet appareil. Modifiez-la pour qu’elle tienne avant de l’enregistrer."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह शेयर किया गया कार्य इस डिवाइस पर प्रतीक्षा में है। सहेजने से पहले इसे सीमा में लाने के लिए संपादित करें।"
+            "value": "यह कार्य इस डिवाइस पर प्रतीक्षा में है। सहेजने से पहले इसे सीमा में लाने के लिए संपादित करें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa attività condivisa è in attesa su questo dispositivo. Modificala perché rientri nei limiti prima di salvarla."
+            "value": "Questa attività è in attesa su questo dispositivo. Modificala perché rientri nei limiti prima di salvarla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この共有タスクはこのデバイスで待機中です。保存する前に収まるように編集してください。"
+            "value": "このタスクはこのデバイスで待機中です。保存する前に収まるように編集してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 공유된 할 일이 이 기기에서 대기 중입니다. 저장하기 전에 맞도록 편집하세요."
+            "value": "이 할 일이 이 기기에서 대기 중입니다. 저장하기 전에 맞도록 편집하세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze gedeelde taak wacht op dit apparaat. Pas hem aan zodat hij past voordat je bewaart."
+            "value": "Deze taak wacht op dit apparaat. Pas hem aan zodat hij past voordat je bewaart."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To wspólne zadanie czeka na tym urządzeniu. Przed zachowaniem skróć je tak, aby się zmieściło."
+            "value": "To zadanie czeka na tym urządzeniu. Przed zachowaniem skróć je tak, aby się zmieściło."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta tarefa compartilhada está aguardando neste dispositivo. Edite-a para caber antes de salvar."
+            "value": "Esta tarefa está aguardando neste dispositivo. Edite-a para caber antes de salvar."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Эта общая задача ожидает на этом устройстве. Сократите ее перед сохранением."
+            "value": "Эта задача ожидает на этом устройстве. Сократите ее перед сохранением."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu paylaşılan görev bu aygıtta bekliyor. Kaydetmeden önce sığacak şekilde düzenleyin."
+            "value": "Bu görev bu aygıtta bekliyor. Kaydetmeden önce sığacak şekilde düzenleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这个共享的任务正在此设备上等待处理。请先编辑使其符合要求再存储。"
+            "value": "这个任务正在此设备上等待处理。请先编辑使其符合要求再存储。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此共享的任務正在此裝置上等待。請先編輯使其符合限制再儲存。"
+            "value": "此任務正在此裝置上等待。請先編輯使其符合限制再儲存。"
           }
         }
       }
@@ -2202,7 +2202,7 @@
       }
     },
     "Saved before this account was encrypted. Add it to your tasks or discard it.": {
-      "comment": "Settings > Account & Server: a task from the share sheet that was saved before the account was encrypted and is still waiting. Its title and notes follow.",
+      "comment": "Settings > Account & Server: a task from another app, Siri or Shortcuts that was saved before the account was encrypted and is still waiting. Its title and notes follow.",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -2302,109 +2302,109 @@
         }
       }
     },
-    "Shared tasks waiting": {
-      "comment": "Settings > Account & Server: label before the number of tasks from the share sheet that wait for the user's decision.",
+    "Tasks waiting": {
+      "comment": "Settings > Account & Server: label before the number of tasks from other apps, Siri or Shortcuts that wait for the user's decision.",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المهام المشتركة في الانتظار"
+            "value": "المهام في الانتظار"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wartende geteilte Aufgaben"
+            "value": "Wartende Aufgaben"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared tasks waiting"
+            "value": "Tasks waiting"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tareas compartidas en espera"
+            "value": "Tareas en espera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tâches partagées en attente"
+            "value": "Tâches en attente"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "प्रतीक्षा में शेयर किए गए कार्य"
+            "value": "प्रतीक्षारत कार्य"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attività condivise in attesa"
+            "value": "Attività in attesa"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "待機中の共有タスク"
+            "value": "待機中のタスク"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "대기 중인 공유된 할 일"
+            "value": "대기 중인 할 일"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wachtende gedeelde taken"
+            "value": "Wachtende taken"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oczekujące wspólne zadania"
+            "value": "Oczekujące zadania"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarefas compartilhadas aguardando"
+            "value": "Tarefas em espera"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ожидающие общие задачи"
+            "value": "Ожидающие задачи"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bekleyen paylaşılan görevler"
+            "value": "Bekleyen görevler"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "等待处理的共享任务"
+            "value": "等待处理的任务"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "等待處理的共享任務"
+            "value": "等待處理的任務"
           }
         }
       }
     },
     "Discard…": {
-      "comment": "Button in Settings that asks before it deletes a waiting shared task or a list of widget changes.",
+      "comment": "Button in Settings that asks before it deletes a waiting task or a list of widget changes.",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -2505,7 +2505,7 @@
       }
     },
     "Discard": {
-      "comment": "Button that confirms deleting a waiting shared task or a list of widget changes.",
+      "comment": "Button that confirms deleting a waiting task or a list of widget changes.",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -2605,109 +2605,109 @@
         }
       }
     },
-    "Discard this shared task?": {
-      "comment": "Question before a task from the share sheet that was never added is deleted.",
+    "Discard this waiting task?": {
+      "comment": "Question before a task from another app, Siri or Shortcuts that was never added is deleted.",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هل تريد تجاهل هذه المهمة المشتركة؟"
+            "value": "هل تريد تجاهل هذه المهمة المنتظرة؟"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese geteilte Aufgabe verwerfen?"
+            "value": "Diese wartende Aufgabe verwerfen?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Discard this shared task?"
+            "value": "Discard this waiting task?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Descartar esta tarea compartida?"
+            "value": "¿Descartar esta tarea en espera?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer cette tâche partagée ?"
+            "value": "Supprimer cette tâche en attente ?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह शेयर किया गया कार्य हटाएँ?"
+            "value": "यह प्रतीक्षारत कार्य हटाएँ?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scartare questa attività condivisa?"
+            "value": "Scartare questa attività in attesa?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この共有タスクを破棄しますか？"
+            "value": "この待機中のタスクを破棄しますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 공유된 할 일을 폐기할까요?"
+            "value": "대기 중인 이 할 일을 폐기할까요?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze gedeelde taak weggooien?"
+            "value": "Deze wachtende taak weggooien?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odrzucić to wspólne zadanie?"
+            "value": "Odrzucić to oczekujące zadanie?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descartar esta tarefa compartilhada?"
+            "value": "Descartar esta tarefa em espera?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить эту общую задачу?"
+            "value": "Удалить эту ожидающую задачу?"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu paylaşılan görev atılsın mı?"
+            "value": "Bekleyen bu görev atılsın mı?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "要丢弃这个共享的任务吗？"
+            "value": "要丢弃这个等待处理的任务吗？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "要捨棄此共享的任務嗎？"
+            "value": "要捨棄此等待處理的任務嗎？"
           }
         }
       }
     },
     "It will be deleted from this device and can’t be restored.": {
-      "comment": "Message below the question \"Discard this shared task?\".",
+      "comment": "Message below the question \"Discard this waiting task?\".",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -2808,7 +2808,7 @@
       }
     },
     "This task was already added, so your changes weren’t saved. Edit the task itself, then discard this copy.": {
-      "comment": "Settings > Account & Server: the user edited a waiting shared task and saved it, but the task was already in the account with another text. \"This copy\" is the waiting entry; Discard… is the button below it.",
+      "comment": "Settings > Account & Server: the user edited a waiting task and saved it, but the task was already in the account with another text. \"This copy\" is the waiting entry; Discard… is the button below it.",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -2909,7 +2909,7 @@
       }
     },
     "This task was already added and has since been deleted. It stays deleted, and this text wasn’t saved. To keep the text, create a new task, then discard this copy.": {
-      "comment": "Settings > Account & Server: the user saved a waiting shared task whose task was added earlier and deleted since. Nothing was stored. \"This copy\" is the waiting entry; Discard… is the button below it.",
+      "comment": "Settings > Account & Server: the user saved a waiting task whose task was added earlier and deleted since. Nothing was stored. \"This copy\" is the waiting entry; Discard… is the button below it.",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -3010,7 +3010,7 @@
       }
     },
     "Only this waiting copy is deleted. Your tasks stay as they are.": {
-      "comment": "Message below the question \"Discard this shared task?\" once Settings said that the task was already added.",
+      "comment": "Message below the question \"Discard this waiting task?\" once Settings said that the task was already added.",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -3111,7 +3111,7 @@
       }
     },
     "Couldn’t add the task. It’s still waiting on this device. Sync, then try again.": {
-      "comment": "Settings > Account & Server: adding a waiting shared task failed and nothing was lost.",
+      "comment": "Settings > Account & Server: adding a waiting task failed and nothing was lost.",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -3212,7 +3212,7 @@
       }
     },
     "Couldn’t discard this. It’s still waiting on this device.": {
-      "comment": "Settings > Account & Server: deleting a waiting shared task or the list of widget changes failed.",
+      "comment": "Settings > Account & Server: deleting a waiting task or the list of widget changes failed.",
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -4221,202 +4221,202 @@
         }
       }
     },
-    "Review Shared Task": {
+    "Review Waiting Task": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مراجعة المهمة المشتركة"
+            "value": "مراجعة المهمة المنتظرة"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geteilte Aufgabe prüfen"
+            "value": "Wartende Aufgabe prüfen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Review Shared Task"
+            "value": "Review Waiting Task"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revisar tarea compartida"
+            "value": "Revisar tarea en espera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifier la tâche partagée"
+            "value": "Vérifier la tâche en attente"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "शेयर किए गए कार्य की समीक्षा करें"
+            "value": "प्रतीक्षारत कार्य की समीक्षा करें"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controlla attività condivisa"
+            "value": "Controlla attività in attesa"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "共有タスクを確認"
+            "value": "待機中のタスクを確認"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "공유된 할 일 검토"
+            "value": "대기 중인 할 일 검토"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controleer gedeelde taak"
+            "value": "Controleer wachtende taak"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przejrzyj wspólne zadanie"
+            "value": "Przejrzyj oczekujące zadanie"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revisar Tarefa Compartilhada"
+            "value": "Revisar Tarefa em Espera"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверить общую задачу"
+            "value": "Проверить ожидающую задачу"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paylaşılan Görevi Gözden Geçir"
+            "value": "Bekleyen Görevi Gözden Geçir"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "检查共享的任务"
+            "value": "检查等待处理的任务"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "檢閱共享的任務"
+            "value": "檢閱等待處理的任務"
           }
         }
       }
     },
-    "Couldn’t update the shared task. Copy your edits before leaving.": {
+    "Couldn’t update the waiting task. Copy your edits before leaving.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر تحديث المهمة المشتركة. انسخ تعديلاتك قبل المغادرة."
+            "value": "تعذّر تحديث المهمة المنتظرة. انسخ تعديلاتك قبل المغادرة."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die geteilte Aufgabe konnte nicht aktualisiert werden. Kopiere deine Änderungen, bevor du diese Seite verlässt."
+            "value": "Die wartende Aufgabe konnte nicht aktualisiert werden. Kopiere deine Änderungen, bevor du diese Seite verlässt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn’t update the shared task. Copy your edits before leaving."
+            "value": "Couldn’t update the waiting task. Copy your edits before leaving."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se ha podido actualizar la tarea compartida. Copia tus cambios antes de salir."
+            "value": "No se ha podido actualizar la tarea en espera. Copia tus cambios antes de salir."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de mettre à jour la tâche partagée. Copiez vos modifications avant de quitter."
+            "value": "Impossible de mettre à jour la tâche en attente. Copiez vos modifications avant de quitter."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "शेयर किया गया कार्य अपडेट नहीं किया जा सका। जाने से पहले अपने संपादन कॉपी कर लें।"
+            "value": "प्रतीक्षारत कार्य अपडेट नहीं किया जा सका। जाने से पहले अपने संपादन कॉपी कर लें।"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile aggiornare l’attività condivisa. Copia le tue modifiche prima di uscire."
+            "value": "Impossibile aggiornare l’attività in attesa. Copia le tue modifiche prima di uscire."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "共有タスクを更新できませんでした。離れる前に編集内容をコピーしてください。"
+            "value": "待機中のタスクを更新できませんでした。離れる前に編集内容をコピーしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "공유된 할 일을 업데이트할 수 없었습니다. 나가기 전에 편집 내용을 복사하세요."
+            "value": "대기 중인 할 일을 업데이트할 수 없었습니다. 나가기 전에 편집 내용을 복사하세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan de gedeelde taak niet bijwerken. Kopieer je wijzigingen voordat je weggaat."
+            "value": "Kan de wachtende taak niet bijwerken. Kopieer je wijzigingen voordat je weggaat."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie można uaktualnić wspólnego zadania. Skopiuj swoje zmiany przed wyjściem."
+            "value": "Nie można uaktualnić oczekującego zadania. Skopiuj swoje zmiany przed wyjściem."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível atualizar a tarefa compartilhada. Copie suas edições antes de sair."
+            "value": "Não foi possível atualizar a tarefa em espera. Copie suas edições antes de sair."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось обновить общую задачу. Скопируйте свои правки, прежде чем уйти."
+            "value": "Не удалось обновить ожидающую задачу. Скопируйте свои правки, прежде чем уйти."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paylaşılan görev güncellenemedi. Ayrılmadan önce düzenlemelerinizi kopyalayın."
+            "value": "Bekleyen görev güncellenemedi. Ayrılmadan önce düzenlemelerinizi kopyalayın."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法更新共享的任务。离开前请拷贝你的编辑内容。"
+            "value": "无法更新等待处理的任务。离开前请拷贝你的编辑内容。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法更新共享的任務。離開前請先拷貝你的編輯內容。"
+            "value": "無法更新等待處理的任務。離開前請先拷貝你的編輯內容。"
           }
         }
       }

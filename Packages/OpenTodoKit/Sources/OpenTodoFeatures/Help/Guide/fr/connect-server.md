@@ -1,4 +1,4 @@
-<!-- keywords: connexion, se connecter, jeton d’api, api token, cloudflare, url, adresse, compte, http, https, jeton de service, se déconnecter, oidc, clé d’identification, passkey, fournisseur d’identité, pocketid, keycloak, authentik -->
+<!-- keywords: connexion, se connecter, jeton d’api, api token, cloudflare, url, adresse, compte, http, https, jeton de service, se déconnecter, oidc, clé d’identification, passkey, fournisseur d’identité, pocketid, keycloak, authentik, changer de serveur, ajouter un serveur, listes combinées -->
 
 # Connecter votre serveur
 
@@ -29,22 +29,24 @@ Dayline détecte la protection et vous demande comment la franchir. **Continuer 
 
 ## Utiliser plusieurs serveurs
 
-Dans **Réglages** › **Compte et serveur**, choisissez « Ajouter un serveur » et connectez-vous de la même façon. Le changement de serveur s’applique à toutes les fenêtres. Les modifications non synchronisées restent associées à leur serveur. Elles restent sur cet appareil jusqu’à ce que Dayline synchronise ce serveur, par exemple lorsque vous le sélectionnez à nouveau.
+Sur l’iPhone et l’iPad, ouvrez **Réglages** › **Compte et serveur** et choisissez **Ajouter un serveur…**. Sur le Mac, choisissez *Fichier* › **Ajouter un serveur…**. Connectez-vous ensuite de la même façon. Dayline ouvre aussitôt le nouveau serveur.
+
+Pour changer de serveur, utilisez le menu qui contient vos serveurs. Pour savoir où il se trouve, consultez [Vous repérer dans Dayline](find-your-way.md). Le changement de serveur s’applique à toutes les fenêtres. Les modifications non synchronisées restent associées à leur serveur. Elles restent sur cet appareil jusqu’à ce que Dayline synchronise ce serveur, par exemple lorsque vous le sélectionnez à nouveau.
 
 Les rappels à une heure peuvent venir de tous vos serveurs, quel que soit celui qui est sélectionné. Si **Rappels** est activé et que les notifications sont autorisées, Dayline synchronise aussi vos autres serveurs quand vous l’ouvrez et quand le système lui permet de s’actualiser en arrière-plan, mais pas en continu. Cela ne concerne que les comptes sans chiffrement dont la session est toujours ouverte. Pour en savoir plus, consultez [Recevoir des rappels](reminders.md).
 
-Vous pouvez donner à chaque serveur un nom de votre choix. Ces noms restent sur cet appareil et ne changent rien sur le serveur.
+Dans le menu qui contient vos serveurs, **Gérer les serveurs…** ouvre **Réglages** › **Compte et serveur**, où ils figurent tous. Vous pouvez vous y reconnecter ou donner à un serveur un nom de votre choix. Ces noms restent sur cet appareil et ne changent rien sur le serveur.
 
-Les « Listes combinées » réunissent les tâches de plusieurs serveurs. Ouvrez-les depuis la barre latérale, ou depuis « Projets » quand Dayline affiche des onglets. Il faut au moins deux serveurs, et le compte sélectionné ne doit pas utiliser le chiffrement. Les comptes chiffrés n’y figurent jamais. Si un serveur demande une nouvelle connexion, ses tâches restent masquées jusqu’à ce que vous le sélectionniez et vous reconnectiez.
+Les **Listes combinées** réunissent les tâches de plusieurs serveurs. Sur l’iPhone et l’iPad, ouvrez-les depuis ce même menu ; sur le Mac, sous **Favoris** dans la barre latérale ou depuis le menu *Présentation*. Il faut au moins deux serveurs, et le compte sélectionné ne doit pas utiliser le chiffrement. Les comptes chiffrés n’y figurent jamais. Si un serveur demande une nouvelle connexion, ses tâches restent masquées jusqu’à ce que vous le sélectionniez et vous reconnectiez.
 
 Choisissez une liste, comme « Boîte de réception » ou « À venir », ou recherchez une tâche. « Nouvelle vue » enregistre une sélection d’espaces de travail sous le nom de votre choix. Tant que cette vue est sélectionnée, les listes et la recherche se limitent à ces espaces de travail. Les vues restent sur cet appareil.
 
 Les serveurs non sélectionnés portent la mention « Copie locale » et l’heure de leur dernière synchronisation. « Actualiser » relit ces copies sans contacter les serveurs. Lorsque vous ouvrez une tâche d’un autre serveur, toutes les fenêtres passent à ce serveur, qui se synchronise alors.
 
-Pour ajouter une tâche, choisissez « Nouvelle tâche », puis un serveur et un espace de travail. Si vous avez défini une destination par défaut ou si un seul espace de travail est affiché, l’ajout rapide s’y ouvre directement. L’ajout sur un autre serveur change aussi toutes les fenêtres. Avant la saisie, vérifiez le serveur et l’espace de travail indiqués en haut. Vous ne pouvez les modifier que tant que l’ajout rapide est vide.
+Pour ajouter une tâche, choisissez « Nouvelle tâche », puis un serveur et un espace de travail. Si vous avez réglé **Par défaut pour les nouvelles tâches** dans **Réglages** › **Ajout rapide** ou si un seul espace de travail est affiché, l’ajout rapide s’y ouvre directement. L’ajout sur un autre serveur change aussi toutes les fenêtres. Avant la saisie, vérifiez le serveur et l’espace de travail indiqués en haut. Vous ne pouvez les modifier que tant que l’ajout rapide est vide.
 
 ## Se déconnecter
 
-Pour supprimer un compte, sélectionnez son serveur et laissez les modifications en attente se synchroniser. Choisissez ensuite **Se déconnecter…** dans **Réglages** › **Compte et serveur**. Seuls ce compte et sa copie sur cet appareil sont supprimés. Vos tâches restent sur le serveur et vos autres serveurs restent connectés. Dayline vous prévient d’abord si des modifications n’ont pas encore été envoyées.
+Pour supprimer un compte, passez à son serveur et laissez les modifications en attente se synchroniser. Choisissez ensuite **Se déconnecter…** dans **Réglages** › **Compte et serveur**. Avec plusieurs serveurs, sélectionnez d’abord dans la liste celui qui est ouvert. Seuls ce compte et sa copie sur cet appareil sont supprimés. Vos tâches restent sur le serveur et vos autres serveurs restent connectés. Dayline vous prévient d’abord si des modifications n’ont pas encore été envoyées.
 
 La connexion échoue ? Consultez [Résoudre les problèmes de connexion](fix-sign-in.md).

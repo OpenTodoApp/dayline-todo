@@ -18,6 +18,9 @@ import SwiftUI
 /// system's sidebar with the lists and projects instead of the tab bar, and the open task in
 /// an inspector beside its list (``WideSidebarLayout``), on the same navigation state. On iPad
 /// it also answers the menu bar (``PadCommands``).
+///
+/// One account control stands in every tab and above the sidebar: it opens Settings, or with
+/// several servers or workspaces the menu that switches between them (``AccountMenuItems``).
 struct PhoneRootView: View {
     @Environment(\.repository) private var repository
     @Environment(\.routeOwner) private var owner
@@ -47,7 +50,8 @@ struct PhoneShell: View {
     @State private var pendingStartProject: ProjectID?
     /// The task a notification or Spotlight opened before the workspace was known.
     @State private var requestedTask: TaskID?
-    @State private var isShowingSettings = false
+    /// Settings, Combined Lists and the sidebar's editor.
+    @State private var sheets = ShellSheets()
     @State private var nativeUndo: NativeUndoRegistrar
     /// Gives the focus back to a list's row when a task's detail closes (issue #411).
     @State private var rowFocus = RowFocusModel()
@@ -82,6 +86,8 @@ struct PhoneShell: View {
     @Environment(SignInGateModel.self) private var gate: SignInGateModel?
     @Environment(OnboardingModel.self) private var onboarding: OnboardingModel?
     @Environment(\.serverAccounts) private var serverAccounts
+    @Environment(\.serverNavigation) private var serverNavigation
+    @Environment(\.switchNotice) private var switchNotice
     @Environment(\.takesRequests) private var takesRequests
 
     init(
@@ -116,7 +122,7 @@ struct PhoneShell: View {
             if hasRestored {
                 layout.opensReminderTasks(openTask)
                     .reviewsReminderMoves(
-                        in: lists, isBlocked: isShowingSettings || quickAdd.isPresented || ramble.model != nil)
+                        in: lists, isBlocked: sheets.isPresenting || quickAdd.isPresented || ramble.model != nil)
             } else {
                 // Let the window register the new content before deciding who takes
                 // a waiting link. A second window can finish opening first.
@@ -149,6 +155,11 @@ struct PhoneShell: View {
         .ownAvatar(from: lists.team)
         .environment(\.phoneUndo, nativeUndo)
         .environment(\.rowFocus, rowFocus)
+        .environment(\.shellSheets, sheets)
+        .keepsAccountMenuContent(for: lists.workspaces)
+        .environment(\.editsProjectsTab, editsProjectsTab)
+        // "Sign in again" and the sync status say which of several servers they mean.
+        .environment(\.accountBannerName, place.server)
         .background {
             if undoManager == nil {
                 PhoneUndoWindow(registrar: nativeUndo)
@@ -163,7 +174,7 @@ struct PhoneShell: View {
             if !PadCommands.isAvailable {
                 ShellKeyboardNewTask(
                     quickAdd: quickAdd, context: quickAddContext(navigation.selection),
-                    isEnabled: showsAccessory && !isShowingSettings && !presentations.isCovered)
+                    isEnabled: showsAccessory && !sheets.isPresenting && !presentations.isCovered)
             }
         }
         .openTaskSheets(taskActions, lists: lists)
@@ -199,8 +210,11 @@ struct PhoneShell: View {
         // a workspace that is gone, and the first one known after restoring. One known sooner
         // is left to `restore()`: entering it here would store the default navigation over the
         // place that is still to be read.
-        .onChange(of: lists.workspaces.scopeID) {
+        .onChange(of: lists.workspaces.scopeID) { old, _ in
             if hasRestored { enterWorkspace() }
+            if old != nil, let workspace = lists.workspaces.currentWorkspace {
+                switchNotice?.workspaceChanged(to: WorkspaceText.plainName(of: workspace))
+            }
         }
         .followsServerNavigation(lists) { request in
             pendingStartProject = nil
@@ -270,7 +284,7 @@ struct PhoneShell: View {
                     accessory: showsAccessory ? accessory : nil, continuity: continuity,
                     prefersSidebar: $prefersSidebar, onOpenTask: openTask
                 ) {
-                    isShowingSettings = true
+                    sheets.showSettings()
                 }
                 .environment(\.wideTaskList, commands)
             } else {
@@ -280,22 +294,24 @@ struct PhoneShell: View {
                     accessory: accessory, showsAccessory: showsAccessory && !isSelecting, continuity: continuity,
                     onOpenTask: openTask
                 ) {
-                    isShowingSettings = true
+                    sheets.showSettings()
                 }
                 .onPreferenceChange(TaskSelectionActiveKey.self) { isActive in isSelecting = isActive }
             }
         }
         .environment(\.searchFieldRequest, searchField)
-        .sheet(isPresented: $isShowingSettings, onDismiss: followUpAfterSettings) {
-            settings
+        .sheet(item: $sheets.settings, onDismiss: followUpAfterSettings) { request in
+            settings(from: request.page)
         }
+        .combinedListsSheet(isPresented: $sheets.showsCombinedLists)
+        .sidebarEditorSheet(isPresented: $sheets.editsSidebar)
         // Open Today, Open Inbox and a task picked in Spotlight (WP-50). Only once
         // restored, so the stored navigation never overwrites the request.
         .takesOpenRequests(openRequest)
     }
 
     private func openRequest(_ request: OpenRequest) {
-        isShowingSettings = false
+        sheets.dismissAll()
         pendingStartProject = nil
         if case let .task(id) = request { noteRequest(id) }
         navigation = navigation.opening(request)
@@ -308,10 +324,28 @@ struct PhoneShell: View {
                 && hiddenQuickAddConfirmation == quickAdd.lastSaved?.id)
     }
 
-    private var settings: SettingsSheet {
+    private func settings(from page: SettingsPage?) -> SettingsSheet {
         SettingsSheet(
-            account: gate?.account, status: lists.status, onSignOut: signOutAction,
-            onboarding: onboardingActions)
+            account: gate?.account, status: lists.status, onSignOut: signOutAction, onSignIn: signInAction,
+            onboarding: onboardingActions, start: page)
+    }
+
+    // MARK: - Servers and workspaces
+
+    private var place: AccountPlace {
+        AccountPlace(account: gate?.account, accounts: serverAccounts, workspaces: lists.workspaces)
+    }
+
+    /// An iPhone's rows are the Projects tab's. An iPad has a sidebar, whatever the window's
+    /// width is now; so has an iPhone while it is wide.
+    private var editsProjectsTab: Bool {
+        horizontalSizeClass != .regular && UIDevice.current.userInterfaceIdiom != .pad
+    }
+
+    /// What the menu bar's items for servers act on.
+    private var windowServers: WindowServers? {
+        guard let serverAccounts, let serverNavigation else { return nil }
+        return WindowServers(accounts: serverAccounts, navigation: serverNavigation, workspaces: lists.workspaces)
     }
 
     // MARK: - Accessory and Quick Add
@@ -345,7 +379,7 @@ struct PhoneShell: View {
     /// What the lists and the menu bar's commands depend on (``ShellCommands``).
     private var shownToCommands: ShellCommands.Shown {
         ShellCommands.Shown(
-            isActive: hasRestored && !isShowingSettings,
+            isActive: hasRestored && !sheets.isPresenting,
             isRegular: horizontalSizeClass == .regular,
             newTaskContext: showsAccessory ? quickAddContext(navigation.selection) : nil,
             supportsMultipleWindows: supportsMultipleWindows)
@@ -361,6 +395,12 @@ struct PhoneShell: View {
         return closeSettings(then: .signOut)
     }
 
+    /// "Sign In Again…" of a server: the sign-in opens over the shell, so Settings closes first.
+    private var signInAction: (@MainActor (StoredAccount.ID) -> Void)? {
+        guard serverAccounts != nil, serverNavigation != nil else { return nil }
+        return { id in closeSettings(then: .signIn(id))() }
+    }
+
     /// Show Welcome, and Connect a Server on the demo data (issue #193); `nil` without the
     /// onboarding (previews).
     private var onboardingActions: SettingsOnboardingActions? {
@@ -373,11 +413,11 @@ struct PhoneShell: View {
 
     /// Closes the sheet and remembers what to do once it has closed.
     private func closeSettings(then followUp: SettingsFollowUp) -> @MainActor () -> Void {
-        let isShowingSettings = $isShowingSettings
+        let sheets = sheets
         let afterSettings = $afterSettings
         return {
             afterSettings.wrappedValue = followUp
-            isShowingSettings.wrappedValue = false
+            sheets.settings = nil
         }
     }
 
@@ -392,6 +432,8 @@ struct PhoneShell: View {
             Task {
                 await gate?.requestSignOut(counting: { await UnsentChanges.count(in: repository) })
             }
+        case let .signIn(server):
+            if let serverAccounts { serverNavigation?.switchServer(to: server, accounts: serverAccounts) }
         case .showWelcome:
             onboarding?.showAgain(isSignedIn: gate?.account != nil)
         case .connectServer:
@@ -488,7 +530,7 @@ struct PhoneShell: View {
         // Another owner's search text is gone from the window now, not at the next change.
         storeNavigation(navigation)
         lists.search.query = navigation.searchQuery
-        commands.attach(navigation: $navigation, openWindow: openWindow)
+        commands.attach(navigation: $navigation, openWindow: openWindow, sheets: sheets, servers: windowServers)
         hasRestored = true
     }
 }

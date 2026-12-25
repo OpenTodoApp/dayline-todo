@@ -2,8 +2,8 @@
 import XCTest
 
 /// "Sign in again" on the Mac (issue #311): the banner has its own place at the top of the
-/// task list column. It pushes the rows down and covers neither the sidebar (its workspace
-/// switcher, Inbox and Today) nor the toolbar. Before, it was drawn over the top of the
+/// task list column. It pushes the rows down and covers neither the sidebar (its header,
+/// Inbox and Today) nor the toolbar. Before, it was drawn over the top of the
 /// whole window. Starts signed in on fixture data, with the Access session expired.
 ///
 /// The macOS CI job runs these on the Mac's screen (`scripts/ci/mac-ui-tests.sh`,

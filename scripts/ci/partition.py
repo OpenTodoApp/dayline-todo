@@ -17,6 +17,11 @@ DRAG = "OpenTodoUITests/ManualOrderTests/testDragReordersInboxWithoutSwipeAction
 ACCENT = "OpenTodoUITests/SettingsTests/testChangeAccentFromTheAccountButton"
 ISOLATED = {"drag": DRAG, "accent": ACCENT}
 
+# `remaining` runs and requires this suite too, but the manifest leaves it out: its file also
+# holds cases of WideSidebarUITests. The private controller repeats only the manifest's group
+# after an edit to a test in the file, and would keep an outdated iPad result.
+MIXED_SUITES = ("ProjectProgressUITests",)
+
 # The full matrix runs these again on a device of their own, on the existing build
 # (scripts/ci/run-apple-tests.sh creates it). `largest-text`: the largest text size on a
 # 6.1-inch iPhone (audit AX5), the narrowest current one, where the Quick Add chips once
@@ -30,6 +35,8 @@ LARGEST_TEXT = tuple("OpenTodoUITests/" + case for case in (
     "OnboardingTests/testGermanDemoIsReachableAboveTheServerButtonAtLargestTextSize",
     "SignInFlowTests/testEncryptedAccountCanReadTheNoticeAndReachStartAtLargestTextSize",
     "PhoneShellUITests/testStatusWrapsAboveTheAccessoryAtLargestTextSize",
+    "AccountMenuUITests/testGermanAtTheLargestTextSize",
+    "ProjectProgressUITests/testProjectsTabAtTheLargestTextSize",
     "QuickAddTests/testChipsVisibleAtLargestTextSize",
     "QuickAddTests/testLongTitleScrollsAtLargestTextSize",
     "QuickAddTests/testProjectHintKeepsControlsReachableAtLargestTextSize",
@@ -37,15 +44,28 @@ LARGEST_TEXT = tuple("OpenTodoUITests/" + case for case in (
     "TaskDetailTests/testChipsAtLargestTextSizeHaveLabelsAndValues",
 ))
 
-# Wide flows that only an iPad runs (the hardware keyboard's list and sidebar keys, the menu
-# bar's commands); an iPhone at regular width skips them. Both iPad runs require them.
-# PAD_SUITE runs only there. The compact `remaining` job also picks it up and skips it.
 WIDE = "OpenTodoUITests/WideSidebarUITests/"
+# The account above the sidebar's lists, and every project's progress, open tasks and spoken
+# value in each icon style. An iPhone in landscape is too low for them: Search stands in the
+# footer there, and the list makes only its first rows. So the wide iPhone leaves them out.
+TALL_SIDEBAR = tuple(WIDE + method for method in (
+    "testAccountHeaderStandsAboveTheLists", "testAccountHeaderPassesTheAudit",
+    "testAccountHeaderSwitchesServerAndWorkspace", "testAccountMovesToTheListWhileTheSidebarIsHidden",
+    "testOpenAccountMenuKeepsItsPlaceWhenACountChanges", "testOpenAccountMenuKeepsItsPlaceWhileTheSidebarIsHidden",
+    "testCustomizeSidebarFromARow", "testArchivedGoesAndComesBackWithTheProjects",
+    "testProjectProgressWithClearIcons", "testProjectProgressWithColorIcons",
+    "testProjectProgressWithCompactIcons", "testProjectProgressInPortrait",
+    "testProjectProgressAtTheLargestTextSize",
+))
+# Wide flows that only an iPad runs (the hardware keyboard's list and sidebar keys, the menu
+# bar's commands, a tall sidebar); an iPhone at regular width skips them. Both iPad runs
+# require them.
+# PAD_SUITE runs only there. The compact `remaining` job also picks it up and skips it.
 PAD_SUITE = "OpenTodoUITests/PadAppLinkUITests"
 PAD_FLOWS = tuple(WIDE + method for method in (
     "testKeyboardReturnsToTheListAfterTheTitle", "testKeyboardOpensTheSidebarGroups",
     "testCommandIsDimmedUnderTheWhenSheet", "testEscapeInTheListClosesTheOpenTask",
-)) + (PAD_SUITE + "/testAppLinkShowsTheFullAddressAndCancelNeverRemembersTheChoice",)
+)) + (PAD_SUITE + "/testAppLinkShowsTheFullAddressAndCancelNeverRemembersTheChoice",) + TALL_SIDEBAR
 # Not required on any device: they need a window that turns from compact to regular width,
 # so an iPad and an iPhone Duo (the wide run's last choice) skip them.
 UNREQUIRED_WIDE = tuple(WIDE + method for method in (
@@ -65,8 +85,8 @@ def partition(group):
     if group == "largest-text":
         return ["-only-testing:" + case for case in LARGEST_TEXT], list(LARGEST_TEXT)
     if group == "ipad":
-        filters, required = partition("wide")
-        return filters + ["-only-testing:" + PAD_SUITE], required + list(PAD_FLOWS)
+        suites = partition("wide")[1]
+        return ["-only-testing:" + suite for suite in (*suites, PAD_SUITE)], suites + list(PAD_FLOWS)
     if group in ("ipad-sidebar", "ipad-audits"):
         # Partition the full Pro selection, including any future wide suites.
         filters, required = partition("ipad")
@@ -81,12 +101,15 @@ def partition(group):
     groups = load_groups()
     required = ["OpenTodoUITests/" + name for name in groups[group] if name != "PerformanceTests"]
     if group == "remaining":
+        required += ["OpenTodoUITests/" + name for name in MIXED_SUITES]
         # The complement picks up new classes and app unit tests without a manifest edit.
         excluded = [suite for key, suites in groups.items() if key != group for suite in suites]
         return ["-skip-testing:OpenTodoUITests/" + name for name in excluded], ["OpenTodoTests", *required]
     filters = ["-only-testing:OpenTodoUITests/" + name for name in groups[group]]
     if group == "navigation":
         filters.extend("-skip-testing:" + method for method in ISOLATED.values())
+    if group == "wide":
+        filters.extend("-skip-testing:" + flow for flow in TALL_SIDEBAR)
     return filters, required
 
 

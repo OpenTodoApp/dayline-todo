@@ -15,7 +15,7 @@ Open the bell and choose **Unread**. Choose **Mark All as Read** to clear the in
 3. Check whether a Focus hides them.
 4. Open Dayline once so that it can sync.
 
-Dayline schedules the reminders of the next seven days on this device. If it hasn't been opened for a long time, newer reminders may be missing. If only reminders from another server are missing, select that server so that it syncs. If asked, sign in again or unlock the account.
+Dayline schedules the reminders of the next seven days on this device. If it hasn't been opened for a long time, newer reminders may be missing. If only reminders from another server are missing, switch to that server so that it syncs. If asked, sign in again or unlock the account.
 
 ## A reminder came late or on one device only
 

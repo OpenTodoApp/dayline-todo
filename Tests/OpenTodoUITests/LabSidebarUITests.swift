@@ -68,10 +68,8 @@ final class LabSidebarUITests: XCTestCase {
             return
         }
         projects.tap()
-        let picker = app.buttons["server-switcher"].firstMatch
-        guard waitUntil("Alpha is selected", in: app, { picker.exists && picker.label.contains("Alpha") }) else {
-            return
-        }
+        let account = accountButton(in: app)
+        guard waitUntil("Alpha is open", in: app, { account.exists && account.label.contains("Alpha") }) else { return }
         captureSidebar(app, name: "Server favorites at AX5")
         for name in ["Alpha", "Beta"] {
             let pin = app.buttons["server-favorite-account:switch-qa-\(name)-launch"].firstMatch
@@ -82,8 +80,17 @@ final class LabSidebarUITests: XCTestCase {
             XCTAssertTrue(pin.label.contains("Launch"))
             XCTAssertTrue(pin.label.contains(name))
         }
-        let edit = app.buttons["sidebar-edit"].firstMatch
-        scrollClearOfBottomBars(edit, in: app)
+        // At this size the bar has no room for Edit and keeps it in its overflow menu.
+        let overflow = app.navigationBars.buttons["TopOverflowBarButtonItem"].firstMatch
+        if overflow.exists { overflow.tap() }
+        let start = app.buttons.matching(
+            NSPredicate(format: "identifier == 'projects-edit' OR label == 'Bearbeiten'")
+        ).firstMatch
+        guard waitForStableControl(start, "Edit is reachable", in: app) else { return }
+        start.tap()
+        let edit = app.buttons["sidebar-customize"].firstMatch
+        // The first row while Edit is on.
+        for _ in 0..<8 where !(edit.exists && edit.isHittable) { app.swipeDown(velocity: .fast) }
         guard waitUntil("The editor is reachable", in: app, { edit.exists && edit.isHittable }) else { return }
         edit.tap()
         let done = app.buttons["sidebar-editor-done"].firstMatch
@@ -122,10 +129,8 @@ final class LabSidebarUITests: XCTestCase {
         let projects = app.tabBars.buttons["Projects"].firstMatch
         XCTAssertTrue(projects.waitForPresence(timeout: 12))
         projects.tap()
-        let picker = app.buttons["server-switcher"].firstMatch
-        guard waitUntil("Alpha is selected", in: app, { picker.exists && picker.label.contains("Alpha") }) else {
-            return
-        }
+        let account = accountButton(in: app)
+        guard waitUntil("Alpha is open", in: app, { account.exists && account.label.contains("Alpha") }) else { return }
         let beta = app.buttons["server-favorite-account:switch-qa-Beta-launch"].firstMatch
         guard waitUntil("Beta's favorite is reachable", in: app, { beta.exists && beta.isHittable }) else { return }
         XCTAssertFalse(app.buttons["server-favorite-account:switch-qa-Alpha-launch"].firstMatch.exists)
@@ -143,12 +148,7 @@ final class LabSidebarUITests: XCTestCase {
                 "UIPreferredContentSizeCategoryName": "UICTContentSizeCategoryAccessibilityXXXL",
             ],
             flags: ["--switching-fixture", "--two-workspaces"])
-        let projects = app.tabBars.buttons["Projekte"].firstMatch
-        XCTAssertTrue(projects.waitForPresence(timeout: 12))
-        projects.tap()
-        let button = app.buttons["combined-lists"].firstMatch
-        scrollClearOfBottomBars(button, in: app)
-        button.tap()
+        guard openCombinedLists(in: app) else { return }
         XCTAssertTrue(app.buttons["combined-new"].firstMatch.waitForPresence(timeout: 8))
         XCTAssertTrue(app.navigationBars["Listen"].firstMatch.waitForPresence(timeout: 6))
         for server in ["Alpha", "Beta"] {
@@ -174,12 +174,7 @@ final class LabSidebarUITests: XCTestCase {
         let app = XCUIApplication.launchWithFixtures(
             defaults: ["AppleLanguages": "(ar)", "AppleLocale": "ar_SA"],
             flags: ["--switching-fixture", "--two-workspaces"])
-        let projects = app.tabBars.buttons["المشاريع"].firstMatch
-        XCTAssertTrue(projects.waitForPresence(timeout: 12))
-        projects.tap()
-        let button = app.buttons["combined-lists"].firstMatch
-        XCTAssertTrue(button.waitForPresence(timeout: 8))
-        button.tap()
+        guard openCombinedLists(in: app) else { return }
         XCTAssertTrue(app.navigationBars["القوائم المجمّعة"].firstMatch.waitForPresence(timeout: 8))
         let beta = app.buttons["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
         for _ in 0..<4 where !beta.exists || !beta.isHittable { app.swipeUp(velocity: .slow) }
@@ -196,12 +191,7 @@ final class LabSidebarUITests: XCTestCase {
     @MainActor
     func testCombinedResultOpensOnlyItsOwnTask() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
-        let projects = app.tabBars.buttons["Projects"].firstMatch
-        XCTAssertTrue(projects.waitForPresence(timeout: 12))
-        projects.tap()
-        let button = app.buttons["combined-lists"].firstMatch
-        XCTAssertTrue(button.waitForPresence(timeout: 8))
-        button.tap()
+        guard openCombinedLists(in: app) else { return }
         let beta = app.buttons["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
         XCTAssertTrue(app.buttons["combined-new"].firstMatch.waitForPresence(timeout: 8))
         if !beta.exists || !beta.isHittable { app.swipeUp(velocity: .slow) }
@@ -216,12 +206,7 @@ final class LabSidebarUITests: XCTestCase {
     @MainActor
     func testCombinedCaptureRequiresDestinationAndSavesOnBeta() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
-        let projects = app.tabBars.buttons["Projects"].firstMatch
-        XCTAssertTrue(projects.waitForPresence(timeout: 12))
-        projects.tap()
-        let button = app.buttons["combined-lists"].firstMatch
-        XCTAssertTrue(button.waitForPresence(timeout: 8))
-        button.tap()
+        guard openCombinedLists(in: app) else { return }
         let add = app.buttons["combined-add"].firstMatch
         guard waitUntil("A destination is available", in: app, { add.exists && add.isEnabled }) else { return }
         add.tap()
@@ -262,12 +247,7 @@ final class LabSidebarUITests: XCTestCase {
     @MainActor
     func testCombinedDatesFollowTheOriginatingList() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--combined-dates"])
-        let projects = app.tabBars.buttons["Projects"].firstMatch
-        XCTAssertTrue(projects.waitForPresence(timeout: 12))
-        projects.tap()
-        let open = app.buttons["combined-lists"].firstMatch
-        scrollClearOfBottomBars(open, in: app)
-        open.tap()
+        guard openCombinedLists(in: app) else { return }
         let elements = app.descendants(matching: .any)
         let picker = elements["combined-list"].firstMatch
         for (list, first) in [("Today", "late"), ("Upcoming", "deadline")] {
@@ -299,12 +279,7 @@ final class LabSidebarUITests: XCTestCase {
     @MainActor
     func testCombinedListAccessibility() throws {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
-        let projects = app.tabBars.buttons["Projects"].firstMatch
-        XCTAssertTrue(projects.waitForPresence(timeout: 12))
-        projects.tap()
-        let open = app.buttons["combined-lists"].firstMatch
-        scrollClearOfBottomBars(open, in: app)
-        open.tap()
+        guard openCombinedLists(in: app) else { return }
         let row = app.buttons["combined-task-account:switch-qa-Alpha-team-inbox"].firstMatch
         XCTAssertTrue(row.waitForPresence(timeout: 8))
         captureSidebar(app, name: "Combined list controls")
@@ -317,12 +292,7 @@ final class LabSidebarUITests: XCTestCase {
     @MainActor
     func testCombinedRefreshKeepsPositionAndSearch() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces", "--long-inbox"])
-        let projects = app.tabBars.buttons["Projects"].firstMatch
-        XCTAssertTrue(projects.waitForPresence(timeout: 12))
-        projects.tap()
-        let open = app.buttons["combined-lists"].firstMatch
-        scrollClearOfBottomBars(open, in: app)
-        open.tap()
+        guard openCombinedLists(in: app) else { return }
         let beta = app.buttons["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
         let alpha = app.buttons["combined-task-account:switch-qa-Alpha-team-inbox"].firstMatch
         let search = app.searchFields.firstMatch
@@ -380,12 +350,7 @@ final class LabSidebarUITests: XCTestCase {
     @MainActor
     func testCombinedRegularListsKeepSearchInSavedWorkspace() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
-        let projects = app.tabBars.buttons["Projects"].firstMatch
-        XCTAssertTrue(projects.waitForPresence(timeout: 12))
-        projects.tap()
-        let button = app.buttons["combined-lists"].firstMatch
-        XCTAssertTrue(button.waitForPresence(timeout: 8))
-        button.tap()
+        guard openCombinedLists(in: app) else { return }
         let rows = app.descendants(matching: .any)
         let alpha = rows["combined-task-account:switch-qa-Alpha-team-inbox"].firstMatch
         let beta = rows["combined-task-account:switch-qa-Beta-team-inbox"].firstMatch
@@ -425,12 +390,7 @@ final class LabSidebarUITests: XCTestCase {
     @MainActor
     func testCombinedViewDraftSurvivesASwipe() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
-        let projects = app.tabBars.buttons["Projects"].firstMatch
-        XCTAssertTrue(projects.waitForPresence(timeout: 12))
-        projects.tap()
-        let button = app.buttons["combined-lists"].firstMatch
-        XCTAssertTrue(button.waitForPresence(timeout: 8))
-        button.tap()
+        guard openCombinedLists(in: app) else { return }
         let create = app.buttons["combined-new"].firstMatch
         let bar = app.navigationBars["Choose workspaces"].firstMatch
         let name = app.textFields["combined-name"].firstMatch
@@ -465,17 +425,8 @@ final class LabSidebarUITests: XCTestCase {
     @MainActor
     func testChooseInactiveWorkspaceOpensOnlyItsInbox() {
         let app = XCUIApplication.launchWithFixtures(flags: ["--switching-fixture", "--two-workspaces"])
-        let projects = app.tabBars.buttons["Projects"].firstMatch
-        let picker = app.buttons["server-switcher"].firstMatch
-        func openPicker(on name: String) {
-            XCTAssertTrue(projects.waitForPresence(timeout: 12))
-            projects.tap()
-            guard waitUntil("Picker shows \(name)", in: app, { picker.isHittable && picker.label.contains(name) })
-            else { return }
-            picker.tap()
-        }
         func chooseTeam(on server: String) {
-            // iOS drops the identifiers of menu actions with subtitles. Both Team
+            // iOS drops the identifiers of the actions in a menu's section. Both Team
             // rows have the same title and counts. Check the inactive section too.
             let header = app.staticTexts["\(server) · Last known counts"].firstMatch
             XCTAssertTrue(header.waitForPresence(timeout: 6))
@@ -485,17 +436,17 @@ final class LabSidebarUITests: XCTestCase {
             XCTAssertGreaterThan(target.frame.midY, header.frame.maxY)
             target.tap()
         }
-        openPicker(on: "Alpha")
+        guard openAccountMenu(naming: "Alpha", in: app) else { return }
         let beta = app.descendants(matching: .any)["server-choice-switch-qa-Beta"].firstMatch
         XCTAssertTrue(beta.waitForPresence(timeout: 6))
         beta.tap()
-        openPicker(on: "Beta")
+        guard openAccountMenu(naming: "Beta", in: app) else { return }
         captureSidebar(app, name: "Workspace counts by server")
         chooseTeam(on: "Alpha")
         let row = app.descendants(matching: .any)["task-row-team-inbox"].firstMatch
         XCTAssertTrue(row.waitForPresence(timeout: 10))
         XCTAssertTrue(row.label.contains("Alpha team only"))
-        openPicker(on: "Alpha")
+        guard openAccountMenu(naming: "Alpha", in: app) else { return }
         chooseTeam(on: "Beta")
         XCTAssertTrue(row.waitForPresence(timeout: 10))
         XCTAssertTrue(row.label.contains("Beta team only"))
@@ -509,14 +460,8 @@ final class LabSidebarUITests: XCTestCase {
                 "UIPreferredContentSizeCategoryName": "UICTContentSizeCategoryAccessibilityXXXL",
             ],
             flags: ["--switching-fixture", "--two-workspaces"])
-        let projects = app.tabBars.buttons["Projekte"].firstMatch
-        let picker = app.buttons["server-switcher"].firstMatch
         for name in ["Alpha", "Beta"] {
-            XCTAssertTrue(projects.waitForPresence(timeout: 12))
-            projects.tap()
-            guard waitUntil("Picker shows \(name)", in: app, { picker.isHittable && picker.label.contains(name) })
-            else { return }
-            picker.tap()
+            guard openAccountMenu(naming: name, in: app) else { return }
             if name == "Alpha" {
                 let beta = app.descendants(matching: .any)["server-choice-switch-qa-Beta"].firstMatch
                 XCTAssertTrue(beta.waitForPresence(timeout: 6))
@@ -552,38 +497,38 @@ final class LabSidebarUITests: XCTestCase {
         let projects = app.tabBars.buttons["Projects"].firstMatch
         guard waitUntil("Projects is reachable", in: app, timeout: 12, { projects.exists }) else { return }
         projects.tap()
-        let edit = app.buttons["sidebar-edit"].firstMatch
+        let edit = app.descendants(matching: .any)["projects-edit"].firstMatch
+        let customize = app.buttons["sidebar-customize"].firstMatch
         let filters = app.descendants(matching: .any)["projects-filters"].firstMatch
-        let picker = app.buttons["server-switcher"].firstMatch
-        guard waitUntil("Alpha shows filters and Edit Sidebar", in: app, {
-            picker.exists && picker.label.contains("Alpha") && filters.exists && edit.exists
+        let account = accountButton(in: app)
+        guard waitUntil("Alpha shows filters and Edit", in: app, {
+            account.exists && account.label.contains("Alpha") && filters.exists && edit.exists
         }) else { return }
 
         func toggleFilters() {
             edit.tap()
-            let toggle = app.switches["sidebar-editor-row-filters"].firstMatch
-            guard waitUntil("The Filters switch appears", in: app, { toggle.exists }) else { return }
-            let control = toggle.switches.firstMatch
-            (control.exists ? control : toggle).tap()
+            guard waitForStableControl(customize, "Edit offers to customize the entries", in: app) else { return }
+            customize.tap()
+            flipEditorSwitch("sidebar-editor-row-filters", in: app)
             let done = app.buttons["sidebar-editor-done"].firstMatch
             done.tap()
-            waitUntil("The editor is dismissed", in: app) { !done.exists && !toggle.exists }
+            guard waitUntil("The editor is dismissed", in: app, { !done.exists }) else { return }
+            edit.tap()
+            waitUntil("Edit ends", in: app) { !customize.exists }
         }
         toggleFilters()
-        guard waitUntil("Filters is hidden, the picker stays", in: app, {
-            picker.isHittable && !filters.exists
+        guard waitUntil("Filters is hidden", in: app, { account.isHittable && !filters.exists }) else { return }
+        guard openAccountMenu(naming: "Alpha", in: app) else { return }
+        accountMenuItem("server-choice-switch-qa-Beta", in: app).tap()
+        // Each server opens where it was left: Beta in Today.
+        guard waitUntil("Beta is open", in: app, timeout: 12, {
+            account.exists && account.label.contains("Beta") && projects.isHittable
         }) else { return }
-        picker.tap()
-        let beta = app.descendants(matching: .any)["server-choice-switch-qa-Beta"].firstMatch
-        guard waitUntil("Beta can be chosen", in: app, { beta.exists }) else { return }
-        beta.tap()
-        guard waitUntil("Beta's shell is ready", in: app, { projects.exists && projects.isHittable }) else { return }
         projects.tap()
-        guard waitUntil("Beta still hides filters", in: app, {
-            picker.exists && picker.label.contains("Beta") && edit.isHittable && !filters.exists
-        }) else { return }
+        guard waitUntil("Beta still hides filters", in: app, { edit.exists && edit.isHittable && !filters.exists })
+        else { return }
         toggleFilters()
-        waitUntil("Filters is visible again", in: app) { filters.exists && picker.isHittable }
+        waitUntil("Filters is visible again", in: app) { filters.exists }
     }
 
     @MainActor

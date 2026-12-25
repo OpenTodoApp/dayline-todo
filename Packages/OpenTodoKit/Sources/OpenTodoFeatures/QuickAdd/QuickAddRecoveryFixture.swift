@@ -113,7 +113,7 @@ public enum QuickAddRecoveryFixture {
             do {
                 for command in commands { try await repository.perform(command) }
             } catch StructureError.notFound {
-                // Deleted already: the UI tests start the app again when a launch fails (issue #302).
+                // A previous launch may already have removed this section or label.
             } catch {
                 fatalError("The Quick Add recovery fixture can't change its database: \(error)")
             }

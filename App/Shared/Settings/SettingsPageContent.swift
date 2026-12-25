@@ -23,6 +23,9 @@ struct SettingsContext {
     /// Sign Out at the bottom of the Account page, on iPhone and Mac (design review S-2);
     /// `nil` hides it.
     var onSignOut: (@MainActor () -> Void)?
+    /// "Sign In Again…" of a signed-in server, where Settings has to make way for the window
+    /// that shows the sign-in; `nil` starts it from here (``ServerNavigation``).
+    var onSignIn: (@MainActor (StoredAccount.ID) -> Void)?
     /// Show Welcome on the About page, and the demo data on the Account page (issue #193);
     /// `nil` hides both.
     var onboarding: SettingsOnboardingActions?
@@ -67,89 +70,19 @@ struct SettingsPageContent: View {
 private struct AccountSettings: View {
     let context: SettingsContext
 
+    @Environment(\.serverAccounts) private var accounts
+
     var body: some View {
         if let account = context.account {
-            Section {
-                LabeledContent {
-                    VStack(alignment: .trailing) {
-                        Text(verbatim: account.server.displayName)
-                        if account.server.usesHTTP {
-                            Text("Unencrypted connection", tableName: "Settings")
-                                .font(.footnote)
-                                .foregroundStyle(.secondaryText)
-                        }
-                    }
-                } label: {
-                    Text("Server", tableName: "Settings")
-                }
-                LabeledContent {
-                    account.connectionMode.text
-                } label: {
-                    Text("Connection", tableName: "Settings")
-                }
-                LabeledContent {
-                    if let version = account.serverVersion {
-                        Text(verbatim: version)
-                    } else {
-                        Text("Unknown", tableName: "Settings")
-                    }
-                } label: {
-                    Text("Server version", tableName: "Settings")
-                }
-            } header: {
-                Text("Server", tableName: "Settings")
-            }
-            Section {
-                if let name = account.accountName {
-                    LabeledContent {
-                        // The account's picture from the server, else its initial (issue
-                        // #397); the name beside it says who it is.
-                        HStack(spacing: 8) {
-                            OwnAvatar(name: name, diameter: 24, maximumDiameter: 40)
-                            Text(verbatim: name)
-                        }
-                    } label: {
-                        Text("Signed in as", tableName: "Settings")
-                    }
-                }
-                LabeledContent {
-                    switch context.accountStatus ?? .active {
-                    case .active: Text("Signed in", tableName: "Settings")
-                    case .accessExpired: Text("Cloudflare sign-in needed", tableName: "Settings")
-                    case .tokenRejected: Text("New API token needed", tableName: "Settings")
-                    }
-                } label: {
-                    Text("Status", tableName: "Settings")
-                }
-            } header: {
-                Text("Account", tableName: "Settings")
-            }
-            ServerSettings()
-            SharedDraftSection()
-            if let onSignOut = context.onSignOut {
-                Section {
-                    Button(role: .destructive, action: onSignOut) {
-                        Text("Sign Out…", tableName: "Settings")
-                    }
-                    .accessibilityIdentifier("settings-sign-out")
-                } footer: {
-                    // Whole words: German "Aufgaben" moves to the next line instead of
-                    // breaking at the largest text size (issue #268). Verbatim, as a
-                    // localized Text may carry its own language over the unhyphenated
-                    // typesetting language.
-                    let footer =
-                        context.model.platform == .iPhone
-                        ? String(
-                            localized:
-                                "Your tasks stay on your server. This iPhone forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first.",
-                            table: "Settings")
-                        : String(
-                            localized:
-                                "Your tasks stay on your server. This device forgets your sign-in and its copy; if changes haven't been sent yet, you're asked first.",
-                            table: "Settings")
-                    Text(verbatim: footer)
-                        .keepsWordsWhole(footer)
-                }
+            if let servers = accounts?.session?.enrolledAccounts, servers.count > 1 {
+                // Each server's details, with Sign Out, are on a page of its own.
+                ServerSettings(context: context)
+                SharedDraftSection()
+            } else {
+                singleServer(account)
+                ServerSettings(context: context)
+                SharedDraftSection()
+                SignOutSection(context: context)
             }
         } else if let onboarding = context.onboarding, onboarding.isDemo {
             DemoAccountSection(actions: onboarding)
@@ -157,6 +90,35 @@ private struct AccountSettings: View {
             Section {
                 Text("Not signed in", tableName: "Settings")
             }
+        }
+    }
+
+    @ViewBuilder private func singleServer(_ account: SignedInAccount) -> some View {
+        Section {
+            ServerConnectionRows(account: account)
+        } header: {
+            Text("Server", tableName: "Settings")
+        }
+        Section {
+            if let name = account.accountName {
+                LabeledContent {
+                    // The account's picture from the server, else its initial (issue
+                    // #397); the name beside it says who it is.
+                    HStack(spacing: 8) {
+                        OwnAvatar(name: name, diameter: 24, maximumDiameter: 40)
+                        Text(verbatim: name)
+                    }
+                } label: {
+                    Text("Signed in as", tableName: "Settings")
+                }
+            }
+            LabeledContent {
+                AccountStatusText.text(context.accountStatus ?? .active)
+            } label: {
+                Text("Status", tableName: "Settings")
+            }
+        } header: {
+            Text("Account", tableName: "Settings")
         }
     }
 }
@@ -437,7 +399,7 @@ private struct QuickAddSettings: View {
             Text(verbatim: reason)
                 .keepsWordsWhole(reason)
         }
-        SingleAccountDefaultSection()
+        CaptureDefaultSection()
         Section {
             Toggle(isOn: $recognisesWords) {
                 Text("Recognise dates, priorities and #projects", tableName: "Settings")

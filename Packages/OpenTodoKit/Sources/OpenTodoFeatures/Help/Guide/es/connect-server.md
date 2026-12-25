@@ -1,4 +1,4 @@
-<!-- keywords: iniciar sesión, acceso, login, token de api, cloudflare, url, dirección, cuenta, http, https, token de servicio, cerrar sesión, oidc, llave de acceso, passkey, proveedor de identidad, pocketid, keycloak, authentik -->
+<!-- keywords: iniciar sesión, acceso, login, token de api, cloudflare, url, dirección, cuenta, http, https, token de servicio, cerrar sesión, oidc, llave de acceso, passkey, proveedor de identidad, pocketid, keycloak, authentik, cambiar de servidor, añadir servidor, listas combinadas -->
 
 # Conecta tu servidor
 
@@ -29,22 +29,24 @@ Dayline detecta la protección y te pregunta cómo superarla. **Continuar en el 
 
 ## Usa varios servidores
 
-En **Ajustes** › **Cuenta y servidor**, elige “Añadir servidor” e inicia sesión de la misma forma. Al cambiar de servidor, cambian todas las ventanas. Los cambios sin sincronizar siguen perteneciendo a su servidor. Se quedan en este dispositivo hasta que Dayline sincronice ese servidor, por ejemplo, cuando vuelvas a seleccionarlo.
+En el iPhone y el iPad, abre **Ajustes** › **Cuenta y servidor** y elige **Añadir servidor…**. En el Mac, elige *Archivo* › **Añadir servidor…**. Después, inicia sesión de la misma forma. Dayline abre enseguida el servidor nuevo.
+
+Para cambiar, usa el menú con tus servidores. Consulta [Oriéntate en Dayline](find-your-way.md) para saber dónde está. Al cambiar de servidor, cambian todas las ventanas. Los cambios sin sincronizar siguen perteneciendo a su servidor. Se quedan en este dispositivo hasta que Dayline sincronice ese servidor, por ejemplo, cuando vuelvas a seleccionarlo.
 
 Los recordatorios a una hora pueden llegar de todos tus servidores, sea cual sea el seleccionado. Si **Recordatorios** está activado y las notificaciones están permitidas, Dayline también sincroniza los demás servidores cuando la abres y cuando el sistema le permite actualizarse en segundo plano, pero no de forma continua. Esto solo se aplica a cuentas sin cifrado con la sesión aún iniciada. Consulta [Recibe recordatorios](reminders.md) para saber más.
 
-Puedes dar a cada servidor un nombre propio. Estos nombres se quedan en este dispositivo y no cambian nada en el servidor.
+En el menú con tus servidores, **Gestionar servidores…** abre **Ajustes** › **Cuenta y servidor** con todos ellos. Ahí puedes volver a iniciar sesión o dar a un servidor un nombre propio. Estos nombres se quedan en este dispositivo y no cambian nada en el servidor.
 
-En “Listas combinadas” ves juntas las tareas de varios servidores. Se abre desde la barra lateral, o desde “Proyectos” cuando Dayline muestra pestañas. Necesitas al menos dos servidores, y la cuenta seleccionada no puede usar cifrado. Las cuentas cifradas nunca aparecen. Si un servidor requiere un nuevo inicio de sesión, sus tareas permanecen ocultas hasta que lo selecciones y vuelvas a iniciar sesión.
+En **Listas combinadas** ves juntas las tareas de varios servidores. En el iPhone y el iPad, se abre desde ese mismo menú; en el Mac, desde **Favoritos** en la barra lateral o desde el menú *Visualización*. Necesitas al menos dos servidores, y la cuenta seleccionada no puede usar cifrado. Las cuentas cifradas nunca aparecen. Si un servidor requiere un nuevo inicio de sesión, sus tareas permanecen ocultas hasta que lo selecciones y vuelvas a iniciar sesión.
 
 Elige una lista, como “Entrada” o “Próximo”, o busca una tarea. “Nueva vista” guarda una selección de espacios de trabajo con el nombre que quieras. Mientras esa vista está seleccionada, las listas y la búsqueda abarcan solo esos espacios de trabajo. Las vistas se quedan en este dispositivo.
 
 Los servidores no seleccionados aparecen como “Copia local” con la hora de su última sincronización. “Actualizar” vuelve a leer esas copias, pero no contacta con los servidores. Al abrir una tarea de otro servidor, todas las ventanas cambian a ese servidor, que entonces se sincroniza.
 
-Para añadir una tarea, elige “Nueva tarea” y luego un servidor y un espacio de trabajo. Si has definido un destino por omisión o solo se muestra un espacio de trabajo, el Añadido rápido se abre directamente ahí. Al añadir en otro servidor también cambian todas las ventanas. Antes de escribir, comprueba el servidor y el espacio de trabajo en la parte superior. Solo puedes cambiarlos mientras el Añadido rápido está vacío.
+Para añadir una tarea, elige “Nueva tarea” y luego un servidor y un espacio de trabajo. Si has configurado **Por omisión para tareas nuevas** en **Ajustes** › **Añadido rápido** o solo se muestra un espacio de trabajo, el Añadido rápido se abre directamente ahí. Al añadir en otro servidor también cambian todas las ventanas. Antes de escribir, comprueba el servidor y el espacio de trabajo en la parte superior. Solo puedes cambiarlos mientras el Añadido rápido está vacío.
 
 ## Cierra sesión
 
-Para eliminar una cuenta, selecciona su servidor y deja que se sincronicen los cambios pendientes. Después, elige **Cerrar sesión…** en **Ajustes** › **Cuenta y servidor**. Solo se eliminan esta cuenta y su copia en este dispositivo. Tus tareas se quedan en el servidor y tus demás servidores siguen conectados. Si hay cambios sin enviar, Dayline te avisa antes.
+Para eliminar una cuenta, cambia a su servidor y deja que se sincronicen los cambios pendientes. Después, elige **Cerrar sesión…** en **Ajustes** › **Cuenta y servidor**. Con varios servidores, selecciona antes en la lista el que está abierto. Solo se eliminan esta cuenta y su copia en este dispositivo. Tus tareas se quedan en el servidor y tus demás servidores siguen conectados. Si hay cambios sin enviar, Dayline te avisa antes.
 
 ¿No puedes iniciar sesión? Consulta [Soluciona problemas de inicio de sesión](fix-sign-in.md).

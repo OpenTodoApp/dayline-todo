@@ -19,6 +19,8 @@ Belirteci önünde ya da arkasında boşluk olmadan yeniden kopyalayın. Dayline
 
 Cloudflare Access ile girişiniz, sunucu sahibinin belirlediği bir sürenin sonunda biter. İletideki **Giriş Yap**’ı seçin ve bir kez daha giriş yapın. Bu arada yaptığınız değişiklikler ardından gönderilir.
 
+Birden fazla sunucu kullanıyorsanız hesap resminizdeki veya kenar çubuğunun en üstündeki adın yanındaki turuncu nokta, başka bir sunucunun yeniden giriş istediği anlamına gelebilir. Oradaki menüyü açın ve **Yeniden Giriş Yap…** yazan sunucuyu seçin. Dayline o sunucuya geçer ve giriş yapmanızı ister.
+
 ## Geçiş anahtarları ya da kendi sağlayıcınız çalışmıyor
 
 **Tarayıcıda Devam Et**’i seçin. Bu, sunucunuzun tüm giriş yöntemleriyle çalışır. Geçiş anahtarları ve Google, uygulamanın içindeki girişte çalışmaz; bu yüzden PocketID gibi geçiş anahtarlarıyla giriş yapan bir sağlayıcı tarayıcı gerektirir. Cloudflare ardından tarayıcıda girişi onaylamanızı isteyebilir.

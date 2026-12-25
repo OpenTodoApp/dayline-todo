@@ -17,7 +17,7 @@ Twoje otwarte zadania pojawiają się też w Spotlight. Przesuń w dół na ekra
 
 ## Jeśli czegoś brakuje
 
-- Sprawdź, czy wybrany jest właściwy **Obszar roboczy**.
+- Sprawdź, czy otwarte są właściwy serwer i obszar roboczy. Gdzie je zmienić, przeczytasz w artykule [Jak się poruszać](find-your-way.md).
 - Usunięte zadania są na liście **Kosz**.
 - Jeśli Twoje konto używa szyfrowania end-to-end, najpierw je odblokuj. Wyszukiwanie znajdzie wtedy także zaszyfrowane tytuły i notatki.
 - Zadanie dodane przed chwilą na innym urządzeniu pojawi się po następnej synchronizacji. Zobacz [Synchronizacja i praca offline](sync-and-offline.md).

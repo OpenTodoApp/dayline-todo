@@ -37,22 +37,21 @@ final class SettingsTests: XCTestCase {
             flags: ["--switching-fixture"])
         openSettings(in: app)
         open(page: "account", in: app)
-        let rename = app.buttons["Rename Locally…"].firstMatch
-        let picker = app.buttons["server-switcher"].firstMatch
-        XCTAssertTrue(picker.waitForPresence(timeout: 8))
-        if !rename.isHittable { picker.swipeUp(velocity: .slow) }
-        guard waitForStableControl(rename, "Rename is available", in: app) else { return }
-        rename.tap()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForPresence(timeout: 6))
+        let alpha = serverRow("Alpha", in: app)
+        let beta = serverRow("Beta", in: app)
+        guard waitForStableControl(alpha, "Alpha has a row", in: app) else { return }
+        XCTAssertTrue(alpha.label.contains("Currently Open"), alpha.label)
+        alpha.tap()
+        let field = app.textFields["settings-server-name"].firstMatch
+        guard waitForStableControl(field, "Alpha's name can be changed", in: app) else { return }
         field.tap()
-        field.typeText("Library")
-        app.alerts.buttons["Save"].firstMatch.tap()
-        guard waitUntil("Alpha has a local name", in: app, { picker.exists && picker.label.contains("Library") })
-        else { return }
+        field.typeText("Library\n")
+        goBack(in: app)
+        let renamed = serverRow("Library", in: app)
+        guard waitUntil("Alpha has a local name", in: app, { renamed.exists }) else { return }
 
         let add = app.buttons["settings-add-server"].firstMatch
-        if !add.isHittable { picker.swipeUp(velocity: .slow) }
+        if !add.isHittable { renamed.swipeUp(velocity: .slow) }
         guard waitForStableControl(add, "Add Server is available", in: app) else { return }
         add.tap()
         let address = app.textFields["signIn.server"].firstMatch
@@ -60,16 +59,24 @@ final class SettingsTests: XCTestCase {
         address.tap()
         address.typeText("unused.example.test")
         app.buttons["signIn.cancel"].firstMatch.tap()
-        XCTAssertTrue(picker.waitForPresence(timeout: 8))
-        XCTAssertTrue(picker.label.contains("Library"))
-        picker.tap()
-        let current = app.descendants(matching: .any)["server-choice-switch-qa-Alpha"].firstMatch
-        let other = app.descendants(matching: .any)["server-choice-switch-qa-Beta"].firstMatch
-        XCTAssertTrue(current.waitForPresence(timeout: 6))
-        XCTAssertTrue(current.label.contains("Library"))
-        XCTAssertFalse(current.isEnabled)
-        XCTAssertTrue(other.isEnabled)
-        XCTAssertTrue(other.label.contains("Beta"))
+        XCTAssertTrue(renamed.waitForPresence(timeout: 8))
+        XCTAssertTrue(renamed.label.contains("Currently Open"), renamed.label)
+        XCTAssertFalse(alpha.exists)
+        XCTAssertTrue(beta.exists)
+        XCTAssertTrue(beta.label.contains("Signed in"), beta.label)
+        XCTAssertEqual(serverRows(in: app).count, 2)
+    }
+
+    /// A signed-in server in Settings › Account & Server, by the name this device gives it.
+    @MainActor
+    private func serverRow(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        serverRows(in: app).matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    /// None with a single server, whose details are on the page itself.
+    @MainActor
+    private func serverRows(in app: XCUIApplication) -> XCUIElementQuery {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'settings-server-'"))
     }
 
     /// A duplicate sign-in must not create another copy. After signing out of Beta
@@ -79,7 +86,9 @@ final class SettingsTests: XCTestCase {
         let app = XCUIApplication.launchWithFixtures(
             defaults: ["OpenTodoResetSettings": "YES", "OpenTodoStubPermissions": "YES"],
             flags: ["--switching-fixture", "--enrol-server"])
+        // On the sign-in after signing out, which names no server of its own.
         let picker = app.buttons["server-switcher"].firstMatch
+        let beta = serverRow("Beta", in: app)
         let close = app.buttons["settings-close"].firstMatch
         let signIn = app.textFields["signIn.server"].firstMatch
         let start = app.buttons["signIn.start"].firstMatch
@@ -92,7 +101,7 @@ final class SettingsTests: XCTestCase {
 
         func signOut() {
             let button = app.buttons["settings-sign-out"].firstMatch
-            if !button.isHittable { add.swipeUp(velocity: .slow) }
+            if !button.isHittable { app.swipeUp(velocity: .slow) }
             guard waitForStableControl(button, "Can sign out", in: app) else { return }
             button.tap()
             let confirm = app.buttons["signOut.confirm"].firstMatch
@@ -114,7 +123,7 @@ final class SettingsTests: XCTestCase {
                 XCTAssertFalse(start.exists)
                 app.buttons["signIn.cancel"].firstMatch.tap()
                 XCTAssertTrue(add.waitForPresence(timeout: 8))
-                XCTAssertFalse(picker.exists)
+                XCTAssertEqual(serverRows(in: app).count, 0)
                 add.tap()
                 app.enterServer("beta.example.test")
             }
@@ -123,9 +132,15 @@ final class SettingsTests: XCTestCase {
             start.tap()
             XCTAssertTrue(start.waitForNonExistence(timeout: 10))
             accountPage()
-            guard waitUntil("Beta is the active server", in: app, { picker.exists && picker.label.contains("Beta") })
+            guard
+                waitUntil(
+                    "Beta is the active server", in: app,
+                    { beta.exists && beta.label.contains("Currently Open") })
             else { return }
+            XCTAssertEqual(serverRows(in: app).count, 2)
         }
+        guard waitForStableControl(beta, "Beta has a row", in: app) else { return }
+        beta.tap()
         signOut()
         guard waitForStableControl(picker, "Can return to Alpha after deletion", in: app) else { return }
         picker.tap()
@@ -135,7 +150,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(signIn.waitForNonExistence(timeout: 10))
         accountPage()
         XCTAssertTrue(add.waitForPresence(timeout: 8))
-        XCTAssertFalse(picker.exists)
+        XCTAssertEqual(serverRows(in: app).count, 0)
         signOut()
         XCTAssertFalse(picker.exists)
         XCTAssertFalse(app.buttons["account-button"].firstMatch.exists)
@@ -575,7 +590,12 @@ final class SettingsTests: XCTestCase {
         let account = app.buttons["account-button"].firstMatch
         XCTAssertTrue(account.waitForPresence(timeout: 10), "The root screen has the account button")
         account.tap()
-        XCTAssertTrue(app.buttons["settings-close"].firstMatch.waitForExistence(timeout: 5), "Settings opens")
+        // With several servers the button can open a menu, whose last item is Settings.
+        let close = app.buttons["settings-close"].firstMatch
+        let item = app.buttons["account-settings"].firstMatch
+        waitUntil("The account button opens Settings or its menu", in: app) { close.exists || item.exists }
+        if item.exists { item.tap() }
+        XCTAssertTrue(close.waitForExistence(timeout: 5), "Settings opens")
     }
 
     @MainActor

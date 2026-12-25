@@ -210,6 +210,8 @@ final class TaskWindowCommands: PadWindowCommands, TaskDetailCloser {
     }
 
     var isCovered: Bool { task.isCovered || presentations.isCovered }
+    /// Another server or workspace would close the task: the main windows switch.
+    var servers: WindowServers? { nil }
 
     func canPerform(_ command: PadWindowCommand) -> Bool { false }
 

@@ -1,6 +1,7 @@
 #if os(iOS)
 import OpenTodoExtensionBridge
 import OpenTodoModel
+import PDFKit
 import SwiftUI
 import Testing
 import UIKit
@@ -63,7 +64,9 @@ struct SharedDraftSectionTests {
 
     @Test("The lock takes the text, the question and the widget changes out of every window")
     func locking() async throws {
-        show([Self.share(), Self.share("Another task")], changes: [Self.change("Buy seeds")])
+        show(
+            [Self.share(due: .allDay(year: 2026, month: 3, day: 13)), Self.share("Another task")],
+            changes: [Self.change("Buy seeds")])
         let first = try ReviewWindow(size: Self.phone)
         let second = try ReviewWindow(size: Self.phone)
         defer { close(first, second) }
@@ -87,7 +90,7 @@ struct SharedDraftSectionTests {
 
         for window in [first, second] {
             try await window.wait("Something of the locked account stays") {
-                window.visibleText.isEmpty && window.buttons.isEmpty && window.question == nil
+                window.visibleText.isEmpty && window.buttons.isEmpty && window.question == nil && window.rowCount == 0
             }
         }
         #expect(!field.isFirstResponder)
@@ -179,8 +182,8 @@ struct SharedDraftSectionTests {
         let ordinary = try #require(review.editor)
         #expect(!ordinary.isEarlier && ordinary.saveFailure == nil)
         ordinary.failed = true
-        #expect(try text(ordinary, "en").hasPrefix("Couldn’t update the shared task."))
-        #expect(try text(ordinary, "de").hasPrefix("Die geteilte Aufgabe konnte nicht aktualisiert werden."))
+        #expect(try text(ordinary, "en").hasPrefix("Couldn’t update the waiting task."))
+        #expect(try text(ordinary, "de").hasPrefix("Die wartende Aufgabe konnte nicht aktualisiert werden."))
     }
 
     @Test(
@@ -295,13 +298,133 @@ struct SharedDraftSectionTests {
         #expect(!window.showsFooter)
     }
 
+    // MARK: Tasks from Siri and Shortcuts
+
+    /// "Shared" as each language wrote it here. A task from Siri waits in the same queue.
+    private nonisolated static let sharedWords = [
+        "ar": "المشترك", "de": "geteilt", "en": "shared", "es": "compartid", "fr": "partagé", "hi": "शेयर",
+        "it": "condivis", "ja": "共有", "ko": "공유", "nl": "gedeeld", "pl": "wspóln", "pt-BR": "compartilhad",
+        "ru": "общ", "tr": "paylaşıl", "zh-Hans": "共享", "zh-Hant": "共享",
+    ]
+
+    @Test("No text about a waiting task calls it shared, in any language", arguments: sharedWords.keys.sorted())
+    func namesNoSource(language: String) throws {
+        let shared = try #require(Self.sharedWords[language])
+        defer { review.show(nil) }
+        review.show(Self.share())
+        let ordinary = try #require(review.editor)
+        ordinary.failed = true
+        let texts: [LocalizedStringResource] = [
+            LocalizedStringResource("Review Waiting Task", table: "Settings"),
+            LocalizedStringResource("Tasks waiting", table: "Settings"),
+            LocalizedStringResource("Discard this waiting task?", table: "Settings"),
+            LocalizedStringResource(
+                "This task is waiting on this device. Edit it to fit before saving.", table: "Settings"),
+            LocalizedStringResource(
+                "Saved before this account was encrypted. Add it to your tasks or discard it.", table: "Settings"),
+            try #require(ordinary.saveFailure),
+        ]
+        for var text in texts {
+            text.locale = Locale(identifier: language)
+            let shown = String(localized: text)
+            // A key that is missing from the catalog comes back as it is.
+            #expect(language == "en" || shown != text.key, "Not translated: \(text.key)")
+            #expect(!shown.localizedCaseInsensitiveContains(shared), "\(shown)")
+        }
+    }
+
+    @Test("With a task from Siri and a share, the section speaks only of waiting tasks", arguments: ["en", "de"])
+    func mixedSources(language: String) throws {
+        defer { review.show(nil) }
+        // What Siri leaves looks like a share. Only the due date is more.
+        show([Self.share(due: .allDay(year: 2026, month: 3, day: 13)), Self.share("Another task")])
+        let text = try drawnText(language)
+        let shared = try #require(Self.sharedWords[language])
+        #expect(text.contains(language == "en" ? "Review Waiting Task" : "Wartende Aufgabe prüfen"), "\(text)")
+        #expect(text.contains(language == "en" ? "Tasks waiting" : "Wartende Aufgaben"), "\(text)")
+        #expect(!text.localizedCaseInsensitiveContains(shared), "\(text)")
+    }
+
+    struct DueCase: Sendable, CustomTestStringConvertible {
+        let testDescription: String
+        let due: Due
+        let english: String
+        let german: String
+    }
+
+    /// Thursday, 12 March 2026, 10:00 in Berlin.
+    private nonisolated static let now = Date(timeIntervalSince1970: 1_773_306_000)
+    private nonisolated static let dues = [
+        DueCase(
+            testDescription: "all day", due: .allDay(year: 2026, month: 3, day: 13), english: "Tomorrow",
+            german: "Morgen"),
+        DueCase(
+            testDescription: "with a time",
+            due: .floating(CalendarDay(year: 2026, month: 3, day: 14), hour: 9, minute: 30),
+            english: "Saturday, 09:30", german: "Samstag, 09:30"),
+        // On the evening before in Berlin.
+        DueCase(
+            testDescription: "in another time zone",
+            due: Due(
+                date: CalendarDay(year: 2026, month: 3, day: 13), time: WallTime(hour: 6),
+                timeZoneIdentifier: "Asia/Tokyo"),
+            english: "Today, 22:00 · 06:00 in Tokyo", german: "Heute, 22:00 · 06:00 in Tokio"),
+        // The day and the time that are saved, not "Overdue for 3 days".
+        DueCase(
+            testDescription: "past", due: .floating(CalendarDay(year: 2026, month: 3, day: 9), hour: 18),
+            english: "Mon 9 Mar, 18:00", german: "Mo. 9. März, 18:00"),
+    ]
+
+    @Test("The due date shows with its time and time zone, and only for a task that has one", arguments: dues)
+    func showsDue(_ due: DueCase) throws {
+        defer { review.show(nil) }
+        for isEarlier in [true, false] {
+            func texts(_ share: ExtensionCommand) throws -> (english: String, german: String) {
+                if isEarlier { show([share]) } else { review.show(share) }
+                return (try drawnText("en_GB"), try drawnText("de_DE"))
+            }
+            let with = try texts(Self.share(due: due.due))
+            #expect(with.english.contains("Due Date") && with.english.contains(due.english), "\(with.english)")
+            #expect(with.german.contains("Fälligkeitsdatum") && with.german.contains(due.german), "\(with.german)")
+            let without = try texts(Self.share())
+            #expect(!without.english.contains("Due Date") && !without.english.contains(due.english))
+            #expect(!without.german.contains("Fälligkeitsdatum") && !without.german.contains(due.german))
+        }
+    }
+
+    /// The text the section draws, read from a PDF of it. The two fields are UIKit's and not in it.
+    private func drawnText(_ language: String) throws -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
+        let renderer = ImageRenderer(
+            content: VStack { SharedDraftSection() }
+                .frame(width: 800)
+                .environment(\.fixedNow, Self.now)
+                .environment(\.calendar, calendar)
+                .environment(\.locale, Locale(identifier: language)))
+        let data = NSMutableData()
+        renderer.render { size, draw in
+            var box = CGRect(origin: .zero, size: size)
+            guard let consumer = CGDataConsumer(data: data),
+                let pdf = CGContext(consumer: consumer, mediaBox: &box, nil)
+            else { return }
+            pdf.beginPDFPage(nil)
+            draw(pdf)
+            pdf.endPDFPage()
+            pdf.closePDF()
+        }
+        return try #require(PDFDocument(data: data as Data)?.string)
+    }
+
     // MARK: Data
 
-    private static func share(_ title: String = title, notes: String? = notes) -> ExtensionCommand {
+    private static func share(
+        _ title: String = title, notes: String? = notes, due: Due? = nil
+    ) -> ExtensionCommand {
         ExtensionCommand(
             accountID: "invented",
             action: .create(taskID: TaskID(rawValue: UUID().uuidString), title: title, notes: notes),
-            issuedAt: Date(timeIntervalSince1970: 1_772_000_000), source: .share)
+            issuedAt: Date(timeIntervalSince1970: 1_772_000_000), source: .share, due: due)
     }
 
     private static func change(_ title: String) -> EarlierWidgetChange {
@@ -361,6 +484,7 @@ private final class ReviewWindow {
     var visibleText: [String] { fields.map(\.text) }
     /// Save and Discard… of the share, then Discard… of the widget changes.
     var buttons: [ReviewButtonMarker] { visible(ReviewButtonMarker.self) }
+    var rowCount: Int { list.map { list in (0..<list.numberOfSections).map(list.numberOfItems).reduce(0, +) } ?? 0 }
     /// Whether there is text below the share: a refusal is the only one it has.
     var showsFooter: Bool {
         list?.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionFooter)

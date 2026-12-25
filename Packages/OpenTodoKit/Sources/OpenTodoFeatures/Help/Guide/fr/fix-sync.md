@@ -63,7 +63,7 @@ Le message ne nomme pas les projets. Si vous en avez encore besoin, demandez l�
 ## Une tâche manque sur un appareil
 
 - Synchronisez les deux appareils, d’abord celui sur lequel vous avez fait la modification.
-- Vérifiez que les deux utilisent le même compte et le même **Espace de travail**.
+- Vérifiez que les deux utilisent le même compte et ont ouvert le même espace de travail.
 - Regardez dans **Terminées** et dans la **Corbeille**.
 
 ## Les modifications arrivent en retard

@@ -17,7 +17,7 @@ Je open taken verschijnen ook in Spotlight. Veeg omlaag op het beginscherm van d
 
 ## Als er iets ontbreekt
 
-- Controleer of de juiste **Werkruimte** is gekozen.
+- Controleer of de juiste server en werkruimte open zijn. Waar je wisselt, lees je in [Je weg vinden](find-your-way.md).
 - Taken die je hebt verwijderd, staan in de **Prullenmand**.
 - Gebruikt je account end-to-end-versleuteling, ontgrendel het dan eerst. Zoeken vindt dan ook versleutelde titels en notities.
 - Een taak die je net op een ander apparaat hebt toegevoegd, verschijnt na de volgende synchronisatie. Zie [Synchroniseren en offline werken](sync-and-offline.md).

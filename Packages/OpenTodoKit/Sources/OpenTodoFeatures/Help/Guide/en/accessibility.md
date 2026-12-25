@@ -10,7 +10,7 @@ On iPhone, Dayline follows the text size of the system, up to the largest access
 
 ## Choose navigation icons
 
-In **Settings** › **Appearance**, choose **Sidebar icons**. Clear uses your accent colour. Colour gives each destination its own colour. Compact uses simpler, muted icons and brings the rows closer together on Mac. On iPhone the matching icons appear in the tab bar. Each device remembers its own choice.
+In **Settings** › **Appearance**, choose **Sidebar icons**. Clear uses your accent colour. Colour gives each destination its own colour. Compact uses simpler, muted icons and brings the rows closer together on Mac. On iPhone the matching icons appear in the tab bar. Each device remembers its own choice. Projects keep their progress ring and number with every choice.
 
 ## Use VoiceOver
 

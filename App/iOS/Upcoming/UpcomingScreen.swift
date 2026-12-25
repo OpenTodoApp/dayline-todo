@@ -95,7 +95,7 @@ struct UpcomingScreen: View {
         // events is not read).
         .calendarEventDays(calendarEvents, through: model.sections.last?.day ?? model.today)
         .navigationTitle(Text("Upcoming", tableName: "Upcoming"))
-        .navigationSubtitle(monthSubtitle)
+        .listSubtitle(monthSubtitle)
         // Select (issue #366) and, while someone else shares a project, "Show tasks
         // assigned to others" (issue #159).
         .toolbar {
@@ -210,8 +210,8 @@ struct UpcomingScreen: View {
     }
 
     /// "March 2026": the month of the marked day.
-    private var monthSubtitle: Text {
-        guard let date = model.effectiveSelection.start(in: calendar) else { return Text(verbatim: "") }
+    private var monthSubtitle: Text? {
+        guard let date = model.effectiveSelection.start(in: calendar) else { return nil }
         return Text(date, format: .dateTime.month(.wide).year())
     }
 

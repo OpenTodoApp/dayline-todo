@@ -652,8 +652,8 @@ struct ScreenSnapshotTests {
 
     @Test("Projects in the second of two workspaces", arguments: ScreenVariant.allCases)
     func projectsInWorkspace(_ variant: ScreenVariant) async throws {
-        // The workspace switcher at the top left (issue #196), Team chosen: its Work
-        // project only, no labels (they are Personal's).
+        // Team chosen (issue #196): its Work project only, no labels (they are Personal's).
+        // The account menu switches workspaces, so nothing here does.
         let fixture = ScreenFixture(workspaces: true)
         let lists = fixture.lists
         let (overview, observing) = observedOverview(fixture)
@@ -1219,6 +1219,93 @@ struct ScreenSnapshotTests {
             redrawsUntilStable: true)
     }
 
+    /// The projects' rings, colours and open counts belong to the rows, not to the icon style:
+    /// a project, its sub-project and an archived one (chosen, so its group is open), in the
+    /// three styles, on an iPad and in the narrow sidebar of the open Duo. At AX5 they are below
+    /// the window's end; `testProjectProgressAtTheLargestTextSize` scrolls to them.
+    @Test("Regular width: project progress in every sidebar style", arguments: ProgressLook.allCases)
+    func regularWidthProjectProgress(_ look: ProgressLook) async throws {
+        let fixture = ScreenFixture { data in
+            let work = Fixtures.SampleProject.work.id(FixtureScenario.uiLanguage)
+            guard let index = data.projects.firstIndex(where: { $0.id == work }) else { return }
+            data.projects[index].isArchived = true
+        }
+        let work = Fixtures.SampleProject.work.id(fixture.language)
+        let state = NavigationState(selection: .inbox).selectingWideSidebarItem(.project(work))
+        let (overview, observing) = observedOverview(fixture)
+        defer { observing.cancel() }
+        let settings = try #require(UserDefaults(suiteName: "snapshots.sidebar-style"))
+        settings.set(look.style.rawValue, forKey: SidebarStyle.key)
+        defer { settings.removePersistentDomain(forName: "snapshots.sidebar-style") }
+        try await snapshot(
+            wideSidebar(fixture, state, overview).defaultAppStorage(settings), fixture, look.variant,
+            on: look.display, prefix: look.style.rawValue,
+            when: { overview.hasLoadedEverything && !overview.archivedItems.isEmpty },
+            redrawsUntilStable: true)
+    }
+
+    // MARK: Several servers
+
+    // Alpha and Beta of `SwitchingFixture`, Alpha open, over the workspace sample's lists with
+    // Team chosen. What to look for: "Alpha · Team" once per window, in the sidebar's header or
+    // below the list's title, never in both; the favorites of both servers; no other row about
+    // servers; the projects with their rings and counts as with one server.
+
+    @Test(
+        "Regular width with several servers",
+        arguments: [ScreenDisplay.duoOpen, .padLandscape], ScreenVariant.allCases)
+    func regularWidthServers(_ display: ScreenDisplay, _ variant: ScreenVariant) async throws {
+        let fixture = ScreenFixture(workspaces: true)
+        let lists = fixture.lists
+        let (overview, observing) = observedOverview(fixture)
+        defer { observing.cancel() }
+        try await snapshot(
+            wideSidebar(fixture, NavigationState(selection: .today), overview).severalServers(), fixture, variant,
+            on: display,
+            when: { !lists.today.tasks.isEmpty && overview.hasLoadedEverything && lists.workspaces.isVisible },
+            redrawsUntilStable: true)
+    }
+
+    @Test("Today with several servers", arguments: ScreenVariant.allCases)
+    func todayWithServers(_ variant: ScreenVariant) async throws {
+        let fixture = ScreenFixture(workspaces: true)
+        let lists = fixture.lists
+        try await snapshot(
+            phoneTabs(fixture, NavigationState(selection: .today)).severalServers(), fixture, variant,
+            when: { !lists.today.tasks.isEmpty && lists.workspaces.isVisible })
+    }
+
+    @Test("Projects with several servers", arguments: ScreenVariant.allCases)
+    func projectsWithServers(_ variant: ScreenVariant) async throws {
+        let fixture = ScreenFixture(workspaces: true)
+        let lists = fixture.lists
+        let (overview, observing) = observedOverview(fixture)
+        defer { observing.cancel() }
+        try await snapshot(
+            NavigationStack {
+                ProjectsScreen(lists: lists, scrollAnchor: .constant(nil), model: overview)
+                    .modifier(NamedPlace(lists: lists))
+            }
+            .severalServers(), fixture, variant,
+            when: { overview.hasLoadedEverything && lists.workspaces.isVisible })
+    }
+
+    /// What a window shows for a moment after the server changed in another one: whole, clear
+    /// of the window's edges, and readable over the list.
+    @Test("The notice about a server opened in another window", arguments: ScreenVariant.allCases)
+    func switchNotice(_ variant: ScreenVariant) async throws {
+        let fixture = ScreenFixture(workspaces: true)
+        let lists = fixture.lists
+        let (overview, observing) = observedOverview(fixture)
+        defer { observing.cancel() }
+        try await snapshot(
+            wideSidebar(fixture, NavigationState(selection: .today), overview).severalServers()
+                .overlay(alignment: .top) { SwitchNoticeView(name: "Alpha · Team") {} },
+            fixture, variant, on: .padPortrait,
+            when: { !lists.today.tasks.isEmpty && overview.hasLoadedEverything && lists.workspaces.isVisible },
+            redrawsUntilStable: true)
+    }
+
     /// The shell's regular-width layout on the fixtures, at `state`, its sidebar on
     /// `overview`.
     private func wideSidebar(
@@ -1405,6 +1492,7 @@ struct ScreenSnapshotTests {
         _ fixture: ScreenFixture,
         _ variant: ScreenVariant,
         on display: ScreenDisplay = .iPhone,
+        prefix: String? = nil,
         expectedPictures: Int = 0,
         staticLayout: Bool = false,
         when ready: @MainActor () -> Bool = { true },
@@ -1443,7 +1531,7 @@ struct ScreenSnapshotTests {
             $0.test == testName && $0.display == display && $0.variant == variant
                 && $0.languages.contains(fixture.language)
         }
-        let name = [display.namePrefix, variant.rawValue, fixture.language.rawValue].compactMap { $0 }
+        let name = [prefix, display.namePrefix, variant.rawValue, fixture.language.rawValue].compactMap { $0 }
             .joined(separator: "-")
         verify(
             image, named: name, known: known, fileID: fileID,
@@ -1815,6 +1903,65 @@ private struct AllowedNotificationCenter: ReminderNotificationCenter {
     func authorization() async -> ReminderAuthorization { .authorized }
     func isTimeSensitiveTurnedOff() async -> Bool { false }
     func requestAuthorization() async -> Bool { true }
+}
+
+/// The styles, widths and appearances the projects' rows are drawn in.
+enum ProgressLook: String, CaseIterable, Sendable, CustomTestStringConvertible {
+    case clear, color, colorDark, compact, compactNarrow
+
+    var testDescription: String { rawValue }
+
+    var style: SidebarStyle {
+        switch self {
+        case .clear: .clear
+        case .color, .colorDark: .color
+        case .compact, .compactNarrow: .compact
+        }
+    }
+
+    var display: ScreenDisplay {
+        switch self {
+        case .clear, .color, .colorDark, .compact: .padPortrait
+        case .compactNarrow: .duoOpen
+        }
+    }
+
+    var variant: ScreenVariant {
+        switch self {
+        case .clear, .color, .compact, .compactNarrow: .light
+        case .colorDark: .dark
+        }
+    }
+}
+
+/// Two signed-in servers for the screens that name them. The data in the lists is the test's.
+@MainActor
+private enum SeveralServers {
+    static let accounts: AppAccounts? = {
+        guard let session = try? SwitchingFixture.session() else { return nil }
+        return AppAccounts.make(fixtures: session)
+    }()
+}
+
+/// The open server and workspace below the list's title, as in a tab. A body of its own: the
+/// workspaces arrive after the screen.
+private struct NamedPlace: ViewModifier {
+    let lists: TaskLists
+
+    func body(content: Content) -> some View {
+        content.environment(
+            \.accountPlace,
+            AccountPlace(account: nil, accounts: SeveralServers.accounts, workspaces: lists.workspaces))
+    }
+}
+
+extension View {
+    @MainActor
+    fileprivate func severalServers() -> some View {
+        environment(\.serverAccounts, SeveralServers.accounts)
+            .environment(\.serverNavigation, ServerNavigation())
+            .environment(\.shellSheets, ShellSheets())
+    }
 }
 
 /// A tab's root screen as the app shows it: in a navigation stack, with the account

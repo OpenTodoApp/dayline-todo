@@ -41,6 +41,12 @@ class SnapshotScopeTests(unittest.TestCase):
         self.assertCountEqual(selected["methods"].split(), SCREENS["QuickAdd"].split())
         self.assertIn("quickAddSheetEmpty(_:)", selected["methods"])
 
+    def test_project_changes_check_sidebar_progress_and_account_navigation_in_both_languages(self):
+        jobs, _ = self.public("App/iOS/Projects/ProjectsScreen.swift")
+        self.assertEqual(jobs[1]["region"], "both")
+        self.assertTrue({"regularWidthProjectProgress(_:)", "regularWidthServers(_:_:)", "todayWithServers(_:)",
+                         "projectsWithServers(_:)", "switchNotice(_:)"} <= set(jobs[1]["methods"].split()))
+
     def test_deadline_sheet_is_covered_by_its_editor_and_only_runs_once(self):
         editor = "App/iOS/TaskDetail/TaskDetailEditors.swift"
         for paths in [[editor], [editor, "App/iOS/When/WhenPicker.swift"]]:

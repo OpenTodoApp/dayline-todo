@@ -5,8 +5,8 @@ import OpenTodoModel
 import Synchronization
 import Testing
 
-/// The sidebar's choices for several servers (issue #57): kept on this device, without any
-/// name, and without a change to the favorites. Every test has its own store in memory or a
+/// The sidebar's choices (issue #57): kept on this device, without any name, and without a
+/// change to the favorites. Every test has its own store in memory or a
 /// temporary file, never the app's.
 @Suite("Sidebar preferences")
 @MainActor
@@ -84,16 +84,196 @@ struct SidebarPreferencesTests {
         #expect(store.text == nil)
     }
 
-    @Test("One account keeps the default sidebar, and the choices return with the second")
+    @Test("One account has the chosen lists; what needs several servers returns with the second")
     func singleAccount() {
         let preferences = customized()
+        preferences.moveRow(.reporting, up: true, for: [home], compact: false)
         #expect(!SidebarPreferences.isOffered(for: []))
-        #expect(!SidebarPreferences.isOffered(for: [home]))
-        #expect(!SidebarPreferences.isOffered(for: [home, home]))
+        #expect(SidebarPreferences.isOffered(for: [home]))
         #expect(SidebarPreferences.isOffered(for: both))
-        expectDefaultPresentation(preferences, for: [home])
+        #expect(!SidebarPreferences.hasSeveralServers([]))
+        #expect(!SidebarPreferences.hasSeveralServers([home]))
+        #expect(!SidebarPreferences.hasSeveralServers([home, home]))
+        #expect(SidebarPreferences.hasSeveralServers(both))
+
+        #expect(preferences.hiddenRows(for: [home]) == [.today])
+        #expect(!preferences.shows(.today, for: [home]))
+        #expect(
+            preferences.orderedRows(for: [home], compact: false) == preferences.orderedRows(for: both, compact: false))
+        #expect(preferences.orderedRows(for: [home], compact: false) != SidebarStandardRow.allCases)
+        // Favorites need several servers.
+        #expect(preferences.favoriteAccounts(in: [home]) == [home])
+        #expect(preferences.groupsFavorites(for: [home]))
+        #expect(preferences.favoriteAccounts(in: both) == [work])
+        #expect(!preferences.groupsFavorites(for: both))
+        // Without an account, as with the demo data, nothing is changed.
         expectDefaultPresentation(preferences, for: [])
-        #expect(preferences.hiddenRows(for: both) == [.today])
+        #expect(preferences.orderedRows(for: [], compact: false) == SidebarStandardRow.allCases)
+    }
+
+    // MARK: Combined Lists
+
+    @Test("Combined Lists has a row on the Mac until it is hidden, elsewhere once it is shown")
+    func combinedLists() {
+        let mac = SidebarPreferences(store: store, combinedListsByDefault: true)
+        #expect(mac.showsCombinedLists(for: both))
+        #expect(!mac.showsCombinedLists(for: [home]), "nothing to combine")
+        #expect(!mac.showsCombinedLists(for: []))
+        mac.setShowsCombinedLists(false)
+        #expect(!mac.showsCombinedLists(for: both))
+        #expect(!mac.isDefault)
+        #expect(!SidebarPreferences(store: store, combinedListsByDefault: true).showsCombinedLists(for: both))
+        mac.setShowsCombinedLists(true)
+        #expect(mac.isDefault, "the default is not a choice Reset has to undo")
+
+        let phone = SidebarPreferences(store: MemoryStore(), combinedListsByDefault: false)
+        #expect(!phone.showsCombinedLists(for: both))
+        phone.setShowsCombinedLists(true)
+        #expect(phone.showsCombinedLists(for: both))
+        #expect(!phone.showsCombinedLists(for: [home]))
+        phone.reset()
+        #expect(!phone.showsCombinedLists(for: both))
+        #expect(phone.isDefault)
+    }
+
+    @Test("The platform decides the default of Combined Lists")
+    func combinedListsPlatform() {
+        #if os(macOS)
+        #expect(SidebarPreferences(store: store).showsCombinedLists(for: both))
+        #else
+        #expect(!SidebarPreferences(store: store).showsCombinedLists(for: both))
+        #endif
+    }
+
+    // MARK: Order
+
+    @Test("Without a choice the rows have the default order, Completed and the Trash last")
+    func defaultOrder() {
+        let preferences = SidebarPreferences(store: store)
+        #expect(preferences.orderedRows(for: both, compact: false) == SidebarStandardRow.allCases)
+        #expect(
+            preferences.orderedRows(for: both, compact: true)
+                == [.assigned, .filters, .reporting, .projects, .completed, .trash])
+        #expect(
+            preferences.movableRows(for: both, compact: false)
+                == [.today, .upcoming, .assigned, .filters, .reporting, .projects])
+        #expect(preferences.movableRows(for: both, compact: true) == [.assigned, .filters, .reporting, .projects])
+    }
+
+    @Test("Moving a row keeps every row once, survives a relaunch, and moving it back is the default")
+    func moveRows() {
+        let preferences = SidebarPreferences(store: store)
+        preferences.moveRows(fromOffsets: [5], toOffset: 0, for: both, compact: false)
+        let order: [SidebarStandardRow] = [
+            .projects, .today, .upcoming, .assigned, .filters, .reporting, .completed, .trash,
+        ]
+        #expect(preferences.orderedRows(for: both, compact: false) == order)
+        #expect(!preferences.isDefault)
+        #expect(SidebarPreferences(store: store).orderedRows(for: both, compact: false) == order)
+
+        preferences.moveRows(fromOffsets: [0], toOffset: 6, for: both, compact: false)
+        #expect(preferences.orderedRows(for: both, compact: false) == SidebarStandardRow.allCases)
+        #expect(preferences.isDefault)
+        // Out of range, as from a stale list, changes nothing.
+        preferences.moveRows(fromOffsets: [17], toOffset: 40, for: both, compact: false)
+        #expect(preferences.isDefault)
+    }
+
+    @Test("The keyboard's Move Up and Move Down stop at the ends and never pass Completed")
+    func moveOneRow() {
+        let preferences = SidebarPreferences(store: store)
+        #expect(!preferences.canMoveRow(.today, up: true, for: both, compact: false))
+        #expect(preferences.canMoveRow(.today, up: false, for: both, compact: false))
+        #expect(!preferences.canMoveRow(.projects, up: false, for: both, compact: false))
+        for row in [SidebarStandardRow.completed, .trash] {
+            #expect(!preferences.canMoveRow(row, up: true, for: both, compact: false))
+            #expect(!preferences.canMoveRow(row, up: false, for: both, compact: false))
+            preferences.moveRow(row, up: true, for: both, compact: false)
+        }
+        #expect(preferences.isDefault)
+        preferences.moveRow(.projects, up: true, for: both, compact: false)
+        #expect(
+            preferences.orderedRows(for: both, compact: false)
+                == [.today, .upcoming, .assigned, .filters, .projects, .reporting, .completed, .trash])
+        preferences.moveRow(.projects, up: false, for: both, compact: false)
+        #expect(preferences.isDefault)
+    }
+
+    @Test("Sorting on the iPhone keeps the places of the rows its list leaves out")
+    func compactOrder() {
+        let preferences = SidebarPreferences(store: store)
+        preferences.moveRow(.assigned, up: true, for: both, compact: false)
+        #expect(
+            preferences.orderedRows(for: both, compact: false).prefix(3) == [.today, .assigned, .upcoming])
+        #expect(!preferences.canMoveRow(.assigned, up: true, for: both, compact: true))
+        preferences.moveRow(.assigned, up: false, for: both, compact: true)
+        #expect(
+            preferences.orderedRows(for: both, compact: false)
+                == [.today, .filters, .upcoming, .assigned, .reporting, .projects, .completed, .trash])
+        #expect(
+            preferences.orderedRows(for: both, compact: true)
+                == [.filters, .assigned, .reporting, .projects, .completed, .trash])
+    }
+
+    @Test("A stored order with missing, repeated and unknown rows still has every row once")
+    func damagedOrder() {
+        let store = MemoryStore(
+            """
+            {"accountsWithoutFavorites":[],"groupsFavorites":true,"hiddenRows":["trash"],
+            "rowOrder":["trash","projects","later","projects","today"],"version":1}
+            """)
+        let preferences = SidebarPreferences(store: store)
+        #expect(
+            preferences.orderedRows(for: both, compact: false)
+                == [.projects, .today, .upcoming, .assigned, .filters, .reporting, .completed, .trash])
+        #expect(preferences.hiddenRows(for: both) == [.trash])
+        preferences.moveRow(.projects, up: false, for: both, compact: false)
+        #expect(preferences.orderedRows(for: both, compact: false).first == .today)
+        #expect(store.text?.contains("later") == true, "a later build's row is kept")
+    }
+
+    @Test("The iPhone's Projects tab keeps its projects, and hides everything else that is hidden")
+    func compactRows() {
+        let preferences = SidebarPreferences(store: store)
+        for row in SidebarStandardRow.allCases { preferences.setShown(false, row: row) }
+        #expect(!preferences.shows(.projects, for: both))
+        #expect(preferences.shows(.projects, for: both, compact: true))
+        for row in SidebarStandardRow.allCases where row != .projects {
+            #expect(!preferences.shows(row, for: both, compact: true))
+        }
+    }
+
+    @Test("A file from before the order and Combined Lists were stored keeps its choices")
+    func earlierFile() throws {
+        let store = MemoryStore(
+            """
+            {"accountsWithoutFavorites":["home"],"groupsFavorites":false,"hiddenRows":["reporting"],"version":1}
+            """)
+        let preferences = SidebarPreferences(store: store, combinedListsByDefault: true)
+        #expect(preferences.hiddenRows(for: both) == [.reporting])
+        #expect(preferences.favoriteAccounts(in: both) == [work])
+        #expect(!preferences.groupsFavorites(for: both))
+        #expect(preferences.orderedRows(for: both, compact: false) == SidebarStandardRow.allCases)
+        #expect(preferences.showsCombinedLists(for: both))
+        // The version an earlier build reads, with everything it knows.
+        preferences.setShowsCombinedLists(false)
+        let stored = try #require(store.text)
+        #expect(stored.contains(#""version":1"#))
+        #expect(stored.contains(#""hiddenRows":["reporting"]"#))
+    }
+
+    @Test("One choice that cannot be read does not take the others with it")
+    func partlyDamaged() {
+        let store = MemoryStore(
+            """
+            {"accountsWithoutFavorites":["home"],"groupsFavorites":false,"hiddenRows":["reporting"],
+            "rowOrder":"up","showsCombinedLists":7,"version":1}
+            """)
+        let preferences = SidebarPreferences(store: store, combinedListsByDefault: true)
+        #expect(preferences.hiddenRows(for: both) == [.reporting])
+        #expect(preferences.favoriteAccounts(in: both) == [work])
+        #expect(preferences.orderedRows(for: both, compact: false) == SidebarStandardRow.allCases)
+        #expect(preferences.showsCombinedLists(for: both))
     }
 
     @Test("The choices survive a relaunch")
@@ -123,7 +303,7 @@ struct SidebarPreferencesTests {
         for item in [WideSidebarItem.inbox, .search, .project("p1"), .label("l1")] {
             #expect(preferences.shows(item.standardRow, for: both))
         }
-        #expect(SidebarPreferences.isOffered(for: both), "Edit Sidebar stays")
+        #expect(SidebarPreferences.isOffered(for: both), "Customize Sidebar stays")
     }
 
     @Test("Both sidebars have every row that can be hidden")
@@ -152,7 +332,7 @@ struct SidebarPreferencesTests {
         #expect(store.text?.contains("later") == true)
     }
 
-    @Test("Hiding a server, the flat list and Reset keep favorites, groups and their order")
+    @Test("Hiding a server, the flat list, sorting and Reset keep favorites, groups and their order")
     func favoritesStay() throws {
         let favoritesStore = MemoryStore()
         let favorites = ServerFavorites(store: favoritesStore)
@@ -169,7 +349,11 @@ struct SidebarPreferencesTests {
         #expect(favorites.rows(for: preferences.favoriteAccounts(in: both)).map(\.name) == ["Launch"])
         #expect(favoritesStore.text == stored)
 
+        preferences.moveRow(.filters, up: true, for: both, compact: false)
+        preferences.setShowsCombinedLists(!preferences.showsCombinedLists)
         preferences.reset()
+        #expect(preferences.isDefault)
+        #expect(preferences.orderedRows(for: both, compact: false) == SidebarStandardRow.allCases)
         #expect(favorites.rows(for: preferences.favoriteAccounts(in: both)) == rows)
         #expect(rows.map(\.groupID) == [group, nil, nil])
         #expect(favoritesStore.text == stored)
@@ -262,7 +446,7 @@ struct SidebarPreferencesTests {
     }
 }
 
-/// The texts of Favorites and Edit Sidebar against App/Shared/Workspaces/Servers.xcstrings.
+/// The texts of Favorites and Customize Sidebar against App/Shared/Workspaces/Servers.xcstrings.
 @Suite("Server favorites strings")
 struct ServerFavoritesStringsTests {
     @Test("Every text is in the catalog")

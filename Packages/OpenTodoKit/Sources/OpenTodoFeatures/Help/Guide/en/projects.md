@@ -1,4 +1,4 @@
-<!-- keywords: folder, sub-project, archive, colour, progress, nested, reorder, list -->
+<!-- keywords: folder, sub-project, archive, colour, progress, nested, reorder, list, favorites, pin, group, ring -->
 
 # Projects and sub-projects
 
@@ -21,7 +21,7 @@ Type `#` and the project's name in Quick Add, drag a task onto the project, or c
 
 ## What the ring and number mean
 
-The ring beside a project fills as its tasks are completed. The number counts the open tasks in the project itself, without its sub-projects.
+The ring beside a project fills as its tasks are completed. The number counts the open tasks in the project itself, without its sub-projects. You see both in the sidebar on iPad and the Mac and under **Projects** on iPhone, whatever you choose for **Sidebar icons**.
 
 ## See progress across projects
 
@@ -31,7 +31,9 @@ The percentage shows how many tasks in the project are complete. A dash means th
 
 ## Pin projects from several servers
 
-If you've added more than one server, open a project's menu and choose Add to Favorites. Pinned projects from all your servers then appear together. Choose one to switch to its server and open it. Favorites stay on this device.
+If you've added more than one server, open a project's menu and choose **Add to Favorites**. Pinned projects from all your servers then appear under **Favorites**: in the sidebar or, on iPhone, at the top of **Projects**. Choose one to switch to its server and open it. If it belongs to another server or workspace, that name is below it. Favorites have no ring or number and stay on this device.
+
+In a favorite's menu, **Move Up**, **Move Down** and **Move to Group** change its place. [Find your way around](find-your-way.md) shows where to manage groups and hide a server's favorites.
 
 You can pin projects only from accounts that Dayline has confirmed don't use end-to-end encryption. If an account is encrypted, or Dayline doesn't know yet, its projects can't be pinned.
 

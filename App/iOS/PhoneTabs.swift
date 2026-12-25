@@ -13,6 +13,7 @@ struct PhoneTabs: View {
     @AppStorage(SidebarStyle.key) private var sidebarStyle = SidebarStyle.clear
     // The system can cap Dynamic Type inside the tab bar before our accessory reads it.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.serverAccounts) private var serverAccounts
     let lists: TaskLists
     @Binding var navigation: NavigationState
     let account: SignedInAccount?
@@ -114,21 +115,32 @@ struct PhoneTabs: View {
         .environment(\.showsCaptureAccessory, showsAccessory)
     }
 
+    /// What the account control and every list's title name.
+    private var place: AccountPlace {
+        AccountPlace(account: account, accounts: serverAccounts, workspaces: lists.workspaces)
+    }
+
     /// A tab's navigation stack with its routes. Root screens carry the account
-    /// button; a pushed task detail carries Undo in its toolbar and what it undoes as
-    /// its subtitle, because the accessory is off there.
+    /// control, in the same place in every tab, and every list names the open server and
+    /// workspace below its title where there is a choice; a pushed task detail carries Undo
+    /// in its toolbar and what it undoes as its subtitle, because the accessory is off there.
     private func stack<Root: View>(_ destination: Destination, @ViewBuilder root: () -> Root) -> some View {
-        NavigationStack(path: path(destination)) {
+        let place = place
+        return NavigationStack(path: path(destination)) {
             root()
+                .environment(\.accountPlace, place)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         NotificationBell(lists: lists, onOpen: onOpenTask)
                     }
-                    AccountToolbarItem(account: account, hasSyncProblem: lists.status.banner != nil, action: onShowSettings)
+                    AccountToolbarItem(
+                        account: account, hasSyncProblem: lists.status.banner != nil, place: place,
+                        workspaces: lists.workspaces, textSize: dynamicTypeSize, action: onShowSettings)
                 }
                 // "Complete the parent too?" on every list, never on a task detail (#148).
                 .parentCompletionOffer(lists.parentOffer)
-                .phoneListRoutes(lists: lists, onOpenTask: onOpenTask, anchor: anchor, continuity: continuity)
+                .phoneListRoutes(
+                    lists: lists, onOpenTask: onOpenTask, anchor: anchor, continuity: continuity, place: place)
         }
         // Row actions and the When sheet for every list of the tab (WP-35).
         .taskRowActionsHost(lists: lists)
@@ -169,14 +181,17 @@ extension View {
     /// never pushes a task: its detail is in the inspector.
     /// - Parameter captureBar: The wide layout's Add Task and Undo bar, which every pushed
     ///   list carries below its rows (``WideCaptureBar``); `nil` in a tab's stack.
+    /// - Parameter place: What every pushed list names below its title; `nil` while the
+    ///   sidebar's header does. A task's detail has its own subtitle.
     func phoneListRoutes(
         lists: TaskLists, onOpenTask: @escaping (TaskID) -> Void, anchor: @escaping (ListKey) -> Binding<String?>, captureBar: WideCaptureBar? = nil,
-        continuity: TaskDetailContinuity? = nil
+        continuity: TaskDetailContinuity? = nil, place: AccountPlace? = nil
     ) -> some View {
         navigationDestination(for: ListRoute.self) { route in
             switch route {
             case let .project(id):
                 ProjectScreen(lists: lists, projectID: id, scrollAnchor: anchor(.project(id)))
+                    .namesPlace(place)
                     .parentCompletionOffer(lists.parentOffer)
                     .wideCaptureBar(captureBar)
             case let .task(id):
@@ -185,24 +200,31 @@ extension View {
                     .modifier(DetailUndo(undo: lists.undo))
             case let .label(id):
                 LabelScreen(lists: lists, labelID: id, scrollAnchor: anchor(.label(id)))
+                    .namesPlace(place)
                     .parentCompletionOffer(lists.parentOffer)
                     .wideCaptureBar(captureBar)
             case .completed:
                 CompletedScreen(lists: lists, scrollAnchor: anchor(.completed))
+                    .namesPlace(place)
                     .wideCaptureBar(captureBar)
             case .trash:
                 TrashScreen(lists: lists)
+                    .namesPlaceAbove(place)
             case .filters:
                 FiltersAndLabelsView(lists: lists, onOpen: onOpenTask)
+                    .namesPlaceAbove(place)
                     .wideCaptureBar(captureBar)
             case .reporting:
                 ReportingView(lists: lists, onOpen: onOpenTask).id(lists.owner)
+                    .namesPlaceAbove(place)
                     .wideCaptureBar(captureBar)
             case .projectOverview:
                 ProjectOverviewDestination(lists: lists)
+                    .namesPlaceAbove(place)
                     .wideCaptureBar(captureBar)
             case .assigned:
                 AssignedScreen(lists: lists, scrollAnchor: anchor(.assigned))
+                    .namesPlace(place)
                     .parentCompletionOffer(lists.parentOffer)
                     .wideCaptureBar(captureBar)
             }

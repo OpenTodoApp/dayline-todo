@@ -19,6 +19,8 @@ Vuelve a copiar el token, sin espacios delante ni detrás. Si Dayline dice **Est
 
 Con Cloudflare Access, tu sesión termina pasado un tiempo que fija el propietario del servidor. Elige **Iniciar sesión** en el mensaje y vuelve a entrar. Los cambios que hiciste mientras tanto se envían después.
 
+Si usas varios servidores, un punto naranja en tu foto de cuenta o junto al nombre de la parte superior de la barra lateral puede indicar que otro servidor necesita que vuelvas a iniciar sesión. Abre ahí el menú y elige el servidor que muestra **Volver a iniciar sesión…**. Dayline cambia entonces a ese servidor y te pide que inicies sesión.
+
 ## Las llaves de acceso o tu propio proveedor no funcionan
 
 Elige **Continuar en el navegador**. Funciona con todos los métodos de inicio de sesión de tu servidor. Las llaves de acceso y Google no funcionan en el inicio de sesión dentro de la app, así que un proveedor que inicia sesión con llaves de acceso, como PocketID, necesita el navegador. Puede que Cloudflare te pida después en el navegador que confirmes el inicio de sesión.

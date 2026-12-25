@@ -156,6 +156,20 @@ struct WorkspaceSwitcherTests {
         #expect(!lists.workspaces.choose("ws-personal"))
     }
 
+    @Test("A menu can tell that its workspaces are no longer the open account's")
+    func switchesItsOwnRepository() {
+        let base = makeData()
+        let (lists, repository, run) = makeWindow(base)
+        let (_, other, otherRun) = makeWindow(base, account: "b")
+        defer {
+            run.cancel()
+            otherRun.cancel()
+        }
+        #expect(lists.workspaces.switches(repository))
+        #expect(!lists.workspaces.switches(other))
+        #expect(!WorkspaceSwitcherModel(repository: base).switches(base), "Nothing to switch")
+    }
+
     @Test("The choice is remembered on this device, per account")
     func rememberedPerAccount() async {
         let store = InMemoryWorkspaceChoiceStore()

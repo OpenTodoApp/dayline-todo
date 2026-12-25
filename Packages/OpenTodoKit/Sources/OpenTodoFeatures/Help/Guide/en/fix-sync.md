@@ -63,7 +63,7 @@ The message doesn't name the projects. If you still need them, ask the project's
 ## A task is missing on one device
 
 - Sync both devices, first the one where you made the change.
-- Check that both use the same account and **Workspace**.
+- Check that both use the same account and have the same workspace open.
 - Look in **Completed** and in the **Trash**.
 
 ## Changes arrive late

@@ -10,7 +10,7 @@ Sur l’iPhone, Dayline suit la taille du texte du système, jusqu’aux plus gr
 
 ## Choisir les icônes de navigation
 
-Dans **Réglages** › **Apparence**, choisissez **Icônes de la barre latérale**. Transparent utilise votre couleur d’accentuation. Couleur donne à chaque destination sa propre couleur. Compact utilise des icônes plus simples et plus sobres et resserre les lignes sur le Mac. Sur l’iPhone, les icônes correspondantes apparaissent dans la barre d’onglets. Chaque appareil mémorise son propre choix.
+Dans **Réglages** › **Apparence**, choisissez **Icônes de la barre latérale**. Transparent utilise votre couleur d’accentuation. Couleur donne à chaque destination sa propre couleur. Compact utilise des icônes plus simples et plus sobres et resserre les lignes sur le Mac. Sur l’iPhone, les icônes correspondantes apparaissent dans la barre d’onglets. Chaque appareil mémorise son propre choix. Les projets gardent leur anneau de progression et leur nombre avec tous les choix.
 
 ## Utiliser VoiceOver
 

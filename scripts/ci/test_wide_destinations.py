@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from apple_plan import REQUIRED_FLOWS
-from partition import LARGEST_TEXT, PAD_FLOWS, load_groups
+from partition import LARGEST_TEXT, PAD_FLOWS, TALL_SIDEBAR, load_groups
 
 
 def report(cases):
@@ -98,6 +98,9 @@ esac""" % "\n".join(cases),
         for args, device in zip(builds, ["phone", "owned-device"]):
             self.assertIn("test-without-building", args)
             self.assertIn("platform=iOS Simulator,id=" + device, args)
+        for flow in TALL_SIDEBAR:
+            self.assertIn("-skip-testing:" + flow + " ", builds[0])
+            self.assertNotIn(flow, builds[1])
         self.assert_fresh_device(calls, "iPad-Pro-13-inch-M5-12GB")
         return run
 
@@ -164,6 +167,12 @@ esac""" % "\n".join(cases),
                 self.assertIn("id=owned-device", builds[0])
                 self.assertNotIn("simctl shutdown phone", calls)
                 self.assertEqual(calls[-1], "simctl delete owned-device")
+                for flow in (TALL_SIDEBAR[0], TALL_SIDEBAR[-1]):
+                    self.assertNotIn(flow, builds[0])
+                    partial = [case for case in cases if case != flow]
+                    run, _, _ = self.run_group(group, {group: partial}, destination="", job="ipad", runner=runner)
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertIn("No passing cases for " + flow, run.stderr)
                 run, _, calls = self.run_group(group, {group: WIDE}, destination="", job="ipad", runner=runner)
                 self.assertNotEqual(run.returncode, 0)
                 self.assertIn("No passing cases for " + PAD_FLOWS[0], run.stderr)

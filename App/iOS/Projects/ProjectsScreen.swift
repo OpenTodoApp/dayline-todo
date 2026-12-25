@@ -9,7 +9,11 @@ import SwiftUI
 /// list of the projects in server order, each with its progress ring, the people symbol when
 /// it is shared, and its open count, then the labels with their tag in the label's colour,
 /// then the Completed list (#89; without projects and labels, a button in the empty state,
-/// #168). With two or more workspaces the workspace switcher is the first row (issue #196).
+/// #168).
+///
+/// With several servers their favorite projects come first. The lists above and below the
+/// projects have the user's order (``SidebarPreferences``); Edit also offers to change it.
+/// Servers and workspaces are switched in the account menu, not here (``AccountMenuItems``).
 ///
 /// Design review P-1 to P-4: the projects have no "Projects" heading under the large
 /// title of the same name. A parent project's row opens its list (›) like every other
@@ -29,13 +33,15 @@ import SwiftUI
 struct ProjectsScreen: View {
     let lists: TaskLists
     @Binding var scrollAnchor: String?
+    /// The wide layout's Projects list: the sidebar beside it has the favorites and
+    /// Combined Lists.
+    private let isBesideSidebar: Bool
 
     @State private var model: ProjectsOverviewModel
     /// Top-level projects whose sub-projects are folded away. All start open.
     @State private var collapsed: Set<ProjectID> = []
     /// The Archived section is open (issue #418). It starts folded away.
     @State private var showsArchived = false
-    @State private var showsCombinedLists = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The project or label editor, while open (issue #320).
     @State private var editor: StructureEditorRoute?
@@ -44,25 +50,94 @@ struct ProjectsScreen: View {
 
     /// - Parameter model: A model that already observes, for a snapshot whose first layout
     ///   has every row; the screen makes its own otherwise.
-    init(lists: TaskLists, scrollAnchor: Binding<String?>, model: ProjectsOverviewModel? = nil) {
+    init(
+        lists: TaskLists, scrollAnchor: Binding<String?>, isBesideSidebar: Bool = false,
+        model: ProjectsOverviewModel? = nil
+    ) {
         self.lists = lists
+        self.isBesideSidebar = isBesideSidebar
         _scrollAnchor = scrollAnchor
         _model = State(initialValue: model ?? lists.projectsOverviewModel())
     }
 
     @Environment(\.serverAccounts) private var accounts
+    @Environment(\.serverNavigation) private var serverNavigation
+    @Environment(\.shellSheets) private var sheets
 
     private var enrolled: [StoredAccount] { accounts?.session?.enrolledAccounts ?? [] }
+    private var preferences: SidebarPreferences { .shared }
 
+    /// The projects are what this list is for, so they always show here.
     private func shows(_ row: SidebarStandardRow) -> Bool {
-        SidebarPreferences.shared.shows(row, for: enrolled)
+        preferences.shows(row, for: enrolled, compact: true)
     }
 
+    private var showsCombinedLists: Bool {
+        !isBesideSidebar && sheets != nil && preferences.hasCombinedListsRow(in: accounts?.session)
+    }
+
+    private var showsFavorites: Bool { !isBesideSidebar && enrolled.count > 1 }
+
+    /// Without projects the other servers' favorites stay in reach.
     private var projectsPhase: ListPhase {
-        guard model.phase == .empty, let session = accounts?.session, session.enrolledAccounts.count > 1,
-            !ServerFavorites.shared.rows(for: session.enrolledAccounts).isEmpty
+        guard model.phase == .empty, showsFavorites,
+            !ServerFavorites.shared.rows(for: preferences.favoriteAccounts(in: enrolled)).isEmpty
         else { return model.phase }
         return .content
+    }
+
+    /// The rows above or below the projects, in the user's order.
+    private func orderedRows(aboveProjects: Bool) -> [SidebarStandardRow] {
+        let rows = preferences.orderedRows(for: enrolled, compact: true)
+        let part = aboveProjects ? rows.prefix { $0 != .projects } : rows.drop { $0 != .projects }.dropFirst()
+        return part.filter { row in
+            switch row {
+            case .completed, .trash: false
+            // While the account shares a project (issue #159, owner decision Q3).
+            case .assigned: shows(row) && lists.team.offersAssignedToMe
+            default: shows(row)
+            }
+        }
+    }
+
+    @ViewBuilder private func standardRow(_ row: SidebarStandardRow) -> some View {
+        switch row {
+        case .filters: filtersLink
+        case .reporting: reportingLink
+        // The iPhone's place for a list next to Today and Upcoming.
+        case .assigned: AssignedListRow(count: lists.assigned.tasks.count)
+        case .today, .upcoming, .projects, .completed, .trash: EmptyView()
+        }
+    }
+
+    @ViewBuilder private var favorites: some View {
+        if let accounts, showsFavorites {
+            ServerFavoritesSection(accounts: enrolled, workspaces: lists.workspaces) { ref, workspace in
+                serverNavigation?.open(.init(project: ref, workspace: workspace), accounts: accounts)
+            }
+        }
+    }
+
+    /// The lists above the projects, and Combined Lists for the user who gave it a row.
+    @ViewBuilder private var listsAbove: some View {
+        let rows = orderedRows(aboveProjects: true)
+        if !rows.isEmpty || showsCombinedLists {
+            Section {
+                ForEach(rows, id: \.self) { row in standardRow(row) }
+                if let sheets, showsCombinedLists {
+                    CombinedListsButton(presentation: Bindable(sheets).showsCombinedLists)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var listsBelow: some View {
+        let rows = orderedRows(aboveProjects: false)
+        if !rows.isEmpty {
+            Section {
+                ForEach(rows, id: \.self) { row in standardRow(row) }
+            }
+        }
     }
 
     private var filtersLink: some View {
@@ -108,40 +183,12 @@ struct ProjectsScreen: View {
                 // Completed tasks need no project (issue #168): the list stays reachable.
                 if shows(.completed) { CompletedListRow().buttonStyle(.bordered) }
                 if shows(.trash) { trashLink.buttonStyle(.bordered) }
-                // A workspace without projects and labels can still be left.
-                if enrolled.count > 1 {
-                    ServerSwitcher(workspaces: lists.workspaces)
-                    CombinedListsButton(presentation: $showsCombinedLists)
-                    SidebarEditButton(accounts: enrolled)
-                } else if lists.workspaces.isVisible {
-                    WorkspaceSwitcher(model: lists.workspaces)
-                        .buttonStyle(.bordered)
-                        .fixedSize()
-                }
             }
         } rows: {
-            if enrolled.count > 1 {
-                ServerSidebar(
-                    workspaces: lists.workspaces, combinedLists: $showsCombinedLists, keepsOpenMenu: true)
-            }
-            if shows(.filters) { filtersLink }
-            if shows(.reporting) { reportingLink }
-            // The workspace switcher (issue #196), only with two or more workspaces. Every
-            // tab shows the chosen workspace; the shell closes what the tabs still have open
-            // from the previous one (PhoneShell).
-            if lists.workspaces.isVisible, enrolled.count < 2 {
-                Section {
-                    WorkspaceSwitcher(model: lists.workspaces)
-                }
-            }
-            // Assigned to me (issue #159, owner decision Q3), while the account shares a
-            // project: the iPhone's place for a list next to Today and Upcoming.
-            if shows(.assigned), lists.team.offersAssignedToMe {
-                Section {
-                    AssignedListRow(count: lists.assigned.tasks.count)
-                }
-            }
-            if shows(.projects), !model.items.isEmpty {
+            ProjectsEditSection()
+            favorites
+            listsAbove
+            if !model.items.isEmpty {
                 // No heading: the large title already says Projects (design review P-1).
                 let rows = ProjectOutline.rows(model.items, collapsed: collapsed)
                 let hasDisclosures = model.items.contains { !$0.children.isEmpty }
@@ -203,7 +250,7 @@ struct ProjectsScreen: View {
             // Archived projects (issue #418): below the projects and labels, folded away
             // until asked for. One opens like any project, read-only; it can be
             // restored, and is not otherwise managed, ordered or offered as a place for a task.
-            if shows(.projects), !model.archivedItems.isEmpty {
+            if !model.archivedItems.isEmpty {
                 Section {
                     ArchivedProjectsToggle(count: model.archivedItems.count, isExpanded: $showsArchived)
                     if showsArchived {
@@ -215,6 +262,7 @@ struct ProjectsScreen: View {
                     }
                 }
             }
+            listsBelow
             // The review list (issue #89), after Projects and Labels; the note on where
             // they come from ends the list (design review P-4).
             Section {
@@ -225,6 +273,7 @@ struct ProjectsScreen: View {
             }
         }
         .navigationTitle(Text("Projects", tableName: "Projects"))
+        .listSubtitle()
         .toolbar {
             // Every project with its progress, to find and manage them; on the leading side,
             // as Add, Edit and the account fill the trailing one.
@@ -248,14 +297,13 @@ struct ProjectsScreen: View {
                 }
             }
         }
-        .combinedListsSheet(isPresented: $showsCombinedLists)
         .sheet(item: $editor) { route in
             StructureEditorSheet(route: route, structure: lists.structure)
         }
         .structureDeletion($deletion, structure: lists.structure)
         .structureFailureAlert($failure)
         // The iPad's menu bar commands are dimmed under the editors (audit E-1).
-        .coversWindow(while: showsCombinedLists || editor != nil || deletion != nil || failure != nil)
+        .coversWindow(while: editor != nil || deletion != nil || failure != nil)
         .task { await model.run() }
     }
 
@@ -422,6 +470,28 @@ struct ProjectsScreen: View {
 
     private var footer: some View {
         ProjectsFooter()
+    }
+}
+
+/// While Edit moves the projects and labels, which sorts them on the server: the way to
+/// choose and sort the lists around them, which stays on this device.
+private struct ProjectsEditSection: View {
+    @Environment(\.editMode) private var editMode
+    @Environment(\.serverAccounts) private var accounts
+    @Environment(\.shellSheets) private var sheets
+
+    var body: some View {
+        if editMode?.wrappedValue.isEditing == true, sheets != nil,
+            SidebarPreferences.isOffered(for: accounts?.session?.enrolledAccounts ?? [])
+        {
+            Section {
+                CustomizeSidebarButton()
+            } footer: {
+                Text(
+                    "The handles sort your projects and labels, on the server and so on all your devices.",
+                    tableName: "AccountMenu")
+            }
+        }
     }
 }
 

@@ -51,7 +51,9 @@ struct DaylineTipsTests {
         let session = try SKTestSession(contentsOf: url)
         session.resetToDefaultState()
         session.disableDialogs = true
-        session.clearTransactions()
+        // Clearing starts a sync in the background, and StoreKit never publishes a purchase
+        // made during it. Every run clears at its end, so clear only what an aborted one left.
+        if !session.allTransactions().isEmpty { session.clearTransactions() }
         defer { session.clearTransactions() }
         let tips = DaylineTips()
         let products = try await DaylineTips.products()

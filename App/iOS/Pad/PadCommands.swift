@@ -12,6 +12,18 @@ enum PadWindowCommand: Hashable {
     /// Closes the task beside its list.
     case closeTask
     case openInWindow
+    case combinedLists
+    case customizeSidebar
+}
+
+/// The servers and workspaces the menu bar switches in a window.
+@MainActor
+struct WindowServers {
+    let accounts: AppAccounts
+    let navigation: ServerNavigation
+    let workspaces: WorkspaceSwitcherModel
+
+    var enrolled: [StoredAccount] { accounts.session?.enrolledAccounts ?? [] }
 }
 
 /// What the menu bar shows and does in the window in use: the shell (``ShellCommands``) or a
@@ -27,6 +39,8 @@ protocol PadWindowCommands: AnyObject, Observable {
     var task: OpenTaskActions { get }
     /// A sheet, a dialog or Quick Add covers the window, so every command is off (audit E-1).
     var isCovered: Bool { get }
+    /// What the View menu switches; `nil` where the window has no lists.
+    var servers: WindowServers? { get }
     /// Whether `command` can run now; its menu item is dimmed otherwise.
     func canPerform(_ command: PadWindowCommand) -> Bool
     /// Runs `command`; nothing happens when it can't run.
@@ -99,6 +113,8 @@ struct PadCommands: Commands {
                 .keyboardShortcut("i", modifiers: [.command, .option])
 
             Divider()
+
+            PadServerItems(window: window)
         }
 
         CommandMenu(Text("Task", tableName: "Mac")) {
@@ -127,6 +143,63 @@ private struct PadWindowItem: View {
             title
         }
         .disabled(window?.canPerform(command) != true)
+    }
+}
+
+/// The View menu's items for servers and workspaces: only what the account menu offers too, and
+/// Customize Sidebar for every account. A view of its own, like ``PadWindowItem``.
+private struct PadServerItems: View {
+    let window: (any PadWindowCommands)?
+
+    var body: some View {
+        if let servers = window?.servers {
+            let isCovered = window?.isCovered != false
+            if servers.enrolled.count > 1 {
+                Menu {
+                    ServerSwitcherMenuItems(workspaces: servers.workspaces)
+                        .environment(\.serverAccounts, servers.accounts)
+                        .environment(\.serverNavigation, servers.navigation)
+                } label: {
+                    Text("Switch Server", tableName: "Servers")
+                }
+                .disabled(isCovered || servers.navigation.isOpeningServer)
+
+                PadWindowItem(Text("Combined Lists", tableName: "Servers"), .combinedLists, in: window)
+
+                let favorites = ServerFavorites.shared.rows(
+                    for: SidebarPreferences.shared.favoriteAccounts(in: servers.enrolled))
+                if !favorites.isEmpty {
+                    Menu {
+                        ForEach(favorites) { row in
+                            Button {
+                                servers.navigation.open(
+                                    .init(project: row.ref, workspace: row.workspace), accounts: servers.accounts)
+                            } label: {
+                                Text(projectName: row.name)
+                                Text(verbatim: row.accountName)
+                            }
+                        }
+                    } label: {
+                        Text(ServerFavoritesText.favorites)
+                    }
+                    .disabled(isCovered)
+                }
+                Divider()
+            } else if servers.workspaces.isVisible {
+                Menu {
+                    ServerSwitcherMenuItems(workspaces: servers.workspaces)
+                    WorkspaceText.managedInWebApp
+                } label: {
+                    Text("Workspaces", tableName: "Servers")
+                }
+                .disabled(isCovered)
+                Divider()
+            }
+            if SidebarPreferences.isOffered(for: servers.enrolled) {
+                PadWindowItem(CustomizeSidebarButton.title(editsProjectsTab: false), .customizeSidebar, in: window)
+                Divider()
+            }
+        }
     }
 }
 

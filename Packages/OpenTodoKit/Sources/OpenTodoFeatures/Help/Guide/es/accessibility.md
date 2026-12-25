@@ -10,7 +10,7 @@ En el iPhone, Dayline sigue el tamaño de texto del sistema, hasta los tamaños 
 
 ## Elige los iconos de navegación
 
-En **Ajustes** › **Aspecto**, elige **Iconos de la barra lateral**. Transparente usa tu color de acento. Color da a cada destino su propio color. Compacto usa iconos más sencillos y apagados y junta más las filas en el Mac. En el iPhone, los iconos correspondientes aparecen en la barra de pestañas. Cada dispositivo recuerda su propia elección.
+En **Ajustes** › **Aspecto**, elige **Iconos de la barra lateral**. Transparente usa tu color de acento. Color da a cada destino su propio color. Compacto usa iconos más sencillos y apagados y junta más las filas en el Mac. En el iPhone, los iconos correspondientes aparecen en la barra de pestañas. Cada dispositivo recuerda su propia elección. Los proyectos conservan su anillo de progreso y su número con cualquier opción.
 
 ## Usa VoiceOver
 

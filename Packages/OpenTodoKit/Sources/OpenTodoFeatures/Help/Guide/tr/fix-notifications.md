@@ -15,7 +15,7 @@ Zili açın ve **Okunmamış**’ı seçin. Bu aygıtta bu çalışma alanının
 3. Bir Odak’ın bunları gizleyip gizlemediğini kontrol edin.
 4. Eşzamanlayabilmesi için Dayline’ı bir kez açın.
 
-Dayline önümüzdeki yedi günün hatırlatıcılarını bu aygıtta planlar. Uzun süredir açılmadıysa daha yeni hatırlatıcılar eksik olabilir. Yalnızca başka bir sunucunun hatırlatıcıları eksikse eşzamanlanması için o sunucuyu seçin. İstenirse yeniden giriş yapın ya da hesabın kilidini açın.
+Dayline önümüzdeki yedi günün hatırlatıcılarını bu aygıtta planlar. Uzun süredir açılmadıysa daha yeni hatırlatıcılar eksik olabilir. Yalnızca başka bir sunucunun hatırlatıcıları eksikse eşzamanlanması için o sunucuya geçin. İstenirse yeniden giriş yapın ya da hesabın kilidini açın.
 
 ## Bir hatırlatıcı geç ya da yalnızca bir aygıtta geldi
 
