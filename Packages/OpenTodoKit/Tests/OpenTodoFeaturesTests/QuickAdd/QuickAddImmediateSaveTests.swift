@@ -48,7 +48,8 @@ struct QuickAddImmediateSaveTests {
             text: "Blumen gießen jeden Montag p3", title: "Blumen gießen", due: .allDay(day("2026-03-16")),
             priority: 3, recurrence: "every monday"),
         Line(text: "Read \"Call me tomorrow\" p3", title: "Read \"Call me tomorrow\"", priority: 3),
-        Line(text: "Mail anna.p2@example.com #Gar", title: "Mail anna.p2@example.com #Gar"),
+        // Without the quotes it could be Garden or Garage: `QuickAddUnansweredProjectTests.ambiguous`.
+        Line(text: "Mail anna.p2@example.com \"#Gar\"", title: "Mail anna.p2@example.com \"#Gar\""),
     ]
 
     /// The parse route: counts the requests and answers none until ``answer()``.

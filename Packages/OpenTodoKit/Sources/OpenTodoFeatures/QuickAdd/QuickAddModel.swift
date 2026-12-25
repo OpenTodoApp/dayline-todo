@@ -40,9 +40,10 @@ import OpenTodoRepository
 ///   ``QuickAddStagedParsing`` the device's reading is applied as soon as typing pauses;
 ///   the server's answer replaces it when it arrives, at most one request a second. An
 ///   answer later than ``serverBudget`` is dropped when the user chose an option by hand
-///   meanwhile; one for a line that has changed is always dropped. Saving never waits for
-///   the server: a line that was not read yet (Return right after typing or pasting) is
-///   read on the device first (issue #4).
+///   meanwhile; one for a line that has changed is always dropped. A line that was not read
+///   yet (Return right after typing or pasting) is read on the device before it is saved
+///   (issue #4). Saving waits for the server only for a `#word` that the device can't settle,
+///   and at most ``serverWait`` (``readBeforeSaving(in:since:)``, issue #81).
 ///   What the server read stays while its words stay: the device's reading at the next
 ///   pause does not take it away, so an option does not come and go while the user types.
 /// - **One workspace per draft (issue #59):** on a ``WorkspaceScopedRepository`` a draft
@@ -62,10 +63,13 @@ import OpenTodoRepository
 ///   move on to that one either, until they are typed again (``earlierProject(than:in:isOnDevice:)``).
 ///   When nothing tells what the words mean, they name no project of this device, which counts as
 ///   unavailable, too (``untoldProject``).
+/// - **A project this device didn't have yet (issue #81):** a `#project` that only the server knows takes
+///   no task. The text stays in the form until the project came with a sync *and* the user named it after
+///   that: typed its name again, or chose it. Neither the sync, typing on, Add nor a relaunch does that
+///   (``unconfirmedProject(in:line:isOnDevice:)``).
 /// - **A project that is gone (issue #81):** once this device knows that the access to the chosen
 ///   project ended, or that it was deleted, nothing is saved into it, and the text doesn't go to the
-///   Inbox instead. Only a project the server's reading named and this device never had since
-///   (``unsyncedProject``) can be missing here: it comes with a later sync.
+///   Inbox instead.
 /// - **Why a `#project` was not applied:** ``projectHint``.
 /// - **Notes:** Quick Add has no notes field; text for the notes can be attached
 ///   (``attachedNotes``, the Mac's Services › New Task in Dayline). They are never part of
@@ -277,10 +281,19 @@ public final class QuickAddModel {
     /// ``restoreMark`` and the projects when the characters of the line were typed, for a project they
     /// name: they are read later.
     @ObservationIgnored private var typing = QuickAddTyping()
-    /// The project only the server's last reading of the line names: this device didn't list it
-    /// when the server was asked, nor since. Any other project that is missing here is gone
-    /// (issue #81).
-    private(set) var unsyncedProject: ProjectID?
+    /// `#words` of this form that the server read as a project this device didn't have, and that project. Typed
+    /// once more, they wait for the sync again, also when they are saved before the server has read them again.
+    /// Never stored.
+    @ObservationIgnored private var serverOnlyWords: [String: ProjectID] = [:]
+    /// The ``openWords(in:of:)`` of the line that the server answered last: it has said what they name.
+    @ObservationIgnored private var answeredWords: Set<String> = []
+    /// `#words` that stand for ``untoldProject`` only because the server didn't answer before they were saved.
+    /// Its next answer settles them.
+    @ObservationIgnored private var unansweredWords: Set<String> = []
+    /// What the server was asked last. A save can wait for the same answer.
+    @ObservationIgnored private var question: Question?
+    /// The save that waits for the server, if one does.
+    @ObservationIgnored private var waiting: AsyncStream<QuickAddParseResult>.Continuation?
     /// What this device showed when the edited draft was begun, until the account's
     /// workspaces are known and the draft has its own (``bindDraft(in:)``).
     @ObservationIgnored private var beginning: Beginning?
@@ -313,12 +326,15 @@ public final class QuickAddModel {
     @ObservationIgnored private let parseDelay: Duration
     @ObservationIgnored private let serverBudget: Duration
     @ObservationIgnored private let serverInterval: Duration
+    @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
+    /// The longest time that one save waits for the server to say what the line's `#words` name.
+    static let serverWait = Duration.seconds(3)
     @ObservationIgnored private var parseTask: Task<Void, Never>?
     @ObservationIgnored private var inlineFollowers: [Task<Void, Never>] = []
     /// The inline editor went away while a save ran (``leaveInlineEditor(in:)``).
     @ObservationIgnored private var leavesInlineAfterSave = false
     /// When the last request that may reach the server started.
-    @ObservationIgnored private var lastParseStart: ContinuousClock.Instant?
+    @ObservationIgnored private(set) var lastParseStart: ContinuousClock.Instant?
     /// Counts the options chosen by hand, so a late server answer can tell that one was.
     @ObservationIgnored private var handEdits = 0
     /// The value of ``handEdits`` when each option was last chosen by hand, so an answer
@@ -348,6 +364,7 @@ public final class QuickAddModel {
     ///   - serverBudget: How long after its request a server answer is applied without
     ///     asking whether the user chose an option by hand meanwhile.
     ///   - serverInterval: The shortest time between two requests that may reach the server.
+    ///   - sleep: How a save waits until it gives up on the server (tests control it).
     ///   - calendar: The user's calendar and time zone, for "today".
     ///   - now: The clock, for "today" and the creation time.
     public init(
@@ -359,6 +376,7 @@ public final class QuickAddModel {
         parseDelay: Duration = .milliseconds(250),
         serverBudget: Duration = .milliseconds(800),
         serverInterval: Duration = .seconds(1),
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         calendar: Calendar = .autoupdatingCurrent,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
@@ -371,6 +389,7 @@ public final class QuickAddModel {
         self.parseDelay = parseDelay
         self.serverBudget = serverBudget
         self.serverInterval = serverInterval
+        self.sleep = sleep
         self.calendar = calendar
         self.now = now
         let windows = QuickAddWindowDrafts.on(store)
@@ -378,7 +397,8 @@ public final class QuickAddModel {
         // Another window's draft stays that window's (audit E-8).
         let stored = store.load().flatMap { windows.isHeld($0) ? nil : $0 }
         draft = stored ?? .new(for: .inbox, today: CalendarDay(now(), in: calendar))
-        typing = QuickAddTyping(stored: draft.title, among: typedAmong, typedAt: draft.typedMark)
+        typing = QuickAddTyping(
+            stored: draft.title, among: typedAmong, typedAt: draft.typedMark, fingerprint: draft.typedAmong)
         windows.join(self, storing: stored != nil)
         bindDraft(in: nil)
         followWorkspaces()
@@ -463,9 +483,8 @@ public final class QuickAddModel {
     /// the form says that the project is unavailable, not "Inbox".
     public func isRecognised(_ option: QuickAddOption) -> Bool {
         if option == .project, isProjectKeptAside { return false }
-        if option == .project, draft.projectID != nil, projectName == nil {
-            if keptProject == draft.projectID { return false }
-            if projects.hasLoaded, unsyncedProject != draft.projectID { return false }
+        if option == .project, let project = draft.projectID, projectName == nil {
+            if project == keptProject || project == Self.untoldProject || projects.hasLoaded { return false }
         }
         return draft.optionsFromWords.contains(option)
     }
@@ -841,7 +860,8 @@ public final class QuickAddModel {
         draft = stored
         windows.stored(self)
         beginning = nil
-        typing = QuickAddTyping(stored: stored.title, among: typedAmong, typedAt: stored.typedMark)
+        typing = QuickAddTyping(
+            stored: stored.title, among: typedAmong, typedAt: stored.typedMark, fingerprint: stored.typedAmong)
         bindStoredDraft(in: workspaceScope)
         settleStoredDraft()
     }
@@ -859,7 +879,6 @@ public final class QuickAddModel {
     private func follow(_ scope: WorkspaceScope) {
         guard !invalidated else { return }
         workspaceScope = scope
-        if let id = unsyncedProject, listsProject(id) { unsyncedProject = nil }
         bindStoredDraft(in: scope)
         guard !isSaving, workspaceFailure == nil else { return }
         // The draft's workspace is shown again.
@@ -1245,7 +1264,7 @@ public final class QuickAddModel {
 
     /// Reconcile an open or restored draft with the device's current choice.
     public func recognitionPreferenceChanged() {
-        parseTask?.cancel()
+        cancelReading()
         readLine = nil
         if recognitionEnabled() {
             if !title.isEmpty { scheduleParse() }
@@ -1256,6 +1275,7 @@ public final class QuickAddModel {
 
     private func clearRecognisedOptions() {
         serverTokens = []
+        (serverOnlyWords, answeredWords, unansweredWords) = ([:], [], [])
         guard !draft.optionsFromWords.isEmpty || !draft.tokens.isEmpty || !hints.isEmpty else { return }
         apply(nil, to: title, keepingLostProject: false)
         readLine = nil
@@ -1268,7 +1288,7 @@ public final class QuickAddModel {
     /// ``Repository/parseQuickAdd(_:today:now:)``).
     private func scheduleParse() {
         guard parsing != nil, recognitionEnabled() else { return }
-        parseTask?.cancel()
+        cancelReading()
         parseTask = Task { [weak self, parseDelay] in
             try? await Task.sleep(for: parseDelay)
             guard !Task.isCancelled else { return }
@@ -1317,7 +1337,6 @@ public final class QuickAddModel {
             await pace()
             guard isCurrent() else { return }
             lastParseStart = .now
-            let listed = listedProjects
             let result: QuickAddParseResult?
             do {
                 result = try await parsing.parse(line)
@@ -1326,72 +1345,183 @@ public final class QuickAddModel {
             }
             let isOnDevice = parsing is any QuickAddDeviceReading
             let gone = await goneProject(notIn: result)
-            let earlier = await earlierProject(than: result, in: line, isOnDevice: isOnDevice)
+            let earlier = await standIn(for: result, in: line, isOnDevice: isOnDevice)
             guard isCurrent() else { return }
-            noteUnsyncedProject(in: result, beyond: isOnDevice ? result : nil, askedWith: listed)
             apply(
                 keepingChoicesByHand(result, since: editsAtStart, in: line), to: line, gone: gone, earlier: earlier)
             return
         }
         let preview = await staged.preview(line)
         let gone = await goneProject(notIn: preview)
-        let shown = keepingServerWords(preview)
-        let earlier = await earlierProject(than: shown, in: line)
+        let shown = keepingServerWords(preview, in: line)
+        let earlier = await standIn(for: shown, in: line)
         guard isCurrent() else { return }
         apply(
             keepingChoicesByHand(shown, since: editsAtStart, in: line), to: line, gone: gone, earlier: earlier)
 
         await pace()
         guard isCurrent() else { return }
-        let asked = ContinuousClock.now
-        lastParseStart = asked
-        let listed = listedProjects
+        let question = ask(staged, about: line, preview: preview)
         let refined: QuickAddParseResult?
         do {
-            refined = try await staged.refined(line, preview: preview)
+            refined = try await question.answer.value
         } catch {
             // Offline, refused or too slow: what the device read stands.
+            if self.question?.answer == question.answer { self.question = nil }
             return
         }
+        // Given up meanwhile, or applied by a save already.
+        guard self.question?.answer == question.answer else { return }
         let stillGone = await goneProject(notIn: refined)
-        let stillEarlier = await earlierProject(than: refined, in: line, isOnDevice: false)
+        let stillEarlier = await standIn(for: refined, in: line, isOnDevice: false)
         guard isCurrent() else { return }
         // A late answer never overrides what the user chose by hand in the meantime.
-        if asked.duration(to: .now) > serverBudget, handEdits != editsAtStart { return }
-        serverTokens = (refined?.tokens ?? []).filter { !(preview?.tokens.contains($0) ?? false) }
-        if let stillEarlier {
-            serverTokens.removeAll { $0.option == .project }
-            serverTokens.append(stillEarlier.words)
-        }
-        noteUnsyncedProject(in: refined, beyond: preview, askedWith: listed)
+        if question.asked.duration(to: .now) > serverBudget, handEdits != editsAtStart { return }
         apply(
-            keepingChoicesByHand(refined, since: editsAtStart, in: line), to: line, gone: stillGone,
-            earlier: stillEarlier)
+            answer: refined, beside: preview, to: line, since: editsAtStart, gone: stillGone, earlier: stillEarlier)
     }
 
-    /// The projects this window lists, of every workspace once they are known.
-    private var listedProjects: Set<ProjectID> {
-        Set(projects.projects.map(\.id)).union((workspaceScope?.allProjects ?? []).map(\.id))
-    }
-
-    private func listsProject(_ id: ProjectID) -> Bool {
-        projects.project(id) != nil || workspaceScope?.allProjects.contains { $0.id == id } == true
-    }
-
-    /// Finds ``unsyncedProject`` in the server's reading.
+    /// Applies what the server read in `line`.
     /// - Parameters:
-    ///   - device: The device's reading of the same line, which names only projects it has.
-    ///   - listed: ``listedProjects`` when the server was asked. The answer can be older than the
-    ///     sync that took one of them away.
-    private func noteUnsyncedProject(
-        in reading: QuickAddParseResult?, beyond device: QuickAddParseResult?, askedWith listed: Set<ProjectID>
+    ///   - preview: The device's reading of the line.
+    ///   - edits: ``handEdits`` when the line was read.
+    private func apply(
+        answer: QuickAddParseResult?, beside preview: QuickAddParseResult?, to line: String, since edits: Int,
+        gone: ProjectID? = nil, earlier: EarlierProject?
     ) {
-        func named(_ reading: QuickAddParseResult?) -> [ProjectID] {
-            (reading?.tokens ?? []).compactMap { if case let .project(id) = $0.value { id } else { nil } }
+        serverTokens = (answer?.tokens ?? []).filter { !(preview?.tokens.contains($0) ?? false) }
+        if let earlier {
+            serverTokens.removeAll { $0.option == .project }
+            serverTokens.append(earlier.words)
         }
-        let known = listed.union(named(device))
-        let project = named(reading).first { !known.contains($0) && !listsProject($0) }
-        if project != unsyncedProject { unsyncedProject = project }
+        noteServerOnlyWords(in: answer, standingFor: earlier?.words.value)
+        answeredWords = Set(openWords(in: preview, of: line).map(\.name))
+        // Words that only waited for this answer don't go on to wait when it names no project.
+        let isSettled = draft.tokens.contains {
+            $0.value == .project(Self.untoldProject) && unansweredWords.contains(ProjectMatcher.folded($0.text))
+        }
+        unansweredWords = []
+        apply(
+            keepingChoicesByHand(answer, since: edits, in: line), to: line, keepingLostProject: !isSettled,
+            gone: gone, earlier: earlier)
+    }
+
+    // MARK: - Asking the server
+
+    private struct Question {
+        let line: String
+        let asked: ContinuousClock.Instant
+        let answer: Task<QuickAddParseResult?, any Error>
+    }
+
+    /// Asks the server about `line` after `delay`.
+    private func ask(
+        _ staged: any QuickAddStagedParsing, about line: String, preview: QuickAddParseResult?,
+        after delay: Duration = .zero
+    ) -> Question {
+        let question = Question(
+            line: line, asked: .now + delay,
+            answer: Task { [weak self] in
+                if delay > .zero { try await Task.sleep(for: delay) }
+                // One that is given up before its turn takes no turn.
+                self?.lastParseStart = .now
+                return try await staged.refined(line, preview: preview)
+            })
+        self.question = question
+        return question
+    }
+
+    private func cancelReading() {
+        parseTask?.cancel()
+        question?.answer.cancel()
+        question = nil
+        waiting?.finish()
+    }
+
+    /// The server's reading of `line` for a save, from the request that is on its way or a new one; `nil` when
+    /// there is none before `limit` ends, it failed, or the line was changed.
+    private func answer(
+        of staged: any QuickAddStagedParsing, about line: String, preview: QuickAddParseResult?,
+        within limit: Task<Void, Never>
+    ) async -> QuickAddParseResult? {
+        let question =
+            question.flatMap { $0.line == line ? $0 : nil }
+            ?? ask(
+                staged, about: line, preview: preview,
+                after: max(.zero, lastParseStart.map { serverInterval - $0.duration(to: .now) } ?? .zero))
+        // Not a task group, which would wait for a request that doesn't end when it is cancelled.
+        let (answers, continuation) = AsyncStream.makeStream(of: QuickAddParseResult.self)
+        waiting = continuation
+        let asking = Task {
+            if case let .success(reading) = await question.answer.result {
+                continuation.yield(reading ?? QuickAddParseResult())
+            }
+            continuation.finish()
+        }
+        let timer = Task {
+            await limit.value
+            continuation.finish()
+        }
+        defer {
+            asking.cancel()
+            timer.cancel()
+            waiting = nil
+        }
+        for await answer in answers { return answer }
+        question.answer.cancel()
+        if self.question?.answer == question.answer { self.question = nil }
+        return nil
+    }
+
+    /// A `#word` of which only the server can say what it names.
+    private struct OpenWords {
+        var text: String
+        var range: Range<Int>
+        /// The word, folded, with the next one if a name could go on there.
+        var name: String
+    }
+
+    /// The `#words` of `line` for which the server may know a project that this device doesn't have, going by the
+    /// device's `reading`: they name none or several here, are short for one, or one's whole name is followed by
+    /// another word, as in "#Paper Work". Not the ones the user keeps as text.
+    private func openWords(in reading: QuickAddParseResult?, of line: String) -> [OpenWords] {
+        guard let reading else { return [] }
+        let characters = Array(line)
+        let read = reading.tokens.map(\.range) + reading.hints.map(\.range)
+        func open(_ text: String, _ range: Range<Int>, isWhole: Bool) -> OpenWords? {
+            guard range.upperBound <= characters.count,
+                wordsAtHandEdit[.project]?.isSuperset(of: QuickAddLine.words(text)) != true,
+                !draft.keptAsText.contains(where: { $0.option == .project && $0.text == text })
+            else { return nil }
+            let next = Self.endOfNextWord(after: range.upperBound, in: characters).flatMap { end in
+                let word = range.upperBound..<end
+                let isName = characters[word].contains { $0.isLetter || $0.isNumber }
+                return isName && !read.contains { $0.overlaps(word) } ? end : nil
+            }
+            guard next != nil || !isWhole else { return nil }
+            let name = String(characters[range.lowerBound..<(next ?? range.upperBound)])
+            return OpenWords(text: text, range: range, name: ProjectMatcher.folded(name))
+        }
+        let unnamed = reading.hints.compactMap { hint -> OpenWords? in
+            switch hint.reason {
+            case .noProject, .severalProjects: open(hint.text, hint.range, isWhole: false)
+            default: nil
+            }
+        }
+        let named = reading.tokens.compactMap { token -> OpenWords? in
+            guard case let .project(id) = token.value else { return nil }
+            let isWhole = projects.name(for: id).map { ProjectMatcher.isSpelledOut($0, by: token.text) } ?? true
+            return open(token.text, token.range, isWhole: isWhole)
+        }
+        return named + unnamed
+    }
+
+    /// Where the word after the space at `end` ends, without punctuation marks behind it; `nil` when there is none.
+    private static func endOfNextWord(after end: Int, in characters: [Character]) -> Int? {
+        let start = characters[end...].prefix(while: \.isWhitespace).endIndex
+        let word = characters[start...].prefix { !$0.isWhitespace }
+        guard start > end, let last = word.lastIndex(where: { !",.;:!?)".contains($0) }) else { return nil }
+        return last + 1
     }
 
     /// The project the line's words set when `reading` doesn't name it again and this device
@@ -1405,17 +1535,26 @@ public final class QuickAddModel {
         return project
     }
 
-    /// The projects that a `#project` typed now can mean; `nil` before the window has a list.
+    /// The projects that a `#project` typed now can mean: the ones of the draft's workspace, also while the
+    /// window shows another one. `nil` before the window has a list.
     private var typedAmong: ListedProjects? {
-        projects.hasLoaded ? ListedProjects(projects: projects.projects, mark: projects.mark) : nil
+        guard projects.hasLoaded else { return nil }
+        var listed = ListedProjects(projects: projects.projects, mark: projects.mark)
+        if let scope = liveScope, let shown = scope.current, let own = draft.workspace?.id,
+            scope.workspaces.contains(where: { $0.id == own }), own != shown
+        {
+            listed.projects = scope.allProjects.filter { scope.partition.workspace(ofProject: $0.id) == own }
+        }
+        return listed
     }
 
     /// The project that words of the line named until now, with what was known of a restore then.
     private typealias EarlierProject = (words: QuickAddToken, mark: RestoreMark?)
 
     /// Stands for the project of words when nothing tells which one they mean, or not yet: a server was restored
-    /// since they were typed, or could have been. No project has this ID, so the draft can't be saved until the
-    /// user chooses or types again, or the next readings tell.
+    /// since they were typed, or could have been, or they name a project that this device didn't have then. No
+    /// project has this ID, so the draft can't be saved until the user chooses or types again, or the next
+    /// readings tell that the words mean a project this device had.
     static let untoldProject = ProjectID("dayline.untold-since-restore")
 
     /// The project that the words named when they were typed, or read last, when `reading` takes them for
@@ -1512,27 +1651,152 @@ public final class QuickAddModel {
         return listed.projects.contains { $0.id == project }
     }
 
+    /// What the words that `reading` takes for a project stand for instead; `nil` when `reading` stands. Words that
+    /// wait already (``untoldProject``) go on to wait: a project of this device never takes their place here.
+    /// - Parameter isOnDevice: Whether this device read the line.
+    private func standIn(
+        for reading: QuickAddParseResult?, in line: String, isOnDevice: Bool = true
+    ) async -> EarlierProject? {
+        let named = reading?.tokens.last { $0.option == .project }
+        guard let named, named.value != .project(Self.untoldProject) else { return nil }
+        let earlier = await earlierProject(than: reading, in: line, isOnDevice: isOnDevice)
+        // "#Paper Work" doesn't mean the "Paper" of this device when the server has a project of the whole name.
+        if let earlier, isOnDevice || earlier.words.range.upperBound >= named.range.upperBound { return earlier }
+        return await unconfirmedProject(in: reading, line: line, isOnDevice: isOnDevice) ?? earlier
+    }
+
+    /// ``untoldProject`` for words that `reading` takes for a project this device didn't have when they were
+    /// typed: only the server knew it. The user has to name it once it is here, by typing the whole `#word` again
+    /// or choosing the project (issue #81). `nil` when `reading` stands.
+    ///
+    /// The project's ID decides, and the window's list when the `#word` was typed. So a project that this device
+    /// had under another name is no new one. A line from the store has only the hash of that list: if projects came
+    /// or went since, it can't tell which, and a name that was not read before counts as one that this device
+    /// didn't have.
+    private func unconfirmedProject(
+        in reading: QuickAddParseResult?, line: String, isOnDevice: Bool
+    ) async -> EarlierProject? {
+        guard
+            let now = reading?.tokens.last(where: { $0.option == .project })
+                .flatMap({ QuickAddToken(value: $0.value, range: $0.range, in: line) }),
+            case let .project(id) = now.value, id != Self.untoldProject
+        else { return nil }
+        let first = projects.firstListed
+        var current = typedAmong
+        if current == nil, let stored = try? await repository.currentProjects() {
+            current = ListedProjects(projects: stored, mark: restoreMark)
+        }
+        let named = draft.optionsFromWords.contains(.project) ? draft.projectID : nil
+        guard draft.title == line, named != id else { return nil }
+        let isWaiting = named == Self.untoldProject
+        let isHeld = draft.tokens.contains {
+            $0.value == .project(Self.untoldProject) && $0.range.overlaps(now.range)
+        }
+        let isNamedElsewhere = draft.tokens.contains { $0.option == .project && !$0.range.overlaps(now.range) }
+        func has(_ listed: ListedProjects?) -> Bool { listed?.projects.contains { $0.id == id } == true }
+        let isHere = isOnDevice || has(current)
+
+        var known: (moment: QuickAddTyping.Moment, had: Bool)?
+        /// Whether this device had the project when a part of the line was typed.
+        func had(at moment: QuickAddTyping.Moment) -> Bool {
+            if let known, known.moment === moment { return known.had }
+            let isStored = moment.mark == nil
+            let had: Bool
+            if isStored, isHeld {
+                // The words waited for a sync when the draft was stored, and still do.
+                had = false
+            } else if isStored, let typed = typing.storedFingerprint {
+                had = [moment.listed, first, current].contains { has($0) && $0?.fingerprint == typed }
+            } else if !isStored, let listed = moment.listed ?? first {
+                had = has(listed)
+            } else {
+                // Nothing tells what there was.
+                had = isHere && !isWaiting
+            }
+            known = (moment, had)
+            return had
+        }
+        // Words that named another project when they were read, and were typed on since, are a new name. Not the ones
+        // that wait for a sync: finishing or correcting them doesn't confirm the project.
+        func isNew(since moment: QuickAddTyping.Moment) -> Bool {
+            guard !isWaiting, !isNamedElsewhere else { return false }
+            let listed = moment.listed ?? first
+            let then = ProjectMatcher.token(at: now.range.lowerBound, in: line, among: listed?.projects ?? [])
+            return then?.value != named.map(QuickAddToken.Value.project)
+        }
+        let typed = typing.moment(of: now.range, isNew: isNew(since:), isReplaced: { !had(at: $0) })
+        guard typed.map(had(at:)) != true else { return nil }
+        return (QuickAddToken(value: .project(Self.untoldProject), range: now.range, text: now.text), typed?.mark)
+    }
+
     /// Reads the line on the device when that has not happened since the last change, so
-    /// that a task saved at once is the same as one saved after a pause (issue #4). The
-    /// server is not asked. A line that was read is left alone: what its chips show, the
-    /// server's reading included, is what is saved. Only a project that a restore put in
-    /// question since is not (``earlierProject(than:in:isOnDevice:)``, issue #81).
-    /// - Parameter placement: What ``confirmWorkspace()`` checked.
+    /// that a task saved at once is the same as one saved after a pause (issue #4). A line
+    /// that was read is left alone: what its chips show, the server's reading included, is
+    /// what is saved. Only a project that a restore put in question since is not: the last
+    /// check is about what the draft has by then (``standIn(for:in:isOnDevice:)``, issue #81).
+    ///
+    /// The server is asked, or its answer waited for, only when it reads lines for this account
+    /// and has not said yet what a `#word` names that the device can't settle
+    /// (``openWords(in:of:)``): it may be a project that isn't here yet (issue #81). That takes
+    /// at most ``serverWait``. Without an answer, words that name a project here mean that one,
+    /// and a number is text, like the one of a ticket. Any other word keeps the task in the
+    /// form until the server answers or the user chooses.
+    /// - Parameters:
+    ///   - placement: What ``confirmWorkspace()`` checked.
+    ///   - started: When Add was pressed.
     /// - Throws: ``WorkspaceScopeError`` when this device shows another workspace by the time
     ///   the line was read; that reading is not applied.
-    private func readBeforeSaving(in placement: WorkspaceScope?) async throws {
+    private func readBeforeSaving(in placement: WorkspaceScope?, since started: ContinuousClock.Instant) async throws {
         let device = parsing as? any QuickAddDeviceReading
+        // One for the whole save, however often the line changes meanwhile.
+        var limit: Task<Void, Never>?
+        defer { limit?.cancel() }
+        /// The line of which this save asked the server everything it could.
+        var asked: String?
         var isChecked = false
         while let device, recognitionEnabled(), !isChecked || readLine != draft.title, !Task.isCancelled {
             let line = draft.title
             let edits = handEdits
+            let isRead = readLine == line
+            let server = (device as? any QuickAddStagedParsing).flatMap { $0.asksServer ? $0 : nil }
+            var preview: QuickAddParseResult?
+            var open: [OpenWords] = []
+            if !isRead || (server != nil && asked != line && line.contains("#")) {
+                preview = await device.preview(line)
+                guard draft.title == line else { continue }
+                if server != nil {
+                    open = openWords(in: preview, of: line).filter { !answeredWords.contains($0.name) }
+                }
+            }
             // Last, what the draft has by now.
-            isChecked = readLine == line
-            let reading =
-                isChecked
-                ? QuickAddParseResult(tokens: draft.tokens, hints: hints)
-                : keepingServerWords(await device.preview(line))
-            let earlier = await earlierProject(than: reading, in: line)
+            isChecked = isRead && open.isEmpty
+            var answer: QuickAddParseResult?
+            if let server, !open.isEmpty {
+                let left = Self.serverWait - started.duration(to: .now)
+                let running = limit ?? Task { [sleep] in try? await sleep(left) }
+                limit = running
+                answer = await self.answer(of: server, about: line, preview: preview, within: running)
+                // Quick Entry can have ended its account session meanwhile.
+                if invalidated { return }
+                // What was read is about the earlier line.
+                guard draft.title == line else { continue }
+            }
+            // What is shown stays when the server says nothing.
+            var reading = answer
+            if reading == nil {
+                reading =
+                    isRead
+                    ? QuickAddParseResult(tokens: draft.tokens, hints: hints) : keepingServerWords(preview, in: line)
+            }
+            let unanswered = answer == nil ? unansweredProject(open, in: reading) : nil
+            if let unanswered {
+                reading?.hints.removeAll { $0.range == unanswered.words.range }
+                reading?.tokens.append(unanswered.words)
+            }
+            let earlier: EarlierProject? =
+                if let unanswered { unanswered } else {
+                    await standIn(for: reading, in: line, isOnDevice: answer == nil)
+                }
             // Typed on, switched off or cancelled meanwhile: look again.
             guard recognitionEnabled(), draft.title == line, !Task.isCancelled else { continue }
             if isChecked, earlier == nil { continue }
@@ -1541,9 +1805,28 @@ public final class QuickAddModel {
             {
                 throw problem
             }
-            apply(keepingChoicesByHand(reading, since: edits, in: line), to: line, earlier: earlier)
+            asked = line
+            if let answer {
+                apply(answer: answer, beside: preview, to: line, since: edits, earlier: earlier)
+            } else if !isRead || earlier != nil {
+                apply(keepingChoicesByHand(reading, since: edits, in: line), to: line, earlier: earlier)
+            }
+            if let unanswered { unansweredWords.insert(ProjectMatcher.folded(unanswered.words.text)) }
         }
         if !recognitionEnabled() { clearRecognisedOptions() }
+    }
+
+    /// ``untoldProject`` for one of the `open` words when `reading` finds no project in the line, although the server
+    /// could know one. Not for a number.
+    private func unansweredProject(_ open: [OpenWords], in reading: QuickAddParseResult?) -> EarlierProject? {
+        guard reading?.tokens.contains(where: { $0.option == .project }) != true,
+            let words = open.last(where: { words in
+                words.text.contains(where: \.isLetter)
+                    && reading?.tokens.contains { $0.range.overlaps(words.range) } != true
+            })
+        else { return nil }
+        let mark = typing.moment(of: words.range, isNew: { _ in false }, isReplaced: { _ in false })?.mark
+        return (QuickAddToken(value: .project(Self.untoldProject), range: words.range, text: words.text), mark)
     }
 
     /// `result` without the words for an option the user chose by hand after `edits`, that
@@ -1585,7 +1868,8 @@ public final class QuickAddModel {
     /// task saved in between had lost what the chip had shown. The server's reading stands
     /// in for the device's of exactly the same words, and is added where the device read
     /// neither the option nor any of the words. The server's next answer replaces it all.
-    private func keepingServerWords(_ preview: QuickAddParseResult?) -> QuickAddParseResult? {
+    private func keepingServerWords(_ preview: QuickAddParseResult?, in line: String) -> QuickAddParseResult? {
+        let preview = keepingServerOnlyWords(preview, in: line)
         let held = draft.tokens.filter { token in
             serverTokens.contains { $0.value == token.value && $0.text == token.text }
         }
@@ -1601,6 +1885,65 @@ public final class QuickAddModel {
             }
         }
         return result
+    }
+
+    /// Remembers which `#words` the server's answer takes for a project that this device didn't have.
+    /// - Parameter value: What the words stand for instead (``standIn(for:in:isOnDevice:)``).
+    private func noteServerOnlyWords(in answer: QuickAddParseResult?, standingFor value: QuickAddToken.Value?) {
+        for hint in answer?.hints ?? [] where hint.reason == .noProject {
+            serverOnlyWords[ProjectMatcher.folded(hint.text)] = nil
+        }
+        for token in answer?.tokens ?? [] {
+            guard case let .project(id) = token.value else { continue }
+            let isWaiting = value == .project(Self.untoldProject) && !isListed(id)
+            serverOnlyWords[ProjectMatcher.folded(token.text)] = isWaiting ? id : nil
+        }
+    }
+
+    /// The device's reading of `line` with ``untoldProject`` for a `#word` of ``serverOnlyWords`` whose project is
+    /// still not here. Typed again and saved at once, it would otherwise be text of an Inbox task, or go to a
+    /// project of this device that it is short for or begins with.
+    private func keepingServerOnlyWords(_ preview: QuickAddParseResult?, in line: String) -> QuickAddParseResult? {
+        let waiting = serverOnlyWords.filter { !isListed($0.value) }
+        guard !waiting.isEmpty, var reading = preview else { return preview }
+        let characters = Array(line)
+        let most = waiting.keys.map { $0.split(whereSeparator: \.isWhitespace).count }.max() ?? 1
+        /// The longest of the waiting names that begins with the words at `range`.
+        func name(from range: Range<Int>) -> (words: Range<Int>, project: ProjectID)? {
+            var found: (words: Range<Int>, project: ProjectID)?
+            var end = range.upperBound
+            for _ in 0..<most {
+                let words = range.lowerBound..<end
+                if let project = waiting[ProjectMatcher.folded(String(characters[words]))] { found = (words, project) }
+                guard let next = Self.endOfNextWord(after: end, in: characters) else { break }
+                end = next
+            }
+            return found
+        }
+        let named = reading.tokens.last { $0.option == .project }
+        var words: Range<Int>?
+        if let named {
+            if let found = name(from: named.range), named.value != .project(found.project) { words = found.words }
+        } else {
+            let unnamed = reading.hints.filter { hint in
+                switch hint.reason {
+                case .noProject, .severalProjects: true
+                default: false
+                }
+            }
+            words = unnamed.reversed().compactMap { name(from: $0.range)?.words }.first
+        }
+        guard let words else { return preview }
+        reading.tokens.removeAll { $0.range.overlaps(words) }
+        reading.hints.removeAll { $0.range.overlaps(words) }
+        reading.tokens.append(
+            QuickAddToken(value: .project(Self.untoldProject), range: words, text: String(characters[words])))
+        return reading
+    }
+
+    /// Whether the window lists the project, in the draft's workspace.
+    private func isListed(_ id: ProjectID) -> Bool {
+        typedAmong?.projects.contains { $0.id == id } == true
     }
 
     /// The words that set the draft's project, when they are still in `line` but were not
@@ -1729,22 +2072,25 @@ public final class QuickAddModel {
     /// Saves the draft as a new task in one step and closes capture.
     ///
     /// The draft is kept until the task is stored, and stays when the save fails, so
-    /// the user's text is never lost. A line typed or pasted just before is read on the
-    /// device first (``readBeforeSaving()``); the server is never waited for.
+    /// the user's text is never lost. A line typed or pasted just before is read first
+    /// (``readBeforeSaving(in:since:)``).
     /// - Returns: `true` when the task was created.
     @discardableResult
     public func save() async -> Bool {
         guard canSave else { return false }
-        parseTask?.cancel()
+        // The server may be reading this line already. A save that needs its answer waits for that one.
+        if question?.line != draft.title { cancelReading() }
         // From here on no parse that is still running changes the draft.
         phase = .saving
+        let started = ContinuousClock.now
         do {
             // The line is read with the shown workspace's projects and labels, so not before
             // that is known to be the draft's.
             let placement = try await confirmWorkspace()
             let opened = draft
             if try await wasSentBefore(opened, notes: attachedNotes?.text) { return endStoredSave(of: opened) }
-            try await readBeforeSaving(in: placement)
+            try await readBeforeSaving(in: placement, since: started)
+            cancelReading()
         } catch {
             return endSave(error is CancellationError || invalidated ? nil : Self.failure(for: error))
         }
@@ -1754,18 +2100,18 @@ public final class QuickAddModel {
         // Read with the draft: from here on this task is saved as it was when Add was pressed.
         let notes = attachedNotes?.text
         // A draft can outlive its section, its project or the right to write there.
-        let target: Target
+        let takesTask: Bool
         do {
             if try await wasSaved(saving, notes: notes) { return endStoredSave(of: saving) }
             (saving.taskID, saving.commandID) = (draft.taskID, draft.commandID)
-            target = try await currentTarget(of: saving)
+            takesTask = try await isTargetAvailable(for: saving)
         } catch {
             return endSave(error is CancellationError || invalidated ? nil : Self.failure(for: error))
         }
         // Quick Entry may have ended its account session during the lookup.
         guard !invalidated, !Task.isCancelled, draft.taskDraft.canSave else { return endSave(nil) }
         // The projects are the shown workspace's: after a switch meanwhile none is the draft's.
-        guard target != .unavailable else { return endSave(workspaceFailure ?? Self.unavailableTarget(of: saving)) }
+        guard takesTask else { return endSave(workspaceFailure ?? Self.unavailableTarget(of: saving)) }
         guard allowsSaving?() != false else { return endSave(nil) }
         let task = saving.task(createdAt: now(), notes: notes)
         // If the app ends before the draft is removed, the stored one says what was saved, also
@@ -1780,7 +2126,7 @@ public final class QuickAddModel {
         let earlier = unsettled
         unsettled = Attempt(draft: saving, notes: notes, wasSent: true)
         do {
-            let id = try await create(task, from: saving, isKnown: target == .here)
+            let id = try await create(task, from: saving)
             guard !invalidated else { return false }
             let saved = QuickAddSavedTask(id: id, task: task)
             lastSaved = saved
@@ -1836,15 +2182,14 @@ public final class QuickAddModel {
     }
 
     /// Stores the task, in the draft's workspace or not at all: the last check and the write
-    /// go together (``WorkspaceScopedRepository/create(_:id:in:chosenAt:isKnown:)``).
-    /// - Parameter isKnown: This device had the draft's project a moment ago.
-    private func create(_ task: TaskItem, from draft: QuickAddDraft, isKnown: Bool) async throws -> CommandID {
+    /// go together (``WorkspaceScopedRepository/create(_:id:in:chosenAt:isKnown:)``). This device had the
+    /// draft's project a moment ago, so it is gone when it is missing then.
+    private func create(_ task: TaskItem, from draft: QuickAddDraft) async throws -> CommandID {
         let mark = draft.projectMark ?? RestoreMark()
         guard let scoped else {
-            return try await repository.create(task, id: draft.commandID, chosenAt: mark, isKnown: isKnown)
+            return try await repository.create(task, id: draft.commandID, chosenAt: mark, isKnown: true)
         }
-        return try await scoped.create(
-            task, id: draft.commandID, in: draft.workspace, chosenAt: mark, isKnown: isKnown)
+        return try await scoped.create(task, id: draft.commandID, in: draft.workspace, chosenAt: mark, isKnown: true)
     }
 
     /// Ends a save that created nothing. The draft stays, and stays in sight: when the inline
@@ -1862,52 +2207,24 @@ public final class QuickAddModel {
         return false
     }
 
-    /// Where a draft points.
-    private enum Target {
-        case unavailable
-        /// On this device, or the Inbox.
-        case here
-        /// ``unsyncedProject``.
-        case unsynced
-    }
-
     /// Whether `draft` can be saved where it points, from the data stored on the device,
-    /// without a network request. The project is read last, and the window's own lists after
+    /// without a network request. A project that is not here is gone, or did not come with a
+    /// sync yet, and takes nothing. The project is read last, and the window's own lists after
     /// it, so as little as possible can change before the write.
     /// - Throws: When that data cannot be read, which says nothing about the target.
-    private func currentTarget(of draft: QuickAddDraft) async throws -> Target {
-        guard let projectID = draft.projectID else { return .here }
+    private func isTargetAvailable(for draft: QuickAddDraft) async throws -> Bool {
+        guard let projectID = draft.projectID else { return true }
         if let section = draft.section {
             let current = try await repository.currentSections(projectID)
             guard
                 current.contains(where: {
                     $0.id == section.id && $0.projectID == projectID && $0.deletedAt == nil
                 })
-            else { return .unavailable }
+            else { return false }
         }
         let current = try await repository.currentProjects()
-        let isHere: Bool
-        if let project = current.first(where: { $0.id == projectID }) {
-            guard !project.isArchived else { return .unavailable }
-            isHere = true
-            if unsyncedProject == projectID { unsyncedProject = nil }
-        } else {
-            // Gone from the device. Only words of the line may name a project that is not here
-            // yet: the server reads `#name` against its own list, which can be ahead of sync.
-            guard draft.optionsFromWords.contains(.project), projectID != draft.initialProjectID,
-                projectID == unsyncedProject
-            else { return .unavailable }
-            isHere = false
-            // In a workspace, only what the server read for this very line may be ahead: a
-            // project of another workspace, or one that was here, is not the draft's target.
-            if draft.workspace != nil, let scoped {
-                guard serverTokens.contains(where: { $0.value == .project(projectID) }),
-                    try await !scoped.base.currentProjects().contains(where: { $0.id == projectID })
-                else { return .unavailable }
-            }
-        }
-        guard team?.canWriteTasks(in: projectID) != false else { return .unavailable }
-        return isHere ? .here : .unsynced
+        guard current.first(where: { $0.id == projectID })?.isArchived == false else { return false }
+        return team?.canWriteTasks(in: projectID) != false
     }
 
     private static func unavailableTarget(of draft: QuickAddDraft) -> Failure {
@@ -1919,7 +2236,7 @@ public final class QuickAddModel {
     /// A detached Quick Entry view may still deliver a queued action after an account switch.
     public func invalidate() {
         invalidated = true
-        parseTask?.cancel()
+        cancelReading()
         scopeFollower?.cancel()
         restoreFollower?.cancel()
         settling?.cancel()
@@ -2036,6 +2353,7 @@ public final class QuickAddModel {
     private func keepDraft() {
         if draft.isEdited {
             draft.typedMark = typing.oldestMark
+            draft.typedAmong = typing.oldestFingerprint
             store.save(draft)
             windows.stored(self)
         } else if windows.writer === self {
@@ -2050,7 +2368,7 @@ public final class QuickAddModel {
     /// - Parameter typed: Text the user typed meanwhile: the fresh draft starts with it, and
     ///   the earlier draft waits on, as it waits while any task is typed.
     private func reset(keeping typed: String = "") {
-        parseTask?.cancel()
+        cancelReading()
         attachedNotes = nil
         hints = []
         serverTokens = []
@@ -2063,7 +2381,7 @@ public final class QuickAddModel {
         settling?.cancel()
         settling = nil
         keptProject = nil
-        unsyncedProject = nil
+        (serverOnlyWords, answeredWords, unansweredWords) = ([:], [], [])
         // What was typed on belongs where the saved task was typed.
         let (workspace, section) = typed.isEmpty ? (nil, nil) : (draft.workspace, draft.initialSection)
         let mark = draft.initialProjectMark

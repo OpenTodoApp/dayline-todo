@@ -29,7 +29,8 @@ struct LiveRestoreShownQuickAddTests {
     /// `parseDelay` is shorter.
     func quickAdd(
         _ window: Window, draft: QuickAddDraft? = nil, parsing: (any QuickAddParsing)? = nil,
-        parseDelay: Duration = .seconds(3_600)
+        parseDelay: Duration = .seconds(3_600),
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) -> QuickAddModel {
         let repository = window.lists.repository
         let local = LocalQuickAddParser(
@@ -37,7 +38,7 @@ struct LiveRestoreShownQuickAddTests {
         let add = QuickAddModel(
             repository: repository, projects: window.lists.projects, store: InMemoryQuickAddDraftStore(draft: draft),
             parsing: parsing ?? local, parseDelay: parseDelay, serverInterval: .zero,
-            calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
+            sleep: sleep, calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
         add.team = window.lists.team
         add.present(in: .inbox)
         return add

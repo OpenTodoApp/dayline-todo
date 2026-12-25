@@ -97,6 +97,11 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// The same for the `#words` of ``title``, of the oldest one: the line can be stored before it is read, and
     /// opened after a restore. `nil` without any, when it is not known, and in drafts stored before this existed.
     var typedMark: RestoreMark?
+    /// Which projects the window listed when the `#words` of ``title`` were typed, of the oldest one, as a hash of
+    /// their IDs (``ListedProjects/fingerprint``). It tells whether a project that has the name when the draft is
+    /// opened can have come since. `nil` without any `#word`, when it is not known, and in drafts stored before
+    /// this existed.
+    var typedAmong: UInt64?
     public var taskID: TaskID
     public var commandID: CommandID
     /// Recognised words in ``title``, highlighted and left out of the saved title.
@@ -163,7 +168,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     }
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
-    /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark`` and ``sent`` existed, too.
+    /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong`` and ``sent`` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -182,6 +187,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         projectMark = try container.decodeIfPresent(RestoreMark.self, forKey: .projectMark)
         initialProjectMark = try container.decodeIfPresent(RestoreMark.self, forKey: .initialProjectMark)
         typedMark = try container.decodeIfPresent(RestoreMark.self, forKey: .typedMark)
+        typedAmong = try container.decodeIfPresent(UInt64.self, forKey: .typedAmong)
         taskID = try container.decode(TaskID.self, forKey: .taskID)
         commandID = try container.decode(CommandID.self, forKey: .commandID)
         tokens = try container.decodeIfPresent([QuickAddToken].self, forKey: .tokens) ?? []
@@ -331,8 +337,9 @@ public struct QuickAddSavedTask: Identifiable, Hashable, Sendable {
 }
 
 /// Recognises dates and tokens typed into the title (docs/design.md, "Capture").
-/// ``QuickAddRecognition`` selects how the app parses. Saving never waits for the server;
-/// a line that was not read yet is read on the device first (``QuickAddDeviceReading``).
+/// ``QuickAddRecognition`` selects how the app parses. A line that was not read yet is read
+/// on the device before it is saved (``QuickAddDeviceReading``); a save waits for the server
+/// only as ``QuickAddModel`` says.
 public protocol QuickAddParsing: Sendable {
     /// What was recognised in `line`, or `nil` for nothing.
     func parse(_ line: String) async throws -> QuickAddParseResult?

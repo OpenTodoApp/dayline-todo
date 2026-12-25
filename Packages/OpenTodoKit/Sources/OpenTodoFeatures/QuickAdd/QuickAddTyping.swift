@@ -19,10 +19,20 @@ struct QuickAddTyping {
         /// The projects as the window listed them; `nil` before it had a list. For a line from the store it is
         /// the list it was opened with, which can be from after a restore (``QuickAddTyping/storedMark``).
         let listed: ListedProjects?
+        /// ``ListedProjects/fingerprint`` of the window's list; `nil` before it had one.
+        let fingerprint: UInt64?
 
         init(mark: RestoreMark?, listed: ListedProjects?) {
             self.mark = mark
             self.listed = listed
+            fingerprint = listed?.fingerprint
+        }
+
+        /// Of a project picked from a list that had `projects`, while the window lists those of `latest`.
+        init(picking projects: [Project], shownAt mark: RestoreMark, during latest: Moment) {
+            self.mark = mark
+            listed = ListedProjects(projects: projects, mark: mark)
+            fingerprint = latest.fingerprint
         }
     }
 
@@ -34,6 +44,8 @@ struct QuickAddTyping {
 
     /// What was known of a restore when the line from the store was typed (``QuickAddDraft/typedMark``).
     let storedMark: RestoreMark?
+    /// Which projects there were then (``QuickAddDraft/typedAmong``).
+    let storedFingerprint: UInt64?
     private var line: [Character]
     private var keys: [Key]
     /// Every `#word` of the line.
@@ -44,13 +56,18 @@ struct QuickAddTyping {
     /// - Parameters:
     ///   - listed: What the window lists now, for a line from the store.
     ///   - mark: When that line was typed; `nil` when it doesn't say.
-    init(stored line: String = "", among listed: ListedProjects? = nil, typedAt mark: RestoreMark? = nil) {
+    ///   - fingerprint: Which projects there were then; `nil` when it doesn't say.
+    init(
+        stored line: String = "", among listed: ListedProjects? = nil, typedAt mark: RestoreMark? = nil,
+        fingerprint: UInt64? = nil
+    ) {
         let moment = Moment(mark: nil, listed: listed)
         self.line = Array(line)
         keys = self.line.map { _ in Key(moment: moment) }
         words = Self.words(of: self.line)
         latest = moment
         storedMark = mark
+        storedFingerprint = fingerprint
     }
 
     /// The line is `text` now. What is new in it was typed at `mark`, with `listed` in the window.
@@ -82,26 +99,32 @@ struct QuickAddTyping {
     /// several times it is an earlier one than now. `nil` without a `#word`, and when it isn't known. As in
     /// ``moment(of:isNew:isReplaced:)`` the `#` itself doesn't count.
     var oldestMark: RestoreMark? {
+        oldest { $0.mark == nil ? storedMark : $0.listed?.mark }
+    }
+
+    /// Which projects there were when the `#words` were typed, for ``QuickAddDraft/typedAmong``, as
+    /// ``oldestMark`` says when that was.
+    var oldestFingerprint: UInt64? {
+        oldest { $0.mark == nil ? storedFingerprint : $0.fingerprint }
+    }
+
+    private func oldest<Value: Equatable>(_ value: (Moment) -> Value?) -> Value? {
         guard !words.isEmpty else { return nil }
-        let now = mark(of: latest)
+        let now = value(latest)
         var seen = latest
         for word in words {
             for key in keys[word.dropFirst()] where key.moment !== latest && key.moment !== seen {
                 seen = key.moment
-                let mark = mark(of: seen)
-                if mark != now { return mark }
+                let earlier = value(seen)
+                if earlier != now { return earlier }
             }
         }
         return now
     }
 
-    private func mark(of moment: Moment) -> RestoreMark? {
-        moment.mark == nil ? storedMark : moment.listed?.mark
-    }
-
     /// The characters at `range` name the one of `projects` that they fit, which was shown at `mark`.
     mutating func pick(_ range: Range<Int>, among projects: [Project], shownAt mark: RestoreMark) {
-        let moment = Moment(mark: mark, listed: ListedProjects(projects: projects, mark: mark))
+        let moment = Moment(picking: projects, shownAt: mark, during: latest)
         keys.replaceSubrange(range, with: repeatElement(Key(moment: moment), count: range.count))
     }
 
@@ -140,5 +163,17 @@ struct QuickAddTyping {
         line.indices.filter { line[$0] == "#" }.map { start in
             start..<(line[(start + 1)...].firstIndex { $0.isWhitespace || $0.isPunctuation } ?? line.endIndex)
         }
+    }
+}
+
+extension ListedProjects {
+    /// Tells later whether a project came or went: a hash of the IDs (FNV-1a), the same in every run of the app
+    /// and in any order. A new name leaves it as it is.
+    var fingerprint: UInt64 {
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for id in projects.map(\.id.rawValue).sorted() {
+            for byte in Array(id.utf8) + [0] { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3 }
+        }
+        return hash
     }
 }

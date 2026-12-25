@@ -348,7 +348,7 @@ struct LiveRestoreNamesakeTests {
             h.server.update { $0.memberships = [] }
             Self.list(h)
             await add.parseNow()
-            #expect(add.projectID == Self.namesake)
+            #expect(add.projectID == QuickAddModel.untoldProject)
         }
         selection.choose("ws-other")
         try #require(await Account.eventually { window.lists.projects.projects.isEmpty })
@@ -441,19 +441,21 @@ struct LiveRestoreNamesakeTests {
 
     /// Quick Add with the server's reading: it takes `words`, right after the title, for `project`.
     private func asking(
-        _ h: Harness, _ window: Window, _ words: String, _ project: ProjectID = "reno", answers: Hold = Hold(),
-        mode: QuickAddRecognitionMode = .automatic
+        _ h: Harness, _ window: Window, _ words: String, _ project: ProjectID = "reno", draft: QuickAddDraft? = nil,
+        answers: Hold = Hold(), mode: QuickAddRecognitionMode = .automatic
     ) -> QuickAddModel {
         Self.answer(h, words, project)
         let (calendar, now) = (Fixtures.referenceCalendar, Fixtures.referenceDate)
         return forms.quickAdd(
-            window,
+            window, draft: draft,
             parsing: LiveRevokedOpenFormTests.HeldAnswers(
                 base: LocalFirstQuickAddParser(
                     local: LocalQuickAddParser(repository: window.lists.repository, calendar: calendar, now: { now }),
                     server: ServerQuickAddParser(repository: h.repository, calendar: calendar, now: { now }),
                     timeout: .seconds(60), mode: { mode }),
-                hold: answers))
+                hold: answers),
+            // A save waits as long as the test holds the answer.
+            sleep: { _ in try await Task.sleep(for: .seconds(60)) })
     }
 
     private static func answer(_ h: Harness, _ words: String, _ project: ProjectID) {
@@ -648,7 +650,8 @@ struct LiveRestoreNamesakeTests {
         h.server.update { $0.memberships = [] }
         Self.list(h, as: name)
         await add.parseNow()
-        #expect(add.projectID == Self.namesake && add.projectName == nil)
+        // Until the owner decided otherwise in December 2026, the draft had the namesake now.
+        #expect(add.projectID == QuickAddModel.untoldProject && add.projectName == nil)
     }
 
     /// Until the sync the answer looks like one about a new project. The sync tells that the server was restored.
@@ -695,7 +698,7 @@ struct LiveRestoreNamesakeTests {
         try await expectSaved(h, add, titled: Self.title + " #flat")
     }
 
-    /// The draft keeps the project of an answer when the next one names none.
+    /// The draft goes on to wait when the next answer names no project.
     @Test(
         "An answer that the server took back before the sync doesn't give the namesake the text either",
         arguments: [false, true], ["Reno", "flat"])
@@ -710,7 +713,7 @@ struct LiveRestoreNamesakeTests {
         }
         Keys.type(" about", in: add)
         await add.parseNow()
-        #expect(add.projectID == Self.namesake && !add.isRecognised(.project))
+        #expect(add.projectID == QuickAddModel.untoldProject && !add.isRecognised(.project))
         try await Account.settle(h)
         try await hears(window, add, h)
         let before = try await Written(h)
@@ -718,6 +721,127 @@ struct LiveRestoreNamesakeTests {
         if typesOn { Keys.type(" it", in: add) }
 
         try await expectUntold(h, since: before, add, titled: Self.title + " about" + (typesOn ? " it" : ""))
+    }
+
+    /// Until December 2026 the draft kept the namesake that the answer had named, and the text went there.
+    @Test(
+        "A draft with an answer from before the sync doesn't give the namesake the text when the app is started again",
+        arguments: ["Reno", "flat"], [false, true])
+    func answeredBeforeThenRelaunched(_ name: String, _ opensLate: Bool) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        var window = try await Window(Lists.session(h))
+        defer { window.close() }
+        var add = asking(h, window, "#flat", Self.namesake)
+        try await answerBeforeSync(h, add, as: name)
+        let draft = try Self.relaunched(add)
+        #expect(draft.projectID == QuickAddModel.untoldProject && draft.title == Self.title + " #flat")
+        let file = String(decoding: try JSONEncoder().encode(draft), as: UTF8.self)
+        #expect(!file.contains(Self.namesake.rawValue), "What is stored doesn't name it")
+        add.invalidate()
+        if opensLate {
+            try await Account.settle(h)
+            window.close()
+            window = try await Window(Lists.session(h))
+        }
+        add = asking(h, window, "#flat", Self.namesake, draft: draft)
+        if !opensLate { try await Account.settle(h) }
+        try await hears(window, add, h)
+        let before = try await Written(h)
+
+        try await expectUntold(h, since: before, add, "Added at once")
+        await add.parseNow()
+        try await expectUntold(h, since: before, add, "Read by the server too")
+        Keys.type(" today", in: add)
+        await add.parseNow()
+        try await expectUntold(h, since: before, add, "Typed on")
+        Keys.delete(" #flat today".count, in: add)
+        Keys.type(" #flat", in: add)
+        await add.parseNow()
+        try await expectSaved(h, add)
+    }
+
+    /// When the restore is synced while Add works. Until December 2026 the text went to the namesake if that was
+    /// between the form's check and the write. Now Add doesn't get to the write.
+    enum DuringSave: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        /// The server had named the namesake before.
+        case answered
+        /// Add waits for the server's answer.
+        case waiting
+        var testDescription: String { rawValue }
+    }
+
+    @Test(
+        "A restore that is synced while Add works doesn't give the namesake the text",
+        arguments: DuringSave.allCases, ["Reno", "flat"])
+    func syncedDuringSave(_ moment: DuringSave, _ name: String) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let held = HeldStore(h.store)
+        let window = try await Window(Lists.session(h, held))
+        defer { window.close() }
+        let answers = Hold()
+        let add = asking(h, window, "#flat", Self.namesake, answers: answers)
+        if moment == .answered {
+            try await answerBeforeSync(h, add, as: name)
+        } else {
+            Keys.type(Self.title + " #flat", in: add)
+            h.server.restoreEmptyBackup(generation: "generation-2")
+            h.server.update { $0.memberships = [] }
+            Self.list(h, as: name)
+            await answers.arm()
+        }
+        // The write would wait here.
+        await held.hold.arm()
+        let saving = Task { await add.save() }
+        if moment == .waiting {
+            try await answers.reached()
+            #expect(add.isSaving)
+        } else {
+            #expect(await Account.eventually { add.failure != nil }, "It ends without a write")
+        }
+        try await Account.settle(h)
+        try await window.showsStored()
+        let before = try await Written(h)
+        await answers.release()
+        #expect(await Account.eventually { add.failure != nil }, "It ends without a write")
+        // If it did get there, it goes on now instead of waiting for ever. Later writes pass.
+        await held.hold.release()
+        await held.hold.arm(skipping: .max)
+
+        #expect(await saving.value == false && add.lastSaved == nil)
+        try await forms.hears(add, h)
+        try await expectUntold(h, since: before, add)
+        Keys.delete(" #flat".count, in: add)
+        Keys.type(" #flat", in: add)
+        await add.parseNow()
+        try await expectSaved(h, add)
+    }
+
+    /// `#Re` is a project that only the server has, and short for "Reno". The window still lists the projects from
+    /// before the restore, which left "Reno" alone.
+    @Test("A name that waits for its sync doesn't fall back to the project it is short for after a restore")
+    func waitsThroughRestore() async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let add = asking(h, window, "#Re", Self.namesake)
+        Self.list(h, as: "Re")
+        Keys.type(Self.title + " #Re", in: add)
+        await add.parseNow()
+        #expect(add.projectID == QuickAddModel.untoldProject)
+        await window.cover()
+        try await Account.takeOver(h, .firstAnswer, owner: "u-first")
+        try await forms.hears(add, h)
+        #expect(window.lists.projects.mark != add.restoreMark)
+        let stored = try await h.repository.currentProjects().map(\.id)
+        try #require(stored.contains("reno") && !stored.contains(Self.namesake))
+        let before = try await Written(h)
+
+        // Typed again and saved at once: only the server's earlier answer says what it names.
+        Keys.delete(" #Re".count, in: add)
+        Keys.type(" #Re", in: add)
+
+        try await expectUntold(h, since: before, add)
+        #expect(!Lists.titlesOnServer(h).contains(Self.title))
     }
 
     // MARK: - Picked, stored and encrypted
@@ -1191,8 +1315,10 @@ struct LiveRestoreNamesakeTests {
         #expect(Lists.titlesOnServer(h, in: Self.namesake.rawValue).isEmpty)
     }
 
-    /// Without a restore the line goes on to mean what its words name now.
-    @Test("Without a restore a better name that comes with a sync still counts", arguments: [false, true])
+    /// The owner decided in December 2026 that a project which wasn't here when it was typed has to be named again,
+    /// also without a restore (``LiveServerOnlyProjectTests``). Until then the better name took the text.
+    @Test(
+        "A better name that comes with a sync has to be typed again, also without a restore", arguments: [false, true])
     func betterName(_ isRead: Bool) async throws {
         let h = try await Lists.makeAccount(.sqlite)
         let window = try await Window(Lists.session(h))
@@ -1204,6 +1330,9 @@ struct LiveRestoreNamesakeTests {
         try await Account.settle(h)
         try await hears(window, add, h)
         Keys.type(" today", in: add)
+        try await expectUntold(h, since: try await Written(h), add)
+        Keys.delete(" #Re today".count, in: add)
+        Keys.type(" #Re", in: add)
         try await expectSaved(h, add)
     }
 
@@ -1252,8 +1381,9 @@ struct LiveRestoreNamesakeTests {
     }
 
     /// Until the sync this looks the same as a server that was restored: the server names a project that the
-    /// device doesn't have.
-    @Test("A new project that only the server has takes the text, after the sync if the words are short for another")
+    /// device doesn't have. The owner decided in December 2026 that the text waits for the sync, and for the name
+    /// to be typed again after it. Until then "#Attic" took the text at once, and "#Re" after the sync.
+    @Test("A new project that only the server has takes the text once it is here and the name was typed again")
     func newOnTheServer() async throws {
         for words in ["#Attic", "#Re"] {
             let h = try await Lists.makeAccount(.sqlite)
@@ -1263,13 +1393,15 @@ struct LiveRestoreNamesakeTests {
             Self.list(h, as: String(words.dropFirst()))
             Keys.type(Self.title + " " + words, in: add)
             await add.parseNow()
-            if words == "#Re" {
-                try await expectUntold(h, since: try await Written(h), add)
-                try await Account.settle(h)
-                try await hears(window, add, h)
-                Keys.type(" today", in: add)
-                await add.parseNow()
-            }
+            try await expectUntold(h, since: try await Written(h), add)
+            try await Account.settle(h)
+            try await hears(window, add, h)
+            Keys.type(" today", in: add)
+            await add.parseNow()
+            try await expectUntold(h, since: try await Written(h), add, "The sync alone")
+            Keys.delete((" " + words + " today").count, in: add)
+            Keys.type(" " + words, in: add)
+            await add.parseNow()
             #expect(add.projectID == Self.namesake && add.isRecognised(.project))
             try await expectSaved(h, add)
         }

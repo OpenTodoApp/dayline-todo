@@ -9,8 +9,9 @@ import Testing
 
 /// Issue #81, without a restore: another owner takes the account out of a shared project while a
 /// Quick Add or Ramble form with a task for it is open. Once this device knows, the text goes
-/// nowhere until the user chooses again. A project the device never had still takes a task: the
-/// server's reading can name one before it is synced. Synthetic data only.
+/// nowhere until the user chooses again. A project the server names before this device has it takes
+/// nothing either, until it is here and the user named it again: ``LiveServerOnlyProjectTests``.
+/// Synthetic data only.
 @Suite("Open Quick Add and Ramble forms after the access to a project ended", .timeLimit(.minutes(2)))
 @MainActor
 struct LiveRevokedOpenFormTests {
@@ -139,6 +140,7 @@ struct LiveRevokedOpenFormTests {
     struct HeldAnswers: QuickAddStagedParsing {
         let base: LocalFirstQuickAddParser
         let hold: Hold
+        var asksServer: Bool { base.asksServer }
 
         func parse(_ line: String) async throws -> QuickAddParseResult? { try await base.parse(line) }
         func preview(_ line: String) async -> QuickAddParseResult? { await base.preview(line) }
@@ -219,12 +221,13 @@ struct LiveRevokedOpenFormTests {
     }
 
     private func expectKept(
-        _ model: QuickAddModel, _ choice: Choice, sourceLocation: SourceLocation = #_sourceLocation
+        _ model: QuickAddModel, _ choice: Choice, naming project: ProjectID = "team",
+        sourceLocation: SourceLocation = #_sourceLocation
     ) {
         #expect(model.failure?.needsAnotherTarget == true, sourceLocation: sourceLocation)
         #expect(model.title.hasPrefix(choice.typed), sourceLocation: sourceLocation)
         #expect(model.attachedNotes == QuickAddNotes(Self.notes), sourceLocation: sourceLocation)
-        #expect(model.projectID == "team", "It is not sent elsewhere either", sourceLocation: sourceLocation)
+        #expect(model.projectID == project, "It is not sent elsewhere either", sourceLocation: sourceLocation)
         #expect(model.isPresented, sourceLocation: sourceLocation)
         #expect(model.lastSaved == nil, "No success is reported", sourceLocation: sourceLocation)
     }
@@ -399,9 +402,10 @@ struct LiveRevokedOpenFormTests {
 
     // MARK: Projects this device doesn't have yet
 
+    /// Until the decision of December 2026 it took the task at once.
     @Test(
-        "A project only the server knows yet takes the task, also offline", arguments: StoreKind.allCases,
-        [true, false])
+        "A project only the server knows yet takes the task once it is here and named again, also offline",
+        arguments: StoreKind.allCases, [true, false])
     func aheadOfSync(_ kind: StoreKind, isOffline: Bool) async throws {
         let h = try await makeAccount(kind)
         let model = try await quickAdd(h, isScoped: kind == .sqlite)
@@ -410,11 +414,24 @@ struct LiveRevokedOpenFormTests {
         model.present(in: .inbox)
         model.title = line
         await model.parseNow()
-        #expect(model.projectID == "attic" && model.isRecognised(.project))
+        #expect(model.projectID == QuickAddModel.untoldProject && !model.isRecognised(.project))
         if isOffline { h.server.update { $0.network = .offline } }
+        let before = try await Written(h)
+
+        #expect(await model.save() == false)
+        #expect(model.failure == .projectUnavailable && model.title == line && model.isPresented)
+        #expect(try await Written(h) == before)
+        h.server.update { $0.network = .up }
+        Self.writeProject("attic", 3, h)
+        try await Self.settle(h)
+        try await listProjects(model, h)
+        #expect(await model.save() == false, "The sync alone doesn't name it")
+        #expect(try await Written(h) == before)
+        if isOffline { h.server.update { $0.network = .offline } }
+        model.title = Self.title
+        model.title = line
 
         #expect(await model.save())
-
         let id = try #require(model.lastSaved?.task.id)
         #expect(try await h.task(id)?.projectID == "attic")
         h.server.update { $0.network = .up }
@@ -422,7 +439,7 @@ struct LiveRevokedOpenFormTests {
         #expect(h.server.entity("task", id.rawValue)?["project_id"] == .string("attic"))
     }
 
-    @Test("Shared again and named by the server before this device has it, the project takes the task")
+    @Test("Shared again and named by the server before this device has it, the project waits for the sync too")
     func aheadAgain() async throws {
         let h = try await makeAccount(.sqlite)
         let model = try await quickAdd(h)
@@ -434,10 +451,19 @@ struct LiveRevokedOpenFormTests {
         let line = Self.title + " today #team"
         Self.serverReads(line, as: "team", h)
 
+        // The name is typed again, not only what is around it.
+        model.title = Self.title
         model.title = line
         await model.parseNow()
 
-        #expect(model.projectID == "team" && model.isRecognised(.project))
+        #expect(await model.save() == false)
+        #expect(model.failure == .projectUnavailable && model.title == line && model.lastSaved == nil)
+        #expect(model.projectID == QuickAddModel.untoldProject)
+        try await Self.shareAgain(h)
+        try await listProjects(model, h)
+        #expect(await model.save() == false, "Nor does the sync alone")
+        model.title = Self.title
+        model.title = line
         #expect(await model.save())
         #expect(try await h.task(try #require(model.lastSaved?.task.id))?.projectID == "team")
     }
@@ -454,16 +480,16 @@ struct LiveRevokedOpenFormTests {
         model.title = Choice.serverWords.typed
         await model.parseNow()
         model.attachNotes(QuickAddNotes(Self.notes))
-        #expect(model.unsyncedProject == "team")
+        #expect(model.projectID == QuickAddModel.untoldProject)
 
         h.server.update { $0.purged = [] }
         try await Self.shareAgain(h)
-        for await project in Observations({ @MainActor in model.unsyncedProject }) where project == nil { break }
+        try await listProjects(model, h)
         try await Self.end(h)
         let before = try await Written(h)
 
         #expect(await model.save() == false)
-        expectKept(model, .serverWords)
+        expectKept(model, .serverWords, naming: QuickAddModel.untoldProject)
         #expect(try await Written(h) == before)
     }
 
