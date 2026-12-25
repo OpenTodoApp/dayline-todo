@@ -79,7 +79,7 @@ public struct TaskDetailRows: Hashable, Sendable {
         // Row titles
         "When", "Deadline", "Priority", "Project", "Section", "Labels", "Reminder", "Subtasks",
         // Subtasks
-        "Add subtask", "Adds a subtask to the end of the checklist",
+        "Add subtask", "Adds a subtask to the end of the checklist", "Open Task",
         // When
         "No Date", "Someday", "This Evening", "Starts %@", "Opens the When picker",
         // The suggestion for a date typed into the title (issue #350)
