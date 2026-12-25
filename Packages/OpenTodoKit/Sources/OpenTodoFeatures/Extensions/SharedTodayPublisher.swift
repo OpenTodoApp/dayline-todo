@@ -190,7 +190,8 @@ public actor SharedTodayPublisher {
     public static func state(
         account: SharedAccount, ahead: TodayAhead, now: Date, calendar: Calendar, dayStartMinutes: Int?
     ) -> SharedTodayState {
-        let snapshot = TodaySnapshot(at: now, ahead: ahead, calendar: calendar, dayStartMinutes: dayStartMinutes)
+        var snapshot = TodaySnapshot(at: now, ahead: ahead, calendar: calendar, dayStartMinutes: dayStartMinutes)
+        snapshot.setNamesakes(ahead.namesakes)
         let listed = Set((snapshot.items + (snapshot.ahead ?? []).flatMap(\.items)).map(\.id))
         let blocked = ahead.tasks.filter {
             listed.contains($0.id) && ($0.isRecurring || !$0.canChangeCompletion)

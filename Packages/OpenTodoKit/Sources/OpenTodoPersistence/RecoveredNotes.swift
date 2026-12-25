@@ -6,7 +6,7 @@ import OpenTodoModel
 /// edit waited here, and wrote the document's text over it. The server keeps its value.
 /// The text stays in this account's store until the user discards it, to be copied.
 public struct RecoveredNote: Equatable, Sendable {
-    static let keyPrefix = "recovered_note."
+    package static let keyPrefix = "recovered_note."
 
     /// Names this text, for ``LocalStoreTransaction/discardRecoveredNote(for:id:)``.
     public let id: String

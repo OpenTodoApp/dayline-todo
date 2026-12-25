@@ -5,6 +5,11 @@ import OpenTodoModel
 import Testing
 @testable import OpenTodo
 
+extension MacTaskCommand {
+    /// Into a project that was listed before every server restore.
+    fileprivate static func move(_ id: String) -> Self { .move(ShownProject(ProjectID(rawValue: id))) }
+}
+
 /// The command palette's rows and what they act on (⌘K, issue #47). Invented data only.
 @Suite("Mac command palette")
 @MainActor
@@ -22,22 +27,25 @@ struct MacCommandPaletteTests {
 
     /// What the window offers for `tasks`: one task's Schedule items, or several tasks' When
     /// choices.
-    private static func commands(for tasks: [TaskItem]) -> MacSelectionCommands {
+    private static func commands(
+        for tasks: [TaskItem], projects: [ProjectRow] = [garden, kitchen]
+    ) -> MacSelectionCommands {
         let selection = BulkSelection(Set(tasks.map(\.id)), in: tasks)
         return MacSelectionCommands(
             isCompleted: selection.isAllCompleted, sharedProject: selection.sharedProject,
-            projectOptions: [garden, kitchen], toggleCompletion: {},
+            projectOptions: projects, toggleCompletion: {},
             schedule: tasks.count == 1 ? { _ in } : nil,
             applyWhen: tasks.count > 1 && !selection.openTasks.isEmpty ? { _ in } : nil,
             move: { _ in }, pickProject: {}, priority: selection.sharedPriority, setPriority: { _ in })
     }
 
     private static func state(
-        opened: Set<TaskID>, selected: Set<TaskID>? = nil, rows: [TaskItem], team: Team = .none
+        opened: Set<TaskID>, selected: Set<TaskID>? = nil, rows: [TaskItem], team: Team = .none,
+        projects: [ProjectRow] = [garden, kitchen]
     ) -> MacCommandPaletteState {
         MacCommandPaletteState(
             opened: opened, selection: BulkSelection(selected ?? opened, in: rows), team: team,
-            commands: { commands(for: $0) })
+            commands: { commands(for: $0, projects: projects) })
     }
 
     private static func entries(_ state: MacCommandPaletteState, _ query: String = "") -> [MacPaletteEntry] {
@@ -122,6 +130,45 @@ struct MacCommandPaletteTests {
         #expect(state.allows(.move("garden")))
         #expect(state.allows(.move(nil)))
         #expect(!state.allows(.move("gone")))
+    }
+
+    /// A sync applies a server restore while the palette is open. The project goes and another owner's
+    /// comes with the same ID and values, in one update or in two (issue #81).
+    @Test(
+        "Another owner's project in place of the picked one is never picked by itself",
+        arguments: [["a"], ["a", "b"]])
+    func anotherOwner(_ tasks: [String]) throws {
+        let ids = Set(tasks.map { TaskID(rawValue: $0) })
+        let rows = tasks.map { Self.task($0) }
+        let next = ProjectRow(project: Self.garden.project, depth: 0, listedAt: try MacMoveToProjectTests.laterMark())
+        let before = Self.state(opened: ids, rows: rows)
+        let gone = Self.state(opened: ids, rows: rows, projects: [Self.kitchen])
+        let after = Self.state(opened: ids, rows: rows, projects: [next, Self.kitchen])
+        let picked = MacPaletteCommand.task(.move(Self.garden.shown))
+        // What tells the palette that something changed.
+        #expect(after != before)
+        #expect(before.allows(.move(Self.garden.shown)))
+        #expect(!after.allows(.move(Self.garden.shown)))
+        #expect(after.allows(.move(next.shown)))
+
+        func update(
+            _ current: MacPaletteCommand?, _ query: String, _ state: MacCommandPaletteState
+        ) -> MacPaletteCommand? {
+            MacPaletteEntry.highlight(afterUpdateOf: current, for: query, in: Self.entries(state, query))
+        }
+        for query in ["", "gard"] {
+            #expect(update(picked, query, before) == picked)
+            #expect(update(picked, query, after) == nil)
+            // Neither when the palette saw it go.
+            #expect(update(update(picked, query, gone), query, after) != .task(.move(next.shown)))
+        }
+        #expect(update(picked, "gard", gone) == .search)
+        // Other rows stay picked, and typing or an arrow key picks the one that is shown now.
+        let kitchen = MacPaletteCommand.task(.move(Self.kitchen.shown))
+        #expect(update(kitchen, "", after) == kitchen)
+        let typed = Self.entries(after, "gard")
+        #expect(MacPaletteEntry.firstMatch(for: "gard", in: typed)?.id == .task(.move(next.shown)))
+        #expect(MacPaletteEntry.highlight(after: nil, by: -1, in: typed) == .search)
     }
 
     @Test("Every typed word filters by heading and name; the search row comes last")

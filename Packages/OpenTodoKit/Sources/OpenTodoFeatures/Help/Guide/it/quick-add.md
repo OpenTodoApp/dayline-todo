@@ -35,6 +35,8 @@ Le parole riconosciute compaiono come chip. Rimuovi un chip per tenere le sue pa
 
 Se un nome corrisponde a più progetti, Dayline te lo dice e non tira a indovinare. Scrivi una parte più lunga del nome.
 
+Con il riconoscimento sul server attivo, il tuo server può conoscere un progetto che non è ancora su questo dispositivo, per esempio uno appena creato nell’app web. Dayline conserva allora il testo nell’aggiunta rapida. Quando il progetto è sincronizzato, scrivi di nuovo il nome o scegli il progetto. Il testo resta anche quando il server non risponde e il nome non corrisponde a esattamente un progetto su questo dispositivo. Un numero come `#4711` viene in tal caso salvato come testo normale. Per salvare il nome come testo normale, scegli **In arrivo**.
+
 > [!NOTE]
 > Un’attività non finita viene conservata come bozza e si riapre la prossima volta che aggiungi un’attività, anche se nel frattempo esci da Dayline. Fanno eccezione gli account crittografati. Le loro nuove bozze restano solo in memoria e vanno perse al termine della sessione, per esempio quando esci da Dayline.
 

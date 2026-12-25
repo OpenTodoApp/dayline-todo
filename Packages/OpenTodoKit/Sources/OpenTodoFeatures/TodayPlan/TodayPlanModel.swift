@@ -58,6 +58,8 @@ public final class TodayPlanModel {
     public struct Proposal: Hashable, Sendable {
         public let task: TaskItem
         public let slot: Range<Date>
+        /// The row the user is asked about: which of two tasks with its ID (``namesakes``).
+        let shown: ShownTask
         let day: CalendarDay
         let timeZone: TimeZone
     }
@@ -68,6 +70,9 @@ public final class TodayPlanModel {
     public var constraints: TodayPlanConstraints {
         didSet { if constraints != oldValue { store.save(constraints) } }
     }
+
+    /// The tasks that have the ID of one a server restore keeps aside (``run()``).
+    private(set) var namesakes: [TaskID: TaskNamesake] = [:]
 
     @ObservationIgnored private let lists: TaskLists
     @ObservationIgnored private let calendarEvents: CalendarEventsModel?
@@ -83,6 +88,14 @@ public final class TodayPlanModel {
         self.store = store
         self.calendars = calendars
         constraints = store.load()
+    }
+
+    /// Follows which tasks have the ID of one a server restore keeps aside, until the calling task
+    /// is cancelled. The sheet stays open over a restore, and another owner's task can then have
+    /// the ID and the looks of the one the user was asked about (issue #81). Until this has said
+    /// so, such a task is not scheduled; no other task needs it.
+    public func run() async {
+        for await namesakes in lists.repository.namesakes() { self.namesakes = namesakes }
     }
 
     /// The plan at `now`. Read in a view, it follows the lists, the calendars and the limits.
@@ -104,7 +117,10 @@ public final class TodayPlanModel {
     public func proposal(for choice: TodayPlan.Choice, in plan: TodayPlan) -> Proposal? {
         guard !isChecking, let slot = plan.freeTime.slot else { return nil }
         skipped = nil
-        return Proposal(task: choice.task, slot: slot, day: plan.day, timeZone: calendars.current.timeZone)
+        return Proposal(
+            task: choice.task, slot: slot,
+            shown: ShownTask(choice.task.id, namesake: namesakes[choice.task.id]?.mark),
+            day: plan.day, timeZone: calendars.current.timeZone)
     }
 
     /// The change for a confirmed `proposal`, or `nil` when it no longer fits, with
@@ -118,8 +134,10 @@ public final class TodayPlanModel {
         await refresh()
         guard !Task.isCancelled else { return nil }
         let stored: TaskItem?
+        let isAnother: Bool
         do {
             stored = try await lists.repository.currentTask(proposal.task.id)
+            isAnother = try await lists.repository.isAnother(proposal.shown)
         } catch {
             if !Task.isCancelled { skipped = .unreadable }
             return nil
@@ -127,7 +145,9 @@ public final class TodayPlanModel {
         guard !Task.isCancelled else { return nil }
 
         let planner = planner(at: lists.now())
-        guard let stored, Self.isSame(stored, proposal.task), case .suggested = planner.eligibility(of: stored) else {
+        guard let stored, !isAnother, Self.isSame(stored, proposal.task),
+            case .suggested = planner.eligibility(of: stored)
+        else {
             skipped = .taskChanged
             return nil
         }
@@ -142,7 +162,8 @@ public final class TodayPlanModel {
             skipped = .taskChanged
             return nil
         }
-        return command.reviewingSchedule(of: stored)
+        // The write checks the row again: a restore can also come after this.
+        return command.reviewingSchedule(of: stored, shown: proposal.shown)
     }
 
     /// Performs a command of ``command(for:)`` as one undo step of the window. A change that

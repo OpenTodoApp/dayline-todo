@@ -6,9 +6,10 @@ import Testing
 @testable import OpenTodoPersistence
 @testable import OpenTodoSync
 
-/// The warning about shared projects that a server restore took from the account (issue #81):
-/// it appears with their removal, once, and never for an ordinary revocation. No later page of
-/// the pull brings anything of them back. Synthetic data only.
+/// The warning about shared projects of others that a server restore took from the account (issue
+/// #81): it appears with their removal, once, and never for an ordinary revocation. No later page
+/// of the pull brings anything of them back, and nothing of them is sent. For the account's own
+/// projects see ``RestoredOwnProjectTests``. Synthetic data only.
 @Suite("Shared projects lost in a server restore (issue #81)")
 struct RestoreAccessLossTests {
     private struct Setup {
@@ -22,6 +23,13 @@ struct RestoreAccessLossTests {
         func restore(_ generation: String = "generation-2", memberships: [String]?) {
             server.restore(backup, generation: generation)
             server.update { $0.memberships = memberships }
+        }
+
+        /// Another client sends `project` and its task again, before the next answer.
+        func replay(_ project: String = "reno", ts: Int64 = 3) {
+            server.write("project", project, "name", .string("Secret plan"), ts: ts)
+            server.write("task", "\(project)-task", "project_id", .string(project), ts: ts)
+            server.write("task", "\(project)-task", "title", .string("Secret step"), ts: ts)
         }
 
         /// A whole run of a new engine, as after a relaunch.
@@ -118,9 +126,8 @@ struct RestoreAccessLossTests {
         #expect(try await setup.notice() == notice)
     }
 
-    /// The first answer after the restore takes the moves, then this device sends back every
-    /// stored field with its old clock. The old `project_id` is accepted too, but it wins nothing.
-    @Test("A task moved right before the restore goes with the project it is in now", arguments: [false, true])
+    /// Neither move is sent before the restore is known, so the server's last place counts.
+    @Test("Unsent moves: a task goes with the project the server last had it in", arguments: [false, true])
     func movedBeforeRestore(sqlite: Bool) async throws {
         let setup = try await makeSetup(sqlite: sqlite)
         setup.server.write("task", "chore", "title", .string("Water the plants"), ts: 3)
@@ -129,22 +136,26 @@ struct RestoreAccessLossTests {
         try await setup.device.edit("reno-task", .projectID, JSONCoding.encode("home"))
         try await setup.device.edit("chore", .projectID, JSONCoding.encode("reno"))
         setup.restore(memberships: [])
+        let requests = setup.server.requests.count
 
         await setup.sync()
 
         #expect(try await setup.has("reno") == false)
         #expect(try await setup.notice() != nil)
-        #expect(try await setup.device.store.task("reno-task")?.projectID == "home")
-        #expect(try await setup.device.store.task("chore") == nil)
-        #expect(try await setup.traces(of: "chore").isEmpty)
+        #expect(try await setup.device.store.task("reno-task") == nil)
+        #expect(try await setup.traces(of: "reno-task").isEmpty)
+        #expect(try await setup.device.store.task("chore")?.projectID == "home")
+        #expect(setup.server.values("task", "chore")["project_id"] == .string("home"))
+        let sent = setup.server.requests.dropFirst(requests).flatMap(\.ops)
+        #expect(!sent.contains { $0.entityId.contains("reno") || $0.value == .string("reno") })
         let guarded = String(decoding: try #require(try await setup.guarded()), as: UTF8.self)
-        #expect(guarded.contains("chore"))
-        #expect(!guarded.contains("reno-task"))
+        #expect(guarded.contains("reno-task"))
+        #expect(!guarded.contains("chore"))
 
         // So later changes of the kept task still arrive.
-        setup.server.write("task", "reno-task", "title", .string("Revised step"), ts: 60)
+        setup.server.write("task", "chore", "title", .string("Water them all"), ts: 60)
         await setup.sync()
-        #expect(try await setup.device.store.task("reno-task")?.title == "Revised step")
+        #expect(try await setup.device.store.task("chore")?.title == "Water them all")
     }
 
     @Test("The warning waits for the pull that removes the project, also over a relaunch", arguments: [false, true])
@@ -389,9 +400,11 @@ struct RestoreAccessLossTests {
     func laterPages(pageSize: Int, dismissed: Bool) async throws {
         let setup = try await makeSetup(sqlite: true)
         setup.restore(memberships: [])
+        setup.server.write("project", "home", "name", .string("Home"), ts: 2)
+        setup.replay()
         setup.server.update { $0.pageSize = pageSize }
 
-        // The server serves this device's own replay: `home`, `reno`, then the task's
+        // The server serves the replay of another client: `home`, `reno`, then the task's
         // `project_id` and its title. The first page decides; the size moves the boundary.
         await setup.exchangeOnce()
         await setup.exchangeOnce()
@@ -503,6 +516,8 @@ struct RestoreAccessLossTests {
     func revocationBetweenPages() async throws {
         let setup = try await makeSetup(shared: ["club"])
         setup.restore(memberships: ["club"])
+        setup.replay("club", ts: 4)
+        setup.server.write("project", "home", "name", .string("Home"), ts: 4)
         setup.server.update { $0.pageSize = 1 }
         await setup.exchangeOnce()
         await setup.exchangeOnce()
@@ -583,116 +598,28 @@ struct RestoreAccessLossTests {
         #expect(try await setup.notice() != nil)
     }
 
-    // MARK: - A backup from before the project was shared
+    // MARK: - What other clients send back
 
-    /// When the owner's device trashed `reno-old`, in milliseconds.
-    private static let trashedAt: Int64 = 1_773_223_200_000
-
-    /// The owner's device. The backup holds `reno` as a personal project with an open task and
-    /// one this device trashed; sharing it and the open task's new title came later.
-    private func makeOwnerSetup(sqlite: Bool) async throws -> Setup {
-        let server = FakeSyncServer()
-        server.write("project", "home", "name", .string("Home"), ts: 2)
-        server.write("project", "reno", "name", .string("Secret plan"), ts: 2)
-        for task in ["reno-old", "reno-open"] {
-            server.write("task", task, "title", .string("Secret step"), ts: 3)
-            server.write("task", task, "project_id", .string("reno"), ts: 3)
-        }
-        let device = try sqlite ? Device(sqlite: "opentodo-apple:device-a") : Device("opentodo-apple:device-a")
-        var setup = Setup(server: server, device: device, backup: server.backup())
-        await setup.sync()
-        try await device.edit("reno-old", .deletedAt, JSONCoding.encode(Self.trashedAt))
-        await setup.sync()
-        setup.backup = server.backup()
-
-        server.update { $0.memberships = ["reno"] }
-        server.write("task", "reno-open", "title", .string("Secret step, revised"), ts: 50)
-        await setup.sync()
-        #expect(try await setup.has("reno"))
-        #expect(try await device.store.task("reno-open")?.title == "Secret step, revised")
-        return setup
-    }
-
-    @Test("Pinned: the owner's project goes too, with the warning; the server keeps it", arguments: [false, true])
-    func ownersProject(sqlite: Bool) async throws {
-        let setup = try await makeOwnerSetup(sqlite: sqlite)
+    @Test("What another client sent back is no proof of access", arguments: [false, true])
+    func replayOfAnotherDevice(sqlite: Bool) async throws {
+        let setup = try await makeSetup(sqlite: sqlite)
+        try await setup.device.edit("reno-task", .title, JSONCoding.encode("Secret step, unsent"))
         setup.restore(memberships: [])
+        // The backup has nothing, so the project on the server is that client's.
+        setup.replay()
+        let requests = setup.server.requests.count
 
         await setup.sync()
-
-        #expect(try await setup.has("reno") == false)
-        for task in ["reno-old", "reno-open"] {
-            #expect(try await setup.device.store.task(TaskID(task)) == nil)
-        }
-        #expect(try await setup.has("home"))
-        #expect(try await setup.notice() != nil)
-
-        // The replay went out before the answer that removed the project, so the server has
-        // the change from after the backup too, and a new installation gets everything.
-        #expect(setup.server.values("task", "reno-open")["title"] == .string("Secret step, revised"))
-        let fresh = Device("opentodo-apple:device-b")
-        await fresh.engine(setup.server).sync()
-        #expect(try await fresh.project("reno")?.name == "Secret plan")
-        #expect(try await fresh.registerValues() == serverRegisterValues(setup.server))
-    }
-
-    @Test(
-        "Pinned: a second pull from zero lacks what this device wrote, so it brings nothing back",
-        arguments: [false, true])
-    func pullLeavesOutOwnChanges(sqlite: Bool) async throws {
-        let setup = try await makeOwnerSetup(sqlite: sqlite)
-        setup.restore(memberships: [])
-        await setup.sync()
-        #expect(try await setup.has("reno") == false)
-        let notice = try #require(try await setup.notice())
-
-        // What a second full pull after the removal would do.
-        try await setup.device.store.write { tx in
-            var checkpoint = try tx.syncCheckpoint()
-            checkpoint.cursor = 0
-            try tx.setSyncCheckpoint(checkpoint)
-        }
         await setup.sync()
 
-        // The server never sends a device its own ops: the trashed task would be an open one.
-        #expect(setup.server.values("task", "reno-old")["deleted_at"] == .number(Double(Self.trashedAt)))
-        let deviceID = try await setup.device.store.syncCheckpoint().deviceID
-        let served = try await setup.server.exchange(SyncRequest(device: deviceID, cursor: 0, ops: []))
-        let fields = Set(served.ops.filter { $0.entityId == "reno-old" }.map(\.field))
-        #expect(fields.contains("title"))
-        #expect(!fields.contains("deleted_at"))
-
-        // Nothing lists the project, so it stays away, and the warning stays.
         #expect(try await setup.has("reno") == false)
         #expect(try await setup.traces(of: "reno").isEmpty)
-        #expect(try await setup.notice() == notice)
-    }
-
-    @Test("What another device of the account sent back is no proof of access", arguments: [false, true])
-    func replayOfAnotherDevice(sqlite: Bool) async throws {
-        let first = try await makeSetup()
-        let device = try sqlite ? Device(sqlite: "opentodo-apple:device-b") : Device("opentodo-apple:device-b")
-        let second = Setup(server: first.server, device: device, backup: first.backup)
-        await second.sync()
-        #expect(try await second.has("reno"))
-        first.restore(memberships: [])
-
-        // The backup has nothing, so the project on the server is the first device's replay.
-        await first.sync()
-        #expect(try await first.has("reno") == false)
-        let served = try #require(
-            first.server.registers.first { $0.0.entity == "project" && $0.0.entityId == "reno" }?.1.opID)
-
-        let earlier = first.server.requests.count
-        await second.sync()
-
-        // The answer held the project under an op ID this device never sent; it goes all the same.
-        let sent = Set(first.server.requests.dropFirst(earlier).flatMap(\.ops).map(\.id))
+        #expect(try await setup.notice() != nil)
+        // This device sent nothing of it, neither the stored fields nor the unsent title.
+        let sent = setup.server.requests.dropFirst(requests).flatMap(\.ops)
         #expect(!sent.isEmpty)
-        #expect(!sent.contains(served))
-        #expect(try await second.has("reno") == false)
-        #expect(try await second.device.registerValues().keys.contains { $0.contains("reno") } == false)
-        #expect(try await second.notice() != nil)
+        #expect(!sent.contains { $0.entityId.contains("reno") })
+        #expect(setup.server.values("task", "reno-task")["title"] == .string("Secret step"))
     }
 
     // MARK: - What is stored

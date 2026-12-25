@@ -7,13 +7,19 @@ import OpenTodoRepository
 public struct ProjectRow: Identifiable, Hashable, Sendable {
     public var project: Project
     public var depth: Int
+    /// What the window knew of a server restore when it began to list the project (``ShownProject``). So a
+    /// row changes when another owner's project takes its place, also with the same values (issue #81).
+    public var listedAt: RestoreMark
 
-    public init(project: Project, depth: Int) {
+    public init(project: Project, depth: Int, listedAt: RestoreMark = RestoreMark()) {
         self.project = project
         self.depth = depth
+        self.listedAt = listedAt
     }
 
     public var id: ProjectID { project.id }
+    /// The project as a place for a task.
+    public var shown: ShownProject { ShownProject(id, listedAt: listedAt) }
 }
 
 /// The Projects destination, and the project names every task row shows.
@@ -33,6 +39,8 @@ public final class ProjectsModel {
     public private(set) var projects: [Project] = []
     /// `true` once the first snapshot has arrived.
     public private(set) var hasLoaded = false
+    /// The first snapshot, for what was typed before it (issue #81).
+    @ObservationIgnored private(set) var firstListed: ListedProjects?
     /// The projects that are not archived, in display order with their depth. A
     /// sub-project whose parent is archived is at the top level (upstream docs/sync.md
     /// v1.15.0, "Missing parents render at the top level").
@@ -42,6 +50,10 @@ public final class ProjectsModel {
     public private(set) var archivedRows: [ProjectRow] = []
     /// The IDs of ``archivedRows``.
     public private(set) var archivedIDs: Set<ProjectID> = []
+    /// What a server restore had kept aside when ``projects`` were read (issue #81).
+    @ObservationIgnored private(set) var mark = RestoreMark()
+    /// The earliest ``mark`` at which each of ``projects`` was the one it is now (``ShownProject``).
+    private var listedAt: [ProjectID: RestoreMark] = [:]
 
     public let status: StatusModel
     @ObservationIgnored private let repository: any Repository
@@ -68,17 +80,34 @@ public final class ProjectsModel {
         return project(id)?.name
     }
 
+    /// The project with `id` as the window lists it now; `nil` for no project. One that is not listed
+    /// counts as from before every restore.
+    public func shown(_ id: ProjectID?) -> ShownProject? {
+        id.map { ShownProject($0, listedAt: listedAt[$0] ?? RestoreMark()) }
+    }
+
     /// Observes the projects until the calling task is cancelled.
     public func run() async {
-        for await projects in repository.projects() {
-            apply(projects)
+        for await listed in repository.listedProjects() {
+            apply(listed.projects, at: listed.mark)
         }
     }
 
-    func apply(_ projects: [Project]) {
+    func apply(_ projects: [Project], at mark: RestoreMark = RestoreMark()) {
         byID = Dictionary(projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         self.projects = projects
-        rows = Self.hierarchy(of: projects.active)
+        self.mark = mark
+        // A project stays the one it was while the restore's records don't say otherwise, so a sync or a
+        // restore that is about other projects leaves the user's choice alone.
+        let listedAt = byID.keys.reduce(into: [ProjectID: RestoreMark]()) { result, id in
+            let earlier = self.listedAt[id]
+            result[id] = earlier.flatMap { mark.keepsAside(id, chosenAt: $0) ? nil : $0 } ?? mark
+        }
+        if listedAt != self.listedAt { self.listedAt = listedAt }
+        rows = Self.hierarchy(of: projects.active).map { row in
+            ProjectRow(project: row.project, depth: row.depth, listedAt: listedAt[row.id] ?? mark)
+        }
+        if firstListed == nil { firstListed = ListedProjects(projects: projects, mark: mark) }
         archivedRows = Self.archived(of: projects)
         let archived = Set(archivedRows.map(\.id))
         if archived != archivedIDs { archivedIDs = archived }

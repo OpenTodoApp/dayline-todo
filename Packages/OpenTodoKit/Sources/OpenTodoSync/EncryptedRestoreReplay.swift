@@ -33,14 +33,15 @@ enum EncryptedRestoreReplay {
     ///   - known: the shared projects the engine knew before this answer, `nil` when it knew none.
     ///   - directory: the team directory from before this answer replaced it.
     ///   - answered: this answer's `memberships`, `nil` when it lists none.
+    ///   - unfiled: what ``UnfiledTasks/proven(in:)`` returned before the reset.
     static func withhold(
         _ reemitted: [PendingOp], known: Set<String>?, directory: [ProjectMembership],
-        answered: [SyncResponse.Membership]?, in tx: any LocalStoreTransaction
+        answered: [SyncResponse.Membership]?, unfiled: Set<String> = [], in tx: any LocalStoreTransaction
     ) throws {
         guard !reemitted.isEmpty, try tx.syncMetadata(encryptionMarkerKey) != nil else { return }
         let pending = try tx.pendingOps(.all, limit: nil)
         let evidence = try Evidence(
-            store: StoreScopeEvidence(tx, pending: pending),
+            store: StoreScopeEvidence(tx, pending: pending, unfiled: unfiled),
             shared: sharedProjects(known: known, directory: directory, answered: answered))
 
         // A held op is no verdict: its entity waits as a whole and is sent once it is released.
@@ -118,6 +119,9 @@ enum EncryptedRestoreReplay {
         }
         func queuedValues(of entity: ScopeEntity, field: String) throws -> [JSONValue] {
             try store.queuedValues(of: entity, field: field)
+        }
+        func isKnownWithoutProject(_ entity: ScopeEntity) throws -> Bool {
+            try store.isKnownWithoutProject(entity)
         }
     }
 }

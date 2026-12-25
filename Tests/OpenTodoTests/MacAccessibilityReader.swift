@@ -65,6 +65,16 @@ final class MacAccessibilityReader {
 
     func element(_ identifier: String) -> Element? { elements.first { $0.identifier == identifier } }
 
+    /// The element itself: a view that SwiftUI only updates keeps it, another view has one of its own.
+    func object(_ identifier: String) -> NSObject? {
+        content.view.layoutSubtreeIfNeeded()
+        var found: NSObject?
+        visit(content.view) { object, _ in
+            if found == nil, string("accessibilityIdentifier", of: object) == identifier { found = object }
+        }
+        return found
+    }
+
     /// Opens every closed row of the list, such as a project with sub-projects.
     func expandRows() {
         guard let outline = table(in: content.view) as? NSOutlineView else { return }

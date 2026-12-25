@@ -837,6 +837,12 @@ public final class ReminderResponseHandler {
         guard let task = try? await repository.currentTask(taskID), !task.isDeleted else {
             return (.ignored(.taskGone), nil)
         }
+        // A restore can have given the ID to another task since the notification was made (issue
+        // #81). Asked again in the transaction that writes.
+        guard let isAnother = try? await repository.isAnother(request.shown) else {
+            return (.ignored(.notStored), nil)
+        }
+        guard !isAnother else { return (.ignored(.taskGone), nil) }
         return (await complete(task, request: request, of: account, in: repository, opening: current), task)
     }
 
@@ -876,7 +882,7 @@ public final class ReminderResponseHandler {
         // Closed (or another account opened) while the task was read: nothing is written.
         guard current == opening else { return .ignored(.otherAccount) }
         var refusal: ReminderResponseOutcome?
-        await storing { refusal = await self.store(commands, completing: task, in: repository) }
+        await storing { refusal = await self.store(commands, completing: task, for: request.shown, in: repository) }
         if let refusal { return refusal }
         await afterCompletion(of: taskID, account: account)
         return .completed(taskID)
@@ -885,15 +891,16 @@ public final class ReminderResponseHandler {
     /// Stores the completion of `task` and its subtasks; the outcome when the task's own was not
     /// stored, else `nil`.
     private func store(
-        _ commands: [Command], completing task: TaskItem, in repository: any Repository
+        _ commands: [Command], completing task: TaskItem, for shown: ShownTask, in repository: any Repository
     ) async -> ReminderResponseOutcome? {
         // The task first; when it is not stored, none of its subtasks is completed (the
         // same rule as the list's checkmark). A subtask that fails stays open.
         for (index, command) in commands.enumerated() {
             do {
-                _ = try await repository.perform(command)
+                _ = try await repository.perform(command, for: shown, ifUnchangedSince: nil)
             } catch {
                 guard index == 0 else { continue }
+                if case CommandError.taskNotFound = error { return .ignored(.taskGone) }
                 if case CommandError.unsupported = error { return .ignored(.cannotComplete) }
                 // The occurrence was completed or moved on while the button ran (C-3).
                 if case CommandError.occurrenceMoved = error { return .ignored(.occurrenceMoved) }
@@ -937,13 +944,17 @@ public final class ReminderResponseHandler {
     ) async -> (task: TaskItem, due: Due, command: Command)? {
         let team = await repository.currentTeam()
         guard let reminder = await storedReminder(of: request, in: repository),
-            // Last, so nothing older than this is judged.
-            let task = try? await repository.currentTask(request.taskID)
+            // The last value read, so nothing older than this is judged.
+            let task = try? await repository.currentTask(request.taskID),
+            // A restore can have given the ID to another task since (issue #81).
+            (try? await repository.isAnother(request.shown)) == false
         else { return nil }
         let date = now()
         let policy = ReminderMovePolicy(team: team, dayStartMinutes: repository.dayStartMinutes, calendar: calendar)
         guard let due = policy.movedDue(of: task, from: reminder, at: date),
-            let command = policy.command(for: task, at: date)?.reviewingSchedule(of: task, reminder: reminder)
+            // The write checks the row again: a restore can also come after this.
+            let command = policy.command(for: task, at: date)?
+                .reviewingSchedule(of: task, reminder: reminder, shown: request.shown)
         else { return nil }
         return (task, due, command)
     }

@@ -18,8 +18,10 @@ struct ServerStatus: Equatable {
 
     let kind: Kind
 
-    init(status: AccountStatus, isOpen: Bool, isOffline: Bool) {
-        if status != .active {
+    /// - Parameter needsSignIn: The open server's gate asks for a sign-in, although the stored one
+    ///   works (issue #81).
+    init(status: AccountStatus, needsSignIn: Bool = false, isOpen: Bool, isOffline: Bool) {
+        if needsSignIn || status != .active {
             kind = .needsSignIn
         } else if isOpen {
             kind = isOffline ? .offline : .open
@@ -31,7 +33,8 @@ struct ServerStatus: Equatable {
     @MainActor
     static func of(_ server: StoredAccount, in accounts: AppAccounts?) -> ServerStatus {
         ServerStatus(
-            status: server.status, isOpen: accounts?.session?.account?.id == server.id,
+            status: server.status, needsSignIn: accounts?.session?.needsSignIn(to: server) == true,
+            isOpen: accounts?.session?.account?.id == server.id,
             isOffline: accounts?.isOffline == true)
     }
 
@@ -58,6 +61,14 @@ struct ServerStatus: Equatable {
     /// Orange only for what the user can do something about.
     var style: AnyShapeStyle {
         needsSignIn ? AnyShapeStyle(StatusTint(.attention)) : AnyShapeStyle(.secondary)
+    }
+}
+
+extension AccountSession {
+    /// Whether `server` opens only after a new sign-in. The open server's gate can know more than
+    /// the stored status: an encryption to confirm again leaves that as it is (issue #81).
+    func needsSignIn(to server: StoredAccount) -> Bool {
+        server.status != .active || (server.id == account?.id && gate.signInAgainReason != nil)
     }
 }
 

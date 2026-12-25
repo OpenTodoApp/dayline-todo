@@ -77,42 +77,19 @@ struct ProjectOverviewScreen: View {
             MacUnavailableView(error: error) { await lists.status.retryFailedChanges() }
         case .empty:
             VStack(spacing: 0) {
-                banners
+                MacPinnedStatusBanners(status: lists.status)
                 noProjects
+                    .scrollsWhenTooTall()
             }
         case .content:
             VStack(spacing: 0) {
-                banners
+                MacPinnedStatusBanners(status: lists.status)
                 controls
                 Divider()
                 list(items)
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("project-overview")
-        }
-    }
-
-    @ViewBuilder
-    private var banners: some View {
-        if lists.status.localDataNotice != nil {
-            MacLocalDataBanner(status: lists.status)
-                .padding([.horizontal, .top])
-        }
-        if let notice = lists.status.restoreAccessNotice {
-            MacRestoreAccessNoticeBanner { await lists.status.dismissRestoreAccessNotice(notice) }
-                .padding([.horizontal, .top])
-        }
-        if let notice = lists.status.stoppedMoveNotice {
-            MacStoppedMoveNoticeBanner { await lists.status.dismissStoppedMoveNotice(notice) }
-                .padding([.horizontal, .top])
-        }
-        if let notice = lists.status.purgeNotice {
-            MacPurgeNoticeBanner(notice: notice) { await lists.status.dismissPurgeNotice() }
-                .padding([.horizontal, .top])
-        }
-        if let banner = lists.status.banner {
-            MacStatusBanner(banner: banner) { await lists.status.retryFailedChanges() }
-                .padding([.horizontal, .top])
         }
     }
 

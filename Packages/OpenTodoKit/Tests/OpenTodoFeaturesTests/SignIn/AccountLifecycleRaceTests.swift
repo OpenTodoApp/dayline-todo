@@ -644,7 +644,7 @@ struct KeptAccountTests {
 
         #expect(await staysTrue { !session.isInTransition && session.gate.accountSwitchRequest == nil })
         #expect(session.gate.signIn == nil)
-        #expect(session.gate.signInAgainReason == ending.reason, "Still asks to sign in again")
+        #expect(session.gate.signInAgainReason == ending.reason.signInAgainReason, "Still asks to sign in again")
         #expect(Servers.same(session.repository, live), "The same repository stayed open")
         #expect(try await kept(of: a, and: b, in: session, setup) == before)
         #expect(setup.fixture.presenter.calls.isEmpty, "Nobody's login data was discarded")

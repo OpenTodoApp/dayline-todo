@@ -157,6 +157,43 @@ struct SyncRunProgressTests {
         #expect(server.requests.map(\.cursor) == [0, 1, 2, 3])
     }
 
+    @Test("Changes whose answer was lost before a series action go out again with one new run")
+    func occurrenceAfterLostAnswer() async throws {
+        let server = FakeSyncServer()
+        let device = Device("opentodo-apple:device-a")
+        let count = try await device.createTask("t", title: "Local")
+        server.update { $0.faults = [.lostResponse] }
+
+        #expect(try await device.engine(server).syncForOccurrence() == .completed)
+
+        let sent = server.requests.map { $0.ops.map(\.id) }
+        #expect(sent.count == 2 && sent.first == sent.last)
+        #expect(server.applied == count)
+        #expect(duplicates(server) == count)
+        #expect(try await device.store.pendingOps(.all, limit: nil).isEmpty)
+    }
+
+    @Test(
+        "Only one new run follows, and none before the server's Retry-After or while offline",
+        arguments: [
+            (AppError.timeout(), 2), (.server(statusCode: 503), 2), (.tunnelUnavailable(), 2),
+            (.rateLimited(retryAfter: 30), 1), (.offline, 1),
+        ] as [(AppError, Int)])
+    func occurrenceWithoutAnswer(error: AppError, runs: Int) async throws {
+        let device = Device("opentodo-apple:device-a")
+        let count = try await device.createTask("t", title: "Local")
+        let requests = Mutex(0)
+        let transport = HookedTransport(FakeSyncServer()) { _ in
+            requests.withLock { $0 += 1 }
+            throw error
+        }
+
+        #expect(try await device.engine(transport).syncForOccurrence() == .stopped(error))
+
+        #expect(requests.withLock { $0 } == runs)
+        #expect(try await device.store.pendingOps(.sendable, limit: nil).count == count)
+    }
+
     @Test("A page a proxy repeats stops the run as stalled after one repeat, not at the allowance")
     func repeatedPage() async throws {
         let server = FakeSyncServer()

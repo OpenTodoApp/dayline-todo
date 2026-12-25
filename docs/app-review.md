@@ -18,7 +18,7 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 >
 > To test sharing with an encrypted account, sign in and unlock it once. Share a short note from another app to Dayline and choose “Save as Task”. The extension encrypts the note on this device. Open Dayline and unlock the same account to see it in the Inbox. The extension cannot read existing tasks. If saving is unavailable, “Copy Text” uses the device clipboard, where other apps may read the text.
 >
-> Links to other apps start disabled. Settings › Privacy lets you allow an app or action. Dayline asks before opening it for the first time on each device and shows the full address. Cancel leaves the link unopened.
+> Links to other apps start disabled. Settings › Privacy lets you allow an app or action. Dayline shows the full address and asks every time before opening such a link, until you turn the question off for that app or action on this device. Cancel leaves the link unopened.
 >
 > Dayline has no accounts of its own, no ads, no analytics and no tracking. People sign in to a server that they or someone they trust runs.
 >

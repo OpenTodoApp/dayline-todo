@@ -358,15 +358,27 @@ struct TaskDetailEditingTests {
     // MARK: Subtasks
 
     @Test("Subtasks are the tasks whose parent is this task")
-    func subtasks() async {
+    func subtasks() async throws {
+        // Every detail starts with an empty list, so that one says nothing about what arrived.
+        // Milk has a subtask of its own first, and is empty again once that is deleted.
+        let oat = TaskItem(
+            id: "milk-oat", title: "Oat milk", parentID: T.buyMilk.en, createdAt: Fixtures.referenceDate, position: 1)
+        try await repository.perform(.create(id: "add-oat", task: oat))
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         let (parent, parentRun) = open(.longTitle, lists: lists)
         defer { parentRun.cancel() }
         let (milk, milkRun) = open(.buyMilk, lists: lists)
         defer { milkRun.cancel() }
-        #expect(await eventually { parent.subtasks.map(\.id) == [T.labelBoxes.en] })
-        #expect(await staysTrue { milk.phase == .loaded && milk.subtasks.isEmpty })
+        // Each detail follows its task and its subtasks on its own: one says nothing about the other.
+        #expect(await eventually { parent.phase == .loaded && parent.subtasks.map(\.id) == [T.labelBoxes.en] })
+        #expect(await eventually { milk.phase == .loaded && milk.subtasks.map(\.id) == [oat.id] })
+
+        let stored = try #require(await repository.task(oat.id))
+        try await repository.perform(.delete(stored))
+        #expect(await eventually { milk.subtasks.isEmpty })
+        #expect(milk.phase == .loaded)
+        #expect(parent.subtasks.map(\.id) == [T.labelBoxes.en])
     }
 
     @Test("Subtasks no list holds are in the checklist: completed elsewhere, parked in Someday")

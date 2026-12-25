@@ -22,7 +22,7 @@ struct SeriesRepairLog: Sendable {
     var unrepairable: [TaskID: Due] = [:]
 }
 
-/// Hands the sync engine's ``SyncEngine/init(store:transport:versionCheck:clock:configuration:afterPull:)``
+/// Hands the sync engine's ``SyncEngine/init(store:transport:versionCheck:ownership:clock:configuration:afterPull:)``
 /// hook to the repository, which exists only after its engine.
 final class AfterPullForwarder: Sendable {
     private let target = Mutex<(@Sendable () async -> Void)?>(nil)

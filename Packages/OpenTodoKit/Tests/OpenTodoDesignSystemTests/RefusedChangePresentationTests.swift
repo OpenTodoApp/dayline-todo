@@ -151,6 +151,103 @@ struct RefusedChangePresentationTests {
         #expect(german.dismissTitle == "Schließen")
     }
 
+    @Test("The warning about removed projects stays as it was unless ownership is unconfirmed (issue #81)")
+    func restoreAccessNoticeByDefault() {
+        for locale in [Self.english, Self.german] {
+            let notice = RestoreAccessNoticePresentation(locale: locale)
+            #expect(
+                notice
+                    == RestoreAccessNoticePresentation(
+                        hasUnconfirmedOwnership: false, hasRemovedProjects: true, locale: locale))
+            // One paragraph under the title, so the banner's layout is the same too.
+            #expect(notice.details == [notice.detail])
+            #expect(notice.symbolName == "person.2.slash")
+        }
+        #expect(
+            RestoreAccessNoticePresentation(locale: Self.english).detail
+                == "After the server was restored from a backup, you no longer have access to one or more shared projects. If you still need them, ask the project's owner or your server's owner."
+        )
+        #expect(
+            RestoreAccessNoticePresentation(locale: Self.german).detail
+                == "Nachdem der Server aus einem Backup wiederhergestellt wurde, hast du auf ein oder mehrere geteilte Projekte keinen Zugriff mehr. Wenn du sie noch brauchst, wende dich an den Eigentümer des Projekts oder den Betreiber deines Servers."
+        )
+    }
+
+    @Test("Projects without confirmed ownership stay on the device, and signing out loses them (issue #81)")
+    func unconfirmedOwnership() {
+        let english = RestoreAccessNoticePresentation(
+            hasUnconfirmedOwnership: true, hasRemovedProjects: false, locale: Self.english)
+        #expect(english.title == "Shared projects stay protected on this device.")
+        #expect(
+            english.details == [
+                "After the server was restored from a backup, Dayline can't confirm that one or more projects you shared are still yours. Dayline keeps them on this device without sending or deleting anything, even if you dismiss this message. If you sign out, this copy is lost."
+            ])
+        #expect(english.accessibilityLabel == english.title + " " + english.detail)
+        #expect(!english.accessibilityLabel.contains("removed"))
+        #expect(english.dismissTitle == "Dismiss")
+        #expect(english.symbolName == "exclamationmark.shield")
+        let german = RestoreAccessNoticePresentation(
+            hasUnconfirmedOwnership: true, hasRemovedProjects: false, locale: Self.german)
+        #expect(german.title == "Geteilte Projekte bleiben auf diesem Gerät geschützt.")
+        #expect(
+            german.details == [
+                "Nachdem der Server aus einem Backup wiederhergestellt wurde, kann Dayline nicht bestätigen, dass ein oder mehrere von dir geteilte Projekte noch dir gehören. Dayline behält sie auf diesem Gerät, ohne etwas zu senden oder zu löschen, auch wenn du diese Meldung schließt. Wenn du dich abmeldest, geht diese Kopie verloren."
+            ])
+        #expect(!german.accessibilityLabel.contains("entfernt"))
+        #expect(german.dismissTitle == "Schließen")
+    }
+
+    @Test("With both, one paragraph says what stays and the next what was removed (issue #81)")
+    func unconfirmedOwnershipAndRemovedProjects() {
+        let english = RestoreAccessNoticePresentation(
+            hasUnconfirmedOwnership: true, hasRemovedProjects: true, locale: Self.english)
+        #expect(english.title == "Some shared projects stay protected on this device, others were removed.")
+        #expect(english.details.count == 2)
+        #expect(english.details.first?.contains("keeps them on this device") == true)
+        #expect(
+            english.details.last
+                == "You no longer have access to one or more other shared projects, so they were removed from this device. If you still need them, ask the project's owner or your server's owner."
+        )
+        // VoiceOver reads the title and both paragraphs, in the order they are shown.
+        #expect(
+            english.accessibilityLabel == ([english.title] + english.details).joined(separator: " "))
+        let german = RestoreAccessNoticePresentation(
+            hasUnconfirmedOwnership: true, hasRemovedProjects: true, locale: Self.german)
+        #expect(
+            german.title == "Einige geteilte Projekte bleiben auf diesem Gerät geschützt, andere wurden entfernt.")
+        #expect(german.details.last?.contains("von diesem Gerät entfernt") == true)
+    }
+
+    /// How each language's text says "sign out".
+    static let signOutWords = [
+        "ar": "الخروج", "de": "abmeldest", "en": "sign out", "es": "cierras sesión", "fr": "déconnectez",
+        "hi": "साइन आउट", "it": "esci dall’account", "ja": "サインアウト", "ko": "로그아웃", "nl": "uitlogt",
+        "pl": "wylogujesz", "pt-BR": "sair da conta", "ru": "выйдете", "tr": "Çıkış", "zh-Hans": "退出登录",
+        "zh-Hant": "登出",
+    ]
+
+    @Test("The three notices after a server restore differ in every language and name no project (issue #81)")
+    func restoreNoticesInEveryLanguage() {
+        #expect(Set(Self.signOutWords.keys) == LocalizationTests.languages)
+        for (language, signOut) in Self.signOutWords {
+            let locale = Locale(identifier: language)
+            let removed = RestoreAccessNoticePresentation(locale: locale)
+            let kept = RestoreAccessNoticePresentation(
+                hasUnconfirmedOwnership: true, hasRemovedProjects: false, locale: locale)
+            let both = RestoreAccessNoticePresentation(
+                hasUnconfirmedOwnership: true, hasRemovedProjects: true, locale: locale)
+            #expect(Set([removed.title, kept.title, both.title]).count == 3, "\(language)")
+            #expect(both.details.count == 2 && both.details.first == kept.detail, "\(language)")
+            #expect(both.details.last != removed.detail, "\(language)")
+            // The device's copy goes with a sign-out, so whoever still has one there is told.
+            #expect(kept.detail.contains(signOut), "\(language): \(kept.detail)")
+            #expect(!removed.detail.contains(signOut), "\(language): \(removed.detail)")
+            for notice in [removed, kept, both] {
+                #expect(!notice.accessibilityLabel.contains("%"), "\(language): \(notice.accessibilityLabel)")
+            }
+        }
+    }
+
     @Test("The notice about an incomplete move says where the task may be, in English and German")
     func stoppedMoveNotice() {
         let english = StoppedMoveNoticePresentation(locale: Self.english)

@@ -27,4 +27,4 @@ Hemen eşzamanlamak için **Ayarlar** › **Eşzamanlama** › **Şimdi Eşzaman
 İki aygıt farklı ayrıntıları değiştirirse ikisi de korunur. Aynı ayrıntıyı değiştirirlerse sunucu en son değişikliği tutar.
 
 > [!IMPORTANT]
-> Değişiklikler beklerken çıkış yapmayın. Kaybolurlar. Dayline bu olmadan önce sizi uyarır.
+> Değişiklikler beklerken çıkış yapmayın. Kaybolurlar. Sunucu geri yüklendikten sonra, bekleyen değişiklik olmasa bile bir projenin tek kopyası bu aygıtta olabilir. Çıkış yaptığınızda bu kopya da silinir. Daha fazla bilgi için [Sunucunuzu bağlayın](connect-server.md) makalesine bakın. Dayline çıkış yapmadan önce size sorar.

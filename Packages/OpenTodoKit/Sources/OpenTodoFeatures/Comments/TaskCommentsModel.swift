@@ -66,6 +66,16 @@ public final class TaskCommentsModel {
     @ObservationIgnored private let editDrafts: TaskEditDraftStore?
     let editorID = UUID()
     @ObservationIgnored private var hasAdoptedDrafts = false
+    /// The task shown, once it is known which one has the ID (issue #81). When its keys change, the ID
+    /// stands for another task than the one shown before.
+    @ObservationIgnored private var opened: OpenedTask?
+    var withheldKeys: Set<String>? { opened?.withheldKeys }
+    /// What a change made now is about. Until that is known, only the account's own task.
+    private var shownTask: OpenedTask { opened ?? OpenedTask(taskID) }
+    /// How often ``startOver()`` ran: a comment sent before it is not one of the task shown now.
+    @ObservationIgnored private var startOvers = 0
+    /// The last ``settleDraft(isGone:)``: the next one reads after it.
+    @ObservationIgnored private var settling: Task<Bool?, Never>?
     @ObservationIgnored private var sending: Task<Bool, Never>?
 
     /// - Parameters:
@@ -141,6 +151,7 @@ public final class TaskCommentsModel {
         }
         await withDiscardingTaskGroup { group in
             group.addTask { await self.observeTask() }
+            group.addTask { await self.observeReach() }
             group.addTask { await self.observeComments() }
         }
         isRunning = false
@@ -166,19 +177,26 @@ public final class TaskCommentsModel {
         isSending = true
         wasRefused = false
         // A task of its own, so leaving the app can wait for it (``finishEdits(addsSubtask:)``).
-        let sending = Task { await store(command, commentID: commentID) }
+        let opened = shownTask
+        let sending = Task { await store(command, commentID: commentID, on: opened) }
         self.sending = sending
         return await sending.value
     }
 
-    private func store(_ command: Command, commentID: CommentID) async -> Bool {
+    private func store(_ command: Command, commentID: CommentID, on opened: OpenedTask) async -> Bool {
         let text = draft
+        let started = startOvers
         defer {
             isSending = false
             sending = nil
             editDrafts?.refresh(self)
         }
-        guard await undo.perform(command, action: .commentAdded) else { return false }
+        guard await undo.perform(command, action: .commentAdded, on: opened) else {
+            // The field may go on with another task before anything else keeps the text.
+            if started == startOvers { editDrafts?.record(self) }
+            return false
+        }
+        guard started == startOvers else { return true }
         if draft == text { draft = "" }
         if case let .addComment(_, comment) = command {
             sentCommands[commentID] = (command.id, comment.body)
@@ -192,7 +210,7 @@ public final class TaskCommentsModel {
     /// Deletes one of the user's own comments; Undo restores it.
     public func delete(_ comment: TaskComment) async {
         guard canDelete(comment) else { return }
-        _ = await undo.perform(.deleteComment(comment), action: .commentDeleted)
+        _ = await undo.perform(.deleteComment(comment), action: .commentDeleted, on: shownTask)
     }
 
     // MARK: - Private
@@ -205,15 +223,66 @@ public final class TaskCommentsModel {
     }
 
     private func observeTask() async {
-        for await task in repository.task(taskID) where task != self.task {
+        for await task in repository.task(taskID) where task != nil || self.task != nil {
             if task == nil, let copy = await liveReplacement() {
                 // A copy took the task's place (issue #334): to the user it is the same task,
                 // and the comment being written waits for the copy's comments (audit C-5).
-                editDrafts?.move(taskID, to: copy)
+                let keys = await repository.readWithheldKeys(of: copy, isGone: false).keys
+                editDrafts?.move(taskID, to: copy, withheldKeys: keys)
+            } else if await settleDraft(isGone: task == nil) == nil {
+                continue
             }
-            self.task = task
+            if task != self.task { self.task = task }
             if task == nil { editDrafts?.record(self) } else { adoptRecordedDraft() }
         }
+    }
+
+    /// Looks again which task has the ID whenever something is kept aside or comes back: another
+    /// project's task can have the same values, and then no snapshot says so (issue #81).
+    private func observeReach() async {
+        for await _ in repository.undoReachChanges() where task != nil {
+            if await settleDraft(isGone: false) == true { adoptRecordedDraft() }
+        }
+    }
+
+    /// Puts the drafts on the device where they belong now
+    /// (``TaskEditDraftStore/settle(_:withheldKeys:isGone:)``), and starts over when the ID stands for
+    /// another task than the one shown.
+    /// - Returns: `true` when it started over; `nil` when the snapshot that had no task is outdated.
+    private func settleDraft(isGone: Bool) async -> Bool? {
+        // One after another, so that what was read last also counts last.
+        let previous = settling
+        let current = Task { () async -> Bool? in
+            _ = await previous?.value
+            let reading = await repository.readWithheldKeys(of: taskID, isGone: isGone)
+            if reading == .outdated { return nil }
+            // Also when the task was gone in between: the field still has what was typed for it.
+            let isAnother =
+                (task != nil || opened != nil) && reading.keys.map { $0 != withheldKeys ?? [] } == true
+            // A comment that is being stored can still fail, and then has no field to go back to.
+            if isAnother, isSending { editDrafts?.keep(unfinishedEdit, of: self) }
+            editDrafts?.settle(taskID, withheldKeys: reading.keys, isGone: isGone)
+            guard let found = reading.opened else { return false }
+            if isAnother { startOver() }
+            // Also when no task was shown: the next one has a draft of its own.
+            if found.withheldKeys != withheldKeys { hasAdoptedDrafts = false }
+            opened = found
+            return isAnother
+        }
+        settling = current
+        return await current.value
+    }
+
+    /// Another task has the ID now: what was typed is not about it, nor what became of the comments
+    /// written before.
+    private func startOver() {
+        startOvers += 1
+        draft = ""
+        for follower in followers.values { follower.cancel() }
+        followers = [:]
+        sentCommands = [:]
+        sendStates = [:]
+        wasRefused = false
     }
 
     /// The task that took ``taskID``'s place, while it is live.
@@ -224,7 +293,7 @@ public final class TaskCommentsModel {
 
     /// Puts a comment that was typed earlier and not sent back into the empty field.
     private func adoptRecordedDraft() {
-        guard !hasAdoptedDrafts, canCompose, let editDrafts else { return }
+        guard !hasAdoptedDrafts, canCompose, withheldKeys != nil, let editDrafts else { return }
         hasAdoptedDrafts = true
         for recorded in editDrafts.drafts(of: taskID, for: self) {
             guard let comment = recorded.comment, draft.isEmpty || draft == comment else { continue }
@@ -289,7 +358,7 @@ extension TaskCommentsModel: TaskEditor {
     /// The comment being written; nothing of a task that is gone.
     var unfinishedEdit: TaskEditDraft? {
         guard task != nil, !draft.allSatisfy(\.isWhitespace) else { return nil }
-        return TaskEditDraft(id: editorID, taskID: taskID, comment: draft)
+        return TaskEditDraft(id: editorID, taskID: taskID, comment: draft, withheldKeys: withheldKeys)
     }
 
     /// Waits for a comment that is being stored; the one being written is not sent.

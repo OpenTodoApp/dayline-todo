@@ -160,11 +160,16 @@ struct SyncMetadata: Hashable, Sendable {
     var firstCopyComplete = false
     /// The project IDs the last `memberships` listed; `nil` before any was seen.
     var sharedProjects: Set<String>?
+    /// The answer stored last: every one gets a new ID here. That tells a run whether another one stored
+    /// an answer while its request was out, also when the cursor stayed (``ExchangePlan/overtaken(by:in:)``).
+    /// `nil` before any, and in a store that only versions without it wrote.
+    var lastAnswer: UUID?
 
     private enum Key {
         static let backfillAck = "backfill_ack"
         static let firstCopyComplete = "first_copy_complete"
         static let sharedProjects = "shared_projects"
+        static let lastAnswer = "last_answer"
     }
 
     static func read(_ tx: any LocalStoreTransaction) throws -> SyncMetadata {
@@ -178,6 +183,9 @@ struct SyncMetadata: Hashable, Sendable {
         if let data = try tx.syncMetadata(Key.sharedProjects) {
             metadata.sharedProjects = (try? JSONDecoder().decode([String].self, from: data)).map(Set.init)
         }
+        if let data = try tx.syncMetadata(Key.lastAnswer) {
+            metadata.lastAnswer = try? JSONDecoder().decode(UUID.self, from: data)
+        }
         return metadata
     }
 
@@ -185,5 +193,6 @@ struct SyncMetadata: Hashable, Sendable {
         try tx.setSyncMetadata(JSONCoding.encode(backfillAck), for: Key.backfillAck)
         try tx.setSyncMetadata(JSONCoding.encode(firstCopyComplete), for: Key.firstCopyComplete)
         try tx.setSyncMetadata(sharedProjects.map { JSONCoding.encode($0.sorted()) }, for: Key.sharedProjects)
+        try tx.setSyncMetadata(lastAnswer.map { JSONCoding.encode($0) }, for: Key.lastAnswer)
     }
 }

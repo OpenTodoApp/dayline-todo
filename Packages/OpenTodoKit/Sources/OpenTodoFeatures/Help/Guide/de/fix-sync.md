@@ -1,4 +1,4 @@
-<!-- keywords: synchronisiert nicht, hängt, aufgabe fehlt, abgelehnte änderung, fehler, erneut versuchen, veraltet, alte daten, nicht synchronisierte änderungen, änderungen verwerfen, server wiederhergestellt, backup, geteiltes projekt weg -->
+<!-- keywords: synchronisiert nicht, hängt, aufgabe fehlt, abgelehnte änderung, fehler, erneut versuchen, veraltet, alte daten, nicht synchronisierte änderungen, änderungen verwerfen, server wiederhergestellt, backup, geteiltes projekt weg, geschütztes projekt -->
 
 # Probleme beim Synchronisieren lösen
 
@@ -54,11 +54,15 @@ Dayline verwirft entweder alle diese Änderungen oder keine. Hat sich seit dem �
 
 In der Übersicht kannst du nichts senden oder freigeben, und Dayline gibt nie von sich aus eine Änderung frei. Ist eine Änderung in einem geteilten Projekt nicht mehr freigegeben, kopiere sie, verwirf sie und gib sie neu ein. Dayline fragt nach, bevor es die Änderung teilt.
 
-## Geteilte Projekte fehlen nach einer Wiederherstellung des Servers
+## Geteilte Projekte nach einer Wiederherstellung des Servers
 
 Wird ein Server aus einem Backup wiederhergestellt, kann dein Konto den Zugriff auf Projekte verlieren, die andere mit dir geteilt haben. Dayline entfernt diese Projekte dann von diesem Gerät. Über deinen Listen steht die Meldung: **Geteilte Projekte wurden von diesem Gerät entfernt.**
 
 Die Meldung nennt die Projekte nicht. Wenn du sie noch brauchst, bitte den Eigentümer des Projekts oder den Betreiber deines Servers um Zugriff. **Schließen** blendet nur die Meldung aus und bringt die Projekte nicht zurück. Hast du wieder Zugriff, erscheinen sie nach der nächsten Synchronisierung. Verlierst du den Zugriff aus einem anderen Grund, verschwinden die Projekte ohne diese Meldung.
+
+Bei Projekten, die dir gehört haben und die du geteilt hast, ist es anders. Kann Dayline nach der Wiederherstellung nicht bestätigen, dass ein Projekt noch dir gehört, lautet die Meldung: **Geteilte Projekte bleiben auf diesem Gerät geschützt.** Dayline behält das Projekt auf diesem Gerät, ohne darin etwas zu senden oder zu löschen, auch nachdem du **Schließen** gewählt hast. Du kannst es nicht selbst erneut an den Server senden. Bestätigt der Server, dass das Projekt dir gehört, erscheint keine Meldung.
+
+Trifft beides zu, lautet die Meldung: **Einige geteilte Projekte bleiben auf diesem Gerät geschützt, andere wurden entfernt.** Melde dich nicht ab und lösche die App nicht, solange ein Projekt geschützt ist. Du würdest die Kopie auf diesem Gerät verlieren.
 
 ## Auf einem Gerät fehlt eine Aufgabe
 

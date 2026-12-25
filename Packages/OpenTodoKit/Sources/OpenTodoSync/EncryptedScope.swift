@@ -49,9 +49,14 @@ package protocol ScopeEvidence {
     func confirmedLinks(of entity: ScopeEntity) throws -> [String: JSONValue]?
     /// Values from the outbox in local order.
     func queuedValues(of entity: ScopeEntity, field: String) throws -> [JSONValue]
+    /// Whether the server's whole log is known and names no project of this task, and no series
+    /// (``UnfiledTasks``). Never from a missing value alone.
+    func isKnownWithoutProject(_ entity: ScopeEntity) throws -> Bool
 }
 
 extension ScopeEvidence {
+    package func isKnownWithoutProject(_ entity: ScopeEntity) throws -> Bool { false }
+
     package func confirmedLinks(of entity: ScopeEntity) throws -> [String: JSONValue]? {
         guard try isConfirmed(entity) else { return nil }
         var links: [String: JSONValue] = [:]
@@ -170,7 +175,9 @@ package struct ScopeResolution: Sendable, Equatable {
 ///   A project's `parent_id` must lead into the same scope.
 /// - **Tasks.** Every confirmed, queued and sent `project_id` and `parent_id` counts: a
 ///   project leads to its scope, a parent task to its own, `null` project with no parent
-///   to the Inbox (personal). All must agree; otherwise the task crosses scopes.
+///   to the Inbox (personal). All must agree; otherwise the task crosses scopes. One with
+///   none of them blocks, unless the server's whole log is known and names no project of it:
+///   OpenTodo logs none for some tasks in the Inbox (``UnfiledTasks``).
 /// - **Sections** follow their `project_id`, **comments** their `task_id`.
 /// - **Labels, saved locations and saved views** are the account's own (personal).
 /// - Anything else, malformed relationships, cycles and duplicate op IDs block.
@@ -359,7 +366,9 @@ package enum EncryptedScopeResolver {
             let parents = try candidates(entity, "parent_id", confirmed: confirmed)
             if projects.contains(.malformed) || parents.contains(.malformed) { return .blocked(.malformedRelationship) }
             let parentIDs = parents.compactMap(\.id)
-            if projects.isEmpty && parentIDs.isEmpty { return .blocked(.missingRelationship) }
+            if projects.isEmpty && parentIDs.isEmpty {
+                return try evidence.isKnownWithoutProject(entity) ? .personal : .blocked(.missingRelationship)
+            }
             var sources: [Decision] = []
             var reached: Set<String> = []
             for project in projects.compactMap(\.id) {
@@ -432,9 +441,27 @@ package struct StoreScopeEvidence: ScopeEvidence {
     private let tx: any LocalStoreTransaction
     /// Raw queued values by entity and relationship field, in local order.
     private let queued: [Key: [Data]]
+    private let unfiled: Unfiled
 
-    package init(_ tx: any LocalStoreTransaction, pending: [PendingOp]? = nil) throws {
+    /// ``UnfiledTasks/proven(in:)``, read when the resolver first asks: it rarely does.
+    private final class Unfiled {
+        private var tasks: Set<String>?
+
+        init(_ tasks: Set<String>?) { self.tasks = tasks }
+
+        func contains(_ task: String, in tx: any LocalStoreTransaction) throws -> Bool {
+            let known = try tasks ?? UnfiledTasks.proven(in: tx)
+            tasks = known
+            return known.contains(task)
+        }
+    }
+
+    /// - Parameter unfiled: the tasks known to be in no project, `nil` for what the store proves now.
+    package init(
+        _ tx: any LocalStoreTransaction, pending: [PendingOp]? = nil, unfiled: Set<String>? = nil
+    ) throws {
         self.tx = tx
+        self.unfiled = Unfiled(unfiled)
         var queued: [Key: [Data]] = [:]
         for op in try pending ?? tx.pendingOps(.all, limit: nil)
         where EncryptedScopeResolver.evidenceFields.contains(op.field) {
@@ -487,6 +514,13 @@ package struct StoreScopeEvidence: ScopeEvidence {
         guard let raw = queued[Key(entity: entity, field: field)] else { return [] }
         let decoder = JSONDecoder()
         return raw.map { Self.decode($0, with: decoder) }
+    }
+
+    /// The server names the project of every record of a series, so one without is not understood.
+    package func isKnownWithoutProject(_ entity: ScopeEntity) throws -> Bool {
+        guard entity.kind == "task", try unfiled.contains(entity.id, in: tx) else { return false }
+        let series = try confirmedValue(of: entity, field: "series_id")
+        return series == nil || series == .null
     }
 
     private static func reference(_ entity: ScopeEntity) -> EntityRef {

@@ -179,6 +179,58 @@ struct DatabaseUnavailableStoreTests {
         #expect(checkpoint.generation == "generation-1")
     }
 
+    /// Values the sync engine keeps in `sync_meta`, as far as a failed migration can tell them apart.
+    struct Metadata: Sendable, CustomTestStringConvertible {
+        var key: String
+        /// What the count is with it; `nil` for unknown.
+        var count: Int?
+        var testDescription: String { key }
+    }
+
+    @Test(
+        "Projects kept aside make the count unknown instead of too low, other metadata doesn't (issue #81)",
+        arguments: [
+            Metadata(key: "withheld_project.0a000000-0000-4000-8000-000000000005", count: nil),
+            Metadata(key: "restored_projects", count: 3),
+            Metadata(key: "withheld-project.other", count: 3),
+        ], [true, false])
+    func migrationFailureWithProjectsAside(metadata: Metadata, hasOutbox: Bool) async throws {
+        // The value is not JSON: nothing of it is read.
+        let value = Data([0x2A, 0x00, 0xFF])
+        let url = try await Self.makeDatabase(upTo: "v12") { db in
+            try db.execute(sql: "CREATE INDEX reminders_scheduling ON projects (id)")
+            try db.execute(sql: "INSERT INTO sync_meta (key, value) VALUES (?, ?)", arguments: [metadata.key, value])
+            if !hasOutbox { try db.execute(sql: "DELETE FROM pending_ops") }
+        }
+        let before = try await Self.contents(at: url)
+        let count = metadata.count.map { hasOutbox ? $0 : 0 }
+
+        for _ in 0..<2 {
+            #expect(Self.unavailable(at: url) == DatabaseUnavailable(.migrationFailed, unsentChangeCount: count))
+        }
+
+        #expect(try await Self.contents(at: url) == before)
+        let queue = try DatabaseQueue(path: url.path)
+        let kept = try await queue.read { db in
+            try Data.fetchOne(db, sql: "SELECT value FROM sync_meta WHERE key = ?", arguments: [metadata.key])
+        }
+        try queue.close()
+        #expect(kept == value)
+    }
+
+    @Test("A schema from before the metadata table still counts its outbox")
+    func migrationFailureBeforeMetadata() async throws {
+        // Synthetic cause: the column that `v2` adds is already there.
+        let url = try await Self.makeDatabase(upTo: "v1") { db in
+            try db.execute(sql: "ALTER TABLE projects ADD COLUMN color TEXT")
+        }
+        let before = try await Self.contents(at: url)
+        #expect(before.migrations == ["v1"])
+
+        #expect(Self.unavailable(at: url) == DatabaseUnavailable(.migrationFailed, unsentChangeCount: 3))
+        #expect(try await Self.contents(at: url) == before)
+    }
+
     @Test("A database of a newer version is refused before any migration, without a count, and kept")
     func newerSchema() async throws {
         let url = try await Self.makeDatabase { db in

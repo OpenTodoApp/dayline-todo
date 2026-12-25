@@ -268,13 +268,14 @@ extension LiveRepository {
     /// longer in one, or there is nothing left to write. The ordinary undo then decides.
     ///
     /// - Throws: ``SharedDisclosureError``. Nothing was written then, and the undo stays available.
-    func undoSharedOccurrence(_ undo: OccurrenceUndo) async throws -> CommandID? {
+    func undoSharedOccurrence(_ undo: OccurrenceUndo, protection: UndoProtection) async throws -> CommandID? {
         guard let destination = undo.destination, let gate = disclosureGate else { return nil }
         let undoID = CommandID.generate()
         // One time for both plans, so that the same state gives the same request.
         let asked = clock.now()
         let calendar = calendar
         let request = try await store.read { tx -> SharedDisclosureRequest? in
+            try protection.check(in: tx)
             guard try EncryptedOccurrences.eligibility(of: undo.seriesID, in: tx) == .shared else { return nil }
             let ops = try Self.sharedUndoOps(undo, at: asked, calendar: calendar, in: tx)
             guard ops.contains(where: { $0.entity.kind == .task }) else { return nil }
@@ -285,6 +286,7 @@ extension LiveRepository {
         try Task.checkCancellation()
         let now = clock.now()
         try await store.write { tx in
+            try protection.check(in: tx)
             let ops = try Self.sharedUndoOps(undo, at: asked, calendar: calendar, in: tx)
             guard
                 try Self.undoRequest(undo, ops: ops, id: undoID, to: destination, at: asked, gate: gate, in: tx)

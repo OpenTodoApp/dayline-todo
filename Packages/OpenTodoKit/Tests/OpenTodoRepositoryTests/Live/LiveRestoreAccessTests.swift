@@ -1,5 +1,6 @@
 import Foundation
 import OpenTodoAPI
+import OpenTodoFeatures
 import OpenTodoFixtures
 import OpenTodoModel
 import OpenTodoPersistence
@@ -87,5 +88,129 @@ struct LiveRestoreAccessTests {
         let seen = await values.value
         timeout.cancel()
         #expect(seen.map { $0 != nil } == [true, false])
+    }
+
+    // MARK: - The account's own project
+
+    /// The account owns the shared project `reno`, whose task has a title that was not sent yet.
+    private func makeOwner(_ kind: StoreKind) async throws -> Harness {
+        let h = try await Harness(kind)
+        h.server.update {
+            $0.memberships = [
+                .object([
+                    "projectId": .string("reno"), "role": .string("owner"), "ownerId": .string("u-me"),
+                    "members": .array([]),
+                ])
+            ]
+            $0.projectHistory["reno"] = Self.history(creation: "created-first")
+        }
+        h.server.write("project", "reno", "name", .string("Renovation"), ts: 2)
+        h.server.write("task", "paint", "title", .string("Buy paint"), ts: 2)
+        h.server.write("task", "paint", "project_id", .string("reno"), ts: 2)
+        await h.repository.refresh()
+        #expect(try await hasProject(h))
+        try await h.repository.perform(
+            .update(
+                id: .generate(), taskID: "paint",
+                changes: TaskChanges(title: .init(old: "Buy paint", new: "Buy white paint"))))
+        return h
+    }
+
+    private static func history(creation: String) -> String {
+        """
+        {"entity":"project","id":"reno","more":false,
+         "changeSets":[{"ts":2,"changes":[{"opId":"\(creation)","field":"created_at"}]}]}
+        """
+    }
+
+    private static let members = """
+        {"projectId":"reno","role":"owner","ownerId":"u-me","members":[{"userId":"u-me","role":"owner"}]}
+        """
+
+    @Test("The client's own answers prove a project, and the repository goes on with it", arguments: StoreKind.allCases)
+    func ownProject(kind: StoreKind) async throws {
+        let h = try await makeOwner(kind)
+        h.server.restoreEmptyBackup(generation: "generation-2")
+        h.server.update {
+            $0.memberships = []
+            $0.projectMembers["reno"] = Self.members
+        }
+
+        await h.repository.refresh()
+
+        #expect(await current(h.repository) == nil)
+        #expect(try await hasProject(h))
+        #expect(try await h.task("paint")?.title == "Buy white paint")
+        #expect(try await h.repository.withheldKeys(of: "paint").isEmpty)
+        #expect(try await h.repository.unsentChangeCount() == 0)
+        let routes = h.server.state.withLock { $0.requests }.filter { $0.contains("/projects/") }
+        #expect(
+            routes == [
+                "GET /api/v1/projects/reno/history", "GET /api/v1/projects/reno/members",
+                "GET /api/v1/projects/reno/history",
+            ])
+    }
+
+    @Test(
+        "Without a proof the notice says so, and the kept changes count as unsent, also once it is dismissed",
+        arguments: StoreKind.allCases)
+    func unconfirmedOwnership(kind: StoreKind) async throws {
+        let h = try await makeOwner(kind)
+        #expect(try await h.repository.unsentChangeCount() == 1)
+        h.server.restoreEmptyBackup(generation: "generation-2")
+        h.server.update {
+            $0.memberships = []
+            $0.projectMembers["reno"] = Self.members
+            $0.projectHistory["reno"] = Self.history(creation: "created-again")
+        }
+
+        await h.repository.refresh()
+
+        let notice = try #require(await current(h.repository))
+        #expect(notice.hasUnconfirmedOwnership)
+        #expect(!notice.hasRemovedProjects)
+        #expect(try await hasProject(h) == false)
+        #expect(try await h.task("paint") == nil)
+        #expect(try await h.outbox().isEmpty)
+        #expect(try await h.repository.withheldKeys(of: "paint").count == 1)
+        #expect(try await h.repository.withheldKeys(of: "somewhere-else").isEmpty)
+        #expect(try await h.repository.unsentChangeCount() == 1)
+
+        await h.repository.dismissRestoreAccessNotice(notice.id)
+        await h.repository.refresh()
+        #expect(await current(h.repository) == nil)
+        #expect(try await h.repository.unsentChangeCount() == 1)
+        #expect(h.server.state.withLock { $0.registers["task"]?["paint"] } == nil)
+    }
+
+    // MARK: - What still names a task elsewhere
+
+    /// As the reminders ask for the open account and for every other one, by the same IDs.
+    @Test(
+        "The tasks of a withheld project are hidden in their account only, and only once the server decided",
+        arguments: StoreKind.allCases)
+    func hiddenTasks(kind: StoreKind) async throws {
+        let h = try await makeOwner(kind)
+        let other = try await makeOwner(kind)
+        let asked: Set<TaskID> = ["paint", "never-seen"]
+        let source = RepositoryReminderSource(repository: h.repository)
+        #expect(await source.tasksHiddenByRestore(among: asked).isEmpty)
+
+        h.server.restoreEmptyBackup(generation: "generation-2")
+        h.server.update {
+            $0.memberships = nil
+            $0.projectMembers["reno"] = Self.members
+            $0.projectHistory["reno"] = Self.history(creation: "created-again")
+        }
+        await h.repository.refresh()
+        #expect(await source.tasksHiddenByRestore(among: asked).isEmpty)
+
+        let revision = source.reminderRevision
+        h.server.update { $0.memberships = [] }
+        await h.repository.refresh()
+        await other.repository.refresh()
+        #expect(await source.tasksHiddenByRestore(among: asked) == ["paint"])
+        #expect(source.reminderRevision != revision, "The reminders look again")
+        #expect(await RepositoryReminderSource(repository: other.repository).tasksHiddenByRestore(among: asked).isEmpty)
     }
 }

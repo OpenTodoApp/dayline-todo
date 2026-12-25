@@ -454,7 +454,7 @@ struct EncryptedAccountPrivacyTests {
         let account = try #require(session.account)
         let text = await SettingsModel(repository: repository, platform: .iPhone).diagnostics(
             app: .init(version: "1.1.0", build: "1", system: "iOS 26.1"), account: account.account,
-            accountStatus: account.status, status: status)
+            accountStatus: account.status.signInAgainReason, status: status)
         #expect(text.contains("Data: live account"))
         for value in secret.all + [liveHost, "ot_token-a", Self.recoveryKey, account.id.rawValue, "Alex Example"] {
             #expect(!text.localizedCaseInsensitiveContains(value))

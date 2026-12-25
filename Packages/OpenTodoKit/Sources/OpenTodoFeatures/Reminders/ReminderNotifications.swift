@@ -38,11 +38,14 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
     /// chose the time it fires at (``DueReminder/hasChosenTime``). For a snooze see
     /// ``SnoozedReminderRequest/isTimeSensitive``.
     public var isTimeSensitive: Bool
+    /// ``DueReminder/namesake``: which task Complete is about where another one had its ID (issue
+    /// #81). `nil` for almost every task, and in a notification from before a restore.
+    public var namesake: String?
 
     public init(
         reminderID: ReminderID, taskID: TaskID, fireAt: Date, title: String?, accountID: AccountID? = nil,
         category: ReminderNotificationCategory = .reminder, due: Due? = nil,
-        project: ReminderNotificationProject? = nil, isTimeSensitive: Bool = false
+        project: ReminderNotificationProject? = nil, isTimeSensitive: Bool = false, namesake: String? = nil
     ) {
         self.reminderID = reminderID
         self.taskID = taskID
@@ -53,7 +56,11 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
         self.due = due
         self.project = project
         self.isTimeSensitive = isTimeSensitive
+        self.namesake = namesake
     }
+
+    /// The task the notification is about.
+    var shown: ShownTask { ShownTask(taskID, namesake: namesake) }
 
     /// The request for `reminder` of `account`, with its title and its project only when
     /// `showsTitles` is on, and Time Sensitive only when `allowsTimeSensitive` is on.
@@ -67,7 +74,7 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
                 canComplete: reminder.canComplete, canMoveToTomorrow: reminder.canMoveToTomorrow),
             due: reminder.due,
             project: showsTitles ? reminder.project : nil,
-            isTimeSensitive: allowsTimeSensitive && reminder.hasChosenTime)
+            isTimeSensitive: allowsTimeSensitive && reminder.hasChosenTime, namesake: reminder.namesake)
     }
 
     /// ``localIdentifier`` with the account (``AccountNotificationIdentifier``, issue #60):
@@ -125,6 +132,8 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
         public static let projectName = "opentodo.projectName"
         /// `1` for a Time Sensitive reminder (issue #44); absent for any other.
         public static let timeSensitive = "opentodo.timeSensitive"
+        /// `WatchReminderResponse.namesakeKey` on the Watch.
+        public static let namesake = "opentodo.namesake"
     }
 
     /// What the notification carries, so a pending one can be compared with the wanted
@@ -152,6 +161,7 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
             info[UserInfoKey.projectName] = name
         }
         if isTimeSensitive { info[UserInfoKey.timeSensitive] = "1" }
+        if let namesake { info[UserInfoKey.namesake] = namesake }
         return info
     }
 
@@ -185,7 +195,8 @@ public struct ReminderNotificationRequest: Hashable, Sendable {
             category: (userInfo[UserInfoKey.category] as? String).flatMap(ReminderNotificationCategory.init(rawValue:))
                 ?? .reminder,
             due: due, project: project,
-            isTimeSensitive: userInfo[UserInfoKey.timeSensitive] as? String == "1")
+            isTimeSensitive: userInfo[UserInfoKey.timeSensitive] as? String == "1",
+            namesake: userInfo[UserInfoKey.namesake] as? String)
     }
 
     // MARK: - Without content
@@ -271,6 +282,11 @@ public protocol ReminderNotificationCenter: Sendable {
     /// Removes the delivered reminder notifications of `task`, snoozed ones included (it
     /// was completed from one of them, issue #27).
     func removeDelivered(of task: TaskRef) async
+    /// The delivered notifications of every kind that name a task and its account, to find those
+    /// about tasks that a server restore took out of sight (issue #81).
+    func deliveredTaskNotifications() async -> [DeliveredTaskNotification]
+    /// Removes the delivered notifications with these identifiers, and nothing else.
+    func removeDelivered(_ identifiers: [String]) async
     /// This client's pending snoozed notifications (identifiers with
     /// ``SnoozedReminderRequest/identifierPrefix``, issue #336); one whose user info cannot
     /// be read is left out.
@@ -302,6 +318,10 @@ extension ReminderNotificationCenter {
     public func removeReminders(unless stays: @Sendable (ReminderNotificationRequest) -> Bool) async {
         await removeAllReminders()
     }
+
+    /// A centre that cannot say what it shows has nothing to remove one by one.
+    public func deliveredTaskNotifications() async -> [DeliveredTaskNotification] { [] }
+    public func removeDelivered(_ identifiers: [String]) async {}
 }
 
 /// What turns the pending notifications into the wanted ones.

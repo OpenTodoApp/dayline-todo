@@ -37,8 +37,8 @@ Si vous voyez **Cloudflare bloque l’app**, seul le propriétaire du serveur pe
 
 Après la connexion, Dayline demande la phrase secrète ou la clé de secours de l’app web OpenTodo. Il la redemande à chaque nouvelle session et a besoin d’une connexion à votre serveur pour déverrouiller le compte. Voir [Ce qui quitte votre appareil](privacy.md).
 
-Si vous annulez, vos tâches restent masquées. Choisissez **Déverrouiller** pour réessayer, ou déconnectez-vous. Dayline ne peut pas réinitialiser une phrase secrète oubliée. Utilisez votre clé de secours ou l’app web.
+Si vous annulez, vos tâches restent masquées. Choisissez **Déverrouiller** pour réessayer. Si vous vous déconnectez, vous perdez les modifications non synchronisées et les projets présents uniquement sur cet appareil. Dayline ne peut pas réinitialiser une phrase secrète oubliée. Utilisez votre clé de secours ou l’app web.
 
-Si le chiffrement a été activé après votre connexion, ou si vous avez utilisé le compte avec une version précédente de Dayline, Dayline peut vous demander de vous reconnecter. Choisissez **Se connecter** dans le message. Ne vous déconnectez pas avant, car les modifications non synchronisées seraient perdues. Ne supprimez jamais l’app ni ses données pour contourner le déverrouillage.
+Si le chiffrement a été activé après votre connexion, ou si vous avez utilisé le compte avec une version précédente de Dayline, Dayline peut vous demander de vous reconnecter. Choisissez **Se connecter** dans le message. Ne vous déconnectez pas avant, car les modifications non synchronisées et les projets présents uniquement sur cet appareil seraient perdus. Ne supprimez jamais l’app ni ses données pour contourner le déverrouillage.
 
 Toujours bloqué ? [Obtenir de l’aide](get-support.md).

@@ -53,11 +53,12 @@ struct MacCommandPaletteState: Equatable {
         menu = status == .ready ? MacSelectionMenu(commands(selection.tasks)) : nil
     }
 
-    /// Whether `command` can run now. Moving needs a project that is still offered.
+    /// Whether `command` can run now. Moving needs a project that is still offered, and still the one
+    /// that was shown (``ShownProject``).
     func allows(_ command: MacTaskCommand) -> Bool {
         guard let menu, menu.allows(command) else { return false }
-        if case let .move(projectID?) = command {
-            return menu.projectOptions.contains { $0.id == projectID }
+        if case let .move(target?) = command {
+            return menu.projectOptions.contains { $0.shown == target }
         }
         return true
     }
@@ -144,7 +145,7 @@ struct MacPaletteEntry: Identifiable, Equatable {
         for project in menu?.projectOptions ?? [] {
             // The name as shown: an encrypted one is only its placeholder, also to the filter.
             let name = StructureNamePresentation.text(.project, project.project.name, locale: locale)
-            var row = entry(.move(project.id), .move, name)
+            var row = entry(.move(project.shown), .move, name)
             row.isCurrent = current.map { $0.value == project.id } ?? false
             row.project = project
             entries.append(row)
@@ -157,6 +158,17 @@ struct MacPaletteEntry: Identifiable, Equatable {
     static func firstMatch(for query: String, in entries: [MacPaletteEntry]) -> MacPaletteEntry? {
         guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         return entries.first(where: \.isEnabled)
+    }
+
+    /// The row that is picked after the window's state changed: the same one while it can run, else
+    /// typing's first match. Never a move, though, as in Move to Project…: Return would take the tasks to
+    /// a project the user didn't pick, such as another owner's in place of the picked one (issue #81).
+    static func highlight(
+        afterUpdateOf current: MacPaletteCommand?, for query: String, in entries: [MacPaletteEntry]
+    ) -> MacPaletteCommand? {
+        if entries.contains(where: { $0.id == current && $0.isEnabled }) { return current }
+        guard let match = firstMatch(for: query, in: entries), match.group != .move else { return nil }
+        return match.id
     }
 
     /// The row ↑ or ↓ goes to: the next one that can run, or the same one at the end. With

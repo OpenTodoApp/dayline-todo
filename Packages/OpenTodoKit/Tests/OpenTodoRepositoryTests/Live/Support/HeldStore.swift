@@ -48,10 +48,12 @@ actor Hold {
     }
 }
 
-/// `base`, with its writes passing ``hold`` first.
+/// `base`, with its writes passing ``hold`` first, and what a change of a list reads once before it
+/// writes passing ``reads``.
 final class HeldStore: LocalStore {
     let base: any LocalStore
     let hold = Hold()
+    let reads = Hold()
 
     init(_ base: any LocalStore) {
         self.base = base
@@ -67,7 +69,10 @@ final class HeldStore: LocalStore {
     }
 
     func task(_ id: TaskID) async throws -> TaskItem? { try await base.task(id) }
-    func visibleTaskSnapshot(_ id: TaskID) async throws -> TaskItem? { try await base.visibleTaskSnapshot(id) }
+    func visibleTaskSnapshot(_ id: TaskID) async throws -> TaskItem? {
+        try await reads.pass()
+        return try await base.visibleTaskSnapshot(id)
+    }
     func todaySnapshot(now: Date, calendar: Calendar) async throws -> TodayBuckets {
         try await base.todaySnapshot(now: now, calendar: calendar)
     }
@@ -80,7 +85,10 @@ final class HeldStore: LocalStore {
     func inboxSnapshot() async throws -> [TaskItem] { try await base.inboxSnapshot() }
     func plannedSnapshot() async throws -> [TaskItem] { try await base.plannedSnapshot() }
     func assignedSnapshot(to user: UserID) async throws -> [TaskItem] { try await base.assignedSnapshot(to: user) }
-    func projectsSnapshot() async throws -> [Project] { try await base.projectsSnapshot() }
+    func projectsSnapshot() async throws -> [Project] {
+        try await reads.pass()
+        return try await base.projectsSnapshot()
+    }
     func projectSnapshot(_ id: ProjectID) async throws -> [TaskItem] { try await base.projectSnapshot(id) }
     func searchSnapshot(_ text: String) async throws -> [TaskItem] { try await base.searchSnapshot(text) }
     func sectionsSnapshot(_ projectID: ProjectID) async throws -> [ProjectSection] {
@@ -102,7 +110,8 @@ final class HeldStore: LocalStore {
         try await base.commentsSnapshot(of: taskID)
     }
     func subtasksSnapshot(of taskID: TaskID) async throws -> [TaskItem] {
-        try await base.subtasksSnapshot(of: taskID)
+        try await reads.pass()
+        return try await base.subtasksSnapshot(of: taskID)
     }
     func pendingOps(_ filter: PendingOpFilter, limit: Int?) async throws -> [PendingOp] {
         try await base.pendingOps(filter, limit: limit)

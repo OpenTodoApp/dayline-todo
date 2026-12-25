@@ -1,0 +1,1108 @@
+[
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Haus #Work",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Work",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 9,
+          "end": 14
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Work",
+          "start": 15,
+          "end": 20
+        }
+      ],
+      "unmatched": [
+        "#Work"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenke #Haus #Work",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenke #Work",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 10,
+          "end": 15
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Work",
+          "start": 16,
+          "end": 21
+        }
+      ],
+      "unmatched": [
+        "#Work"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Work #Haus",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Haus",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Work",
+          "start": 9,
+          "end": 14
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Haus",
+          "start": 15,
+          "end": 20
+        }
+      ],
+      "unmatched": [
+        "#Haus"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenke #Work #Haus",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenke #Haus",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Work",
+          "start": 10,
+          "end": 15
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Haus",
+          "start": 16,
+          "end": 21
+        }
+      ],
+      "unmatched": [
+        "#Haus"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Haus",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 9,
+          "end": 14
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Haus #Work kaufen",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Work kaufen",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 9,
+          "end": 14
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Work",
+          "start": 15,
+          "end": 20
+        }
+      ],
+      "unmatched": [
+        "#Work"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Work #Haus",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Work",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 15,
+          "end": 20
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Work",
+          "start": 9,
+          "end": 14
+        }
+      ],
+      "unmatched": [
+        "#Work"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenke #Work #Haus",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenke #Work",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 16,
+          "end": 21
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Work",
+          "start": 10,
+          "end": 15
+        }
+      ],
+      "unmatched": [
+        "#Work"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Haus, bitte",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk bitte",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 9,
+          "end": 15
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Haus.",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Haus.",
+      "fields": {},
+      "chips": [
+        {
+          "kind": "unmatched",
+          "text": "No project named #Haus.",
+          "start": 9,
+          "end": 15
+        }
+      ],
+      "unmatched": [
+        "#Haus."
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Shed Roof": "00000000-0000-4000-8000-000000000005"
+    },
+    "line": "Tools #Garden",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000003"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Shed Roof": "00000000-0000-4000-8000-000000000005"
+    },
+    "line": "Tools #Garden Shed",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools Shed",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000003"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Shed Roof": "00000000-0000-4000-8000-000000000005"
+    },
+    "line": "Tools #Garden Shed Roof",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools Shed Roof",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000003"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Shed Roof": "00000000-0000-4000-8000-000000000005"
+    },
+    "line": "Tools #GardenShedRoof",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000005"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden Shed Roof",
+          "start": 6,
+          "end": 21
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Shed": "00000000-0000-4000-8000-000000000004"
+    },
+    "line": "Tools #Garden Shed",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools Shed",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000003"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden Shed Roof": "00000000-0000-4000-8000-000000000005"
+    },
+    "line": "Tools #Garden",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000005"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden Shed Roof",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden Shed Roof": "00000000-0000-4000-8000-000000000005"
+    },
+    "line": "Tools #Garden Shed Roof",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools Shed Roof",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000005"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden Shed Roof",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden Shed": "00000000-0000-4000-8000-000000000004",
+      "Garden Shed Roof": "00000000-0000-4000-8000-000000000005"
+    },
+    "line": "Tools #Garden Shed",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools #Garden Shed",
+      "fields": {},
+      "chips": [
+        {
+          "kind": "unmatched",
+          "text": "No project named #Garden",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [
+        "#Garden"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden & Shed": "00000000-0000-4000-8000-000000000006"
+    },
+    "line": "Tools #Garden & Shed",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools & Shed",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000003"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden & Shed": "00000000-0000-4000-8000-000000000006"
+    },
+    "line": "Tools #Garden&Shed",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000006"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden & Shed",
+          "start": 6,
+          "end": 18
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden & Shed": "00000000-0000-4000-8000-000000000006"
+    },
+    "line": "Tool #Garden&Shed",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tool",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000006"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden & Shed",
+          "start": 5,
+          "end": 17
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Friday": "00000000-0000-4000-8000-000000000007"
+    },
+    "line": "Tools #Garden Friday",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools",
+      "fields": {
+        "due": {
+          "date": "2026-12-25"
+        },
+        "project_id": "00000000-0000-4000-8000-000000000003"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden",
+          "start": 6,
+          "end": 13
+        },
+        {
+          "kind": "due",
+          "text": "Fri 25 Dec",
+          "start": 14,
+          "end": 20
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Friday": "00000000-0000-4000-8000-000000000007"
+    },
+    "line": "Tools #GardenFriday",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000007"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden Friday",
+          "start": 6,
+          "end": 19
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Shed": "00000000-0000-4000-8000-000000000004"
+    },
+    "line": "Tools #Gard",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools #Gard",
+      "fields": {},
+      "chips": [
+        {
+          "kind": "unmatched",
+          "text": "No project named #Gard",
+          "start": 6,
+          "end": 11
+        }
+      ],
+      "unmatched": [
+        "#Gard"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Nix #Haus",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Nix",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 14,
+          "end": 19
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Nix",
+          "start": 9,
+          "end": 13
+        }
+      ],
+      "unmatched": [
+        "#Nix"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Work",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Work",
+          "start": 9,
+          "end": 14
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenke #Haus, bitte",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenke bitte",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 10,
+          "end": 16
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001"
+    },
+    "line": "Geschenk #Haus #Work",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Haus",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Work",
+          "start": 15,
+          "end": 20
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Haus",
+          "start": 9,
+          "end": 14
+        }
+      ],
+      "unmatched": [
+        "#Haus"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001"
+    },
+    "line": "Geschenke #Haus #Work",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenke #Haus",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Work",
+          "start": 16,
+          "end": 21
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Haus",
+          "start": 10,
+          "end": 15
+        }
+      ],
+      "unmatched": [
+        "#Haus"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001"
+    },
+    "line": "Geschenk #Work #Haus",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Haus",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000001"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Work",
+          "start": 9,
+          "end": 14
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Haus",
+          "start": 15,
+          "end": 20
+        }
+      ],
+      "unmatched": [
+        "#Haus"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Haus #Work",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Work",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 9,
+          "end": 14
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Work",
+          "start": 15,
+          "end": 20
+        }
+      ],
+      "unmatched": [
+        "#Work"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenke #Haus #Work",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenke #Work",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 10,
+          "end": 15
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Work",
+          "start": 16,
+          "end": 21
+        }
+      ],
+      "unmatched": [
+        "#Work"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Shed": "00000000-0000-4000-8000-000000000004"
+    },
+    "line": "Tools #Garden&Shed",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools #Garden&Shed",
+      "fields": {},
+      "chips": [
+        {
+          "kind": "unmatched",
+          "text": "No project named #Garden&Shed",
+          "start": 6,
+          "end": 18
+        }
+      ],
+      "unmatched": [
+        "#Garden&Shed"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003"
+    },
+    "line": "Tools #Garden",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000003"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden & Shed": "00000000-0000-4000-8000-000000000006"
+    },
+    "line": "Tools #Garden",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000003"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden",
+          "start": 6,
+          "end": 13
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Garden": "00000000-0000-4000-8000-000000000003",
+      "Garden Shed": "00000000-0000-4000-8000-000000000004"
+    },
+    "line": "Tools #Garden-Shed",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Tools",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000004"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Garden Shed",
+          "start": 6,
+          "end": 18
+        }
+      ],
+      "unmatched": [],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Haus #Nix #Work",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Nix #Work",
+      "fields": {
+        "project_id": "00000000-0000-4000-8000-000000000002"
+      },
+      "chips": [
+        {
+          "kind": "project",
+          "text": "Haus",
+          "start": 9,
+          "end": 14
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Nix",
+          "start": 15,
+          "end": 19
+        },
+        {
+          "kind": "unmatched",
+          "text": "No project named #Work",
+          "start": 20,
+          "end": 25
+        }
+      ],
+      "unmatched": [
+        "#Nix",
+        "#Work"
+      ],
+      "origin": null
+    }
+  },
+  {
+    "language": "en-US",
+    "serverProjects": {
+      "Work": "00000000-0000-4000-8000-000000000001",
+      "Haus": "00000000-0000-4000-8000-000000000002"
+    },
+    "line": "Geschenk #Haus&Hof",
+    "today": "2026-12-23",
+    "now": "09:30",
+    "answer": {
+      "title": "Geschenk #Haus&Hof",
+      "fields": {},
+      "chips": [
+        {
+          "kind": "unmatched",
+          "text": "No project named #Haus&Hof",
+          "start": 9,
+          "end": 18
+        }
+      ],
+      "unmatched": [
+        "#Haus&Hof"
+      ],
+      "origin": null
+    }
+  }
+]

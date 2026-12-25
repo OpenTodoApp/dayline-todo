@@ -14,9 +14,10 @@ import OpenTodoModel
 /// content and sets ``signInAgainReason``. ``signInAgain()`` then runs only the Cloudflare
 /// Access login when the Access session ended (``onSignInAgain``), or a new sign-in flow
 /// for the same server when the OpenTodo token was rejected (shown over the content while
-/// ``signIn`` is set and ``account`` is not `nil`). When Access denies the identity that
-/// logged in, ``signInWithAnotherAccount()`` runs the Access login again in a fresh session
-/// (issue #123), instead of only hiding the error.
+/// ``signIn`` is set and ``account`` is not `nil`), or when the account's encryption has to be
+/// confirmed again (``markEncryptionUnconfirmed(tokenWorks:)``, issue #81). When Access denies
+/// the identity that logged in, ``signInWithAnotherAccount()`` runs the Access login again in
+/// a fresh session (issue #123), instead of only hiding the error.
 ///
 /// **Replacing an account** (issue #154): when the
 /// token flow of "Sign in again" returns another OpenTodo user (``isAnotherAccount``), the
@@ -143,14 +144,16 @@ public final class SignInGateModel {
     /// account was signed out or switched meanwhile, also when the same one is back.
     @ObservationIgnored private var accountChanges = 0
     /// The running sign-in flow: the first sign-in while there is no account, or a new
-    /// sign-in for the same account after its token was rejected.
+    /// sign-in for the same account after its token was rejected or its encryption has to be
+    /// confirmed again.
     public private(set) var signIn: SignInModel?
     /// Set while the sign-out question is shown.
     public private(set) var signOutRequest: SignOutRequest?
     /// Set while the question before switching to another account is shown (issue #154).
     public private(set) var accountSwitchRequest: AccountSwitchRequest?
-    /// Why the account has to sign in again; `nil` while it works.
-    public private(set) var signInAgainReason: AccountStatus?
+    /// Why the account has to sign in again; `nil` while it works. Only what the app says and
+    /// which login it runs: the stored ``AccountStatus`` is the session's and does not follow it.
+    public private(set) var signInAgainReason: SignInAgainReason?
     /// Set while the Access login for "Sign in again" runs.
     public private(set) var isSigningInAgain = false
     /// The last failure of "Sign in again" that is not itself a reason to sign in again
@@ -239,7 +242,7 @@ public final class SignInGateModel {
 
     /// - Parameters:
     ///   - account: The stored account, or `nil` to start with the sign-in flow.
-    ///   - signInAgainReason: Why the stored account must sign in again, if it must.
+    ///   - signInAgainReason: The stored account's status, when it must sign in again.
     ///   - makeSignIn: Creates a fresh flow (first launch and after every sign-out).
     ///   - makeSignInAgain: Creates the flow for a new token of `account` (pre-filled with
     ///     its server). Defaults to `makeSignIn`.
@@ -254,8 +257,8 @@ public final class SignInGateModel {
         self.makeSignInAgain = makeSignInAgain
         if account == nil {
             startSignIn()
-        } else if let signInAgainReason, signInAgainReason != .active {
-            self.signInAgainReason = signInAgainReason
+        } else {
+            self.signInAgainReason = signInAgainReason?.signInAgainReason
         }
     }
 
@@ -293,7 +296,7 @@ public final class SignInGateModel {
         self.account = account
         replacementRefused = false
         signInAgainError = nil
-        signInAgainReason = reason.flatMap { $0 == .active ? nil : $0 }
+        signInAgainReason = reason?.signInAgainReason
     }
 
     /// The stored account turned up while a first sign-in was finishing, and that sign-in
@@ -513,11 +516,27 @@ public final class SignInGateModel {
 
     /// A credential of the account stopped working (reported by sync). The content and
     /// every unsent change stay; the app shows "Sign in again".
-    public func markNeedsSignIn(_ reason: AccountStatus) {
-        guard account != nil, reason != .active else { return }
-        // A rejected token outranks an ended Access session: the token needs the user too.
-        if signInAgainReason == .tokenRejected, reason == .accessExpired { return }
+    public func markNeedsSignIn(_ status: AccountStatus) {
+        guard account != nil, let reason = status.signInAgainReason else { return }
+        // A rejected token outranks an ended Access session: the token needs the user too. So
+        // does an unconfirmed encryption, which the Access login alone does not confirm.
+        if reason == .accessExpired, let current = signInAgainReason, current != .accessExpired { return }
         signInAgainReason = reason
+        signInAgainError = nil
+    }
+
+    /// The account's entry lost that the account is encrypted (issue #81,
+    /// ``AccountManager/hasLostEncryption(_:)``): the app shows "Sign in again" and says that the
+    /// encryption has to be confirmed again, not that a credential stopped working.
+    ///
+    /// Changes only what is shown and that the complete sign-in runs, also when the Access
+    /// session ended. A token known to be rejected keeps its own words: it needs a new one, and
+    /// that sign-in confirms the encryption too.
+    /// - Parameter tokenWorks: the server has just accepted the token that was stored as rejected.
+    public func markEncryptionUnconfirmed(tokenWorks: Bool = false) {
+        guard account != nil, signInAgainReason != .encryptionUnconfirmed else { return }
+        if signInAgainReason == .tokenRejected, !tokenWorks { return }
+        signInAgainReason = .encryptionUnconfirmed
         signInAgainError = nil
     }
 
@@ -550,9 +569,7 @@ public final class SignInGateModel {
     private func signInAgain(freshSession: Bool) async {
         guard let account, !isSigningInAgain, let reason = signInAgainReason else { return }
         switch reason {
-        case .active:
-            return
-        case .tokenRejected:
+        case .tokenRejected, .encryptionUnconfirmed:
             startSignInAgain(for: account)
         case .accessExpired:
             guard let onSignInAgain else {
@@ -563,7 +580,8 @@ public final class SignInGateModel {
             signInAgainError = nil
             defer { isSigningInAgain = false }
             do {
-                if try await onSignInAgain(freshSession) {
+                // Found while the login was open: the Access login does not confirm it.
+                if try await onSignInAgain(freshSession), signInAgainReason != .encryptionUnconfirmed {
                     signInAgainReason = nil
                 }
             } catch {

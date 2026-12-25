@@ -82,7 +82,8 @@ struct WidgetFootprintBenchmarks {
     enum Layout {
         /// In `queue/` with the shares, as a build before R7 queued them.
         case earlierBuild
-        /// In `completions/`, and recorded as moved (``SharedContainer/moveLegacyCompletions()``).
+        /// In `widget-changes/`, and `queue/` recorded as free of them
+        /// (``SharedContainer/moveLegacyCompletions()``).
         case moved
     }
 
@@ -93,26 +94,25 @@ struct WidgetFootprintBenchmarks {
         }
         let today = TodaySnapshot(generatedAt: referenceNow, items: items, totalCount: items.count + 12)
         try container.writeState(SharedTodayState(account: SharedAccount(id: account), today: today))
+        func add(_ command: ExtensionCommand) throws {
+            switch layout {
+            case .earlierBuild: try container.write(ExtensionCoder.encode(command), to: container.queueFile(command.id))
+            case .moved: try container.enqueue(command)
+            }
+        }
         let completed = items.prefix(3).map(\.id)
         for (index, task) in completed.enumerated() {
             let command = ExtensionCommand(
                 id: CommandID("bench-complete-\(index)"), accountID: account, action: .complete(task),
                 issuedAt: referenceNow.addingTimeInterval(Double(index)), source: .widget)
-            switch layout {
-            case .earlierBuild:
-                try FileManager.default.createDirectory(at: container.queueFolder, withIntermediateDirectories: true)
-                try ExtensionCoder.encode(command).write(
-                    to: container.queueFolder.appendingPathComponent(SharedContainer.fileName(command.id)))
-            case .moved:
-                try container.enqueue(command)
-            }
+            try add(command)
         }
         // One note shared by every share in memory, so filling the queue does not itself
         // raise the footprint the timeline is measured against.
         let notes = String(repeating: "Synthetic shared text. ", count: SharedTaskDraft.maximumNotesBytes / 23)
         let title = String(repeating: "T", count: SharedTaskDraft.maximumTitleLength)
         for index in 0..<shares {
-            try container.enqueue(
+            try add(
                 ExtensionCommand(
                     id: CommandID("bench-share-\(index)"), accountID: account,
                     action: .create(taskID: TaskID("bench-shared-\(index)"), title: title, notes: notes),

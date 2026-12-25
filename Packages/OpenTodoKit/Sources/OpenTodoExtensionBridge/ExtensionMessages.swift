@@ -9,7 +9,8 @@ import OpenTodoWatchBridge
 // | Direction        | File                              | Content                          |
 // |------------------|-----------------------------------|----------------------------------|
 // | app → extensions | `today.json` (latest wins)        | ``SharedTodayState``             |
-// | extension → app  | `queue/<command id>.json` (each)  | ``ExtensionCommand``             |
+// | extension → app  | `shares/<command id>.json` (each) | ``ExtensionCommand``             |
+// | extension → app  | `widget-changes/<command id>.json` (each) | ``ExtensionCommand``     |
 // | extension → app  | `open-request.json` (latest wins) | ``SharedOpenRequest``            |
 // | app → extension  | `share-inbox.json` (latest wins)  | ``ShareInboxAddress``            |
 // | extension → app  | `sealed/<command id>.json` (each) | ``SealedShare``                  |
@@ -207,10 +208,15 @@ public struct ExtensionCommand: Hashable, Sendable, Codable, Identifiable {
     /// The due date of a new task from Siri or Shortcuts that waits here until its account's server
     /// has confirmed the workspace (issue #60). No extension saves one.
     public var due: Due?
+    /// For a completion or reopening: ``WidgetTodayContent/Row/namesake`` of the row (issue #81).
+    /// `nil` for almost every task, and in every file written before there was a mark: the app then
+    /// never changes a task that has the ID of an earlier one.
+    public var namesake: String?
 
     public init(
         id: CommandID = .generate(), accountID: String, action: Action, issuedAt: Date, source: Source,
-        destination: Destination? = nil, due: Due? = nil, version: Int = ExtensionSchema.version
+        destination: Destination? = nil, due: Due? = nil, namesake: String? = nil,
+        version: Int = ExtensionSchema.version
     ) {
         self.version = version
         self.id = id
@@ -220,7 +226,11 @@ public struct ExtensionCommand: Hashable, Sendable, Codable, Identifiable {
         self.source = source
         self.destination = destination
         self.due = due
+        self.namesake = namesake
     }
+
+    /// The row the change was made on.
+    public var shown: ShownTask { ShownTask(taskID, namesake: namesake) }
 
     /// The task the command is about.
     public var taskID: TaskID {

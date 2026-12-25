@@ -293,13 +293,16 @@ extension LiveRepository {
     /// discloses nothing. When it takes a task out of a shared project, only the
     /// originals' tombstones are recorded, as ``SharingOrigin/removedFromShared`` under the
     /// source project and the owner read before the write; the copies stay personal.
+    ///
+    /// - Parameter protection: of the step that a redo repeats.
     func performDisclosingMove(
         _ command: StructureCommand, gate: SharedDisclosureGate, replaying: StructureDisclosure? = nil,
-        rewithdrawing: StructureWithdrawal? = nil
+        rewithdrawing: StructureWithdrawal? = nil, protection: UndoProtection? = nil
     ) async throws -> Bool {
         let me = identity.current
         let (asked, withdrawing) = try await store.read { tx in
-            (
+            try protection?.check(in: tx)
+            return (
                 try Self.disclosureRequest(command, gate: gate, me: me, in: tx),
                 try Self.withdrawalSource(command, in: tx)
             )
@@ -330,6 +333,7 @@ extension LiveRepository {
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
         let (writes, consent, restorable) = try await store.write {
             tx -> ([FieldWrite], DisclosureConsent?, WithdrawalSnapshot?) in
+            try protection?.check(in: tx)
             guard try Self.disclosureRequest(command, gate: gate, me: me, in: tx) == asked,
                 try Self.withdrawalSource(command, in: tx) == withdrawing
             else { throw SharedDisclosureError.changed }
@@ -370,7 +374,7 @@ extension LiveRepository {
                 account: account, at: now, tx: tx)
             return (writes, consent, nil)
         }
-        var step = StructureStep(writes: writes)
+        var step = StructureStep(writes: writes, scope: protection?.scope ?? UndoScope())
         if let asked, let consent, case .moveTaskAcrossScopes(_, let placement) = command.intent {
             step.disclosure = StructureDisclosure(
                 account: account, projectID: asked.destinationProjectID, ownerID: asked.ownerID,
@@ -602,7 +606,8 @@ extension LiveRepository {
         if withdrawal.cancelledLocally || withdrawal.restoredShared {
             let redo = StructureCommand(.moveTaskAcrossScopes(withdrawal.taskID, to: withdrawal.placement))
             do {
-                _ = try await performDisclosingMove(redo, gate: gate, rewithdrawing: withdrawal)
+                _ = try await performDisclosingMove(
+                    redo, gate: gate, rewithdrawing: withdrawal, protection: UndoProtection(step))
                 return redo.id
             } catch {
                 structureSteps[commandID]?.isUndone = false
@@ -610,9 +615,11 @@ extension LiveRepository {
             }
         }
         let inverseID = CommandID.generate()
+        let protection = UndoProtection(step)
         let now = clock.now()
         do {
             let cancelled = try await store.write { tx -> Bool in
+                try protection.check(in: tx)
                 guard try tx.syncMetadata(AccountIdentity.key) == Data(withdrawal.account.user.utf8) else {
                     throw SharedDisclosureError.changed
                 }
@@ -634,7 +641,7 @@ extension LiveRepository {
         }
         var undone = withdrawal
         undone.cancelledLocally = true
-        structureSteps[inverseID] = StructureStep(writes: [], withdrawal: undone)
+        structureSteps[inverseID] = StructureStep(writes: [], scope: step.scope, withdrawal: undone)
         await syncEngine.trigger(.localChange)
         return inverseID
     }
@@ -667,11 +674,16 @@ extension LiveRepository {
             move: commandID, withdrawal: withdrawal, snapshot: snapshot,
             inverse: StructurePlanner.inverse(of: step.writes, now: clock.now()), restoreID: .generate(),
             trashID: .generate(), gate: gate)
-        let asked = try await store.read { tx in try binding.state(in: tx) }
+        let protection = UndoProtection(step)
+        let asked = try await store.read { tx in
+            try protection.check(in: tx)
+            return try binding.state(in: tx)
+        }
         guard await gate.presenter.confirm(asked.request) else { throw SharedDisclosureError.declined }
         try Task.checkCancellation()
         let now = clock.now()
         try await store.write { tx in
+            try protection.check(applying: binding.restore + binding.trash, in: tx)
             guard try binding.state(in: tx) == asked else { throw SharedDisclosureError.changed }
             try EncryptedWriteGuard.check(
                 binding.restore + binding.trash, approved: Set(binding.restore.map { EntityRef.task(TaskID($0.id)) }),
@@ -684,7 +696,7 @@ extension LiveRepository {
         restored.snapshot = nil
         restored.restoredShared = true
         structureSteps[binding.restoreID] = StructureStep(
-            writes: binding.restore + binding.trash, withdrawal: restored)
+            writes: binding.restore + binding.trash, scope: step.scope, withdrawal: restored)
         await syncEngine.trigger(.localChange)
         return binding.restoreID
     }
@@ -937,7 +949,8 @@ extension LiveRepository {
             structureSteps[commandID]?.isUndone = true
             let redo = StructureCommand(.moveTaskAcrossScopes(disclosure.taskID, to: disclosure.placement))
             do {
-                _ = try await performDisclosingMove(redo, gate: gate, replaying: disclosure)
+                _ = try await performDisclosingMove(
+                    redo, gate: gate, replaying: disclosure, protection: UndoProtection(step))
                 return redo.id
             } catch {
                 structureSteps[commandID]?.isUndone = false
@@ -965,6 +978,7 @@ extension LiveRepository {
         guard !inverse.isEmpty else { throw StructureError.nothingToUndo }
         structureSteps[commandID]?.isUndone = true
         let inverseID = CommandID.generate()
+        let protection = UndoProtection(step)
         let now = clock.now()
         let allowed: [FieldWrite]
         let cancelled: Bool
@@ -972,6 +986,7 @@ extension LiveRepository {
             (allowed, cancelled) = try await store.write { tx in
                 let allowed = try LocalStructure.withoutRefused(inverse, of: commandID, in: tx)
                 guard !allowed.isEmpty else { throw CommandError.alreadyUndone(commandID) }
+                try protection.check(applying: allowed, in: tx)
                 guard disclosure.covers(allowed, copiesLive: false) else { throw SharedDisclosureError.changed }
                 guard try tx.syncMetadata(AccountIdentity.key) == Data(disclosure.account.user.utf8) else {
                     throw SharedDisclosureError.changed
@@ -999,7 +1014,7 @@ extension LiveRepository {
         var withdrawn = disclosure
         withdrawn.discloses = false
         withdrawn.cancelledLocally = cancelled
-        structureSteps[inverseID] = StructureStep(writes: allowed, disclosure: withdrawn)
+        structureSteps[inverseID] = StructureStep(writes: allowed, scope: step.scope, disclosure: withdrawn)
         await syncEngine.trigger(.localChange)
         return inverseID
     }
@@ -1021,15 +1036,18 @@ extension LiveRepository {
         // while the user is asked.
         structureSteps[commandID]?.isUndone = true
         let redoID = CommandID.generate()
+        let protection = UndoProtection(step)
         let written: (writes: [FieldWrite], consent: DisclosureConsent)
         do {
             let asked = try await store.read { tx in
-                try Self.redisclosure(of: disclosure, writes: redo, commandID: redoID, gate: gate, in: tx)
+                try protection.check(applying: redo, in: tx)
+                return try Self.redisclosure(of: disclosure, writes: redo, commandID: redoID, gate: gate, in: tx)
             }
             guard await gate.presenter.confirm(asked.request) else { throw SharedDisclosureError.declined }
             try Task.checkCancellation()
             let now = clock.now()
             written = try await store.write { tx -> (writes: [FieldWrite], consent: DisclosureConsent) in
+                try protection.check(applying: redo, in: tx)
                 let current = try Self.redisclosure(
                     of: disclosure, writes: redo, commandID: redoID, gate: gate, in: tx)
                 guard current == asked else { throw SharedDisclosureError.changed }
@@ -1055,7 +1073,7 @@ extension LiveRepository {
         var disclosed = disclosure
         disclosed.consent = written.consent
         disclosed.discloses = true
-        structureSteps[redoID] = StructureStep(writes: written.writes, disclosure: disclosed)
+        structureSteps[redoID] = StructureStep(writes: written.writes, scope: step.scope, disclosure: disclosed)
         await syncEngine.trigger(.localChange)
         return redoID
     }

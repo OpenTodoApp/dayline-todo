@@ -714,6 +714,11 @@ public final class AccountSession {
             refreshCredentialsProblem()
         case .rejected:
             recheckIsDue = false
+        case .encryptionUnconfirmed:
+            // The token works, so the app stops saying that it doesn't. Everything else stays
+            // as it is until the new sign-in: the stored status, and that nothing is sent.
+            recheckIsDue = false
+            gate.markEncryptionUnconfirmed(tokenWorks: true)
         case .accepted:
             recheckIsDue = false
             account?.status = .active
@@ -1275,7 +1280,19 @@ public final class AccountSession {
             // account's folder could not be made, …) is one of opening.
             running = nil
             repository = nil
-            setDatabaseUnavailable((error as? DatabaseUnavailable) ?? DatabaseUnavailable(.openFailed))
+            let unavailable = (error as? DatabaseUnavailable) ?? DatabaseUnavailable(.openFailed)
+            setDatabaseUnavailable(unavailable)
+            // It was opened as an ordinary database, but is this account's sealed one: 1.0
+            // dropped the setting from the list (issue #81). Retry cannot change that, and
+            // nothing is opened on the key alone. "Sign in again" confirms the account with
+            // its server, puts the setting back and opens the database sealed
+            // (``adopt(_:problem:)``). That is the complete sign-in, also when only the Access
+            // session ended. The credentials may still work: the account's status stays.
+            if unavailable.problem == .openFailed, launchExposure == .allowed,
+                manager.hasLostEncryption(account) == true
+            {
+                gate.markEncryptionUnconfirmed()
+            }
         }
     }
 

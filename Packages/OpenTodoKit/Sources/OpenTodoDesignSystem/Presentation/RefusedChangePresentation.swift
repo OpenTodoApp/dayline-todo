@@ -200,24 +200,50 @@ public struct PurgeNoticePresentation: Hashable, Sendable {
     }
 }
 
-/// The words of the one-time warning that shared projects were removed from this device
-/// because the account no longer has access to them after a server restore (issue #81).
-/// Always the same words: no project is named or counted. Pure, tested on Linux.
+/// The words of the one-time warning about shared projects after a server restore (issue #81):
+/// - they were removed from this device, because the account no longer has access to them;
+/// - they stay protected on this device, because nothing reliable says that projects the user
+///   owned and shared are still theirs. Dayline sends and deletes nothing in them, also after
+///   Dismiss. Signing out deletes this device's copy, so the words say that;
+/// - or both, with one paragraph for what stays and one for what was removed.
+///
+/// No project is named or counted, and no way back is promised. Pure, tested on Linux.
 public struct RestoreAccessNoticePresentation: Hashable, Sendable {
     /// "Shared projects were removed from this device."
     public var title: String
-    /// Why, and whom to ask.
-    public var detail: String
+    /// What happened to the projects and why, one paragraph for each of the two cases. What
+    /// stays on this device comes first.
+    public var details: [String]
     /// "Dismiss".
     public var dismissTitle: String
+    /// The banner's symbol. The words say the same, so VoiceOver leaves it out.
+    public var symbolName: String
+    /// ``details`` in one text.
+    public var detail: String { details.joined(separator: " ") }
     /// What VoiceOver reads: the title, then the detail.
     public var accessibilityLabel: String { title + " " + detail }
 
-    public init(locale: Locale = .current) {
+    /// - Parameters:
+    ///   - hasUnconfirmedOwnership: Projects the user owned and shared are held back on this device.
+    ///   - hasRemovedProjects: Projects were removed because access to them ended. A notice always
+    ///     has one of the two; without either, the words are those for removed projects.
+    public init(
+        hasUnconfirmedOwnership: Bool = false, hasRemovedProjects: Bool = true, locale: Locale = .current
+    ) {
         let text = Localizer(locale: locale)
-        title = text(.restoreAccessTitle)
-        detail = text(.restoreAccessDetail)
+        switch (hasUnconfirmedOwnership, hasRemovedProjects) {
+        case (false, _):
+            title = text(.restoreAccessTitle)
+            details = [text(.restoreAccessDetail)]
+        case (true, false):
+            title = text(.restoreOwnershipTitle)
+            details = [text(.restoreOwnershipDetail)]
+        case (true, true):
+            title = text(.restoreOwnershipAndAccessTitle)
+            details = [text(.restoreOwnershipDetail), text(.restoreOthersRemovedDetail)]
+        }
         dismissTitle = text(.dismiss)
+        symbolName = hasUnconfirmedOwnership ? "exclamationmark.shield" : "person.2.slash"
     }
 }
 

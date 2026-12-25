@@ -13,8 +13,8 @@ import AppKit
 /// What every Settings page reads: the account, the sync status and the Settings model.
 struct SettingsContext {
     let account: SignedInAccount?
-    /// Which credential needs a new sign-in, if any (the sign-in gate's reason).
-    let accountStatus: AccountStatus?
+    /// Why the account needs a new sign-in, if it does (the sign-in gate's reason).
+    let accountStatus: SignInAgainReason?
     let status: StatusModel
     let model: SettingsModel
     /// What the device keeps of the sign-in, for Copy Diagnostics (issue #387); `nil` on
@@ -113,7 +113,7 @@ private struct AccountSettings: View {
                 }
             }
             LabeledContent {
-                AccountStatusText.text(context.accountStatus ?? .active)
+                AccountStatusText.text(context.accountStatus)
             } label: {
                 Text("Status", tableName: "Settings")
             }

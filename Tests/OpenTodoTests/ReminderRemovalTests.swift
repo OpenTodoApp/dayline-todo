@@ -78,6 +78,38 @@ struct ReminderRemovalTests {
                 unless: { $0.isContentFree(of: owner) }) == [foreign.localIdentifier])
     }
 
+    /// What a server restore can take away (issue #81): every kind that names a task and its account,
+    /// read from what the system stores. Which of them go is decided for each account.
+    @Test func taskNotificationsAreReadFromWhatTheSystemStores() {
+        let mine = reminder("r", title: "Buy milk")
+        let foreign = reminder("r", title: "Buy milk", of: AccountID(rawValue: "account-b"))
+        let snooze = SnoozedReminderRequest(reminder: mine, fireAt: Self.fireAt)
+        let followUp = ReminderFollowUpRequest(
+            reason: .needsConnection, taskID: "t", title: "Buy milk", accountID: Self.owner)
+        let team = TeamNotificationRequest(
+            kind: .completed, taskID: "t", title: "Buy milk", accountID: Self.owner, at: Self.fireAt)
+        var place = LocationNotificationRequest(
+            reminderID: "r", taskID: "t", direction: .arrive, firedAt: Self.fireAt, title: "Buy milk",
+            placeName: "Shop")
+        place.accountID = Self.owner
+        let requests = [
+            stored(mine), stored(foreign), stored(snooze.identifier, snooze.userInfo),
+            stored(followUp.identifier, followUp.userInfo), stored(team.identifier, team.userInfo),
+            stored(place.identifier, place.userInfo),
+            // Nobody's: without an account, under another account's identifier, or not about a task.
+            stored(reminder("legacy", of: nil)), stored(foreign.identifier, mine.userInfo),
+            stored("opentodo.reminder.unreadable", [:]), stored("something.else", mine.userInfo),
+        ]
+        let found = UserNotificationReminderCenter.taskNotifications(among: requests)
+        #expect(
+            found.map(\.identifier) == [
+                mine.identifier, foreign.identifier, snooze.identifier, followUp.identifier, team.identifier,
+                place.identifier,
+            ])
+        #expect(found.allSatisfy { $0.taskID == "t" })
+        #expect(found.filter { $0.accountID != Self.owner }.map(\.identifier) == [foreign.identifier])
+    }
+
     @Test func anEarlierSnoozeKeepsItsContentAndTime() throws {
         let snooze = SnoozedReminderRequest(reminder: reminder("r", title: "Buy milk"), fireAt: Self.fireAt)
         let content = UserNotificationReminderCenter.content(of: snooze)

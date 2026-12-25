@@ -113,6 +113,10 @@ final class FakeServer: HTTPTransport {
         /// The `memberships` every sync answer carries (issue #159), or `nil` to leave the
         /// key out.
         var memberships: [JSONValue]?
+        /// `GET /api/v1/projects/{id}/members` and `/history` (issue #81): the raw answers by
+        /// project ID; a project without one is a 404.
+        var projectMembers: [String: String] = [:]
+        var projectHistory: [String: String] = [:]
         /// `GET /api/v1/me` (issue #159): the `user.id` it answers with; `nil` leaves the
         /// ID out.
         var meUserID: String? = "u-me"
@@ -262,6 +266,12 @@ final class FakeServer: HTTPTransport {
         case (.get, _) where segments.count == 5 && segments[0...2] == ["api", "v1", "tasks"]
             && segments[4] == "occurrences":
             return try occurrences(request, series: segments[3])
+        case (.get, _) where segments.count == 5 && segments[0...2] == ["api", "v1", "projects"]:
+            let answer = state.withLock { state in
+                segments[4] == "members" ? state.projectMembers[segments[3]] : state.projectHistory[segments[3]]
+            }
+            return answer.map { json(request, $0, status: 200) }
+                ?? json(request, #"{"error":{"code":"not_found","message":"m"}}"#, status: 404)
         default:
             return json(request, #"{"error":{"code":"not_found","message":"m"}}"#, status: 404)
         }

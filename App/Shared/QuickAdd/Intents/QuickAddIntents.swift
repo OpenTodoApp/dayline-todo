@@ -96,7 +96,9 @@ struct AddTaskIntent: AppIntent {
     /// Stores the task, or throws why it did not. With a project it goes to that project in the
     /// account that is open when the intent starts. With one picked in another account nothing
     /// is stored: the task never goes to the open account's Inbox, or to its project with the
-    /// same ID, instead (issue #60). Without a project see ``destination(of:for:through:ask:)``.
+    /// same ID, instead (issue #60). Nor does it go to a project that another owner has under the
+    /// same ID since a server restore (issue #81, ``IntentTarget/create(_:)``). Without a project see
+    /// ``destination(of:for:through:ask:)``.
     ///
     /// - Parameter ask: Asks on screen which Inbox is meant. Without it that is refused.
     @MainActor
@@ -163,7 +165,8 @@ struct AddTaskIntent: AppIntent {
         guard draft.canSave else { throw AddTaskIntentError.emptyTitle }
         let withholdsContent = bridge.withholdsContent(of: target)
         do {
-            try await target.repository.create(draft)
+            // Refuses a project that another owner has since a server restore (issue #81).
+            try await target.create(draft)
         } catch {
             throw AddTaskIntentError.notSaved
         }

@@ -18,6 +18,16 @@ import OpenTodoPersistence
 /// the ops in the outbox with their IDs; the next run resends them and the server counts
 /// them as duplicates, and pulls again from the stored cursor, which is idempotent.
 ///
+/// **An overtaken answer.** An answer says what follows the place in the log its request asked from:
+/// the server's generation, the cursor and the acknowledged catch-up page. A second engine on the
+/// same store can move that place while the request is out, for example back to the start after a
+/// restore. Stored then, the answer would skip pages, end a catch-up that goes on, or bring back
+/// what a newer answer removed. So it counts as lost: nothing of it is stored, the sent ops keep
+/// their IDs, and the run asks again from where the store is, as at its start. The list of shared
+/// projects changes without the log. So an answer counts as lost, too, when another one was stored since
+/// its request was planned and the two lists differ: an older list would delete a project that was
+/// shared meanwhile, and no pull brings that back.
+///
 /// **Runs** never overlap. ``sync(manual:)`` joins a run that has not started yet, or
 /// queues one after the current run, so a run always starts after the call.
 /// ``trigger(_:)`` decides when to run: at once, debounced after a local change, or
@@ -100,6 +110,18 @@ import OpenTodoPersistence
 /// and the next launch read the version again; once the server is updated the queued ops
 /// are sent with their IDs.
 ///
+/// **Shared projects after a restore** (issue #81, docs/shared-project-restore-warning.md). A
+/// restored server puts an item it does not know into the account of whoever sends it first.
+/// While the account has shared projects, or has some withheld since a restore, the first request
+/// of a run therefore carries no changes: its answer names the server's generation. (An account
+/// that encrypts checks its access before every upload anyway.) If that answer takes something
+/// away while changes wait, it is not stored: the next request carries the changes and brings the
+/// same answer with their outcome. Before the first request, and
+/// again after a restore, the engine asks whether withheld projects are proven to be the account's
+/// own; at the end of a run it reads what such a proof needs later, once for each project. Both
+/// count only when the next answer names the same generation, and a proof only once the pull that
+/// follows is complete: a page of it can still say that the project was deleted.
+///
 /// **What the app must call:** ``trigger(_:)`` with `.launch` once the repository is
 /// open, `.foreground` when a scene becomes active, `.networkAvailable` when the network
 /// path becomes satisfied, `.pushHint(cursor:)` for a live-channel or push wake-up, and
@@ -110,6 +132,8 @@ public actor SyncEngine {
     private let transport: any SyncTransport
     /// Reads the server's version before writes go out (issue #31); `nil` never reads it.
     private let versionCheck: (any ServerVersionCheck)?
+    /// Asks about the account's own shared projects (issue #81); `nil` never does.
+    private let ownership: OwnershipCheck?
     private let clock: SyncEngineClock
     private let configuration: SyncEngineConfiguration
     private let broadcast = ActivityBroadcast()
@@ -183,10 +207,14 @@ public actor SyncEngine {
     /// - Parameter versionCheck: reads the server's version before the first exchange after a
     ///   reconnect or a changed server ("The server's version"); the app passes the same
     ///   client as `transport`. `nil` never reads it (tests, previews).
+    /// - Parameter ownership: proves after a server restore that a project the account had shared is
+    ///   still its own ("Shared projects after a restore"); the same client again. Without it, and
+    ///   for an account that encrypts, such a project stays withheld.
     public init(
         store: any LocalStore,
         transport: any SyncTransport,
         versionCheck: (any ServerVersionCheck)? = nil,
+        ownership: (any ProjectOwnershipSource)? = nil,
         clock: SyncEngineClock = .system,
         configuration: SyncEngineConfiguration = SyncEngineConfiguration(),
         afterPull: (@Sendable (SyncRunReport) async -> Void)? = nil
@@ -194,6 +222,7 @@ public actor SyncEngine {
         self.store = store
         self.transport = transport
         self.versionCheck = versionCheck
+        self.ownership = ownership.map { OwnershipCheck(store: store, source: $0) }
         self.clock = clock
         self.configuration = configuration
         self.afterPull = afterPull
@@ -318,9 +347,20 @@ public actor SyncEngine {
     /// reset the allowance and bypass Retry-After). A depleted allowance is not offline.
     /// The action owns the follow-up runs (``syncFollowingContinuations(manual:)``): the end
     /// of a background task elsewhere does not cut them off.
+    ///
+    /// The client never repeats a request with changes (issue #81). So when one got no answer, one
+    /// more run follows after the usual backoff, and that run checks the server again first.
     @discardableResult
     package func syncForOccurrence() async throws -> SyncRunReport.Outcome {
-        let outcome = await syncFollowingContinuations().outcome
+        var report = await syncFollowingContinuations()
+        if report.opsSent > 0, case let .stopped(error) = report.outcome, Self.lostContact(error),
+            let delay = configuration.retry.delay(
+                after: error, attempt: 1, safeToRetry: true, jitter: configuration.jitter())
+        {
+            try await clock.sleep(delay)
+            report = await syncFollowingContinuations()
+        }
+        let outcome = report.outcome
         try Task.checkCancellation()
         if outcome == .yielded { throw currentActivity.lastError ?? AppError.timeout() }
         return outcome
@@ -901,17 +941,29 @@ public actor SyncEngine {
         var byteLimit = configuration.bytesPerRequest
         var pullOnly = false
         var refreshed = false
+        // An answer of this run named the server's generation.
+        var hasAnswer = false
         #if canImport(CryptoKit)
         let encrypted = transport as? any MembershipAwareTransport
         let session = await encrypted?.sessionID
         var observation: MembershipObservation?
+        let checksAccess = encrypted != nil
+        let isSubmitted = encrypted is any SubmissionCheckingTransport
+        #else
+        let checksAccess = false
+        let isSubmitted = false
         #endif
+        // Issue #81, "Shared projects after a restore".
+        var asksOwnership = true
+        var proven: ProvenProjects?
+        var readsAnchors = true
+        var anchors: ProjectAnchors?
         var restampRounds = 0
         // Held ops are released once per run, so a block that is still there stops it.
         var mayRelease = releaseNotBefore.map { clock.monotonicNow() >= $0 } ?? true
         var released = false
         var progress = RunProgress()
-        for _ in 0..<configuration.maximumExchangesPerRun {
+        for exchange in 1...configuration.maximumExchangesPerRun {
             if Task.isCancelled {
                 report.outcome = .cancelled
                 return (report, nil)
@@ -929,6 +981,21 @@ public actor SyncEngine {
                 report.outcome = stop
                 return (report, nil)
             }
+            if asksOwnership, let ownership {
+                asksOwnership = false
+                do {
+                    proven = try await ownership.proven()
+                } catch is CancellationError {
+                    report.outcome = .cancelled
+                    return (report, nil)
+                } catch let error as AppError {
+                    report.outcome = .stopped(error)
+                    return (report, nil)
+                } catch {
+                    report.outcome = .localStoreFailure
+                    return (report, nil)
+                }
+            }
             let plan: ExchangePlan
             do {
                 let limit = opLimit
@@ -936,11 +1003,11 @@ public actor SyncEngine {
                 let zone = configuration.timeZone()
                 let now = clock.now()
                 let refreshing = pullOnly
-                let pulled = report.exchanges > 0
+                let pulled = hasAnswer
                 plan = try await commit { tx in
                     try ExchangePlan.prepare(
                         in: tx, opLimit: limit, byteLimit: bytes, timeZone: zone, now: now, pullOnly: refreshing,
-                        pulled: pulled)
+                        pulled: pulled, isFirst: !pulled && !checksAccess, isSubmitted: isSubmitted)
                 }
             } catch {
                 report.outcome = .localStoreFailure
@@ -962,11 +1029,17 @@ public actor SyncEngine {
             let response: SyncResponse
             do {
                 #if canImport(CryptoKit)
-                let submission = SyncSubmission(guardedDeletion: plan.guardedDeletion) { [store, clock] in
+                let record: @Sendable () async throws -> Void = { [store, clock] in
                     try await store.write { tx in
-                        try GuardedDeletions.submit(plan.sent, at: clock.now(), in: tx)
+                        if plan.guardedDeletion {
+                            try GuardedDeletions.submit(plan.sent, at: clock.now(), in: tx)
+                        }
+                        if plan.hasUnsentMoves { try UnsentMoves.submit(plan.sent, in: tx) }
                     }
                 }
+                let submission = SyncSubmission(
+                    guardedDeletion: plan.guardedDeletion,
+                    check: plan.guardedDeletion || plan.hasUnsentMoves ? record : nil)
                 if !plan.sent.isEmpty, let live = encrypted as? any SubmissionCheckingTransport, let session {
                     do {
                         response = try await live.exchange(
@@ -996,8 +1069,9 @@ public actor SyncEngine {
                 #else
                 response = try await transport.exchange(plan.request)
                 #endif
-            } catch SyncPreflightError.supersededOversizedText {
-                // A newer edit replaced text that could never fit after encryption.
+            } catch SyncPreflightError.supersededOversizedText, SyncPreflightError.withdrawn {
+                // A newer edit replaced text that could never fit after encryption, or the user
+                // discarded a move in another session (issue #81).
                 // Nothing was submitted. Replan against the remaining outbox.
                 recordUnposted(plan.sent)
                 report.opsSent -= plan.sent.count
@@ -1116,6 +1190,7 @@ public actor SyncEngine {
                 return (report, nil)
             }
             report.exchanges += 1
+            hasAnswer = true
             guard plan.accountsForBatch(response) else {
                 report.outcome = .stopped(.contract())
                 return (report, nil)
@@ -1134,14 +1209,23 @@ public actor SyncEngine {
                 }
                 #endif
                 let release = mayRelease
+                let (proof, evidence) = (proven, anchors)
                 let mayRestore = progress.restores < Self.maximumRestoresPerRun
+                if plan.isProbe, exchange < configuration.maximumExchangesPerRun {
+                    let isRepeated = try await commit { tx in
+                        try !Self.namesNewGeneration(response, in: tx) && ExchangeApplier.takesAway(response, in: tx)
+                    }
+                    if isRepeated { continue }
+                }
                 // The answer is in: it is stored whole even when the run is abandoned now.
-                let applied: (ExchangeResult, Int)? = try await commit { tx in
+                let applied: AppliedAnswer = try await commit { tx in
+                    if let reason = try plan.overtaken(by: response, in: tx) { return .overtaken(reason) }
                     // A second restore within one run is two servers answering in turn, not a
                     // backup: re-emitting every register again would only send it all twice.
                     // Not applied, as if the answer had been lost; the sent ops stay queued.
-                    if !mayRestore, try Self.namesNewGeneration(response, in: tx) { return nil }
-                    let result = try ExchangeApplier.apply(response, sent: sent, receivedAt: receivedAt, in: tx)
+                    if !mayRestore, try Self.namesNewGeneration(response, in: tx) { return .repeatedRestore }
+                    let result = try ExchangeApplier.apply(
+                        response, sent: sent, receivedAt: receivedAt, proven: proof, anchors: evidence, in: tx)
                     #if canImport(CryptoKit)
                     if let encrypted {
                         try SharedIntentLedger.reconcile(
@@ -1151,14 +1235,30 @@ public actor SyncEngine {
                     #endif
                     // The server answered: what blocked the held ops is gone.
                     let released = release && result.temporary == nil ? try HeldOps.release(in: tx) : 0
-                    return (result, released)
+                    return .stored(result, released: released)
                 }
-                guard let applied else {
+                switch applied {
+                case let .stored(stored, released):
+                    (result, releasedNow) = (stored, released)
+                case let .overtaken(reason):
+                    // What this run knows of the server can be older than the store by now.
+                    hasAnswer = false
+                    refreshed = false
+                    progress.startOver(reason)
+                    #if canImport(CryptoKit)
+                    observation = nil
+                    #endif
+                    continue
+                case .repeatedRestore:
                     report.outcome = .stalled
                     return (report, nil)
                 }
-                (result, releasedNow) = applied
                 answersStored += 1
+                anchors = nil
+                // A proof waits for the last page.
+                if !result.hasMore || result.regenerated || result.settledOwnership { proven = nil }
+                if result.regenerated || result.withheld { asksOwnership = true }
+                if result.regenerated { readsAnchors = true }
                 #if canImport(CryptoKit)
                 observation = result.regenerated || result.hasMore ? nil : membership
                 #endif
@@ -1215,6 +1315,15 @@ public actor SyncEngine {
                 // Ops that wait behind a held op are not sent, so they do not keep the run going.
                 let more = try await commit { tx in try ExchangePlan.hasOpsToSend(in: tx) }
                 if !more {
+                    // Not with the last request: the answer after a read confirms it.
+                    if exchange < configuration.maximumExchangesPerRun, let ownership {
+                        if asksOwnership { continue }
+                        if readsAnchors {
+                            readsAnchors = false
+                            anchors = try await ownership.missingAnchors()
+                            if anchors != nil { continue }
+                        }
+                    }
                     if released {
                         blockedReleases = 0
                         releaseNotBefore = nil
@@ -1346,6 +1455,16 @@ private struct QueuedRun {
     var continuation: Bool
 }
 
+/// What became of one answer (``SyncEngine``).
+private enum AppliedAnswer: Sendable {
+    /// Stored, and this many held ops were released with it.
+    case stored(ExchangeResult, released: Int)
+    /// Not stored: another run stored an answer first ("An overtaken answer").
+    case overtaken(ExchangePlan.Overtaken)
+    /// Not stored: a further new generation in the same run.
+    case repeatedRestore
+}
+
 /// Whether the exchanges of one run move it forward (``SyncEngine``, "How a run ends").
 private struct RunProgress {
     /// Exchanges in a row that moved nothing forward.
@@ -1356,9 +1475,22 @@ private struct RunProgress {
     private var catchUpPages: Set<Int64> = []
     /// The ops the exchange before settled: settling them again is no news.
     private var settledBefore: Set<OpID> = []
+    /// Answers dropped because of their list of shared projects.
+    private var relisted = 0
 
     /// `true` once two exchanges in a row moved nothing forward.
     var isStalled: Bool { idleExchanges >= 2 }
+
+    /// The answer was overtaken. That says nothing about the server's pages, and takes another run's
+    /// write each time. While the store moves on that cannot go on for ever. But two runs could overtake
+    /// each other without end if the server named another list each time and nothing else.
+    mutating func startOver(_ reason: ExchangePlan.Overtaken) {
+        if reason == .relisted {
+            relisted += 1
+            guard relisted <= 3 else { return }
+        }
+        idleExchanges = 0
+    }
 
     /// Takes in one applied exchange.
     mutating func record(
@@ -1374,7 +1506,7 @@ private struct RunProgress {
         if result.regenerated { restores += 1 }
         let advanced =
             cursorAdvanced || newCatchUpPage || newlySettled || result.restamped > 0 || released > 0
-            || result.regenerated
+            || result.regenerated || result.settledOwnership
         idleExchanges = advanced ? 0 : idleExchanges + 1
     }
 }

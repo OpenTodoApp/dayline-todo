@@ -306,7 +306,7 @@ extension SharedContainer {
             guard case let .found(choices) = shareChoices(), choices.contains(target),
                 readState()?.withheldAccount?.id != target.accountID
             else { throw SharedContainerError.shareTargetUnavailable }
-            try write(data, to: queueFile(command.id))
+            try write(data, to: file(of: command))
         }
     }
 }

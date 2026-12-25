@@ -6,6 +6,9 @@ import OpenTodoModel
 /// what the server adds when it answers in time. ``QuickAddModel`` shows the first step
 /// while the second is on its way, so recognition never waits for the network.
 public protocol QuickAddStagedParsing: QuickAddDeviceReading {
+    /// Whether ``refined(_:preview:)`` asks the server now. `false` while the user has recognition on this device
+    /// only.
+    var asksServer: Bool { get }
     /// What is recognised once the server was asked: its answer, with `preview` for the
     /// words it did not read. `preview` itself when the server is not asked.
     /// - Throws: When the server did not answer (offline, refused, too slow); `preview` then stands.
@@ -38,6 +41,8 @@ public struct LocalFirstQuickAddParser: QuickAddStagedParsing {
         self.timeout = timeout
         self.mode = mode
     }
+
+    public var asksServer: Bool { mode() == .automatic }
 
     public func preview(_ line: String) async -> QuickAddParseResult? {
         try? await local.parse(line)

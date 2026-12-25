@@ -112,6 +112,18 @@ extension UndoAction {
         }
     }
 
+    /// Whether its text can name a task, project, section or label. `false` only for the changes
+    /// that one step can make to several tasks and that name none of them.
+    var namesItem: Bool {
+        switch self {
+        case .completedTasks, .reopenedTasks, .deletedTasks, .moved(projectName: nil), .reordered, .scheduled,
+            .dueChanged, .deadlineChanged, .timeChanged, .durationChanged, .priorityChanged, .labelsChanged,
+            .assigneeChanged:
+            false
+        default: true
+        }
+    }
+
     /// One task completed from a list, a row action or the detail: such steps made in
     /// quick succession are offered as one (``UndoCoordinator``, "Completions in a row").
     var isSingleCompletion: Bool {
@@ -283,12 +295,27 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
     /// Retry can't help (``reason`` is then the first retryable one's, so Retry is offered
     /// for the rest).
     public let changeCount: Int
+    /// What a server restore had kept aside when the change was made (issue #81). Retry must not
+    /// write it into another owner's project that has the same ID since. The default is older than
+    /// every restore.
+    private(set) var mark = RestoreMark()
+    /// The open task the change was made on, when it was made in its detail (issue #81). ``mark`` is
+    /// then this one's.
+    private(set) var opened: OpenedTask?
 
     public init(id: UUID = UUID(), reason: Reason, operation: Operation, changeCount: Int = 1) {
         self.id = id
         self.reason = reason
         self.operation = operation
         self.changeCount = changeCount
+    }
+
+    /// Made at `mark`, or on the screen that has `opened` open.
+    func made(at mark: RestoreMark, on opened: OpenedTask?) -> WriteFailure {
+        var failure = self
+        failure.mark = opened?.mark ?? mark
+        failure.opened = opened
+        return failure
     }
 
     /// The commands Retry sends again, as far as they are known: not those of
@@ -302,6 +329,35 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
         case let .subtrees(_, units, _): units.flatMap { $0 }
         case .occurrence, .undo, .redo: []
         }
+    }
+
+    /// The tasks and projects that Retry would write to. None for an undo or a redo: the
+    /// repository decides about those (``Repository/undosOutOfReach(among:)``).
+    var targets: (tasks: Set<TaskID>, projects: Set<ProjectID>) {
+        var tasks: Set<TaskID> = []
+        var projects: Set<ProjectID> = []
+        func add(_ place: TaskPlacement) {
+            if let project = place.projectID { projects.insert(project) }
+            if let parent = place.parentID { tasks.insert(parent) }
+        }
+        for command in commands {
+            tasks.insert(command.taskID)
+            switch command {
+            case let .create(_, task): add(task.placement)
+            case let .move(_, _, _, to): add(to)
+            default: break
+            }
+        }
+        switch operation {
+        case let .occurrence(action, _): tasks.insert(action.seriesID)
+        case let .subtrees(changes, _, _):
+            for change in changes {
+                tasks.insert(change.task.id)
+                if case let .move(_, project?) = change { projects.insert(project) }
+            }
+        case .perform, .performBatch, .performAll, .undo, .redo: break
+        }
+        return (tasks, projects)
     }
 
     /// `true` when a change kept for Retry completes one of `tasks` that repeats: such a
@@ -400,6 +456,17 @@ public struct WriteFailure: Identifiable, Hashable, Sendable {
 /// past these checks; every completion and skip names the occurrence the screen showed
 /// (``Command/occurrence``, `OccurrenceAction.date`), and the repository drops the second one
 /// (``CommandError/occurrenceMoved(_:)``, C-3b). That drop keeps no failure either.
+///
+/// **After a server restore** (issue #81), or when an access ended, steps can be about tasks and
+/// projects that this account must not show any more. ``followReach()`` withdraws them, whether
+/// Undo or Redo is on offer, and drops a failed write about them. The repository refuses to undo
+/// them anyway; this takes away their names. All other steps stay.
+///
+/// A change made on a screen that has a task open names that task (``OpenedTask``), because another
+/// one can have its ID when the change is written. Then nothing is written, and as after such a Retry
+/// no failure is kept: its text would name what is on screen no more. The same goes for a move into a
+/// project that another owner has since the window showed it (``moving(to:heard:_:)``) or since the
+/// user chose it (``asChosenNow(_:)``).
 @Observable
 @MainActor
 public final class UndoCoordinator {
@@ -410,6 +477,11 @@ public final class UndoCoordinator {
     public private(set) var latestUndo: UndoToast?
     /// The most recent write that failed, for an error banner with Retry.
     public private(set) var failure: WriteFailure?
+    /// The failed write that Retry is trying now, or the latest one that went because a restore
+    /// keeps aside what it is about. That one is never offered again. The detail still counts the
+    /// text of a subtask in it as unsaved until it heard of the restore (``TaskDetailModel``):
+    /// ``failure`` was the only one to hold it.
+    @ObservationIgnored private(set) var withdrawnFailure: WriteFailure?
     /// Increases each time a task is completed from a list, to trigger the completion
     /// haptic there (the row itself leaves the list, so it can't play it).
     public private(set) var completionFeedbackCount = 0
@@ -420,9 +492,10 @@ public final class UndoCoordinator {
     /// it did. The Mac registers each one with the window's `UndoManager`, so Edit ›
     /// Undo names the action. Not called for undo and redo themselves.
     @ObservationIgnored public var onPerform: (@MainActor (UndoToast) -> Void)?
-    /// Called with the ID of a step that was withdrawn (``withdrawUndo(where:)``), so that
-    /// whoever keeps its own undo stack takes the step off it too: Edit › Undo, ⌘Z and
-    /// Shake to Undo must not offer what the visible Undo no longer does.
+    /// Called with the ID of a step that was withdrawn (``withdrawUndo(where:)``,
+    /// ``followReach()``), so that whoever keeps its own undo stack takes the step off it too:
+    /// Edit › Undo, ⌘Z and Shake to Undo must not offer what the visible Undo no longer does.
+    /// It is the ID ``onPerform`` had, also when the step was undone and Redo is on offer.
     @ObservationIgnored public var onWithdraw: (@MainActor (CommandID) -> Void)?
     /// Emitted once after a successful reversal, including a group or a retry.
     @ObservationIgnored public var onRevert: (@MainActor (UndoAction, _ isRedo: Bool) -> Void)?
@@ -442,10 +515,9 @@ public final class UndoCoordinator {
     /// command's ID): the commands of a ``perform(_:action:)`` with several commands, or
     /// the inverse commands that undoing such a step stored.
     @ObservationIgnored private var groups: [CommandID: [CommandID]] = [:]
-    /// The steps offered and not undone since, oldest first, at most `offeredLimit`:
-    /// what ``withdrawUndo(where:)`` looks through.
-    @ObservationIgnored private var offered: [UndoToast] = []
-    private static let offeredLimit = 100
+    /// Every step the shell's undo stack can still hold, for undo or for redo, oldest first. It
+    /// has no limit, like that stack: a name must be found in it however old it is.
+    @ObservationIgnored private var steps: [Step] = []
     /// The completions in a row that are offered as one step so far.
     @ObservationIgnored private var completionRun: CompletionRun?
     /// The occurrence a completion being stored completes, by the ID of its first command,
@@ -454,12 +526,36 @@ public final class UndoCoordinator {
     /// The tasks whose completion, reopening or skip is being stored (``exclusively(_:_:)``,
     /// "A double tap" in the type's notes).
     @ObservationIgnored private var changingCompletion: Set<TaskID> = []
+    /// What ``followReach()`` last heard of a server restore, for a change that fails
+    /// (``WriteFailure/mark``). Until then a change is older than every restore.
+    @ObservationIgnored private(set) var restoreMark = RestoreMark()
+    /// What ``asChosenNow(_:)`` and ``moving(to:heard:_:)`` run.
+    @TaskLocal private static var choice: Choice?
+    /// The projects the window offers for a move. A choice among them is from the time they were read.
+    @ObservationIgnored weak var projects: ProjectsModel?
     @ObservationIgnored private let coalescingWindow: Duration
 
     /// How soon after a completion the next one still joins its undo step (issue #410):
     /// long enough for ticking off a few rows one after the other, each of which stays
     /// in its list for a moment first.
     public static let completionCoalescingWindow: Duration = .seconds(4)
+
+    /// A place that the user chose for a task.
+    private struct Choice {
+        /// When the user chose it.
+        var mark: RestoreMark
+        /// The project the user meant is out of the account, and the window lists none with its ID. The
+        /// next one that has the ID can be another owner's.
+        var isGone = false
+    }
+
+    private struct Step {
+        /// The step's ID in ``onPerform``.
+        let id: CommandID
+        let action: UndoAction
+        /// What the next undo or redo of it reverts: `id`, then each inverse command.
+        var current: CommandID
+    }
 
     private struct CompletionRun {
         /// The step's ID: the first completion's.
@@ -496,33 +592,72 @@ public final class UndoCoordinator {
         self.sleep = sleep
     }
 
+    /// Runs `change` as one that the user chose now. A drop and a move of several tasks read the store
+    /// before they write, and ``followReach()`` can hear meanwhile that the chosen project has another
+    /// owner since a restore (issue #81). Inside another one, the choice stays the outer one's.
+    public func asChosenNow<R: Sendable>(_ change: () async -> R) async -> R {
+        await Self.$choice.withValue(projectChoice) { await change() }
+    }
+
+    /// Runs `move` as one into `target`, chosen now from what a menu, a sheet or the sidebar shows. Not run
+    /// when the window has heard since it showed `target` that another owner has it: the user meant the
+    /// earlier one. While no project has the ID, nothing is written and the user is told, as when the
+    /// write finds it gone. Whether another owner gets it until the write, the repository decides
+    /// (``Repository/perform(_:chosenAt:)``).
+    /// - Parameter heard: What else the screen knows of a restore. It can be more than the projects say.
+    /// - Returns: `nil` when `move` was not run. No failure is kept then.
+    func moving<R: Sendable>(
+        to target: ShownProject?, heard: RestoreMark? = nil, _ move: () async -> R
+    ) async -> R? {
+        var choice = projectChoice
+        if let target, target.isReplaced(at: choice.mark) || heard.map(target.isReplaced(at:)) == true {
+            guard projects?.project(target.id) == nil else { return nil }
+            choice.isGone = true
+        }
+        return await Self.$choice.withValue(choice) { await move() }
+    }
+
+    /// Of a project chosen now. The list of projects and ``followReach()`` hear of a restore in no fixed
+    /// order, so the mark is that of the list the user chose from.
+    private var projectChoice: Choice { Self.choice ?? Choice(mark: projects?.mark ?? restoreMark) }
+
+    /// Of a change that starts now.
+    private var choiceMark: RestoreMark { Self.choice?.mark ?? restoreMark }
+
     /// Performs `command` and offers to undo it. A completion the repository drops keeps
     /// no failure ("A double tap" in the type's notes).
+    /// - Parameter opened: The task the screen had open when the user acted.
     /// - Returns: `true` when the command was stored.
     @discardableResult
     public func perform(
         _ command: Command,
         action: UndoAction,
-        playsCompletionFeedback: Bool = false
+        playsCompletionFeedback: Bool = false,
+        on opened: OpenedTask? = nil
     ) async -> Bool {
-        await performOne(command, action: action, playsCompletionFeedback: playsCompletionFeedback) == .stored
+        await performOne(command, action: action, playsCompletionFeedback: playsCompletionFeedback, on: opened)
+            == .stored
     }
 
-    /// What became of one command (``performOne(_:action:playsCompletionFeedback:)``).
-    private enum OneOutcome {
+    /// What became of one command (``performOne(_:action:playsCompletionFeedback:writer:on:)``).
+    enum OneOutcome {
         case stored
         /// A failed write, a cancelled call or a declined sharing prompt.
         case failed
         /// Dropped by the repository, without a failure (``CommandError/occurrenceMoved(_:)``).
         case dropped
+        /// The same, because of a restore (``KeptAway``).
+        case keptAway
     }
 
-    private func performOne(
-        _ command: Command, action: UndoAction, playsCompletionFeedback: Bool, writer: Writer? = nil
+    func performOne(
+        _ command: Command, action: UndoAction, playsCompletionFeedback: Bool = false, writer: Writer? = nil,
+        since mark: RestoreMark? = nil, on opened: OpenedTask? = nil
     ) async -> OneOutcome {
+        let mark = mark ?? choiceMark
         let before = feedback.snapshot([command])
         do {
-            let id = try await store(command, with: writer)
+            let id = try await store(command, with: writer, chosenAt: mark, on: opened)
             clearFailure(ifPerformed: command)
             if playsCompletionFeedback { completionFeedbackCount += 1 }
             feedback.stored(action, [command], before: before)
@@ -533,8 +668,13 @@ public final class UndoCoordinator {
         } catch CommandError.occurrenceMoved {
             occurrences[command.id] = nil
             return .dropped
+        } catch is KeptAway {
+            occurrences[command.id] = nil
+            return .keptAway
         } catch {
-            failure = WriteFailure(reason: Self.reason(for: error), operation: .perform(command, action))
+            fail(
+                WriteFailure(reason: Self.reason(for: error), operation: .perform(command, action)), since: mark,
+                on: opened)
             return .failed
         }
     }
@@ -542,20 +682,63 @@ public final class UndoCoordinator {
     /// Stores `command`. One that reopens a task is decided again first, from the role and
     /// the archive state stored now (``ReopenDecision/check(_:in:)``): the row, the menu or
     /// the Retry it comes from may be older. This covers one task, a bulk action and Retry.
-    private func store(_ command: Command) async throws -> CommandID {
+    /// - Parameters:
+    ///   - mark: For Retry, of the failed change: the repository decides in the write itself what
+    ///     ``isOutOfReach(_:)`` asked before, as a sync can apply a restore in between.
+    ///   - opened: For Retry of a change made on an open task.
+    private func store(
+        _ command: Command, againSince mark: RestoreMark? = nil, madeOn opened: OpenedTask? = nil
+    ) async throws -> CommandID {
         if command.kind == .uncomplete {
             try await ReopenDecision.check(command.taskID, in: repository)
         }
-        return try await repository.perform(command)
+        guard let mark else { return try await repository.perform(command) }
+        guard let id = try await repository.performUnlessKeptAway(command, since: mark, on: opened) else {
+            throw KeptAway()
+        }
+        return id
     }
 
-    /// Stores a command in place of ``store(_:)``: for new tasks whose place is checked together
-    /// with the write (``performCreates(_:writing:action:)``).
+    /// Stores `command`, made on the screen that has `opened` open.
+    private func store(_ command: Command, on opened: OpenedTask) async throws -> CommandID {
+        if command.kind == .uncomplete {
+            do {
+                try await ReopenDecision.check(command.taskID, in: repository)
+            } catch {
+                // It was decided from the task that has the ID now.
+                guard try await repository.openedTask(opened.id).withheldKeys == opened.withheldKeys else {
+                    throw KeptAway()
+                }
+                throw error
+            }
+        }
+        guard let id = try await repository.perform(command, on: opened) else { throw KeptAway() }
+        return id
+    }
+
+    /// Offers Retry of a change made at `mark`, or on the screen that had `opened` open.
+    private func fail(_ failure: WriteFailure, since mark: RestoreMark, on opened: OpenedTask? = nil) {
+        self.failure = failure.made(at: mark, on: opened)
+    }
+
+    /// A restore keeps aside what a change is about that is tried again, or that was made on an open
+    /// task, or another owner has the project chosen for a move. Nothing of it was written.
+    private struct KeptAway: Error {}
+
+    /// Stores a command in place of ``store(_:againSince:)``: for new tasks whose place is checked
+    /// together with the write (``performCreates(_:writing:action:)``), and for Retry.
     typealias Writer = @MainActor (Command) async throws -> CommandID
 
-    private func store(_ command: Command, with writer: Writer?) async throws -> CommandID {
-        guard let writer else { return try await store(command) }
-        return try await writer(command)
+    private func store(
+        _ command: Command, with writer: Writer?, chosenAt mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID {
+        // The repository's error for it.
+        if command.kind == .move, Self.choice?.isGone == true { throw StructureError.cannotMoveTask }
+        if let writer { return try await writer(command) }
+        if let opened { return try await store(command, on: opened) }
+        guard command.kind == .move else { return try await store(command) }
+        guard let id = try await repository.perform(command, chosenAt: mark) else { throw KeptAway() }
+        return id
     }
 
     /// Performs several commands as one undo step (one toast, one Edit › Undo entry),
@@ -639,6 +822,8 @@ public final class UndoCoordinator {
         /// stored no longer stood on the occurrence the screen showed
         /// (``CommandError/occurrenceMoved(_:)``, "A double tap" in the type's notes).
         var dropped = 0
+        /// A restore keeps aside what the units are about: they count as dropped or not tried.
+        var isKeptAway = false
 
         var storedAll: Bool { failed == 0 && notTried == 0 && dropped == 0 }
     }
@@ -648,13 +833,17 @@ public final class UndoCoordinator {
     ///   units it holds: called once for the stored step and once for what is kept for
     ///   Retry, so "Completed 3 tasks" counts the tasks that were completed, and Retry's
     ///   step the ones it completes.
+    /// - Parameter opened: The task the screen had open when the user acted.
     func performUnits(
         _ units: [[Command]],
         playsCompletionFeedback: Bool = false,
         retryAs: RetryShape = .units,
+        on opened: OpenedTask? = nil,
         action: ([Int]) -> UndoAction
     ) async -> UnitsOutcome {
-        await performUnits(units, unread: [], reason: nil, playsCompletionFeedback, retryAs, nil, action)
+        await performUnits(
+            units, unread: [], reason: nil, playsCompletionFeedback, retryAs, nil, since: choiceMark, on: opened,
+            action)
     }
 
     /// Creates tasks as one undo step, each stored by `writer` (Ramble, issue #11): it checks
@@ -664,7 +853,8 @@ public final class UndoCoordinator {
     func performCreates(
         _ commands: [Command], writing writer: @escaping Writer, action: ([Int]) -> UndoAction
     ) async -> UnitsOutcome {
-        await performUnits(commands.map { [$0] }, unread: [], reason: nil, false, .units, writer, action)
+        await performUnits(
+            commands.map { [$0] }, unread: [], reason: nil, false, .units, writer, since: restoreMark, on: nil, action)
     }
 
     /// ``performUnits(_:playsCompletionFeedback:retryAs:action:)`` for the units of `plan`.
@@ -674,11 +864,14 @@ public final class UndoCoordinator {
         _ plan: SubtreePlan,
         playsCompletionFeedback: Bool = false,
         retryAs: RetryShape = .units,
+        writing writer: Writer? = nil,
+        since mark: RestoreMark? = nil,
+        on opened: OpenedTask? = nil,
         action: ([Int]) -> UndoAction
     ) async -> UnitsOutcome {
         await performUnits(
             plan.units.map(\.commands), unread: plan.unread, reason: plan.unreadReason, playsCompletionFeedback,
-            retryAs, nil, action)
+            retryAs, writer, since: mark ?? choiceMark, on: opened, action)
     }
 
     private func performUnits(
@@ -688,6 +881,8 @@ public final class UndoCoordinator {
         _ playsCompletionFeedback: Bool,
         _ retryAs: RetryShape,
         _ writer: Writer?,
+        since mark: RestoreMark,
+        on opened: OpenedTask?,
         _ action: ([Int]) -> UndoAction
     ) async -> UnitsOutcome {
         var outcome = UnitsOutcome(failed: unread.count)
@@ -695,11 +890,14 @@ public final class UndoCoordinator {
         if unread.isEmpty, all.count == 1, all[0].element.count == 1 {
             switch await performOne(
                 all[0].element[0], action: action([all[0].offset]), playsCompletionFeedback: playsCompletionFeedback,
-                writer: writer)
+                writer: writer, since: mark, on: opened)
             {
             case .stored: outcome.stored = 1
             case .failed: outcome.failed = 1
             case .dropped: outcome.dropped = 1
+            case .keptAway:
+                outcome.dropped = 1
+                outcome.isKeptAway = true
             }
             return outcome
         }
@@ -713,12 +911,19 @@ public final class UndoCoordinator {
             var unitDropped = false
             for (index, command) in unit.enumerated() {
                 do {
-                    stored.append(try await store(command, with: writer))
+                    stored.append(try await store(command, with: writer, chosenAt: mark, on: opened))
                     successful.append(command)
                     if storedUnits.last != unitIndex { storedUnits.append(unitIndex) }
                     clearFailure(ifPerformed: command)
                 } catch is CancellationError, SharedDisclosureError.declined {
                     outcome.notTried = all.count - position
+                    break units
+                } catch is KeptAway {
+                    // The Retry goes as a whole, as when ``isOutOfReach(_:)`` finds it. What was
+                    // stored before stays.
+                    occurrences[command.id] = nil
+                    outcome.notTried = all.count - position
+                    outcome.isKeptAway = true
                     break units
                 } catch CommandError.occurrenceMoved {
                     // Dropped, not failed: nothing for Retry. Without its first command
@@ -746,15 +951,22 @@ public final class UndoCoordinator {
                 outcome.stored += 1
             }
         }
-        if unread.isEmpty {
-            if let failed = Self.failure(for: failures, retryAs: retryAs, action: action) { failure = failed }
+        if outcome.isKeptAway {
+            // The step's text can name what is kept aside.
+            guard !action(storedUnits).namesItem else { return outcome }
+        } else if unread.isEmpty {
+            if let failed = Self.failure(for: failures, retryAs: retryAs, action: action) {
+                fail(failed, since: mark, on: opened)
+            }
         } else {
             let retryable = failures.filter(\.reason.isRetryable)
             let kept = retryable.map(\.unit) + unread.indices.map { units.count + $0 }
-            failure = WriteFailure(
-                reason: unreadReason ?? .storage,
-                operation: .subtrees(unread, units: retryable.map(\.commands), action(kept)),
-                changeCount: failures.reduce(unread.count) { $0 + $1.commands.count })
+            fail(
+                WriteFailure(
+                    reason: unreadReason ?? .storage,
+                    operation: .subtrees(unread, units: retryable.map(\.commands), action(kept)),
+                    changeCount: failures.reduce(unread.count) { $0 + $1.commands.count }),
+                since: mark, on: opened)
         }
         guard let first = stored.first else { return outcome }
         if stored.count > 1 { groups[first] = stored }
@@ -837,16 +1049,20 @@ public final class UndoCoordinator {
     /// a repeating task stands on another occurrence than `task`, also when only the
     /// repository finds that, as with two windows at once ("A double tap" in the type's
     /// notes).
-    /// - Parameter task: The task as the screen showed it.
+    /// - Parameters:
+    ///   - task: The task as the screen showed it.
+    ///   - opened: The task the screen had open when the user acted.
     /// - Returns: `true` when every completion was stored; `false` also when it was dropped.
     @discardableResult
     public func complete(
-        _ task: TaskItem, at date: Date, playsFeedback: Bool = false, onCompleted: ((Set<TaskID>) -> Void)? = nil
+        _ task: TaskItem, at date: Date, playsFeedback: Bool = false, on opened: OpenedTask? = nil,
+        onCompleted: ((Set<TaskID>) -> Void)? = nil
     ) async -> Bool {
         await exclusively(task.id) {
             guard await standsAsShown(task, completing: true) else { return false }
             return await perform(
-                .complete(task, at: date), action: .completed(title: task.title), playsCompletionFeedback: playsFeedback
+                .complete(task, at: date), action: .completed(title: task.title),
+                playsCompletionFeedback: playsFeedback, on: opened
             ) { commands in onCompleted?(Set(commands.map(\.taskID))) }
         }
     }
@@ -880,15 +1096,22 @@ public final class UndoCoordinator {
     ///
     /// When the subtree cannot be read, nothing is written, and the change is kept for
     /// Retry, which reads it again (``WriteFailure/Operation/subtrees(_:units:_:)``).
-    /// - Parameter onStored: Called with the commands when every one was stored.
+    /// - Parameters:
+    ///   - opened: The task the screen had open when the user acted.
+    ///   - onStored: Called with the commands when every one was stored.
+    ///   - writer: Stores the commands; `nil` for the usual way.
     /// - Returns: `true` when every command was stored (or there was none).
     @discardableResult
     func perform(
         _ change: SubtreeChange,
         action: UndoAction,
         playsCompletionFeedback: Bool = false,
-        onStored: (([Command]) -> Void)? = nil
+        on opened: OpenedTask? = nil,
+        onStored: (([Command]) -> Void)? = nil,
+        writing writer: Writer? = nil,
+        since mark: RestoreMark? = nil
     ) async -> Bool {
+        let mark = mark ?? choiceMark
         let plan = await SubtreePlan.read([change], from: repository)
         guard plan.cancelled == 0 else { return false }
         let commands = plan.units.flatMap(\.commands)
@@ -896,7 +1119,8 @@ public final class UndoCoordinator {
             occurrences[first.id] = CompletedOccurrence(seriesID: task.id, date: occurrence)
         }
         let outcome = await performUnits(
-            plan, playsCompletionFeedback: playsCompletionFeedback, retryAs: .commands(dependsOnFirst: true)
+            plan, playsCompletionFeedback: playsCompletionFeedback, retryAs: .commands(dependsOnFirst: true),
+            writing: writer, since: mark, on: opened
         ) { _ in action }
         if outcome.storedAll {
             // Made after all: Retry would make the same change twice.
@@ -917,15 +1141,21 @@ public final class UndoCoordinator {
     /// Like a completion, it is dropped while a completion, reopening or skip of the task is
     /// still being stored, or when the task as stored stands on another occurrence than
     /// `task` ("A double tap" in the type's notes).
-    /// - Parameter task: The task as the screen showed it.
+    /// - Parameters:
+    ///   - task: The task as the screen showed it.
+    ///   - opened: The task the screen had open when the user acted.
     /// - Returns: `true` when the server stored it; `false` also for a task without a
     ///   current occurrence (``TaskItem/canActOnOccurrence``), and when it was dropped.
     @discardableResult
-    public func skip(_ task: TaskItem) async -> Bool {
+    public func skip(_ task: TaskItem, on opened: OpenedTask? = nil) async -> Bool {
         guard let action = OccurrenceAction.skip(task, at: now()) else { return false }
         return await exclusively(task.id) {
             guard await standsAsShown(task, completing: false) else { return false }
-            return await act(action, action: .skipped(title: task.title))
+            guard let opened else { return await act(action, action: .skipped(title: task.title)) }
+            return await act(action, action: .skipped(title: task.title), since: opened.mark, on: opened) {
+                [repository] in
+                try await repository.actOnOccurrence(action, on: opened)
+            }
         }
     }
 
@@ -934,8 +1164,18 @@ public final class UndoCoordinator {
     /// (``CommandError/occurrenceMoved(_:)``) keeps no failure either.
     @discardableResult
     public func act(_ occurrence: OccurrenceAction, action: UndoAction) async -> Bool {
+        await act(occurrence, action: action, since: restoreMark) { [repository] in
+            try await repository.actOnOccurrence(occurrence)
+        }
+    }
+
+    /// - Parameter send: Sends `occurrence`; `nil` when a restore keeps its series aside.
+    private func act(
+        _ occurrence: OccurrenceAction, action: UndoAction, since mark: RestoreMark, on opened: OpenedTask? = nil,
+        send: @MainActor () async throws -> CommandID?
+    ) async -> Bool {
         do {
-            let id = try await repository.actOnOccurrence(occurrence)
+            guard let id = try await send() else { return false }
             if case let .occurrence(failed, _) = failure?.operation, failed.id == occurrence.id {
                 failure = nil
             }
@@ -946,7 +1186,9 @@ public final class UndoCoordinator {
         } catch CommandError.occurrenceMoved {
             return false
         } catch {
-            failure = WriteFailure(reason: Self.reason(for: error), operation: .occurrence(occurrence, action))
+            fail(
+                WriteFailure(reason: Self.reason(for: error), operation: .occurrence(occurrence, action)), since: mark,
+                on: opened)
             return false
         }
     }
@@ -974,38 +1216,74 @@ public final class UndoCoordinator {
 
     /// Retries the failed write, undo or redo, with the same command.
     public func retry() async {
-        guard let failure, failure.canRetry else { return }
-        self.failure = nil
+        guard let failure = takeFailure() else { return }
         await retry(failure)
     }
 
+    /// Takes the failure off its offer. What is in it isn't stored yet.
+    private func takeFailure() -> WriteFailure? {
+        guard let failure, failure.canRetry else { return nil }
+        withdrawnFailure = failure
+        self.failure = nil
+        return failure
+    }
+
     private func retry(_ failure: WriteFailure) async {
+        do {
+            // The change is from before a restore that keeps its task or project aside.
+            guard try await !isOutOfReach(failure) else { return }
+        } catch {
+            // It can't be told now, so nothing is written and the change stays on offer.
+            if self.failure == nil { self.failure = failure }
+            withdrawnFailure = nil
+            return
+        }
+        var isKeptAway = false
+        // Every write checks that again in its own transaction. A change that fails once more is
+        // still the earlier one.
+        let (mark, opened) = (failure.mark, failure.opened)
+        let again: Writer = { [self] in try await store($0, againSince: mark, madeOn: opened) }
         switch failure.operation {
         case let .perform(command, action):
-            await perform(command, action: action)
+            isKeptAway =
+                await performOne(command, action: action, writer: again, since: mark, on: opened) == .keptAway
         case let .performBatch(units, action):
-            await perform(units: units, action: action)
+            _ = await performUnits(
+                units, unread: [], reason: nil, false, .units, again, since: mark, on: opened
+            ) { _ in action }
         case let .occurrence(occurrence, action):
-            await act(occurrence, action: action)
+            _ = await act(occurrence, action: action, since: mark, on: opened) { [repository] in
+                try await repository.actOnOccurrenceUnlessKeptAway(occurrence, since: mark, on: opened)
+            }
         case let .performAll(commands, action, dependsOnFirst):
-            await perform(commands, action: action, dependsOnFirst: dependsOnFirst)
+            _ = await performUnits(
+                dependsOnFirst ? [commands] : commands.map { [$0] }, unread: [], reason: nil, false,
+                .commands(dependsOnFirst: dependsOnFirst), again, since: mark, on: opened
+            ) { _ in action }
         case let .subtrees(changes, units, action):
             if units.isEmpty, changes.count == 1 {
-                await perform(changes[0], action: action)
+                await perform(changes[0], action: action, on: opened, writing: again, since: mark)
             } else {
-                await retry(changes, units: units, action: action)
+                await retry(changes, units: units, action: action, writing: again, since: mark)
             }
         case let .undo(commandID, action):
             await undo(commandID, action: action, isRedo: false)
         case let .redo(commandID, action):
             await undo(commandID, action: action, isRedo: true)
         }
+        if !isKeptAway { withdrawnFailure = nil }
+        // A new failure can come after ``followReach()`` heard of a restore.
+        try? await dropFailureOutOfReach()
     }
 
-    private func retry(_ changes: [SubtreeChange], units: [[Command]], action: UndoAction) async {
+    private func retry(
+        _ changes: [SubtreeChange], units: [[Command]], action: UndoAction, writing writer: @escaping Writer,
+        since mark: RestoreMark
+    ) async {
         let plan = await SubtreePlan.read(changes, from: repository)
         _ = await performUnits(
-            units + plan.units.map(\.commands), unread: plan.unread, reason: plan.unreadReason, false, .units, nil
+            units + plan.units.map(\.commands), unread: plan.unread, reason: plan.unreadReason, false, .units, writer,
+            since: mark, on: nil
         ) { _ in action }
     }
 
@@ -1013,9 +1291,8 @@ public final class UndoCoordinator {
     /// returns, so the alert that offered Retry can close without coming back, and the
     /// command runs in a task. A new failure shows again as ``failure``.
     public func startRetry() {
-        guard let failure, failure.canRetry else { return }
+        guard let failure = takeFailure() else { return }
         Task { await retry(failure) }
-        self.failure = nil
     }
 
     /// Hides the failure banner. The failed change is not stored.
@@ -1044,15 +1321,97 @@ public final class UndoCoordinator {
     /// - Returns: The ID of the withdrawn step; `nil` when no step matches.
     @discardableResult
     public func withdrawUndo(where matches: (UndoAction) -> Bool) -> CommandID? {
-        guard let index = offered.lastIndex(where: { matches($0.action) }) else { return nil }
-        let id = offered.remove(at: index).id
-        if completionRun?.id == id { completionRun = nil }
-        if latestUndo?.id == id { dismissLatestUndo() }
-        onWithdraw?(id)
-        return id
+        guard let step = steps.last(where: { $0.current == $0.id && matches($0.action) }) else { return nil }
+        withdraw(step)
+        return step.id
+    }
+
+    /// Withdraws every step, and drops a failed write, that is about something this account can't
+    /// reach any more or that a server restore keeps aside (issue #81). Now, and after every
+    /// change of that, until the calling task is cancelled. Each window follows for itself, and
+    /// whether the notice of the restore was dismissed makes no difference.
+    public func followReach() async {
+        for await _ in repository.undoReachChanges() {
+            while !Task.isCancelled {
+                do {
+                    try await withdrawOutOfReach(among: Set(steps.flatMap { members(of: $0.current) }))
+                    try await dropFailureOutOfReach()
+                    restoreMark = try await repository.restoreMark()
+                    break
+                } catch {
+                    // The names would stay until the next change.
+                    do { try await sleep(.seconds(1)) } catch { return }
+                }
+            }
+        }
     }
 
     // MARK: - Private
+
+    private func withdraw(_ step: Step) {
+        steps.removeAll { $0.id == step.id }
+        if completionRun?.id == step.id { completionRun = nil }
+        if latestUndo?.id == step.current { dismissLatestUndo() }
+        switch failure?.operation {
+        case let .undo(failed, _), let .redo(failed, _):
+            if failed == step.current { failure = nil }
+        case .perform, .performBatch, .performAll, .subtrees, .occurrence, nil:
+            break
+        }
+        onWithdraw?(step.id)
+    }
+
+    /// The commands that reverting `id` reverts.
+    private func members(of id: CommandID) -> [CommandID] { groups[id] ?? [id] }
+
+    /// Withdraws the steps out of reach whose commands are all in `asked`: any other one changed
+    /// while the repository was asked, and is checked for itself (``checkReach(of:)``).
+    ///
+    /// A step of several commands goes with the first one out of reach when its text names an
+    /// item. One like "Completed 3 tasks" stays while anything of it can be undone.
+    private func withdrawOutOfReach(among asked: Set<CommandID>) async throws {
+        guard !asked.isEmpty else { return }
+        let gone = try await repository.undosOutOfReach(among: asked)
+        guard !gone.isEmpty else { return }
+        for step in steps {
+            let commands = Set(members(of: step.current))
+            guard commands.isSubset(of: asked), !commands.isDisjoint(with: gone) else { continue }
+            if step.action.namesItem || commands.isSubset(of: gone) { withdraw(step) }
+        }
+    }
+
+    /// Checks the step that was just offered, undone or redone: a restore may have been applied
+    /// while its command ran, before ``followReach()`` could find it.
+    private func checkReach(of id: CommandID) {
+        let commands = Set(members(of: id))
+        Task { [weak self] in try? await self?.withdrawOutOfReach(among: commands) }
+    }
+
+    private func dropFailureOutOfReach() async throws {
+        // A move that stopped halfway can't be retried. That the task may be in both projects still
+        // has to be said, and the text names neither.
+        guard let failure, failure.reason != .incompleteMove, try await isOutOfReach(failure),
+            self.failure?.id == failure.id
+        else { return }
+        withdrawnFailure = failure
+        self.failure = nil
+    }
+
+    /// Whether a restore keeps aside what Retry would write to, or another owner has it since the
+    /// change. For several tasks one is enough: the text of the step they become again can name it.
+    private func isOutOfReach(_ failure: WriteFailure) async throws -> Bool {
+        let targets = failure.targets
+        if !targets.tasks.isEmpty,
+            try await repository.isKeptAway(
+                tasks: targets.tasks, projects: targets.projects, since: failure.mark)
+        {
+            return true
+        }
+        // The project of the open task it was made on can also have come back since, in place of
+        // another owner's, or have got another owner.
+        guard let opened = failure.opened else { return false }
+        return try await repository.openedTask(opened.id).withheldKeys != opened.withheldKeys
+    }
 
     /// Clears the failure once `command` was stored: the failed write it names was made
     /// after all. A failure of several commands goes with the last of them.
@@ -1076,12 +1435,18 @@ public final class UndoCoordinator {
         let previousUndo = latestUndo
         let inverseID = await reverse(commandID, action: action, isRedo: isRedo)
         if let inverseID {
-            offered.removeAll { $0.id == commandID }
+            if let index = steps.firstIndex(where: { $0.current == commandID }) {
+                steps[index].current = inverseID
+            } else {
+                // Withdrawn while the command ran. What shows it again below is checked again.
+                steps.append(Step(id: commandID, action: action, current: inverseID))
+            }
             if isRedo, latestUndo == previousUndo {
                 show(UndoToast(id: inverseID, action: action))
             }
             feedback.reversed(action, isRedo: isRedo)
             onRevert?(action, isRedo)
+            checkReach(of: inverseID)
         }
         return inverseID
     }
@@ -1191,6 +1556,7 @@ public final class UndoCoordinator {
     /// - Returns: `true` when the task command was stored.
     @discardableResult
     public func perform(_ command: Command, then structure: StructureCommand, action: UndoAction) async -> Bool {
+        let mark = restoreMark
         let before = feedback.snapshot([command])
         let first: CommandID
         do {
@@ -1199,7 +1565,7 @@ public final class UndoCoordinator {
         } catch is CancellationError, SharedDisclosureError.declined {
             return false
         } catch {
-            failure = WriteFailure(reason: Self.reason(for: error), operation: .perform(command, action))
+            fail(WriteFailure(reason: Self.reason(for: error), operation: .perform(command, action)), since: mark)
             return false
         }
         if let second = try? await repository.perform(structure) { groups[first] = [first, second] }
@@ -1220,6 +1586,7 @@ public final class UndoCoordinator {
     ///   failed for another reason than that it already agrees.
     @discardableResult
     func perform(_ commands: [Command], placing places: [StructureCommand], action: UndoAction) async -> Bool {
+        let mark = restoreMark
         let before = feedback.snapshot(commands)
         var successful: [Command] = []
         var stored: [CommandID] = []
@@ -1236,7 +1603,9 @@ public final class UndoCoordinator {
                     Failed(unit: index, commands: [command], reason: Self.reason(for: error), isWholeUnit: true))
             }
         }
-        if let failed = Self.failure(for: failures, retryAs: .units, action: { _ in action }) { failure = failed }
+        if let failed = Self.failure(for: failures, retryAs: .units, action: { _ in action }) {
+            fail(failed, since: mark)
+        }
         let unplanned = Set(commands.map(\.taskID)).subtracting(successful.map(\.taskID))
         var placesFailed = false
         for place in places {
@@ -1261,11 +1630,11 @@ public final class UndoCoordinator {
     private func offer(_ id: CommandID, _ action: UndoAction) async {
         let action = await namingOccurrence(action, of: id)
         let step = joiningCompletionRun(id, action) ?? UndoToast(id: id, action: action)
-        offered.removeAll { $0.id == step.id }
-        offered.append(step)
-        if offered.count > Self.offeredLimit { offered.removeFirst(offered.count - Self.offeredLimit) }
+        steps.removeAll { $0.id == step.id }
+        steps.append(Step(id: step.id, action: step.action, current: step.id))
         show(step)
         onPerform?(step)
+        checkReach(of: step.id)
     }
 
     /// `action` with the completed occurrence and the next one, for the completion of a

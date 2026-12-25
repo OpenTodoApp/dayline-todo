@@ -262,12 +262,25 @@ extension TaskLists {
     /// (`nil`), each task with its subtree when its project changes (``SubtreeMove``), in
     /// one undo step ("Moved to Work"). A selected subtask whose parent is selected goes
     /// with its parent and keeps its place under it (``BulkPlan/covered(_:subtrees:)``).
+    ///
+    /// For what a menu or a sheet showed: when another owner has that project by now, nothing is moved
+    /// (issue #81), and every task counts as failed, without a failure.
     @discardableResult
-    public func moveAll(_ tasks: [TaskItem], toProject projectID: ProjectID?) async -> BulkOutcome {
+    public func moveAll(_ tasks: [TaskItem], to target: ShownProject?) async -> BulkOutcome {
+        await undo.moving(to: target) { await moveAll(tasks, toProject: target?.id) }
+            ?? BulkOutcome(failed: Set(tasks.map(\.id)).count)
+    }
+
+    /// ``moveAll(_:to:)`` into the project that has the ID now. Not for the app, as
+    /// ``move(_:toProject:)``.
+    @discardableResult
+    package func moveAll(_ tasks: [TaskItem], toProject projectID: ProjectID?) async -> BulkOutcome {
         let selection = BulkSelection(Set(tasks.map(\.id)), in: tasks).tasks
-        let plan = await SubtreePlan.read(selection.map { .move($0, toProject: projectID) }, from: repository)
         let action = UndoAction.moved(projectName: projects.name(for: projectID))
-        return await perform(plan) { _ in action }
+        return await undo.asChosenNow {
+            let plan = await SubtreePlan.read(selection.map { .move($0, toProject: projectID) }, from: repository)
+            return await perform(plan) { _ in action }
+        }
     }
 
     /// Deletes a multi-selection, each task with its subtree (``SubtreeDelete``), every

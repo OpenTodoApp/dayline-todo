@@ -35,6 +35,8 @@ Herkende woorden verschijnen als chips. Verwijder een chip om de woorden als gew
 
 Past een naam bij meerdere projecten, dan meldt Dayline dat en gokt het niet. Typ meer van de naam.
 
+Met serverherkenning aan kan je server een project kennen dat nog niet op dit apparaat staat, bijvoorbeeld een project dat je net in de webapp hebt gemaakt. Dayline houdt je tekst dan in Snel toevoegen. Zodra het project is gesynchroniseerd, typ je de naam opnieuw of kies je het project. De tekst blijft ook staan als de server niet antwoordt en de naam niet met precies één project op dit apparaat overeenkomt. Een nummer zoals `#4711` wordt dan als gewone tekst bewaard. Kies **Inbox** om de naam als gewone tekst te bewaren.
+
 > [!NOTE]
 > Een onvoltooide taak wordt als concept bewaard en wordt weer geopend wanneer je de volgende keer een taak toevoegt, ook nadat je Dayline hebt gestopt. Versleutelde accounts vormen een uitzondering. Hun nieuwe concepten blijven alleen in het geheugen en gaan verloren wanneer de sessie eindigt, bijvoorbeeld wanneer je Dayline stopt.
 

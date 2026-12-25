@@ -10,9 +10,14 @@ extension LiveRepository {
     /// A completion that names an occurrence (``Command/occurrence``) completes that one or
     /// nothing (issue #10). The Watch may have shown it long ago, so it never follows the series
     /// to another date, not even to the one a repair moves it to; it is refused for good.
+    ///
+    /// - Parameter shown: the row the change was made on, `nil` for one without a mark. The task
+    ///   that has its ID when the change is written must be the one it showed (issue #81,
+    ///   ``perform(_:for:ifUnchangedSince:)``). Otherwise the change is refused for good.
     @discardableResult
-    public func performFromWatch(_ command: Command) async throws -> Bool {
+    public func performFromWatch(_ command: Command, for shown: ShownTask? = nil) async throws -> Bool {
         let id = command.id
+        let shown = shown ?? ShownTask(command.taskID)
         let prior = try await store.write { tx -> CommandRecord? in
             let record = try tx.commandRecord(id)
             if try tx.hasWatchCommandReceipt(id) { return record }
@@ -29,23 +34,28 @@ extension LiveRepository {
         }
         // The Watch delivers again later while the command is being performed here.
         guard log[id] == nil, runningCommands[id] == nil else { throw AppError.offline }
-        return try await startRun(id) { repository in try await repository.performWatchNow(command) }.wait()
+        return try await startRun(id) { repository in try await repository.performWatchNow(command, for: shown) }.wait()
     }
 
     /// The run of ``performFromWatch(_:)``, whose ID is reserved: ``log`` or
     /// ``occurrenceSteps`` get the command once it is written.
-    private func performWatchNow(_ command: Command) async throws -> Bool {
+    private func performWatchNow(_ command: Command, for shown: ShownTask) async throws -> Bool {
         let id = command.id
         do {
             if let attempt = try await watchOccurrenceAttempt(id) {
-                try await performWatchOccurrence(attempt.action, retrying: attempt)
+                try await performWatchOccurrence(attempt.action, for: shown, retrying: attempt)
             } else if let action = try await occurrenceAction(for: command) {
-                try await performWatchOccurrence(action, namesOccurrence: command.occurrence != nil)
+                try await performWatchOccurrence(
+                    action, for: shown, namesOccurrence: command.occurrence != nil)
             } else {
-                return try await applyWatchLocalChange(command)
+                return try await applyWatchLocalChange(command, for: shown)
             }
             return true
         } catch let refusal as WatchCommandRefusal {
+            try await finalizeWatchReceipt(id, outcome: .rejected(reason: refusal.reason))
+            throw refusal
+        } catch is UndoProtection.Refusal {
+            let refusal = WatchCommandRefusal(.taskNotFound(command.taskID))
             try await finalizeWatchReceipt(id, outcome: .rejected(reason: refusal.reason))
             throw refusal
         } catch let error as CommandError {
@@ -55,11 +65,13 @@ extension LiveRepository {
         }
     }
 
-    private func applyWatchLocalChange(_ command: Command) async throws -> Bool {
+    private func applyWatchLocalChange(_ command: Command, for shown: ShownTask) async throws -> Bool {
+        let protection = UndoProtection(command, for: shown)
         let now = clock.now()
         let calendar = calendar
-        let result = try await store.write { tx -> (Command, [Command])? in
+        let result = try await store.write { tx -> (Command, [Command], UndoScope)? in
             guard try !tx.hasWatchCommandReceipt(command.id) else { return nil }
+            try protection.check(in: tx)
             let current = try WriteSafety.current(command.taskID, in: tx)
             // A Watch create is a dictation, never an explicit restore. A fresh delivery ID
             // after ledger loss must not let Command.apply clear an existing tombstone.
@@ -76,10 +88,10 @@ extension LiveRepository {
                     comments: plan.comments, ops: plan.ops, now: now))
             try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: resolved.reminderID, in: tx)
             try tx.saveWatchCommandReceipt(command.id, outcome: ops.isEmpty ? .nothingToSend : nil)
-            return (resolved, plan.carried)
+            return (resolved, plan.carried, try UndoScope(of: resolved, in: tx))
         }
-        guard let (resolved, carried) = result else { return false }
-        log[command.id] = LogEntry(command: keepingLoggedNotes(resolved), carried: carried)
+        guard let (resolved, carried, scope) = result else { return false }
+        log[command.id] = LogEntry(command: keepingLoggedNotes(resolved), carried: carried, scope: scope)
         await syncEngine.trigger(.localChange)
         return true
     }

@@ -113,10 +113,10 @@ final class OpenTaskActions {
         }
     }
 
-    fileprivate func move(_ model: TaskDetailModel, to project: ProjectID?) {
+    fileprivate func move(_ model: TaskDetailModel, to target: ShownProject?) {
         moving = nil
         handOver.expectRemoval(of: model.taskID)
-        Task { await model.moveToProject(project) }
+        Task { await model.move(to: target) }
     }
 }
 
@@ -169,8 +169,8 @@ private struct OpenTaskSheets: ViewModifier {
                 Color.clear.sheet(item: $actions.moving) { target in
                     let model = target.model
                     if let task = model.task {
-                        TaskRowMoveSheet(options: lists.rowProjectOptions(for: task)) { project in
-                            actions.move(model, to: project)
+                        TaskRowMoveSheet(options: lists.rowProjectOptions(for: task)) { target in
+                            actions.move(model, to: target)
                         } onCancel: {
                             actions.moving = nil
                         }

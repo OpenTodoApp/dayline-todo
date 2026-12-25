@@ -204,9 +204,9 @@ struct TaskRowActions: ViewModifier {
         case .move:
             Menu {
                 Picker(selection: projectBinding(model)) {
-                    ForEach(model.lists.rowProjectOptions(for: task)) { option in
+                    ForEach(model.lists.rowProjectOptions(for: task), id: \.target) { option in
                         projectName(option)
-                            .tag(option.projectID)
+                            .tag(option.target)
                     }
                 } label: {
                     name(action)
@@ -289,11 +289,11 @@ struct TaskRowActions: ViewModifier {
         return Text(verbatim: String(repeating: "    ", count: min(option.depth, 4)) + StructureNamePresentation.text(.project, name))
     }
 
-    private func projectBinding(_ model: TaskRowActionsModel) -> Binding<ProjectID?> {
+    private func projectBinding(_ model: TaskRowActionsModel) -> Binding<ShownProject?> {
         Binding {
-            task.projectID
-        } set: { projectID in
-            model.move(task, to: projectID)
+            model.lists.projects.shown(task.projectID)
+        } set: { target in
+            model.move(task, to: target)
         }
     }
 

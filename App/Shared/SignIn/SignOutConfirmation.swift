@@ -67,7 +67,9 @@ struct SignOutConfirmation: ViewModifier {
     }
 }
 
-/// The explanation under the sign-out question.
+/// The explanation under the sign-out question. A project that a restored server no longer
+/// confirms as the user's is kept on this device only and never sent (issue #81), so no text
+/// promises that everything is on the server, not even with 0 unsent changes.
 struct SignOutMessage: View {
     let request: SignInGateModel.SignOutRequest
 
@@ -75,15 +77,15 @@ struct SignOutMessage: View {
         if request.unsentChangesAreUnknown {
             // The account's database could not be read (issue #28): no number, no promise.
             Text(
-                "This device's copy of your tasks couldn't be read, so it may hold changes that haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost.",
+                "This device's copy of your tasks couldn't be read, so it may hold changes that haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost.",
                 tableName: "SignIn")
         } else if request.warnsAboutUnsentChanges {
             Text(
-                "\(request.unsentChangeCount) changes haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts will be lost.",
+                "\(request.unsentChangeCount) changes haven't been sent to your server yet. If you sign out now, they're lost. Any unsaved note drafts and projects that exist only on this device will be lost.",
                 tableName: "SignIn")
         } else {
             Text(
-                "Your tasks stay on your server. This device forgets your sign-in and its local copy. Any unsaved note drafts will be lost.",
+                "Signing out deletes this device's copy. Any unsaved note drafts and projects that exist only on this device will be lost. What's already on your server stays there.",
                 tableName: "SignIn")
         }
     }

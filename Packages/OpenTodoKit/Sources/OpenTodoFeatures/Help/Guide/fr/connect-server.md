@@ -47,6 +47,11 @@ Pour ajouter une tâche, choisissez « Nouvelle tâche », puis un serveur et 
 
 ## Se déconnecter
 
-Pour supprimer un compte, passez à son serveur et laissez les modifications en attente se synchroniser. Choisissez ensuite **Se déconnecter…** dans **Réglages** › **Compte et serveur**. Avec plusieurs serveurs, sélectionnez d’abord dans la liste celui qui est ouvert. Seuls ce compte et sa copie sur cet appareil sont supprimés. Vos tâches restent sur le serveur et vos autres serveurs restent connectés. Dayline vous prévient d’abord si des modifications n’ont pas encore été envoyées.
+Pour supprimer un compte, passez à son serveur et laissez les modifications en attente se synchroniser. Choisissez ensuite **Se déconnecter…** dans **Réglages** › **Compte et serveur**. Avec plusieurs serveurs, sélectionnez d’abord dans la liste celui qui est ouvert. Seuls ce compte et sa copie sur cet appareil sont supprimés. Ce qui se trouve déjà sur le serveur y reste et vos autres serveurs restent connectés. Dayline vous prévient d’abord si des modifications n’ont pas encore été envoyées.
+
+> [!IMPORTANT]
+> La déconnexion supprime aussi les projets présents uniquement sur cet appareil. Après la restauration du serveur, il se peut que Dayline ne puisse pas confirmer qu’un projet qui vous appartenait et que vous avez partagé vous appartient toujours. Il le conserve alors sur cet appareil sans rien en envoyer ni en supprimer, même après que vous avez ignoré le message. Cette copie peut être la seule, même si aucune modification n’est en attente. Consultez [Résoudre les problèmes de synchronisation](fix-sync.md).
+
+Lorsque vous passez d’un serveur connecté à un autre, chaque copie reste sur cet appareil. En revanche, si vous vous reconnectez avec un jeton d’un autre compte et confirmez le changement, ce compte remplace le compte actuel. Dayline supprime alors la copie du compte remplacé, comme lors d’une déconnexion.
 
 La connexion échoue ? Consultez [Résoudre les problèmes de connexion](fix-sign-in.md).

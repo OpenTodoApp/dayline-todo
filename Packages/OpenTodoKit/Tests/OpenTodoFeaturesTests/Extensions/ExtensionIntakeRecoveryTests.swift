@@ -427,7 +427,7 @@ struct ExtensionIntakeRecoveryTests {
         for command in [retired, unknown] { try folders.container.enqueue(command) }
         // A signed-out account's command (a copy left over from an earlier build, which kept the
         // widget's completions with the shares; audit R7).
-        let completions = folders.container.url.appendingPathComponent("completions", isDirectory: true)
+        let completions = folders.container.url.appendingPathComponent("widget-changes", isDirectory: true)
         let copy = try Data(contentsOf: completions.appendingPathComponent("\(retired.id.rawValue).json"))
         #expect(try folders.container.retire("account-old") { _ in true })
         let queue = folders.container.url.appendingPathComponent("queue", isDirectory: true)

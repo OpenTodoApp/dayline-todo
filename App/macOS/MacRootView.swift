@@ -246,8 +246,8 @@ struct MacShell: View {
         }
         // Back from the sheet, the keyboard is in the list again (issue #411).
         .sheet(item: $movingTasks, onDismiss: focusList) { moving in
-            MacMoveToProjectSheet(tasks: moving.tasks, projects: lists.moveTargets) { projectID in
-                move(moving.tasks, toProject: projectID)
+            MacMoveToProjectSheet(tasks: moving.tasks, projects: lists.moveTargets) { target in
+                move(moving.tasks, to: target)
             }
         }
         .sheet(item: $palette) {
@@ -1154,7 +1154,7 @@ struct MacShell: View {
             editTitle: { editTitle(of: task.id) },
             schedule: { option in Task { await lists.schedule(task, option, calendar: calendar) } },
             pickDate: { reveal(task.id, focusing: nil, pickingWhen: true) },
-            move: { projectID in move([task], toProject: projectID) },
+            move: { target in move([task], to: target) },
             pickProject: { movingTasks = MovingTasks(tasks: [task]) },
             priority: task.priority,
             setPriority: { level in Task { await lists.setPriority([task], level) } },
@@ -1183,7 +1183,7 @@ struct MacShell: View {
             projectOptions: lists.moveTargets,
             toggleCompletion: { toggleCompletion(of: selection) },
             applyWhen: applyWhen,
-            move: { projectID in move(tasks, toProject: projectID) },
+            move: { target in move(tasks, to: target) },
             pickProject: { movingTasks = MovingTasks(tasks: tasks) },
             priority: selection.sharedPriority,
             setPriority: { level in Task { await lists.setPriority(tasks, level) } },
@@ -1195,18 +1195,22 @@ struct MacShell: View {
     /// every project. When they leave the list (the Inbox, or their project), the
     /// selection moves to the next surviving row and the keyboard stays in the list, as after
     /// Delete (issue #411).
-    private func move(_ tasks: [TaskItem], toProject projectID: ProjectID?) {
-        let leavesList = !isSearching && sidebarSelection?.losesTask(movedTo: projectID) == true
+    ///
+    /// - Parameter target: As the menu, the sheet or the palette showed it (``ShownProject``).
+    private func move(_ tasks: [TaskItem], to target: ShownProject?) {
+        let leavesList = !isSearching && sidebarSelection?.losesTask(movedTo: target?.id) == true
         let rows = visibleTasks.map(\.id)
         Task {
-            let removed = leavesList ? await lists.tasksRemoved(byMoving: tasks) : []
-            let moved: Bool
-            if tasks.count == 1, let task = tasks.first {
-                moved = await lists.move(task, toProject: projectID)
-            } else {
-                moved = await lists.moveAll(tasks, toProject: projectID).succeeded
+            await lists.undo.asChosenNow {
+                let removed = leavesList ? await lists.tasksRemoved(byMoving: tasks) : []
+                let moved: Bool
+                if tasks.count == 1, let task = tasks.first {
+                    moved = await lists.move(task, to: target)
+                } else {
+                    moved = await lists.moveAll(tasks, to: target).succeeded
+                }
+                if moved { handOverSelection(from: removed, in: rows) }
             }
-            if moved { handOverSelection(from: removed, in: rows) }
         }
     }
 

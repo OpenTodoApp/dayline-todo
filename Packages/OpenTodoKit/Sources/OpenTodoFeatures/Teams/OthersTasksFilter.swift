@@ -68,12 +68,16 @@ public struct OthersTasksFilter: Hashable, Sendable {
         }
     }
 
-    /// ``today(of:)`` with the tasks of the next `days` days (``Repository/todayAhead(days:)``).
+    /// ``today(of:)`` with the tasks of the next `days` days (``Repository/todayAhead(days:)``)
+    /// and what its rows need to name their task (``Repository/namesakes()``).
     public static func todayAhead(
         of repository: any Repository, days: Int = TodayAhead.sharedDays
     ) -> AsyncStream<TodayAhead> {
-        LatestValues.combine(repository.todayAhead(days: days), updates(of: repository)) { ahead, filter in
+        let shown = LatestValues.combine(repository.todayAhead(days: days), updates(of: repository)) { ahead, filter in
             TodayAhead(tasks: filter.visible(ahead.tasks), through: ahead.through)
+        }
+        return LatestValues.combine(shown, repository.namesakes()) { ahead, namesakes in
+            TodayAhead(tasks: ahead.tasks, through: ahead.through, namesakes: namesakes)
         }
     }
 

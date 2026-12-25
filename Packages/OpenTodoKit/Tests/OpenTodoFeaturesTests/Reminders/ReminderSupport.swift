@@ -44,6 +44,11 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         var delivered: [String: TaskRef?] = [:]
         /// What the delivered ones were made from, when known.
         var deliveredRequests: [String: ReminderNotificationRequest] = [:]
+        /// The user info of the delivered ones, when known.
+        var deliveredInfo: [String: [String: String]] = [:]
+        /// The delivered ones that are neither a reminder nor a snooze. As with the system's
+        /// centre, removing reminders leaves them alone.
+        var deliveredOthers: Set<String> = []
         var calls: [String] = []
         var authorization: ReminderAuthorization = .authorized
         var answer = true
@@ -137,12 +142,22 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         state.withLock { $0.delivered[identifier] = .some(nil) }
     }
 
+    /// Delivers a notification of any kind: a follow-up, a team or a location one.
+    func deliver(_ identifier: String, userInfo: [String: String]) {
+        state.withLock { state in
+            state.delivered[identifier] = .some(nil)
+            state.deliveredInfo[identifier] = userInfo
+            state.deliveredOthers.insert(identifier)
+        }
+    }
+
     /// Delivers `request`: it leaves the pending notifications.
     func deliver(_ request: ReminderNotificationRequest) {
         state.withLock { state in
             state.pending[request.identifier] = nil
             state.delivered[request.identifier] = .some(request.taskRef)
             state.deliveredRequests[request.identifier] = request
+            state.deliveredInfo[request.identifier] = request.userInfo
         }
     }
 
@@ -159,6 +174,7 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
             state.snoozes[snooze.identifier] = nil
             state.delivered[snooze.identifier] = .some(snooze.reminder.taskRef)
             state.deliveredRequests[snooze.identifier] = snooze.reminder
+            state.deliveredInfo[snooze.identifier] = snooze.userInfo
         }
     }
 
@@ -201,7 +217,8 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
             state.calls.append("removeAll")
             state.pending = [:]
             state.snoozes = [:]
-            state.delivered = [:]
+            let others = state.deliveredOthers
+            state.delivered = state.delivered.filter { others.contains($0.key) }
         }
     }
 
@@ -212,8 +229,10 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
             state.calls.append("removeOthers")
             state.pending = state.pending.filter { $0.value.request.map(stays) ?? false }
             state.snoozes = state.snoozes.filter { stays($0.value.reminder) }
-            let requests = state.deliveredRequests
-            state.delivered = state.delivered.filter { requests[$0.key].map(stays) ?? false }
+            let (requests, others) = (state.deliveredRequests, state.deliveredOthers)
+            state.delivered = state.delivered.filter {
+                others.contains($0.key) || requests[$0.key].map(stays) ?? false
+            }
         }
     }
 
@@ -234,6 +253,21 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         state.withLock { state in
             state.calls.append("removeDelivered \(task.value.rawValue)")
             state.delivered = state.delivered.filter { $0.value != task }
+        }
+    }
+
+    func deliveredTaskNotifications() async -> [DeliveredTaskNotification] {
+        state.withLock { state in
+            state.delivered.keys.sorted().compactMap { identifier in
+                DeliveredTaskNotification(identifier: identifier, userInfo: state.deliveredInfo[identifier] ?? [:])
+            }
+        }
+    }
+
+    func removeDelivered(_ identifiers: [String]) async {
+        state.withLock { state in
+            state.calls.append("removeDelivered \(identifiers.count) by identifier")
+            for identifier in identifiers { state.delivered[identifier] = nil }
         }
     }
 

@@ -6,8 +6,9 @@ import OpenTodoPersistence
 
 /// Queued changes that hold back every upload of an encrypted account and can only leave the
 /// outbox together (issue #81; docs/blocked-upload-recovery.md): an older edit the transport
-/// cannot write, several edits of one field, a date changed with its reminder, or shared
-/// edits whose approval was revoked. ``BlockedTextDiscard`` covers a single title or note.
+/// cannot write, several edits of one field, a date changed with its reminder, shared
+/// edits whose approval was revoked, or a move that would now cross a sharing boundary
+/// (``UnsentMoves``). ``BlockedTextDiscard`` covers a single title or note.
 ///
 /// Opaque like that ticket: it names ops and counts them, and holds no content. Everything it
 /// depends on is sealed (``DiscardSeal``), so any change of a member, of the rows and
@@ -20,7 +21,8 @@ package struct BlockedUploadGroup: Sendable, Equatable {
         case unsupported
         /// Its value is too large once sealed.
         case tooLarge
-        /// It belongs to a shared project and its approval was revoked or never recorded.
+        /// It belongs to a shared project and its approval was revoked or never recorded, or it
+        /// moves a task into or out of a project that was shared while the move waited.
         case sharingNotApproved
     }
 
@@ -253,6 +255,9 @@ struct BlockedUploadGroupCheck {
     private let byEntity: [EntityRef: [PendingOp]]
     /// The ops whose value names an entity.
     private let references: [EntityRef: [PendingOp]]
+    private let unsentMoves: UnsentMoves
+    /// Where the server has the tasks: ``evidence`` without any queued move.
+    private let confirmedPlaces: StoreScopeEvidence
 
     /// `nil` unless the store is the encrypted account's own and its sharing records are readable.
     init?(
@@ -299,6 +304,8 @@ struct BlockedUploadGroupCheck {
         byEdit = Dictionary(grouping: pending, by: EditKey.init)
         byEntity = Dictionary(grouping: pending, by: \.entity)
         self.references = references
+        unsentMoves = try UnsentMoves.read(tx)
+        confirmedPlaces = try StoreScopeEvidence(tx, pending: pending.filter { !UnsentMoves.isMove($0) })
     }
 
     // MARK: - Finding a group
@@ -344,13 +351,16 @@ struct BlockedUploadGroupCheck {
         var reasons: [OpID: BlockedUploadGroup.Reason] = [:]
         let resolution = try resolve(wires.map { $0.op })
         var placed: [(id: OpID, op: SyncOp)] = []
+        var crossing: Set<OpID> = []
         for wire in wires {
             switch resolution.decision(for: wire.op) {
             case .personal, .shared: placed.append(wire)
             case .blocked(.unsupportedEntity): reasons[wire.id] = .unsupported
+            case .blocked(.crossesScopes): crossing.insert(wire.id)
             case .blocked: continue
             }
         }
+        for op in ops where try crossing.contains(op.id) && isStray(op) { reasons[op.id] = .sharingNotApproved }
         // The ledger answers for a request that resolves as a whole.
         let scopes = try resolve(placed.map { $0.op })
         guard scopes.isResolved else { return reasons }
@@ -379,6 +389,97 @@ struct BlockedUploadGroupCheck {
         try EncryptedScopeResolver.resolve(ops, owner: account.user, evidence: evidence)
     }
 
+    // MARK: Moves across a sharing boundary
+
+    /// Whether `op` takes its task out of the scope the server has it in: the project it names, or
+    /// the one the task is in, was shared while the move waited. The server accepts no such move,
+    /// and the resolver never lets it leave. Only for a fresh observation, for two proven scopes and
+    /// for a move that never left this device. A task that was made here has no confirmed place:
+    /// it strays when the places it was given don't agree.
+    private func isStray(_ op: PendingOp) throws -> Bool {
+        guard projects != nil, UnsentMoves.isMove(op), op.status == .pending, intents[op.id.rawValue] == nil,
+            unsentMoves.contains(op), let target = try scope(namedBy: op)
+        else { return false }
+        if try !tx.fieldRegisters(of: op.entity).isEmpty {
+            guard let place = try scope(of: op.entity, confirmedPlaces) else { return false }
+            return place.isShared != target.isShared
+        }
+        for other in byEntity[op.entity] ?? [] where UnsentMoves.isMove(other) && other.id != op.id {
+            if Self.decode(other.value) == .null { continue }
+            guard let place = try scope(namedBy: other) else { return false }
+            if place.isShared != target.isShared { return true }
+        }
+        return false
+    }
+
+    /// Whether `op` puts its task in a section of the project that `move` took it to before.
+    private func isSection(_ op: PendingOp, reachedBy move: PendingOp) throws -> Bool {
+        guard op.field == TaskField.sectionID.rawValue, move.field == TaskField.projectID.rawValue,
+            op.register.wins(over: move.register), let section = Self.entities(namedBy: op).first,
+            let project = Self.entities(namedBy: move).first
+        else { return false }
+        return try tx.section(SectionID(section.id))?.projectID == ProjectID(project.id)
+    }
+
+    /// The scope `op`'s value leads to by itself, `nil` when it leads nowhere or is in doubt.
+    private func scope(namedBy op: PendingOp) throws -> Place? {
+        if let place = Self.entities(namedBy: op).first { return try scope(of: place, evidence) }
+        // No project is the Inbox. No parent says nothing.
+        guard op.field == TaskField.projectID.rawValue, Self.decode(op.value) == .null else { return nil }
+        return Place(isShared: false, projects: [])
+    }
+
+    private struct Place {
+        let isShared: Bool
+        /// The shared projects it leads to.
+        let projects: Set<String>
+    }
+
+    private func scope(of entity: EntityRef, _ evidence: StoreScopeEvidence) throws -> Place? {
+        // Asks for the entity alone. The field decides nothing, and nothing is sent.
+        let question = SyncOp(
+            id: "scope", entity: entity.kind.rawValue, entityId: entity.id, field: "scope", value: .null, ts: 0,
+            device: "")
+        let resolution = try EncryptedScopeResolver.resolve([question], owner: account.user, evidence: evidence)
+        switch resolution.decision(for: question) {
+        case .personal: return Place(isShared: false, projects: [])
+        case .shared:
+            return Place(isShared: true, projects: resolution.sharedProjects(for: ScopeEntity(question)))
+        case .blocked: return nil
+        }
+    }
+
+    /// Whether taking `ops` out leaves each of `tasks` in one proven scope, or gone if `ops` made
+    /// it. Not when a move among them may have been sent, a shared project is not understood, or a
+    /// restore left one of the places open.
+    private func canStay(_ tasks: Set<EntityRef>, without ops: [PendingOp]) throws -> Bool {
+        guard let projects else { return false }
+        let ids = Set(ops.map(\.id))
+        let left = try StoreScopeEvidence(tx, pending: pending.filter { !ids.contains($0.id) })
+        var places = tasks
+        var reached: Set<String> = []
+        for op in ops where UnsentMoves.isMove(op) {
+            guard unsentMoves.contains(op) else { return false }
+            places.formUnion(Self.entities(namedBy: op))
+            if let place = try scope(namedBy: op) { reached.formUnion(place.projects) }
+        }
+        for task in tasks {
+            if try tx.fieldRegisters(of: task).isEmpty, (byEntity[task] ?? []).allSatisfy({ ids.contains($0.id) }) {
+                continue
+            }
+            guard let place = try scope(of: task, left) else { return false }
+            reached.formUnion(place.projects)
+        }
+        places.formUnion(reached.map { EntityRef(kind: .project, id: $0) })
+        let open = try RestoreProtection.unplacedEntities(in: tx)
+            .union(RestoreProtection.protectedEntities(in: tx)).union(RestoreProtection.undecidedProjects(in: tx))
+        return places.isDisjoint(with: open)
+            && reached.allSatisfy { id in
+                guard let entry = projects[id], entry.ownerID != nil, let role = entry.role else { return false }
+                return SharedIntentLedger.knownRoles.contains(ProjectRole(role))
+            }
+    }
+
     /// Asks the writer itself. The copy it seals is dropped, nothing is sent.
     private func refusal(of op: SyncOp, scope: EncryptedExchange.Scope) -> BlockedUploadGroup.Reason? {
         let single = SyncRequest(device: checkpoint.deviceID, cursor: checkpoint.cursor, ops: [op])
@@ -401,7 +502,9 @@ struct BlockedUploadGroupCheck {
     /// - a later edit of the same field goes only when it can never be sent either. One that
     ///   can be sent stays queued and keeps showing;
     /// - with the creation of an item the server never confirmed goes every other change of
-    ///   that item, and every change that refers to it.
+    ///   that item, and every change that refers to it;
+    /// - with a move across a sharing boundary go the other ones of that task, and the sections
+    ///   it was put in there afterwards.
     private func members(of seed: PendingOp) throws -> [PendingOp] {
         var scheduled: Set<OpID> = [seed.id]
         var expanded: Set<EditKey> = []
@@ -438,6 +541,9 @@ struct BlockedUploadGroupCheck {
             if op.field == Self.creationField, try tx.fieldRegisters(of: op.entity).isEmpty {
                 enqueue(byEntity[op.entity] ?? [])
                 enqueue(references[op.entity] ?? [])
+            }
+            if try isStray(op) {
+                enqueue(try (byEntity[op.entity] ?? []).filter { try isStray($0) || isSection($0, reachedBy: op) })
             }
         }
         return members.sorted { $0.sequence < $1.sequence }
@@ -480,7 +586,8 @@ struct BlockedUploadGroupCheck {
     /// - every member is personal, of a kind the transport does not write, or in the one
     ///   shared project it leads to. For that project a fresh observation the store applied
     ///   names an owner and a known role, and a recorded approval has to be for this op, this
-    ///   project and this owner;
+    ///   project and this owner. A task that two scopes claim has to be in one of them once the
+    ///   group is gone (``canStay(_:without:)``);
     /// - every row can be derived again from what the server confirmed and what stays queued,
     ///   and no value that comes back is an unreadable placeholder.
     private func inspect(
@@ -551,6 +658,7 @@ struct BlockedUploadGroupCheck {
         let resolution = try resolve(wires)
         var sharedProject: String?
         var hasIntent = false
+        var crossing: Set<EntityRef> = []
         for (op, wire) in zip(ops, wires) {
             let intent = intents[op.id.rawValue]
             switch resolution.decision(for: wire) {
@@ -564,6 +672,13 @@ struct BlockedUploadGroupCheck {
                     let role = entry.role.map({ ProjectRole($0) }), SharedIntentLedger.knownRoles.contains(role)
                 else { return nil }
                 sharedProject = project
+                // The server's log can name no project of a task (``UnfiledTasks``). Then nothing
+                // but the waiting move leads to the shared one, and the resolver sees no conflict.
+                if UnsentMoves.isMove(op), try !tx.fieldRegisters(of: op.entity).isEmpty,
+                    try scope(of: op.entity, confirmedPlaces)?.isShared != true
+                {
+                    crossing.insert(op.entity)
+                }
                 guard let intent else { continue }
                 hasIntent = true
                 guard intent.matches(op), intent.projectID == project, intent.ownerID == owner,
@@ -572,11 +687,18 @@ struct BlockedUploadGroupCheck {
                 if let revokedAt = intent.revokedAt {
                     guard revokedAt >= intent.recordedAt, revokedAt <= observation.observedAt else { return nil }
                 }
+            case .blocked(.crossesScopes) where op.entity.kind == .task:
+                guard intent == nil else { return nil }
+                crossing.insert(op.entity)
             case .blocked:
                 return nil
             }
         }
-        guard hasIntent else { return sharedProject != nil }
+        if !crossing.isEmpty {
+            guard try canStay(crossing, without: ops) else { return nil }
+        }
+        let isShared = sharedProject != nil || !crossing.isEmpty
+        guard hasIntent else { return isShared }
         // Reconciliation after the discard must not drop any unrelated record.
         var queued: [String: PendingOp] = [:]
         for op in pending {
@@ -585,7 +707,7 @@ struct BlockedUploadGroupCheck {
         for (id, intent) in intents {
             guard intent.opID == id, let op = queued[id], intent.matches(op) else { return nil }
         }
-        return sharedProject != nil
+        return isShared
     }
 
     // MARK: - What is left
@@ -625,7 +747,13 @@ struct BlockedUploadGroupCheck {
                 case .derived:
                     continue
                 case .unknown:
-                    return nil
+                    // The server's log can prove the Inbox (``UnfiledTasks``).
+                    guard entity.kind == .task, field == TaskField.projectID.rawValue,
+                        try evidence.isKnownWithoutProject(
+                            ScopeEntity(kind: entity.kind.rawValue, id: entity.id))
+                    else { return nil }
+                    winners[field] = FieldRegister(
+                        entity: entity, field: field, value: Data("null".utf8), ts: oldest, device: "")
                 }
             }
             for field in fields {

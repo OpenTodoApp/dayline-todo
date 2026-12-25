@@ -6,12 +6,14 @@ import OpenTodoModel
 
 /// The rows of Move to Project… (``MacMoveToProjectSheet``) for what was typed, and the rules
 /// for which one Return moves to. Worked out from the window's projects on every update and
-/// again when the move runs, so a project that is no longer offered is never moved to.
+/// again when the move runs, so a project that is no longer offered is never moved to. Neither is
+/// another owner's project that took the place of the picked one after a server restore, also when
+/// both changes come with one update (issue #81).
 struct MacMoveChoices: Equatable {
     /// Where the tasks can go.
     enum Choice: Hashable {
         case noProject
-        case project(ProjectID)
+        case project(ShownProject)
     }
 
     struct Row: Identifiable, Equatable {
@@ -33,8 +35,8 @@ struct MacMoveChoices: Equatable {
         let noProject = Row(id: .noProject, title: String(localized: "No Project", table: "Mac", locale: locale))
         let all = projects.map { row in
             Row(
-                id: .project(row.id), title: StructureNamePresentation.text(.project, row.project.name, locale: locale),
-                project: row)
+                id: .project(row.shown),
+                title: StructureNamePresentation.text(.project, row.project.name, locale: locale), project: row)
         }
         isFiltered = !filter.isEmpty
         if filter.isEmpty {

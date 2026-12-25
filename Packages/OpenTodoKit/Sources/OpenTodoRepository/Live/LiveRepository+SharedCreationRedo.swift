@@ -37,17 +37,20 @@ extension LiveRepository {
         let binding = SharedCreationRedo(
             redo: redo, created: created, creation: original.creation, deletion: commandID,
             deletedAt: original.deletedAt, chain: Set(chain), destination: destination, gate: gate)
+        let protection = UndoProtection(redo, scope: entry.scope)
         let calendar = calendar
         log[commandID]?.isUndone = true
         do {
             let readAt = clock.now()
             let asked = try await store.read { tx in
-                try binding.request(now: readAt, calendar: calendar, in: tx).request
+                try protection.check(in: tx)
+                return try binding.request(now: readAt, calendar: calendar, in: tx).request
             }
             guard await gate.presenter.confirm(asked) else { throw SharedDisclosureError.declined }
             try Task.checkCancellation()
             let now = clock.now()
             try await store.write { tx in
+                try protection.check(in: tx)
                 let planned = try binding.request(now: now, calendar: calendar, in: tx)
                 guard planned.request == asked else { throw SharedDisclosureError.changed }
                 try EncryptedWriteGuard.check(
@@ -61,7 +64,8 @@ extension LiveRepository {
             log[commandID]?.isUndone = false
             throw error
         }
-        log[redo.id] = LogEntry(command: redo, textDestination: destination, creationChain: chain + [redo.id])
+        log[redo.id] = LogEntry(
+            command: redo, textDestination: destination, creationChain: chain + [redo.id], scope: entry.scope)
         await syncEngine.trigger(.localChange)
         return redo.id
     }

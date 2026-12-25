@@ -116,7 +116,8 @@ enum MacTaskCommand: Hashable {
     case schedule(ScheduleOption)
     case applyWhen(WhenChoice)
     case pickDate
-    case move(ProjectID?)
+    /// Into the project as the menu or the palette showed it.
+    case move(ShownProject?)
     case pickProject
     case setPriority(Int)
     case delete
@@ -334,7 +335,7 @@ struct MacSelectionCommands {
     var applyWhen: ((WhenChoice) -> Void)?
     /// Schedule › Pick Date…: the inspector with its When popover open; `nil` for several.
     var pickDate: (() -> Void)?
-    var move: (ProjectID?) -> Void
+    var move: (ShownProject?) -> Void
     /// Move to Project… (⇧⌘M): the sheet to pick the project with the keyboard.
     var pickProject: () -> Void
     /// The priority every task has: 1 (highest) to 4 (none); `nil` when they differ.
@@ -364,7 +365,7 @@ struct MacSelectionCommands {
         case let .schedule(option): schedule?(option)
         case let .applyWhen(choice): applyWhen?(choice)
         case .pickDate: pickDate?()
-        case let .move(projectID): move(projectID)
+        case let .move(target): move(target)
         case .pickProject: pickProject()
         case let .setPriority(level): setPriority(level)
         case .delete: delete?()
@@ -972,12 +973,15 @@ struct MacMoveMenuItems: View {
             Text("No Project", tableName: "Mac")
         }
         Divider()
-        ForEach(selection.projectOptions) { row in
+        // Keyed by the project as shown. That alone doesn't protect an open menu: SwiftUI can reuse an item
+        // for the next owner's project. The list's context menu keeps the projects it was opened with, and a
+        // move to the earlier one is refused (issue #81).
+        ForEach(selection.projectOptions, id: \.shown) { row in
             Toggle(
                 isOn: Binding {
                     selection.isCurrentProject(row.id)
                 } set: { _ in
-                    selection.move(row.id)
+                    selection.move(row.shown)
                 }
             ) {
                 Text(verbatim: String(repeating: "    ", count: min(row.depth, 4)) + StructureNamePresentation.text(.project, row.project.name))

@@ -36,6 +36,7 @@ struct QuickAddLatencyTests {
             state.withLock { $0.open = answersAtOnce }
         }
 
+        var asksServer: Bool { true }
         var previews: [String] { state.withLock { $0.previews } }
         var requests: [String] { state.withLock { $0.requests } }
         /// When each request reached the server.

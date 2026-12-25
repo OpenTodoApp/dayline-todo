@@ -9,6 +9,8 @@ package enum SyncPreflightError: Error {
     case bodyTooLarge
     case refreshMemberships
     case supersededOversizedText
+    /// A change of the request left the outbox after it was planned (``UnsentMoves/submit(_:in:)``).
+    case withdrawn
 }
 
 /// Sends one exchange (`POST /api/v1/sync`). ``OpenTodoClient`` is the real one.
@@ -19,7 +21,7 @@ public protocol SyncTransport: Sendable {
 }
 
 extension OpenTodoClient: SyncTransport {
-    /// ``OpenTodoClient/sync(_:)``: safe to retry, the server deduplicates ops by ID.
+    /// ``OpenTodoClient/sync(_:)``: the client repeats only a request without ops.
     public func exchange(_ request: SyncRequest) async throws -> SyncResponse {
         try await sync(request)
     }

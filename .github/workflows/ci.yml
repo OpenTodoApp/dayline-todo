@@ -148,7 +148,7 @@ jobs:
     runs-on: ubuntu-24.04
     # Official swift:6.4-noble image via Google's mirror to avoid Docker Hub authentication failures.
     container: mirror.gcr.io/library/swift@sha256:bebbd782deedca01bba833c13bc9c59fdedfe021d6ef297d257e2ea316998a64
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: Packages/OpenTodoKit

@@ -211,6 +211,40 @@ struct WatchProtectedModelTests {
         #expect(link.deliveries.isEmpty)
     }
 
+    @Test("Another task has an earlier one's ID: a change takes the mark of its row along")
+    func namesake() async {
+        for (isCompleted, mark) in [(false, "n1"), (true, "n1"), (false, nil), (true, nil)] {
+            let (model, link) = makeModel()
+            link.answer = { request in
+                let task = TaskItem(
+                    id: "glaze", title: "Glaze the bowls", completedAt: isCompleted ? referenceNow : nil,
+                    projectID: "pottery", createdAt: referenceNow)
+                var snapshot = fixtureSnapshot()
+                snapshot.setLists(
+                    WatchLists(
+                        tasks: [TodaySnapshot.Item(task, isOverdue: false)],
+                        lists: [
+                            WatchLists.List(
+                                id: .project("pottery"), name: "Pottery",
+                                groups: [WatchLists.Group(taskIDs: [task.id])], openCount: isCompleted ? 0 : 1)
+                        ]))
+                if let mark { snapshot.setNamesakes([task.id: TaskNamesake(mark: mark, task: task)]) }
+                return ProtectedWatchReply(
+                    request, content: .init(sessionID: "s1", validFor: 60, snapshot: snapshot),
+                    outcome: request.command == nil ? nil : .stored)
+            }
+            encrypt(link)
+            model.sceneChanged(to: .active)
+            await waitUntil { model.protected.state == .open }
+            let route = WatchTaskRoute(id: "glaze", account: model.phoneAccount, list: .project("pottery"))
+            model.setCompletion(of: route, to: !isCompleted)
+            await waitUntil { link.asked.last?.command != nil }
+            #expect(link.asked.last?.command?.kind == (isCompleted ? .uncomplete : .complete))
+            #expect(link.asked.last?.command?.namesake == mark)
+            #expect(link.deliveries.isEmpty)
+        }
+    }
+
     @Test("Refused, or not confirmed: said so, and the task is open again")
     func failedChanges() async {
         for (outcome, failure) in [

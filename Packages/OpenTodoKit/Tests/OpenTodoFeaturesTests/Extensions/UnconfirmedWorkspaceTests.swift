@@ -311,6 +311,8 @@ struct UnconfirmedWorkspaceTests {
         #expect(command.destination?.workspaceID == work.id && command.due == due)
         #expect(command.action == .create(taskID: command.taskID, title: "Said", notes: nil))
         #expect(try await stored(launch.a, in: launch).isEmpty)
+        let earlier = container.url.appendingPathComponent("queue").path
+        #expect(!FileManager.default.fileExists(atPath: earlier), "1.0 would delete it there (issue #61)")
 
         // What the queue can't hold is refused, not shortened.
         await #expect(throws: IntentCaptureUnavailable()) {

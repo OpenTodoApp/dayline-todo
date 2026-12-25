@@ -208,7 +208,7 @@ struct EarlierSavesSessionTests {
     func unreadableQueue() async throws {
         defer { harness.cleanUp() }
         let (session, first, second, share, _) = try await ordinary()
-        let folder = container.url.appendingPathComponent("completions", isDirectory: true)
+        let folder = container.url.appendingPathComponent("widget-changes", isDirectory: true)
         try FileManager.default.removeItem(at: folder)
         try Data().write(to: folder)
         await #expect(throws: ServerChangeError.extensionSavesWaiting) { try await session.switchServer(to: second) }

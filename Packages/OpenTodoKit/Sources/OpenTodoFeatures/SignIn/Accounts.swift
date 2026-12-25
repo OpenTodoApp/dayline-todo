@@ -33,6 +33,15 @@ public enum AccountStatus: String, Hashable, Sendable, Codable {
         case .tokenRejected: .expired
         }
     }
+
+    /// What "Sign in again" says for this status, or `nil` when active.
+    public var signInAgainReason: SignInAgainReason? {
+        switch self {
+        case .active: nil
+        case .accessExpired: .accessExpired
+        case .tokenRejected: .tokenRejected
+        }
+    }
 }
 
 /// Why an account's ``AccountStatus`` last changed, kept with the account for Settings ›

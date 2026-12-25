@@ -96,6 +96,16 @@ struct SettingsDiagnosticsTests {
         #expect(text.contains("- refused request: HTTP 403 insufficient_scope"))
     }
 
+    @Test("Unconfirmed encryption is named as such, not as a rejected token (issue #81)")
+    func encryptionUnconfirmed() throws {
+        let text = SettingsDiagnostics(
+            app: Self.app, account: try Self.account, accountStatus: .encryptionUnconfirmed, status: nil, isLive: true,
+            generatedAt: Date(timeIntervalSince1970: 0)
+        ).text
+        Self.expectNothingForbidden(in: text)
+        #expect(text.contains("Account: encryptionUnconfirmed\n"))
+    }
+
     @Test("Values from the server are reduced to short codes")
     func serverValuesAreCodes() throws {
         var account = try Self.account
@@ -242,7 +252,7 @@ struct SettingsDiagnosticsTests {
 
         let status = try await repository.statusSnapshot()
         let text = await model.diagnostics(
-            app: Self.app, account: try Self.account, accountStatus: .active, status: status)
+            app: Self.app, account: try Self.account, accountStatus: nil, status: status)
         Self.expectNothingForbidden(in: text)
         #expect(text.contains("Data: live account"))
         #expect(text.contains("refused request: HTTP 403 insufficient_scope"), "\(text)")

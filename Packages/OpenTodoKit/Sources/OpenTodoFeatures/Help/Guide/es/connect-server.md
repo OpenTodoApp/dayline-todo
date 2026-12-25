@@ -47,6 +47,11 @@ Para añadir una tarea, elige “Nueva tarea” y luego un servidor y un espacio
 
 ## Cierra sesión
 
-Para eliminar una cuenta, cambia a su servidor y deja que se sincronicen los cambios pendientes. Después, elige **Cerrar sesión…** en **Ajustes** › **Cuenta y servidor**. Con varios servidores, selecciona antes en la lista el que está abierto. Solo se eliminan esta cuenta y su copia en este dispositivo. Tus tareas se quedan en el servidor y tus demás servidores siguen conectados. Si hay cambios sin enviar, Dayline te avisa antes.
+Para eliminar una cuenta, cambia a su servidor y deja que se sincronicen los cambios pendientes. Después, elige **Cerrar sesión…** en **Ajustes** › **Cuenta y servidor**. Con varios servidores, selecciona antes en la lista el que está abierto. Solo se eliminan esta cuenta y su copia en este dispositivo. Lo que ya está en el servidor se queda allí y tus demás servidores siguen conectados. Si hay cambios sin enviar, Dayline te avisa antes.
+
+> [!IMPORTANT]
+> Al cerrar sesión también se eliminan los proyectos que solo existan en este dispositivo. Tras restaurar el servidor, es posible que Dayline no pueda confirmar que un proyecto que era tuyo y compartiste siga siendo tuyo. En ese caso, lo conserva en este dispositivo sin enviar ni eliminar nada de él, incluso después de descartar el mensaje. Esta copia puede ser la única, aunque no haya cambios pendientes. Consulta [Soluciona problemas de sincronización](fix-sync.md).
+
+Al cambiar entre servidores conectados, cada copia se queda en este dispositivo. En cambio, si vuelves a iniciar sesión con un token de otra cuenta y confirmas el cambio, esa cuenta sustituye a la actual. Dayline elimina entonces la copia de la cuenta sustituida, igual que al cerrar sesión.
 
 ¿No puedes iniciar sesión? Consulta [Soluciona problemas de inicio de sesión](fix-sign-in.md).

@@ -186,7 +186,11 @@ struct QuickAddServerParserTests {
 
     @Test("Typing the line shows the date, priority and project, and saves them with the short title")
     func savesRecognised() async throws {
-        let repository = makeRepository()
+        // The device has the server's project and no other "Work", so it doesn't matter whether the window lists
+        // it before the answer or after it. Without it the text would wait for a sync (issue #81).
+        let repository = FixtureRepository(
+            projects: [Project(id: Self.work, name: "Work")], calendar: Fixtures.referenceCalendar,
+            now: { Fixtures.referenceDate })
         let line = "Call Anna tomorrow 3pm p1 #Work"
         let answer = try #require(Self.recorded[line])
         let asked = Asked()

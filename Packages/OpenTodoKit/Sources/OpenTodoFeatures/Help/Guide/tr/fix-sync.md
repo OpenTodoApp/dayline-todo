@@ -1,4 +1,4 @@
-<!-- keywords: eşzamanlanmıyor, eşzamanlama sorunu, takıldı, eksik görevler, reddedilen değişiklik, hata, yeniden dene, eski veriler, başarısız, eşzamanlanmamış değişiklikler, değişikliklerden vazgeç, sunucu geri yüklendi, yedek, paylaşılan proje kayboldu -->
+<!-- keywords: eşzamanlanmıyor, eşzamanlama sorunu, takıldı, eksik görevler, reddedilen değişiklik, hata, yeniden dene, eski veriler, başarısız, eşzamanlanmamış değişiklikler, değişikliklerden vazgeç, sunucu geri yüklendi, yedek, paylaşılan proje kayboldu, korunan proje -->
 
 # Eşzamanlama sorunlarını giderin
 
@@ -54,11 +54,15 @@ Dayline bu değişikliklerin ya tümünden vazgeçer ya da hiçbirinden vazgeçm
 
 İncelemede hiçbir şey gönderemez veya onaylayamazsınız; Dayline da bir değişikliği asla sizin yerinize onaylamaz. Paylaşılan bir projedeki değişiklik artık onaylı değilse onu kopyalayın, ondan vazgeçin ve yeniden girin. Dayline paylaşmadan önce size sorar.
 
-## Sunucu geri yüklendikten sonra paylaşılan projeler kayboldu
+## Sunucu geri yüklendikten sonra paylaşılan projeler
 
 Bir sunucu yedekten geri yüklendiğinde hesabınız, başkalarının sizinle paylaştığı projelere erişimini kaybedebilir. Dayline bu durumda o projeleri bu aygıttan kaldırır. Listelerinizin üstünde şu ileti görünür: **Paylaşılan projeler bu aygıttan kaldırıldı.**
 
 İleti projelerin adını vermez. Onlara hâlâ ihtiyacınız varsa projenin sahibinden veya sunucunuzun sahibinden erişim isteyin. **Kapat** yalnızca iletiyi gizler, projeleri geri getirmez. Yeniden erişiminiz olduğunda projeler sonraki eşzamanlamadan sonra görünür. Erişiminizi başka bir nedenle kaybederseniz projeler bu ileti olmadan kaybolur.
+
+Size ait olan ve paylaştığınız projelerde durum farklıdır. Dayline geri yüklemeden sonra bir projenin hâlâ size ait olduğunu doğrulayamazsa iletide şu yazar: **Paylaşılan projeler bu aygıtta korunuyor.** **Kapat** seçeneğini seçseniz bile Dayline projeyi, içinde hiçbir şey göndermeden veya silmeden bu aygıtta tutar. Projeyi sunucuya kendiniz yeniden gönderemezsiniz. Sunucu projenin size ait olduğunu doğrularsa ileti görünmez.
+
+Her ikisi de olduysa iletide şu yazar: **Bazı paylaşılan projeler bu aygıtta korunuyor, diğerleri kaldırıldı.** Bir proje korunurken çıkış yapmayın ve uygulamayı silmeyin. Bu aygıttaki kopyayı kaybedersiniz.
 
 ## Bir görev bir aygıtta eksik
 

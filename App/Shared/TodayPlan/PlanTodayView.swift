@@ -126,6 +126,7 @@ struct PlanTodaySheet: View {
         #endif
         .interactiveDismissDisabled(model.isChecking)
         .task { await model.refresh() }
+        .task { await model.run() }
         .onDisappear { check?.cancel() }
         .onChange(of: model.skipped) { _, skipped in
             guard let skipped else { return }

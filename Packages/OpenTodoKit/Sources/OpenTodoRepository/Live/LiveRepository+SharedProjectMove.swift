@@ -73,12 +73,15 @@ extension LiveRepository {
 
     /// Performs `command`, a move between two shared projects, in the unlocked `session`.
     ///
-    /// - Parameter redoing: the undone move this one repeats, which binds it to the same
-    ///   projects and owners.
+    /// - Parameters:
+    ///   - redoing: the undone move this one repeats, which binds it to the same projects and
+    ///     owners.
+    ///   - protection: of the step that a redo repeats.
     /// - Throws: ``SharedDisclosureError/incompleteMove`` when copies may have reached the
     ///   server and the originals were kept. After any other error nothing was changed.
     func performSharedMove(
-        _ command: StructureCommand, gate: SharedDisclosureGate, session: UUID, redoing: SharedMove? = nil
+        _ command: StructureCommand, gate: SharedDisclosureGate, session: UUID, redoing: SharedMove? = nil,
+        protection: UndoProtection? = nil
     ) async throws -> Bool {
         // One at a time: two moves of overlapping tasks would each copy them.
         guard case let .moveTaskAcrossScopes(taskID, placement) = command.intent, !isMovingBetweenSharedProjects
@@ -88,6 +91,7 @@ extension LiveRepository {
 
         let me = identity.current
         let asked = try await store.read { tx in
+            try protection?.check(beforeRequest: true, in: tx)
             let plan = try SharedMovePlan(command, gate: gate, me: me, in: tx)
             try Self.requireUnused(command.id, in: tx)
             return plan
@@ -106,6 +110,7 @@ extension LiveRepository {
         defer { RevokedMoveCopies.endMove(command.id) }
         let copiedAt = clock.now()
         let copied = try await store.write { tx in
+            try protection?.check(beforeRequest: true, in: tx)
             guard try SharedMovePlan(command, gate: gate, me: me, in: tx) == asked else {
                 throw SharedDisclosureError.changed
             }
@@ -141,7 +146,8 @@ extension LiveRepository {
                     destination: asked.destination, originals: copied.originals,
                     tombstones: try asked.originals.map { try Self.deletedAt(of: $0, in: tx) },
                     copies: try copied.copies.map { try WithdrawalSnapshot.Original($0, in: tx) })
-                return StructureStep(writes: copied.writes + deletions, sharedMove: move)
+                return StructureStep(
+                    writes: copied.writes + deletions, scope: protection?.scope ?? UndoScope(), sharedMove: move)
             }
         } catch {
             // Copies that never left this device go again, and nothing happened.
@@ -243,19 +249,21 @@ extension LiveRepository {
     /// The undo restores the originals first. It deletes the copies only after the server
     /// accepted that, and only if nobody changed them since the move. A redo is a new move. A
     /// step whose undo or redo stopped halfway stays used: repeating it could copy twice.
-    func undoSharedMove(_ commandID: CommandID, _ move: SharedMove) async throws -> CommandID {
+    func undoSharedMove(_ commandID: CommandID, step: StructureStep, _ move: SharedMove) async throws -> CommandID {
         let session = await disclosureGate?.sessionID?()
         guard structureSteps[commandID]?.isUndone == false else { throw CommandError.alreadyUndone(commandID) }
         guard let gate = disclosureGate, let session,
             move.account == SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
         else { throw SharedDisclosureError.changed }
         structureSteps[commandID]?.isUndone = true
+        let protection = UndoProtection(step)
         do {
             guard move.isReversed else {
-                return try await reverseSharedMove(move, gate: gate, session: session)
+                return try await reverseSharedMove(move, gate: gate, session: session, protection: protection)
             }
             let redo = StructureCommand(.moveTaskAcrossScopes(move.taskID, to: move.placement))
-            _ = try await performSharedMove(redo, gate: gate, session: session, redoing: move)
+            _ = try await performSharedMove(
+                redo, gate: gate, session: session, redoing: move, protection: protection)
             return redo.id
         } catch {
             if error as? SharedDisclosureError != .incompleteMove { structureSteps[commandID]?.isUndone = false }
@@ -264,20 +272,24 @@ extension LiveRepository {
     }
 
     private func reverseSharedMove(
-        _ move: SharedMove, gate: SharedDisclosureGate, session: UUID
+        _ move: SharedMove, gate: SharedDisclosureGate, session: UUID, protection: UndoProtection
     ) async throws -> CommandID {
         guard !isMovingBetweenSharedProjects else { throw SharedDisclosureError.changed }
         isMovingBetweenSharedProjects = true
         defer { isMovingBetweenSharedProjects = false }
 
         let undo = SharedMoveUndo(move: move, gate: gate, restoreID: .generate())
-        let asked = try await store.read { tx in try undo.request(in: tx) }
+        let asked = try await store.read { tx in
+            try protection.check(beforeRequest: true, in: tx)
+            return try undo.request(in: tx)
+        }
         try await approve(asked, gate: gate, session: session)
 
         let originals = move.originals.map(\.id)
         let copies = move.copies.map(\.id)
         let restoredAt = clock.now()
         let generation = try await store.write { tx in
+            try protection.check(beforeRequest: true, in: tx)
             guard try undo.request(in: tx) == asked else { throw SharedDisclosureError.changed }
             try Self.requireSettled(originals + copies, in: tx)
             try EncryptedWriteGuard.check(
@@ -301,6 +313,7 @@ extension LiveRepository {
             let deletedAt = clock.now()
             deletions = try await store.write { tx in
                 guard try tx.syncCheckpoint().generation == generation else { throw SharedDisclosureError.changed }
+                try protection.check(in: tx)
                 try undo.requireProjects(in: tx)
                 try undo.requireUnchangedCopies(in: tx)
                 try Self.requireSettled(originals + copies, in: tx)
@@ -315,7 +328,8 @@ extension LiveRepository {
         }
         var reversed = move
         reversed.isReversed = true
-        structureSteps[undo.restoreID] = StructureStep(writes: undo.restores + deletions, sharedMove: reversed)
+        structureSteps[undo.restoreID] = StructureStep(
+            writes: undo.restores + deletions, scope: protection.scope, sharedMove: reversed)
         await syncEngine.trigger(.localChange)
         return undo.restoreID
     }

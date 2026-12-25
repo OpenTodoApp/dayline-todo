@@ -331,8 +331,11 @@ public final class OpenTodoClient: Sendable {
             })
     }
 
-    /// `POST /api/v1/sync`: one exchange. Safe to retry because the server deduplicates
-    /// ops by their client-generated IDs (server-contract.md, "Client ids and idempotency").
+    /// `POST /api/v1/sync`: one exchange. Only a request without ops is retried here. The
+    /// server deduplicates ops by their IDs, but after a failure it can be back with another
+    /// `generation`, restored from a backup: changes repeated blindly could end up in the
+    /// wrong account (issue #81). The caller sends them again with a new sync run, which
+    /// checks the server first.
     public func sync(_ request: SyncRequest) async throws -> SyncResponse {
         try await sync(request, validateBodySize: { _ in })
     }
@@ -345,7 +348,7 @@ public final class OpenTodoClient: Sendable {
         try await validateBodySize(body.count)
         return try await send(
             Endpoint(
-                method: .post, path: "/api/v1/sync", body: body, safeToRetry: true,
+                method: .post, path: "/api/v1/sync", body: body, safeToRetry: request.ops.isEmpty,
                 decode: { try Self.json(SyncResponse.self, from: $0) }))
     }
 
@@ -509,7 +512,7 @@ public final class OpenTodoClient: Sendable {
     // MARK: - Coding
 
     /// Decodes a JSON body; anything undecodable is a contract failure.
-    private static func json<T: Decodable>(_ type: T.Type, from response: HTTPResponse) throws -> T {
+    static func json<T: Decodable>(_ type: T.Type, from response: HTTPResponse) throws -> T {
         do {
             return try JSONDecoder().decode(T.self, from: response.body)
         } catch {

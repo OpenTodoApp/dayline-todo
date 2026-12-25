@@ -37,8 +37,8 @@ Siehst du **Cloudflare blockiert die App**, kann das nur der Betreiber des Serve
 
 Nach der Anmeldung fragt Dayline nach der Passphrase oder dem Wiederherstellungsschlüssel aus der OpenTodo-Web-App. In jeder neuen Sitzung fragt es wieder danach. Zum Entsperren braucht es eine Verbindung zu deinem Server. Siehe [Was dein Gerät verlässt](privacy.md).
 
-Brichst du ab, bleiben deine Aufgaben verborgen. Wähle **Entsperren**, um es erneut zu versuchen, oder melde dich ab. Eine vergessene Passphrase kann Dayline nicht zurücksetzen. Nutze deinen Wiederherstellungsschlüssel oder die Web-App.
+Brichst du ab, bleiben deine Aufgaben verborgen. Wähle **Entsperren**, um es erneut zu versuchen. Meldest du dich stattdessen ab, gehen noch nicht synchronisierte Änderungen und Projekte, die es nur auf diesem Gerät gibt, verloren. Eine vergessene Passphrase kann Dayline nicht zurücksetzen. Nutze deinen Wiederherstellungsschlüssel oder die Web-App.
 
-Wurde die Verschlüsselung erst nach deiner Anmeldung eingeschaltet oder hast du das Konto mit einer früheren Version von Dayline genutzt, bittet dich Dayline eventuell, dich erneut anzumelden. Wähle in der Meldung **Anmelden**. Melde dich vorher nicht ab, sonst gehen noch nicht synchronisierte Änderungen verloren. Lösche nie die App oder ihre Daten, um am Entsperren vorbeizukommen.
+Wurde die Verschlüsselung erst nach deiner Anmeldung eingeschaltet oder hast du das Konto mit einer früheren Version von Dayline genutzt, bittet dich Dayline eventuell, dich erneut anzumelden. Wähle in der Meldung **Anmelden**. Melde dich vorher nicht ab, sonst gehen noch nicht synchronisierte Änderungen und Projekte, die es nur auf diesem Gerät gibt, verloren. Lösche nie die App oder ihre Daten, um am Entsperren vorbeizukommen.
 
 Klappt es immer noch nicht? [Hol dir Hilfe](get-support.md).

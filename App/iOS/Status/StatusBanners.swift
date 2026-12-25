@@ -37,8 +37,9 @@ struct ListStatusSection: View {
     }
 }
 
-/// The same banners above an empty state, with the standard padding. Nothing (and no
-/// padding) when there is neither.
+/// The same banners above content they can't scroll with (an empty state, the timeline, the
+/// Trash), with the standard padding. With too little height they scroll on their own
+/// (``PinnedStatusBanners``). Nothing (and no padding) when there is neither.
 struct ListStatusBanners: View {
     let status: StatusModel
 
@@ -46,8 +47,10 @@ struct ListStatusBanners: View {
 
     var body: some View {
         if Self.isVisible(status: status, undo: undo) {
-            Stack(status: status, undo: undo)
-                .padding()
+            PinnedStatusBanners {
+                Stack(status: status, undo: undo)
+                    .padding()
+            }
         }
     }
 
@@ -74,7 +77,7 @@ struct ListStatusBanners: View {
                     LocalDataNoticeBanner(notice: notice) { status.act(on: notice) }
                 }
                 if let notice = status.restoreAccessNotice {
-                    RestoreAccessNoticeBanner { await status.dismissRestoreAccessNotice(notice) }
+                    RestoreAccessNoticeBanner(notice: notice) { await status.dismissRestoreAccessNotice(notice) }
                 }
                 if let notice = status.stoppedMoveNotice {
                     StoppedMoveNoticeBanner { await status.dismissStoppedMoveNotice(notice) }
@@ -352,28 +355,34 @@ struct PurgeNoticeBanner: View {
     }
 }
 
-/// Shared projects were removed from this device because the account no longer has access to
-/// them after a server restore (issue #81). Names no project; shows until Dismiss, also
-/// after a relaunch.
+/// Shared projects after a server restore (issue #81): removed from this device because the
+/// account no longer has access to them, held back on it because their ownership isn't
+/// confirmed, or both. Names no project; shows until Dismiss, also after a relaunch. Dismiss
+/// only hides it.
 struct RestoreAccessNoticeBanner: View {
+    let notice: RestoreAccessNotice
     let dismiss: @MainActor () async -> Void
 
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let presentation = RestoreAccessNoticePresentation(locale: locale)
+        let presentation = RestoreAccessNoticePresentation(
+            hasUnconfirmedOwnership: notice.hasUnconfirmedOwnership,
+            hasRemovedProjects: notice.hasRemovedProjects, locale: locale)
         StatusBannerSurface {
             Label {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: presentation.title)
                         .font(.headline)
-                    Text(verbatim: presentation.detail)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondaryText)
+                    ForEach(presentation.details, id: \.self) { detail in
+                        Text(verbatim: detail)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondaryText)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             } icon: {
-                Image(systemName: "person.2.slash")
+                Image(systemName: presentation.symbolName)
                     .foregroundStyle(StatusTint(.attention))
                     .font(.headline)
             }

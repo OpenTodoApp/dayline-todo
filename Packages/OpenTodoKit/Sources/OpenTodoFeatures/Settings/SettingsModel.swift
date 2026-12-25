@@ -123,7 +123,7 @@ public final class SettingsModel {
     public func diagnostics(
         app: SettingsDiagnostics.AppInfo,
         account: SignedInAccount?,
-        accountStatus: AccountStatus?,
+        accountStatus: SignInAgainReason?,
         status: RepositoryStatus?,
         liveUpdatesConnected: Bool? = nil,
         signIn: SettingsDiagnostics.SignIn? = nil,

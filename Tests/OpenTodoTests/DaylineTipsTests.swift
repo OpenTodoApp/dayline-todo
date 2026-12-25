@@ -61,6 +61,11 @@ struct DaylineTipsTests {
         #expect(products.map(\.price) == [99, 299, 499].map { Decimal($0) / 100 })
         let coffee = try #require(products.first)
         var purchases = Set<UInt64>()
+        // StoreKit's copy of the queue expires after 15 seconds, and the next query syncs it.
+        // Right after a purchase that sync shows the tip early. The purchase's own sync then
+        // overlaps with finishing the tip and can leave it in the queue for good. So query
+        // once before buying, and only the purchase's own sync can show the tip.
+        for await _ in Transaction.unfinished {}
         for product in products + [coffee] {
             // A simulated purchase can return before StoreKit publishes it. Observe
             // the verified entry before finishing it, then drain it before buying again.

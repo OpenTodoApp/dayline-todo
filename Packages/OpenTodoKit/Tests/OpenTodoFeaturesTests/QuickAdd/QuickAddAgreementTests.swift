@@ -308,6 +308,12 @@ struct QuickAddAgreementTests {
         await parsing.value
         #expect(model.projectHint?.reason == .noProject && model.projectHint?.text == "#Shed")
         #expect(model.projectID == nil)
+        if connection == .offline {
+            // Only the server could say that it has no such project either, so the user decides (issue #81).
+            #expect(await model.save() == false)
+            #expect(model.failure == .projectUnavailable && model.title == "Water the plants p2 #Shed")
+            model.shownProject = nil
+        }
 
         let task = try await save(model)
         #expect(task.title == "Water the plants #Shed" && task.priority == 2 && task.projectID == nil)

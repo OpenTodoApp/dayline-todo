@@ -190,7 +190,7 @@ public enum QuickAddParseMapping {
     ///
     /// - Every token of the server stays. Words under any of its chips, mapped or not
     ///   (`deadline`, `estimate`, …), are the server's; only an `unmatched` chip, a `#name`
-    ///   it found no project for, and a `label` chip, whose `@name` the device reads with
+    ///   that didn't set the project, and a `label` chip, whose `@name` the device reads with
     ///   the labels it knows, are free.
     /// - For an option the server did not set, the device's tokens are added when all of
     ///   their words are free: `tom` when the server does not know it, or the device's own

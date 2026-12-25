@@ -1,4 +1,4 @@
-<!-- keywords: non sincronizza, problema di sincronizzazione, bloccato, attività mancanti, modifica rifiutata, errore, riprova, dati vecchi, non riuscito, modifiche non sincronizzate, scartare modifiche, server ripristinato, backup, progetto condiviso scomparso -->
+<!-- keywords: non sincronizza, problema di sincronizzazione, bloccato, attività mancanti, modifica rifiutata, errore, riprova, dati vecchi, non riuscito, modifiche non sincronizzate, scartare modifiche, server ripristinato, backup, progetto condiviso scomparso, progetto protetto -->
 
 # Risolvi i problemi di sincronizzazione
 
@@ -54,11 +54,15 @@ Dayline scarta tutte queste modifiche o nessuna. Se qualcosa è cambiato da quan
 
 Dalla revisione non puoi inviare né approvare nulla, e Dayline non approva mai una modifica al posto tuo. Se una modifica in un progetto condiviso non è più approvata, copiala, scartala e inseriscila di nuovo. Dayline ti chiede conferma prima di condividerla.
 
-## Progetti condivisi scomparsi dopo il ripristino del server
+## Progetti condivisi dopo il ripristino del server
 
 Quando un server viene ripristinato da un backup, il tuo account può perdere l’accesso a progetti che altri hanno condiviso con te. In questo caso Dayline rimuove quei progetti da questo dispositivo. Sopra i tuoi elenchi compare il messaggio: **Alcuni progetti condivisi sono stati rimossi da questo dispositivo.**
 
 Il messaggio non indica quali progetti sono. Se ti servono ancora, chiedi l’accesso al proprietario del progetto o a quello del tuo server. **Ignora** nasconde solo il messaggio e non ripristina i progetti. Quando avrai di nuovo accesso, compariranno dopo la sincronizzazione successiva. Se perdi l’accesso per un altro motivo, i progetti scompaiono senza questo messaggio.
+
+Per i progetti che erano tuoi e che hai condiviso è diverso. Se dopo il ripristino Dayline non può confermare che un progetto sia ancora tuo, il messaggio dice: **Alcuni progetti condivisi restano protetti su questo dispositivo.** Dayline conserva il progetto su questo dispositivo senza inviarne né eliminarne nulla, anche dopo aver scelto **Ignora**. Non puoi inviarlo di nuovo al server da solo. Se il server conferma che il progetto è tuo, non compare alcun messaggio.
+
+Se si verificano entrambi i casi, il messaggio dice: **Alcuni progetti condivisi restano protetti su questo dispositivo, altri sono stati rimossi.** Non uscire dall’account e non eliminare l’app finché un progetto è protetto. Perderesti la copia su questo dispositivo.
 
 ## Un’attività manca su un dispositivo
 

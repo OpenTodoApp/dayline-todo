@@ -2,8 +2,14 @@
 import Foundation
 import OpenTodoFeatures
 import OpenTodoModel
+import OpenTodoRepository
 import Testing
 @testable import OpenTodo
+
+extension MacMoveChoices.Choice {
+    /// A project that was listed before every server restore.
+    fileprivate static func project(_ id: String) -> Self { .project(ShownProject(ProjectID(rawValue: id))) }
+}
 
 /// The rows of Move to Project… (⇧⌘M) and which one Return moves to (issue #47). Invented
 /// data only.
@@ -16,8 +22,16 @@ struct MacMoveToProjectTests {
         row("garden", "Garden"), row("herbs", "Garden Herbs", depth: 1), row("kitchen", "Kitchen"),
     ]
 
-    private static func row(_ id: String, _ name: String, depth: Int = 0) -> ProjectRow {
-        ProjectRow(project: Project(id: ProjectID(rawValue: id), name: name), depth: depth)
+    private static func row(
+        _ id: String, _ name: String, depth: Int = 0, listedAt: RestoreMark = RestoreMark()
+    ) -> ProjectRow {
+        ProjectRow(project: Project(id: ProjectID(rawValue: id), name: name), depth: depth, listedAt: listedAt)
+    }
+
+    /// After a server restore.
+    static func laterMark() throws -> RestoreMark {
+        let json = #"{"value": {"generation": "later", "guarded": [], "withheld": {}}}"#
+        return try JSONDecoder().decode(RestoreMark.self, from: Data(json.utf8))
     }
 
     private static func choices(_ query: String = "", in projects: [ProjectRow] = projects) -> MacMoveChoices {
@@ -110,6 +124,29 @@ struct MacMoveToProjectTests {
         let renamed = left + [Self.row("garden", "Balcony")]
         #expect(!Self.choices("garden", in: renamed).offers(.project("garden")))
         #expect(Self.choices(in: renamed).offers(.project("garden")))
+    }
+
+    /// A sync applies a server restore while the sheet is open. The project goes and another owner's comes
+    /// with the same ID and values, in one update or in two (issue #81).
+    @Test("Another owner's project in place of the picked one isn't moved to until it is picked itself")
+    func anotherOwner() throws {
+        let later = try Self.laterMark()
+        let next = Self.projects.map { $0.id == "garden" ? Self.row("garden", "Garden", listedAt: later) : $0 }
+        // What tells the sheet that something changed.
+        #expect(next != Self.projects)
+        let theirs = Choice.project(ShownProject("garden", listedAt: later))
+        for query in ["", "gard"] {
+            #expect(Self.choices(query).offers(.project("garden")))
+            let after = Self.choices(query, in: next)
+            #expect(after.rows.map(\.title) == Self.choices(query).rows.map(\.title))
+            #expect(!after.offers(.project("garden")))
+            #expect(after.offers(theirs))
+            // Another project that was picked stays so.
+            #expect(after.offers(.project("herbs")))
+        }
+        // An arrow key starts over, and typing picks the one that is shown now.
+        #expect(Self.choices(in: next).row(after: .project("garden"), by: 1)?.id == .noProject)
+        #expect(Self.choices("gard", in: next).typedMatch?.id == theirs)
     }
 
     @Test("An encrypted project name is neither shown nor found by its stored value")

@@ -71,7 +71,7 @@ struct ShareModelTests {
         let container = temporary.container
         try container.writeState(todayState(items: []))
         // A file where the queue's folder belongs: nothing can be written into it.
-        try Data().write(to: container.url.appendingPathComponent("queue"))
+        try Data().write(to: container.url.appendingPathComponent("shares"))
         let sheet = FakeShareSheet()
         let model = ShareModel(context: sheet, container: container)
         await model.load()
@@ -83,7 +83,7 @@ struct ShareModelTests {
         #expect(model.canSave)
         #expect(sheet.completions == 0)
 
-        try FileManager.default.removeItem(at: container.url.appendingPathComponent("queue"))
+        try FileManager.default.removeItem(at: container.url.appendingPathComponent("shares"))
         model.title = "Read tomorrow"
         model.save()
         model.save()

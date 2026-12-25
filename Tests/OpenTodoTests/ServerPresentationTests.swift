@@ -56,6 +56,24 @@ struct ServerPresentationTests {
         #expect(ServerStatus(status: .active, isOpen: true, isOffline: false).symbol == nil)
     }
 
+    #if os(macOS) || targetEnvironment(simulator)
+    /// The stored status of the account stays (issue #81), so only its gate says it.
+    @Test("An encryption to confirm needs the open server's sign-in, and no other's")
+    func encryptionUnconfirmed() async throws {
+        let session = try SwitchingFixture.session(
+            of: ["Home", "Work"].map { .init($0, repository: FixtureRepository(projects: [], tasks: [])) })
+        await session.waitUntilOpened()
+        let accounts = AppAccounts.make(fixtures: session)
+        func kinds() -> [ServerStatus.Kind] {
+            session.enrolledAccounts.map { ServerStatus.of($0, in: accounts).kind }
+        }
+        #expect(kinds() == [.open, .signedIn])
+        session.gate.markEncryptionUnconfirmed()
+        #expect(kinds() == [.needsSignIn, .signedIn])
+        #expect(session.enrolledAccounts.allSatisfy { $0.status == .active })
+    }
+    #endif
+
     // MARK: Favorites
 
     /// The open account's workspaces, Garden chosen.

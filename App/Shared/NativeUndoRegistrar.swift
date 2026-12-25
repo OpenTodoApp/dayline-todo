@@ -38,10 +38,10 @@ final class NativeUndoRegistrar {
     weak var undoManager: UndoManager?
     var onFailedReversal: (() -> Void)?
     private var pendingReversal: Handle?
-    /// The steps registered last, oldest first (at most `stepLimit`), to take one off the
-    /// stack when the next one replaces it or it is withdrawn.
+    /// The registered steps, oldest first, each with what stands for it on the stack now, for
+    /// undo or for redo: to take one off when the next one replaces it or it is withdrawn. All
+    /// of them, since a step's name can have to go however old it is (issue #81).
     private var steps: [(id: CommandID, handle: Handle)] = []
-    private static let stepLimit = 100
 
     /// - Parameter replacesPrevious: The step takes in the one registered just before it
     ///   under the same `id` (completions in a row, `UndoToast.mergesPrevious`, issue
@@ -54,14 +54,13 @@ final class NativeUndoRegistrar {
         }
         let handle = Handle(id)
         steps.append((id, handle))
-        if steps.count > Self.stepLimit { steps.removeFirst(steps.count - Self.stepLimit) }
         register(handle, name: name, isRedo: false, in: undoManager, revert: revert)
     }
 
-    /// Takes the step with `id` off the undo stack without undoing it
-    /// (`UndoCoordinator.withdrawUndo(where:)`): a deletion whose item was restored from
-    /// the Trash is no longer offered by Edit › Undo, ⌘Z or Shake to Undo. Does nothing
-    /// for a step that was undone already or is not among the last `stepLimit`.
+    /// Takes the step registered with `id` off the stack without undoing or repeating it, so
+    /// that Edit › Undo and Redo, ⌘Z and Shake to Undo neither offer nor name it: a deletion
+    /// whose item was restored from the Trash (`UndoCoordinator.withdrawUndo(where:)`), or a
+    /// step that a server restore took out of reach (`UndoCoordinator.followReach()`).
     func withdraw(_ id: CommandID) {
         for step in steps where step.id == id {
             undoManager?.removeAllActions(withTarget: step.handle)
@@ -100,9 +99,13 @@ final class NativeUndoRegistrar {
                 }
                 self.pendingReversal = next
                 self.register(next, name: name, isRedo: !isRedo, in: undoManager, revert: revert)
+                if let index = self.steps.firstIndex(where: { $0.handle === handle }) {
+                    self.steps[index].handle = next
+                }
                 Task { [weak self, weak undoManager] in
                     if await next.commandID == nil {
                         undoManager?.removeAllActions(withTarget: next)
+                        self?.steps.removeAll { $0.handle === next }
                         self?.onFailedReversal?()
                     }
                     if self?.pendingReversal === next { self?.pendingReversal = nil }

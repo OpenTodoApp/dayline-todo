@@ -55,6 +55,8 @@ final class FakeSyncServer: SyncTransport {
     }
 
     enum Fault: Sendable {
+        /// The request goes through: the fault after it is for a later one.
+        case none
         /// Nothing reaches the server.
         case offline
         /// The device "crashes" after planning, before the request leaves.
@@ -98,6 +100,17 @@ final class FakeSyncServer: SyncTransport {
         var faults: [Fault] = []
         /// Purged entities, as `entity/id`.
         var purged: Set<String> = []
+        /// The account that asks: the owner of every project not listed as shared.
+        var account = "account-a"
+        /// Answers of the members route to give instead of the server's own.
+        var members: [String: ProjectMembersAnswer] = [:]
+        var historyPageSize = 200
+        /// Thrown by the next requests of the two routes, one each; `nil` answers.
+        var readFaults: [(any Error)?] = []
+        /// The requests of the two routes, as `members reno` and `history reno before 5`.
+        var reads: [String] = []
+        /// How many of ``requests`` had come when each of ``reads`` did.
+        var requestsBeforeRead: [Int] = []
     }
 
     let state = Mutex(State())
@@ -183,6 +196,13 @@ final class FakeSyncServer: SyncTransport {
             state.purged = backup.purged
             state.generation = generation
         }
+    }
+
+    var reads: [String] { state.withLock { $0.reads } }
+
+    /// The ID of the operation that holds a field's value.
+    func opID(_ entity: String, _ id: String, _ field: String) -> String? {
+        state.withLock { $0.registers[Key(entity: entity, entityId: id, field: field)]?.opID }
     }
 
     // MARK: - SyncTransport
@@ -314,5 +334,57 @@ final class FakeSyncServer: SyncTransport {
         var logged = op
         logged.seq = state.seq
         state.log.append(.op(logged))
+    }
+}
+
+/// `GET /projects/{id}/members` and `/history` (upstream docs/api.md v1.18.0): a project that
+/// exists and is not listed as shared is the asking account's own; one it cannot see is a 404.
+extension FakeSyncServer: ProjectOwnershipSource {
+    func members(of project: ProjectID) async throws -> ProjectMembersAnswer {
+        try read("members \(project.rawValue)") { state in
+            try Self.requireVisible(project, in: state)
+            return state.members[project.rawValue]
+                ?? ProjectMembersAnswer(
+                    projectId: project.rawValue, role: "owner", ownerId: state.account,
+                    members: [.init(userId: state.account, role: "owner")])
+        }
+    }
+
+    func history(of project: ProjectID, before: Int64?) async throws -> ProjectHistoryPage {
+        try read("history \(project.rawValue)" + (before.map { " before \($0)" } ?? "")) { state in
+            try Self.requireVisible(project, in: state)
+            let ops = state.log.compactMap { entry -> SyncOp? in
+                guard case let .op(op) = entry, op.entity == "project", op.entityId == project.rawValue,
+                    op.ts < before ?? .max
+                else { return nil }
+                return op
+            }
+            let times = Set(ops.map(\.ts)).sorted().suffix(state.historyPageSize)
+            let page = ops.filter { times.contains($0.ts) }
+            return ProjectHistoryPage(
+                id: project.rawValue, creationOps: page.filter { $0.field == "created_at" }.map(\.id),
+                before: page.count < ops.count ? times.first : nil)
+        }
+    }
+
+    private func read<Answer>(_ name: String, _ answer: (State) throws -> Answer) throws -> Answer {
+        try state.withLock { state in
+            state.reads.append(name)
+            state.requestsBeforeRead.append(state.requests.count)
+            if !state.readFaults.isEmpty, let fault = state.readFaults.removeFirst() { throw fault }
+            return try answer(state)
+        }
+    }
+
+    private static func requireVisible(_ project: ProjectID, in state: State) throws {
+        let exists = state.registers.contains { $0.key.entity == "project" && $0.key.entityId == project.rawValue }
+        guard exists else { throw OpenTodoRefusal.notFound }
+    }
+}
+
+extension OpenTodoRefusal {
+    /// What the server answers for a project the account cannot see.
+    static var notFound: OpenTodoRefusal {
+        OpenTodoRefusal(statusCode: 404, code: .notFound, message: "not found")
     }
 }

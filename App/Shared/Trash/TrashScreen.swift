@@ -68,26 +68,7 @@ struct TrashScreen: View {
             #if os(iOS)
             ListStatusBanners(status: lists.status)
             #else
-            if lists.status.localDataNotice != nil {
-                MacLocalDataBanner(status: lists.status)
-                    .padding(.horizontal)
-            }
-            if let notice = lists.status.restoreAccessNotice {
-                MacRestoreAccessNoticeBanner { await lists.status.dismissRestoreAccessNotice(notice) }
-                    .padding(.horizontal)
-            }
-            if let notice = lists.status.stoppedMoveNotice {
-                MacStoppedMoveNoticeBanner { await lists.status.dismissStoppedMoveNotice(notice) }
-                    .padding(.horizontal)
-            }
-            if let notice = lists.status.purgeNotice {
-                MacPurgeNoticeBanner(notice: notice) { await lists.status.dismissPurgeNotice() }
-                    .padding(.horizontal)
-            }
-            if let banner = lists.status.banner {
-                MacStatusBanner(banner: banner) { await lists.status.retryFailedChanges() }
-                    .padding(.horizontal)
-            }
+            MacPinnedStatusBanners(status: lists.status, edges: .horizontal)
             #endif
             TrashList(items: items ?? [], restoring: restoring) { item in
                 Task { await restore(item) }
@@ -133,6 +114,7 @@ struct TrashList: View {
                 }
             }
             .accessibilityIdentifier("trash-empty")
+            .scrollsWhenTooTall()
         } else {
             List(items) { item in
                 TrashRow(item: item, isRestoring: restoring.contains(item.id)) { restore(item) }

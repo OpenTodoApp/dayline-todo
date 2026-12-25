@@ -84,7 +84,7 @@ struct WatchFollowsAccountTests {
             let key = account.id.rawValue
             let performed = performed
             let port = PhoneWatchBridge.Port(
-                perform: { command in
+                perform: { command, _ in
                     performed.record(command.id, for: key)
                     return try await repository.perform(command)
                 },

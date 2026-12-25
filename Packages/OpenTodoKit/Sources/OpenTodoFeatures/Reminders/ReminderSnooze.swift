@@ -157,6 +157,7 @@ struct SnoozeCheck {
     private let reminders: [ReminderID: Reminder]
     private let tasks: [TaskID: TaskItem]
     private let projects: [ProjectID: Project]
+    private let namesakes: [TaskID: String]
 
     init(
         _ snapshot: ReminderSnapshot, account: AccountID?, showsTitles: Bool, allowsTimeSensitive: Bool,
@@ -169,6 +170,7 @@ struct SnoozeCheck {
         reminders = Dictionary(snapshot.reminders.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         tasks = Dictionary(snapshot.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         projects = Dictionary(snapshot.projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        namesakes = snapshot.namesakes
     }
 
     /// Whether the data has the reminder at all. The snapshot leaves out reminders that do not
@@ -183,9 +185,10 @@ struct SnoozeCheck {
         of reminderID: ReminderID, taskID: TaskID, remindedAt: Int64, until: Date, choice: ReminderSnoozeChoice?
     ) -> SnoozedReminderRequest? {
         guard let reminder = reminders[reminderID], reminder.taskID == taskID,
-            let due = ReminderSelection.dueReminder(
+            var due = ReminderSelection.dueReminder(
                 reminder, task: tasks[taskID], projects: projects, moves: moves, shownAt: until)
         else { return nil }
+        due.namesake = namesakes[taskID]
         let request = ReminderNotificationRequest(
             due, showsTitles: showsTitles, account: account, allowsTimeSensitive: allowsTimeSensitive)
         guard request.fireAtMilliseconds == remindedAt else { return nil }

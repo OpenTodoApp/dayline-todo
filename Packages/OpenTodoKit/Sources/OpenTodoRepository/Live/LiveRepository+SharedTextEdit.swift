@@ -21,13 +21,16 @@ extension LiveRepository {
     /// - Parameter resolving: `true` for a command that is performed, which the write path
     ///   resolves against the stored task (``Command/resolved(current:)``); `false` for the
     ///   inverse of an undo, which is written as it is.
+    /// - Parameter protection: of a change that is tried again (``performUnlessKeptAway(_:since:on:)``).
     func confirmSharedTextEdit(
-        _ command: Command, resolving: Bool = true, now: Date
+        _ command: Command, resolving: Bool = true, retrying protection: UndoProtection? = nil, now: Date
     ) async throws -> SharedTextApproval? {
         guard let gate = disclosureGate, SharedTextApproval.isCandidate(command) else { return nil }
         let calendar = calendar
         let request = try await store.read { tx -> SharedDisclosureRequest? in
             guard try tx.syncMetadata(AccountBoundDatabase.encryptionMarker) != nil else { return nil }
+            // Another owner's project can have the ID by now. The question would name it.
+            try protection?.check(in: tx)
             let current = try WriteSafety.current(command.taskID, in: tx)
             let project: ProjectID?
             if case let .create(_, task) = command, resolving {

@@ -373,6 +373,8 @@ public final class NoteAppendsModel {
     public let taskID: TaskID
     /// The pending appends, oldest first.
     public private(set) var appends: [NoteAppend] = []
+    /// The task whose note the user adds to (issue #81).
+    @ObservationIgnored private var opened: OpenedTask?
     @ObservationIgnored private let repository: any Repository
 
     public init(taskID: TaskID, repository: any Repository) {
@@ -380,19 +382,27 @@ public final class NoteAppendsModel {
         self.repository = repository
     }
 
+    /// The user is about to type: ``add(_:appendID:)`` then adds to the note of the task that has the
+    /// ID now, and not to another one's that has it after a server restore.
+    public func open() async {
+        opened = try? await repository.openedTask(taskID)
+    }
+
     /// Observes the appends until the calling task is cancelled.
     public func run() async {
+        if opened == nil { await open() }
         for await appends in repository.noteAppends(of: taskID) {
             self.appends = appends
         }
     }
 
-    /// Adds `text` at the end of the note (``Repository/appendToNote(_:text:appendID:)``).
+    /// Adds `text` at the end of the note (``Repository/appendToNote(on:text:appendID:)``).
     /// - Returns: `nil` when it was queued, else why not.
     @discardableResult
     public func add(_ text: String, appendID: String = NoteAppend.generateID()) async -> StructureFailure? {
         do {
-            try await repository.appendToNote(taskID, text: text, appendID: appendID)
+            let opened = if let opened { opened } else { try await repository.openedTask(taskID) }
+            try await repository.appendToNote(on: opened, text: text, appendID: appendID)
             return nil
         } catch {
             return StructureFailure(error)

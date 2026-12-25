@@ -74,12 +74,24 @@ extension TaskLists {
 
     /// Moves `task` to the top level of a project, or out of every project (`nil`), with
     /// its whole subtree when the project changes (``SubtreeMove``). One undo step.
+    ///
+    /// For what a menu or a sheet showed: when another owner has that project by now, nothing is moved
+    /// (issue #81).
     /// - Returns: `true` when every change was stored (or there was nothing to change).
     @discardableResult
-    public func move(_ task: TaskItem, toProject projectID: ProjectID?) async -> Bool {
-        await SubtreeMove.perform(
-            task, toProject: projectID, undo: undo,
-            action: .moved(projectName: projects.name(for: projectID)))
+    public func move(_ task: TaskItem, to target: ShownProject?) async -> Bool {
+        await undo.moving(to: target) { await move(task, toProject: target?.id) } ?? false
+    }
+
+    /// ``move(_:to:)`` into the project that has the ID now. The app can't call it: what it shows can be
+    /// older, so it takes ``move(_:to:)``.
+    @discardableResult
+    package func move(_ task: TaskItem, toProject projectID: ProjectID?) async -> Bool {
+        await undo.asChosenNow {
+            await SubtreeMove.perform(
+                task, toProject: projectID, undo: undo,
+                action: .moved(projectName: projects.name(for: projectID)))
+        }
     }
 
     /// Deletes `task` with its whole subtree (``SubtreeDelete``, issue #148): every task
@@ -191,9 +203,10 @@ enum SubtreeMove {
         _ task: TaskItem,
         toProject projectID: ProjectID?,
         undo: UndoCoordinator,
-        action: UndoAction
+        action: UndoAction,
+        on opened: OpenedTask? = nil
     ) async -> Bool {
-        await undo.perform(.move(task, toProject: projectID), action: action)
+        await undo.perform(.move(task, toProject: projectID), action: action, on: opened)
     }
 }
 
@@ -260,18 +273,20 @@ public enum CompletionCascade {
     /// series, or a failed write) stays open, in the lists and under its completed parent.
     /// Every other command is performed as it is.
     ///
+    /// - Parameter shown: the row the change was made on. When another task has its ID now
+    ///   (``Repository/perform(_:for:ifUnchangedSince:)``, issue #81), nothing is written, and no
+    ///   subtask of that one either.
     /// - Returns: The ID of `command` (the Watch's own command ID).
     /// - Throws: The errors of performing `command` itself, before any subtask is touched.
     @discardableResult
     public static func perform(
-        _ command: Command, on repository: any Repository, fromWatch: Bool = false
+        _ command: Command, for shown: ShownTask? = nil, on repository: any Repository, fromWatch: Bool = false
     ) async throws -> CommandID {
-        let id: CommandID
+        let (id, shown) = (command.id, shown ?? ShownTask(command.taskID))
         if fromWatch, let live = repository as? LiveRepository {
-            id = command.id
-            guard try await live.performFromWatch(command) else { return id }
+            guard try await live.performFromWatch(command, for: shown) else { return id }
         } else {
-            id = try await repository.perform(command)
+            _ = try await repository.perform(command, for: shown, ifUnchangedSince: nil)
         }
         guard case let .complete(_, taskID, completedAt, _) = command,
             !(await repository.currentKeepsOpenSubtasks()),
@@ -280,7 +295,7 @@ public enum CompletionCascade {
         for subtask in subtree where !subtask.isCompleted && !subtask.isDeleted {
             let complete = Command.complete(subtask, at: completedAt)
             guard subtask.unsupportedWrite(for: complete) == nil else { continue }
-            _ = try? await repository.perform(complete)
+            _ = try? await repository.perform(complete, for: shown, ifUnchangedSince: nil)
         }
         return id
     }
@@ -322,7 +337,9 @@ enum SubtreeDelete {
     /// (``UndoCoordinator/perform(_:action:playsCompletionFeedback:onStored:)``).
     /// - Returns: `true` when every change was stored.
     @MainActor
-    static func perform(_ task: TaskItem, at date: Date, undo: UndoCoordinator) async -> Bool {
-        await undo.perform(.delete(task, at: date), action: .deleted(title: task.title))
+    static func perform(
+        _ task: TaskItem, at date: Date, undo: UndoCoordinator, on opened: OpenedTask? = nil
+    ) async -> Bool {
+        await undo.perform(.delete(task, at: date), action: .deleted(title: task.title), on: opened)
     }
 }

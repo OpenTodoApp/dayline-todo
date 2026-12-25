@@ -149,25 +149,31 @@ struct MacLocalLoadingList: View {
     }
 }
 
-/// Shared projects were removed from this device because the account no longer has access to
-/// them after a server restore (issue #81). Names no project; shows until Dismiss, also
-/// after a relaunch.
+/// Shared projects after a server restore (issue #81): removed from this device because the
+/// account no longer has access to them, held back on it because their ownership isn't
+/// confirmed, or both. Names no project; shows until Dismiss, also after a relaunch. Dismiss
+/// only hides it.
 struct MacRestoreAccessNoticeBanner: View {
+    let notice: RestoreAccessNotice
     let dismiss: @MainActor () async -> Void
 
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let presentation = RestoreAccessNoticePresentation(locale: locale)
+        let presentation = RestoreAccessNoticePresentation(
+            hasUnconfirmedOwnership: notice.hasUnconfirmedOwnership,
+            hasRemovedProjects: notice.hasRemovedProjects, locale: locale)
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: presentation.title).font(.headline)
-                    Text(verbatim: presentation.detail).foregroundStyle(.secondaryText)
+                    ForEach(presentation.details, id: \.self) { detail in
+                        Text(verbatim: detail).foregroundStyle(.secondaryText)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             } icon: {
-                Image(systemName: "person.2.slash")
+                Image(systemName: presentation.symbolName)
                     .foregroundStyle(StatusTint(.attention))
             }
             .accessibilityElement(children: .ignore)
@@ -264,6 +270,44 @@ struct MacPurgeNoticeBanner: View {
         .typesettingLanguage(locale.language)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("purge-notice-banner")
+    }
+}
+
+/// The notices and the sync banner above Projects and the Trash, which keep them fixed. All in
+/// one ``PinnedStatusBanners``: with one of them outside it, a small window left the others no
+/// height, and no Dismiss.
+struct MacPinnedStatusBanners: View {
+    let status: StatusModel
+    /// The edges where each banner has padding.
+    var edges: Edge.Set = [.horizontal, .top]
+
+    var body: some View {
+        if status.localDataNotice != nil || status.restoreAccessNotice != nil || status.stoppedMoveNotice != nil
+            || status.purgeNotice != nil || status.banner != nil
+        {
+            PinnedStatusBanners {
+                if status.localDataNotice != nil {
+                    MacLocalDataBanner(status: status)
+                        .padding(edges)
+                }
+                if let notice = status.restoreAccessNotice {
+                    MacRestoreAccessNoticeBanner(notice: notice) { await status.dismissRestoreAccessNotice(notice) }
+                        .padding(edges)
+                }
+                if let notice = status.stoppedMoveNotice {
+                    MacStoppedMoveNoticeBanner { await status.dismissStoppedMoveNotice(notice) }
+                        .padding(edges)
+                }
+                if let notice = status.purgeNotice {
+                    MacPurgeNoticeBanner(notice: notice) { await status.dismissPurgeNotice() }
+                        .padding(edges)
+                }
+                if let banner = status.banner {
+                    MacStatusBanner(banner: banner) { await status.retryFailedChanges() }
+                        .padding(edges)
+                }
+            }
+        }
     }
 }
 

@@ -668,6 +668,133 @@ struct ShareCaptureTests {
         #expect(try await stored(command.taskID, on: b) == nil)
     }
 
+    // MARK: - A return to 1.0 (issue #61)
+
+    /// A share and a widget's completion of `task`, where 1.0 and earlier builds of 1.1 queued them.
+    private func leave(for account: String, completing task: TaskID, at date: Date) throws -> [ExtensionCommand] {
+        let share = ExtensionCommand(
+            accountID: account, action: .create(taskID: .generate(), title: "Shared", notes: nil), issuedAt: date,
+            source: .share)
+        let completion = ExtensionCommand(
+            accountID: account, action: .complete(task), issuedAt: date.addingTimeInterval(1), source: .widget)
+        for (command, name) in [(share, "queue"), (completion, "completions")] {
+            let folder = container.url.appendingPathComponent(name, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try ExtensionCoder.encode(command).write(
+                to: folder.appendingPathComponent("\(command.id.rawValue).json"))
+        }
+        return [share, completion]
+    }
+
+    /// The most 1.0 can delete: it knows no other folder of the queue.
+    private func clearEarlierFolders() throws {
+        for name in ["queue", "completions"] {
+            let folder = container.url.appendingPathComponent(name)
+            if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
+        }
+    }
+
+    private func intake(_ session: AccountSession) throws -> ExtensionCommandIntake {
+        ExtensionCommandIntake(
+            container: container, accountID: try #require(session.account).id.rawValue,
+            repository: try #require(session.repository), ledgerFile: session.dataFolder?.extensionCommandLedger)
+    }
+
+    @Test("One run brings what waits for the open and the other account out of 1.0's reach; each arrives once")
+    func returnToEarlierVersion() async throws {
+        defer { cleanUp() }
+        let (session, capture, a, b) = try await two()
+        let task = TaskItem(id: .generate(), title: "In both accounts", createdAt: testNow)
+        try await session.repository?.perform(.create(id: .generate(), task: task))
+        let own = try leave(for: a.rawValue, completing: task.id, at: testNow)
+        let other = try leave(for: b.rawValue, completing: task.id, at: testNow.addingTimeInterval(10))
+        // Made by signing in on 1.0: this app has no such account and takes nothing in for it.
+        let foreign = try leave(for: "made-by-1.0", completing: task.id, at: testNow.addingTimeInterval(20))
+
+        await capture.takeIn(after: nil)
+        #expect(container.queuedCommands() == own + other + foreign, "Moved, not taken in")
+        try clearEarlierFolders()
+        #expect(container.queuedCommands() == own + other)
+
+        #expect(try await intake(session).takeIn().stored == own.map(\.id))
+        #expect(try await session.repository?.currentTask(task.id)?.isCompleted == true)
+        #expect(try await intake(session).takeIn() == ExtensionIntakeReport(), "A second launch")
+        #expect(container.queuedCommands() == other)
+
+        try await session.switchServer(to: b)
+        await session.waitUntilOpened()
+        try await session.repository?.perform(.create(id: .generate(), task: task))
+        #expect(try await intake(session).takeIn().stored == other.map(\.id))
+        #expect(try await session.repository?.currentTask(own[0].taskID) == nil)
+        #expect(try await session.repository?.currentTask(other[0].taskID)?.title == "Shared")
+        #expect(container.queuedCommands().isEmpty)
+    }
+
+    @Test("While the account list can't be read nothing is moved, and nothing of a signed-out account removed")
+    func unreadableAccountList() async throws {
+        defer { cleanUp() }
+        let registry = FlakyRegistry()
+        func manager() -> AccountManager {
+            AccountManager(
+                registry: registry, credentials: fixture.credentials, presenter: fixture.presenter,
+                transport: fixture.transport, environment: testEnvironment, dataDirectory: fixture.directory,
+                allowsMultipleAccounts: true)
+        }
+        var result = signInResult(token: "ot_token-a", access: nil)
+        result.account.encryptionEnabled = false
+        let a = try manager().add(result).account.id
+        try #require(try container.retire("signed-out") { _ in true })
+        registry.failLoad(true)
+        let session = AccountSession(
+            manager: manager(),
+            signInService: LiveSignInService(
+                transport: fixture.transport, presenter: fixture.presenter, environment: testEnvironment),
+            transport: PausableTransport(fixture.transport), openRepository: Self.open)
+        session.extensionContainer = container
+        try #require(session.integrationAccounts == nil)
+        let capture = ShareCapture(container: container, session: session, views: views) { _ in "Home" }
+        let own = try leave(for: a.rawValue, completing: "t1", at: testNow)
+        let gone = try leave(for: "signed-out", completing: "t1", at: testNow.addingTimeInterval(10))
+        let before = Set(try #require(FileManager.default.subpaths(atPath: container.url.path)))
+
+        await capture.takeIn(after: nil)
+        capture.clearAfterLastSignOut()
+        #expect(Set(try #require(FileManager.default.subpaths(atPath: container.url.path))) == before)
+        #expect(container.queuedCommands() == own + gone)
+
+        registry.failLoad(false)
+        await session.retryStorage()
+        await session.waitUntilOpened()
+        try #require(session.integrationAccounts?.enrolled == [a.rawValue])
+        await capture.takeIn(after: nil)
+        try clearEarlierFolders()
+        #expect(container.queuedCommands() == own)
+    }
+
+    @Test("What an account made on 1.0 left goes with the last sign-out, not while another account stays")
+    func lastSignOut() async throws {
+        defer { cleanUp() }
+        let (session, capture, _, b) = try await two()
+        let foreign = try leave(for: "made-by-1.0", completing: "t1", at: testNow)
+        let own = try leave(for: b.rawValue, completing: "t1", at: testNow.addingTimeInterval(10))
+        /// As the app does it once the account closed.
+        func signOut() async throws {
+            session.gate.requestSignOut(unsentChangeCount: 0)
+            session.gate.confirmSignOut()
+            try #require(await eventually { !session.isInTransition && session.account == nil })
+            capture.clearAfterLastSignOut()
+        }
+
+        try await signOut()
+        #expect(container.queuedCommands() == foreign + own, "B is still on this device")
+
+        try await session.switchServer(to: b)
+        await session.waitUntilOpened()
+        try await signOut()
+        #expect(session.enrolledAccounts.isEmpty)
+        #expect(container.queuedCommands().isEmpty)
+    }
+
     @Test("The default is published again when it changes")
     func followsTheDefault() async throws {
         defer { cleanUp() }

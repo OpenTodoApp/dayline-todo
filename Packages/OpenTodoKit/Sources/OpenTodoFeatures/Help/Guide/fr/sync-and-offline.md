@@ -27,4 +27,4 @@ Trois choses nécessitent une connexion : terminer ou ignorer une tâche répé
 Si deux appareils modifient des détails différents, les deux sont conservés. S’ils modifient le même détail, le serveur garde la modification la plus récente.
 
 > [!IMPORTANT]
-> Ne vous déconnectez pas tant que des modifications sont en attente. Elles seraient perdues. Dayline vous prévient avant que cela n’arrive.
+> Ne vous déconnectez pas tant que des modifications sont en attente. Elles seraient perdues. Après la restauration du serveur, cet appareil peut aussi contenir la seule copie d’un projet, même si aucune modification n’est en attente. La déconnexion supprime aussi cette copie. [Connecter votre serveur](connect-server.md) donne plus de détails. Dayline vous demande confirmation avant la déconnexion.

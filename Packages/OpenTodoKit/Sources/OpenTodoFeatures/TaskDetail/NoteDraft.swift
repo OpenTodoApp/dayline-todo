@@ -33,6 +33,8 @@ public struct HeldNoteDraft: Hashable, Sendable {
     /// Text typed into a note that then became read-only
     /// (``TaskDetailModel/unsavedNoteDraft``): it can be copied, not saved.
     public var unsaved: String?
+    /// ``TaskEditDraft/withheldKeys`` of the same text, empty for none.
+    var withheldKeys: Set<String> = []
 }
 
 /// The note drafts that outlive a task detail (issue #27): a draft the detail could not
@@ -79,13 +81,18 @@ public final class NoteDraftShelf {
         guard let repository, observations[taskID] == nil else { return }
         observations[taskID] = Task { [weak self] in
             for await task in repository.task(taskID) where task == nil {
-                let copy = await repository.replacement(of: taskID)
+                let copy = await repository.replacement(of: taskID).flatMap { $0 == taskID ? nil : $0 }
+                let reading = await repository.readWithheldKeys(of: copy ?? taskID, isGone: copy == nil)
                 guard !Task.isCancelled, let self else { return }
-                if let copy, copy != taskID {
-                    if drafts[copy] == nil { hold(drafts[taskID], for: copy) }
-                    editDrafts?.move(taskID, to: copy)
+                if reading == .outdated { continue }
+                if let copy {
+                    var held = drafts[taskID]
+                    held?.withheldKeys = reading.keys ?? []
+                    if drafts[copy] == nil { hold(held, for: copy) }
+                    editDrafts?.move(taskID, to: copy, withheldKeys: reading.keys)
                 } else {
-                    editDrafts?.forget(taskID)
+                    // The text on the device stays if the project is only kept aside (issue #81).
+                    editDrafts?.settle(taskID, withheldKeys: reading.keys, isGone: true)
                 }
                 hold(nil, for: taskID)
                 return

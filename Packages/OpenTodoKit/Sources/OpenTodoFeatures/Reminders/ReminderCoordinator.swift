@@ -14,6 +14,9 @@ import OpenTodoModel
 ///   encrypted one that is locked, but only what names nothing of a task (issue #81).
 /// - A switch leaves the notifications of the other accounts alone, pending and delivered. Those
 ///   of an account that is not connected any more are removed.
+///
+/// **After a server restore (issue #81)** every plan also takes away the delivered notifications
+/// about tasks that went out of sight with it (``removeHiddenByRestore(generation:)``).
 @MainActor
 public final class ReminderCoordinator {
     /// Work in turn with the coordinator's own (``serialized(_:)``). It gets the coordinator, or
@@ -163,9 +166,9 @@ public final class ReminderCoordinator {
         changes = Task { [weak self] in
             for await _ in updates {
                 guard let self, !Task.isCancelled else { return }
-                if self.settings.preferences.isEnabled, source.reminderRevision != self.checkedRevision {
-                    self.reschedule()
-                }
+                // With reminders off too: nothing is planned then, but team and location
+                // notifications may have to go (``removeHiddenByRestore(generation:)``).
+                if source.reminderRevision != self.checkedRevision { self.reschedule() }
             }
         }
         reschedule()
@@ -417,6 +420,8 @@ public final class ReminderCoordinator {
                 coordinator.heldSnoozes.dropAll()
                 await coordinator.scheduler.removeAll()
             }
+            // This cut the running plan short, and with it ``removeHiddenByRestore(generation:)``.
+            if source != nil { requestReplan() }
         }
     }
 
@@ -451,6 +456,9 @@ public final class ReminderCoordinator {
                 await coordinator.performReschedule(
                     generation: current, revision: revision, reconcileSince: reconcileSince)
                 guard current == coordinator.generation else { return }
+                // After the plan: what was pending for such a task is gone and cannot follow.
+                await coordinator.removeHiddenByRestore(generation: current)
+                guard current == coordinator.generation else { return }
                 coordinator.checkedRevision = revision
                 if let pending = coordinator.reconcileSince, let last = coordinator.lastReconcile, last >= pending {
                     coordinator.reconcileSince = nil
@@ -463,6 +471,34 @@ public final class ReminderCoordinator {
         }
         replan = task
         return task
+    }
+
+    /// Removes the delivered notifications about tasks that a server restore took out of sight
+    /// (issue #81). Their text still names what the account must not show any more, and the system
+    /// keeps it until somebody removes it.
+    ///
+    /// Each account answers for its own tasks, the open one and the others that can be read, so
+    /// equal IDs in two accounts stay apart. Whatever has no answer stays: an account that is
+    /// locked, closed or cannot be read, and a task that is only missing. So does everything once
+    /// the accounts, their sources or their data changed: the plan then runs again and asks again.
+    private func removeHiddenByRestore(generation current: Int) async {
+        guard source != nil || !inactive.isEmpty else { return }
+        let delivered = Dictionary(
+            grouping: await scheduler.center.deliveredTaskNotifications(), by: \.accountID)
+        for (owner, notifications) in delivered {
+            guard current == generation, checkedConnectionVersion == connectionVersion else { return }
+            // Of the others only those a plan reads (``readings()``): one that locked meanwhile may
+            // still have its source here.
+            let isPlanned = retention(keepingContentFreeOf: kept).plans(owner, besides: account)
+            guard let answering = owner == account ? source : isPlanned ? inactive[owner] : nil else { continue }
+            let revision = answering.reminderRevision
+            let hidden = await answering.tasksHiddenByRestore(among: Set(notifications.map(\.taskID)))
+            guard current == generation, checkedConnectionVersion == connectionVersion,
+                answering.reminderRevision == revision
+            else { return }
+            let identifiers = notifications.filter { hidden.contains($0.taskID) }.map(\.identifier)
+            if !identifiers.isEmpty { await scheduler.center.removeDelivered(identifiers) }
+        }
     }
 
     /// One account's data, as a plan reads it.

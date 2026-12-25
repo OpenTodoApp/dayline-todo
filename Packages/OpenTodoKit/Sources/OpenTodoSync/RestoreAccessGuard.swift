@@ -14,7 +14,8 @@ import OpenTodoPersistence
 ///
 /// Guarded is every project that leaves `memberships` from the restore until the pull from
 /// zero is complete and an answer has listed memberships. Any other one is an ordinary
-/// revocation: removed once, as ever, and not remembered here.
+/// revocation: removed once, as ever, and not remembered here. The account's own projects that
+/// are withheld (``RestoredProjects``) are guarded as well, so that no page shows a part of one.
 ///
 /// An op names only its own entity, so a task's title can arrive on another page than its
 /// `project_id`. Therefore
@@ -77,6 +78,23 @@ struct RestoreAccessGuard: Codable, Hashable, Sendable {
             for project in left where projects[project] == nil { projects[project] = [:] }
         }
         isUndecided = false
+    }
+
+    /// Keeps a withheld project out of the store. `contents` are the IDs that left with it.
+    mutating func withhold(_ project: String, contents: Set<EntityRef> = []) {
+        if projects[project] == nil { projects[project] = [:] }
+        remember(contents, of: project)
+    }
+
+    /// A withheld project came back.
+    mutating func release(_ project: String) {
+        projects[project] = nil
+    }
+
+    /// Later ops for `contents` are dropped with those of the project, if it is guarded.
+    mutating func remember(_ contents: Set<EntityRef>, of project: String) {
+        guard projects[project] != nil else { return }
+        for entity in contents where entity.kind != .project { keep(entity, in: project) }
     }
 
     /// The server has no more pages.

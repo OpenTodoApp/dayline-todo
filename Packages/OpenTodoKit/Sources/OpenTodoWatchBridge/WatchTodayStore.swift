@@ -201,18 +201,22 @@ public final class WatchTodayStore {
     ///
     /// The change names the date the row showed (``WatchCommand/shown``, issue #10): a repeating
     /// task can move on while the change waits, and the next occurrence is not the one the user
-    /// completed.
+    /// completed. It also says which task the row showed where two have the ID
+    /// (``WatchCommand/namesake``, issue #81).
     ///
     /// - Parameter item: the row the user acted on; without one, the row the Watch shows now.
     @discardableResult
     public func complete(_ taskID: TaskID, shown item: TodaySnapshot.Item? = nil) -> Bool {
-        complete(taskID, showing: (item ?? shownItem(taskID)).flatMap(WatchCommand.Shown.init))
+        let item = item ?? shownItem(taskID)
+        return complete(taskID, showing: item.flatMap(WatchCommand.Shown.init), namesake: item?.namesake)
     }
 
-    private func complete(_ taskID: TaskID, showing shown: WatchCommand.Shown?) -> Bool {
+    private func complete(_ taskID: TaskID, showing shown: WatchCommand.Shown?, namesake: String?) -> Bool {
         recoverQueue()
         guard let key = phoneAccount.key, !isProtected, !isUnassigned(taskID) else { return false }
-        return outbox.submit(.complete(taskID, issuedAt: now(), accountKey: key, shown: shown)) != .duplicate
+        let command = WatchCommand.complete(
+            taskID, issuedAt: now(), accountKey: key, shown: shown, namesake: namesake)
+        return outbox.submit(command) != .duplicate
     }
 
     /// The task's row in Today, else in a list next to it.
@@ -226,20 +230,29 @@ public final class WatchTodayStore {
     /// can have a task with the same ID), and only a task it shows open. `false` when
     /// nothing was queued.
     ///
-    /// - Parameter due: the due date the notification names
-    ///   (``WatchReminderResponse/due(fromUserInfo:)``). It can be older than the row: a repeating
-    ///   task that moved on since is not completed for the date of the notification, and never for
-    ///   the next one. It can also be newer, when the Watch missed a snapshot; the iPhone then
-    ///   decides.
+    /// - Parameters:
+    ///   - due: the due date the notification names
+    ///     (``WatchReminderResponse/due(fromUserInfo:)``). It can be older than the row: a repeating
+    ///     task that moved on since is not completed for the date of the notification, and never for
+    ///     the next one. It can also be newer, when the Watch missed a snapshot; the iPhone then
+    ///     decides.
+    ///   - namesake: which task the notification is about
+    ///     (``WatchReminderResponse/namesake(fromUserInfo:)``, issue #81), never what the row says:
+    ///     another task can have the ID by now. The iPhone then refuses the change.
     @discardableResult
-    public func completeFromReminder(_ taskID: TaskID, accountKey: String?, due: CalendarDay? = nil) -> Bool {
+    public func completeFromReminder(
+        _ taskID: TaskID, accountKey: String?, due: CalendarDay? = nil, namesake: String? = nil
+    ) -> Bool {
         guard WatchReminderResponse.complete(taskID).isAllowed(
             notificationAccount: accountKey, phoneAccount: phoneAccount),
             let row = content().row(for: taskID), !row.isCompleted
         else { return false }
-        guard let due else { return complete(taskID, shown: row.item) }
+        guard let due else {
+            return complete(taskID, showing: WatchCommand.Shown(row.item), namesake: namesake)
+        }
         if let occurrence = row.item.occurrence, occurrence > due { return false }
-        return complete(taskID, showing: WatchCommand.Shown(due: due, isRepeating: row.item.isRepeating))
+        return complete(
+            taskID, showing: WatchCommand.Shown(due: due, isRepeating: row.item.isRepeating), namesake: namesake)
     }
 
     /// Whether a tap on a notification of `accountKey` may show its task here
@@ -249,13 +262,16 @@ public final class WatchTodayStore {
     }
 
     /// Queues the undo of a completion ("Mark as not done"); not while signed out. Names the date
-    /// the row showed, as ``complete(_:shown:)``.
+    /// the row showed and which task it was, as ``complete(_:shown:)``.
     @discardableResult
     public func uncomplete(_ taskID: TaskID, shown item: TodaySnapshot.Item? = nil) -> Bool {
         recoverQueue()
         guard let key = phoneAccount.key, !isProtected, !isUnassigned(taskID) else { return false }
-        let shown = (item ?? shownItem(taskID)).flatMap(WatchCommand.Shown.init)
-        return outbox.submit(.uncomplete(taskID, issuedAt: now(), accountKey: key, shown: shown)) != .duplicate
+        let item = item ?? shownItem(taskID)
+        let command = WatchCommand.uncomplete(
+            taskID, issuedAt: now(), accountKey: key, shown: item.flatMap(WatchCommand.Shown.init),
+            namesake: item?.namesake)
+        return outbox.submit(command) != .duplicate
     }
 
     /// Queues a dictated task for the Inbox, trimmed. Returns `false` and queues

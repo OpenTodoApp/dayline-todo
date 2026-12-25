@@ -44,6 +44,8 @@ struct DatabaseUnavailableView: View {
             .disabled(isRetrying)
             .accessibilityIdentifier("databaseUnavailable.retry")
         }
+        // Below "Sign in again", and at the largest text sizes.
+        .scrollsWhenTooTall()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityIdentifier("databaseUnavailable")
         .onAppear {

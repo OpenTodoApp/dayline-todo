@@ -32,6 +32,10 @@ final class FakeEncryptedAccount: Sendable {
         var tasks: [TaskID: TaskItem] = [:]
         var shared: Set<TaskID> = []
         var performed: [Command] = []
+        /// The row each of ``performed`` was made on.
+        var rows: [ShownTask] = []
+        /// The marks of the tasks that have the ID of an earlier one.
+        var marks: [TaskID: String] = [:]
         var failure: (any Error & Sendable)?
         /// Runs once, at the first look at a task or at Today.
         var onRead: (@Sendable (FakeEncryptedAccount) -> Void)?
@@ -56,11 +60,18 @@ final class FakeEncryptedAccount: Sendable {
     }
 
     var performed: [Command] { state.withLock { $0.performed } }
+    /// The rows those changes were made on.
+    var rows: [ShownTask] { state.withLock { $0.rows } }
     /// How often a question waited for the first check.
     var checks: Int { state.withLock { $0.checks } }
 
     func share(_ id: TaskID) {
         state.withLock { _ = $0.shared.insert(id) }
+    }
+
+    /// From now on the task has the ID of an earlier one; `nil` ends that.
+    func mark(_ id: TaskID, as mark: String?) {
+        state.withLock { $0.marks[id] = mark }
     }
 
     func fail(with error: (any Error & Sendable)?) {
@@ -110,8 +121,8 @@ final class FakeEncryptedAccount: Sendable {
         return state.withLock { $0.tasks[id] }
     }
 
-    private func perform(_ command: Command) throws -> CommandID {
-        let id = try store(command)
+    private func perform(_ command: Command, for shown: ShownTask) throws -> CommandID {
+        let id = try store(command, for: shown)
         let action = state.withLock { state in
             defer { state.onStored = nil }
             return state.onStored
@@ -120,10 +131,13 @@ final class FakeEncryptedAccount: Sendable {
         return id
     }
 
-    private func store(_ command: Command) throws -> CommandID {
+    /// As the repository: a change made on a row of another task with the same ID is refused.
+    private func store(_ command: Command, for shown: ShownTask) throws -> CommandID {
         try state.withLock { state in
             if let failure = state.failure { throw failure }
+            guard shown.namesake == state.marks[shown.id] else { throw CommandError.taskNotFound(shown.id) }
             state.performed.append(command)
+            state.rows.append(shown)
             switch command {
             case let .create(_, task): state.tasks[task.id] = task
             case let .complete(_, taskID, completedAt, _): state.tasks[taskID]?.completedAt = completedAt
@@ -152,7 +166,14 @@ final class FakeEncryptedAccount: Sendable {
     }
 
     private var today: TodayAhead {
-        TodayAhead(TodayBucketing.buckets(for: openTasks, now: Times.now, calendar: Times.calendar))
+        let namesakes = state.withLock { state in
+            state.marks.reduce(into: [TaskID: TaskNamesake]()) { namesakes, mark in
+                namesakes[mark.key] = state.tasks[mark.key].map { TaskNamesake(mark: mark.value, task: $0) }
+            }
+        }
+        return TodayAhead(
+            tasks: TodayBucketing.buckets(for: openTasks, now: Times.now, calendar: Times.calendar).all,
+            namesakes: namesakes)
     }
 
     var port: ProtectedWatchAccess.Port {
@@ -167,7 +188,7 @@ final class FakeEncryptedAccount: Sendable {
             lists: { Self.stream(self.state.withLock { $0.lateLists } ?? self.lists) },
             task: { self.task($0) },
             allowsChange: { task in !self.state.withLock { $0.shared.contains(task.id) } },
-            perform: { try self.perform($0) })
+            perform: { try self.perform($0, for: $1) })
     }
 
     /// The first value; the stream goes on, as a repository's does.

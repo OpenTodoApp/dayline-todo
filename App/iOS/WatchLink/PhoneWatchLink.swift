@@ -289,16 +289,22 @@ extension PhoneWatchBridge.Port {
     /// A completion whose row did not say whether its task repeats is checked against the task as
     /// stored (issue #10), so it never completes an occurrence the Watch did not show.
     ///
+    /// A change made on the row of a task that is not the one with its ID any more, after a server
+    /// restore, changes nothing (issue #81).
+    ///
     /// The snapshot carries the account's day start (issue #113), so the Watch's day turns
     /// when the iPhone's Today list does: `LiveRepository.dayStartMinutes`. Other
     /// repositories (the fixtures) have none, and the Watch's day turns at midnight.
+    ///
+    /// Only an account on a server can have tasks that a restore took out of sight (issue #81).
     static func repository(_ repository: any Repository) -> Self {
         let live = repository as? LiveRepository
         return Self(
-            perform: { try await CompletionCascade.perform($0, on: repository, fromWatch: true) },
+            perform: { try await CompletionCascade.perform($0, for: $1, on: repository, fromWatch: true) },
             commandSyncState: { try await repository.commandSyncStateSnapshot($0) },
             isRepeating: { try await repository.currentTask($0)?.isRecurring ?? false },
-            dayStartMinutes: { live?.dayStartMinutes }
+            dayStartMinutes: { live?.dayStartMinutes },
+            hiddenByRestore: { await live?.tasksHiddenByRestore(among: $0) ?? [] }
         )
     }
 }

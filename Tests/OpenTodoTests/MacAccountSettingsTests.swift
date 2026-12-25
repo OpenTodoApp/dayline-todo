@@ -29,7 +29,7 @@ struct MacAccountSettingsTests {
     ) throws -> MacAccessibilityReader {
         let repository = try #require(session.repository)
         let context = SettingsContext(
-            account: session.account?.account, accountStatus: session.account?.status,
+            account: session.account?.account, accountStatus: session.gate.signInAgainReason,
             status: StatusModel(repository: repository), model: SettingsModel(repository: repository, platform: .mac),
             onSignOut: {}, onSignIn: onSignIn)
         return MacAccessibilityReader(
@@ -101,6 +101,17 @@ struct MacAccountSettingsTests {
         #expect(reader.element("settings-server-open") == nil)
         #expect(session.enrolledAccounts.count == 3)
         #expect(session.account?.id.rawValue == "Club")
+    }
+
+    @Test("An encryption that has to be confirmed again offers the sign-in, although the stored one works")
+    func encryptionUnconfirmed() async throws {
+        let session = try await session([("Home", .active)])
+        session.gate.markEncryptionUnconfirmed()
+        let reader = try reader(session)
+        defer { reader.close() }
+        let offered = try await eventually { reader.element("settings-server-sign-in")?.isEnabled == true }
+        #expect(offered, "\(reader.elements)")
+        #expect(session.account?.status == .active)
     }
 }
 #endif

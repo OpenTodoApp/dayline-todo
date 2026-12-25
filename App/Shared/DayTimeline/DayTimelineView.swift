@@ -45,6 +45,8 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
     @State private var editing: DayTimelineDraft?
     /// What the editor saved, written once its sheet is gone.
     @State private var saved: DayTimelineDraft?
+    /// Only what happens reads it, so the page isn't drawn again when it changes.
+    @State private var opening = DayTimelineOpening()
     @Environment(\.calendar) private var calendar
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -103,23 +105,36 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.m) {
-                    if !pinsHeader { header }
+                    if !pinsHeader {
+                        header
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .id(Self.headerID)
+                            .onScrollVisibilityChange(threshold: 0.01) { opening.headerShows($0) }
+                    }
                     eachMinute { day, now in
                         DayTimelineHours(day: day, now: now, model: model, actions: actions, edit: edit)
                             .padding(.horizontal, Spacing.l)
-                            .task {
+                            .onAppear { opening.pageAppears() }
+                            .task(id: opensAtNotice) {
                                 // Let the hours take their places first.
                                 await Task.yield()
-                                guard let hour = day.firstHour(at: now, calendar: calendar) else { return }
-                                proxy.scrollTo(hour, anchor: .top)
+                                guard opening.isFollowed else { return }
+                                if opensAtNotice {
+                                    proxy.scrollTo(Self.headerID, anchor: .top)
+                                } else if let hour = day.firstHour(at: now, calendar: calendar) {
+                                    proxy.scrollTo(hour, anchor: .top)
+                                }
                             }
                     }
                     .typesettingLanguage(locale.language)
                 }
                 .padding(.bottom, Spacing.xl)
             }
-            .safeAreaBar(edge: .top, spacing: 0) {
-                if pinsHeader { header }
+            .pinnedHeader(isPinned: pinsHeader) { header }
+            // Before the page is laid out without the notice.
+            .onChange(of: opensAtNotice) { opening.noticeChanges(waits: opensAtNotice) }
+            .onScrollPhaseChange { _, phase in
+                if phase == .interacting { opening.userScrolls() }
             }
             #if os(iOS)
             .syncRefreshable()
@@ -151,6 +166,17 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
         return !typeSize.isAccessibilitySize
     }
 
+    private static var headerID: String { "timeline-header" }
+
+    /// Whether a notice scrolls along that says once what a server did, until Dismiss: at the hour it
+    /// would be far out of sight. Not the sync status, which comes and goes by itself and would keep the
+    /// timeline from the hour for as long as the device is offline.
+    private var opensAtNotice: Bool {
+        let status = actions.lists.status
+        return !pinsHeader
+            && (status.restoreAccessNotice != nil || status.stoppedMoveNotice != nil || status.purgeNotice != nil)
+    }
+
     private var header: some View {
         eachMinute { day, _ in
             VStack(alignment: .leading, spacing: Spacing.s) {
@@ -162,8 +188,33 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
                     .redrawnWhenChanged()
             }
             .padding(.vertical, Spacing.s)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+/// Where the page shows by itself: at the hour, or at a notice that scrolls along above it, as a list
+/// does. Only until the user goes somewhere else; what comes or goes then doesn't move the page.
+struct DayTimelineOpening: Equatable {
+    /// Whether the page still goes where it opens.
+    private(set) var isFollowed = true
+    private var hasScrolled = false
+    private var showsHeader = false
+
+    mutating func pageAppears() {
+        isFollowed = true
+        hasScrolled = false
+    }
+
+    mutating func userScrolls() { hasScrolled = true }
+
+    /// The header with the notice came into view or left it.
+    mutating func headerShows(_ shows: Bool) { showsHeader = shows }
+
+    /// The first notice came or the last one went. A long one has to be scrolled to its Dismiss, so
+    /// the user is still at it while the header shows, and goes on to the hour from there.
+    mutating func noticeChanges(waits: Bool) {
+        isFollowed = waits ? !hasScrolled : showsHeader
+        if isFollowed { hasScrolled = false }
     }
 }
 

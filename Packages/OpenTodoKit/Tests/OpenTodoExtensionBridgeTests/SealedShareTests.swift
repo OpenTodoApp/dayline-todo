@@ -160,7 +160,9 @@ struct SealedShareFolderTests {
         let command = try folder.share("  \(title) ")
 
         #expect(container.queuedCommands().isEmpty)
-        #expect(!FileManager.default.fileExists(atPath: container.queueFolder.path))
+        for plain in [container.sharesFolder, container.queueFolder] {
+            #expect(!FileManager.default.fileExists(atPath: plain.path))
+        }
         #expect(try folder.files(holding: "Sentinel") == [])
         let share = try #require(container.sealedShares(for: account).first)
         #expect(share.id == command.id)

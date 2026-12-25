@@ -18,12 +18,16 @@ struct TaskDetailBreadcrumbMenu: View {
     var body: some View {
         let model = model
         Menu {
-            Picker(selection: Binding(get: { task.projectID }, set: { id in Task { await model.moveToProject(id) } })) {
+            Picker(
+                selection: Binding(
+                    get: { model.projects.shown(task.projectID) },
+                    set: { target in Task { await model.move(to: target) } })
+            ) {
                 Text("Inbox", tableName: "TaskDetail")
-                    .tag(ProjectID?.none)
-                ForEach(projectOptions) { row in
+                    .tag(ShownProject?.none)
+                ForEach(projectOptions, id: \.shown) { row in
                     Text(verbatim: optionName(row))
-                        .tag(ProjectID?.some(row.id))
+                        .tag(ShownProject?.some(row.shown))
                 }
             } label: {
                 Text("Project", tableName: "TaskDetail")
@@ -70,6 +74,11 @@ struct TaskDetailBreadcrumbMenu: View {
         .accessibilityInputLabels([Text(verbatim: path), Text("Project", tableName: "TaskDetail")])
         .accessibilityHint(Text("Moves the task to another project or section", tableName: "TaskDetail"))
         .accessibilityIdentifier("task-detail-project")
+        // SwiftUI updates this menu while it is open. After a server restore the project under the finger or
+        // the highlight would be the next owner's, and look the same (issue #81). With other projects it is
+        // another menu, so an open one never offers them: on the Mac it keeps the projects it was opened
+        // with, as the list's context menu does, and on iPhone and iPad it closes.
+        .id(projectOptions.map(\.shown))
     }
 
     @Environment(\.locale) private var locale

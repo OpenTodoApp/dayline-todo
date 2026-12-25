@@ -321,11 +321,27 @@ extension Command {
 /// intent waits for the local copy.
 final class InterruptedRepository: Repository {
     private let base: FixtureRepository
+    private let replaced: Set<ProjectID>
     private let change: @MainActor () -> Void
 
-    init(_ base: FixtureRepository, _ change: @escaping @MainActor () -> Void) {
+    /// - Parameter replaced: Projects that another owner has since a server restore.
+    init(
+        _ base: FixtureRepository, replaced: Set<ProjectID> = [], _ change: @escaping @MainActor () -> Void = {}
+    ) {
         self.base = base
+        self.replaced = replaced
         self.change = change
+    }
+
+    /// Refuses a replaced project unless the caller knows that it was chosen since, as the account's
+    /// own repository does.
+    func create(
+        _ task: TaskItem, id: CommandID, chosenAt mark: RestoreMark, isKnown: Bool
+    ) async throws -> CommandID {
+        if let project = task.projectID, replaced.contains(project), mark == RestoreMark() {
+            throw CommandError.unsupported(task.id, .readOnlyProject)
+        }
+        return try await base.create(task, id: id, chosenAt: mark, isKnown: isKnown)
     }
 
     func currentTask(_ id: TaskID) async throws -> TaskItem? {

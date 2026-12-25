@@ -803,6 +803,219 @@ struct BlockedUploadGroupTests {
         #expect(try await store.commandRecord("rename").syncState == .cancelled)
     }
 
+    // MARK: - Moves across a sharing boundary
+
+    /// Moves `m` from `p` to `project` as one command and shows it there.
+    private func move(_ name: String, to project: ProjectID?, ts: Int64 = 0, in store: any LocalStore) async throws
+        -> [OpID]
+    {
+        let ids = try await queue(
+            [
+                Edit(
+                    id: name + ".project", entity: personal, field: "project_id",
+                    value: project.map { .string($0.rawValue) } ?? .null),
+                Edit(id: name + ".section", entity: personal, field: "section_id", value: .null),
+                Edit(id: name + ".parent", entity: personal, field: "parent_id", value: .null),
+            ], ts: ts, command: name, in: store)
+        try await show("m", in: store) { $0.projectID = project }
+        return ids
+    }
+
+    /// Notes the moves as ``plan(_:in:)`` does, through a transport that says when a request leaves.
+    private func planUnsent(_ ids: [OpID], in store: any LocalStore) async throws -> SyncRequest {
+        try await store.write { tx in
+            _ = try UnsentMoves.plan(try ids.compactMap { try tx.pendingOp($0) }, isSubmitted: true, in: tx)
+        }
+        return try await plan(ids, in: store)
+    }
+
+    @Test(
+        "A move into a project that is shared by now goes alone, only while it can't have reached the server",
+        arguments: [
+            "clear", "sent", "earlier version", "no observation", "old observation", "role", "owner", "restore",
+            "withheld project", "refused before", "failed", "foreign", "unknown origin",
+        ], [false, true])
+    func waitingMove(_ kind: String, onDisk: Bool) async throws {
+        let store = try await makeStore(onDisk ? SQLiteLocalStore.inMemory() : nil)
+        let moved = try await move("move", to: "s", in: store)
+        let title = try await queue(
+            [Edit(id: "title", entity: personal, field: "title", value: .string("Renamed"))], ts: 1,
+            command: "rename", in: store)
+        let all = moved + title
+        let request =
+            kind == "earlier version" ? try await plan(all, in: store) : try await planUnsent(all, in: store)
+        var seen: MembershipObservation? = observation(role: "editor")
+        switch kind {
+        case "sent":
+            try await store.write { tx in try UnsentMoves.submit(tx.pendingOps(.all, limit: nil), in: tx) }
+        case "no observation": seen = nil
+        case "old observation": seen = observation(role: "editor", at: base.addingTimeInterval(-3_600))
+        case "role":
+            try await apply(role: "gardener", to: store)
+            seen = observation(role: "gardener")
+        case "owner":
+            try await store.write { tx in
+                let membership = ProjectMembership(projectID: "s", role: ProjectRole("editor"), ownerID: nil)
+                try tx.setSyncMetadata(JSONCoding.encode([membership]), for: TeamDirectory.key)
+            }
+            seen = MembershipObservation(
+                user: "user-1", memberships: [SyncResponse.Membership(projectId: "s", role: "editor", ownerId: nil)],
+                observedAt: observed)
+        case "restore":
+            let record = #"{"arriving":[],"protected":[{"kind":"task","id":"m"}],"returned":[]}"#
+            try await store.write { tx in try tx.setSyncMetadata(Data(record.utf8), for: UnplacedItems.key) }
+            #expect(try await store.read { try RestoreProtection.unplacedEntities(in: $0) }.contains(personal))
+        case "withheld project":
+            let record = #"{"isUndecided":false,"isPulling":false,"projects":{"s":{}},"unplaced":[]}"#
+            try await store.write { tx in try tx.setSyncMetadata(Data(record.utf8), for: RestoreAccessGuard.key) }
+            #expect(try await store.read { try RestoreProtection.protectedEntities(in: $0) } == [.project("s")])
+        case "refused before":
+            let old = try await queue(
+                [Edit(id: "old", entity: personal, field: "project_id", value: .string("s"))], ts: -1,
+                command: "old", in: store)
+            try await store.write { try $0.setStatus(.rejected(reason: "scope_change"), ofOps: old) }
+        case "failed":
+            let failed = try await queue(
+                [Edit(id: "label", entity: .label("l"), field: "color", value: .string("red"))], command: "move",
+                in: store)
+            try await store.write { try $0.setStatus(.failed(.offline), ofOps: failed) }
+        case "foreign":
+            try await queue(
+                [Edit(id: "foreign", entity: personal, field: "sector", value: .string("x"))], command: "move",
+                device: "opentodo-apple:another", in: store)
+        case "unknown origin":
+            // The project `m` is in was never confirmed to this store.
+            try await store.write { try $0.removeFieldRegisters(of: .project("p")) }
+        default: break
+        }
+
+        let before = try await store.pendingOps(.all, limit: nil)
+        let ticket = try await prepare(request, store: store, observation: seen)
+        #expect(ticket?.opIDs == (kind == "clear" ? moved : nil))
+        #expect(try await store.pendingOps(.all, limit: nil) == before)
+        guard let ticket else { return }
+
+        #expect(ticket.reason == .sharingNotApproved && ticket.isShared)
+        let content = try #require(try await review(ticket, store: store))
+        #expect(content.edits.map(\.changes).map { $0.map(\.field) } == [["project_id", "section_id", "parent_id"]])
+        #expect(content.edits[0].changes[0].names == ["Team"])
+        #expect(content.edits[0].changes[0].restoredNames == ["Private"])
+        #expect(try await discard(ticket, store: store))
+        #expect(try await pending(store) == title)
+        #expect(try await store.task("m")?.projectID == "p")
+        #expect(try await store.read { try $0.syncMetadata(UnsentMoves.key) } != nil)
+        // What stays is sent for the account alone.
+        let left = try await plan(title, in: store)
+        let scopes = try await EncryptedScopeResolver.resolve(left.ops, owner: "user-1", in: store)
+        #expect(left.ops.map { scopes.decision(for: $0) } == [.personal])
+    }
+
+    @Test("Anything new about the task, the project or the request makes the review of a move stale")
+    func staleMove() async throws {
+        let changes: [(String, @Sendable (any LocalStoreTransaction) throws -> Void)] = [
+            ("sent", { tx in try UnsentMoves.submit(tx.pendingOps(.all, limit: nil), in: tx) }),
+            ("attempt", { tx in try tx.markOpsSent([OpID("move.project")]) }),
+            (
+                "moved elsewhere",
+                { tx in
+                    try tx.writeFieldRegister(
+                        FieldRegister(
+                            entity: .task("m"), field: "project_id", value: JSONCoding.encode("s"), ts: 2, device: "d"))
+                }
+            ),
+            ("private again", { tx in try tx.setSyncMetadata(JSONCoding.encode([Int]()), for: TeamDirectory.key) }),
+        ]
+        for (name, change) in changes {
+            let store = try await makeStore()
+            let moved = try await move("move", to: "s", in: store)
+            let request = try await planUnsent(moved, in: store)
+            let ticket = try #require(
+                try await prepare(request, store: store, observation: observation(role: "editor")))
+            try await store.write { try change($0) }
+            #expect(try await review(ticket, store: store) == nil, "\(name)")
+            #expect(try await !discard(ticket, store: store), "\(name)")
+            #expect(try await pending(store) == moved, "\(name)")
+        }
+    }
+
+    @Test("A later move to a private place stays and is sent, an earlier one goes with the blocked move")
+    func severalMoves() async throws {
+        let store = try await makeStore()
+        try await store.write { tx in
+            try tx.writeFieldRegister(
+                FieldRegister(
+                    entity: .project("q"), field: "name", value: JSONCoding.encode("Quiet"), ts: 1, device: "d"))
+            try tx.upsertProject(Project(id: "q", name: "Quiet"))
+        }
+        let earlier = try await move("earlier", to: "q", in: store)
+        let blocked = try await move("blocked", to: "s", ts: 1, in: store)
+        let later = try await move("later", to: nil, ts: 2, in: store)
+        let request = try await planUnsent(earlier + blocked + later, in: store)
+        let ticket = try #require(
+            try await prepare(request, store: store, observation: observation(role: "editor")))
+        #expect(ticket.opIDs == earlier + blocked)
+        #expect(try await discard(ticket, store: store))
+        #expect(try await pending(store) == later)
+        #expect(try await store.task("m")?.projectID == nil)
+        let left = try await plan(later, in: store)
+        #expect(try await EncryptedScopeResolver.resolve(left.ops, owner: "user-1", in: store).isResolved)
+    }
+
+    @Test("What the user did with the task in the shared project afterwards goes with the move")
+    func editsAfterMove() async throws {
+        let store = try await makeStore()
+        try await store.write { tx in
+            try tx.upsertSection(ProjectSection(id: "ready", name: "Ready", projectID: "s"))
+        }
+        let moved = try await queue(
+            [Edit(id: "project", entity: personal, field: "project_id", value: .string("s"))], command: "move",
+            in: store)
+        let section = try await queue(
+            [Edit(id: "section", entity: personal, field: "section_id", value: .string("ready"))], ts: 1,
+            command: "section", in: store)
+        let title = try await queue(
+            [Edit(id: "title", entity: personal, field: "title", value: .string("Renamed"))], ts: 2,
+            command: "rename", in: store)
+        let parent = try await queue(
+            [Edit(id: "parent", entity: personal, field: "parent_id", value: .string("t"))], ts: 3, command: "parent",
+            in: store)
+        let request = try await planUnsent(moved + section + title + parent, in: store)
+        let ticket = try #require(
+            try await prepare(request, store: store, observation: observation(role: "editor")))
+        #expect(ticket.opIDs == moved + section + parent)
+        #expect(try await discard(ticket, store: store))
+        #expect(try await pending(store) == title)
+        let row = try #require(try await store.task("m"))
+        #expect(row.projectID == "p" && row.sectionID == nil && row.parentID == nil)
+    }
+
+    @Test(
+        "A task without a project in the server's log goes back to the Inbox only when no move of it was sent",
+        arguments: ["project_id", "parent_id"], [false, true])
+    func unfiledTask(field: String, isSent: Bool) async throws {
+        let store = try await makeStore()
+        let position = #"{"generation":"gen-1","cursor":9,"backfillAck":0}"#
+        let record = #"{"arrived":["m"],"isComplete":true,"moved":{},"position":\#(position)}"#
+        try await store.write { tx in
+            let registers = try tx.fieldRegisters(of: personal).filter { $0.field != "project_id" }
+            try tx.removeFieldRegisters(of: personal)
+            for register in registers { try tx.writeFieldRegister(register) }
+            try tx.setSyncMetadata(Data(record.utf8), for: UnfiledTasks.key)
+        }
+        #expect(try await store.read { try UnfiledTasks.proven(in: $0) } == ["m"])
+        let ids = try await queue(
+            [Edit(id: "move", entity: personal, field: field, value: .string(field == "project_id" ? "s" : "t"))],
+            command: "move", in: store)
+        let request = try await planUnsent(ids, in: store)
+        if isSent { try await store.write { tx in try UnsentMoves.submit(tx.pendingOps(.all, limit: nil), in: tx) } }
+        let ticket = try await prepare(request, store: store, observation: observation(role: "editor"))
+        #expect(ticket?.opIDs == (isSent ? nil : ids))
+        guard let ticket else { return }
+        #expect(try await discard(ticket, store: store))
+        #expect(try await store.task("m")?.parentID == nil)
+        #expect(try await store.read { try UnfiledTasks.proven(in: $0) } == ["m"])
+    }
+
     // MARK: - Stale
 
     @Test(

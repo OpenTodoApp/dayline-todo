@@ -463,6 +463,65 @@ struct PhoneSnapshotTests {
         #expect(transport.snapshots.last?.appliedCommandIDs == ["cmd-1", "cmd-2"])
     }
 
+    /// Issue #81: the bridge keeps these rows itself, so nothing else takes them off.
+    @Test("A row completed from the Watch goes once a server restore took its task out of sight")
+    func completedThenHidden() async throws {
+        let bridge = makeBridge()
+        await bridge.todayChanged(Tasks.buckets)
+        await bridge.refreshProgress()
+        #expect(port.askedAboutHidden.isEmpty, "Nothing is kept, so nothing is asked")
+        await bridge.receive(
+            commandsEnvelope(
+                .complete(Tasks.overdue.id, id: "cmd-1", issuedAt: Times.now),
+                .complete(Tasks.today.id, id: "cmd-2", issuedAt: Times.now)))
+        let after = TodayBuckets(overdue: [], today: [Tasks.timed])
+        await bridge.todayChanged(after)
+        #expect(transport.snapshots.last?.items.map(\.id) == [Tasks.timed.id, Tasks.overdue.id, Tasks.today.id])
+
+        // The lists lack both all the same. Only the restore's own answer takes a row off.
+        await bridge.refreshProgress()
+        #expect(transport.snapshots.last?.items.count == 3)
+        let sent = transport.snapshots.count
+        port.hide([Tasks.overdue.id])
+        await bridge.refreshProgress()
+        #expect(transport.snapshots.count == sent + 1)
+        let snapshot = try #require(transport.snapshots.last)
+        #expect(snapshot.items.map(\.id) == [Tasks.timed.id, Tasks.today.id])
+        #expect(snapshot.appliedCommandIDs == ["cmd-1", "cmd-2"])
+        #expect(port.askedAboutHidden.last == [Tasks.overdue.id, Tasks.today.id])
+
+        await bridge.refreshProgress()
+        #expect(transport.snapshots.count == sent + 1)
+        #expect(port.askedAboutHidden.last == [Tasks.today.id])
+    }
+
+    @Test("After the account closed, a restore's answer sends nothing more")
+    func hiddenAfterClose() async {
+        let bridge = makeBridge()
+        await bridge.todayChanged(Tasks.buckets)
+        await bridge.receive(commandsEnvelope(.complete(Tasks.today.id, id: "cmd-1", issuedAt: Times.now)))
+        let sent = transport.snapshots.count
+        let asked = port.askedAboutHidden.count
+        port.hide([Tasks.today.id])
+        bridge.close()
+        await bridge.refreshProgress()
+        #expect(transport.snapshots.count == sent)
+        #expect(port.askedAboutHidden.count == asked)
+    }
+
+    @Test("An account that closes while a restore's answer is on its way sends nothing more")
+    func closedBeforeHiddenAnswer() async {
+        let bridge = makeBridge()
+        await bridge.todayChanged(Tasks.buckets)
+        await bridge.receive(commandsEnvelope(.complete(Tasks.today.id, id: "cmd-1", issuedAt: Times.now)))
+        let sent = transport.snapshots.count
+        port.hide([Tasks.today.id])
+        port.whileAskedAboutHidden { bridge.close() }
+        await bridge.refreshProgress()
+        #expect(port.askedAboutHidden.last == [Tasks.today.id])
+        #expect(transport.snapshots.count == sent)
+    }
+
     @Test("Rejected commands are not listed as applied")
     func rejectedNotApplied() async {
         let bridge = makeBridge()
@@ -531,7 +590,7 @@ struct PhoneSnapshotTests {
         // 02:00 on Thursday the 12th in Berlin.
         let night = Times.at(15 * 3_600)
         let port = PhoneWatchBridge.Port(
-            perform: { $0.id }, progress: { _, _ in nil }, dayStartMinutes: { dayStart.minutes })
+            perform: { command, _ in command.id }, progress: { _, _ in nil }, dayStartMinutes: { dayStart.minutes })
         let bridge = PhoneWatchBridge(
             transport: transport, storage: InMemoryWatchBridgeStorage(), port: port, accountKey: fixtureAccountKey,
             calendar: Times.calendar, timing: .immediate, now: { night })

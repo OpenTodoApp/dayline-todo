@@ -35,7 +35,7 @@ struct CommandSyncStateBridgeTests {
     /// What App/iOS/WatchLink wires for any Repository.
     func port(_ repository: FixtureRepository) -> PhoneWatchBridge.Port {
         PhoneWatchBridge.Port(
-            perform: { try await repository.perform($0) },
+            perform: { command, _ in try await repository.perform(command) },
             commandSyncState: { await repository.commandSyncStateSnapshot($0) })
     }
 
@@ -88,10 +88,11 @@ struct CommandSyncStateBridgeTests {
         struct ReadFailure: Error {}
         let bridge = makeBridge(
             PhoneWatchBridge.Port(
-                perform: { $0.id }, commandSyncState: { _ in throw ReadFailure() }))
+                perform: { command, _ in command.id }, commandSyncState: { _ in throw ReadFailure() }))
         await bridge.receive(commandsEnvelope(complete))
         await bridge.refreshProgress()
-        let unknown = makeBridge(PhoneWatchBridge.Port(perform: { $0.id }, commandSyncState: { _ in .unknown }))
+        let unknown = makeBridge(
+            PhoneWatchBridge.Port(perform: { command, _ in command.id }, commandSyncState: { _ in .unknown }))
         await unknown.receive(commandsEnvelope(.complete(Tasks.timed.id, id: "cmd-2", issuedAt: Times.now)))
         await unknown.refreshProgress()
         #expect(transport.stages(of: "cmd-1") == [.received])

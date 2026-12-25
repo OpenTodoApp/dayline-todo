@@ -27,4 +27,4 @@ Trzy rzeczy wymagają połączenia: ukończenie lub pominięcie powtarzającego 
 Jeśli dwa urządzenia zmienią różne szczegóły, obie zmiany zostaną zachowane. Jeśli zmienią ten sam szczegół, serwer zachowa ostatnią zmianę.
 
 > [!IMPORTANT]
-> Nie wylogowuj się, gdy zmiany czekają na wysłanie. Zostałyby utracone. Dayline ostrzeże Cię, zanim do tego dojdzie.
+> Nie wylogowuj się, gdy zmiany czekają na wysłanie. Zostałyby utracone. Po przywróceniu serwera na tym urządzeniu może też być jedyna kopia projektu, nawet jeśli żadne zmiany nie czekają na wysłanie. Wylogowanie usuwa również tę kopię. Więcej wyjaśnia artykuł [Połącz się ze swoim serwerem](connect-server.md). Dayline zapyta Cię przed wylogowaniem.

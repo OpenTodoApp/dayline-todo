@@ -9,7 +9,7 @@ import SwiftUI
 /// tasks (issue #194), with the keyboard only. Type to filter the projects, ↑/↓ or a click to
 /// pick, Return to move, Esc to cancel. Nothing is picked until then, so ⇧⌘M and Return alone
 /// move no task (issue #47). The move is the same undoable command as the Move to Project
-/// submenu (``TaskLists``'s `move(_:toProject:)`), so Edit › Undo names it.
+/// submenu (``TaskLists``'s `move(_:to:)`), so Edit › Undo names it.
 struct MacMoveToProjectSheet: View {
     typealias Choice = MacMoveChoices.Choice
 
@@ -18,7 +18,7 @@ struct MacMoveToProjectSheet: View {
     /// Every project the tasks can move to, depth-first, in display order: not the ones the
     /// user may only view (``TaskLists/moveTargets``).
     let projects: [ProjectRow]
-    let onMove: (ProjectID?) -> Void
+    let onMove: (ShownProject?) -> Void
 
     @State private var query = ""
     @State private var highlighted: Choice?
@@ -120,7 +120,7 @@ struct MacMoveToProjectSheet: View {
         guard let first = tasks.first, tasks.allSatisfy({ $0.projectID == first.projectID }) else { return false }
         switch choice {
         case .noProject: return first.projectID == nil
-        case let .project(id): return first.projectID == id
+        case let .project(target): return first.projectID == target.id
         }
     }
 
@@ -205,7 +205,7 @@ struct MacMoveToProjectSheet: View {
         announcer.cancel()
         switch highlighted {
         case .noProject: onMove(nil)
-        case let .project(id): onMove(id)
+        case let .project(target): onMove(target)
         }
         dismiss()
     }

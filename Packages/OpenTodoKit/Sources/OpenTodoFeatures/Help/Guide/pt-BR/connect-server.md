@@ -47,6 +47,11 @@ Para adicionar uma tarefa, escolha “Nova Tarefa” e depois um servidor e um e
 
 ## Saia
 
-Para remover uma conta, troque para o servidor dela e deixe as alterações pendentes sincronizarem. Depois, escolha **Sair…** em **Ajustes** › **Conta e Servidor**. Com vários servidores, selecione antes na lista o que está aberto. Só essa conta e a cópia dela neste dispositivo são removidas. As suas tarefas ficam no servidor, e os seus outros servidores continuam conectados. O Dayline avisa antes se algumas alterações ainda não foram enviadas.
+Para remover uma conta, troque para o servidor dela e deixe as alterações pendentes sincronizarem. Depois, escolha **Sair…** em **Ajustes** › **Conta e Servidor**. Com vários servidores, selecione antes na lista o que está aberto. Só essa conta e a cópia dela neste dispositivo são removidas. O que já está no servidor continua lá, e os seus outros servidores continuam conectados. O Dayline avisa antes se algumas alterações ainda não foram enviadas.
+
+> [!IMPORTANT]
+> Sair da conta também apaga projetos que existam apenas neste dispositivo. Após a restauração do servidor, talvez o Dayline não consiga confirmar que um projeto que era seu e que você compartilhou ainda é seu. Nesse caso, ele mantém o projeto neste dispositivo sem enviar nem apagar nada dele, mesmo depois que você ignorar a mensagem. Essa cópia pode ser a única, mesmo que não haja alterações aguardando. Veja [Resolver problemas de sincronização](fix-sync.md).
+
+Quando você troca entre servidores conectados, cada cópia fica neste dispositivo. Mas, se você iniciar sessão de novo com um token de outra conta e confirmar a troca, essa conta substitui a atual. O Dayline então apaga a cópia da conta substituída, assim como ao sair da conta.
 
 Não consegue iniciar sessão? Veja [Resolver problemas para iniciar sessão](fix-sign-in.md).

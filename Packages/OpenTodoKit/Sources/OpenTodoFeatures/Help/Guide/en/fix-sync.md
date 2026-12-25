@@ -1,4 +1,4 @@
-<!-- keywords: not syncing, sync problem, stuck, missing tasks, refused change, error, retry, old data, failed, unsynced changes, discard changes, server restored, backup, shared project gone -->
+<!-- keywords: not syncing, sync problem, stuck, missing tasks, refused change, error, retry, old data, failed, unsynced changes, discard changes, server restored, backup, shared project gone, protected project -->
 
 # Fix sync problems
 
@@ -54,11 +54,15 @@ Dayline discards all of these changes or none. If anything about them has change
 
 You can't send or approve anything from the review, and Dayline never approves a change for you. If a change in a shared project is no longer approved, copy it, discard it and enter it again. Dayline asks you before it shares the change.
 
-## Shared projects are gone after a server restore
+## Shared projects after a server restore
 
 When a server is restored from a backup, your account may lose access to projects that others shared with you. Dayline then removes these projects from this device. Above your lists, a message says: **Shared projects were removed from this device.**
 
 The message doesn't name the projects. If you still need them, ask the project's owner or your server's owner for access. **Dismiss** only hides the message and doesn't bring the projects back. Once you have access again, they appear after the next sync. If you lose access for another reason, the projects disappear without this message.
+
+It's different for projects that you owned and shared. If Dayline can't confirm after the restore that a project is still yours, the message says: **Shared projects stay protected on this device.** Dayline keeps the project on this device without sending or deleting anything in it, even after you choose **Dismiss**. You can't send it to the server again yourself. If the server confirms that the project is yours, there's no message.
+
+If both happened, the message says: **Some shared projects stay protected on this device, others were removed.** Don't sign out or delete the app while a project is protected. You would lose the copy on this device.
 
 ## A task is missing on one device
 

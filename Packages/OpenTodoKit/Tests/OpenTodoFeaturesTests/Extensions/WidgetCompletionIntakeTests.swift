@@ -29,7 +29,7 @@ private struct Folders {
     }
 
     var queue: URL { container.url.appendingPathComponent("queue", isDirectory: true) }
-    var completions: URL { container.url.appendingPathComponent("completions", isDirectory: true) }
+    var changes: URL { container.url.appendingPathComponent("widget-changes", isDirectory: true) }
 
     /// Writes `command` where a build before R7 queued it: `queue/`.
     func queueAsEarlierBuild(_ command: ExtensionCommand) throws {
@@ -72,7 +72,7 @@ struct WidgetCompletionIntakeTests {
         try folders.queueAsEarlierBuild(earlier)
         try folders.queueAsEarlierBuild(shared)
         try folders.container.enqueue(current)
-        #expect(folders.files(in: folders.completions) == ["\(current.id.rawValue).json"])
+        #expect(folders.files(in: folders.changes) == ["\(current.id.rawValue).json"])
 
         let intake = ExtensionCommandIntake(
             container: folders.container, accountID: account, repository: repository, ledgerFile: folders.ledger,
@@ -82,7 +82,7 @@ struct WidgetCompletionIntakeTests {
         #expect(await repository.task(T.callPlumber.en)?.completedAt == earlier.issuedAt)
         #expect(await repository.task(T.longTitle.en)?.completedAt == current.issuedAt)
         #expect(folders.container.queuedCommands().isEmpty)
-        #expect(folders.files(in: folders.queue).isEmpty && folders.files(in: folders.completions).isEmpty)
+        #expect(folders.files(in: folders.queue).isEmpty && folders.files(in: folders.changes).isEmpty)
         #expect(
             FileManager.default.fileExists(
                 atPath: folders.container.url.appendingPathComponent("queue-layout.json").path),
@@ -120,7 +120,7 @@ struct WidgetCompletionIntakeTests {
             "What the count was before R7")
 
         // The widget's completions can't be read now: the task it checked off still counts.
-        let blocked = folders.completions.appendingPathComponent("blocked.json")
+        let blocked = folders.changes.appendingPathComponent("blocked.json")
         try FileManager.default.createDirectory(at: blocked, withIntermediateDirectories: true)
         #expect(await HomeScreenQuickAction.todayCount(in: container, now: now, calendar: calendar) == 3)
         try FileManager.default.removeItem(at: blocked)

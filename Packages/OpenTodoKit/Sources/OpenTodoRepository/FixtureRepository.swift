@@ -89,6 +89,7 @@ public actor FixtureRepository: Repository {
         case purgedUnsentChanges(AsyncStream<Int>.Continuation)
         case restoreAccessNotice(AsyncStream<RestoreAccessNotice?>.Continuation)
         case stoppedMoveNotice(AsyncStream<StoppedMoveNotice?>.Continuation)
+        case undoReach(AsyncStream<Void>.Continuation)
         case refusedStructureChanges(AsyncStream<[RefusedStructureChange]>.Continuation)
     }
 
@@ -134,6 +135,8 @@ public actor FixtureRepository: Repository {
     private var purgedUnsentCount = 0
     /// What ``simulateRestoreAccessLoss(_:)`` scripted (``restoreAccessNotice()``, issue #81).
     private var restoreAccess: RestoreAccessNotice?
+    /// What ``simulateWithheld(_:of:showing:)`` scripted (``withheldKeys(of:)``, issue #81).
+    private var withheldTasks: [TaskID: Set<String>] = [:]
     /// What ``simulateStoppedMove(_:)`` scripted (``stoppedMoveNotice()``, issue #81).
     private var stoppedMove: StoppedMoveNotice?
     /// What ``simulateRefusal(_:)`` scripted (``refusedStructureChanges()``, issue #26).
@@ -860,6 +863,65 @@ public actor FixtureRepository: Repository {
     public func simulateRestoreAccessLoss(_ notice: RestoreAccessNotice?) {
         restoreAccess = notice
         notify()
+    }
+
+    public func withheldKeys(of id: TaskID) async throws -> Set<String> { withheldTasks[id] ?? [] }
+
+    /// Keeps the task aside under `keys` with its project, as after a "server" restore that left
+    /// the owner unconfirmed (issue #81), or brings it back without keys. `task` is what the
+    /// account has under the ID from then on: nothing, another project's task, or its own again.
+    public func simulateWithheld(_ keys: Set<String>, of id: TaskID, showing task: TaskItem?) {
+        withheldTasks[id] = keys
+        tasks[id] = task
+        outbox.removeAll { $0.taskID == id }
+        notify()
+    }
+
+    /// After every change here, whatever it is about.
+    public nonisolated func undoReachChanges() -> AsyncStream<Void> { observe { .undoReach($0) } }
+
+    /// The steps about a task that ``simulateWithheld(_:of:showing:)`` took away. With another
+    /// task under its ID none: the fixture doesn't know which of the two a step is about.
+    public func undosOutOfReach(among steps: Set<CommandID>) async throws -> Set<CommandID> {
+        steps.filter { id in
+            guard let task = log[id]?.command.taskID, tasks[task] == nil else { return false }
+            return withheldTasks[task]?.isEmpty == false
+        }
+    }
+
+    public func isKeptAway(
+        tasks: Set<TaskID>, projects: Set<ProjectID>, since mark: RestoreMark
+    ) async throws -> Bool {
+        tasks.contains { OpenedTask($0, withheldKeys: withheldTasks[$0] ?? []).isBesideWithheld }
+    }
+
+    public func performUnlessKeptAway(
+        _ command: Command, since mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID? {
+        guard try await !isKeptAway(tasks: [command.taskID], projects: [], since: mark) else { return nil }
+        if let opened { return try await perform(command, on: opened) }
+        try checkParent(of: command)
+        return try await perform(command)
+    }
+
+    public func perform(_ command: Command, on opened: OpenedTask) async throws -> CommandID? {
+        guard withheldTasks[opened.id] ?? [] == opened.withheldKeys else { return nil }
+        try checkParent(of: command)
+        return try await perform(command)
+    }
+
+    /// As the live repository: no subtask of a task that is gone.
+    private func checkParent(of command: Command) throws {
+        guard let parent = command.parentOfNewTask, tasks[parent]?.isDeleted != false else { return }
+        throw CommandError.taskNotFound(parent)
+    }
+
+    public func actOnOccurrenceUnlessKeptAway(
+        _ action: OccurrenceAction, since mark: RestoreMark, on opened: OpenedTask?
+    ) async throws -> CommandID? {
+        guard try await !isKeptAway(tasks: [action.seriesID], projects: [], since: mark) else { return nil }
+        if let opened { return try await actOnOccurrence(action, on: opened) }
+        return try await actOnOccurrence(action)
     }
 
     public nonisolated func stoppedMoveNotice() -> AsyncStream<StoppedMoveNotice?> {
@@ -1689,6 +1751,7 @@ public actor FixtureRepository: Repository {
         case let .dayOrder(c): result = c.yield(accountDayOrder).isLive
         case let .purgedUnsentChanges(c): result = c.yield(purgedUnsentCount).isLive
         case let .restoreAccessNotice(c): result = c.yield(restoreAccess).isLive
+        case let .undoReach(c): result = c.yield(()).isLive
         case let .stoppedMoveNotice(c): result = c.yield(stoppedMove).isLive
         case let .refusedStructureChanges(c): result = c.yield(refusedStructure).isLive
         }

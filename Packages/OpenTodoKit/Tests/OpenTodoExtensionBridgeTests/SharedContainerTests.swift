@@ -19,6 +19,13 @@ struct TemporaryContainer {
     }
 }
 
+extension SharedContainer {
+    /// Where 1.0 kept every share, and before audit R7 the widget's commands too.
+    func queueFile(_ id: CommandID) -> URL {
+        queueFolder.appendingPathComponent(Self.fileName(id), isDirectory: false)
+    }
+}
+
 let referenceNow = Date(timeIntervalSince1970: 1_773_223_200)
 
 var utcCalendar: Calendar {
@@ -79,7 +86,9 @@ struct SharedContainerTests {
         #expect(marks.map(\.url) == [container.url])
         #expect(marks.first?.isEmpty == true)
         let inside = container.url.standardizedFileURL.path + "/"
-        for file in [container.stateFile, container.queueFolder, container.openRequestFile] {
+        for file in [
+            container.stateFile, container.sharesFolder, container.widgetChangesFolder, container.openRequestFile,
+        ] {
             #expect(file.standardizedFileURL.path.hasPrefix(inside), "\(file.lastPathComponent)")
         }
 
@@ -115,7 +124,7 @@ struct SharedContainerTests {
         // The queue's lock (audit 1) is a file of the folder too.
         #expect(
             Set(protected) == [
-                container.url.lastPathComponent, "today.json", "queue", "c1.json", "open-request.json", "queue.lock",
+                container.url.lastPathComponent, "today.json", "shares", "c1.json", "open-request.json", "queue.lock",
             ])
         #expect(protected.count == 6)
 
@@ -202,7 +211,7 @@ struct SharedContainerTests {
         // A completion is queued in its own folder (audit R7), and left there too.
         #expect(
             FileManager.default.fileExists(
-                atPath: container.completionsFolder.appendingPathComponent("newer.json").path),
+                atPath: container.widgetChangesFolder.appendingPathComponent("newer.json").path),
             "Left for an app that speaks its version")
     }
 
@@ -329,18 +338,18 @@ struct SharedContainerSignOutTests {
         newer.version = ExtensionSchema.version + 1
         try container.enqueue(newer)
         // Damaged, or named after another ID: never applied, so never lost either.
-        try Data("{\"version\": 1, \"id\": 3}".utf8).write(to: container.queueFolder.appendingPathComponent("x.json"))
-        try ExtensionCoder.encode(first).write(to: container.queueFolder.appendingPathComponent("misnamed.json"))
+        try Data("{\"version\": 1, \"id\": 3}".utf8).write(to: container.sharesFolder.appendingPathComponent("x.json"))
+        try ExtensionCoder.encode(first).write(to: container.sharesFolder.appendingPathComponent("misnamed.json"))
 
         #expect(container.queuedCommandIDs(for: "A") == ["a1", "a2"])
         #expect(container.queuedCommandIDs(for: "B") == ["b1"])
         #expect(
-            FileManager.default.fileExists(atPath: container.queueFolder.appendingPathComponent("x.json").path),
+            FileManager.default.fileExists(atPath: container.sharesFolder.appendingPathComponent("x.json").path),
             "Counting removes nothing")
 
         // Another version without an account this build can read: it may be anybody's.
         try Data("{\"version\": 99, \"who\": \"A\"}".utf8).write(
-            to: container.queueFolder.appendingPathComponent("future.json"))
+            to: container.sharesFolder.appendingPathComponent("future.json"))
         #expect(container.queuedCommandIDs(for: "A") == nil)
     }
 
@@ -352,14 +361,14 @@ struct SharedContainerSignOutTests {
         try container.enqueue(share("Read later", account: "A", id: "a1"))
         // A directory in place of a file and vice versa fail even as root in Linux CI.
         let files = FileManager.default
-        let unreadable = container.queueFolder.appendingPathComponent("blocked.json")
+        let unreadable = container.sharesFolder.appendingPathComponent("blocked.json")
         try files.createDirectory(at: unreadable, withIntermediateDirectories: false)
         #expect(container.queuedCommandIDs(for: "A") == nil, "A file that can't be read")
         try files.removeItem(at: unreadable)
 
         let saved = container.url.appendingPathComponent("saved-queue")
-        try files.moveItem(at: container.queueFolder, to: saved)
-        let blocker = container.url.appendingPathComponent("queue", isDirectory: false)
+        try files.moveItem(at: container.sharesFolder, to: saved)
+        let blocker = container.url.appendingPathComponent("shares", isDirectory: false)
         try Data().write(to: blocker)
         #expect(container.queuedCommandIDs(for: "A") == nil, "A folder that can't be read")
         #expect(container.queuedCommands().isEmpty, "What the intake reads: nothing it could take in")
@@ -367,7 +376,7 @@ struct SharedContainerSignOutTests {
         try files.createSymbolicLink(at: blocker, withDestinationURL: saved)
         #expect(container.queuedCommandIDs(for: "A") == nil, "A link cannot establish the queue's contents")
         try files.removeItem(at: blocker)
-        try files.moveItem(at: saved, to: container.queueFolder)
+        try files.moveItem(at: saved, to: container.sharesFolder)
         #expect(container.queuedCommandIDs(for: "A") == ["a1"])
     }
 
@@ -666,7 +675,7 @@ struct SharedContainerWidgetCleanupTests {
 
 @Suite("Shared container: plain text from before the encryption (issue #81)")
 struct SharedContainerEarlierSavesTests {
-    @Test("Looking finds the account's own entries in both folders and changes no file")
+    @Test("Looking finds the account's own entries in every folder and changes no file")
     func waiting() throws {
         let folder = TemporaryContainer()
         defer { folder.cleanUp() }
@@ -692,8 +701,8 @@ struct SharedContainerEarlierSavesTests {
         #expect(container.waitingCommands(for: "account-3") == [])
         #expect(Set(files) == Set(FileManager.default.subpaths(atPath: container.url.path) ?? []))
 
-        try FileManager.default.removeItem(at: container.completionsFolder)
-        try Data().write(to: container.completionsFolder)
+        try FileManager.default.removeItem(at: container.widgetChangesFolder)
+        try Data().write(to: container.widgetChangesFolder)
         #expect(container.waitingCommands(for: "account-1") == nil, "Unknown, not none")
     }
 

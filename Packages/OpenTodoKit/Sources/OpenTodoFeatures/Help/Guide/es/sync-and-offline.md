@@ -27,4 +27,4 @@ Tres cosas necesitan conexión: completar u omitir una tarea que se repite, busc
 Si dos dispositivos cambian detalles distintos, se conservan ambos. Si cambian el mismo detalle, el servidor conserva el cambio más reciente.
 
 > [!IMPORTANT]
-> No cierres sesión mientras haya cambios pendientes. Se perderían. Dayline te avisa antes de que eso ocurra.
+> No cierres sesión mientras haya cambios pendientes. Se perderían. Tras restaurar el servidor, este dispositivo también puede tener la única copia de un proyecto, aunque no haya cambios pendientes. Al cerrar sesión también se elimina esa copia. [Conecta tu servidor](connect-server.md) da más detalles. Dayline te pregunta antes de cerrar sesión.

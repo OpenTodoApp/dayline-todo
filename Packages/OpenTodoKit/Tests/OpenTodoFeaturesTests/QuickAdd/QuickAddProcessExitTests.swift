@@ -33,6 +33,7 @@ struct QuickAddProcessExitTests {
     }
 
     private static func saveAndExit() async throws {
+        ExitTestTurn.endProcess(after: 120)
         let key = UUID()
         let directory = folder(key)
         let repository = try open(directory, transport: ScriptedTransport())
@@ -53,8 +54,10 @@ struct QuickAddProcessExitTests {
 
     @Test("The first save survives. The next text has its own task and command")
     func interruptedSave() async throws {
-        let result = try await #require(processExitsWith: .exitCode(42), observing: [\.standardOutputContent]) {
-            try await QuickAddProcessExitTests.saveAndExit()
+        let result = try await ExitTestTurn.take {
+            try await #require(processExitsWith: .exitCode(42), observing: [\.standardOutputContent]) {
+                try await QuickAddProcessExitTests.saveAndExit()
+            }
         }
         let prefix = "quick-exit-"
         let lines = String(decoding: result.standardOutputContent, as: UTF8.self).split(separator: "\n")

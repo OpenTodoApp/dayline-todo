@@ -25,6 +25,20 @@ public struct IntentTarget: Sendable {
         guard let other else { return false }
         return owner == other.owner && (repository as AnyObject) === (other.repository as AnyObject)
     }
+
+    /// Stores the task of Add Task in this account.
+    ///
+    /// What Shortcuts keeps of a project (``Routed/intentIdentifier``) says neither when it was
+    /// picked nor whose it was then. So it counts as picked before every server restore (issue
+    /// #81): a project that another owner has under the same ID since one gets no task, also when it
+    /// is picked again. The transaction that writes decides, so a sync after the intent looked the
+    /// project up counts too, and so does the end of the access to it.
+    /// - Throws: What ``Repository/create(_:id:chosenAt:isKnown:)`` throws. Nothing is stored or waits
+    ///   then, and the task goes to no other place.
+    public func create(_ draft: TaskDraft) async throws {
+        let task = TaskItem(draft: draft, id: .generate(), createdAt: Date())
+        _ = try await repository.create(task, id: .generate(), chosenAt: RestoreMark(), isKnown: true)
+    }
 }
 
 /// Why an App Intent may not use what it was given.

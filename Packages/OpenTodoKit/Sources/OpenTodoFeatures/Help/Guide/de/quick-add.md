@@ -35,6 +35,8 @@ Erkannte Wörter erscheinen als Chips. Entferne einen Chip, um seine Wörter als
 
 Passt ein Name zu mehreren Projekten, sagt Dayline das und rät nicht. Schreibe dann mehr vom Namen.
 
+Bei der Servererkennung kann dein Server ein Projekt kennen, das noch nicht auf diesem Gerät ist, zum Beispiel eines, das du gerade in der Web-App angelegt hast. Dein Text bleibt dann in der Schnelleingabe. Sobald das Projekt synchronisiert ist, schreibe den Namen noch einmal oder wähle das Projekt. Der Text bleibt auch stehen, wenn der Server nicht antwortet und der Name nicht zu genau einem Projekt auf diesem Gerät passt. Eine Nummer wie `#4711` wird dann als normaler Text gesichert. Wähle **Eingang**, um den Namen als normalen Text zu sichern.
+
 > [!NOTE]
 > Beim nächsten Hinzufügen einer Aufgabe öffnet Dayline deinen letzten Entwurf wieder, auch nach einem Neustart. Für verschlüsselte Konten gilt eine Ausnahme. Neue Entwürfe bleiben nur im Arbeitsspeicher und gehen am Ende der Sitzung verloren, etwa wenn du Dayline beendest.
 

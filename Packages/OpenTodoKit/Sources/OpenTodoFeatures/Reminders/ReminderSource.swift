@@ -14,6 +14,10 @@ public protocol ReminderSource: Sendable {
     /// What the notifications of an encrypted account may offer (issue #81). Asked only while
     /// the coordinator keeps content out of them (``ReminderCoordinator/hidesTitles``).
     func protectedReminders() async -> ProtectedReminders
+    /// Those of `tasks` that a server restore took out of sight in this account (issue #81). Any
+    /// other task is left out, whatever else became of it, and all are when the account's data
+    /// cannot be read.
+    func tasksHiddenByRestore(among tasks: Set<TaskID>) async -> Set<TaskID>
 }
 
 extension ReminderSource {
@@ -22,6 +26,7 @@ extension ReminderSource {
     public func isTaskOpenForSnooze(_ id: TaskID) async -> Bool? { nil }
     public func reminderMovePolicy() async -> ReminderMovePolicy? { nil }
     public func protectedReminders() async -> ProtectedReminders { .readOnly }
+    public func tasksHiddenByRestore(among tasks: Set<TaskID>) async -> Set<TaskID> { [] }
 }
 
 /// Reads the reminders from a ``Repository``'s store query.
@@ -54,6 +59,11 @@ public struct RepositoryReminderSource: ReminderSource {
     }
 
     public func protectedReminders() async -> ProtectedReminders { await .current(of: repository) }
+
+    /// Only an account on a server can be restored.
+    public func tasksHiddenByRestore(among tasks: Set<TaskID>) async -> Set<TaskID> {
+        await (repository as? LiveRepository)?.tasksHiddenByRestore(among: tasks) ?? []
+    }
 
     public func isTaskOpenForSnooze(_ id: TaskID) async -> Bool? {
         do {

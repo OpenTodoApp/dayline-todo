@@ -47,6 +47,11 @@ To add a task, choose New Task and pick a server and workspace. If you've set **
 
 ## Sign out
 
-To remove an account, switch to its server and let waiting changes sync. Then choose **Sign Out…** under **Settings** › **Account & Server**. With several servers, first select the open one in the list there. Only this account and its copy on this device are removed. Your tasks stay on the server, and your other servers stay connected. Dayline warns you first if some changes haven't been sent.
+To remove an account, switch to its server and let waiting changes sync. Then choose **Sign Out…** under **Settings** › **Account & Server**. With several servers, first select the open one in the list there. Only this account and its copy on this device are removed. What's already on the server stays there, and your other servers stay connected. Dayline warns you first if some changes haven't been sent.
+
+> [!IMPORTANT]
+> Signing out also deletes projects that exist only on this device. After a server restore, Dayline may be unable to confirm that a project you owned and shared is still yours. It then keeps the project on this device without sending or deleting anything in it, even after you dismiss the message. This copy can be the only one, even if no changes are waiting. See [Fix sync problems](fix-sync.md).
+
+When you switch between connected servers, each copy stays on this device. But if you sign in again with a token from another account and confirm the switch, that account replaces the current one. Dayline then deletes the replaced account's copy, just as when you sign out.
 
 Signing in fails? See [Fix sign-in problems](fix-sign-in.md).

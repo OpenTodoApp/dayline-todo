@@ -95,6 +95,48 @@ struct SignInAgainGateTests {
         #expect(results.count == 1)
     }
 
+    @Test(
+        "Unconfirmed encryption: the complete sign-in runs, also when the Access session ended (issue #81)",
+        arguments: [nil, AccountStatus.accessExpired])
+    func encryptionUnconfirmed(status: AccountStatus?) async throws {
+        let gate = Self.gate(reason: status)
+        gate.onSignInAgain = { (_: Bool) async throws(AppError) -> Bool in
+            Issue.record("The Access login alone does not confirm the encryption")
+            return true
+        }
+        gate.markEncryptionUnconfirmed()
+        gate.markNeedsSignIn(.accessExpired)
+        #expect(gate.signInAgainReason == .encryptionUnconfirmed)
+        await gate.signInAgain()
+        #expect(gate.signIn?.serverText == liveHost)
+        #expect(gate.account == Self.account)
+        gate.cancelSignInAgain()
+        #expect(gate.signInAgainReason == .encryptionUnconfirmed)
+    }
+
+    @Test("A rejected token outranks unconfirmed encryption until the server accepts it (issue #81)")
+    func rejectedTokenOrEncryption() {
+        let gate = Self.gate(reason: .tokenRejected)
+        gate.markEncryptionUnconfirmed()
+        #expect(gate.signInAgainReason == .tokenRejected)
+        gate.markEncryptionUnconfirmed(tokenWorks: true)
+        #expect(gate.signInAgainReason == .encryptionUnconfirmed)
+        gate.markNeedsSignIn(.tokenRejected)
+        #expect(gate.signInAgainReason == .tokenRejected)
+    }
+
+    @Test("An Access login that is open when the lost encryption is found doesn't end \"Sign in again\" (issue #81)")
+    func encryptionFoundDuringAccessLogin() async {
+        let gate = Self.gate(reason: .accessExpired)
+        gate.onSignInAgain = { [weak gate] (_: Bool) async throws(AppError) -> Bool in
+            gate?.markEncryptionUnconfirmed()
+            return true
+        }
+        await gate.signInAgain()
+        #expect(gate.signInAgainReason == .encryptionUnconfirmed)
+        #expect(!gate.isSigningInAgain)
+    }
+
     @Test("Sign-out clears the reason")
     func signOutClears() {
         let gate = Self.gate(reason: .accessExpired)

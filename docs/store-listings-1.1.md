@@ -73,7 +73,7 @@ Version 1.1 works with encrypted OpenTodo accounts and adds new ways to capture 
 • Allow calendar access to find free time with Plan Today. Break a task into steps with Suggest Subtasks.
 • Connect several OpenTodo servers and switch between them. Timed reminders can come from all of them, not only from the selected one. Combined Lists shows tasks from accounts without encryption together.
 • Open your Inbox, the next seven days and up to three favorite projects on Apple Watch.
-• Allow links to other apps in Settings › Privacy. The first time on each device, Dayline shows the full address and asks before opening one.
+• Allow links to other apps in Settings › Privacy. Dayline shows the full address and asks every time before opening one, until you turn the question off for that app on this device.
 • Let timed reminders through a Focus if your system settings allow it. This is off until you turn it on.
 • Quick Add recognizes text on your device by default and understands phrases like “tomorrow morning at 8”.
 • Use Dayline in 14 more languages, for 16 in total.
@@ -152,7 +152,7 @@ Version 1.1 unterstützt verschlüsselte OpenTodo-Konten und bietet neue Wege zu
 • Finde mit „Heute planen“ freie Zeit, wenn du den Kalenderzugriff erlaubst. Teile Aufgaben mit „Unteraufgaben vorschlagen“ in Schritte auf.
 • Verbinde mehrere OpenTodo-Server und wechsle zwischen ihnen. Erinnerungen mit Uhrzeit können von allen kommen, nicht nur vom ausgewählten. „Kombinierte Listen“ zeigt Aufgaben aus Konten ohne Verschlüsselung zusammen.
 • Öffne auf der Apple Watch den Eingang, die nächsten sieben Tage und bis zu drei Lieblingsprojekte.
-• Erlaube Links zu anderen Apps unter „Einstellungen“ › „Datenschutz“. Beim ersten Mal auf jedem Gerät zeigt Dayline die vollständige Adresse und fragt vor dem Öffnen nach.
+• Erlaube Links zu anderen Apps unter „Einstellungen“ › „Datenschutz“. Dayline zeigt vor jedem Öffnen die vollständige Adresse und fragt nach, bis du die Nachfrage für die App auf diesem Gerät ausschaltest.
 • Lass Erinnerungen mit Uhrzeit auch während eines Fokus zu, wenn deine Systemeinstellungen es erlauben. Das ist aus, bis du es einschaltest.
 • Die Schnelleingabe erkennt Text standardmäßig auf deinem Gerät und versteht Angaben wie „morgen früh um 8“.
 • Nutze Dayline in 14 weiteren Sprachen, insgesamt sind es 16.
@@ -232,7 +232,7 @@ Version 1.1 works with encrypted OpenTodo accounts and adds new ways to capture 
 • Press Command-K to find tasks, or to schedule, prioritize or move the ones you've selected.
 • Allow calendar access to find free time with Plan Today. Break a task into steps with Suggest Subtasks.
 • Connect several OpenTodo servers and switch between them. Timed reminders can come from all of them, not only from the selected one. Combined Lists shows tasks from accounts without encryption together.
-• Allow links to other apps in Settings › Privacy. The first time on each device, Dayline shows the full address and asks before opening one.
+• Allow links to other apps in Settings › Privacy. Dayline shows the full address and asks every time before opening one, until you turn the question off for that app on this device.
 • Let timed reminders through a Focus if your system settings allow it. This is off until you turn it on.
 • Quick Add recognizes text on your Mac by default and understands phrases like “tomorrow morning at 8”.
 • Use Dayline in 14 more languages, for 16 in total.
@@ -312,7 +312,7 @@ Version 1.1 unterstützt verschlüsselte OpenTodo-Konten und bietet neue Wege zu
 • Drücke Befehl-K, um Aufgaben zu finden oder die ausgewählten zu planen, zu priorisieren oder zu verschieben.
 • Finde mit „Heute planen“ freie Zeit, wenn du den Kalenderzugriff erlaubst. Teile Aufgaben mit „Unteraufgaben vorschlagen“ in Schritte auf.
 • Verbinde mehrere OpenTodo-Server und wechsle zwischen ihnen. Erinnerungen mit Uhrzeit können von allen kommen, nicht nur vom ausgewählten. „Kombinierte Listen“ zeigt Aufgaben aus Konten ohne Verschlüsselung zusammen.
-• Erlaube Links zu anderen Apps unter „Einstellungen“ › „Datenschutz“. Beim ersten Mal auf jedem Gerät zeigt Dayline die vollständige Adresse und fragt vor dem Öffnen nach.
+• Erlaube Links zu anderen Apps unter „Einstellungen“ › „Datenschutz“. Dayline zeigt vor jedem Öffnen die vollständige Adresse und fragt nach, bis du die Nachfrage für die App auf diesem Gerät ausschaltest.
 • Lass Erinnerungen mit Uhrzeit auch während eines Fokus zu, wenn deine Systemeinstellungen es erlauben. Das ist aus, bis du es einschaltest.
 • Die Schnelleingabe erkennt Text standardmäßig auf deinem Mac und versteht Angaben wie „morgen früh um 8“.
 • Nutze Dayline in 14 weiteren Sprachen, insgesamt sind es 16.
@@ -331,10 +331,10 @@ Counted locally with a script that reads the code blocks above. Text fields are 
 | Listing | App name | Subtitle | Description | What's new | Keywords |
 |---|---|---|---|---|---|
 | Limit | 30 | 30 | 4,000 | 4,000 | 100 bytes |
-| iOS, US English | 20 | 24 | 2,955 | 1,253 | 96 |
-| iOS, German | 20 | 26 | 3,567 | 1,500 | 95 |
-| macOS, US English | 20 | 24 | 3,034 | 1,278 | 92 |
-| macOS, German | 20 | 26 | 3,702 | 1,526 | 94 |
+| iOS, US English | 20 | 24 | 2,955 | 1,294 | 96 |
+| iOS, German | 20 | 26 | 3,567 | 1,534 | 95 |
+| macOS, US English | 20 | 24 | 3,034 | 1,319 | 92 |
+| macOS, German | 20 | 26 | 3,702 | 1,560 | 94 |
 
 Checked on 23 December 2026 against Apple's [app information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/) and [platform version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/). All four drafts fit. Each comma-separated keyword has at least three characters. App Store Connect still needs to validate the final text.
 
