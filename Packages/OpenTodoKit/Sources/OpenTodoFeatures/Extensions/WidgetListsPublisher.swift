@@ -80,6 +80,8 @@ public actor WidgetListsPublisher {
         await withTaskGroup(of: Void.self) { group in
             // Tasks, projects and their order; then what else decides about a list.
             follow(repository.reminderChanges(), in: &group)
+            // A restore can change only the owner mark, leaving all project and task rows identical.
+            follow(repository.listedProjects(), in: &group)
             follow(repository.workspaces(), in: &group)
             follow(OthersTasksFilter.updates(of: repository), in: &group)
             follow(repository.dayChanges(), in: &group)

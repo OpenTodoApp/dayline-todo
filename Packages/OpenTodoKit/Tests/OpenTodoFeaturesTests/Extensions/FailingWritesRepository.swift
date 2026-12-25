@@ -34,6 +34,8 @@ struct FailingWritesRepository: Repository {
     let hasNeverSynced: Bool
     /// What a server restore had kept aside (issue #81), next to the projects as they are listed.
     let restoreMark: RestoreMark
+    /// A restore can change the mark without changing the fixture's rows.
+    var projectListings: (@Sendable () -> AsyncStream<ListedProjects>)?
 
     init(
         base: FixtureRepository, error: any Error & Sendable = AppError.offline,
@@ -122,6 +124,7 @@ struct FailingWritesRepository: Repository {
     func inbox() -> AsyncStream<[TaskItem]> { base.inbox() }
     func projects() -> AsyncStream<[Project]> { base.projects() }
     func listedProjects() -> AsyncStream<ListedProjects> {
+        if let projectListings { return projectListings() }
         let mark = restoreMark
         return base.projects().mapDistinct { ListedProjects(projects: $0, mark: mark) }
     }

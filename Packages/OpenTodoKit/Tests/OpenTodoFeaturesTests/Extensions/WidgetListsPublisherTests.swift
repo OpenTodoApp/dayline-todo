@@ -309,6 +309,48 @@ struct WidgetListsPublisherTests {
         #expect(setup.container.widgetListsRead() == .missing)
     }
 
+    @Test("A restore mark alone retires the widget's project and reloads the widget")
+    @MainActor
+    func followsRestoreMark() async throws {
+        let setup = try Setup()
+        defer { setup.cleanUp() }
+        let projects = try await setup.repository.currentProjects()
+        let current = Box(ListedProjects(projects: projects, mark: RestoreMark()))
+        let observers = Box([UUID: AsyncStream<ListedProjects>.Continuation]())
+        var repository = FailingWritesRepository(base: setup.repository) { _ in false }
+        repository.projectListings = {
+            AsyncStream { continuation in
+                let id = UUID()
+                continuation.onTermination = { _ in observers.change { $0[id] = nil } }
+                observers.change { $0[id] = continuation }
+                continuation.yield(current.value)
+            }
+        }
+        let reloads = Box(0)
+        let publisher = WidgetListsPublisher(
+            container: setup.container, account: account, repository: repository, calendar: calendar,
+            timing: .init(interval: 0, idleInterval: 0), now: { now },
+            shown: { [Self.garden] }, onChange: { reloads.change { $0 += 1 } })
+        let run = Task { await publisher.run() }
+        defer { run.cancel() }
+        try #require(
+            await eventually {
+                setup.container.shownWidgetLists()?.list(Self.garden.place) != nil && !observers.value.isEmpty
+            })
+        let mark = try restoreMark(keepingAside: "garden")
+        let namesake = try #require(mark.namesake(of: "garden"))
+        let previous = reloads.value
+        current.change { $0.mark = mark }
+        for observer in observers.value.values { observer.yield(current.value) }
+        #expect(
+            await eventually {
+                guard let lists = setup.container.shownWidgetLists() else { return false }
+                return lists.list(Self.garden.place) == nil
+                    && lists.list(.project("garden", namesake: namesake)) != nil && reloads.value > previous
+            })
+        await publisher.stop()
+    }
+
     @Test("While it runs it follows tasks, projects, workspaces and who a task is assigned to")
     func follows() async throws {
         let setup = try Setup(shown: [Self.garden])
