@@ -90,9 +90,9 @@ struct ProjectScreen: View {
                 TaskListScaffold(
                     phase: phase,
                     status: lists.status,
-                    rowIDs: model.subprojects.map(\.id.rawValue) + openRows.map(\.id.rawValue)
+                    rowIDs: model.subprojects.map(\.id.rawValue) + openOutline.rowIDs
                         + shownCompleted.map(\.id.rawValue),
-                    taskIDs: (openRows + shownCompleted).map(\.id),
+                    taskIDs: openOutline.taskIDs + shownCompleted.map(\.id),
                     scrollAnchor: $scrollAnchor
                 ) {
                     ContentUnavailableView {
@@ -119,7 +119,7 @@ struct ProjectScreen: View {
                 }
             }
         }
-        .phoneTaskSelection(lists: lists, rows: model.isMissing ? [] : openRows + shownCompleted)
+        .phoneTaskSelection(lists: lists, rows: model.isMissing ? [] : openOutline.tasks + shownCompleted)
         .onAppear { lists.undo.feedback.project = model }
         .task { await model.run() }
         .onDisappear { quickAdd?.leaveInlineEditor(in: model.projectID) }
@@ -230,8 +230,10 @@ struct ProjectScreen: View {
         }
     }
 
-    private var openRows: [TaskItem] {
-        model.visibleTasks(in: lists.tree)
+    /// The open tasks' rows under their headings, worked out once per state. The rows on
+    /// screen, Select mode, the keys and the scroll position all take them from here.
+    private var openOutline: DayOutline<SectionID?> {
+        model.outline(in: lists.tree)
     }
 
     /// The completed tasks the screen shows: none while Show Completed is off.
@@ -298,7 +300,7 @@ struct ProjectScreen: View {
         ForEach(model.sections) { item in
             Section {
                 if model.isExpanded(item) {
-                    let outline = lists.tree.rows(item.tasks, reserving: Set(model.tasks.map(\.id)))
+                    let outline = openOutline.rows(of: item.section?.id)
                     ForEach(outline) { entry in
                         let task = entry.task
                         TaskOutlineRow(entry: entry, tree: lists.tree) {

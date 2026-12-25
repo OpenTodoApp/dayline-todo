@@ -15,6 +15,9 @@ import OpenTodoModel
 /// work out every group's outline two or three times, Today with a new set of its IDs for
 /// each group (audit, "View work and identity"); a pass of a Mac window nine or ten times,
 /// with both halves of every planned group (`MacDayListMeasurementTests`).
+///
+/// A project's screen takes one as well, with a group for each heading: its model keeps it
+/// (``ProjectSectionsModel/outline(in:)``).
 public struct DayOutline<Group: Hashable> {
     /// One group of the list: a part of Today, a day of Upcoming or a planned group.
     public struct Section: Identifiable {

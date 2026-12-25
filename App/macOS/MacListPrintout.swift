@@ -116,7 +116,7 @@ struct MacListPrintout {
         guard let project, project.projectID == id else {
             return TaskPrintout(title: name, subtitle: nil, sections: [])
         }
-        let reserved = Set(project.tasks.map(\.id))
+        let reserved = project.taskIDs
         var sections = project.sections.map { group in
             section(
                 group.showsHeading ? sectionHeading(group.section?.name) : nil,

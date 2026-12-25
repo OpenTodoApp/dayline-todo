@@ -519,7 +519,8 @@ struct MacTaskListColumn: View {
                                     }
                             }
                             if project.isExpanded(group) {
-                                rows(group.tasks, context: .project(project.projectID),
+                                rows(project.outline(in: lists.tree).rows(of: group.section?.id), of: group.tasks,
+                                     context: .project(project.projectID),
                                      drops: .project(project.projectID, group.section?.id))
                                 SectionCapture(model: project, item: group, lists: lists)
                                     .selectionDisabled()
@@ -859,11 +860,7 @@ struct MacTaskListColumn: View {
         case .upcoming:
             return lists.upcomingOutline(showingWaiting: showsWaiting).rows
         case .project:
-            guard let project else { return [] }
-            let reserved = Set(project.tasks.map(\.id))
-            return project.sections.filter { project.isExpanded($0) }.flatMap {
-                lists.tree.rows($0.tasks, reserving: reserved)
-            }
+            return project?.outline(in: lists.tree).rows ?? []
         case .inbox:
             return lists.tree.rows(lists.inbox.tasks)
         default:
@@ -1019,8 +1016,8 @@ struct MacTaskListColumn: View {
         rows(outlineRows(tasks), of: tasks, context: context, drops: drops)
     }
 
-    /// `outline`, the rows of `tasks` as the list shows them: Today's and Upcoming's from the
-    /// window's outline (``DayOutline``). Every open task can be dragged (to the sidebar, for
+    /// `outline`, the rows of `tasks` as the list shows them: Today's, Upcoming's and a project's
+    /// from the window's outline (``DayOutline``). Every open task can be dragged (to the sidebar, for
     /// example); `drops` says what a drop between the rows does and which moves VoiceOver
     /// offers (issue #336).
     @ViewBuilder
@@ -1037,13 +1034,13 @@ struct MacTaskListColumn: View {
         }
     }
 
-    /// The outline of `tasks` in a project's heading or the Inbox; flat in search results and
-    /// the other lists. Today and Upcoming take their rows from the window's outline
-    /// (``TaskLists/todayOutline``, ``TaskLists/upcomingOutline(showingWaiting:)``).
+    /// The outline of `tasks` in the Inbox; flat in search results and the other lists. Today,
+    /// Upcoming and a project take their rows from the window's outline
+    /// (``TaskLists/todayOutline``, ``TaskLists/upcomingOutline(showingWaiting:)``,
+    /// ``ProjectSectionsModel/outline(in:)``).
     private func outlineRows(_ tasks: [TaskItem]) -> [TaskTree.Row] {
         if isSearching { return lists.tree.flatRows(tasks) }
         switch item {
-        case .project: return lists.tree.rows(tasks, reserving: Set(project?.tasks.map(\.id) ?? []))
         case .inbox: return lists.tree.rows(tasks)
         default: return lists.tree.flatRows(tasks)
         }
