@@ -40,6 +40,14 @@ struct LabelCountsStoreTests {
         try await follows("a task with two labels, one of them twice") {
             try $0.upsertTask(Self.task("t2", ["a", "b", "a"]))
         }
+        expected = ["a": 1, "b": 1]
+        try await follows("the stored task names only the other label, and that twice") {
+            try $0.upsertTask(Self.task("t2", ["b", "b"]))
+        }
+        expected = ["a": 2, "b": 1]
+        try await follows("it names both again, one of them twice") {
+            try $0.upsertTask(Self.task("t2", ["b", "a", "b"]))
+        }
         expected = ["a": 3, "b": 1]
         try await follows("a subtask, deferred, in a project this device has not received") {
             var task = Self.task("t3", ["a", "elsewhere"], project: "p")
@@ -333,10 +341,7 @@ private struct RandomChange: Sendable {
 
     func apply(to tx: any LocalStoreTransaction) throws {
         switch kind {
-        case let .task(task):
-            // SQLite refuses to replace a stored task by one that names a label twice, only a new one may.
-            if Set(task.labelIDs).count < task.labelIDs.count { try tx.removeTask(task.id) }
-            try tx.upsertTask(task)
+        case let .task(task): try tx.upsertTask(task)
         case let .removal(id): try tx.removeTask(id)
         case let .project(project, deleted):
             try tx.upsertProject(project)

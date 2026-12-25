@@ -22,6 +22,31 @@ private func outline(_ groups: [SectionGroup]) -> [String] {
 struct SectionsAndLabelsStoreTests {
     let now = Fixtures.referenceDate
 
+    /// The server keeps a list that names a label twice as it was sent, so the row does too.
+    @Test("A stored task takes a list that names a label twice as it is", arguments: StoreKind.allCases)
+    func repeatedLabel(kind: StoreKind) async throws {
+        let store = try kind.make()
+        try await store.write { tx in
+            for id in [errands, phone] { try tx.upsertLabel(TaskLabel(id: id, name: "Synthetic")) }
+        }
+        let lists: [[LabelID]] = [
+            [errands], [errands, phone, errands], [errands, errands], [errands, errands], [phone, errands, phone],
+            [phone], [], [phone, phone],
+        ]
+        for (index, labels) in lists.enumerated() {
+            // Everything else that changed in the same write is stored with it.
+            let task = TaskItem(
+                id: "t", title: "Synthetic \(index)", notes: "Note \(index)", priority: index % 4 + 1, labelIDs: labels,
+                createdAt: now, position: Double(index))
+            try await store.write { try $0.upsertTask(task) }
+            #expect(try await store.task("t") == task)
+            #expect(try await store.searchSnapshot("Synthetic \(index)").map(\.id) == ["t"])
+            for label in [errands, phone] {
+                #expect(try await store.labelTasksSnapshot(label).map(\.id) == (labels.contains(label) ? ["t"] : []))
+            }
+        }
+    }
+
     @Test("Sections, grouped project, labels and label tasks on the fixture sample", arguments: StoreKind.allCases)
     func fixtureQueries(kind: StoreKind) async throws {
         let store = try kind.make()

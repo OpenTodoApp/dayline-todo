@@ -869,6 +869,14 @@ final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
 
     func upsertTask(_ task: TaskItem) throws {
         let labels = try String(decoding: JSONEncoder().encode(task.labelIDs.map(\.rawValue)), as: UTF8.self)
+        // Any client can name a label twice, and the server keeps the list as sent. The triggers of
+        // `task_label_membership` ignore the repeat, but not in the update of an upsert: SQLite aborts
+        // there on every conflict, whatever a trigger says. After a plain update of the list, which
+        // changes nothing for a new task, the upsert has no other list to write.
+        if Set(task.labelIDs).count < task.labelIDs.count {
+            try db.cachedStatement(sql: "UPDATE tasks SET label_ids = ? WHERE id = ?")
+                .execute(arguments: [labels, task.id.rawValue])
+        }
         // Prepared once per connection: preparing compiles every trigger on `tasks` again (the
         // search index, the completed counts and the subtask rows), which made up about a third
         // of a large first sync.

@@ -347,6 +347,8 @@ Dayline 1.0 has no account key. Use the unlocked web app for personal content in
 
 `label {id, name, color, position, created_at, deleted_at, group_by, sort_by, sort_dir, row_layout, manual_order, workspace_id}`, personal per account [SURF `ops.label`]; `workspace_id` is modelled since #196 (read only, see [Workspaces](#workspaces-issue-196)). `task.labels` holds ids, not names; deleted or not-yet-received ids are kept but hidden; concurrent offline edits of one task's labels keep only one array (whole-value LWW) [SYNC "Task labels"].
 
+The list can name a label twice. The server keeps it as any client sent it, by `POST`, `PATCH` or an op, and sends it on that way, also to the other members of a shared project (read from the answers of 1.6.0, 1.14.0 and 1.25.1 servers to made-up accounts, 25 December 2026). `quick-add/parse` repeats a label that the line repeats. This client stores and shows such a task like any other: the row and the register keep the list as sent, and the task is in the label's list and count once.
+
 ### Deletes
 
 Soft delete only: `deleted_at` set; lists hide tombstones; `include_deleted=true` shows them; restore writes `deleted_at: null` [SYNC "Deletes"], [API]. Deleting a project tombstones only the project; its tasks keep `project_id` and clients hide tasks whose project is deleted [SYNC]. Permanent removal ("purge") happens only from the Trash, online, and reaches devices as `purged` markers (section 5) [SYNC "Purge"]. Trash retention defaults to 30 days (`OPENTODO_TRASH_RETENTION_DAYS`) and is reported as `trashRetentionDays` [SYNC].
