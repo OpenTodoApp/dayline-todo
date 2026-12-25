@@ -180,7 +180,7 @@ Limits:
 - While a line is typed, an ordinary account sends it to its own server to be read (`quick-add/parse`). That continues after the project is gone. An encrypted account doesn't do this.
 - Until the device has synced, it can't know that the access ended.
 - On 1.6.0 and 1.14.0 only a project of somebody else that got another owner after a restore was tried ([protocol](1.1-verification.md#open-forms-and-open-tasks-in-the-combined-version-24-december-2026)).
-- The running app and its windows, signed builds, the system Keychain and devices have not been tested.
+- The running app was checked on iPhone and iPad simulators with a project menu open during a restore, in [Quick Add and above an open task](1.1-verification.md#project-menus-open-on-iphone-and-ipad-during-a-restore-25-december-2026) and in [Ramble](1.1-verification.md#rambles-project-menu-open-during-a-restore-25-december-2026). The running Mac app, signed builds, the system Keychain and devices have not been tested.
 
 ## When the account owns the project
 
