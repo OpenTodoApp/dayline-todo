@@ -35,7 +35,7 @@ final class RevokedTaskDefaultUITests: XCTestCase {
             waitUntil(
                 "New Task opens Quick Add for the default", in: app,
                 { title.exists && title.isEnabled && isAlphasTeam(destination) }),
-            waitForFocus(on: title, in: app)
+            waitForFocus(on: title, in: app), let keyboardWasUp = waitForRestingKeyboard(in: app)
         else { return }
         app.typeText(line)
         waitForValue(line, of: title)
@@ -47,7 +47,7 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         waitForValue(line, of: title, "The text stays when the workspace goes away")
 
         // Add changes none of that.
-        guard waitForKeyboard(in: app), tapAdd(in: app),
+        guard waitForKeyboard(up: keyboardWasUp, in: app), tapAdd(in: app),
             waitUntil("Add is refused", in: app, { refusesTeam(refusal, for: destination) })
         else { return }
         waitForValue(line, of: title, "The refused text is kept")
@@ -55,12 +55,13 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         // The moved draft keeps its IDs, so a task that Add wrote anyway could pass for the one
         // saved below. The longer text tells them apart.
         let edited = line + " and its cable"
-        guard waitForFocus(on: title, in: app) else { return }
+        guard waitForFocus(on: title, in: app), let keyboardWasUpForEdit = waitForRestingKeyboard(in: app)
+        else { return }
         app.typeText(" and its cable")
         waitForValue(edited, of: title, "The refused text can be edited")
 
         // The user moves the draft to the Inbox that is left and adds it.
-        guard waitForKeyboard(in: app), moveToInbox(below: refusal, in: app),
+        guard waitForKeyboard(up: keyboardWasUpForEdit, in: app), moveToInbox(below: refusal, in: app),
             waitUntil(
                 "The draft belongs to Alpha's Personal", in: app,
                 {
@@ -126,7 +127,7 @@ final class RevokedTaskDefaultUITests: XCTestCase {
             waitUntil(
                 "New Task opens Quick Add for the default", in: app,
                 { title.exists && title.isEnabled && isAlphasTeam(destination) }),
-            waitForFocus(on: title, in: app)
+            waitForFocus(on: title, in: app), let keyboardWasUp = waitForRestingKeyboard(in: app)
         else { return }
         app.typeText(earlier)
         waitForValue(earlier, of: title)
@@ -136,7 +137,7 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         guard waitUntil("The draft stays with Team", in: app, { refusesTeam(refusal, for: destination) })
         else { return }
         waitForValue(earlier, of: title, "The text stays when the workspace goes away")
-        guard waitForKeyboard(in: app), discardDraft(in: app) else { return }
+        guard waitForKeyboard(up: keyboardWasUp, in: app), discardDraft(in: app) else { return }
 
         // Each source in Combined Lists has one Open Workspace button.
         guard openCombinedLists(in: app) else { return }
@@ -159,13 +160,14 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         XCTAssertFalse(app.buttons["quick-add-save"].firstMatch.isEnabled, "Quick Add opens without the earlier text")
 
         // Typing binds the draft to the workspace shown, and Add saves it there.
-        guard waitForFocus(on: title, in: app) else { return }
+        guard waitForFocus(on: title, in: app), let keyboardWasUpForFresh = waitForRestingKeyboard(in: app)
+        else { return }
         app.typeText(fresh)
         waitForValue(fresh, of: title)
         let isBound = waitUntil("The typed draft belongs to Alpha's Personal", in: app) {
             destination.exists && !destination.isEnabled && isAlphasPersonal(destination) && !refusal.exists
         }
-        guard isBound, waitForKeyboard(in: app), tapAdd(in: app),
+        guard isBound, waitForKeyboard(up: keyboardWasUpForFresh, in: app), tapAdd(in: app),
             waitUntil(
                 "Quick Add closes (\(saveState(in: app, expectedTitle: fresh)))",
                 in: app, { !title.exists })
@@ -186,21 +188,48 @@ final class RevokedTaskDefaultUITests: XCTestCase {
         }
     }
 
-    /// Waits, before the first tap after typing, until the keyboard is back on screen.
-    ///
-    /// XCUITest types on a virtual hardware keyboard, so iOS puts the keyboard on screen away
-    /// before the first letter and brings it back 1.4 s later. The sheet moves down and up with
-    /// it. A tap just then does nothing, because its button has moved away before the finger
-    /// lifts, or it hits the keyboard's Return key, which saves like Add.
+    /// Waits, before typing, until the keyboard and the sheet rest.
+    /// - Returns: Whether the keyboard is on screen, for ``waitForKeyboard(up:in:)``, or `nil`
+    ///   after a failure.
     @MainActor
-    private func waitForKeyboard(in app: XCUIApplication) -> Bool {
-        let keyboard = app.keyboards.firstMatch
-        return waitUntil("The keyboard is back after typing", in: app) {
-            guard keyboard.exists else { return false }
-            // XCUITest can list a strip of the keyboard while the keyboard itself is away.
-            let frame = keyboard.frame
-            return frame.height > 100 && frame.maxY <= app.frame.maxY
+    private func waitForRestingKeyboard(in app: XCUIApplication) -> Bool? {
+        let add = app.buttons["quick-add-save"].firstMatch
+        var isUp = false
+        var previous: CGRect?
+        let rests = waitUntil("The keyboard and Quick Add rest before typing", in: app) {
+            let wasUp = isUp
+            isUp = isKeyboardUp(in: app)
+            let frame = add.frame
+            defer { previous = frame }
+            return !frame.isEmpty && frame == previous && isUp == wasUp
         }
+        return rests ? isUp : nil
+    }
+
+    /// Waits, before the first tap after typing, until the keyboard is where it was before.
+    ///
+    /// XCUITest types on a virtual hardware keyboard. On some Macs iOS puts the keyboard on
+    /// screen away for it before the first letter and brings it back 1.4 s later. The sheet
+    /// moves down and up with it. A tap just then does nothing, because its button has moved
+    /// away before the finger lifts, or it hits the keyboard's Return key, which saves like Add.
+    ///
+    /// With a hardware keyboard connected, a simulator can keep the keyboard minimized all the
+    /// time, and the sheet stays put. After typing, XCUITest reports the same frame below the
+    /// screen in both cases. Only the state before typing tells whether a keyboard is to come.
+    @MainActor
+    private func waitForKeyboard(up wasUp: Bool, in app: XCUIApplication) -> Bool {
+        waitUntil("The keyboard is \(wasUp ? "back" : "still away") after typing", in: app) {
+            isKeyboardUp(in: app) == wasUp
+        }
+    }
+
+    /// XCUITest can list a strip of the keyboard, or one below the screen, while it is away.
+    @MainActor
+    private func isKeyboardUp(in app: XCUIApplication) -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return false }
+        let frame = keyboard.frame
+        return frame.height > 100 && frame.maxY <= app.frame.maxY
     }
 
     /// Alpha no longer lists Team, nor its task. Quick Add stays open.
