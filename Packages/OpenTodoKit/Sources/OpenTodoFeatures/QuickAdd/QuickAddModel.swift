@@ -1266,6 +1266,8 @@ public final class QuickAddModel {
     public func recognitionPreferenceChanged() {
         cancelReading()
         readLine = nil
+        // Until now it may have been this device alone that answered.
+        answeredWords = []
         if recognitionEnabled() {
             if !title.isEmpty { scheduleParse() }
         } else {

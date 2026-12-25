@@ -23,12 +23,16 @@ struct QuickAddUnansweredProjectTests {
             var asked: [String] = []
             var names: [String: ProjectID] = [:]
             var isOffline = false
+            /// The user's choice, when it changes during the test.
+            var mode: QuickAddRecognitionMode?
         }
         private let state = Mutex(State())
 
         var asked: [String] { state.withLock { $0.asked } }
         func knows(_ words: String, as id: ProjectID?) { state.withLock { $0.names[words] = id } }
         func set(offline: Bool) { state.withLock { $0.isOffline = offline } }
+        var mode: QuickAddRecognitionMode? { state.withLock { $0.mode } }
+        func set(mode: QuickAddRecognitionMode) { state.withLock { $0.mode = mode } }
 
         func answer(_ line: String) async throws -> QuickAddParseAnswer? {
             let (isOffline, names) = state.withLock { state in
@@ -128,7 +132,7 @@ struct QuickAddUnansweredProjectTests {
             local: device,
             server: ServerQuickAddParser(calendar: Fixtures.referenceCalendar, now: now) { line, _, _ in
                 try await server.answer(line)
-            }, mode: { mode })
+            }, mode: { server.mode ?? mode })
         let add = QuickAddModel(
             repository: repository, projects: projects,
             store: draft.map { InMemoryQuickAddDraftStore(draft: $0) } ?? store,
@@ -594,6 +598,22 @@ struct QuickAddUnansweredProjectTests {
             #expect(add.lastSaved?.task.title == "Call Ann #Attic" && add.lastSaved?.task.projectID == nil)
         }
         #expect(server.asked.isEmpty)
+    }
+
+    @Test("What only this device had read is asked about once server recognition is on")
+    func switchedOn() async {
+        server.knows("#Garden Shed", as: "shed")
+        server.set(mode: .onDevice)
+        let add = quickAdd()
+        add.title = "Call Ann #Garden Shed"
+        await add.parseNow()
+        #expect(add.projectID == "garden" && server.asked.isEmpty)
+
+        server.set(mode: .automatic)
+        add.recognitionPreferenceChanged()
+
+        await expectKept(add)
+        #expect(server.asked.count == 1)
     }
 
     @Test("The app's parser says for every line whether it asks the server")
