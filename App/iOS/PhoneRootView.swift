@@ -1,5 +1,6 @@
 #if os(iOS)
 import OpenTodoDesignSystem
+import OpenTodoExtensionBridge
 import OpenTodoFeatures
 import OpenTodoFixtures
 import OpenTodoModel
@@ -309,7 +310,17 @@ struct PhoneShell: View {
         sheets.dismissAll()
         pendingStartProject = nil
         if case let .task(id) = request { noteRequest(id) }
+        if case let .list(place) = request { return openWidgetList(place) }
         navigation = navigation.opening(request)
+    }
+
+    /// The list of a tapped widget (issue #128). A place of its own only once it was looked up: until
+    /// then, and when it is gone, the window stays where it is.
+    private func openWidgetList(_ place: WidgetListPlace) {
+        guard let serverNavigation, let accounts = serverAccounts else { return }
+        serverNavigation.open(widgetList: place, in: lists, accounts: accounts) {
+            navigation = navigation.opening(.inbox)
+        }
     }
 
     private var accessory: PhoneAccessory {

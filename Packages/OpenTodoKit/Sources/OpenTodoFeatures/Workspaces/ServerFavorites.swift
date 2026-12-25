@@ -142,7 +142,9 @@ public final class ServerFavorites {
         return !destination.archived && destination.workspace == workspace
     }
 
-    private static func destination(
+    /// The workspace `project` is in and whether it is archived, itself or with a project above it.
+    /// `nil` when that can't be told for certain.
+    nonisolated static func destination(
         _ project: ProjectID, projects: [ProjectID: [Project]], workspaces: [Workspace]
     ) -> (workspace: WorkspaceID?, archived: Bool)? {
         var id = project

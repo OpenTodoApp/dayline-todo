@@ -18,15 +18,22 @@ import WidgetKit
 /// the state covers (a week), when tasks turn overdue and the day's tasks join without new
 /// data, and one for the day after, when the widget begins to say that it is too old. What
 /// could not be read now (before the first unlock) is read again after a while.
+///
+/// "Edit Widget" sets each widget to Today, the Inbox or a project (``TodayWidgetConfiguration``,
+/// issue #128). The kind is the one the widget had before there was a choice, so one that is already
+/// there stays, and shows Today.
 struct TodayWidget: Widget {
-    static let kind = "TodayWidget"
+    static let kind = TodayWidgetConfiguration.kind
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: Self.kind, provider: TodayProvider()) { entry in
+        AppIntentConfiguration(
+            kind: Self.kind, intent: TodayWidgetConfiguration.self, provider: TodayProvider()
+        ) { entry in
             TodayWidgetView(entry: entry)
         }
         .configurationDisplayName(Text("Today", tableName: "Widgets"))
-        .description(Text("Shows today's tasks and lets you complete them.", tableName: "Widgets"))
+        .description(
+            Text("Shows today's tasks, the Inbox or a project, and lets you complete tasks.", tableName: "Widgets"))
         .supportedFamilies(Self.families)
     }
 
@@ -44,22 +51,19 @@ struct TodayEntry: TimelineEntry {
     let content: WidgetTodayContent
 }
 
-struct TodayProvider: TimelineProvider {
+struct TodayProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> TodayEntry {
         TodayEntry(date: Date(), content: .placeholder)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (TodayEntry) -> Void) {
-        if context.isPreview {
-            completion(TodayEntry(date: Date(), content: .placeholder))
-            return
-        }
-        let first = Self.timeline(at: Date()).entries[0]
-        completion(TodayEntry(date: first.date, content: first.content))
+    func snapshot(for configuration: TodayWidgetConfiguration, in context: Context) async -> TodayEntry {
+        if context.isPreview { return TodayEntry(date: Date(), content: .placeholder) }
+        let first = Self.timeline(for: configuration, at: Date()).entries[0]
+        return TodayEntry(date: first.date, content: first.content)
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<TodayEntry>) -> Void) {
-        let timeline = Self.timeline(at: Date())
+    func timeline(for configuration: TodayWidgetConfiguration, in context: Context) async -> Timeline<TodayEntry> {
+        let timeline = Self.timeline(for: configuration, at: Date())
         let entries = timeline.entries.map { TodayEntry(date: $0.date, content: $0.content) }
         let policy: TimelineReloadPolicy =
             switch timeline.reload {
@@ -71,13 +75,18 @@ struct TodayProvider: TimelineProvider {
             // restart): read again later, not only when the app writes (audit R7).
             case let .after(date): .after(date)
             }
-        completion(Timeline(entries: entries, policy: policy))
+        return Timeline(entries: entries, policy: policy)
     }
 
-    /// The state and the widget's own completions, read once for the whole timeline. No
-    /// share is opened for what the widget checked off (audit R7).
-    private static func timeline(at now: Date) -> WidgetTodayTimeline {
-        WidgetTodayTimeline.read(from: AppGroup.container, now: now, calendar: .autoupdatingCurrent)
+    /// The state, or the list the widget is set to, and the widget's own completions, read once for the
+    /// whole timeline. No share is opened for what the widget checked off (audit R7).
+    private static func timeline(for configuration: TodayWidgetConfiguration, at now: Date) -> WidgetTodayTimeline {
+        let calendar = Calendar.autoupdatingCurrent
+        switch configuration.chosen {
+        case .today: return .read(from: AppGroup.container, now: now, calendar: calendar)
+        case let .list(id): return .read(list: id, from: AppGroup.container, now: now, calendar: calendar)
+        case .unknown: return .unreadableList(at: now)
+        }
     }
 }
 
@@ -139,7 +148,7 @@ struct TodayWidgetView: View {
                 }
             }
         }
-        .widgetURL(ExtensionLink.today.url)
+        .widgetURL(entry.content.link.url)
         .containerBackground(.background, for: .widget)
     }
 
@@ -168,7 +177,7 @@ struct TodayWidgetView: View {
 }
 
 #if os(iOS)
-/// The Lock Screen: Today's count and the first open task.
+/// The Lock Screen: Today's count, or that of the list the widget is set to, and the first open task.
 private struct TodayAccessoryView: View {
     let content: WidgetTodayContent
     let date: Date
@@ -178,10 +187,14 @@ private struct TodayAccessoryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 4) {
-                Image(systemName: "sun.max")
-                Text("Today", tableName: "Widgets")
+                Image(systemName: content.source.symbolName)
+                TodayWidgetName(source: content.source)
+                    .lineLimit(content.source == .today ? nil : 1)
+                    // A list's own name hides with private content, "Today" never does.
+                    .privacySensitive(content.source != .today)
                 if let count = content.shownCount {
                     Text(count, format: .number)
+                        .layoutPriority(1)
                         .privacySensitive(content.status == .withheld)
                 }
             }
@@ -195,19 +208,13 @@ private struct TodayAccessoryView: View {
                         .lineLimit(content.freshness == .current ? 2 : 1)
                         .privacySensitive()
                 } else if content.freshness != .outdated {
-                    Text(verbatim: EmptyStatePresentation(.today).title)
+                    Text(verbatim: content.source.emptyTitle(locale: locale))
                         .lineLimit(content.freshness == .current ? 2 : 1)
                 }
                 TodayWidgetAge(content: content, date: date)
-            case .signedOut:
-                Text("Sign in to OpenTodo to see Today.", tableName: "Widgets")
-                    .lineLimit(2)
-            // Issue #81: an account is signed in, but its tasks stay in the app.
-            case .withheld:
-                Text("Open Dayline to see your tasks.", tableName: "Widgets")
-                    .lineLimit(2)
-            case .notReady:
-                Text("Open OpenTodo to show Today here.", tableName: "Widgets")
+            // Withheld too (issue #81): an account is signed in, but its tasks stay in the app.
+            case .signedOut, .withheld, .notReady, .otherAccount, .gone:
+                Text(verbatim: content.message() ?? "")
                     .lineLimit(2)
             }
         }

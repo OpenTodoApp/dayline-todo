@@ -77,6 +77,17 @@ package enum RestoreProtection {
             guard let parts = withheld[project] else { return false }
             return earlier.generation != generation || earlier.withheld[project] != parts
         }
+
+        /// Which project has the ID `project` now, for a choice that is kept outside the store: `nil`
+        /// while it stands for the only one it ever did. Otherwise it changes whenever
+        /// ``keepsAside(_:since:)`` would refuse a choice made before, and is `nil` again once the
+        /// account's own project is back. Opaque and without content, like ``TaskNamesake/mark``.
+        package func namesake(of project: String) -> String? {
+            let kept = withheld[project].map { [generation ?? ""] + $0 }
+            let owner = takeovers?.last { $0.project == project }?.mark
+            guard kept != nil || owner != nil else { return nil }
+            return FormerShares.shortHash([project] + (kept ?? []) + ["", owner ?? ""])
+        }
     }
 
     package static func mark(in tx: any LocalStoreTransaction) throws -> Mark {

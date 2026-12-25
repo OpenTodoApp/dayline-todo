@@ -40,6 +40,9 @@ enum TodayWidgetSize: String, CaseIterable, Sendable {
 /// when the app may count (``WidgetTodayContent/withheldCount``), the way into the app, and
 /// Add. Where the words do not fit beside a number, the header with the number stays.
 ///
+/// A widget set to the Inbox or a project (issue #128) draws that list the same way, under its name.
+/// When the list can't be shown, the widget says why and never draws another one.
+///
 /// Compiled into the widget extension, which draws it, and into the app, whose screen
 /// snapshot tests draw it at the widget sizes (the extension itself hosts no tests). The
 /// completion circle's button belongs to the extension (`CompleteTaskWidgetIntent`), so the
@@ -59,14 +62,8 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
     var body: some View {
         Group {
             switch content.status {
-            case .withheld:
-                message(
-                    String(localized: "Open Dayline to see your tasks.", table: "Widgets", bundle: bundle),
-                    keepsHeader: content.shownCount != nil)
-            case .notReady:
-                message(String(localized: "Open OpenTodo to show Today here.", table: "Widgets", bundle: bundle))
-            case .signedOut:
-                message(String(localized: "Sign in to OpenTodo to see Today.", table: "Widgets", bundle: bundle))
+            case .withheld, .notReady, .signedOut, .otherAccount, .gone:
+                message(content.message(bundle: bundle) ?? "", keepsHeader: content.shownCount != nil)
             case .ready where content.rows.isEmpty:
                 ViewThatFits(in: .vertical) {
                     empty(showsSymbol: true)
@@ -125,18 +122,20 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
         }
     }
 
-    /// Nothing left for today, or a list too old to know (then not "nothing planned").
+    /// Nothing left for today or in the list, or a list too old to know (then not "nothing planned").
     private func empty(showsSymbol: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             header
             age
-            if content.freshness != .outdated { TodayWidgetEmpty(showsSymbol: showsSymbol) }
+            if content.freshness != .outdated {
+                TodayWidgetEmpty(source: content.source, showsSymbol: showsSymbol, bundle: bundle)
+            }
         }
     }
 
-    /// The sign-in, not-ready or withheld message below the header, or without it when both
-    /// do not fit, or as much of it as fits. With `keepsHeader` the header stays instead: it
-    /// has a number to show.
+    /// Why there are no tasks (``WidgetTodayContent/message(bundle:)``) below the header, or
+    /// without it when both do not fit, or as much of it as fits. With `keepsHeader` the header
+    /// stays instead: it has a number to show.
     private func message(_ text: String, keepsHeader: Bool = false) -> some View {
         let words = TodayWidgetWords(text).font(.subheadline).foregroundStyle(.secondaryText)
         return ViewThatFits(in: .vertical) {
@@ -167,13 +166,76 @@ extension WidgetTodayContent {
     /// (``today(at:calendar:)``, December 2026 audit G-2). With a 04:00 day start, at 00:30
     /// a task due the evening before is still today's, so it reads "18:00", not "Overdue
     /// since yesterday". `nil` without a due, or for an all-day due today (the list says
-    /// it).
+    /// it). The Inbox and a project have no day of their own, so there "Today" is said.
     func dueLine(for row: Row, at date: Date, calendar: Calendar, locale: Locale) -> DuePresentation? {
         guard let due = row.due else { return nil }
         let presentation = DuePresentation(
             due: due, now: date, calendar: calendar, locale: locale, isCompleted: row.isCompleted,
-            omittingDay: today(at: date, calendar: calendar), dayStartMinutes: dayStart.minutes)
+            omittingDay: source == .today ? today(at: date, calendar: calendar) : nil,
+            dayStartMinutes: dayStart.minutes)
         return presentation.isImpliedByContext ? nil : presentation
+    }
+
+    /// Why the widget shows no tasks, and what to do about it; `nil` when it shows them.
+    func message(bundle: Bundle = .main) -> String? {
+        switch (status, source) {
+        case (.ready, _): nil
+        case (.notReady, .today):
+            String(localized: "Open OpenTodo to show Today here.", table: "Widgets", bundle: bundle)
+        case (.signedOut, .today):
+            String(localized: "Sign in to OpenTodo to see Today.", table: "Widgets", bundle: bundle)
+        case (.withheld, _), (.notReady, .list):
+            String(localized: "Open Dayline to see your tasks.", table: "Widgets", bundle: bundle)
+        case (.signedOut, .list):
+            String(localized: "Sign in to Dayline to see your tasks.", table: "Widgets", bundle: bundle)
+        case (.otherAccount, _):
+            String(
+                localized: "This list is in another account. Open that account in Dayline to see it.",
+                table: "Widgets", bundle: bundle)
+        case (.gone, _):
+            String(
+                localized: "This list is no longer available. Edit the widget to choose another one.",
+                table: "Widgets", bundle: bundle)
+        }
+    }
+}
+
+extension WidgetTodayContent.Source {
+    var symbolName: String {
+        switch self {
+        case .today: "sun.max"
+        case .list(_, .inbox): "tray"
+        case .list(_, .project): "folder"
+        }
+    }
+
+    /// The words for a list without open tasks.
+    func emptyTitle(locale: Locale, bundle: Bundle = .main) -> String {
+        switch self {
+        case .today: EmptyStatePresentation(.today, locale: locale).title
+        case .list(_, .inbox): EmptyStatePresentation(.inbox, locale: locale).title
+        case .list(_, .project): String(localized: "No open tasks", table: "Widgets", bundle: bundle)
+        }
+    }
+}
+
+/// "Today", or what the list the widget is set to is called. With several workspaces the Inbox says
+/// which one's it is.
+struct TodayWidgetName: View {
+    let source: WidgetTodayContent.Source
+    var bundle: Bundle = .main
+
+    var body: some View { text }
+
+    var text: Text {
+        switch source {
+        case .today: Text("Today", tableName: "Widgets", bundle: bundle)
+        case let .list(_, .inbox(workspace?)):
+            Text("Inbox · \(workspace)", tableName: "Widgets", bundle: bundle)
+        case .list(_, .inbox(nil)): Text("Inbox", tableName: "Widgets", bundle: bundle)
+        case let .list(_, .project(name?)): Text(verbatim: name)
+        case .list(_, .project(nil)): Text("Project", tableName: "Widgets", bundle: bundle)
+        }
     }
 }
 
@@ -228,6 +290,9 @@ struct TodayWidgetAge: View {
 /// count below the day, else, where "Today" itself is wider than the widget (a small
 /// widget at the largest text sizes), Today's symbol in its place. VoiceOver reads
 /// "Today" in every form.
+///
+/// A list's name can be of any length (issue #128): one that does not fit on the line ends with "…",
+/// and the count always stays. VoiceOver reads it whole.
 private struct TodayWidgetHeader: View {
     let content: WidgetTodayContent
     let showsAdd: Bool
@@ -238,11 +303,23 @@ private struct TodayWidgetHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             // Measure the words and digits together, leaving Add its own target.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) { heading(symbol: false) }
-                VStack(alignment: .leading, spacing: 0) { heading(symbol: false) }
-                HStack(alignment: .firstTextBaseline) { heading(symbol: true) }
-                VStack(alignment: .leading, spacing: 0) { heading(symbol: true) }
+            Group {
+                if content.source == .today {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline) { heading(symbol: false) }
+                        VStack(alignment: .leading, spacing: 0) { heading(symbol: false) }
+                        HStack(alignment: .firstTextBaseline) { heading(symbol: true) }
+                        VStack(alignment: .leading, spacing: 0) { heading(symbol: true) }
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline) {
+                        name
+                            .lineLimit(1)
+                            // Hidden where the system hides private content, like the titles.
+                            .privacySensitive()
+                        count
+                    }
+                }
             }
             .accessibilityElement(children: .combine)
             if showsAdd || !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
@@ -263,16 +340,27 @@ private struct TodayWidgetHeader: View {
     @ViewBuilder private func heading(symbol: Bool) -> some View {
         Group {
             if symbol {
-                Image(systemName: "sun.max")
-                    .accessibilityLabel(Text("Today", tableName: "Widgets", bundle: bundle))
+                Image(systemName: content.source.symbolName)
+                    .accessibilityLabel(TodayWidgetName(source: content.source, bundle: bundle).text)
+                    .font(.headline)
+                    .foregroundStyle(.tint)
+                    .widgetAccentable()
             } else {
-                Text("Today", tableName: "Widgets", bundle: bundle)
+                name
             }
         }
-        .font(.headline)
-        .foregroundStyle(.tint)
-        .widgetAccentable()
         .fixedSize()
+        count
+    }
+
+    private var name: some View {
+        TodayWidgetName(source: content.source, bundle: bundle)
+            .font(.headline)
+            .foregroundStyle(.tint)
+            .widgetAccentable()
+    }
+
+    @ViewBuilder private var count: some View {
         if let count = content.shownCount {
             Text(count, format: .number)
                 .font(.headline)
@@ -440,22 +528,23 @@ private struct TodayWidgetDueStyle: ViewModifier {
     }
 }
 
-/// Nothing left for today: the symbol, when there is room for it, and the words.
+/// Nothing left for today or in the list: the symbol, when there is room for it, and the words.
 private struct TodayWidgetEmpty: View {
+    let source: WidgetTodayContent.Source
     var showsSymbol = true
+    let bundle: Bundle
 
     @Environment(\.locale) private var locale
 
     var body: some View {
-        let empty = EmptyStatePresentation(.today, locale: locale)
         VStack(alignment: .leading, spacing: 4) {
             Spacer(minLength: 0)
             if showsSymbol {
-                Image(systemName: empty.symbolName)
+                Image(systemName: source.symbolName)
                     .font(.title2)
                     .foregroundStyle(.tint)
             }
-            TodayWidgetWords(empty.title)
+            TodayWidgetWords(source.emptyTitle(locale: locale, bundle: bundle))
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

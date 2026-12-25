@@ -3,6 +3,7 @@ import OpenTodoFixtures
 import OpenTodoModel
 import OpenTodoRepository
 import Synchronization
+@testable import OpenTodoFeatures
 
 /// A fixture repository whose writes fail where `fails` says, as if the database could
 /// not be written (or with `error`): for a create, or one subtask of a cascade (issue #37).
@@ -31,6 +32,8 @@ struct FailingWritesRepository: Repository {
     let failsStructure: (@Sendable (StructureCommand) -> Bool)?
     /// The status says that the account never synced on this device.
     let hasNeverSynced: Bool
+    /// What a server restore had kept aside (issue #81), next to the projects as they are listed.
+    let restoreMark: RestoreMark
 
     init(
         base: FixtureRepository, error: any Error & Sendable = AppError.offline,
@@ -42,6 +45,7 @@ struct FailingWritesRepository: Repository {
         failsUndo: @escaping @Sendable (CommandID) -> Bool = { _ in false },
         failsRead: @escaping @Sendable (TaskID) -> Bool = { _ in false },
         failsStructure: (@Sendable (StructureCommand) -> Bool)? = nil, hasNeverSynced: Bool = false,
+        restoreMark: RestoreMark = RestoreMark(),
         fails: @escaping @Sendable (Command) -> Bool
     ) {
         self.base = base
@@ -55,6 +59,7 @@ struct FailingWritesRepository: Repository {
         self.failsRead = failsRead
         self.failsStructure = failsStructure
         self.hasNeverSynced = hasNeverSynced
+        self.restoreMark = restoreMark
         self.fails = fails
     }
 
@@ -116,6 +121,12 @@ struct FailingWritesRepository: Repository {
     func openTaskCounts() -> AsyncStream<OpenTaskCounts> { base.openTaskCounts() }
     func inbox() -> AsyncStream<[TaskItem]> { base.inbox() }
     func projects() -> AsyncStream<[Project]> { base.projects() }
+    func listedProjects() -> AsyncStream<ListedProjects> {
+        let mark = restoreMark
+        return base.projects().mapDistinct { ListedProjects(projects: $0, mark: mark) }
+    }
+    func team() -> AsyncStream<Team> { base.team() }
+    func reminderChanges() -> AsyncStream<Void> { base.reminderChanges() }
     func project(_ id: ProjectID) -> AsyncStream<[TaskItem]> { base.project(id) }
     func sections(_ projectID: ProjectID) -> AsyncStream<[ProjectSection]> { base.sections(projectID) }
     func groupedProject(_ id: ProjectID) -> AsyncStream<[SectionGroup]> { base.groupedProject(id) }

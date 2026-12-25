@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoExtensionBridge
 import OpenTodoModel
 
 /// A place in the app that something outside it asks to show: Open Today and Open Inbox
@@ -9,6 +10,9 @@ public enum OpenRequest: Hashable, Sendable {
     case inbox
     case upcoming
     case task(TaskID)
+    /// The Inbox of a workspace or a project, from a widget that is set to it (issue #128). Where it is
+    /// now, and whether it still is the one the widget means, says ``WidgetListTarget``.
+    case list(WidgetListPlace)
 }
 
 /// Requests to open a place, waiting for a window to take them. Only the latest counts,
@@ -24,22 +28,24 @@ public struct PendingOpenRequests: Hashable, Sendable {
 
     public init() {}
 
-    /// - Parameter owner: Whose task a ``OpenRequest/task(_:)`` names. Today and the Inbox
-    ///   need none: every owner has them.
+    /// - Parameter owner: Whose task a ``OpenRequest/task(_:)`` names, or whose list a
+    ///   ``OpenRequest/list(_:)``. Today and the Inbox need none: every owner has them.
     public mutating func request(_ request: OpenRequest, owner: RouteOwner? = nil) {
         pending = request
         self.owner = owner
         count += 1
     }
 
-    /// The request waiting, for a window of `window`; it is gone afterwards. A task of
+    /// The request waiting, for a window of `window`; it is gone afterwards. A task or a list of
     /// another owner, or of none (nothing says whose it is), is dropped and `nil` returned:
     /// it is never looked up in this owner's data, where another task can have its ID.
     public mutating func take(for window: RouteOwner) -> OpenRequest? {
         defer { (pending, owner) = (nil, nil) }
         guard let pending else { return nil }
-        if case .task = pending, owner != window { return nil }
-        return pending
+        switch pending {
+        case .task, .list: return owner == window ? pending : nil
+        case .today, .inbox, .upcoming: return pending
+        }
     }
 }
 
@@ -64,6 +70,9 @@ extension NavigationState {
             if path.last != .task(id) {
                 state.setPath(path + [.task(id)], for: state.selection)
             }
+        case .list:
+            // Not a place yet: the window looks up where it is first (``WidgetListTarget``).
+            break
         }
         return state
     }

@@ -45,10 +45,12 @@ struct CompleteTaskWidgetIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         guard let container = AppGroup.container,
             case let .success(command) = WidgetCompletion.command(
-                taskID: taskID, namesake: namesake, drawnFor: accountID, state: container.readState(), at: Date())
+                taskID: taskID, namesake: namesake, drawnFor: accountID, state: container.readState(),
+                lists: container.shownWidgetLists(), at: Date())
         else { return .result() }
-        try container.enqueue(command)
-        AppGroup.notifyApp()
+        // Another widget may show the task as well, and one of them be behind (issue #128).
+        if try container.enqueueCompletion(command) { AppGroup.notifyApp() }
+        await TodayWidgetConfiguration.reloadOthers()
         return .result()
     }
 }
@@ -94,6 +96,7 @@ struct ReopenTaskWidgetIntent: AppIntent {
         else { return .result() }
         try container.enqueueReopening(reopening)
         AppGroup.notifyApp()
+        await TodayWidgetConfiguration.reloadOthers()
         return .result()
     }
 }

@@ -17,7 +17,11 @@ struct WithheldAccountsTests {
     /// Nothing of account-1 can be read, chosen, written or saved for as plain text.
     private func expectWithheld(_ container: SharedContainer, _ moment: Comment) {
         #expect(container.readState()?.account?.id != "account-1", moment)
+        if case let .lists(lists) = container.widgetListsRead() { #expect(lists.account.id != "account-1", moment) }
+        let offered = WidgetListChoice.groups(in: container).flatMap(\.choices).map(\.id.account)
+        #expect(!offered.contains("account-1"), moment)
         #expect(throws: SharedContainerError.contentWithheld, moment) { try container.writeState(list) }
+        #expect(throws: SharedContainerError.contentWithheld, moment) { try container.writeWidgetLists(widgetLists()) }
         let share = ExtensionCommand(
             id: "share-1", accountID: "account-1",
             action: .create(taskID: "task-1", title: "Invented title", notes: nil), issuedAt: referenceNow,
@@ -37,6 +41,7 @@ struct WithheldAccountsTests {
         defer { folder.cleanUp() }
         let container = folder.container
         try container.writeState(list)
+        try container.writeWidgetLists(widgetLists())
         try container.publishShareChoices(ShareChoices(choices: [home, office]))
 
         #expect(try container.withhold("account-1", untilSignIn: true))
@@ -50,6 +55,8 @@ struct WithheldAccountsTests {
             expectWithheld(container, "\(state)")
         }
         // The other account has everything.
+        try container.writeWidgetLists(widgetLists(account: "account-2"))
+        #expect(container.shownWidgetLists()?.account.id == "account-2")
         try container.publishShareChoices(ShareChoices(choices: [home, office]))
         #expect(container.shareChoices() == .found(ShareChoices(choices: [office], mustChoose: true)))
         // The same folder after a restart.
@@ -66,22 +73,25 @@ struct WithheldAccountsTests {
         #expect(folder.container.stateRead() == .missing)
     }
 
-    @Test("A list that could not be replaced is not shown, nor is its Inbox offered")
+    @Test("A list that could not be replaced is not shown, nor are its Inbox and projects")
     func interrupted() throws {
         let folder = TemporaryContainer()
         defer { folder.cleanUp() }
         let container = folder.container
         try container.writeState(list)
+        try container.writeWidgetLists(widgetLists())
         try container.publishShareChoices(ShareChoices(choices: [home, office]))
         // The app ended right after the first of the writes.
         try container.withQueueLock { try container.recordWithheld("account-1") }
 
         #expect(container.stateRead() == .state(.withheld))
+        #expect(container.widgetListsRead() == .missing)
         #expect(container.shareDestination() == .appOnly)
         #expect(container.shareChoices() == .found(ShareChoices(choices: [office], mustChoose: true)))
         expectWithheld(container, "Not replaced yet")
         // The app does it again at the next launch.
         #expect(try container.withhold("account-1", untilSignIn: true))
+        #expect(!FileManager.default.fileExists(atPath: container.widgetListsFile.path))
         #expect(container.storedState() == .withholding(SharedWithheldAccount(id: "account-1")))
     }
 
@@ -89,6 +99,7 @@ struct WithheldAccountsTests {
     private func leaveContent(of account: String, in container: SharedContainer) throws {
         let state = todayState(account: account, items: [item("t1")])
         try container.write(ExtensionCoder.encode(state), to: container.stateFile)
+        try container.write(ExtensionCoder.encode(widgetLists(account: account)), to: container.widgetListsFile)
         try container.write(
             ExtensionCoder.encode(ShareChoices(choices: [home, office])), to: container.shareChoicesFile)
     }
@@ -115,6 +126,7 @@ struct WithheldAccountsTests {
 
         #expect(try container.withholdRecorded("account-1"), "The widgets reload")
         #expect(container.storedState() == .withholding(SharedWithheldAccount(id: "account-1")))
+        #expect(!FileManager.default.fileExists(atPath: container.widgetListsFile.path))
         #expect(container.shareChoices() == .found(ShareChoices(choices: [office], mustChoose: true)))
         let after = try files(in: container)
         for (name, data) in after {
@@ -142,6 +154,7 @@ struct WithheldAccountsTests {
 
         try container.withhold("account-1", untilSignIn: true)
         try container.writeState(other)
+        try container.writeWidgetLists(widgetLists(account: "account-2"))
         try container.publishShareChoices(ShareChoices(choices: [office]))
         let share = ExtensionCommand(
             id: "share-1", accountID: "account-1",
@@ -155,6 +168,7 @@ struct WithheldAccountsTests {
             #expect(try files(in: container) == before, "\(account)")
         }
         #expect(container.readState() == other)
+        #expect(container.shownWidgetLists()?.account.id == "account-2")
         #expect(container.queuedCommands() == [share], "What waits stays")
     }
 
@@ -181,6 +195,7 @@ struct WithheldAccountsTests {
         defer { folder.cleanUp() }
         let container = folder.container
         try container.writeState(list)
+        try container.writeWidgetLists(widgetLists())
         let before = try files(in: container)
         try FileManager.default.createDirectory(at: container.withheldFile, withIntermediateDirectories: false)
         #expect(throws: (any Error).self) { try container.withholdRecorded("account-1") }
@@ -192,6 +207,7 @@ struct WithheldAccountsTests {
         try Data("{".utf8).write(to: container.withheldFile)
         #expect(try !container.withholdRecorded("account-1"))
         #expect(container.readState() == list)
+        #expect(container.shownWidgetLists() == widgetLists())
         #expect(try Data(contentsOf: container.withheldFile) == Data("{".utf8))
     }
 
@@ -211,6 +227,8 @@ struct WithheldAccountsTests {
         #expect(try !container.readmit("account-1"))
         #expect(throws: SharedContainerError.contentWithheld) { try container.writeState(other) }
         try container.writeState(list)
+        try container.writeWidgetLists(widgetLists())
+        #expect(container.shownWidgetLists() == widgetLists())
 
         // One that is not in the state changes nothing there.
         #expect(try container.readmit("account-2"))

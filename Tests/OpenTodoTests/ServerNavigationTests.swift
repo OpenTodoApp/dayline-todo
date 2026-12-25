@@ -1,5 +1,6 @@
 import Foundation
 import OpenTodoCredentials
+import OpenTodoExtensionBridge
 import OpenTodoFeatures
 import OpenTodoModel
 import OpenTodoRepository
@@ -282,6 +283,43 @@ struct ServerNavigationSignInTests {
         #expect(await eventually { navigation.pending?.owner == .account(work) })
         #expect(navigation.openingAccount == nil)
         expectNobodySignedOut()
+    }
+
+    // The list of a tapped widget (issue #128).
+
+    private func openWidget(_ place: WidgetListPlace) -> TaskLists {
+        let lists = TaskLists(repository: accounts.repository, owner: .account(home))
+        navigation.open(widgetList: place, in: lists, accounts: accounts) { Issue.record("Not the Inbox") }
+        return lists
+    }
+
+    @Test("A widget's project opens in its account, once it was looked up")
+    func widgetProject() async throws {
+        let lists = openWidget(.project("p", namesake: nil))
+        #expect(await eventually { navigation.pending != nil })
+        #expect(navigation.pending?.project == "p")
+        #expect(navigation.pending?.owner == lists.owner)
+        #expect(!navigation.failed)
+    }
+
+    @Test("A widget's project that is gone, or another one with its ID, is an error and opens nothing else")
+    func widgetProjectGone() async throws {
+        for place in [WidgetListPlace.project("gone", namesake: nil), .project("p", namesake: "earlier")] {
+            _ = openWidget(place)
+            #expect(await eventually { navigation.failed })
+            #expect(navigation.pending == nil)
+            #expect(session.account?.id == home)
+        }
+    }
+
+    @Test("What the user chose meanwhile wins over the widget's list")
+    func widgetReplaced() async throws {
+        _ = openWidget(.project("gone", namesake: nil))
+        navigation.open(favorite(on: home), accounts: accounts)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(navigation.pending?.owner == .account(home))
+        #expect(navigation.pending?.project == "p")
+        #expect(!navigation.failed)
     }
 
     @Test("A server that signed out meanwhile is an error, not a sign-in")

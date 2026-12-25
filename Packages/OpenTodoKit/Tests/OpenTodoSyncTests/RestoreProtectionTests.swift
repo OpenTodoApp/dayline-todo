@@ -116,6 +116,29 @@ struct RestoreProtectionTests {
         }
     }
 
+    /// A widget is set to a project outside the store (issue #128): what it kept has to stop meaning the
+    /// ID whenever a change from before would.
+    @Test("What tells two projects of one ID apart changes with their owner, and only for that project")
+    func namesakes() async throws {
+        let store = InMemoryLocalStore(deviceID: "device")
+        try await store.write { tx in
+            #expect(RestoreProtection.Mark().namesake(of: "reno") == nil)
+            #expect(try RestoreProtection.mark(in: tx).namesake(of: "reno") == nil)
+            try keepAside(in: tx)
+            let other = try #require(try RestoreProtection.mark(in: tx).namesake(of: "reno"))
+            #expect(!other.contains("reno"))
+            #expect(try RestoreProtection.mark(in: tx).namesake(of: "garden") == nil)
+            #expect(try RestoreProtection.mark(in: tx).namesake(of: "reno") == other, "The same until the next restore")
+
+            var checkpoint = try tx.syncCheckpoint()
+            checkpoint.generation = "generation-3"
+            try tx.setSyncCheckpoint(checkpoint)
+            let next = try RestoreProtection.mark(in: tx).namesake(of: "reno")
+            #expect(next != nil)
+            #expect(next != other)
+        }
+    }
+
     @Test("When it cannot be read what was kept aside, an older change is stopped")
     func unreadablePart() async throws {
         let store = InMemoryLocalStore(deviceID: "device")

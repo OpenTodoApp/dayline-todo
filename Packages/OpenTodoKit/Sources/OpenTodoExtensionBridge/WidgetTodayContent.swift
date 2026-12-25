@@ -21,6 +21,8 @@ import OpenTodoWatchBridge
 ///   ``Status/notReady`` before the app wrote anything readable (never opened since the
 ///   widget was installed, or an app of another version); ``Status/withheld`` while the
 ///   signed-in account's content stays in the app (issue #81, ``SharedTodayState/withheld``).
+/// - **Another list** (issue #128): a widget set to the Inbox or a project shows that list the same
+///   way (``source``, `WidgetTodayContent+Lists.swift`).
 public struct WidgetTodayContent: Hashable, Sendable {
     public enum Status: Hashable, Sendable {
         case notReady
@@ -30,6 +32,19 @@ public struct WidgetTodayContent: Hashable, Sendable {
         /// asks to open the app.
         case withheld
         case ready
+        /// Only for a widget set to a list (``Source/list(_:_:)``): another account is open now.
+        case otherAccount
+        /// Only for a widget set to a list: it is archived, deleted, no longer shared, in a workspace
+        /// the account left, or its account signed out. The widget stays set to it and shows no other.
+        case gone
+    }
+
+    /// What the widget is set to show.
+    public enum Source: Hashable, Sendable {
+        case today
+        /// A list by its ID, and what it is called as far as that is known now. Without an ID the
+        /// widget's setting can't be read (``Status/gone``).
+        case list(WidgetListID?, WidgetListChoice.Title)
     }
 
     public struct Row: Hashable, Sendable, Identifiable {
@@ -66,15 +81,17 @@ public struct WidgetTodayContent: Hashable, Sendable {
         }
     }
 
+    public var source: Source
     public var status: Status
     /// The account whose tasks ``rows`` are; `nil` unless ``status`` is ready. Every row's
     /// link and completion button carries it (issue #60), so a row drawn for one account is
     /// never opened or completed in another that is signed in when it is tapped.
     public var account: SharedAccount?
-    /// Overdue first, then Today, then This Evening (the app's order within each group).
+    /// Overdue first, then Today, then This Evening (the app's order within each group). Another
+    /// list's rows are in the app's order for that list.
     public var rows: [Row]
-    /// Open Today tasks, the ones that did not fit into the app's snapshot included, minus
-    /// those completed in the widget. 0 unless ``status`` is ready (``shownCount``).
+    /// Open Today tasks, or those of the list, the ones that did not fit into the app's snapshot
+    /// included, minus those completed in the widget. 0 unless ``status`` is ready (``shownCount``).
     public var openCount: Int
     /// Today's number while ``status`` is withheld, when the app may count (issue #81,
     /// ``SharedWithheldAccount/TodayCount``); `nil` otherwise. Apart from ``openCount``, so
@@ -91,8 +108,10 @@ public struct WidgetTodayContent: Hashable, Sendable {
 
     public init(
         status: Status, account: SharedAccount? = nil, rows: [Row] = [], openCount: Int = 0, updatedAt: Date? = nil,
-        freshness: TodaySnapshot.Freshness = .current, dayStart: DayStart = .midnight, withheldCount: Int? = nil
+        freshness: TodaySnapshot.Freshness = .current, dayStart: DayStart = .midnight, withheldCount: Int? = nil,
+        source: Source = .today
     ) {
+        self.source = source
         self.status = status
         self.account = status == .ready ? account : nil
         self.rows = rows
@@ -103,12 +122,12 @@ public struct WidgetTodayContent: Hashable, Sendable {
         self.withheldCount = status == .withheld ? withheldCount : nil
     }
 
-    /// The number beside "Today"; `nil` when there is none to show.
+    /// The number beside "Today" or the list's name; `nil` when there is none to show.
     public var shownCount: Int? {
         switch status {
         case .ready: openCount
         case .withheld: withheldCount
-        case .notReady, .signedOut: nil
+        case .notReady, .signedOut, .otherAccount, .gone: nil
         }
     }
 
@@ -127,18 +146,8 @@ public struct WidgetTodayContent: Hashable, Sendable {
         }
         guard let account = state.account else { return WidgetTodayContent(status: .signedOut) }
         let context = state.today.dayContext(at: now, in: calendar)
-        // A reopen can coexist with a completion while a withdrawal is retrying or
-        // the earlier folder was unreadable. Apply the queue in the intake's order.
-        var checks: [ShownTask: Bool] = [:]
-        for command in queued where command.accountID == account.id {
-            switch command.action {
-            case .complete: checks[command.shown] = context.day(of: command.issuedAt) >= context.today
-            case .reopen: checks[command.shown] = nil
-            case .create: continue
-            }
-        }
-        let completed = Set(checks.keys)
-        let completedEarlier = Set(checks.compactMap { $0.value ? nil : $0.key })
+        let completed = WidgetCompletion.checked(by: queued, of: account.id)
+        let completedEarlier = WidgetCompletion.checked(by: queued, of: account.id, before: context)
         let blocked = Set(state.notCompletableTaskIDs)
         let snapshot = state.today.rebucketed(now: now, calendar: calendar)
         let open = snapshot.items.filter {
@@ -171,6 +180,15 @@ public struct WidgetTodayContent: Hashable, Sendable {
     /// (``WatchFormatting/updatedTime(_:now:locale:calendar:)``).
     public func updatedText(at now: Date, locale: Locale, calendar: Calendar) -> String? {
         updatedAt.map { WatchFormatting.updatedTime($0, now: now, locale: locale, calendar: calendar) }
+    }
+
+    /// Where tapping the widget beside its rows takes the user: the list it is set to. A withheld one
+    /// opens Today like every withheld widget, as nothing of its list may be used outside the app.
+    public var link: ExtensionLink {
+        switch source {
+        case .today, .list(nil, _): .today
+        case let .list(id?, _): status == .withheld || status == .signedOut ? .today : .list(id)
+        }
     }
 
     /// Where tapping `row` takes the user: its task in this content's account.
@@ -315,6 +333,26 @@ extension WidgetTodayContent {
 /// completion is only queued while the app's state still names that very account; anything
 /// else queues nothing, and the widget reloads with the state as it is now.
 public enum WidgetCompletion {
+    /// The rows of `account` that `queued` leaves checked off.
+    ///
+    /// A reopen can coexist with a completion while a withdrawal is retrying or the earlier folder was
+    /// unreadable, so the queue is applied in the intake's order.
+    /// - Parameter day: only those checked off before its today, which the widget does not list any more.
+    static func checked(
+        by queued: [ExtensionCommand], of account: String, before day: DayContext? = nil
+    ) -> Set<ShownTask> {
+        var checks: [ShownTask: Date] = [:]
+        for command in queued where command.accountID == account {
+            switch command.action {
+            case .complete: checks[command.shown] = command.issuedAt
+            case .reopen: checks[command.shown] = nil
+            case .create: continue
+            }
+        }
+        guard let day else { return Set(checks.keys) }
+        return Set(checks.lazy.filter { day.day(of: $0.value) < day.today }.map(\.key))
+    }
+
     public enum Refusal: Error, Hashable, Sendable {
         /// No readable state, or nobody is signed in.
         case notReady
@@ -330,10 +368,13 @@ public enum WidgetCompletion {
 
     /// The command to queue for a tap on the completion button of `taskID`, drawn for
     /// `account`, with the app's state as it is now.
-    /// - Parameter namesake: of the row the button was drawn for (``WidgetTodayContent/Row/namesake``).
+    /// - Parameters:
+    ///   - namesake: of the row the button was drawn for (``WidgetTodayContent/Row/namesake``).
+    ///   - lists: what widgets show besides Today (``SharedContainer/shownWidgetLists()``): a task that
+    ///     can't be completed there is refused, whichever widget the tap was in.
     public static func command(
-        taskID: String, namesake: String? = nil, drawnFor account: String?, state: SharedTodayState?, at date: Date,
-        id: CommandID = .generate()
+        taskID: String, namesake: String? = nil, drawnFor account: String?, state: SharedTodayState?,
+        lists: SharedWidgetLists? = nil, at date: Date, id: CommandID = .generate()
     ) -> Result<ExtensionCommand, Refusal> {
         guard let state, state.version == ExtensionSchema.version, let current = state.account else {
             return .failure(.notReady)
@@ -342,7 +383,9 @@ public enum WidgetCompletion {
         guard current.id == account else { return .failure(.otherAccount) }
         let task = TaskID(taskID)
         guard task.isWellFormed else { return .failure(.malformedTask) }
-        guard !state.notCompletableTaskIDs.contains(task) else { return .failure(.notCompletable) }
+        guard !state.notCompletableTaskIDs.contains(task),
+            lists?.lists.contains(where: { $0.notCompletableTaskIDs.contains(task) }) != true
+        else { return .failure(.notCompletable) }
         return .success(
             ExtensionCommand(
                 id: id, accountID: current.id, action: .complete(task), issuedAt: date, source: .widget,

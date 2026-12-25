@@ -10,8 +10,8 @@ import Testing
 
 /// Issues #81 and #128: an account that signed in without encryption gets it turned on in the web
 /// app. As soon as a `GET /api/v1/me` of this device says so, nothing of the account may stay for a
-/// widget or the share sheet, although the new sign-in is still to come. Checked in the shared folder
-/// and the session, without WidgetKit. The folder's own rules: `WithheldAccountsTests`.
+/// widget, its settings or the share sheet, although the new sign-in is still to come. Checked in the
+/// shared folder and the session, without WidgetKit. The folder's own rules: `WithheldAccountsTests`.
 /// Accounts, servers, answers and files are invented; the databases are real SQLite stores.
 @MainActor
 @Suite("An account whose encryption was turned on elsewhere (issues #81, #128)", .timeLimit(.minutes(2)))
@@ -69,6 +69,16 @@ struct ReportedEncryptionTests {
             today: TodaySnapshot(generatedAt: testNow, items: [item(word)]))
     }
 
+    private static func lists(of account: AccountID, _ word: String) -> SharedWidgetLists {
+        SharedWidgetLists(
+            account: SharedAccount(id: account.rawValue), generatedAt: testNow,
+            day: CalendarDay(testNow, in: .autoupdatingCurrent),
+            lists: [
+                .init(place: .inbox(nil), items: [item(word)]),
+                .init(place: .project("garden", namesake: nil), name: "\(word) project", items: [item(word)]),
+            ])
+    }
+
     private static func ahead(_ word: String) -> TodayAhead {
         TodayAhead(tasks: [
             TaskItem(
@@ -80,10 +90,12 @@ struct ReportedEncryptionTests {
     /// What the app writes for the widgets of the open account.
     private func publish(_ account: AccountID, _ word: String) throws {
         try setup.container.writeState(Self.today(of: account, word))
+        try setup.container.writeWidgetLists(Self.lists(of: account, word))
     }
 
     private func showsLists(of account: AccountID, _ word: String) -> Bool {
         setup.container.readState() == Self.today(of: account, word)
+            && setup.container.widgetListsRead() == .lists(Self.lists(of: account, word))
     }
 
     /// A, signed in without encryption and open, with a task it has not sent and its lists in the
@@ -207,13 +219,21 @@ struct ReportedEncryptionTests {
 
     // MARK: - What must hold
 
-    /// Nothing in the folder names the account's tasks or destinations, and a write that comes late is
-    /// refused.
+    /// Nothing in the folder names the account's tasks, projects or destinations, no widget can be set
+    /// to one of its lists, and a write that comes late is refused.
     private func expectNothingInFolder(of id: AccountID, _ moment: Comment) throws {
         let container = setup.container
         #expect(container.readState()?.account?.id != id.rawValue, moment)
+        if case let .lists(lists) = container.widgetListsRead() {
+            #expect(lists.account.id != id.rawValue, moment)
+        }
+        let offered = WidgetListChoice.groups(in: container).flatMap(\.choices).map(\.id.account)
+        #expect(!offered.contains(id.rawValue), moment)
         #expect(throws: SharedContainerError.contentWithheld, moment) {
             try container.writeState(Self.today(of: id, Self.secret))
+        }
+        #expect(throws: SharedContainerError.contentWithheld, moment) {
+            try container.writeWidgetLists(Self.lists(of: id, Self.secret))
         }
         for word in [Self.secret, Self.unsent] { #expect(try files(naming: word).isEmpty, moment) }
     }
@@ -256,6 +276,7 @@ struct ReportedEncryptionTests {
             guard session?.accountsWithheldFromExtensions == [a.rawValue] else { return }
             told += 1
             #expect(container.readState() == .withholding(SharedWithheldAccount(id: a.rawValue)))
+            #expect(container.widgetListsRead() == .missing)
         }
 
         try await report(to: session)
@@ -491,17 +512,24 @@ struct ReportedEncryptionTests {
         let owner = SharedAccount(id: a.rawValue)
         let today = SharedTodayPublisher(
             container: setup.container, account: owner, timing: .immediate, now: { testNow }, onChange: {})
+        let lists = WidgetListsPublisher(
+            container: setup.container, account: owner, repository: try setup.live(session), now: { testNow },
+            shown: { [] }, onChange: {})
         await today.todayChanged(Self.ahead(Self.secret))
-        try #require(try files(naming: Self.secret) == ["today.json"])
+        await lists.publishNow()
+        try #require(try files(naming: Self.unsent) == ["widget-lists.json"])
 
         try await report(to: session)
         await today.todayChanged(Self.ahead("\(Self.secret) evening"))
         #expect(await today.hasFailedWrite)
+        await lists.publishNow()
         try expectWithheld(a, in: session, "Not stopped yet")
 
         let b = AccountID(rawValue: "account-b")
         try publish(b, "Office")
         #expect(await today.retryPending() == .failed)
+        await lists.publishNow()
+        await lists.todayWritten()
         try expectWithheld(a, in: session, "Another account's Today is there")
         #expect(showsLists(of: b, "Office"))
     }

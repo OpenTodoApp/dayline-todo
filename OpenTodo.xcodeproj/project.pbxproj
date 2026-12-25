@@ -164,6 +164,7 @@
 			membershipExceptions = (
 				Extensions.xcstrings,
 				QuickAddControlIntent.swift,
+				TodayWidgetConfiguration.swift,
 				TodayWidgetContentView.swift,
 			);
 			target = 444C005D8B98F8A1BC5EC21B /* OpenTodoShare */;

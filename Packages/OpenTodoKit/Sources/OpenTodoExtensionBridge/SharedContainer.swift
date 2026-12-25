@@ -28,6 +28,8 @@ import Glibc
 ///   and the shares sealed to it, which only the app can open (issue #81, `SealedShare.swift`).
 ///   They wait for their account across restarts and locks, and sign-out counts and removes
 ///   them like the queue.
+/// - `widget-lists.json`: the lists a widget can show instead of Today (issue #128,
+///   `SharedContainer+WidgetLists.swift`). Only while `today.json` shows the same account's tasks.
 /// - `share-destinations.json`: the Inboxes the share sheet offers while several accounts are
 ///   enrolled (``ShareChoices``, issue #60). Only the app writes it; a retired account's are
 ///   never offered.
@@ -242,13 +244,14 @@ public struct SharedContainer: Hashable, Sendable {
         }
     }
 
-    /// The Today list and the destinations of `account`, whose state withholds it by name then. For a
-    /// caller that holds the queue's lock.
+    /// The Today list, the destinations and the lists of `account`, whose state withholds it by name
+    /// then. For a caller that holds the queue's lock.
     /// - Returns: `true` when the state changed.
     func removeContent(of account: String) throws -> Bool {
         let isShown = storedState()?.account?.id == account
         let changed = isShown ? try storeState(.withholding(SharedWithheldAccount(id: account))) : false
         try removeShareChoices(of: account, signedOut: false)
+        try removeWidgetLists(of: account)
         return changed
     }
 
@@ -263,6 +266,7 @@ public struct SharedContainer: Hashable, Sendable {
             if let stored = storedState(), stored.isWithheld, stored.withheldAccount?.id == account,
                 !isRetired(account)
             {
+                try removeWidgetLists()
                 return false
             }
             try removeShareInbox(exceptFor: account)
@@ -274,7 +278,8 @@ public struct SharedContainer: Hashable, Sendable {
     ///
     /// The address for sealed shares (``shareInbox()``) goes first when `state` shows an account's
     /// tasks, nobody or another withheld account: it must not come back into use when a later
-    /// state is withheld without a name. If it can't be removed, the old state stays.
+    /// state is withheld without a name. If it can't be removed, the old state stays. The same goes
+    /// for the lists a widget can show (issue #128), unless `state` goes on showing their account.
     @discardableResult
     func storeState(_ state: SharedTodayState) throws -> Bool {
         if !state.isWithheld {
@@ -284,7 +289,9 @@ public struct SharedContainer: Hashable, Sendable {
             // Its Inbox takes no plain text any more, and its names go with its list (issue #81).
             try removeShareChoices(of: account.id, signedOut: false)
         }
-        if let stored = storedState(), stored.hasSameContent(as: state) { return false }
+        let stored = storedState()
+        if state.account == nil || stored?.account != state.account { try removeWidgetLists() }
+        if let stored, stored.hasSameContent(as: state) { return false }
         try write(ExtensionCoder.encode(state), to: stateFile)
         return true
     }
@@ -746,9 +753,9 @@ public struct SharedContainer: Hashable, Sendable {
     ///    says no, nothing changes;
     /// 2. the account is recorded as retired: from now on ``enqueue(_:)`` refuses its
     ///    commands and ``writeState(_:)`` its Today state, in every process;
-    /// 3. the signed-out state is written, and the account's commands (sealed shares too), its
-    ///    destinations in the share sheet, the address for sealed shares and the open request
-    ///    are removed. Other accounts' commands stay.
+    /// 3. the signed-out state is written, and the account's commands (sealed shares too), its lists
+    ///    for the widgets, its destinations in the share sheet, the address for sealed shares and
+    ///    the open request are removed. Other accounts' commands stay.
     ///
     /// - Parameter confirm: runs under the lock; it must not change this container, which would
     ///   wait for the lock forever.
@@ -764,6 +771,7 @@ public struct SharedContainer: Hashable, Sendable {
             // the app's reset after the sign-out, which tries again. Meanwhile the account's
             // state reads as signed out (``readState()``, audit 6).
             _ = try? storeState(.signedOut)
+            try? removeWidgetLists(of: account)
             try? removeShareChoices(of: account, signedOut: true)
             try? removeWithheld(account)
             removeCommands(of: account)

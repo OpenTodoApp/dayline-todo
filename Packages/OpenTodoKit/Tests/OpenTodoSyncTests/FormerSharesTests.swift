@@ -320,6 +320,9 @@ struct FormerSharesTests {
             #expect(try await protected(since: new, retrying: retrying, on: setup).isEmpty)
         }
         #expect(new.keepsAside("reno", since: old))
+        // A widget set to it before is not set to the other owner's project (issue #128).
+        #expect(new.namesake(of: "reno") != nil)
+        #expect(old.namesake(of: "reno") != new.namesake(of: "reno"))
         #expect(new.keepsAside("reno", since: .init()))
         #expect(!new.keepsAside("reno", since: new))
         #expect(!new.keepsAside("chore", since: old))

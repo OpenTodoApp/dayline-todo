@@ -235,6 +235,8 @@ targets:
         excludes:
           - QuickAddControlIntent.swift
           - Extensions.xcstrings
+          # The widget's settings (issue #128).
+          - TodayWidgetConfiguration.swift
           # Needs the design system, which the Share extension doesn't link.
           - TodayWidgetContentView.swift
     settings:

@@ -580,7 +580,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
 
         /// Sets ``namesake`` when the row shows the task that `namesakes` has under its ID. One set
         /// before stays: the row is of that time.
-        mutating func setNamesake(from namesakes: [TaskID: TaskNamesake]) {
+        package mutating func setNamesake(from namesakes: [TaskID: TaskNamesake]) {
             guard namesake == nil, let found = namesakes[id] else { return }
             var stored = Item(found.task, isOverdue: isOverdue)
             stored.isEvening = isEvening
@@ -596,7 +596,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         /// Where the item's own dates put it as an open task (WP-27b: a deadline today keeps a
         /// task in Today, a passed one makes it overdue); `nil` without any date (a started
         /// task from an older iPhone), whose bucket is the iPhone's until the next snapshot.
-        func bucket(now: Date, calendar: Calendar) -> DueBucket? {
+        package func bucket(now: Date, calendar: Calendar) -> DueBucket? {
             guard due != nil || deadline != nil || start != nil else { return nil }
             let probe = TaskItem(
                 id: id, title: "", due: due, deadline: deadline, start: start.map(StartValue.date),

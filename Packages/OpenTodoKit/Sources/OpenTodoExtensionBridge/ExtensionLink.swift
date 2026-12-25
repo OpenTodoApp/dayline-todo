@@ -17,6 +17,9 @@ public enum ExtensionLink: Hashable, Sendable {
     /// Nothing says whose task it is, so the link carries no ID and the app never looks one
     /// up: it opens Today instead.
     case unownedTask
+    /// The Inbox or a project a widget is set to (issue #128), in its account. Like a task, the app
+    /// opens it only in a window of that account.
+    case list(WidgetListID)
     /// Quick Add, ready to type.
     case quickAdd
 
@@ -25,7 +28,8 @@ public enum ExtensionLink: Hashable, Sendable {
     /// The query item that names a task's account.
     private static let accountItem = "account"
 
-    /// `opentodo-extension://today`, `…://task/<id>?account=<account id>`, `…://quick-add`.
+    /// `opentodo-extension://today`, `…://task/<id>?account=<account id>`, `…://list/<list>`
+    /// (``WidgetListID/rawValue``), `…://quick-add`.
     public var url: URL {
         var components = URLComponents()
         components.scheme = Self.scheme
@@ -38,10 +42,13 @@ public enum ExtensionLink: Hashable, Sendable {
             components.queryItems = [URLQueryItem(name: Self.accountItem, value: account)]
         case .unownedTask:
             components.host = "task"
+        case let .list(id):
+            components.host = "list"
+            components.path = "/" + id.rawValue
         case .quickAdd:
             components.host = "quick-add"
         }
-        // The components are plain ASCII (task IDs are well formed), so this never fails.
+        // The components are plain ASCII (task IDs are well formed, a list's are encoded), so this never fails.
         return components.url ?? URL(fileURLWithPath: "/")
     }
 
@@ -67,6 +74,9 @@ public enum ExtensionLink: Hashable, Sendable {
             self = .task(id, account: account)
         case "task" where parts.isEmpty:
             self = .unownedTask
+        case "list" where parts.count == 1:
+            guard let id = WidgetListID(rawValue: parts[0]) else { return nil }
+            self = .list(id)
         default:
             return nil
         }

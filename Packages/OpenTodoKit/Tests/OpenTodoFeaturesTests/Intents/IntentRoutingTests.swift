@@ -283,6 +283,26 @@ struct WidgetOpenRequestTests {
         #expect(pending.take(for: ownerA) == .task("t1"))
     }
 
+    @Test("The same for the list a widget is set to (issue #128)")
+    func ownedList() throws {
+        let place = WidgetListPlace.project("p1", namesake: nil)
+        let (request, owner) = try #require(
+            OpenRequest.widget(.list(WidgetListID(account: "account-a", place: place))))
+        #expect(request == .list(place))
+        #expect(owner == ownerA)
+
+        var pending = PendingOpenRequests()
+        pending.request(request, owner: owner)
+        #expect(pending.take(for: ownerB) == nil, "B can have a project `p1` too")
+        #expect(pending.take(for: ownerA) == nil, "Dropped, not kept for a later window")
+        pending.request(request, owner: owner)
+        #expect(pending.take(for: ownerA) == .list(place))
+
+        // It is looked up first: nothing opens by the request alone, and no other place instead.
+        let shown = NavigationState()
+        #expect(shown.opening(.list(place)) == shown)
+    }
+
     @Test("A task link without an account opens Today; Today needs no owner; Quick Add is no place")
     func others() throws {
         for link in [ExtensionLink.unownedTask, .today] {

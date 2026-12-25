@@ -18,6 +18,10 @@ public struct RestoreMark: Hashable, Codable, Sendable {
         value.keepsAside(project.rawValue, since: earlier.value)
     }
 
+    /// Tells `project` from another one that has its ID since a restore, for a choice outside the app
+    /// (a widget set to the project, issue #128). `nil` for almost every project.
+    public func namesake(of project: ProjectID) -> String? { value.namesake(of: project.rawValue) }
+
     /// Whether a server was restored after `earlier`. When the time of `earlier` isn't known, one that took
     /// projects away counts: nothing else tells.
     package func isAfterRestore(since earlier: RestoreMark?) -> Bool {

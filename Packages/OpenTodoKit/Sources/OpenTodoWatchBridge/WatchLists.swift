@@ -263,7 +263,7 @@ public struct WatchLists: Hashable, Sendable, Codable {
 
 extension String {
     /// Cut between characters to at most `limit` bytes of UTF-8, ending with "…" when cut.
-    func shortened(toBytes limit: Int) -> String {
+    package func shortened(toBytes limit: Int) -> String {
         guard utf8.count > limit else { return self }
         let ellipsis = "…"
         let budget = limit - ellipsis.utf8.count

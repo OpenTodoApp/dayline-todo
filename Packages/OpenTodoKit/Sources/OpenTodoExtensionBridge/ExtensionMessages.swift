@@ -9,6 +9,7 @@ import OpenTodoWatchBridge
 // | Direction        | File                              | Content                          |
 // |------------------|-----------------------------------|----------------------------------|
 // | app → extensions | `today.json` (latest wins)        | ``SharedTodayState``             |
+// | app → widget     | `widget-lists.json` (latest wins) | ``SharedWidgetLists``            |
 // | extension → app  | `shares/<command id>.json` (each) | ``ExtensionCommand``             |
 // | extension → app  | `widget-changes/<command id>.json` (each) | ``ExtensionCommand``     |
 // | extension → app  | `open-request.json` (latest wins) | ``SharedOpenRequest``            |

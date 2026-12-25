@@ -18,6 +18,9 @@ import WidgetKit
 ///   A write that fails is tried again when the app becomes active and after a background
 ///   run, the sign-out's (``SharedTodayCleanup``) until the next account's list takes its
 ///   place; meanwhile the widgets show nothing of the retired account (audit 6).
+/// - **Lists for the widgets (issue #128):** beside a Today list with titles, and only then, the
+///   account's Inbox and projects go to the folder for the widgets that are set to one of them
+///   (``WidgetListsPublisher``). They leave it with that Today list.
 /// - **Queue:** a completion queued by a widget, or a task saved from the share sheet, is
 ///   taken into the account's repository (``ExtensionCommandIntake``), which sends it like
 ///   any other change. Taken in when the account opens, when a scene becomes active, at
@@ -73,9 +76,12 @@ final class AppExtensionLink {
     private var container: SharedContainer?
     private var isFollowing = false
     private var publisher: SharedTodayPublisher?
+    /// Only beside a ``publisher`` that writes the list with its titles (issue #128).
+    private var listsPublisher: WidgetListsPublisher?
     /// The widgets' state while no account's list is published (sign-out, no repository).
     private var cleanup: SharedTodayCleanup?
     private var publishing: Task<Void, Never>?
+    private var publishingLists: Task<Void, Never>?
     /// The latest change of account, in order: the previous publisher stops before the
     /// folder is reset and before the next account's Today list is written.
     private var transition: Task<Void, Never>?
@@ -249,12 +255,14 @@ final class AppExtensionLink {
         followed = (repository, account, ledger)
         publishing?.cancel()
         publishing = nil
+        publishingLists?.cancel()
+        publishingLists = nil
         // Before anything else: a late pass of the previous account writes nothing more.
         closeIntake()
         self.repository = nil
         guard let container, let cleanup else { return }
-        let previous = publisher
-        publisher = nil
+        let (previous, previousLists) = (publisher, listsPublisher)
+        (publisher, listsPublisher) = (nil, nil)
         let before = transition
         let retiring = followedAccount
         followedAccount = account
@@ -263,6 +271,7 @@ final class AppExtensionLink {
             transition = Task {
                 await before?.value
                 await previous?.stop()
+                await previousLists?.stop()
                 // Reloads the widgets also when the write failed: they read the folder
                 // again, and show nothing of a retired account (audit 6).
                 cleanup.run(step)
@@ -283,21 +292,38 @@ final class AppExtensionLink {
             transition = Task {
                 await before?.value
                 await previous?.stop()
+                await previousLists?.stop()
                 cleanup.run(step)
             }
             return
         }
         let live = repository as? LiveRepository
+        let lists =
+            showsLists
+            ? WidgetListsPublisher(
+                container: container, account: SharedAccount(id: account), repository: repository,
+                dayStartMinutes: { live?.dayStartMinutes },
+                // As the workspace switcher names it, in the app's language.
+                workspaceName: { WorkspaceText.plainName(of: $0) },
+                shown: { await TodayWidgetConfiguration.shownLists() },
+                onChange: { Task { @MainActor in AppExtensionLink.reloadWidgets() } })
+            : nil
         let next = SharedTodayPublisher(
             container: container, account: SharedAccount(id: account), disclosure: showsLists ? .list : .count,
             dayStartMinutes: { live?.dayStartMinutes },
-            onChange: { Task { @MainActor in AppExtensionLink.reloadWidgets() } })
+            onChange: {
+                Task { @MainActor in AppExtensionLink.reloadWidgets() }
+                // The folder takes the lists only once it shows this account's Today.
+                if let lists { Task { await lists.todayWritten() } }
+            })
         publisher = next
+        listsPublisher = lists
         self.repository = repository
         let today = SharedTodayFeed.updates(of: repository)
         let started = Task {
             await before?.value
             await previous?.stop()
+            await previousLists?.stop()
             // From here on the account's own list replaces the folder's state: a sign-out
             // cleanup that is still open is never written over it (audit 6).
             guard !showsLists else { return cleanup.handOver() }
@@ -309,6 +335,12 @@ final class AppExtensionLink {
         publishing = Task {
             await started.value
             await next.run(today: today)
+        }
+        if let lists {
+            publishingLists = Task(priority: .utility) {
+                await started.value
+                await lists.run()
+            }
         }
         // A New Task request that waited for the account's database opens Quick Add now (the
         // deferred `accountChanged`).
@@ -351,10 +383,14 @@ final class AppExtensionLink {
     }
 
     /// The app's scene phase (`AppAccounts`). Becoming active writes the widgets' state again
-    /// when its last write failed, and takes in the queue and a waiting New Task request.
+    /// when its last write failed, and takes in the queue and a waiting New Task request. Leaving
+    /// the screen writes the lists for the widgets when a change of them still waits.
     func scenePhaseChanged(isActive: Bool) {
         quickAddRequests.sceneChanged(isActive: isActive)
-        guard isActive else { return }
+        guard isActive else {
+            if let listsPublisher { Task { await listsPublisher.publishPending() } }
+            return
+        }
         retryWidgetState()
         shareCapture?.refresh()
         Task { await takeIn() }
@@ -447,15 +483,17 @@ final class AppExtensionLink {
             cleanup?.retryPending()
             return
         }
+        let listsPublisher = listsPublisher
         guard let ahead = await SharedTodayFeed.current(of: repository) else { return }
         await publisher.publishNow(ahead)
+        await listsPublisher?.publishNow()
     }
 
     /// Shows what a tapped widget asks for (`onOpenURL`); `false` for any other URL.
     ///
-    /// A task is opened for the account the widget drew it for (issue #60), so only a
-    /// window of that account shows it; when another account is open by now the app just
-    /// comes to the front. A task link without an account (a widget entry of an earlier
+    /// A task is opened for the account the widget drew it for (issue #60), and so is the list a
+    /// widget is set to (issue #128): only a window of that account shows it; when another account
+    /// is open by now the app just comes to the front. A task link without an account (a widget entry of an earlier
     /// build) opens Today: its ID is never looked up (``OpenRequest/widget(_:)``).
     @discardableResult
     static func open(_ url: URL) -> Bool {
@@ -480,7 +518,7 @@ final class AppExtensionLink {
 
     /// After the widgets' Today state changed (a new list, sign-out, another account).
     private static func reloadWidgets() {
-        WidgetCenter.shared.reloadTimelines(ofKind: "TodayWidget")
+        WidgetCenter.shared.reloadTimelines(ofKind: TodayWidgetConfiguration.kind)
         #if os(iOS)
         // Today's number in the app icon's menu is the widget's (WP-24).
         AppQuickActions.shared.update()
