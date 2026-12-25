@@ -222,12 +222,13 @@ enum SubtreeMove {
 ///   this completion wrote (subtasks that were already completed stay completed).
 /// - Never asks. With `user_prefs.complete_subtasks` `"keep"`
 ///   (``Repository/keepsOpenSubtasks()``) only the parent is completed; its open
-///   subtasks stay open and stay in the lists (issue #408).
+///   subtasks stay open, and only the parent shows them until it is open again (issue #136).
 /// - A repeating parent rolls forward upstream and leaves its subtasks alone: only the
 ///   parent's command is issued, which the repository sends as an occurrence action
 ///   (issue #221, ``Repository/actOnOccurrence(_:)``).
 /// - A descendant that is a repeating series is left open (it is not completed as a field
-///   write, ``UnsupportedWrite/recurringCompletion``); it stays in the lists.
+///   write, ``UnsupportedWrite/recurringCompletion``). Its completed parent
+///   shows it then, as with `"keep"`.
 /// - Reopening a task reopens only that task.
 enum SubtreeCompletion {
     /// The commands that complete `task` at `date` and, unless `keepsOpenSubtasks`, every
@@ -270,7 +271,7 @@ public enum CompletionCascade {
     /// at any depth and with the same time, unless the account keeps open subtasks
     /// (``Repository/keepsOpenSubtasks()``). The subtasks' completions are best effort:
     /// `command` itself was stored, so a subtask that cannot be completed (a repeating
-    /// series, or a failed write) stays open, in the lists and under its completed parent.
+    /// series, or a failed write) stays open under its completed parent.
     /// Every other command is performed as it is.
     ///
     /// - Parameter shown: the row the change was made on. When another task has its ID now

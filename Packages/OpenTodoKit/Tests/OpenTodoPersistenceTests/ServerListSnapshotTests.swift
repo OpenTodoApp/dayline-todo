@@ -89,6 +89,28 @@ struct ServerListSnapshotTests {
         #expect(try await read(url).workspaces.isEmpty)
     }
 
+    @Test("An open subtask of a completed task is in none of them, whatever that account's setting")
+    func completedParent() async throws {
+        var parent = task("parent", "Zebra parent")
+        parent.completedAt = now
+        let url = try await file(
+            tasks: [
+                parent, task("child", "Zebra child", due: 0, parent: "parent"),
+                task("deep", "Zebra deep", due: 3, parent: "child", assignee: "user-1"),
+                task("orphan", parent: "missing"),
+            ])
+        for setting in SubtaskSetting.allCases {
+            let store = try SQLiteLocalStore(fileURL: url)
+            try await setting.store(in: store)
+            try store.closeForUpgrade()
+            #expect(try await read(url, .today).tasks.isEmpty)
+            #expect(try await read(url, .upcoming).tasks.isEmpty)
+            #expect(try await read(url, .inbox).tasks.map(\.id) == ["orphan"])
+            #expect(try await read(url, .assigned).tasks.isEmpty)
+            #expect(try await read(url, .search("zebra")).tasks.map(\.id) == ["parent"])
+        }
+    }
+
     @Test("A cancelled search returns no snapshot and leaves the next read alone")
     func cancelledSearch() async throws {
         let url = try await file(tasks: [task("match", "Wisteria")])

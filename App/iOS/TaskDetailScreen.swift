@@ -68,6 +68,8 @@ struct TaskDetailScreen: View {
     @Environment(\.dismiss) private var dismiss
     /// Closes the detail in the inspector or in its own window; `nil` on a navigation stack.
     @Environment(\.closeTaskDetail) private var closeDetail
+    /// Opens a subtask that no list shows (issue #136); `nil` outside the shell.
+    @Environment(\.openTaskDetail) private var openTaskDetail
     @Environment(\.scenePhase) private var scenePhase
     /// The author of new comments (issue #159).
     @Environment(\.commentAccountID) private var commentAccountID
@@ -318,9 +320,11 @@ struct TaskDetailScreen: View {
             .listRowSeparator(.hidden)
 
             let canAddChild = model.offersSubtaskEntry(under: AppIntegrationPrivacy.current)
-            if !model.subtasks.isEmpty || canAddChild {
+            if !model.checklist.isEmpty || canAddChild {
                 TaskDetailSubtasks(
-                    subtasks: model.subtasks,
+                    rows: model.checklist,
+                    canChange: { model.canChange($0) },
+                    onOpen: openTaskDetail.map { action in { action($0) } },
                     canAdd: canAddChild,
                     draft: $model.subtaskDraft,
                     focusedField: $focusedField,
@@ -328,7 +332,6 @@ struct TaskDetailScreen: View {
                     onAdd: { Task { await model.commitSubtask() } },
                     onSuggest: { show(.subtaskSuggestions) }
                 )
-                .disabled(model.isReadOnly)
             }
 
             // The task's comments, read and written by every member, viewers included

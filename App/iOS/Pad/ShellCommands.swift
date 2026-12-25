@@ -88,6 +88,18 @@ final class ShellCommands {
     }
 }
 
+extension ShellCommands: TaskDetailOpener {
+    /// Beside the list, or on top of the open detail, which Back returns to.
+    func openTaskDetail(_ task: TaskID) {
+        guard let navigation else { return }
+        if shown.isRegular {
+            inspect(task)
+        } else {
+            navigation.wrappedValue = navigation.wrappedValue.opening(.task(task))
+        }
+    }
+}
+
 extension ShellCommands: PadWindowCommands {
     var isCovered: Bool {
         !shown.isActive || quickAdd.isPresented || task.isCovered || presentations.isCovered

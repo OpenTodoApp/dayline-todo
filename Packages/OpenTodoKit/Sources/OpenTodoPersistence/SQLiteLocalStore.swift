@@ -431,7 +431,9 @@ public final class SQLiteLocalStore: LocalStore {
     }
 
     public func observeInboxRows() -> AsyncStream<[TaskItem]> {
-        observe(.inbox) { db, unreadable in try SQLiteQueries.inbox(db, includeDetails: false, unreadable: unreadable) }
+        observe(.taskList) { db, unreadable in
+            try SQLiteQueries.inbox(db, includeDetails: false, unreadable: unreadable)
+        }
     }
 
     public func observePlannedRows() -> AsyncStream<[TaskItem]> {
@@ -491,7 +493,7 @@ public final class SQLiteLocalStore: LocalStore {
     }
 
     public func observeInbox() -> AsyncStream<[TaskItem]> {
-        observe(.inbox) { db, unreadable in try SQLiteQueries.inbox(db, unreadable: unreadable) }
+        observe(.taskList) { db, unreadable in try SQLiteQueries.inbox(db, unreadable: unreadable) }
     }
 
     public func observePlanned() -> AsyncStream<[TaskItem]> {
@@ -560,6 +562,12 @@ public final class SQLiteLocalStore: LocalStore {
 
     public func observeSubtasks(of taskID: TaskID) -> AsyncStream<[TaskItem]> {
         observe(.taskList) { db, unreadable in try SQLiteQueries.subtasks(db, parentID: taskID, unreadable: unreadable) }
+    }
+
+    public func observeSubtaskChecklist(of taskID: TaskID) -> AsyncStream<[SubtaskChecklist.Row]> {
+        observe(.taskList) { db, unreadable in
+            try SQLiteQueries.subtaskChecklist(db, of: taskID, unreadable: unreadable)
+        }
     }
 
     public func observeVisibleTask(_ id: TaskID) -> AsyncStream<TaskItem?> {

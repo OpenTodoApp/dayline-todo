@@ -22,7 +22,7 @@ Kan een taak niet terug naar haar oude plek, dan biedt Dayline misschien **Herst
 
 ## Taken met subtaken
 
-Als je een taak voltooit, worden ook haar open subtaken voltooid. Dat kun je voor je hele account wijzigen onder **Instellingen** › **Vandaag en Binnenkort** met **Voltooi subtaken met hoofdtaak**. Als je de laatste subtaak afrondt, vraagt Dayline of de taak zelf ook voltooid moet worden.
+Als je een taak voltooit, worden ook haar open subtaken voltooid. Dat kun je voor je hele account wijzigen onder **Instellingen** › **Vandaag en Binnenkort** met **Voltooi subtaken met hoofdtaak**. Subtaken die in een voltooide taak open blijven, zie je alleen daar, en hun herinneringen wachten tot je de taak heropent. Als je de laatste subtaak afrondt, vraagt Dayline of de taak zelf ook voltooid moet worden.
 
 > [!NOTE]
 > Als je een taak verwijdert, worden ook haar subtaken verwijderd, zonder dat eerst wordt gevraagd. Herstel of de Prullenmand haalt ze allemaal terug.

@@ -36,9 +36,8 @@ extension QueryTracking {
     static let taskFacts: QueryTracking = .fixed(["tasks", "projects"])
     /// The same for the count of each label.
     static let labelCounts: QueryTracking = .fixed(["tasks", "projects", "labels"])
-    /// The Inbox reads no project.
-    static let inbox: QueryTracking = .fixed(syncStates.union(["tasks"]))
-    /// Any other list of tasks, and one visible task.
+    /// A list of tasks, the Inbox included: a parent can be in a deleted project (``KeptSubtasks``).
+    /// Also one visible task.
     static let taskList: QueryTracking = .fixed(syncStates.union(["tasks", "projects"]))
     /// The sections are read after the tasks.
     static let groupedProject: QueryTracking = .fixed(syncStates.union(["tasks", "projects", "sections"]))

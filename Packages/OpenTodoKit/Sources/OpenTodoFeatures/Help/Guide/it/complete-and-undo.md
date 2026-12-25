@@ -22,7 +22,7 @@ Se un’attività non può tornare al suo posto, Dayline può proporre **Riprist
 
 ## Attività con sottoattività
 
-Completando un’attività si completano anche le sue sottoattività aperte. Puoi cambiare questo comportamento per tutto l’account in **Impostazioni** › **Oggi e In programma** con **Completa le sottoattività con l’attività principale**. Quando finisci l’ultima sottoattività, Dayline chiede se completare anche l’attività.
+Completando un’attività si completano anche le sue sottoattività aperte. Puoi cambiare questo comportamento per tutto l’account in **Impostazioni** › **Oggi e In programma** con **Completa le sottoattività con l’attività principale**. Le sottoattività rimaste aperte in un’attività completata si vedono solo lì, e i loro promemoria restano in attesa finché non la riapri. Quando finisci l’ultima sottoattività, Dayline chiede se completare anche l’attività.
 
 > [!NOTE]
 > Eliminando un’attività si eliminano anche le sue sottoattività, senza chiedere prima. Annulla o il Cestino le riportano tutte indietro.

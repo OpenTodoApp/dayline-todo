@@ -48,8 +48,8 @@ public protocol LocalStore: Sendable {
     func visibleTaskSnapshot(_ id: TaskID) async throws -> TaskItem?
     /// Open tasks due today or overdue, bucketed by ``TodayBucketing``.
     ///
-    /// Like every list, count and search below, it includes the open subtasks of a
-    /// completed parent (issue #408): they are open tasks like any other.
+    /// Like every list, count and search below, and like the reminders, it leaves out the open
+    /// subtasks of a completed task (``KeptSubtasks``, issue #136).
     func todaySnapshot(now: Date, calendar: Calendar) async throws -> TodayBuckets
     /// Open tasks due after today, grouped by day with ``UpcomingGrouping``.
     func upcomingSnapshot(now: Date, calendar: Calendar) async throws -> [UpcomingDay]
@@ -101,8 +101,8 @@ public protocol LocalStore: Sendable {
     func commentsSnapshot(of taskID: TaskID) async throws -> [TaskComment]
     /// The direct subtasks of a task (`parent_id`, server-contract.md "Trees"), open and
     /// completed, never deleted, in list order `(position, id)` (issue #125). Only children
-    /// in the parent's project count: a child in another project is an orphan, shown at
-    /// top level. Empty for an unknown or deleted task; a task is never its own subtask.
+    /// in the parent's project count: they are what completing, moving or deleting the parent
+    /// takes along. Empty for an unknown or deleted task; a task is never its own subtask.
     /// Tasks of a deleted project are hidden, as everywhere.
     func subtasksSnapshot(of taskID: TaskID) async throws -> [TaskItem]
     /// Outbox ops in outbox order.
@@ -196,6 +196,9 @@ public protocol LocalStore: Sendable {
     func observeSubtaskRows() -> AsyncStream<[TaskItem]>
     /// ``subtasksSnapshot(of:)`` after every change.
     func observeSubtasks(of taskID: TaskID) -> AsyncStream<[TaskItem]>
+    /// What the task's detail lists under Subtasks, after every change (``SubtaskChecklist``). Empty
+    /// for a task that is unknown, deleted or in a deleted project. Never for a decision to write.
+    func observeSubtaskChecklist(of taskID: TaskID) -> AsyncStream<[SubtaskChecklist.Row]>
     /// ``visibleTaskSnapshot(_:)`` after every change that may affect it.
     func observeVisibleTask(_ id: TaskID) -> AsyncStream<TaskItem?>
     /// ``outboxSummary()`` after every change.

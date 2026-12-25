@@ -18,6 +18,8 @@ struct MacInspector: View {
     var whenRequest = 0
     /// Hears which task is shown, for the Task menu (audit F-1).
     var shownTasks: MacShownTasks?
+    /// Shows another task here: a subtask that no list shows (issue #136).
+    var onOpenTask: ((TaskID) -> Void)?
 
     var body: some View {
         Group {
@@ -38,7 +40,7 @@ struct MacInspector: View {
             } else if let taskID {
                 MacTaskDetail(
                     lists: lists, taskID: taskID, initialTask: initialTask, focus: focus, whenRequest: whenRequest,
-                    shownTasks: shownTasks
+                    shownTasks: shownTasks, onOpenTask: onOpenTask
                 )
                 .id(taskID)
             } else {
@@ -110,10 +112,11 @@ struct MacTaskDetail: View {
     private let lists: TaskLists
     /// Hears which task is shown, for the Task menu (audit F-1).
     private let shownTasks: MacShownTasks?
+    private let onOpenTask: ((TaskID) -> Void)?
 
     init(
         lists: TaskLists, taskID: TaskID, initialTask: TaskItem?, focus: FocusState<MacFocus?>.Binding,
-        whenRequest: Int, shownTasks: MacShownTasks? = nil
+        whenRequest: Int, shownTasks: MacShownTasks? = nil, onOpenTask: ((TaskID) -> Void)? = nil
     ) {
         self.lists = lists
         _model = State(initialValue: lists.detailModel(taskID, initialTask: initialTask))
@@ -121,6 +124,7 @@ struct MacTaskDetail: View {
         self.focus = focus
         self.whenRequest = whenRequest
         self.shownTasks = shownTasks
+        self.onOpenTask = onOpenTask
     }
 
     var body: some View {
@@ -348,9 +352,11 @@ struct MacTaskDetail: View {
             // the open subtasks of a completed task are reviewed here. An open task also
             // gets the "Add subtask" field, as in the iPhone's detail.
             let canAddChild = model.offersSubtaskEntry(under: AppIntegrationPrivacy.current)
-            if !model.subtasks.isEmpty || canAddChild {
+            if !model.checklist.isEmpty || canAddChild {
                 MacTaskSubtasks(
-                    subtasks: model.subtasks,
+                    rows: model.checklist,
+                    canChange: { model.canChange($0) },
+                    onOpen: onOpenTask,
                     canAdd: canAddChild,
                     draft: $model.subtaskDraft,
                     focus: focus,
@@ -358,7 +364,6 @@ struct MacTaskDetail: View {
                     onAdd: { Task { await model.commitSubtask() } },
                     onSuggest: { suggestingSubtasks = task }
                 )
-                .disabled(model.isReadOnly)
             }
 
             // The task's comments, read and written by every member, viewers included
@@ -419,12 +424,17 @@ struct MacTaskDetail: View {
 /// The task's direct subtasks as a checklist, as in the iPhone's detail (issue #408): the
 /// circle completes or reopens a subtask, and a completed one stays, struck through.
 /// VoiceOver reads each as its title, priority and state; activating it toggles it.
+/// Under a completed task they are everything below it, as on the iPhone (issue #136).
 ///
 /// Below them, on an open task, the "Add subtask" field: Return adds the subtask at the
 /// end and keeps the field focused for the next one; leaving the field adds what was
 /// typed; Escape drops it and returns to the list. Each added subtask is one undo step.
 struct MacTaskSubtasks: View {
-    let subtasks: [TaskItem]
+    let rows: [SubtaskChecklist.Row]
+    /// Whether the user may complete or reopen a row's task (``TaskDetailModel/canChange(_:)``).
+    let canChange: (TaskItem) -> Bool
+    /// Opens a task that no list shows (``SubtaskChecklist/Row/isKept``); `nil` where nothing can.
+    let onOpen: ((TaskID) -> Void)?
     /// Shows the "Add subtask" field.
     let canAdd: Bool
     @Binding var draft: String
@@ -438,18 +448,34 @@ struct MacTaskSubtasks: View {
 
     var body: some View {
         Section {
-            ForEach(subtasks) { subtask in
+            ForEach(rows) { row in
+                let subtask = row.task
+                let canToggle = canChange(subtask)
+                let open = row.isKept ? onOpen : nil
                 let presentation = CompletionPresentation(
                     isCompleted: subtask.isCompleted, priority: subtask.priority, locale: locale)
                 HStack(alignment: .firstTextBaseline, spacing: CompletionButton.titleSpacing) {
                     CompletionButton(isCompleted: subtask.isCompleted, priority: subtask.priority) {
                         onToggle(subtask)
                     }
-                    // An end-to-end encrypted title is the placeholder, never `enc:v1:…` (audit F-2).
-                    Text(taskTitle: subtask.title, locale: locale)
-                        .strikethrough(subtask.isCompleted)
-                        .foregroundStyle(subtask.isCompleted ? AnyShapeStyle(.secondaryText) : AnyShapeStyle(.primary))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    .disabled(!canToggle)
+                    if let open {
+                        // No list shows this task, so its row opens it (issue #136).
+                        Button {
+                            open(subtask.id)
+                        } label: {
+                            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                                title(subtask)
+                                Image(systemName: "chevron.forward")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.secondaryText)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        title(subtask)
+                    }
                     // "P1" beside a circle that only its colour marks, with Differentiate
                     // Without Color, as in the iPhone's checklist.
                     PriorityCue(priority: subtask.priority, isCompleted: subtask.isCompleted)
@@ -458,12 +484,27 @@ struct MacTaskSubtasks: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: Self.spokenLabel(of: subtask, locale: locale)))
                 .accessibilityValue(Text(verbatim: Self.spokenValue(of: subtask, locale: locale)))
-                .accessibilityHint(Text(verbatim: presentation.actionName))
+                .accessibilityHint(canToggle ? Text(verbatim: presentation.actionName) : Text(verbatim: ""))
                 .accessibilityAddTraits(.isButton)
-                .accessibilityAction { onToggle(subtask) }
+                .accessibilityAction {
+                    if canToggle { onToggle(subtask) } else { open?(subtask.id) }
+                }
                 // The same under its name in VoiceOver's actions; the hint alone named it.
-                .accessibilityAction(named: Text(verbatim: presentation.actionName)) { onToggle(subtask) }
+                .accessibilityAction(named: Text(verbatim: presentation.actionName)) {
+                    if canToggle { onToggle(subtask) }
+                }
+                .accessibilityActions {
+                    if let open {
+                        Button {
+                            open(subtask.id)
+                        } label: {
+                            Text("Open Task", tableName: "TaskDetail")
+                        }
+                    }
+                }
                 .accessibilityIdentifier("task-detail-subtask-\(subtask.id.rawValue)")
+                .disabled(!canToggle && open == nil)
+                .padding(.leading, CGFloat(min(row.depth, 6)) * 16)
             }
             if canAdd {
                 addField
@@ -472,6 +513,14 @@ struct MacTaskSubtasks: View {
         } header: {
             Text("Subtasks", tableName: "TaskDetail")
         }
+    }
+
+    private func title(_ subtask: TaskItem) -> some View {
+        // An end-to-end encrypted title is the placeholder, never `enc:v1:…` (audit F-2).
+        Text(taskTitle: subtask.title, locale: locale)
+            .strikethrough(subtask.isCompleted)
+            .foregroundStyle(subtask.isCompleted ? AnyShapeStyle(.secondaryText) : AnyShapeStyle(.primary))
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// What VoiceOver reads for a subtask: its title, or "Encrypted title" for one that is

@@ -22,7 +22,7 @@ Se uma tarefa não puder voltar ao lugar antigo, o Dayline pode oferecer **Resta
 
 ## Tarefas com subtarefas
 
-Concluir uma tarefa também conclui as subtarefas abertas dela. Você pode mudar isso para a conta inteira em **Ajustes** › **Hoje e Próximas** com **Concluir subtarefas com a tarefa principal**. Quando você termina a última subtarefa, o Dayline pergunta se deve concluir a tarefa também.
+Concluir uma tarefa também conclui as subtarefas abertas dela. Você pode mudar isso para a conta inteira em **Ajustes** › **Hoje e Próximas** com **Concluir subtarefas com a tarefa principal**. As subtarefas que ficam abertas em uma tarefa concluída aparecem só nela, e os lembretes delas esperam até você reabrir a tarefa. Quando você termina a última subtarefa, o Dayline pergunta se deve concluir a tarefa também.
 
 > [!NOTE]
 > Apagar uma tarefa também apaga as subtarefas dela, sem perguntar antes. Desfazer ou a Lixeira trazem todas de volta.

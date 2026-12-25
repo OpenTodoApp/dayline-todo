@@ -7,7 +7,7 @@ import Testing
 /// Issue #188: the planned tasks (``LocalStore/plannedSnapshot()``) on every store: open,
 /// a time sector and no due date, with or without a project, in list order; the same set
 /// as ``SectorPlan/isPlanned(_:)`` minus what no list shows (tasks of a deleted project).
-/// An open subtask of a completed parent is listed like any open task (issue #408).
+/// An open subtask of a completed parent is under that parent only (issue #136).
 @Suite("LocalStore: planned tasks")
 struct PlannedStoreTests {
     let now = Fixtures.referenceDate
@@ -58,17 +58,18 @@ struct PlannedStoreTests {
         return store
     }
 
-    @Test("Open, a sector, no due date; any project but a deleted one; a completed parent's subtask included",
+    @Test("Open, a sector, no due date; any project but a deleted one; no subtask of a completed one",
           arguments: StoreKind.allCases)
     func planned(kind: StoreKind) async throws {
         let store = try await seeded(kind)
         let planned = try await store.plannedSnapshot()
         #expect(
             planned.map(\.id.rawValue) == [
-                "carried", "unreadable", "someday", "deadline-later", "this-week", "in-project", "child-of-done",
+                "carried", "unreadable", "someday", "deadline-later", "this-week", "in-project",
                 "same-position-a", "same-position-b",
             ])
-        let expected = cases.filter(SectorPlan.isPlanned).map(\.id).filter { $0 != "in-deleted-project" }
+        let hidden: Set<TaskID> = ["in-deleted-project", "child-of-done"]
+        let expected = cases.filter(SectorPlan.isPlanned).map(\.id).filter { !hidden.contains($0) }
         #expect(Set(planned.map(\.id)) == Set(expected))
         #expect(planned.allSatisfy { $0.syncState == .synced })
     }
@@ -79,7 +80,7 @@ struct PlannedStoreTests {
         let stream = store.observePlanned()
         var iterator = stream.makeAsyncIterator()
         let first = await iterator.next()
-        #expect(first?.count == 9)
+        #expect(first?.count == 8)
 
         var plain = try #require(try await store.task("plain"))
         plain.sector = TimeSector(wireValue: "2026-W12")
@@ -99,7 +100,7 @@ struct PlannedStoreTests {
         try await store.write { tx in try tx.upsertTask(clearedTask) }
         let last = try #require(await iterator.next())
         #expect(!last.contains { $0.id == "carried" })
-        #expect(last.count == 8)
+        #expect(last.count == 7)
     }
 
     @Test("The fixture sample: its three sectored tasks are planned, on every store", arguments: StoreKind.allCases)

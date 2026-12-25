@@ -231,7 +231,8 @@ struct MacShell: View {
                     selectedCount: selectedTasks.count,
                     focus: $focus,
                     whenRequest: whenRequest,
-                    shownTasks: shownTasks
+                    shownTasks: shownTasks,
+                    onOpenTask: showInInspector
                 )
                 .inspectorColumnWidth(min: 260, ideal: 320, max: 480)
                 .onGeometryChange(for: CGFloat.self) { proxy in

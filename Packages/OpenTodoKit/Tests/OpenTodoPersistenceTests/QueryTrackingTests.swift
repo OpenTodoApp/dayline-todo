@@ -482,6 +482,11 @@ struct QueryTrackingTests {
         ("the project restored", { try await $0.write { try $0.setProjectDeletedAt("P", nil) } }),
         ("a sync that brings nothing", { try await $0.write(syncedNow) }),
         (
+            "the parent completed",
+            { try await $0.write { try $0.upsertTask(task("parent", project: "P", completed: true)) } }
+        ),
+        ("the parent open again", { try await $0.write { try $0.upsertTask(task("parent", project: "P")) } }),
+        (
             "the tasks removed",
             { store in
                 try await store.write { tx in for task in tasks { try tx.removeTask(task.id) } }

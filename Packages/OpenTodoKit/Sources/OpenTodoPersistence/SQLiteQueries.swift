@@ -17,9 +17,11 @@ final class UnreadableTasks {
 /// a write does, so that nothing is written from an incomplete answer.
 enum SQLiteQueries {
     /// Hides tasks of a deleted project (`t` is the tasks alias).
-    private static let projectVisible = """
-        NOT EXISTS (SELECT 1 FROM projects p WHERE p.id = t.project_id AND p.deleted_at IS NOT NULL)
-        """
+    private static let projectVisible = isVisibleProject(of: "t")
+
+    private static func isVisibleProject(of task: String) -> String {
+        "NOT EXISTS (SELECT 1 FROM projects p WHERE p.id = \(task).project_id AND p.deleted_at IS NOT NULL)"
+    }
 
     /// Hides tasks of an archived project (`t` is the tasks alias) from every list but the
     /// archived project's own and Search (owner decision 2026-12-12, issue #418): Today,
@@ -32,13 +34,31 @@ enum SQLiteQueries {
         NOT EXISTS (SELECT 1 FROM projects a WHERE a.id = t.project_id AND a.archived = 1)
         """
 
+    /// Hides the open subtasks of a completed task (`t` is the tasks alias): the rule of
+    /// ``KeptSubtasks/contains(_:parent:)``. A task without a parent, nearly every one, costs
+    /// nothing; any other a look at each parent and its project, through their IDs. `UNION` ends a
+    /// cycle.
+    private static let notKept = """
+        (t.parent_id IS NULL OR NOT EXISTS (
+            WITH RECURSIVE above(id, parent_id, completed_at) AS (
+                SELECT a.id, a.parent_id, a.completed_at FROM tasks a
+                WHERE a.id = t.parent_id AND a.deleted_at IS NULL AND \(isVisibleProject(of: "a"))
+                UNION
+                SELECT a.id, a.parent_id, a.completed_at FROM above JOIN tasks a ON a.id = above.parent_id
+                WHERE above.completed_at IS NULL AND a.deleted_at IS NULL AND \(isVisibleProject(of: "a"))
+            )
+            SELECT 1 FROM above WHERE completed_at IS NOT NULL))
+        """
+
+    /// The open tasks (`t` is the tasks alias) that lists show. Every list, count and reminder of
+    /// open tasks has this condition, so they agree.
+    private static let openTask = "t.completed_at IS NULL AND t.deleted_at IS NULL AND \(notKept)"
+
     /// An open task its project's screen lists (`t` is the tasks alias), however it is
     /// planned: deferred and Someday tasks included. ``projectTasks(_:id:)`` lists these
     /// and ``openTaskCounts(_:now:calendar:)`` counts them per project, so a project's row
     /// count and its screen agree (issue #152).
-    private static let openProjectTask = """
-        t.completed_at IS NULL AND t.deleted_at IS NULL AND \(projectVisible)
-        """
+    private static let openProjectTask = "\(openTask) AND \(projectVisible)"
 
     /// The rows of the `v19` indexes.
     private static let completedRow = "t.completed_at IS NOT NULL AND t.deleted_at IS NULL AND t.skipped = 0"
@@ -46,7 +66,8 @@ enum SQLiteQueries {
 
     /// Starts with the sparse reminder table. Only referenced rows are fetched, through
     /// their primary keys. Outbox state and list filters are irrelevant to delivery.
-    /// The reminders of an unreadable task are left out; the others still fire.
+    /// The reminders of an unreadable task are left out; the others still fire. Those of a task
+    /// that no list shows wait (``KeptSubtasks``).
     static func reminderSnapshot(_ db: Database, unreadable: UnreadableTasks? = nil) throws -> ReminderSnapshot {
         let reminders = try Row.fetchAll(db, sql: "SELECT * FROM reminders WHERE deleted_at IS NULL")
             .map(decodeReminder)
@@ -54,7 +75,7 @@ enum SQLiteQueries {
             reminders,
             task: { id in
                 guard let row = try Row.fetchOne(
-                    db.cachedStatement(sql: "SELECT \(taskColumns()) FROM tasks t WHERE t.id = ?"),
+                    db.cachedStatement(sql: "SELECT \(taskColumns()) FROM tasks t WHERE t.id = ? AND \(openTask)"),
                     arguments: [id.rawValue])
                 else { return nil }
                 return try readable(id.rawValue, unreadable) { try decodeTask(row) }
@@ -164,7 +185,7 @@ enum SQLiteQueries {
             SELECT t.id, t.title, p.name, t.project_id, t.due_date, t.due_time, t.due_tz, t.deadline, t.start,
                 p.id IS NOT NULL OR (\(inboxPlacement)) AS listed, t.assignee_id
             FROM tasks t LEFT JOIN projects p ON p.id = t.project_id
-            WHERE t.completed_at IS NULL AND t.deleted_at IS NULL AND p.deleted_at IS NULL
+            WHERE \(openTask) AND p.deleted_at IS NULL
               AND COALESCE(p.archived, 0) = 0
               AND (listed OR t.due_date IS NOT NULL OR t.deadline IS NOT NULL OR t.start IS NOT NULL)
             ORDER BY t.id
@@ -200,7 +221,7 @@ enum SQLiteQueries {
     ) throws -> TodayBuckets {
         let latest = QueryLogic.latestTodayCandidate(now: now, calendar: calendar)
         let candidates = try tasks(db, where: """
-            t.completed_at IS NULL AND t.deleted_at IS NULL AND \(todayCandidate) AND \(projectVisible)
+            \(openTask) AND \(todayCandidate) AND \(projectVisible)
                 AND \(projectNotArchived)
             """, arguments: [latest.description], includeDetails: includeDetails, unreadable: unreadable)
         return TodayBucketing.buckets(for: candidates, now: now, calendar: calendar)
@@ -215,7 +236,7 @@ enum SQLiteQueries {
     ) throws -> [UpcomingDay] {
         let earliest = QueryLogic.earliestUpcomingCandidate(now: now, calendar: calendar)
         let candidates = try tasks(db, where: """
-            t.completed_at IS NULL AND t.deleted_at IS NULL
+            \(openTask)
                 AND (t.due_date >= ? OR t.deadline IS NOT NULL OR t.start IS NOT NULL) AND \(projectVisible)
                 AND \(projectNotArchived)
             """, arguments: [earliest.description], includeDetails: includeDetails, unreadable: unreadable)
@@ -232,7 +253,7 @@ enum SQLiteQueries {
         var counts = OpenTaskCounts()
         counts.inbox = try Int.fetchOne(db, sql: """
             SELECT COUNT(*) FROM tasks t
-            WHERE t.completed_at IS NULL AND t.deleted_at IS NULL
+            WHERE \(openTask)
                 AND \(inboxPlacement)
             """) ?? 0
 
@@ -249,7 +270,7 @@ enum SQLiteQueries {
         let latest = QueryLogic.latestTodayCandidate(now: now, calendar: calendar)
         let plans = try Row.fetchCursor(db, sql: """
             SELECT t.id, t.due_date, t.due_time, t.due_tz, t.deadline, t.start, t.evening, t.project_id FROM tasks t
-            WHERE t.completed_at IS NULL AND t.deleted_at IS NULL AND \(todayCandidate) AND \(projectVisible)
+            WHERE \(openTask) AND \(todayCandidate) AND \(projectVisible)
                 AND \(projectNotArchived)
             """, arguments: [latest.description])
         while let row = try plans.next() {
@@ -336,7 +357,7 @@ enum SQLiteQueries {
         _ db: Database, includeDetails: Bool = true, unreadable: UnreadableTasks? = nil
     ) throws -> [TaskItem] {
         try tasks(db, where: """
-            t.completed_at IS NULL AND t.deleted_at IS NULL
+            \(openTask)
                 AND \(inboxPlacement)
             """, includeDetails: includeDetails, unreadable: unreadable).sortedForList()
     }
@@ -425,13 +446,45 @@ enum SQLiteQueries {
             """, arguments: [parentID.rawValue], unreadable: unreadable).sortedForList()
     }
 
+    /// ``LocalStore/observeSubtaskChecklist(of:)``. The rows below come through `tasks_by_parent`.
+    static func subtaskChecklist(
+        _ db: Database, of id: TaskID, unreadable: UnreadableTasks? = nil
+    ) throws -> [SubtaskChecklist.Row] {
+        let showsAll = try Bool.fetchOne(
+            db, sql: """
+                SELECT t.completed_at IS NOT NULL OR NOT \(notKept) FROM tasks t
+                WHERE t.id = ? AND t.deleted_at IS NULL AND \(projectVisible)
+                """, arguments: [id.rawValue])
+        guard showsAll == true else {
+            return try subtasks(db, parentID: id, unreadable: unreadable).map { SubtaskChecklist.Row(task: $0) }
+        }
+        let below = try tasks(db, where: """
+            t.id IN (
+                WITH RECURSIVE below(id) AS (
+                    SELECT t.id FROM tasks t
+                    WHERE t.parent_id = ? AND t.deleted_at IS NULL AND \(projectVisible)
+                    UNION
+                    SELECT t.id FROM below JOIN tasks t ON t.parent_id = below.id
+                    WHERE t.deleted_at IS NULL AND \(projectVisible)
+                )
+                SELECT id FROM below)
+            """, arguments: [id.rawValue], unreadable: unreadable)
+        let rows = SubtaskChecklist.rows(below: id, among: below)
+        // What is below a task that cannot be read has no place in the tree, but it is shown.
+        let placed = Set(rows.map(\.id)).union([id])
+        return rows
+            + below.filter { !placed.contains($0.id) }.sortedForList().map {
+                SubtaskChecklist.Row(task: $0, isKept: !$0.isCompleted)
+            }
+    }
+
     static func search(
         _ db: Database, text: String, includeDetails: Bool = true, unreadable: UnreadableTasks? = nil
     ) throws -> [TaskItem] {
         guard let query = QueryLogic.ftsQuery(text) else { return [] }
         let matches = try tasks(db, where: """
             t.local_id IN (SELECT rowid FROM tasks_fts WHERE tasks_fts MATCH ?)
-                AND t.deleted_at IS NULL AND \(projectVisible)
+                AND t.deleted_at IS NULL AND (t.completed_at IS NOT NULL OR \(notKept)) AND \(projectVisible)
             """, arguments: [query], includeDetails: includeDetails, unreadable: unreadable)
         return QueryLogic.searchOrder(matches)
     }

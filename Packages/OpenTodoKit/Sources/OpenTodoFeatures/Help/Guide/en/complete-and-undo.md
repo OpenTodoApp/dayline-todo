@@ -22,7 +22,7 @@ If a task can't return to its old place, Dayline may offer **Restore a copy to I
 
 ## Tasks with subtasks
 
-Completing a task also completes its open subtasks. You can change that for your whole account under **Settings** › **Today & Upcoming** with **Complete subtasks with parent**. When you finish the last subtask, Dayline asks whether to complete the task too.
+Completing a task also completes its open subtasks. You can change that for your whole account under **Settings** › **Today & Upcoming** with **Complete subtasks with parent**. Subtasks that stay open in a completed task are shown only there, and their reminders wait until you reopen it. When you finish the last subtask, Dayline asks whether to complete the task too.
 
 > [!NOTE]
 > Deleting a task also deletes its subtasks, without asking first. Undo or the Trash brings all of them back.

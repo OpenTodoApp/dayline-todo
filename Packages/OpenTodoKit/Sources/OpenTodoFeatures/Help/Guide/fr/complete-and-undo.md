@@ -22,7 +22,7 @@ Si une tâche ne peut pas retrouver son ancienne place, Dayline peut proposer **
 
 ## Tâches avec sous-tâches
 
-Terminer une tâche termine aussi ses sous-tâches ouvertes. Vous pouvez changer cela pour tout votre compte dans **Réglages** › **Aujourd’hui et À venir** avec **Terminer les sous-tâches avec la tâche parente**. Quand vous finissez la dernière sous-tâche, Dayline demande s’il faut aussi terminer la tâche.
+Terminer une tâche termine aussi ses sous-tâches ouvertes. Vous pouvez changer cela pour tout votre compte dans **Réglages** › **Aujourd’hui et À venir** avec **Terminer les sous-tâches avec la tâche parente**. Les sous-tâches restées ouvertes dans une tâche terminée n’apparaissent que dans celle-ci, et leurs rappels attendent que vous la rouvriez. Quand vous finissez la dernière sous-tâche, Dayline demande s’il faut aussi terminer la tâche.
 
 > [!NOTE]
 > Supprimer une tâche supprime aussi ses sous-tâches, sans demander. Annuler ou la Corbeille les ramène toutes.

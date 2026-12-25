@@ -62,6 +62,7 @@ private struct TaskWindowContent: View {
     @Environment(\.undoManager) private var undoManager
     @Environment(\.serverAccounts) private var accounts
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.openWindow) private var openWindow
 
     init(
         taskID: TaskID, repository: any Repository, owner: RouteOwner, undoScope: RepositoryUndoScope?,
@@ -98,6 +99,7 @@ private struct TaskWindowContent: View {
         .ownAvatar(from: lists.team)
         .environment(\.phoneUndo, nativeUndo)
         .environment(\.closeTaskDetail, CloseTaskDetailAction(commands))
+        .environment(\.openTaskDetail, OpenTaskDetailAction(commands))
         .background {
             if undoManager == nil {
                 PhoneUndoWindow(registrar: nativeUndo)
@@ -114,7 +116,7 @@ private struct TaskWindowContent: View {
         }
         .onAppear {
             lists.undo.registerSteps(with: nativeUndo)
-            commands.attach(dismissWindow: dismissWindow)
+            commands.attach(dismissWindow: dismissWindow, openWindow: openWindow)
         }
         .taskFeedback(lists)
         .openTaskSheets(actions, lists: lists)
@@ -193,11 +195,12 @@ struct OpenTaskInWindowButton: View {
 /// its life (``PadWindowCommands``).
 @Observable
 @MainActor
-final class TaskWindowCommands: PadWindowCommands, TaskDetailCloser {
+final class TaskWindowCommands: PadWindowCommands, TaskDetailCloser, TaskDetailOpener {
     let task: OpenTaskActions
     private let presentations: PresentationTracker
     private let ref: TaskRef
     @ObservationIgnored private var dismissWindow: DismissWindowAction?
+    @ObservationIgnored private var openWindow: OpenWindowAction?
 
     init(task: OpenTaskActions, presentations: PresentationTracker, ref: TaskRef) {
         self.task = task
@@ -205,8 +208,9 @@ final class TaskWindowCommands: PadWindowCommands, TaskDetailCloser {
         self.ref = ref
     }
 
-    func attach(dismissWindow: DismissWindowAction) {
+    func attach(dismissWindow: DismissWindowAction, openWindow: OpenWindowAction) {
         self.dismissWindow = dismissWindow
+        self.openWindow = openWindow
     }
 
     var isCovered: Bool { task.isCovered || presentations.isCovered }
@@ -223,6 +227,10 @@ final class TaskWindowCommands: PadWindowCommands, TaskDetailCloser {
 
     func closeTaskDetail() {
         dismissWindow?(id: AppWindow.task, value: ref)
+    }
+
+    func openTaskDetail(_ task: TaskID) {
+        openWindow?(id: AppWindow.task, value: TaskRef(task, owner: ref.owner))
     }
 }
 /// Names the window's scene, which the window list and the app switcher show. SwiftUI leaves a

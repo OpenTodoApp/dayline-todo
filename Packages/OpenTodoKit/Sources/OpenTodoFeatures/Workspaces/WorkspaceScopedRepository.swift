@@ -15,9 +15,10 @@ import OpenTodoRepository
 /// What it filters, by ``WorkspaceScope``: Today, Upcoming (dated and planned), the
 /// counts, the Inbox, the project and label lists, a label's tasks, search, Assigned to me
 /// and the Completed list of every project. What it passes on unchanged: one project's
-/// tasks and sections (they follow the project), one task, its subtasks and reminders, the
-/// saved locations, the team data, the status, the account settings, refused and purged
-/// changes (issue #299) and every write but the one below.
+/// tasks and sections (they follow the project), one task, its subtasks (of a completed one also
+/// those in another workspace, which no list there shows) and reminders, the saved
+/// locations, the team data, the status, the account settings, refused and purged changes
+/// (issue #299) and every write but the one below.
 ///
 /// The one write it changes: creating a task without a project and without a parent adds
 /// the current workspace's `workspace_id` (none in the default workspace).
@@ -225,6 +226,9 @@ public final class WorkspaceScopedRepository: Repository {
     public func comments(of taskID: TaskID) -> AsyncStream<[TaskComment]> { base.comments(of: taskID) }
     public func subtaskRows() -> AsyncStream<[TaskItem]> { scopedTasks(base.subtaskRows()) }
     public func subtasks(of taskID: TaskID) -> AsyncStream<[TaskItem]> { base.subtasks(of: taskID) }
+    public func subtaskChecklist(of taskID: TaskID) -> AsyncStream<[SubtaskChecklist.Row]> {
+        base.subtaskChecklist(of: taskID)
+    }
     public func task(_ id: TaskID) -> AsyncStream<TaskItem?> { base.task(id) }
     public func taskOrigin(_ id: TaskID) -> AsyncStream<TaskOrigin> { base.taskOrigin(id) }
     public func currentTask(_ id: TaskID) async throws -> TaskItem? { try await base.currentTask(id) }

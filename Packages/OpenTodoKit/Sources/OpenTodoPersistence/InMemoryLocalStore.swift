@@ -32,6 +32,7 @@ public actor InMemoryLocalStore: LocalStore {
         case comments(TaskID, AsyncStream<[TaskComment]>.Continuation)
         case subtaskRows(AsyncStream<[TaskItem]>.Continuation)
         case subtasks(TaskID, AsyncStream<[TaskItem]>.Continuation)
+        case subtaskChecklist(TaskID, AsyncStream<[SubtaskChecklist.Row]>.Continuation)
         case visibleTask(TaskID, AsyncStream<TaskItem?>.Continuation)
         case outbox(AsyncStream<OutboxSummary>.Continuation)
         case completedToday(Calendar, Int, @Sendable () -> Date, AsyncStream<[TaskItem]>.Continuation)
@@ -183,7 +184,8 @@ public actor InMemoryLocalStore: LocalStore {
     public func reminderSnapshot() -> ReminderSnapshot {
         reminderCache.snapshot {
             ReminderSnapshot.collect(
-                state.reminders.values, task: { state.tasks[$0] },
+                state.reminders.values,
+                task: { id in state.tasks[id].flatMap { state.isListed($0) ? $0 : nil } },
                 project: { state.projectTombstones[$0] == nil ? state.projects[$0] : nil },
                 place: { id in state.places[id].flatMap { $0.isDeleted ? nil : $0 } })
         }
@@ -330,6 +332,10 @@ public actor InMemoryLocalStore: LocalStore {
         observe { .subtasks(taskID, $0) }
     }
 
+    public nonisolated func observeSubtaskChecklist(of taskID: TaskID) -> AsyncStream<[SubtaskChecklist.Row]> {
+        observe { .subtaskChecklist(taskID, $0) }
+    }
+
     public nonisolated func observeVisibleTask(_ id: TaskID) -> AsyncStream<TaskItem?> {
         observe { .visibleTask(id, $0) }
     }
@@ -410,6 +416,7 @@ public actor InMemoryLocalStore: LocalStore {
         case let .comments(id, c): isLive(c.yield(state.comments(ofTask: id)))
         case let .subtaskRows(c): isLive(c.yield(state.subtaskRows()))
         case let .subtasks(id, c): isLive(c.yield(state.subtasks(of: id)))
+        case let .subtaskChecklist(id, c): isLive(c.yield(state.subtaskChecklist(of: id)))
         case let .visibleTask(id, c): isLive(c.yield(state.visibleTask(id)))
         case let .outbox(c): isLive(c.yield(state.outboxSummary()))
         case let .completedToday(calendar, dayStartMinutes, now, c):
@@ -510,6 +517,12 @@ struct InMemoryState: Sendable {
         return projectTombstones[projectID] == nil
     }
 
+    /// Whether the lists, counts, search and reminders have the task, completed or not
+    /// (``KeptSubtasks``). They leave out more, each its own.
+    func isListed(_ task: TaskItem) -> Bool {
+        !KeptSubtasks.contains(task) { id in tasks[id].flatMap { isVisible($0) ? $0 : nil } }
+    }
+
     /// The task, open or completed, when it is visible (``isVisible(_:)``).
     func visibleTask(_ id: TaskID) -> TaskItem? {
         guard let task = task(id), isVisible(task) else { return nil }
@@ -519,7 +532,7 @@ struct InMemoryState: Sendable {
     func spotlightTasks(now: Date, calendar: Calendar) -> [TaskSummary] {
         let names = TaskSummary.projectNames(visibleProjects())
         return tasks.values.compactMap { task in
-            guard !task.isCompleted, isVisible(task), !isInArchivedProject(task),
+            guard !task.isCompleted, isVisible(task), isListed(task), !isInArchivedProject(task),
                 task.projectID.map({ projects[$0] != nil }) == true || task.isInInbox
                     || TodayBucketing.bucket(for: task, now: now, calendar: calendar) != nil
             else { return nil }
@@ -537,7 +550,7 @@ struct InMemoryState: Sendable {
     func today(now: Date, calendar: Calendar) -> TodayBuckets {
         let latest = QueryLogic.latestTodayCandidate(now: now, calendar: calendar)
         let candidates = tasks.values.filter { task in
-            isVisible(task) && !task.isCompleted && !isInArchivedProject(task)
+            isVisible(task) && isListed(task) && !task.isCompleted && !isInArchivedProject(task)
                 && QueryLogic.isTodayCandidate(task, latest: latest)
         }
         return TodayBucketing.buckets(for: withSyncStates(candidates), now: now, calendar: calendar)
@@ -546,7 +559,7 @@ struct InMemoryState: Sendable {
     func upcoming(now: Date, calendar: Calendar) -> [UpcomingDay] {
         let earliest = QueryLogic.earliestUpcomingCandidate(now: now, calendar: calendar)
         let candidates = tasks.values.filter { task in
-            isVisible(task) && !task.isCompleted && !isInArchivedProject(task)
+            isVisible(task) && isListed(task) && !task.isCompleted && !isInArchivedProject(task)
                 && QueryLogic.isUpcomingCandidate(task, earliest: earliest)
         }
         return UpcomingGrouping.days(for: withSyncStates(candidates), now: now, calendar: calendar)
@@ -554,7 +567,7 @@ struct InMemoryState: Sendable {
 
     func openTaskCounts(now: Date, calendar: Calendar) -> OpenTaskCounts {
         var counts = OpenTaskCounts.counting(
-            tasks.values.filter { isVisible($0) }, now: now, calendar: calendar,
+            tasks.values.filter { isVisible($0) && isListed($0) }, now: now, calendar: calendar,
             archivedProjects: Set(projects.values.lazy.filter(\.isArchived).map(\.id)))
         counts.completedProjects = completedTaskCounts()
         return counts
@@ -565,13 +578,17 @@ struct InMemoryState: Sendable {
     }
 
     func inbox() -> [TaskItem] {
-        withSyncStates(tasks.values.filter { isVisible($0) && !$0.isCompleted && $0.isInInbox }).sortedForList()
+        withSyncStates(
+            tasks.values.filter { isVisible($0) && isListed($0) && !$0.isCompleted && $0.isInInbox }
+        ).sortedForList()
     }
 
     /// ``SectorPlan/isPlanned(_:)`` (issue #188).
     func planned() -> [TaskItem] {
         withSyncStates(
-            tasks.values.filter { isVisible($0) && SectorPlan.isPlanned($0) && !isInArchivedProject($0) }
+            tasks.values.filter {
+                isVisible($0) && isListed($0) && SectorPlan.isPlanned($0) && !isInArchivedProject($0)
+            }
         ).sortedForList()
     }
 
@@ -579,7 +596,7 @@ struct InMemoryState: Sendable {
     func assigned(to user: UserID) -> [TaskItem] {
         withSyncStates(
             tasks.values.filter {
-                isVisible($0) && !$0.isCompleted && $0.assigneeID == user && !isInArchivedProject($0)
+                isVisible($0) && isListed($0) && !$0.isCompleted && $0.assigneeID == user && !isInArchivedProject($0)
             }
         ).sortedForList()
     }
@@ -589,8 +606,9 @@ struct InMemoryState: Sendable {
     }
 
     func projectTasks(_ id: ProjectID) -> [TaskItem] {
-        withSyncStates(tasks.values.filter { $0.projectID == id && isVisible($0) && !$0.isCompleted })
-            .sortedForList()
+        withSyncStates(
+            tasks.values.filter { $0.projectID == id && isVisible($0) && isListed($0) && !$0.isCompleted }
+        ).sortedForList()
     }
 
     /// Not deleted, and the project not deleted.
@@ -625,7 +643,7 @@ struct InMemoryState: Sendable {
     }
 
     private func isInLabelLists(_ task: TaskItem) -> Bool {
-        isVisible(task) && !task.isCompleted && !isInArchivedProject(task)
+        isVisible(task) && isListed(task) && !task.isCompleted && !isInArchivedProject(task)
     }
 
     func visiblePlaces() -> [Place] {
@@ -654,6 +672,15 @@ struct InMemoryState: Sendable {
         return withSyncStates(children).sortedForList()
     }
 
+    /// ``LocalStore/observeSubtaskChecklist(of:)``
+    func subtaskChecklist(of id: TaskID) -> [SubtaskChecklist.Row] {
+        guard let task = tasks[id], isVisible(task) else { return [] }
+        guard task.isCompleted || !isListed(task) else {
+            return subtasks(of: id).map { SubtaskChecklist.Row(task: $0) }
+        }
+        return SubtaskChecklist.rows(below: id, among: withSyncStates(tasks.values.filter(isVisible)))
+    }
+
     func subtasks(of parentID: TaskID) -> [TaskItem] {
         guard let parent = tasks[parentID], !parent.isDeleted else { return [] }
         let children = tasks.values.filter { task in
@@ -666,7 +693,7 @@ struct InMemoryState: Sendable {
     func search(_ text: String) -> [TaskItem] {
         let terms = QueryLogic.searchTerms(text)
         guard !terms.isEmpty else { return [] }
-        let matches = tasks.values.filter { isVisible($0) && QueryLogic.matches($0, terms: terms) }
+        let matches = tasks.values.filter { isVisible($0) && isListed($0) && QueryLogic.matches($0, terms: terms) }
         return QueryLogic.searchOrder(withSyncStates(matches))
     }
 

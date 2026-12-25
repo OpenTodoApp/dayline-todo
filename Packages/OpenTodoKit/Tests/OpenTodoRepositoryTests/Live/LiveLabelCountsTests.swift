@@ -142,6 +142,35 @@ struct LiveLabelCountsTests {
         #expect(await listLengths(h.repository) == ["home": 5, "lost": 1, "client": 7, "empty": 1])
     }
 
+    @Test(
+        "A completed parent's open subtasks are in no count and no list, in each workspace and with any setting",
+        arguments: StoreKind.allCases, [false, true])
+    func completedParent(kind: StoreKind, keeps: Bool) async throws {
+        let h = try await Account.live(kind, [personal, work])
+        let fixture = Account.fixture([personal, work])
+        let (scoped, _) = window(h.repository, work)
+        let completion = Command.complete(id: "c1", taskID: "parent", completedAt: now)
+        try await h.repository.setKeepsOpenSubtasks(keeps)
+        await fixture.setKeepsOpenSubtasks(keeps)
+        _ = try await h.repository.perform(completion)
+        _ = try await fixture.perform(completion)
+
+        // "child" and "grandchild", although that one is in a project of its own.
+        let all: [LabelID: Int] = ["home": 3, "lost": 1, "client": 5, "empty": 0]
+        let inWork: [LabelID: Int] = ["client": 3, "empty": 0]
+        #expect(await firstValue(from: h.repository.labelCounts()) { $0 == all } != nil)
+        #expect(await firstValue(from: fixture.labelCounts()) { $0 == all } != nil)
+        #expect(await firstValue(from: scoped.labelCounts()) { $0 == inWork } != nil)
+        #expect(await listLengths(h.repository) == all)
+        #expect(await listLengths(fixture) == all)
+        #expect(await listLengths(scoped) == inWork)
+
+        try await h.repository.undo("c1")
+        #expect(await firstValue(from: h.repository.labelCounts()) { $0 == Account.all } != nil)
+        #expect(await listLengths(scoped) == Account.inWork)
+        withExtendedLifetime(scoped) {}
+    }
+
     @Test("Two windows share the counts: a commit runs one query, whatever the number of labels")
     func shared() async throws {
         let queue = try DatabaseQueue()

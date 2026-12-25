@@ -184,6 +184,9 @@ final class HeldStore: LocalStore {
     func observeComments(of taskID: TaskID) -> AsyncStream<[TaskComment]> { base.observeComments(of: taskID) }
     func observeSubtaskRows() -> AsyncStream<[TaskItem]> { base.observeSubtaskRows() }
     func observeSubtasks(of taskID: TaskID) -> AsyncStream<[TaskItem]> { base.observeSubtasks(of: taskID) }
+    func observeSubtaskChecklist(of taskID: TaskID) -> AsyncStream<[SubtaskChecklist.Row]> {
+        base.observeSubtaskChecklist(of: taskID)
+    }
     func observeVisibleTask(_ id: TaskID) -> AsyncStream<TaskItem?> { base.observeVisibleTask(id) }
     func observeOutbox() -> AsyncStream<OutboxSummary> { base.observeOutbox() }
     func observeCompletedToday(

@@ -300,6 +300,7 @@ struct PhoneShell: View {
             }
         }
         .environment(\.searchFieldRequest, searchField)
+        .environment(\.openTaskDetail, OpenTaskDetailAction(commands))
         .sheet(item: $sheets.settings, onDismiss: followUpAfterSettings) { request in
             settings(from: request.page)
         }

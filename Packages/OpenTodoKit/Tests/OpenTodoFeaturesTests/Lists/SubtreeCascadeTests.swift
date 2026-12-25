@@ -16,7 +16,7 @@ private let earlier = Fixtures.referenceDate.addingTimeInterval(-86_400)
 /// The sample's `longTitle` (Home, due today) with a deeper tree: `labelBoxes` (open) with
 /// "tape" below it; "done", completed a day earlier; "someday", parked in Someday;
 /// "series", a repeating subtask; "gone", a deleted subtask; and "elsewhere", whose parent
-/// is `longTitle` but which is in Work (an orphan, not in the tree).
+/// is `longTitle` but which is in Work: what is done to the tree never touches it.
 private func treeData() -> FixtureDataset {
     var data = Fixtures.sample(.english)
     func child(_ id: TaskID, parent: TaskID = parent, project: ProjectID? = home, position: Double) -> TaskItem {
@@ -186,7 +186,7 @@ struct SubtreeCascadeTests {
                 .map(\.taskID) == ["root"])
     }
 
-    @Test("With complete_subtasks \"keep\" only the parent is completed; its open subtasks stay in the list")
+    @Test("With complete_subtasks \"keep\" only the parent is completed, and only it shows its open subtasks")
     func keepOpenSubtasks() async throws {
         let repository = makeTreeRepository(keepsOpenSubtasks: true)
         let (lists, run) = makeLists(repository)
@@ -203,12 +203,12 @@ struct SubtreeCascadeTests {
                 "\(parent): now", "\(boxes): -", "tape: -", "done: earlier", "someday: -", "series: -",
                 "elsewhere: -",
             ])
-        // Still open: in the project's list without their parent (issue #408), and in
-        // the parent's checklist.
+        // Still open, but in no list until the parent is open again (issue #136): the parent's
+        // detail has them.
         #expect(
             await eventually {
                 let ids = Set(homeList.tasks.map(\.id))
-                return !ids.contains(parent) && ids.contains(boxes) && ids.contains("tape")
+                return ids.isDisjoint(with: [parent, boxes, "tape", "series"]) && !ids.isEmpty
             })
         let detail = lists.detailModel(parent)
         let detailRun = Task { await detail.run() }

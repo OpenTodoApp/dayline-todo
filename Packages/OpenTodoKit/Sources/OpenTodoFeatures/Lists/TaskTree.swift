@@ -50,8 +50,9 @@ public final class TaskTree {
     }
 
     /// Keep independently scheduled tasks in their own day/section. Include undated
-    /// descendants, even through multiple levels. A missing or completed parent never
-    /// hides a matching task. Walk collapsed branches too to suppress duplicate roots.
+    /// descendants, even through multiple levels. A missing parent never hides a matching
+    /// task; the open subtasks of a completed one are not in the lists to begin with
+    /// (issue #136). Walk collapsed branches too to suppress duplicate roots.
     /// `expandingAll` shows every open subtask, whichever branches the window has open,
     /// without opening them there: the Mac's File › Print (audit F-20).
     public func rows(

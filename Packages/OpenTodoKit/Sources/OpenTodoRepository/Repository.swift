@@ -28,11 +28,11 @@ struct CompletionSuperseded: Error {}
 /// - **Undo** applies the command's inverse. If the original has not been sent yet,
 ///   its pending operation is cancelled instead of sending both.
 ///
-/// **Open subtasks of a completed parent** (owner decision on issue #408): they
-/// stay in every list, count and search like any other open task, and in their parent's
-/// ``subtasks(of:)``. This diverges from upstream v1.15.0, whose web app hides such
-/// "kept" subtasks everywhere but under their parent (docs/server-contract.md, "Nesting
-/// and sections").
+/// **Open subtasks of a completed parent** (issue #136): as in OpenTodo only the detail of a
+/// completed task above them has them (``subtaskChecklist(of:)``), whatever project they are in.
+/// They are in no list, count or search, and their reminders wait, until no task above them is
+/// completed. ``keepsOpenSubtasks()`` does not matter here: it
+/// only decides what completing a parent does (docs/server-contract.md, "Nesting and sections").
 ///
 /// Implementations: `FixtureRepository` (prototype, previews, tests) and
 /// `LiveRepository` (WP-23).
@@ -168,10 +168,13 @@ public protocol Repository: Sendable {
     /// The direct subtasks of a task (`parent_id`, server-contract.md "Trees"), open and
     /// completed, never deleted, in list order `(position, id)` (issue #125). Unlike the
     /// lists, it also holds subtasks that are completed, parked in Someday or deferred.
-    /// Only children in the parent's project count: one in another project is an orphan,
-    /// shown at top level. Empty for an unknown or deleted task; a task is never its own
-    /// subtask. Walk it again for deeper levels (see ``subtree(of:)``).
+    /// Only children in the parent's project count. Empty for an unknown or deleted task; a
+    /// task is never its own subtask. Walk it again for deeper levels (see ``subtree(of:)``):
+    /// that is what completing, moving or deleting the parent takes along.
     func subtasks(of taskID: TaskID) -> AsyncStream<[TaskItem]>
+    /// What the task's detail lists under Subtasks (``SubtaskChecklist``): the same, or of a
+    /// completed task everything below it, in other projects too (issue #136). Only to show it.
+    func subtaskChecklist(of taskID: TaskID) -> AsyncStream<[SubtaskChecklist.Row]>
     /// One task, open or completed, as stored now: what the task detail shows (issue
     /// #136). `nil` while the task is unknown, deleted or in a deleted project. Unlike the
     /// lists, it finds every task however it is planned: parked in Someday without a
@@ -685,6 +688,9 @@ extension Repository {
     public func todayRows() -> AsyncStream<TodayBuckets> { today() }
     public func upcomingRows() -> AsyncStream<[UpcomingDay]> { upcoming() }
     public func subtaskRows() -> AsyncStream<[TaskItem]> { AsyncStream { $0.finish() } }
+    public func subtaskChecklist(of taskID: TaskID) -> AsyncStream<[SubtaskChecklist.Row]> {
+        subtasks(of: taskID).mapDistinct { $0.map { SubtaskChecklist.Row(task: $0) } }
+    }
     public func inboxRows() -> AsyncStream<[TaskItem]> { inbox() }
     public func plannedRows() -> AsyncStream<[TaskItem]> { planned() }
     public func assignedRows() -> AsyncStream<[TaskItem]> { assignedToMe() }

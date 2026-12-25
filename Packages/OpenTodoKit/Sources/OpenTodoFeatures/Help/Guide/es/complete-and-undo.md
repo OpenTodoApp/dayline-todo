@@ -22,7 +22,7 @@ Si una tarea no puede volver a su sitio anterior, Dayline puede ofrecer **Restau
 
 ## Tareas con subtareas
 
-Al completar una tarea también se completan sus subtareas abiertas. Puedes cambiarlo para toda tu cuenta en **Ajustes** › **Hoy y Próximo** con **Completar subtareas con la tarea principal**. Cuando terminas la última subtarea, Dayline pregunta si también quieres completar la tarea.
+Al completar una tarea también se completan sus subtareas abiertas. Puedes cambiarlo para toda tu cuenta en **Ajustes** › **Hoy y Próximo** con **Completar subtareas con la tarea principal**. Las subtareas que quedan abiertas en una tarea completada solo se muestran en ella, y sus recordatorios esperan hasta que la reabras. Cuando terminas la última subtarea, Dayline pregunta si también quieres completar la tarea.
 
 > [!NOTE]
 > Al eliminar una tarea también se eliminan sus subtareas, sin preguntar antes. Deshacer o la Papelera las recuperan todas.

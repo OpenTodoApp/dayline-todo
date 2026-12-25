@@ -19,8 +19,8 @@ import OpenTodoSync
 ///   value wins (``SyncState/rejected(reason:)``).
 ///
 /// Deletes are kept as tombstones, as on the server, and hidden from every query. An
-/// open subtask of a completed parent stays in the lists, counts and search, as in the
-/// live repository (issue #408); ``setKeepsOpenSubtasks(_:)`` sets the account setting.
+/// open subtask of a completed parent is only in that parent's subtasks, as in the live
+/// repository (issue #136); ``setKeepsOpenSubtasks(_:)`` sets the account setting.
 /// It has no server. Today, Upcoming and the counts are recomputed on every change, not
 /// at midnight; ``simulateDayChange()`` stands in for the day start.
 public actor FixtureRepository: Repository {
@@ -67,6 +67,7 @@ public actor FixtureRepository: Repository {
         case comments(TaskID, AsyncStream<[TaskComment]>.Continuation)
         case subtaskRows(AsyncStream<[TaskItem]>.Continuation)
         case subtasks(TaskID, AsyncStream<[TaskItem]>.Continuation)
+        case subtaskChecklist(TaskID, AsyncStream<[SubtaskChecklist.Row]>.Continuation)
         case search(String, AsyncStream<[TaskItem]>.Continuation)
         case status(AsyncStream<RepositoryStatus>.Continuation)
         case completedToday(AsyncStream<[TaskItem]>.Continuation)
@@ -1172,7 +1173,7 @@ public actor FixtureRepository: Repository {
     public func reminderSnapshot() -> ReminderSnapshot {
         reminderCache.snapshot {
             ReminderSnapshot.collect(
-                reminderRows.values, task: { tasks[$0] },
+                reminderRows.values, task: { id in tasks[id].flatMap { isListed($0) ? $0 : nil } },
                 project: { id in projectList.first { $0.id == id } },
                 place: { id in placeList.first { $0.id == id && !$0.isDeleted } })
         }
@@ -1188,6 +1189,10 @@ public actor FixtureRepository: Repository {
 
     public nonisolated func subtasks(of taskID: TaskID) -> AsyncStream<[TaskItem]> {
         observe { .subtasks(taskID, $0) }
+    }
+
+    public nonisolated func subtaskChecklist(of taskID: TaskID) -> AsyncStream<[SubtaskChecklist.Row]> {
+        observe { .subtaskChecklist(taskID, $0) }
     }
 
     public nonisolated func comments(of taskID: TaskID) -> AsyncStream<[TaskComment]> {
@@ -1427,6 +1432,15 @@ public actor FixtureRepository: Repository {
         }.sortedForList()
     }
 
+    /// ``Repository/subtaskChecklist(of:)``
+    public func subtaskChecklistSnapshot(of taskID: TaskID) -> [SubtaskChecklist.Row] {
+        guard let task = visible(taskID) else { return [] }
+        guard task.isCompleted || !isListed(task) else {
+            return subtasksSnapshot(of: taskID).map { SubtaskChecklist.Row(task: $0) }
+        }
+        return SubtaskChecklist.rows(below: taskID, among: tasks.values.filter { visible($0.id) != nil })
+    }
+
     public func searchSnapshot(_ text: String) -> [TaskItem] {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return [] }
@@ -1509,13 +1523,24 @@ public actor FixtureRepository: Repository {
         dayListTasks.filter { !$0.isDeleted && !$0.isCompleted }
     }
 
-    /// Every stored task except the tasks of a project in the trash: what the lists,
-    /// counts and search start from. Tombstones stay in; each query drops them.
+    /// Every stored task except the tasks of a project in the trash and the open subtasks that
+    /// only their completed parent shows: what the lists, counts and search start from.
+    /// Tombstones stay in; each query drops them.
     private var listedTasks: [TaskItem] {
-        guard !deletedProjects.isEmpty else { return Array(tasks.values) }
-        return tasks.values.filter { task in
-            task.projectID.map { deletedProjects[$0] == nil } ?? true
+        tasks.values.filter { task in
+            isListed(task) && task.projectID.map { deletedProjects[$0] == nil } ?? true
         }
+    }
+
+    /// ``KeptSubtasks``
+    private func isListed(_ task: TaskItem) -> Bool {
+        !KeptSubtasks.contains(task) { visible($0) }
+    }
+
+    /// The task unless it is deleted or in a deleted project.
+    private func visible(_ id: TaskID) -> TaskItem? {
+        guard let task = tasks[id], !task.isDeleted else { return nil }
+        return task.projectID.map { deletedProjects[$0] == nil } ?? true ? task : nil
     }
 
     private func simulateLatency() async throws {
@@ -1726,6 +1751,7 @@ public actor FixtureRepository: Repository {
             }
             result = c.yield(children.sortedForList()).isLive
         case let .subtasks(id, c): result = c.yield(subtasksSnapshot(of: id)).isLive
+        case let .subtaskChecklist(id, c): result = c.yield(subtaskChecklistSnapshot(of: id)).isLive
         case let .search(text, c): result = c.yield(searchSnapshot(text)).isLive
         case let .status(c): result = c.yield(statusSnapshot()).isLive
         case let .completedToday(c): result = c.yield(completedTodaySnapshot()).isLive

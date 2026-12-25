@@ -164,7 +164,34 @@ struct CloseTaskDetailAction: Equatable {
     }
 }
 
+/// What opens another task from a task detail: the shell, on top of the detail or in its inspector
+/// (``ShellCommands``), and a task's own window, in another one (``TaskWindowCommands``).
+@MainActor
+protocol TaskDetailOpener: AnyObject, Sendable {
+    func openTaskDetail(_ task: TaskID)
+}
+
+/// Opens another task from a task detail. Compared by its opener, as ``CloseTaskDetailAction``.
+struct OpenTaskDetailAction: Equatable {
+    private let opener: any TaskDetailOpener
+
+    init(_ opener: any TaskDetailOpener) {
+        self.opener = opener
+    }
+
+    @MainActor
+    func callAsFunction(_ task: TaskID) {
+        opener.openTaskDetail(task)
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.opener === rhs.opener
+    }
+}
+
 extension EnvironmentValues {
+    /// Opens another task from a task detail; `nil` outside a window's shell (a preview).
+    @Entry var openTaskDetail: OpenTaskDetailAction?
     /// Closes the task detail in the inspector and in a window of its own; `nil` on a
     /// navigation stack.
     @Entry var closeTaskDetail: CloseTaskDetailAction?

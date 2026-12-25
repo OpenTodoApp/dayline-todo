@@ -43,8 +43,8 @@ struct SyncAccessPathTests {
             }
         }
         let store = try SQLiteLocalStore(writer: queue, faultInjector: nil)
-        // The open subtask of a completed parent is listed like any open task (issue #408).
-        #expect(try await Set(store.labelTasksSnapshot("rare").map(\.id)) == ["match", "kept"])
+        // The open subtask of a completed parent is under that parent only (issue #136).
+        #expect(try await store.labelTasksSnapshot("rare").map(\.id) == ["match"])
         #expect(try await store.labelTasksSnapshot("other").isEmpty)
         let before = try await store.write { try $0.tasks(carryingLabel: "rare") }
         #expect(Set(before.map(\.id)) == ["match", "kept", "done"])
@@ -66,7 +66,7 @@ struct SyncAccessPathTests {
         var edited = try #require(try await store.task("match"))
         edited.labelIDs = ["other"]
         try await store.write { [edited] in try $0.upsertTask(edited) }
-        #expect(try await store.labelTasksSnapshot("rare").map(\.id) == ["kept"])
+        #expect(try await store.labelTasksSnapshot("rare").isEmpty)
         try await store.applyServerChanges(ServerChanges(purged: [.task("match")], cursor: 1))
         #expect(try await store.write { try $0.tasks(carryingLabel: "other").isEmpty })
         let purgedMemberships = try await queue.read { db in

@@ -594,6 +594,10 @@ public actor LiveRepository: Repository {
         store.observeSubtasks(of: taskID)
     }
 
+    public nonisolated func subtaskChecklist(of taskID: TaskID) -> AsyncStream<[SubtaskChecklist.Row]> {
+        store.observeSubtaskChecklist(of: taskID)
+    }
+
     public nonisolated func comments(of taskID: TaskID) -> AsyncStream<[TaskComment]> {
         store.observeComments(of: taskID)
     }

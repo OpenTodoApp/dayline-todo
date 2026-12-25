@@ -20,7 +20,8 @@ import OpenTodoRepository
 /// can be reopened. Moving the task to another project moves its whole subtree along
 /// (``moveToProject(_:)``); completing it completes its open subtasks too, unless the
 /// account keeps them (``toggleCompletion()``). ``commitSubtask()`` adds a subtask from
-/// the checklist's "Add subtask" field.
+/// the checklist's "Add subtask" field. The screen lists ``checklist``: under a completed task that
+/// is everything below it, because no list shows its open subtasks (issue #136).
 ///
 /// **Rows** below the subtasks (WP-37, issue #66) are ``rows(calendar:)``. For them the
 /// model also follows the sections of the task's project, the labels, the saved
@@ -59,6 +60,9 @@ public final class TaskDetailModel {
     public var subtaskDraft = ""
     /// The direct subtasks, open and completed, in list order `(position, id)`.
     public private(set) var subtasks: [TaskItem] = []
+    /// What the screen lists under Subtasks (``Repository/subtaskChecklist(of:)``): ``subtasks``, or
+    /// below a completed task the whole tree, also in other projects.
+    public private(set) var checklist: [SubtaskChecklist.Row] = []
     /// The sections of the task's project (not deleted, in list order); empty without a
     /// project.
     public private(set) var sections: [ProjectSection] = []
@@ -237,6 +241,10 @@ public final class TaskDetailModel {
         guard let task, let team else { return false }
         return team.isReadOnly(task)
     }
+
+    /// Whether the user may complete or reopen `subtask`, a row of ``checklist``: its own project
+    /// decides, which can be another one than the task's.
+    public func canChange(_ subtask: TaskItem) -> Bool { team?.isReadOnly(subtask) != true }
 
     /// `true` when the task's project is archived (issue #418): read-only, with a note
     /// that says so.
@@ -857,11 +865,15 @@ public final class TaskDetailModel {
     /// checklist, struck through, so it can be reopened. Completing it also completes its
     /// own open subtasks, like any completion. A repeating subtask is completed only on the
     /// occurrence `subtask`, its row on the tap, showed (C-3).
+    ///
+    /// Only the tasks that completing `subtask` in a list would complete go with it: those below it
+    /// in its project. Others in ``checklist`` stay as they are.
     public func toggleSubtask(_ subtask: TaskItem) async {
         await serially { [self] in
-            guard subtask.parentID == taskID else { return }
-            let current = subtasks.first { $0.id == subtask.id } ?? subtask
-            guard current.standsOnOccurrence(of: subtask) else { return }
+            let listed = checklist.first { $0.id == subtask.id }?.task
+            guard subtask.parentID == taskID || listed != nil else { return }
+            let current = subtasks.first { $0.id == subtask.id } ?? listed ?? subtask
+            guard canChange(current), current.standsOnOccurrence(of: subtask) else { return }
             if current.isCompleted {
                 guard let reopen = Command.uncomplete(current) else { return }
                 await undo.perform(reopen, action: .reopened(title: current.title), on: changedTask)
@@ -1345,6 +1357,7 @@ public final class TaskDetailModel {
         subtaskBeingAdded = nil
         deferredSubtasks = []
         subtasks = []
+        checklist = []
         reminders = []
         origin = .absent
         inheritedProjectIDs = []
@@ -1423,6 +1436,10 @@ public final class TaskDetailModel {
                 }
                 group.addTask {
                     await self.observeSubtasks(id)
+                    return false
+                }
+                group.addTask {
+                    await self.observeChecklist(id)
                     return false
                 }
                 group.addTask {
@@ -1550,6 +1567,13 @@ public final class TaskDetailModel {
             self.subtasks = subtasks
             // A subtask whose write failed may have been added by Retry.
             editDrafts?.refresh(self)
+        }
+    }
+
+    private func observeChecklist(_ id: TaskID) async {
+        for await rows in repository.subtaskChecklist(of: id) where rows != checklist {
+            guard !Task.isCancelled, taskID == id else { return }
+            checklist = rows
         }
     }
 

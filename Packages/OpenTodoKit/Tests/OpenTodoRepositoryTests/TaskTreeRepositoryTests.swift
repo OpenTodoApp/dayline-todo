@@ -10,7 +10,7 @@ private let parent = Fixtures.SampleTask.longTitle.id(.english)
 private let boxes = Fixtures.SampleTask.labelBoxes.id(.english)
 
 /// The single-task read, the `complete_subtasks` setting (issue #136) and the open subtasks
-/// of a completed parent, which stay in the lists (issue #408), in
+/// of a completed parent, which only that parent shows whatever the setting (issue #136), in
 /// both repositories.
 @Suite("Repository: single task, complete_subtasks and open subtasks of a completed parent")
 struct TaskTreeRepositoryTests {
@@ -50,20 +50,20 @@ struct TaskTreeRepositoryTests {
         #expect(await firstValue(from: stream) { $0 == false } != nil)
     }
 
-    @Test("FixtureRepository: an open subtask of a completed parent stays in the project list, counts and search")
-    func fixtureOpenSubtaskOfCompletedParent() async throws {
-        let repository = fixture()
+    @Test(
+        "FixtureRepository: an open subtask of a completed parent is under that parent only, whatever the setting",
+        arguments: [false, true])
+    func fixtureOpenSubtaskOfCompletedParent(keeps: Bool) async throws {
+        let repository = fixture(keepsOpenSubtasks: keeps)
         let countsBefore = await repository.openTaskCountsSnapshot()
         let longTitle = try #require(await repository.task(parent))
         // Only the parent: as an older client or the REST API would.
         try await repository.perform(.complete(longTitle, at: now))
 
-        #expect(await repository.projectSnapshot(home).map(\.id).contains(boxes))
-        #expect(await repository.groupedProjectSnapshot(home).flatMap(\.tasks).map(\.id).contains(boxes))
-        #expect(await repository.searchSnapshot("Label the boxes").map(\.id) == [boxes])
-        #expect(
-            await repository.openTaskCountsSnapshot().projects[home] == (countsBefore.projects[home] ?? 0) - 1,
-            "Only the parent left the count")
+        #expect(await repository.projectSnapshot(home).map(\.id).contains(boxes) == false)
+        #expect(await repository.groupedProjectSnapshot(home).flatMap(\.tasks).map(\.id).contains(boxes) == false)
+        #expect(await repository.searchSnapshot("Label the boxes").isEmpty)
+        #expect(await repository.openTaskCountsSnapshot().projects[home] == (countsBefore.projects[home] ?? 0) - 2)
         #expect(await repository.subtasksSnapshot(of: parent).map(\.id) == [boxes])
         #expect(await repository.taskSnapshot(boxes) != nil, "It still opens")
 
@@ -71,6 +71,7 @@ struct TaskTreeRepositoryTests {
         try await repository.perform(try #require(Command.uncomplete(completed)))
         #expect(await repository.projectSnapshot(home).map(\.id).contains(boxes))
         #expect(await repository.searchSnapshot("Label the boxes").map(\.id) == [boxes])
+        #expect(await repository.openTaskCountsSnapshot() == countsBefore)
     }
 
     @Test("FixtureRepository: a subtask parked in Someday without a project opens with task(_:)")
@@ -125,19 +126,20 @@ struct TaskTreeRepositoryTests {
         try await expectParkedSubtaskOpens(in: h.repository)
     }
 
-    @Test("LiveRepository: an open subtask of a completed parent stays in the list and in the parent's subtasks",
-          arguments: StoreKind.allCases)
-    func liveOpenSubtaskOfCompletedParent(kind: StoreKind) async throws {
+    @Test("LiveRepository: an open subtask of a completed parent leaves the list and stays in the parent's subtasks",
+          arguments: StoreKind.allCases, [false, true])
+    func liveOpenSubtaskOfCompletedParent(kind: StoreKind, keeps: Bool) async throws {
         let data = Fixtures.sample(.english)
         let h = try await Harness(kind, tasks: data.tasks, projects: data.projects, labels: data.labels)
+        if keeps { try await h.repository.setKeepsOpenSubtasks(true) }
         let project = h.repository.project(home)
         #expect(await firstValue(from: project) { $0.map(\.id).contains(boxes) } != nil)
 
         let longTitle = try #require(try await h.task(parent))
         try await h.repository.perform(.complete(longTitle, at: now))
         #expect(
-            await firstValue(from: project) { !$0.map(\.id).contains(parent) && $0.map(\.id).contains(boxes) } != nil,
-            "The parent left the list; its open subtask stays (issue #408)")
+            await firstValue(from: project) { !$0.contains { $0.id == parent || $0.id == boxes } } != nil,
+            "Both left the list, whatever the setting")
         #expect(await firstValue(from: h.repository.subtasks(of: parent))?.map(\.id) == [boxes])
         #expect(await firstValue(from: h.repository.task(boxes)) { $0?.id == boxes } != nil)
     }

@@ -167,7 +167,7 @@ struct LiveListObservationTests {
             TaskItem(id: "sealed", title: "enc:v1:c2VhbGVk", createdAt: now),
             TaskItem(id: "project-task", title: "Project task", start: .someday, projectID: "project", createdAt: now),
             TaskItem(id: "parent", title: "Completed parent", completedAt: now, projectID: "project", createdAt: now),
-            // Open under a completed parent: listed, so indexed (issue #408).
+            // Open under a completed parent: in no list, so not indexed until that is open again (issue #136).
             TaskItem(id: "kept", title: "Kept", projectID: "project", parentID: "parent", createdAt: now),
             TaskItem(id: "unknown", title: "Unknown project", projectID: "unknown", createdAt: now),
             TaskItem(
@@ -182,7 +182,7 @@ struct LiveListObservationTests {
         // The rollover below reaches only who subscribed to the day changes before it.
         #expect(await changes.waitForActiveSubscribers(1))
         let initial = try #require(snapshots.all.first)
-        #expect(initial.map(\.id) == ["dated-orphan", "inbox", "kept", "project-task"])
+        #expect(initial.map(\.id) == ["dated-orphan", "inbox", "project-task"])
         #expect(initial.first { $0.id == "inbox" }?.title == "Inbox")
         #expect(initial.first { $0.id == "project-task" }?.projectName == nil)
 
@@ -192,6 +192,14 @@ struct LiveListObservationTests {
         try await h.store.write { try $0.upsertTask(noteEdit) }
         try await Task.sleep(for: .milliseconds(100))
         #expect(snapshots.all == [initial])
+        var reopened = tasks[5]
+        reopened.completedAt = nil
+        let parent = reopened
+        try await h.store.write { try $0.upsertTask(parent) }
+        #expect(
+            await waitFor {
+                snapshots.all.last?.map(\.id) == ["dated-orphan", "inbox", "kept", "parent", "project-task"]
+            })
 
         h.clock.advance(by: 86_400)
         changes.fire()

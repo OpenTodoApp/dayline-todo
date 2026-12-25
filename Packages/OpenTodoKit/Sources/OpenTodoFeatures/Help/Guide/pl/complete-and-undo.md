@@ -22,7 +22,7 @@ Jeśli zadanie nie może wrócić na dawne miejsce, Dayline może zaproponować 
 
 ## Zadania z podzadaniami
 
-Ukończenie zadania kończy też jego otwarte podzadania. Możesz to zmienić dla całego konta w sekcji **Ustawienia** › **Dzisiaj i Nadchodzące** opcją **Ukończ podzadania z zadaniem nadrzędnym**. Gdy zakończysz ostatnie podzadanie, Dayline zapyta, czy ukończyć również samo zadanie.
+Ukończenie zadania kończy też jego otwarte podzadania. Możesz to zmienić dla całego konta w sekcji **Ustawienia** › **Dzisiaj i Nadchodzące** opcją **Ukończ podzadania z zadaniem nadrzędnym**. Podzadania, które pozostały otwarte w ukończonym zadaniu, widać tylko w nim, a ich przypomnienia czekają, aż ponownie otworzysz to zadanie. Gdy zakończysz ostatnie podzadanie, Dayline zapyta, czy ukończyć również samo zadanie.
 
 > [!NOTE]
 > Usunięcie zadania usuwa też jego podzadania, bez wcześniejszego pytania. Cofnięcie lub kosz przywracają je wszystkie.

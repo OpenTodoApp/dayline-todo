@@ -22,7 +22,7 @@ Kann eine Aufgabe nicht an ihren alten Platz zurück, bietet Dayline unter Umst�
 
 ## Aufgaben mit Unteraufgaben
 
-Erledigst du eine Aufgabe, werden auch ihre offenen Unteraufgaben erledigt. Für dein ganzes Konto änderst du das unter **Einstellungen** › **Heute & Demnächst** mit **Mit Unteraufgaben erledigen**. Nach der letzten Unteraufgabe fragt Dayline, ob auch die Aufgabe selbst erledigt ist.
+Erledigst du eine Aufgabe, werden auch ihre offenen Unteraufgaben erledigt. Für dein ganzes Konto änderst du das unter **Einstellungen** › **Heute & Demnächst** mit **Mit Unteraufgaben erledigen**. Bleiben in einer erledigten Aufgabe Unteraufgaben offen, siehst du sie nur noch dort, und ihre Erinnerungen ruhen, bis du die Aufgabe wieder öffnest. Nach der letzten Unteraufgabe fragt Dayline, ob auch die Aufgabe selbst erledigt ist.
 
 > [!NOTE]
 > Mit einer Aufgabe werden auch ihre Unteraufgaben gelöscht, ohne Rückfrage. Über Widerrufen oder den Papierkorb bekommst du alle zurück.

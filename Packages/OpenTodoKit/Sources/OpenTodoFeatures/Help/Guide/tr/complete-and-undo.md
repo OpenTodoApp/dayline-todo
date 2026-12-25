@@ -22,7 +22,7 @@ Bir görev eski yerine dönemiyorsa Dayline **Bir kopyayı Gelen Kutusu’na ger
 
 ## Alt görevleri olan görevler
 
-Bir görevi tamamlamak açık alt görevlerini de tamamlar. Bunu tüm hesabınız için **Ayarlar** › **Bugün ve Yaklaşan** altında **Alt görevleri üst görevle tamamla** ile değiştirebilirsiniz. Son alt görevi bitirdiğinizde Dayline görevin kendisini de tamamlayıp tamamlamayacağını sorar.
+Bir görevi tamamlamak açık alt görevlerini de tamamlar. Bunu tüm hesabınız için **Ayarlar** › **Bugün ve Yaklaşan** altında **Alt görevleri üst görevle tamamla** ile değiştirebilirsiniz. Tamamlanan bir görevde açık kalan alt görevler yalnızca orada görünür; hatırlatıcıları da siz görevi yeniden açana kadar bekler. Son alt görevi bitirdiğinizde Dayline görevin kendisini de tamamlayıp tamamlamayacağını sorar.
 
 > [!NOTE]
 > Bir görevi silmek, önceden sormadan alt görevlerini de siler. Geri Al ya da Çöp Kutusu hepsini geri getirir.
