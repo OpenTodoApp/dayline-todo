@@ -136,7 +136,7 @@ struct LiveRevokedOpenFormTests {
     }
 
     /// The app's parser, with the server's answers passing ``hold`` before they are heard.
-    private struct HeldAnswers: QuickAddStagedParsing {
+    struct HeldAnswers: QuickAddStagedParsing {
         let base: LocalFirstQuickAddParser
         let hold: Hold
 

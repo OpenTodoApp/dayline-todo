@@ -9,7 +9,8 @@ import Testing
 /// Issue #81: Quick Add shows the projects in its menu and while `#` is typed, and only then a server
 /// restore puts another owner's under the same ID, with the same values. What the user picks there still
 /// means the earlier one, also once the form has heard of the restore: the private text stays in the form
-/// until the user chooses again. ``LiveRestoreOpenFormTests`` has the choices made before the restore.
+/// until the user chooses again. ``LiveRestoreOpenFormTests`` has the choices made before the restore,
+/// ``LiveRestoreTypedProjectTests`` a project typed by hand.
 /// Synthetic data only.
 @Suite("A project that Quick Add showed before a server restore", .timeLimit(.minutes(5)))
 @MainActor
@@ -20,25 +21,30 @@ struct LiveRestoreShownQuickAddTests {
     typealias Written = LiveRestoreOpenDetailTests.Written
     typealias Start = LiveRestoreShownTargetTests.Start
 
-    private static let title = "Call the notary"
+    static let title = "Call the notary"
 
     // MARK: - What the form shows
 
-    /// Quick Add of `window`, as the app makes it. A line is read by `parseNow()` or a save.
-    private func quickAdd(_ window: Window) -> QuickAddModel {
+    /// Quick Add of `window`, as the app makes it. A line is read by `parseNow()` or a save, unless
+    /// `parseDelay` is shorter.
+    func quickAdd(
+        _ window: Window, draft: QuickAddDraft? = nil, parsing: (any QuickAddParsing)? = nil,
+        parseDelay: Duration = .seconds(3_600)
+    ) -> QuickAddModel {
         let repository = window.lists.repository
+        let local = LocalQuickAddParser(
+            repository: repository, calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
         let add = QuickAddModel(
-            repository: repository, projects: window.lists.projects, store: InMemoryQuickAddDraftStore(),
-            parsing: LocalQuickAddParser(
-                repository: repository, calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate }),
-            parseDelay: .seconds(3_600), calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
+            repository: repository, projects: window.lists.projects, store: InMemoryQuickAddDraftStore(draft: draft),
+            parsing: parsing ?? local, parseDelay: parseDelay, serverInterval: .zero,
+            calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
         add.team = window.lists.team
         add.present(in: .inbox)
         return add
     }
 
     /// The form has heard of every restore.
-    private func hears(_ add: QuickAddModel, _ h: Harness) async throws {
+    func hears(_ add: QuickAddModel, _ h: Harness) async throws {
         let mark = try await h.repository.restoreMark()
         try #require(await Account.eventually { add.restoreMark == mark })
     }
@@ -81,7 +87,7 @@ struct LiveRestoreShownQuickAddTests {
 
     /// However often Add is pressed, nothing changed since `before`, the server gets nothing, and the form
     /// keeps the text and says that the project is unavailable.
-    private func expectKept(
+    func expectKept(
         _ h: Harness, since before: Written, _ add: QuickAddModel, titled title: String = Self.title,
         _ note: Comment? = nil, sourceLocation: SourceLocation = #_sourceLocation
     ) async throws {
@@ -99,18 +105,18 @@ struct LiveRestoreShownQuickAddTests {
     }
 
     /// The text is one task in `project`, here and on the server.
-    private func expectSaved(
-        _ h: Harness, _ add: QuickAddModel, into project: ProjectID? = "reno", _ note: Comment? = nil,
-        sourceLocation: SourceLocation = #_sourceLocation
+    func expectSaved(
+        _ h: Harness, _ add: QuickAddModel, into project: ProjectID? = "reno", titled title: String = Self.title,
+        _ note: Comment? = nil, sourceLocation: SourceLocation = #_sourceLocation
     ) async throws {
         #expect(await add.save(), note, sourceLocation: sourceLocation)
         try await Account.settle(h)
         let id = try #require(add.lastSaved?.task.id, note, sourceLocation: sourceLocation)
         let task = try #require(try await h.task(id), note, sourceLocation: sourceLocation)
-        #expect(task.title == Self.title, note, sourceLocation: sourceLocation)
+        #expect(task.title == title, note, sourceLocation: sourceLocation)
         #expect(task.projectID == project, note, sourceLocation: sourceLocation)
         let there = h.server.taskIDs.compactMap { h.server.entity("task", $0) }
-            .filter { $0["title"] == .string(Self.title) }
+            .filter { $0["title"] == .string(title) }
         #expect(there.count == 1, note, sourceLocation: sourceLocation)
         #expect(
             there.first?["project_id"] ?? .null == project.map { .string($0.rawValue) } ?? .null, note,

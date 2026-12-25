@@ -56,7 +56,8 @@ import OpenTodoRepository
 ///   (``QuickAddDraft/projectMark``), also over a relaunch. Such a project counts as unavailable:
 ///   nothing is saved until the user chooses again, and that other project can be the choice. A
 ///   project picked from a menu or a suggestion is the one shown there (``shownProject``,
-///   ``accept(_:of:)``), however long it was open.
+///   ``accept(_:of:)``), however long it was open. A `#project` typed by hand is the one of the time
+///   its word was typed, however long the user types on before the line is read (``QuickAddTyping``).
 /// - **A project that is gone (issue #81):** once this device knows that the access to the chosen
 ///   project ended, or that it was deleted, nothing is saved into it, and the text doesn't go to the
 ///   Inbox instead. Only a project the server's reading named and this device never had since
@@ -269,9 +270,9 @@ public final class QuickAddModel {
     /// What a server restore keeps aside, as last heard; of an unknown time until then (issue #81).
     private(set) var restoreMark = RestoreMark()
     @ObservationIgnored private var restoreFollower: Task<Void, Never>?
-    /// ``restoreMark`` when the line was last typed in, for a project its words name: they are
-    /// read later. `nil` for a line from the store.
-    @ObservationIgnored private var lineMark: RestoreMark?
+    /// ``restoreMark`` when the characters of the line were typed, for a project they name: they are
+    /// read later.
+    @ObservationIgnored private var typing = QuickAddTyping()
     /// The project only the server's last reading of the line names: this device didn't list it
     /// when the server was asked, nor since. Any other project that is missing here is gone
     /// (issue #81).
@@ -373,6 +374,7 @@ public final class QuickAddModel {
         // Another window's draft stays that window's (audit E-8).
         let stored = store.load().flatMap { windows.isHeld($0) ? nil : $0 }
         draft = stored ?? .new(for: .inbox, today: CalendarDay(now(), in: calendar))
+        typing = QuickAddTyping(stored: draft.title)
         windows.join(self, storing: stored != nil)
         bindDraft(in: nil)
         followWorkspaces()
@@ -400,7 +402,7 @@ public final class QuickAddModel {
                 draft.tokens = QuickAddLine.relocate(draft.tokens, in: newValue)
                 draft.keptAsText.removeAll { !newValue.contains($0.text) }
             }
-            lineMark = restoreMark
+            typing.change(to: newValue, at: restoreMark)
             hints.removeAll { !newValue.contains($0.text) }
             // Words deleted and typed again are new ones: they are read, also after an ×.
             let words = QuickAddLine.words(newValue)
@@ -834,7 +836,7 @@ public final class QuickAddModel {
         draft = stored
         windows.stored(self)
         beginning = nil
-        lineMark = nil
+        typing = QuickAddTyping(stored: stored.title)
         bindStoredDraft(in: workspaceScope)
         settleStoredDraft()
     }
@@ -949,7 +951,9 @@ public final class QuickAddModel {
     /// - Returns: Where the insertion point goes.
     public func accept(_ item: QuickAddCompletion.Item, of completion: QuickAddCompletion) -> Int {
         let result = completion.accepting(item, in: title)
+        let start = min(completion.range.lowerBound, title.count)
         title = result.line
+        if let project = item.project { typing.pick(start..<start + 1 + item.text.count, shownAt: project.listedAt) }
         // Of several projects in a line the last one counts, as when it is read.
         let isLast = !tokens.contains { $0.option == .project && $0.range.lowerBound > completion.range.lowerBound }
         if let project = item.project, isLast {
@@ -1508,7 +1512,7 @@ public final class QuickAddModel {
         let lost = keepingLostProject ? lostProject(in: line, found: writable, gone: gone) : nil
         if let lost { found = writable + [lost] }
         keptProject = lost == nil ? nil : draft.projectID
-        let lineMark = lineMark
+        let (typing, restoreMark) = (typing, restoreMark)
         edit { draft in
             let (project, mark) = (draft.projectID, draft.projectMark)
             let tokens = found.compactMap { QuickAddToken(value: $0.value, range: $0.range, in: line) }
@@ -1554,12 +1558,21 @@ public final class QuickAddModel {
                 }
                 draft.optionsFromWords.insert(token.option)
             }
-            if draft.optionsFromWords.contains(.project) {
-                // Read again, the words still mean the project they named first.
-                draft.projectMark = draft.projectID == project ? mark : lineMark
+            if let words = placed.last(where: { $0.option == .project }), let named = draft.projectID {
+                func isReplaced(since mark: RestoreMark?) -> Bool {
+                    restoreMark.keepsAside(named, chosenAt: mark ?? RestoreMark())
+                }
+                let typed = typing.mark(of: words.range, isNew: named != project, isReplaced: isReplaced)
+                // Read again, the words still mean the project they named first, until the whole word is typed
+                // again after the restore.
+                let isKept =
+                    typed == nil || isReplaced(since: typed)
+                    || draft.tokens.contains { $0.value == words.value }
+                draft.projectMark = named == project && isKept ? mark : typed
             }
             draft.tokens = placed
         }
+        self.typing.wasRead()
     }
 
     // MARK: - Saving
@@ -1904,6 +1917,8 @@ public final class QuickAddModel {
         // What was typed on belongs where the saved task was typed.
         let (workspace, section) = typed.isEmpty ? (nil, nil) : (draft.workspace, draft.initialSection)
         let mark = draft.initialProjectMark
+        // What was typed on keeps its time. Without any, the next line has nothing of the saved one.
+        typing.change(to: typed, at: restoreMark)
         draft = .new(for: draft.context, today: today)
         (draft.projectMark, draft.initialProjectMark) = (mark, mark)
         draft.workspace = workspace
