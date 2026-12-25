@@ -94,16 +94,36 @@ struct QuickAddUnansweredProjectTests {
 
     /// Stands for the time that a save waits for the server: it ends when the test says so.
     private final class Limit: Sendable {
-        private let waits = Mutex<[Duration]>([])
-        private let ends = AsyncStream<Void>.makeStream()
+        private struct State {
+            var asked: [Duration] = []
+            /// The save that waits, or the last one that did.
+            var waiting: AsyncStream<Void>.Continuation?
+            /// How many saves will not wait, because their time was over before.
+            var ended = 0
+        }
+        private let state = Mutex(State())
 
         /// How long each save would have waited at most.
-        var asked: [Duration] { waits.withLock { $0 } }
+        var asked: [Duration] { state.withLock { $0.asked } }
         /// The time of one save is over, or will be as soon as it waits.
-        func end() { ends.continuation.yield() }
+        func end() {
+            state.withLock { state in
+                if case .enqueued? = state.waiting?.yield() { state.waiting = nil } else { state.ended += 1 }
+            }
+        }
         func sleep(for duration: Duration) async throws {
-            waits.withLock { $0.append(duration) }
-            for await _ in ends.stream { return }
+            // A stream for each save: one that got its answer cancels its wait, which ends the stream for good.
+            let (ends, waiting) = AsyncStream<Void>.makeStream()
+            state.withLock { state in
+                state.asked.append(duration)
+                if state.ended > 0 {
+                    state.ended -= 1
+                    waiting.yield()
+                } else {
+                    state.waiting = waiting
+                }
+            }
+            for await _ in ends { return }
             throw CancellationError()
         }
     }
@@ -120,6 +140,8 @@ struct QuickAddUnansweredProjectTests {
         projects.apply(try await repository.currentProjects())
     }
 
+    /// - Parameter limit: `nil` for the app's own limit, in real time. On a busy Mac that can be over before an answer
+    ///   that the test gives at once, so a test that needs what the server says has a ``Limit``.
     private func quickAdd(
         in context: QuickAddContext = .inbox, relaunching draft: QuickAddDraft? = nil,
         mode: QuickAddRecognitionMode = .automatic,
@@ -234,7 +256,7 @@ struct QuickAddUnansweredProjectTests {
     @Test("Words that only the server reads as a project of this device go there")
     func serverWords() async {
         server.knows("#crew", as: "garden")
-        let add = quickAdd()
+        let add = quickAdd(limit: Limit())
         add.title = "Call Ann #crew tomorrow"
         await expectSaved(add, "Call Ann", in: "garden")
         #expect(await saved.first?.due != nil, "The device's own reading is kept beside the answer")
@@ -246,7 +268,7 @@ struct QuickAddUnansweredProjectTests {
         arguments: ["#Gard", "#Gar", "#Garden Shed"])
     func couldBeAnother(words: String) async {
         server.knows(words, as: "shed")
-        let add = quickAdd()
+        let add = quickAdd(limit: Limit())
         add.title = "Call Ann \(words)"
         await expectKept(add)
         #expect(server.asked.count == 1)
@@ -342,7 +364,7 @@ struct QuickAddUnansweredProjectTests {
         server.set(offline: true)
         for pauses in [false, true] {
             let before = server.asked.count
-            let add = quickAdd()
+            let add = quickAdd(limit: Limit())
             add.title = line.text
             if pauses { await add.parseNow() }
             let count = server.asked.count
@@ -465,7 +487,7 @@ struct QuickAddUnansweredProjectTests {
         let line = "Mail anna.p2@example.com #Gar"
         server.knows("#Gar", as: "gar")
         server.set(offline: true)
-        var add = quickAdd()
+        var add = quickAdd(limit: Limit())
         add.title = line
         await expectKept(add)
         server.set(offline: false)
@@ -476,7 +498,7 @@ struct QuickAddUnansweredProjectTests {
         server.knows("#Gar", as: nil)
         for mode in [QuickAddRecognitionMode.automatic, .onDevice] {
             let asked = server.asked.count
-            add = quickAdd(mode: mode)
+            add = quickAdd(mode: mode, limit: Limit())
             add.title = line
             #expect(await add.save())
             #expect(add.lastSaved?.task.title == line && add.lastSaved?.task.projectID == nil)
@@ -487,7 +509,7 @@ struct QuickAddUnansweredProjectTests {
     @Test("Once the server answered, Add goes on: the words are text, or a project")
     func answeredLater() async throws {
         server.set(offline: true)
-        let add = quickAdd()
+        let add = quickAdd(limit: Limit())
         add.title = "Call Ann #errands"
         await expectKept(add)
         server.set(offline: false)
@@ -518,7 +540,7 @@ struct QuickAddUnansweredProjectTests {
     func decided(_ wayOut: WayOut) async throws {
         server.set(offline: true)
         for typesOn in [false, true] {
-            let add = quickAdd(in: .project("garden"))
+            let add = quickAdd(in: .project("garden"), limit: Limit())
             add.title = "Call Ann #Attic"
             #expect(await add.save() == false)
             let asked = server.asked.count
@@ -550,7 +572,7 @@ struct QuickAddUnansweredProjectTests {
         let draft = try JSONDecoder().decode(QuickAddDraft.self, from: JSONEncoder().encode(add.draft))
         add.invalidate()
         server.set(offline: false)
-        add = quickAdd(relaunching: draft)
+        add = quickAdd(relaunching: draft, limit: Limit())
         #expect(add.title == "Call Ann #errands")
         await expectKept(add)
         add.title = "Call Ann"
@@ -594,7 +616,7 @@ struct QuickAddUnansweredProjectTests {
             let limit = Limit()
             let asked = server.asked.count
             // Offline the request ends by itself.
-            let add = quickAdd(limit: silence == .late ? limit : nil)
+            let add = quickAdd(limit: limit)
             add.title = line
             let reading = moment == .whileAsked ? Task { await add.parseNow() } : nil
             if reading != nil { #expect(await eventually { server.asked.count == asked + 1 }) }
@@ -691,7 +713,7 @@ struct QuickAddUnansweredProjectTests {
     @Test("A project typed in front of a word that only the server reads is asked about, and waits without an answer")
     func typedInFront() async {
         server.knows("#crew", as: "garden")
-        let add = quickAdd()
+        let add = quickAdd(limit: Limit())
         add.title = "Call Ann #crew"
         await add.parseNow()
         #expect(add.projectID == "garden")
@@ -754,7 +776,7 @@ struct QuickAddUnansweredProjectTests {
     func switchedOn() async {
         server.knows("#Garden Shed", as: "shed")
         server.set(mode: .onDevice)
-        let add = quickAdd()
+        let add = quickAdd(limit: Limit())
         add.title = "Call Ann #Garden Shed"
         await add.parseNow()
         #expect(add.projectID == "garden" && server.asked.isEmpty)
@@ -771,7 +793,7 @@ struct QuickAddUnansweredProjectTests {
         server.set(offline: true)
         for line in ["Call Ann #Attic #Garden", "Call Ann #Garden&Shed"] {
             server.set(mode: .automatic)
-            let add = quickAdd()
+            let add = quickAdd(limit: Limit())
             add.title = line
             await expectKept(add)
             let asked = server.asked.count
