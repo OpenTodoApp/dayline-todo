@@ -601,6 +601,47 @@ struct LiveRestoreOpenFormTests {
         #expect(try await Written(h).tasks.map(\.title) == ["Buy milk", Self.title])
     }
 
+    /// The review doesn't follow the projects, so a menu that is open over the restore keeps its entries. As
+    /// `RambleReview`, a choice in it passes on only the project's ID.
+    @Test(
+        "A project chosen in Ramble's menu that was open over the restore isn't the next owner's",
+        arguments: StoreKind.allCases, LiveRestoreShownTargetTests.Start.allCases)
+    func rambleMenuOpen(_ kind: StoreKind, _ start: LiveRestoreShownTargetTests.Start) async throws {
+        let h = try await LiveRestoreListMoveTests.makeAccount(kind, owner: start.owner)
+        let model = ramble(h, repository: Self.scoped(h.repository))
+        model.typeInstead()
+        model.transcript = Self.title
+        await model.propose()?.value
+        let id = try #require(model.proposals.first?.id)
+        #expect(model.proposals.first?.projectID == nil)
+        let menu = model.targets
+        let entry = try #require(menu.first { $0.name == "Reno" })
+        try await start.takeOver(h)
+        #expect(model.targets == menu, "The open menu stays as it was")
+        let before = try await LiveRestoreOpenDetailTests.Written(h)
+
+        model.setProject(entry.id, of: id)
+
+        #expect(await model.save() == false)
+        #expect(model.problem == .targetsChanged)
+        #expect(model.issues == [id: .projectUnavailable])
+        #expect(!model.canSave)
+        #expect(model.proposals.map(\.title) == [Self.title])
+        #expect(try await LiveRestoreOpenDetailTests.Written(h) == before)
+        await h.repository.flush()
+        #expect(h.server.sentOps.count == before.sent)
+        #expect(!LiveRestoreListMoveTests.titlesOnServer(h).contains(Self.title))
+
+        // The menu opened again has the next owner's, which looks the same. Now that one is meant.
+        #expect(model.targets == menu)
+        model.setProject(entry.id, of: id)
+        #expect(model.issues.isEmpty)
+        #expect(await model.save())
+        try await LiveRestoreOpenDetailTests.settle(h)
+        #expect(try await h.task(id)?.projectID == "reno")
+        #expect(LiveRestoreListMoveTests.titlesOnServer(h).filter { $0 == Self.title }.count == 1)
+    }
+
     @Test("A restore right before the write keeps Ramble's task out too", arguments: StoreKind.allCases, After.allCases)
     func rambleBeforeWrite(_ kind: StoreKind, _ after: After) async throws {
         let h = try await makeAccount(kind)
