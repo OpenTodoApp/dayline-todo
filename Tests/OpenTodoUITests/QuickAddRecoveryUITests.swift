@@ -102,10 +102,13 @@ final class QuickAddRecoveryUITests: XCTestCase {
         let project = "Errands"
         let task = "Buy batteries"
         holdSave(of: task, in: app)
+        // The sheet can still move as the software keyboard returns after typing.
         let target = element("quick-add-target", in: app)
+        guard waitForStableControl(target, "The target menu can be opened", in: app) else { return }
         target.tap()
         let choice = app.buttons.matching(NSPredicate(format: "label == %@", project)).firstMatch
-        XCTAssertTrue(choice.waitForPresence(timeout: 8))
+        guard waitUntil("The menu offers \(project)", in: app, timeout: 8, { choice.exists && choice.isHittable })
+        else { return }
         choice.tap()
         guard waitUntil("The new destination is selected", in: app, { target.label == "Add to: \(project)" })
         else { return }
