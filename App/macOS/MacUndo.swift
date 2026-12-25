@@ -57,16 +57,11 @@ final class MacUndoRegistrar {
     /// Undo in the window's status ("Completed: Buy milk · Undo", ``MacUndoStatus``): the
     /// same step as Edit › Undo and ⌘Z, so Redo is offered afterwards. The status shows
     /// the coordinator's newest step, which is the top of the window's stack, also after
-    /// a redo. Should something else sit there (its name differs), the step is reverted
-    /// by its ID and taken off the stack.
+    /// a redo. Should something else sit there, the step is reverted by its ID and taken off
+    /// the stack. A click on a step that a newer one has replaced does nothing: the status
+    /// names the newer one now (issue #135).
     func undo(_ step: UndoToast) {
-        if let undoManager, undoManager.canUndo,
-            undoManager.undoActionName == MacUndoText.actionName(for: step.action)
-        {
-            undoManager.undo()
-            return
-        }
-        nativeUndo.withdraw(step.id)
+        guard coordinator.latestUndo == step, nativeUndo.reverse(step.id, isRedo: false) == .notNext else { return }
         menu.refresh()
         Task { [coordinator] in await coordinator.revert(step.id, action: step.action) }
     }

@@ -8,6 +8,10 @@ Bir görevi tamamlamak için yanındaki daireyi seçin. Bu bir hataysa geri dön
 
 iPhone’da listenin altındaki ya da açık bir görevin üstündeki **Geri Al**’a dokunun. Mac’te `⌘Z` tuşlarına basın. Bu; tamamlama, taşıma, değiştirme ve silme için çalışır. Art arda tamamladığınız görevler birlikte geri alınır.
 
+Bir değişiklikten birkaç saniye sonra iPhone’da ve iPad’de çubuğun sonunda yalnızca küçük bir ok kalır. Neyin geri alınacağını görmek için oka dokunun, ardından **Geri Al**’ı seçin. Geri aldıktan hemen sonra **Yinele** değişikliği geri getirir.
+
+Düğmeye ihtiyacınız yoksa **Ayarlar** › **Görünüm** altında **Geri Al düğmesini göster** seçeneğini kapatın. Aygıtı sallamak ve `⌘Z` çalışmaya devam eder.
+
 ## Tamamlanmış bir görevi yeniden açın
 
 **Tamamlananlar**’ı açın ve daireyi yeniden seçin. Bir projenin içinde, bitmiş görevlerini açık olanların altında görmek için **Tamamlananları Göster**’i açın.

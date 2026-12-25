@@ -323,7 +323,7 @@ Project icons: the server's `project.icon` is "an icon name from the app's set, 
 
 1. Tap: the circle becomes `checkmark.circle.fill` (Iris, or the priority colour) with `.symbolEffect(.bounce)`; **success haptic**.
 2. The title strikes through and fades to secondary.
-3. The filled circle stays for 350 ms before the row submits the completion. The accessory offers Undo once the change is saved.
+3. The filled circle stays for 350 ms before the row submits the completion. The accessory offers Undo once the change is saved, and Redo for a few seconds after an undo.
 4. Reduce Motion: no bounce, a cross-fade instead of the slide. Every step also has text.
 
 **Settings › Appearance › Feedback** controls app sounds and haptics independently on iPhone, iPad and Mac. Both start enabled. The completion tone defaults to Iris. Selecting Cork or Pearl previews the new tone. The Watch keeps its system feedback.
@@ -364,7 +364,7 @@ iPhone: a sheet from the account button; pages pushed, system Settings shape. Ma
 | **Shortcuts & Siri** | The App Shortcuts (Add Task, New Task, Start Ramble when available); how to bind a global key on the Mac in the Shortcuts app; Open Shortcuts | WP-12 (intents pulled forward) | WP-50 | Shortcuts |
 | **Notifications** | Reminders on/off (off by default), show task titles (on for a new install, TF-2b); local notifications of the synced reminders, as the official app; no default reminder time | Local notifications (issue #156) | – | Notifications |
 | **Apple Watch** | Connection, last Today sent, Send Today Now; listed only with a paired Watch | Built (issue #149) | – | – (iPhone only) |
-| **Appearance** | Accent colour (Iris default; every choice passes the contrast checks of §4.3), app icon (alternates) | none | WP-42; #69 for icons | Appearance |
+| **Appearance** | Accent colour (Iris default; every choice passes the contrast checks of §4.3), app icon (alternates), **Show Undo button** (on by default, per device, issue #135) | none | WP-42; #69 for icons | Appearance |
 | **Privacy** | What leaves the device: Search (nothing), Quick Add text (local until saved unless server recognition is enabled), Ramble (provider named by the server, before the first recording), Diagnostics (only when copied); Remove Local Copy… | text only | WP-52 for Ramble | Privacy |
 | **Help** | Getting started, keyboard shortcuts, connecting through Cloudflare, report a problem | – | – | Help menu |
 | **About & Licences** | App and server version; GRDB.swift (MIT); "Dayline is a client for OpenTodo servers and part of the OpenTodo organisation on GitHub. Some of its logic is adapted from OpenTodo." | – | – | app menu |

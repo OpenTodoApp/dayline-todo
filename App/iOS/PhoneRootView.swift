@@ -78,6 +78,7 @@ struct PhoneShell: View {
     /// The user's choice to show the sidebar, per window.
     @SceneStorage("phone.sidebar") private var prefersSidebar = true
 
+    @AppStorage(UndoButtonPreference.key) private var showsUndoButton = UndoButtonPreference.defaultValue
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.undoManager) private var undoManager
@@ -226,28 +227,36 @@ struct PhoneShell: View {
             case .capture, .resumeCapture: quickAdd.present(in: .inbox)
             }
         }
-        .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
-            // VoiceOver users need Undo to stay until they reach it.
-            lists.undo.autoDismissesToast = !enabled
+        .onChange(of: undoStatusWaits, initial: true) { _, waits in
+            lists.undo.autoDismissesToast = !waits
         }
         .onChange(of: undoManager, initial: true) { _, manager in
             if let manager { nativeUndo.undoManager = manager }
         }
         .onAppear {
-            lists.undo.registerSteps(with: nativeUndo) { [quickAdd] in quickAdd.dismissConfirmation() }
-            registerQuickAddUndo()
+            lists.undo.registerSteps(with: nativeUndo, quickAdd: quickAdd)
+            quickAdd.registerUndo(on: nativeUndo, with: lists.undo)
         }
         .onChange(of: quickAdd.undoFailure) { _, failure in
-            if failure != nil {
-                ActionAnnouncement.failure(String(localized: "Couldn't undo", table: "QuickAdd")).post()
-            }
+            guard failure != nil else { return }
+            let text =
+                quickAdd.lastUndone == nil
+                ? String(localized: "Couldn't undo", table: "QuickAdd")
+                : String(localized: "Couldn't redo the change", table: "Status")
+            ActionAnnouncement.failure(text).post()
         }
         .task(id: quickAdd.lastSaved?.id) {
             // Only the confirmation text times out. Its Undo button stays available.
             guard let id = quickAdd.lastSaved?.id else { return }
             try? await Task.sleep(for: TransientUIDuration.undoForLaunch)
-            guard !Task.isCancelled, !voiceOverEnabled, quickAdd.lastSaved?.id == id else { return }
+            guard !Task.isCancelled, !undoStatusWaits, quickAdd.lastSaved?.id == id else { return }
             hiddenQuickAddConfirmation = id
+        }
+        .task(id: quickAdd.lastUndone?.id) {
+            guard let id = quickAdd.lastUndone?.id else { return }
+            try? await Task.sleep(for: TransientUIDuration.undoForLaunch)
+            guard !Task.isCancelled, !undoStatusWaits, quickAdd.lastUndone?.id == id else { return }
+            quickAdd.dismissUndone()
         }
         .taskFeedback(lists)
         // Outermost, so every sheet of the shell reports to it, and what those sheets present.
@@ -255,23 +264,8 @@ struct PhoneShell: View {
         .leavesRequestsWhileStandingIn()
     }
 
-    private func registerQuickAddUndo() {
-        quickAdd.onSave = { [weak quickAdd, weak undo = lists.undo, nativeUndo] saved in
-            guard let quickAdd else { return }
-            undo?.dismissLatestUndo()
-            let message = QuickAddStatusText.announcement(for: saved, in: quickAdd)
-            nativeUndo.register(saved.id, name: String(localized: "Add Task", table: "QuickAdd")) {
-                [weak quickAdd] id, isRedo in
-                let inverse = await quickAdd?.undo(id)
-                if inverse != nil {
-                    let text = TaskActionFeedback.reversal(message, isRedo: isRedo, locale: TaskActionFeedback.appLocale)
-                    ActionAnnouncement.success(text).post()
-                }
-                return inverse
-            }
-            ActionAnnouncement.success(message).post()
-        }
-    }
+    /// VoiceOver users need Undo to stay until they reach it.
+    private var undoStatusWaits: Bool { voiceOverEnabled && showsUndoButton }
 
     /// The tab bar, or in a wide window the sidebar (issue #314). Both read and write
     /// `navigation`, so switching between them (folding and unfolding an iPhone Duo)
@@ -539,10 +533,10 @@ struct PhoneShell: View {
 extension UndoCoordinator {
     /// Registers every change with the window's undo stack (⌘Z, Shake to Undo) and reads it
     /// out.
-    /// - Parameter willRegister: Runs first; the shell withdraws Quick Add's confirmation.
-    func registerSteps(with nativeUndo: NativeUndoRegistrar, willRegister: @escaping () -> Void = {}) {
+    /// - Parameter quickAdd: The shell's, whose confirmation makes way for a newer change.
+    func registerSteps(with nativeUndo: NativeUndoRegistrar, quickAdd: QuickAddModel? = nil) {
         onPerform = { [weak self, nativeUndo] step in
-            willRegister()
+            quickAdd?.dismissConfirmation()
             let message = UndoActionText.announcement(for: step.action)
             // Completions in a row are one step: it replaces the one before (issue #410).
             nativeUndo.register(step.id, name: message, replacesPrevious: step.mergesPrevious) {
@@ -554,60 +548,74 @@ extension UndoCoordinator {
         // A deletion whose item was restored from the Trash leaves ⌘Z and Shake to Undo too.
         onWithdraw = { [nativeUndo] id in nativeUndo.withdraw(id) }
         onRevert = { action, isRedo in
+            quickAdd?.dismissUndone()
             TaskActionFeedback.postReversal(of: action, isRedo: isRedo)
         }
     }
 }
 
+extension QuickAddModel {
+    /// Registers every save with the window's undo stack and reads it out, as `registerSteps`
+    /// does for the other changes.
+    func registerUndo(on nativeUndo: NativeUndoRegistrar, with undo: UndoCoordinator) {
+        onSave = { [weak self, weak undo, nativeUndo] saved in
+            guard let self else { return }
+            undo?.dismissLatestUndo()
+            let message = QuickAddStatusText.announcement(for: saved, in: self)
+            nativeUndo.register(saved.id, name: String(localized: "Add Task", table: "QuickAdd")) {
+                [weak self, weak undo] id, isRedo in
+                guard let inverse = await self?.undo(id) else { return nil }
+                // What an earlier undo took back is not what Redo does next.
+                undo?.dismissUndone()
+                if isRedo, undo?.latestUndo == nil {
+                    self?.confirmRedo(of: QuickAddSavedTask(id: inverse, task: saved.task))
+                }
+                let text = TaskActionFeedback.reversal(message, isRedo: isRedo, locale: TaskActionFeedback.appLocale)
+                ActionAnnouncement.success(text).post()
+                return inverse
+            }
+            ActionAnnouncement.success(message).post()
+        }
+    }
+}
+
 /// Undo on a pushed task detail, where the accessory is off. Undo stays in the toolbar
-/// after its navigation subtitle ("Deadline changed", issue #178) expires. The subtitle
-/// is also what UI tests read, because XCUITest
+/// after its navigation subtitle ("Deadline changed", issue #178) expires, and then names the
+/// change before it undoes it, as in the accessory (``UndoOfferButton``, issue #135). The
+/// subtitle is also what UI tests read, because XCUITest
 /// does not expose a toolbar button's accessibility value.
 struct DetailUndo: ViewModifier {
     let undo: UndoCoordinator
 
+    @AppStorage(UndoButtonPreference.key) private var showsUndoButton = UndoButtonPreference.defaultValue
+    @Environment(\.quickAdd) private var quickAdd
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+
     func body(content: Content) -> some View {
+        // Where a saved task went is said on the list it was added from.
+        let offer = UndoOffer.current(undo: undo, quickAdd: quickAdd, hidesQuickAddConfirmation: true)
         content
             // An empty subtitle shows none (as in the Inbox).
-            .navigationSubtitle(undo.toast.map { UndoActionText.text(for: $0.action) } ?? Text(verbatim: ""))
-            .toolbar { DetailUndoItem(undo: undo) }
-    }
-}
-
-/// The toolbar button of ``DetailUndo``.
-private struct DetailUndoItem: ToolbarContent {
-    let undo: UndoCoordinator
-    @Environment(\.phoneUndo) private var phoneUndo
-    @Environment(\.quickAdd) private var quickAdd
-
-    var body: some ToolbarContent {
-        if let message {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    if phoneUndo?.undo() != true {
-                        Task {
-                            if undo.latestUndo != nil { await undo.undo() }
-                            else { await quickAdd?.undoLastSave() }
+            .navigationSubtitle(offer.flatMap { $0.showsText ? $0.text : nil } ?? Text(verbatim: ""))
+            .toolbar {
+                if showsUndoButton, let offer {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        UndoOfferButton(
+                            offer: offer,
+                            control: CaptureStatusPlacement.UndoControl(
+                                isEnabled: true, showsText: offer.showsText, isVoiceOverRunning: voiceOverEnabled),
+                            undo: undo
+                        ) {
+                            Label {
+                                offer.title
+                            } icon: {
+                                Image(systemName: offer.symbolName)
+                            }
                         }
-                    }
-                } label: {
-                    Label {
-                        Text("Undo")
-                    } icon: {
-                        Image(systemName: "arrow.uturn.backward")
+                        .accessibilityValue(offer.text)
                     }
                 }
-                .keyboardShortcut("z", modifiers: .command)
-                .accessibilityValue(message)
-                .accessibilityIdentifier("undo-button")
             }
-        }
-    }
-
-    private var message: Text? {
-        if let step = undo.latestUndo { return UndoActionText.text(for: step.action) }
-        if let quickAdd, let saved = quickAdd.lastSaved { return QuickAddStatusText.text(for: saved, in: quickAdd) }
-        return nil
     }
 }
 
@@ -620,23 +628,23 @@ private struct DetailUndoItem: ToolbarContent {
 /// shell itself, so the shortcut does not depend on which bar shows Undo. It is not
 /// shown, not hit and not read out; it does what the visible buttons do, on the same
 /// undo stack, and is off while there is nothing to undo, so ⌘Z stays with a text field
-/// then.
-private struct ShellKeyboardUndo: View {
+/// then. It works the same without the Undo button (``UndoButtonPreference``).
+struct ShellKeyboardUndo: View {
     let undo: UndoCoordinator
-    let quickAdd: QuickAddModel
+    let quickAdd: QuickAddModel?
     let nativeUndo: NativeUndoRegistrar
 
     var body: some View {
         Button {
-            guard !nativeUndo.undo() else { return }
+            guard nativeUndo.isActive, !nativeUndo.undo() else { return }
             Task {
-                if undo.latestUndo != nil { await undo.undo() } else { await quickAdd.undoLastSave() }
+                if undo.latestUndo != nil { await undo.undo() } else { await quickAdd?.undoLastSave() }
             }
         } label: {
             Text("Undo")
         }
         .keyboardShortcut("z", modifiers: .command)
-        .disabled(undo.latestUndo == nil && quickAdd.lastSaved == nil)
+        .disabled(undo.latestUndo == nil && quickAdd?.lastSaved == nil)
         .opacity(0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)

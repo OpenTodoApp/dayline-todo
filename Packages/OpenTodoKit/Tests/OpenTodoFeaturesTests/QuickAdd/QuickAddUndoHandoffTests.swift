@@ -173,6 +173,79 @@ struct QuickAddUndoHandoffTests {
         #expect(recorder.saves == [saved], "Undoing announces no new save")
     }
 
+    // MARK: - What the undo took back (issue #135)
+
+    @Test("An undone save is offered for redo, and a redone one for undo again")
+    func undoneSaveIsOfferedForRedo() async throws {
+        let (model, _, run) = makeModel()
+        defer { run.cancel() }
+        let saved = try #require(await save("Buy milk", with: model))
+        #expect(model.lastUndone == nil)
+
+        #expect(await model.undoLastSave())
+        let undone = try #require(model.lastUndone)
+        #expect(undone.task == saved.task)
+        #expect(undone.id != saved.id, "It carries the inverse, whose undo is the redo")
+
+        let redone = try #require(await model.undo(undone.id))
+        #expect(model.lastUndone == nil, "Redo is not offered twice")
+        #expect(await repository.task(saved.task.id)?.isDeleted == false)
+        model.confirmRedo(of: QuickAddSavedTask(id: redone, task: saved.task))
+        #expect(model.lastSaved?.id == redone)
+
+        #expect(await model.undoLastSave())
+        #expect(await repository.task(saved.task.id)?.isDeleted ?? true)
+        #expect(model.lastUndone?.task == saved.task)
+    }
+
+    @Test("A newer save, a dismissal and the end of the account take the Redo away")
+    func redoOfferEnds() async throws {
+        let (model, _, run) = makeModel()
+        defer { run.cancel() }
+        func undoneSave() async throws {
+            _ = try #require(await save("Buy milk", with: model))
+            #expect(await model.undoLastSave())
+            #expect(model.lastUndone != nil)
+        }
+        try await undoneSave()
+        let bread = await save("Buy bread", with: model)
+        #expect(model.lastUndone == nil)
+        #expect(model.lastSaved == bread)
+
+        try await undoneSave()
+        model.dismissUndone()
+        #expect(model.lastUndone == nil)
+
+        try await undoneSave()
+        model.dismissConfirmation()
+        #expect(model.lastUndone == nil)
+
+        try await undoneSave()
+        let undone = try #require(model.lastUndone)
+        model.invalidate()
+        #expect(model.lastUndone == nil, "Its title belongs to the account that was open")
+        model.confirmRedo(of: undone)
+        #expect(model.lastSaved == nil)
+    }
+
+    @Test("A failed redo says so and keeps the Redo for another try")
+    func failedRedo() async throws {
+        let (model, _, run) = makeModel()
+        defer { run.cancel() }
+        let saved = try #require(await save("Buy milk", with: model))
+        #expect(await model.undoLastSave())
+        let undone = try #require(model.lastUndone)
+
+        await repository.setFailure(.throwingOnce(.offline))
+        #expect(await model.undo(undone.id) == nil)
+        #expect(model.undoFailure == .error(.offline))
+        #expect(model.lastUndone == undone)
+
+        #expect(await model.undo(undone.id) != nil)
+        #expect(model.undoFailure == nil)
+        #expect(await repository.task(saved.task.id)?.isDeleted == false)
+    }
+
     @Test("Discarded saves are not offered for undo, and the tasks stay")
     func discardPending() async {
         let (model, _, run) = makeModel()

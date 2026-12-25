@@ -487,7 +487,8 @@ extension View {
     /// "Completed: Buy milk", "Completed 3 tasks" for several in a row, and a repeating
     /// task's occurrence with the next one, as on the iPhone. It goes after a few seconds
     /// and stays while VoiceOver is on (`UndoCoordinator.toast`). Other actions keep
-    /// their name in Edit › Undo only.
+    /// their name in Edit › Undo only. Without the Undo button (``UndoButtonPreference``) the
+    /// text alone says what happened.
     /// - Parameter undo: Undoes the shown step: the same step as Edit › Undo and ⌘Z
     ///   (``MacUndoRegistrar/undo(_:)``).
     func macUndoStatus(_ coordinator: UndoCoordinator, undo: @escaping @MainActor (UndoToast) -> Void) -> some View {
@@ -503,6 +504,7 @@ private struct MacUndoStatusModifier: ViewModifier {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @AppStorage(UndoButtonPreference.key) private var showsButton = UndoButtonPreference.defaultValue
 
     func body(content: Content) -> some View {
         let step = coordinator.toast.flatMap { $0.action.isCompletion ? $0 : nil }
@@ -518,9 +520,9 @@ private struct MacUndoStatusModifier: ViewModifier {
                 }
             }
             .animation(reduceMotion ? nil : .snappy, value: step)
-            .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
+            .onChange(of: voiceOverEnabled && showsButton, initial: true) { _, waits in
                 // VoiceOver users need Undo to stay until they reach it.
-                coordinator.autoDismissesToast = !enabled
+                coordinator.autoDismissesToast = !waits
             }
     }
 }
@@ -530,6 +532,8 @@ private struct MacUndoStatusModifier: ViewModifier {
 private struct MacUndoStatus: View {
     let step: UndoToast
     let undo: @MainActor () -> Void
+
+    @AppStorage(UndoButtonPreference.key) private var showsButton = UndoButtonPreference.defaultValue
 
     var body: some View {
         HStack(spacing: 12) {
@@ -549,11 +553,13 @@ private struct MacUndoStatus: View {
             .accessibilityLabel(Text(verbatim: UndoActionText.announcement(for: step.action)))
             .accessibilityIdentifier("undo-status-message")
 
-            Button(action: undo) {
-                Text("Undo", tableName: "Mac")
+            if showsButton {
+                Button(action: undo) {
+                    Text("Undo", tableName: "Mac")
+                }
+                .buttonStyle(.glass)
+                .accessibilityIdentifier("undo-button")
             }
-            .buttonStyle(.glass)
-            .accessibilityIdentifier("undo-button")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

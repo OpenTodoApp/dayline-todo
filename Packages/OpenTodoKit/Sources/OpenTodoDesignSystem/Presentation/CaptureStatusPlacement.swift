@@ -8,6 +8,10 @@
 /// Undo and Add Task stay in the accessory in every placement, side by side, each with its
 /// large content viewer.
 ///
+/// - For a few seconds after a change the status shows, and Undo acts at once. When the status
+///   has gone, Add Task takes its whole place again and Undo is a small symbol at its end that
+///   first names what it takes back (issue #135): a bare Undo in the middle of the bar was
+///   tapped by accident, and nobody could tell what it would undo.
 /// - While the status shows, it is on screen or, where it is not beside Undo, Undo's
 ///   accessibility value, so VoiceOver finds it with Undo, also with the tab bar minimised.
 /// - The wide layout's capture bar (iPad, the open iPhone Duo) keeps the status in its
@@ -31,6 +35,40 @@ public struct CaptureStatusPlacement: Equatable, Sendable {
     public let showsTextAbove: Bool
     /// Undo's accessibility value is the status.
     public let undoCarriesText: Bool
+    /// How the accessory offers Undo, and Redo after an undo.
+    public let undoControl: UndoControl
+
+    /// The Undo of the accessory and of a task detail's toolbar.
+    public enum UndoControl: Equatable, Sendable {
+        /// Turned off in Settings.
+        case none
+        /// Undoes on the tap, while the status shows.
+        case direct
+        /// A symbol without its status: a tap first names the change, and the Undo it then
+        /// offers takes it back.
+        case namesFirst
+        /// The same symbol while VoiceOver runs, which reads the status with it: it undoes at
+        /// once.
+        case symbol
+
+        /// - Parameters:
+        ///   - isEnabled: The Undo button is on in Settings.
+        ///   - showsText: Whether the status shows.
+        ///   - isVoiceOverRunning: VoiceOver reads the status as the button's value.
+        public init(isEnabled: Bool, showsText: Bool, isVoiceOverRunning: Bool) {
+            if !isEnabled {
+                self = .none
+            } else if showsText {
+                self = .direct
+            } else {
+                self = isVoiceOverRunning ? .symbol : .namesFirst
+            }
+        }
+    }
+
+    /// Whether Add Task shows its name and destination, not only its symbol: whenever neither
+    /// the status nor a written Undo needs the room.
+    public var showsFullAddTask: Bool { !showsTextBesideUndo && undoControl != .direct }
 
     /// The most lines the status takes above the accessory, so a very long title leaves
     /// most of the list in sight while the status shows (it stays while VoiceOver runs):
@@ -45,7 +83,12 @@ public struct CaptureStatusPlacement: Equatable, Sendable {
     ///   - showsText: Whether the status shows at all: it times out after a few seconds
     ///     (Undo stays), and stays while VoiceOver runs.
     ///   - isAccessibilitySize: Whether the text size is one of the accessibility sizes.
-    public init(host: Host, showsText: Bool, isAccessibilitySize: Bool) {
+    ///   - hasUndoButton: The Undo button is on in Settings.
+    ///   - isVoiceOverRunning: VoiceOver reads the status as Undo's value.
+    public init(
+        host: Host, showsText: Bool, isAccessibilitySize: Bool, hasUndoButton: Bool = true,
+        isVoiceOverRunning: Bool = false
+    ) {
         let above =
             host != .captureBar
             && Self.showsTextAboveTabBar(showsText: showsText, isAccessibilitySize: isAccessibilitySize)
@@ -53,6 +96,8 @@ public struct CaptureStatusPlacement: Equatable, Sendable {
         showsTextBesideUndo = beside
         showsTextAbove = above
         undoCarriesText = !beside
+        undoControl = UndoControl(
+            isEnabled: hasUndoButton, showsText: showsText, isVoiceOverRunning: isVoiceOverRunning)
     }
 
     /// Whether the bar above the tab bar's accessory shows the status. It sits in the tabs'

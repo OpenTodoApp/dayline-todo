@@ -14727,6 +14727,306 @@
         }
       }
     },
+    "Show Undo button" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض زر التراجع"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taste „Widerrufen“ zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Undo button"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar botón Deshacer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le bouton Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“पूर्ववत् करें” बटन दिखाएँ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra pulsante Annulla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「取り消す」ボタンを表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 취소 버튼 표시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon knop Herstel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuj przycisk Cofnij"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar botão Desfazer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать кнопку «Отменить»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri Al düğmesini göster"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示“撤销”按钮"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示「還原」按鈕"
+          }
+        }
+      }
+    },
+    "When it's off, you can still undo by shaking your device or pressing ⌘Z on a keyboard." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند إيقافه، يمكنك التراجع أيضًا بهز جهازك أو بالضغط على ⌘Z على لوحة المفاتيح."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch ohne die Taste kannst du widerrufen: Schüttle dein Gerät oder drücke ⌘Z auf einer Tastatur."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it's off, you can still undo by shaking your device or pressing ⌘Z on a keyboard."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está desactivado, puedes seguir deshaciendo cambios: agita el dispositivo o pulsa ⌘Z en un teclado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans ce bouton, vous pouvez toujours annuler en secouant votre appareil ou en appuyant sur ⌘Z sur un clavier."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद होने पर भी आप डिवाइस को हिलाकर या कीबोर्ड पर ⌘Z दबाकर पूर्ववत् कर सकते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se è disattivato, puoi comunque annullare scuotendo il dispositivo o premendo ⌘Z su una tastiera."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにしても、デバイスを振るか、キーボードの⌘Zを押すと取り消せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끄더라도 기기를 흔들거나 키보드에서 ⌘Z를 눌러 실행 취소할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als de knop uit staat, kun je nog steeds herstellen door je apparaat te schudden of ⌘Z op een toetsenbord te gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy przycisk jest wyłączony, nadal możesz cofać zmiany, potrząsając urządzeniem lub naciskając ⌘Z na klawiaturze."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando está desativado, você ainda pode desfazer agitando o dispositivo ou pressionando ⌘Z em um teclado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если кнопка выключена, изменения можно отменить, встряхнув устройство или нажав ⌘Z на клавиатуре."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapalıyken de aygıtınızı sallayarak veya klavyede ⌘Z tuşlarına basarak geri alabilirsiniz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后，你仍可通过摇动设备或在键盘上按下 ⌘Z 来撤销。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉後，你仍可搖動裝置或在鍵盤上按下 ⌘Z 來還原。"
+          }
+        }
+      }
+    },
+    "When it's off, you can still undo with ⌘Z or in the Edit menu." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند إيقافه، يمكنك التراجع أيضًا باستخدام ⌘Z أو من قائمة تحرير."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch ohne die Taste kannst du mit ⌘Z oder im Menü „Bearbeiten“ widerrufen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it's off, you can still undo with ⌘Z or in the Edit menu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si está desactivado, puedes seguir deshaciendo cambios con ⌘Z o en el menú Edición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans ce bouton, vous pouvez toujours annuler avec ⌘Z ou dans le menu Édition."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद होने पर भी आप ⌘Z से या “संपादन” मेनू में पूर्ववत् कर सकते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se è disattivato, puoi comunque annullare con ⌘Z o nel menu Modifica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにしても、⌘Zまたは「編集」メニューで取り消せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끄더라도 ⌘Z나 편집 메뉴로 실행 취소할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als de knop uit staat, kun je nog steeds herstellen met ⌘Z of via het menu Wijzig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy przycisk jest wyłączony, nadal możesz cofać zmiany skrótem ⌘Z lub w menu Edycja."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando está desativado, você ainda pode desfazer com ⌘Z ou no menu Editar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если кнопка выключена, изменения можно отменить сочетанием ⌘Z или в меню «Правка»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapalıyken de ⌘Z ile veya Düzen menüsünden geri alabilirsiniz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后，你仍可使用 ⌘Z 或在“编辑”菜单中撤销。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉後，你仍可使用 ⌘Z 或在「編輯」選單中還原。"
+          }
+        }
+      }
+    },
     "Show Welcome" : {
       "localizations" : {
         "ar" : {

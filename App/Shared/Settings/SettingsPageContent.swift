@@ -615,6 +615,7 @@ private struct AppearanceSettings: View {
         }
         SidebarStyleSettings()
         FeedbackSettings()
+        UndoButtonSettings()
     }
 }
 

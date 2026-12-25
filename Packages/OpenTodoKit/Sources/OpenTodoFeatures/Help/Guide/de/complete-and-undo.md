@@ -8,6 +8,10 @@ Wähle den Kreis neben einer Aufgabe, um sie zu erledigen. War das ein Versehen,
 
 Tippe auf dem iPhone unten in der Liste oder oben in einer geöffneten Aufgabe auf **Widerrufen**. Drücke auf dem Mac `⌘Z`. Das klappt beim Erledigen, Verschieben, Ändern und Löschen. Aufgaben, die du kurz nacheinander erledigst, werden zusammen zurückgenommen.
 
+Einige Sekunden nach einer Änderung bleibt auf iPhone und iPad nur noch ein kleiner Pfeil am Ende der Leiste. Tippe darauf, um zu sehen, was er zurücknimmt, und wähle dann **Widerrufen**. Direkt nach dem Widerrufen holt **Wiederholen** die Änderung zurück.
+
+Brauchst du die Taste nicht, schalte unter **Einstellungen** › **Darstellung** den Punkt **Taste „Widerrufen“ zeigen** aus. Schütteln und `⌘Z` funktionieren weiterhin.
+
 ## Eine erledigte Aufgabe wieder öffnen
 
 Öffne **Erledigt** und wähle den Kreis noch einmal. In einem Projekt schaltest du **Erledigte anzeigen** ein. Dann stehen die erledigten Aufgaben unter den offenen.

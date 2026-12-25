@@ -250,6 +250,38 @@ final class SettingsTests: XCTestCase {
         }
     }
 
+    /// Without the Undo button the accessory still says what happened, and ⌘Z still undoes it
+    /// (issue #135). The choice stays after a relaunch.
+    @MainActor
+    func testUndoButtonCanBeTurnedOff() {
+        let app = launch(resettingSettings: true)
+        openSettings(in: app)
+        open(page: "appearance", in: app)
+        let identifier = "settings-undo-button"
+        let toggle = element(identifier, in: app)
+        for _ in 0..<8 where !(toggle.exists && toggle.isHittable) { app.swipeUp() }
+        waitForScreen("The Undo button starts on", in: app) { $0[identifier]?.value as? String == "1" }
+        let control = toggle.switches.firstMatch
+        guard waitForStableControl(control, "The switch settles after scrolling", in: app) else { return }
+        control.tap()
+        waitForScreen("The Undo button is off", in: app) { $0[identifier]?.value as? String == "0" }
+
+        app.terminate()
+        let relaunched = launch(resettingSettings: false)
+        let row = element("task-row-fixture-en-call-plumber", in: relaunched)
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 38, dy: 28)).tap()
+        waitForScreen("The status shows beside Add task, without Undo", in: relaunched) { screen in
+            screen["task-row-fixture-en-call-plumber"] == nil && screen["undo-button"] == nil
+                && screen["undo-status-message"]?.label.hasPrefix("Completed: ") == true
+                && screen["quick-add-open"] != nil
+        }
+        typeShortcut("z", modifierFlags: .command, in: relaunched)
+        waitForScreen("Command-Z still undoes the change", in: relaunched) { screen in
+            screen["task-row-fixture-en-call-plumber"] != nil && screen["redo-button"] == nil
+        }
+    }
+
     @MainActor
     func testSidebarStylePersistsAcrossRelaunch() {
         func checkStyle(_ name: String, in app: XCUIApplication, line: UInt = #line) {

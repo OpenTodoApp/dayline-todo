@@ -8,6 +8,10 @@ Select the circle beside a task to complete it. If it was a mistake, there are s
 
 On iPhone, tap **Undo** at the bottom of the list, or at the top of an open task. On the Mac, press `⌘Z`. This works for completing, moving, changing and deleting. Tasks you complete one right after another are undone together.
 
+A few seconds after a change, only a small arrow stays at the end of the bar on iPhone and iPad. Tap it to see what it takes back, then choose **Undo**. Right after you undo something, **Redo** brings it back.
+
+If you don't need the button, turn off **Show Undo button** under **Settings** › **Appearance**. Shaking your iPhone or iPad and `⌘Z` still undo.
+
 ## Reopen a completed task
 
 Open **Completed** and select the circle again. Inside a project, turn on **Show Completed** to see its finished tasks below the open ones.

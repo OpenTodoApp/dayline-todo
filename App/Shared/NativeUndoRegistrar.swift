@@ -27,7 +27,7 @@ final class RepositoryUndoScope {
 /// redoing. That step waits for the inverse command ID before it can run.
 @MainActor
 final class NativeUndoRegistrar {
-    typealias Reversal = @MainActor (CommandID, _ isRedo: Bool) async -> CommandID?
+    typealias Revert = @MainActor (CommandID, _ isRedo: Bool) async -> CommandID?
 
     private let scope: RepositoryUndoScope
 
@@ -41,19 +41,42 @@ final class NativeUndoRegistrar {
     /// The registered steps, oldest first, each with what stands for it on the stack now, for
     /// undo or for redo: to take one off when the next one replaces it or it is withdrawn. All
     /// of them, since a step's name can have to go however old it is (issue #81).
-    private var steps: [(id: CommandID, handle: Handle)] = []
+    private var steps: [Step] = []
+
+    private struct Step {
+        let id: CommandID
+        let name: String
+        var handle: Handle
+        /// The command that the next undo or redo of the step reverts: `id`, then each inverse.
+        var current: CommandID
+        /// The step is on the stack for redo.
+        var isUndone = false
+    }
+
+    /// What became of a visible button's tap (``reverse(_:isRedo:)``).
+    enum Reversal: Equatable {
+        /// The stack reverses the step.
+        case started
+        /// Another reversal still runs, or the repository is closed: the tap does nothing.
+        case ignored
+        /// The stack would reverse something else, or there is none. The step is off it now: the
+        /// caller reverts the command itself.
+        case notNext
+    }
 
     /// - Parameter replacesPrevious: The step takes in the one registered just before it
     ///   under the same `id` (completions in a row, `UndoToast.mergesPrevious`, issue
     ///   #410): that one leaves the stack, so one Undo reverts them all.
-    func register(_ id: CommandID, name: String, replacesPrevious: Bool = false, revert: @escaping Reversal) {
+    func register(_ id: CommandID, name: String, replacesPrevious: Bool = false, revert: @escaping Revert) {
         guard scope.isActive, let undoManager else { return }
+        // A new step empties the manager's redo stack.
+        steps.removeAll(where: \.isUndone)
         if replacesPrevious, let latest = steps.last, latest.id == id {
             undoManager.removeAllActions(withTarget: latest.handle)
             steps.removeLast()
         }
         let handle = Handle(id)
-        steps.append((id, handle))
+        steps.append(Step(id: id, name: name, handle: handle, current: id))
         register(handle, name: name, isRedo: false, in: undoManager, revert: revert)
     }
 
@@ -68,7 +91,26 @@ final class NativeUndoRegistrar {
         steps.removeAll { $0.id == id }
     }
 
-    /// The visible iPhone button and platform gestures use the same undo stack.
+    /// Reverses the step whose latest command is `command`, and no other: what a visible Undo or
+    /// Redo names (issue #135). Its tap can come after a newer change took the top of the stack.
+    func reverse(_ command: CommandID, isRedo: Bool) -> Reversal {
+        guard scope.isActive, pendingReversal == nil else { return .ignored }
+        let next = isRedo ? steps.first(where: \.isUndone) : steps.last { !$0.isUndone }
+        if let undoManager, let next, next.current == command,
+            isRedo ? undoManager.canRedo : undoManager.canUndo,
+            (isRedo ? undoManager.redoActionName : undoManager.undoActionName) == next.name
+        {
+            if isRedo { undoManager.redo() } else { undoManager.undo() }
+            return .started
+        }
+        if let step = steps.first(where: { $0.current == command }) { withdraw(step.id) }
+        return .notNext
+    }
+
+    /// Whether the repository is still the window's: not after a sign-out or an account switch.
+    var isActive: Bool { scope.isActive }
+
+    /// Undoes the top of the stack, as ⌘Z and Shake to Undo do.
     func undo() -> Bool {
         guard scope.isActive else { return false }
         if pendingReversal != nil { return true }
@@ -78,7 +120,7 @@ final class NativeUndoRegistrar {
     }
 
     private func register(
-        _ handle: Handle, name: String, isRedo: Bool, in undoManager: UndoManager, revert: @escaping Reversal
+        _ handle: Handle, name: String, isRedo: Bool, in undoManager: UndoManager, revert: @escaping Revert
     ) {
         scope.track(handle, in: undoManager)
         let needsGroup = undoManager.groupingLevel == 0
@@ -101,9 +143,14 @@ final class NativeUndoRegistrar {
                 self.register(next, name: name, isRedo: !isRedo, in: undoManager, revert: revert)
                 if let index = self.steps.firstIndex(where: { $0.handle === handle }) {
                     self.steps[index].handle = next
+                    self.steps[index].isUndone = !isRedo
                 }
                 Task { [weak self, weak undoManager] in
-                    if await next.commandID == nil {
+                    if let inverse = await next.commandID {
+                        if let self, let index = self.steps.firstIndex(where: { $0.handle === next }) {
+                            self.steps[index].current = inverse
+                        }
+                    } else {
                         undoManager?.removeAllActions(withTarget: next)
                         self?.steps.removeAll { $0.handle === next }
                         self?.onFailedReversal?()

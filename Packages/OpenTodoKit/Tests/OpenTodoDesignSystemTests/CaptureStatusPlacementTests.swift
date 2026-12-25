@@ -60,6 +60,43 @@ struct CaptureStatusPlacementTests {
         #expect(!placement.undoCarriesText)
     }
 
+    // MARK: - The Undo button (issue #135)
+
+    @Test("Undo acts at once only beside its status; later it names the change first")
+    func undoNamesTheChange() {
+        for host in Host.allCases {
+            for isAccessibilitySize in [false, true] {
+                func placement(showsText: Bool, isVoiceOverRunning: Bool = false) -> CaptureStatusPlacement {
+                    CaptureStatusPlacement(
+                        host: host, showsText: showsText, isAccessibilitySize: isAccessibilitySize,
+                        isVoiceOverRunning: isVoiceOverRunning)
+                }
+                #expect(placement(showsText: true).undoControl == .direct, "\(host)")
+                #expect(!placement(showsText: true).showsFullAddTask, "\(host)")
+                #expect(placement(showsText: false).undoControl == .namesFirst, "\(host)")
+                #expect(placement(showsText: false).showsFullAddTask, "\(host): Add Task has its place back")
+                let spoken = placement(showsText: false, isVoiceOverRunning: true)
+                #expect(spoken.undoControl == .symbol, "\(host): VoiceOver has read what it undoes")
+                #expect(spoken.undoCarriesText, "\(host)")
+            }
+        }
+    }
+
+    @Test("Without the Undo button the status still shows where it did", arguments: cases)
+    func withoutUndoButton(_ host: Host, _ showsText: Bool, _ isAccessibilitySize: Bool) {
+        func placement(hasUndoButton: Bool) -> CaptureStatusPlacement {
+            CaptureStatusPlacement(
+                host: host, showsText: showsText, isAccessibilitySize: isAccessibilitySize,
+                hasUndoButton: hasUndoButton, isVoiceOverRunning: true)
+        }
+        let off = placement(hasUndoButton: false)
+        let on = placement(hasUndoButton: true)
+        #expect(off.undoControl == .none)
+        #expect(off.showsTextBesideUndo == on.showsTextBesideUndo)
+        #expect(off.showsTextAbove == on.showsTextAbove)
+        #expect(off.showsFullAddTask == !off.showsTextBesideUndo)
+    }
+
     @Test("Above the accessory the status takes a few lines, fewer in landscape")
     func lineLimits() {
         let portrait = CaptureStatusPlacement.lineLimitAbove(isCompactHeight: false)

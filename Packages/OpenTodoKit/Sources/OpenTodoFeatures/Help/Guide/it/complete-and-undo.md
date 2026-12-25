@@ -8,6 +8,10 @@ Seleziona il cerchio accanto a un’attività per completarla. Se è stato un er
 
 Su iPhone, tocca **Annulla** in fondo all’elenco o in cima a un’attività aperta. Su Mac, premi `⌘Z`. Funziona per completare, spostare, modificare ed eliminare. Le attività che completi una dopo l’altra vengono annullate insieme.
 
+Pochi secondi dopo una modifica, su iPhone e iPad resta solo una piccola freccia alla fine della barra. Toccala per vedere che cosa verrà annullato, poi scegli **Annulla**. Subito dopo un annullamento, **Ripeti** ripristina la modifica.
+
+Se il pulsante non ti serve, disattiva **Mostra pulsante Annulla** in **Impostazioni** › **Aspetto**. Puoi comunque annullare scuotendo il dispositivo o con `⌘Z`.
+
 ## Riapri un’attività completata
 
 Apri **Completate** e seleziona di nuovo il cerchio. In un progetto, attiva **Mostra completate** per vedere le attività finite sotto quelle aperte.

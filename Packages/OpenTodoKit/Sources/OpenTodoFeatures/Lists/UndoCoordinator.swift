@@ -475,6 +475,10 @@ public final class UndoCoordinator {
     public private(set) var toast: UndoToast?
     /// The latest offered Undo stays reachable after its status text expires.
     public private(set) var latestUndo: UndoToast?
+    /// What the latest undo took back, for as long as a toast shows: the iPhone says so and
+    /// offers Redo (issue #135). Its ``UndoToast/id`` is the inverse command, whose revert is
+    /// the redo. Any newer change, a redo and a withdrawal end it.
+    public private(set) var undone: UndoToast?
     /// The most recent write that failed, for an error banner with Retry.
     public private(set) var failure: WriteFailure?
     /// The failed write that Retry is trying now, or the latest one that went because a restore
@@ -1300,11 +1304,17 @@ public final class UndoCoordinator {
         failure = nil
     }
 
-    /// Hides the toast. The command stays done.
+    /// Hides the toast, or what the latest undo took back. The command stays as it is.
     public func dismissToast() {
         dismissTask?.cancel()
         dismissTask = nil
         toast = nil
+        undone = nil
+    }
+
+    /// Quick Add's save was undone or redone after ``undone``: Redo no longer does that one.
+    public func dismissUndone() {
+        if undone != nil { dismissToast() }
     }
 
     /// Another kind of action, such as Quick Add, has taken over the visible Undo button.
@@ -1351,7 +1361,7 @@ public final class UndoCoordinator {
     private func withdraw(_ step: Step) {
         steps.removeAll { $0.id == step.id }
         if completionRun?.id == step.id { completionRun = nil }
-        if latestUndo?.id == step.current { dismissLatestUndo() }
+        endOffer(of: step.current)
         switch failure?.operation {
         case let .undo(failed, _), let .redo(failed, _):
             if failed == step.current { failure = nil }
@@ -1441,8 +1451,10 @@ public final class UndoCoordinator {
                 // Withdrawn while the command ran. What shows it again below is checked again.
                 steps.append(Step(id: commandID, action: action, current: inverseID))
             }
-            if isRedo, latestUndo == previousUndo {
-                show(UndoToast(id: inverseID, action: action))
+            if isRedo {
+                if latestUndo == previousUndo { show(UndoToast(id: inverseID, action: action)) }
+            } else if latestUndo == nil {
+                showUndone(UndoToast(id: inverseID, action: action))
             }
             feedback.reversed(action, isRedo: isRedo)
             onRevert?(action, isRedo)
@@ -1463,17 +1475,17 @@ public final class UndoCoordinator {
             case .perform, .performBatch, .performAll, .subtrees, .occurrence, nil:
                 break
             }
-            if latestUndo?.id == commandID { dismissLatestUndo() }
+            endOffer(of: commandID)
             return inverseID
         } catch is CancellationError, SharedDisclosureError.declined {
             return nil
         } catch CommandError.alreadyUndone {
-            if latestUndo?.id == commandID { dismissLatestUndo() }
+            endOffer(of: commandID)
             return nil
         } catch {
             let operation: WriteFailure.Operation = isRedo ? .redo(commandID, action) : .undo(commandID, action)
             failure = WriteFailure(reason: Self.reason(for: error), operation: operation)
-            if latestUndo?.id == commandID { dismissLatestUndo() }
+            endOffer(of: commandID)
             return nil
         }
     }
@@ -1510,12 +1522,12 @@ public final class UndoCoordinator {
             if let firstError {
                 let operation: WriteFailure.Operation = isRedo ? .redo(groupID, action) : .undo(groupID, action)
                 failure = WriteFailure(reason: Self.reason(for: firstError), operation: operation)
-                if latestUndo?.id == groupID { dismissLatestUndo() }
+                endOffer(of: groupID)
             }
             return nil
         }
         groups[groupID] = nil
-        if latestUndo?.id == groupID { dismissLatestUndo() }
+        endOffer(of: groupID)
         switch failure?.operation {
         case let .undo(failed, _), let .redo(failed, _):
             if failed == groupID { failure = nil }
@@ -1684,9 +1696,24 @@ public final class UndoCoordinator {
     }
 
     private func show(_ newToast: UndoToast) {
-        dismissTask?.cancel()
         latestUndo = newToast
         toast = newToast
+        undone = nil
+        startTimeout(of: newToast.id)
+    }
+
+    private func showUndone(_ step: UndoToast) {
+        undone = step
+        startTimeout(of: step.id)
+    }
+
+    /// The Undo or Redo on offer for `id` ends: it ran, failed or was withdrawn.
+    private func endOffer(of id: CommandID) {
+        if latestUndo?.id == id || undone?.id == id { dismissLatestUndo() }
+    }
+
+    private func startTimeout(of id: CommandID) {
+        dismissTask?.cancel()
         let duration = toastDuration
         let sleep = sleep
         dismissTask = Task { [weak self] in
@@ -1694,9 +1721,10 @@ public final class UndoCoordinator {
             // lets the toast go.
             while true {
                 do { try await sleep(duration) } catch { return }
-                guard let self, self.toast?.id == newToast.id else { return }
+                guard let self, (self.toast ?? self.undone)?.id == id else { return }
                 if self.autoDismissesToast {
                     self.toast = nil
+                    self.undone = nil
                     return
                 }
             }

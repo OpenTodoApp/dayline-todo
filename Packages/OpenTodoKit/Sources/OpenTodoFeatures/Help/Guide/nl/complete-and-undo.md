@@ -8,6 +8,10 @@ Selecteer het rondje naast een taak om haar te voltooien. Was het een vergissing
 
 Tik op de iPhone op **Herstel** onderaan de lijst of bovenaan een geopende taak. Druk op de Mac op `⌘Z`. Dit werkt voor voltooien, verplaatsen, wijzigen en verwijderen. Taken die je vlak na elkaar voltooit, worden samen hersteld.
 
+Een paar seconden na een wijziging blijft op de iPhone en iPad alleen een kleine pijl aan het eind van de balk staan. Tik erop om te zien wat er wordt hersteld en kies dan **Herstel**. Direct daarna brengt **Opnieuw** de wijziging terug.
+
+Heb je de knop niet nodig, zet dan **Toon knop Herstel** uit onder **Instellingen** › **Weergave**. Je apparaat schudden en `⌘Z` blijven werken.
+
 ## Heropen een voltooide taak
 
 Open **Voltooid** en selecteer het rondje opnieuw. Schakel in een project **Toon voltooide** in om de afgeronde taken onder de open taken te zien.

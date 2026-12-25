@@ -50,6 +50,7 @@ struct UndoReachTests {
             current = try #require(await window.undo.revert(current, action: action, isRedo: reversal == 1))
         }
         #expect(window.undo.latestUndo?.action == (reversals == 1 ? nil : action))
+        #expect(window.undo.undone?.action == (reversals == 1 ? action : nil), "Redo names it too")
 
         await repository.simulateWithheld(["part"], of: milk.id, showing: nil)
 
@@ -57,6 +58,7 @@ struct UndoReachTests {
         #expect(window.withdrawn == [window.registered[1]], "The shell knows the step by its first ID")
         #expect(window.undo.latestUndo == nil)
         #expect(window.undo.toast == nil)
+        #expect(window.undo.undone == nil)
         let kept = await window.undo.revert(window.registered[0], action: .completed(title: plumber.title))
         #expect(kept != nil)
         #expect(await repository.task(plumber.id)?.isCompleted == false)

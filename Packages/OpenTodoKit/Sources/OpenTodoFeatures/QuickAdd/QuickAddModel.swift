@@ -238,6 +238,9 @@ public final class QuickAddModel {
     /// The task created by the most recent save, until it is undone or the
     /// confirmation is dismissed.
     public private(set) var lastSaved: QuickAddSavedTask?
+    /// The save that the latest undo took back, with the inverse command as its ID, whose undo
+    /// is the redo. The iPhone says so and offers Redo (issue #135).
+    public private(set) var lastUndone: QuickAddSavedTask?
     /// Set when undoing ``lastSaved`` failed.
     public private(set) var undoFailure: Failure?
     /// Identifies the control that opened capture, so the sheet can grow from it
@@ -2704,6 +2707,7 @@ public final class QuickAddModel {
             guard !invalidated else { return false }
             let saved = QuickAddSavedTask(id: id, task: task)
             lastSaved = saved
+            lastUndone = nil
             undoFailure = nil
             // What was typed while the task was written is not part of it (audit D-9).
             reset(keeping: Self.typedWhileSaving(saving.title, line: draft.title))
@@ -2818,6 +2822,7 @@ public final class QuickAddModel {
         onSave = nil
         allowsSaving = nil
         lastSaved = nil
+        lastUndone = nil
         attachedNotes = nil
         isPresented = false
     }
@@ -2886,7 +2891,14 @@ public final class QuickAddModel {
         guard !invalidated else { return nil }
         do {
             let inverse = try await repository.undo(commandID)
-            if lastSaved?.id == commandID { lastSaved = nil }
+            if let saved = lastSaved {
+                if saved.id == commandID {
+                    lastSaved = nil
+                    lastUndone = QuickAddSavedTask(id: inverse, task: saved.task)
+                }
+            } else {
+                lastUndone = nil
+            }
             undoFailure = nil
             return inverse
         } catch is CancellationError {
@@ -2897,10 +2909,24 @@ public final class QuickAddModel {
         }
     }
 
+    /// Confirms a save again that was undone and redone. For the iPhone, whose accessory offers
+    /// Undo for it; the Mac's undo stack already has the step.
+    public func confirmRedo(of saved: QuickAddSavedTask) {
+        guard !invalidated, lastSaved == nil else { return }
+        lastSaved = saved
+        lastUndone = nil
+    }
+
     /// Hides the confirmation of the last save. The task stays.
     public func dismissConfirmation() {
         lastSaved = nil
+        lastUndone = nil
         undoFailure = nil
+    }
+
+    /// Hides what the latest undo took back.
+    public func dismissUndone() {
+        lastUndone = nil
     }
 
     // MARK: - Private

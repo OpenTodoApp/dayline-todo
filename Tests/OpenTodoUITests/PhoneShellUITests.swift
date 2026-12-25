@@ -28,9 +28,17 @@ final class PhoneShellUITests: XCTestCase {
         }
         guard waitForStableControl(undo, "Undo settles in the accessory", in: app) else { return }
         undo.tap()
-        waitForScreen("Undo brings the task back and restores Add task", in: app) { screen in
+        waitForScreen("Undo brings the task back, says so and offers Redo", in: app) { screen in
             screen["task-row-fixture-en-call-plumber"] != nil
-                && screen["undo-button"] == nil && screen["quick-add-open"] != nil
+                && screen["undo-status-message"]?.label.hasPrefix("Marked as not done: ") == true
+                && screen["undo-button"] == nil && screen["redo-button"] != nil && screen["quick-add-open"] != nil
+        }
+        let redo = app.buttons["redo-button"]
+        guard waitForStableControl(redo, "Redo settles in the accessory", in: app) else { return }
+        redo.tap()
+        waitForScreen("Redo completes the task again", in: app) { screen in
+            screen["task-row-fixture-en-call-plumber"] == nil
+                && screen["undo-button"] != nil && screen["redo-button"] == nil
         }
     }
 
@@ -187,7 +195,8 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(row.exists, "Done leaves the tasks as they were")
     }
 
-    /// The status message still times out at the standard duration, while Undo stays reachable.
+    /// The status message times out at the standard duration. Undo stays as a symbol beside the
+    /// full Add Task control and names the change before it takes it back (issue #135).
     @MainActor
     func testUndoRemainsAfterStatusGoesAway() {
         let app = launch(keepsTransientUI: false)
@@ -207,7 +216,12 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(app.buttons["quick-add-open"].firstMatch.exists, "Add task is still available")
         XCTAssertFalse(row.exists, "The task stays completed")
         undo.tap()
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "The persistent button reopens the task")
+        let names = NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Undo", "Completed: ")
+        let confirm = app.buttons.matching(names).firstMatch
+        XCTAssertTrue(confirm.waitForPresence(timeout: 5), "The symbol names the change first")
+        XCTAssertFalse(row.exists, "One tap on the symbol undoes nothing")
+        confirm.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Undo in the menu reopens the task")
     }
 
     /// At the largest text size the accessory's status leaves its one line for a bar above
@@ -240,8 +254,10 @@ final class PhoneShellUITests: XCTestCase {
             status.frame.maxY, undo.frame.minY + 1, "The status sits above the accessory (\(status.frame))")
         XCTAssertTrue(app.buttons["quick-add-open"].firstMatch.isHittable, "Add task stays next to Undo")
         undo.tap()
-        waitForScreen("Undo restores the row and clears the status", in: app) { screen in
-            screen["task-row-fixture-en-buy-milk"] != nil && screen["accessory-status-above"] == nil
+        waitForScreen("Undo restores the row and says what it took back", in: app) { screen in
+            screen["task-row-fixture-en-buy-milk"] != nil && screen["undo-button"] == nil
+                && screen["accessory-status-above"]?.label == "Marked as not done: Buy milk"
+                && screen["redo-button"]?.value as? String == "Marked as not done: Buy milk"
         }
     }
 

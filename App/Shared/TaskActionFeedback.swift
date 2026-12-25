@@ -26,30 +26,32 @@ extension UndoActionText {
 }
 
 extension TaskActionFeedback {
-    /// For changes with a known inverse, say what was restored or reopened. Other
-    /// edits report the reversal with the original change's description.
     @MainActor
     static func postReversal(of action: UndoAction, isRedo: Bool) {
+        ActionAnnouncement.success(reversalText(of: action, isRedo: isRedo)).post()
+    }
+
+    /// For changes with a known inverse, say what was restored or reopened. Other
+    /// edits report the reversal with the original change's description.
+    static func reversalText(of action: UndoAction, isRedo: Bool) -> String {
         let locale = appLocale
-        let text: String
-        switch (isRedo, action) {
+        return switch (isRedo, action) {
         case (false, let .completed(title)):
-            text = completion(title: title, isCompleted: false, locale: locale)
+            completion(title: title, isCompleted: false, locale: locale)
         case (false, let .completedOccurrence(occurrence)):
-            text = completion(title: occurrence.title, isCompleted: false, locale: locale)
+            completion(title: occurrence.title, isCompleted: false, locale: locale)
         case (false, let .reopened(title)):
-            text = completion(title: title, isCompleted: true, locale: locale)
+            completion(title: title, isCompleted: true, locale: locale)
         case (false, let .completedTasks(count)):
-            text = UndoActionText.localized(.reopenedTasks(count: count))
+            UndoActionText.localized(.reopenedTasks(count: count))
         case (false, let .reopenedTasks(count)):
-            text = UndoActionText.localized(.completedTasks(count: count))
+            UndoActionText.localized(.completedTasks(count: count))
         case (false, let .deleted(title)):
-            text = restored(title: title, locale: locale)
+            restored(title: title, locale: locale)
         case (false, let .deletedTasks(count)):
-            text = restored(count: count, locale: locale)
+            restored(count: count, locale: locale)
         default:
-            text = reversal(UndoActionText.announcement(for: action), isRedo: isRedo, locale: locale)
+            reversal(UndoActionText.announcement(for: action), isRedo: isRedo, locale: locale)
         }
-        ActionAnnouncement.success(text).post()
     }
 }

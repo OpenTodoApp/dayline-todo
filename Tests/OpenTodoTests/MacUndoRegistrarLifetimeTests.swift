@@ -45,5 +45,32 @@ struct MacUndoRegistrarLifetimeTests {
         #expect(undoManager.canUndo)
         #expect(undoManager.undoActionName == MacUndoText.actionName(for: .completed(title: Self.task.title)))
     }
+
+    /// The window's status undoes the step it names, and nothing once a newer one has replaced
+    /// it (issue #135).
+    @Test func statusUndoesOnlyTheStepItNames() async throws {
+        let other = TaskItem(id: "other", title: "Sweep the terrace", createdAt: Date())
+        let repository = FixtureRepository(projects: [], tasks: [Self.task, other])
+        let undo = UndoCoordinator(repository: repository, toastDuration: .seconds(60), coalescingWindow: .zero)
+        let registrar = MacUndoRegistrar(coordinator: undo, scope: RepositoryUndoScope())
+        let undoManager = UndoManager()
+        registrar.undoManager = undoManager
+
+        #expect(await undo.complete(Self.task, at: Date()))
+        let replaced = try #require(undo.latestUndo)
+        #expect(await undo.complete(other, at: Date()))
+        let shown = try #require(undo.latestUndo)
+
+        registrar.undo(replaced)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(await repository.task(Self.task.id)?.isCompleted == true)
+        #expect(await repository.task(other.id)?.isCompleted == true)
+
+        registrar.undo(shown)
+        for _ in 0..<500 where undo.latestUndo != nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(await repository.task(other.id)?.isCompleted == false)
+        #expect(await repository.task(Self.task.id)?.isCompleted == true)
+        #expect(undoManager.canRedo)
+    }
 }
 #endif

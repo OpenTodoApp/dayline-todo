@@ -77,6 +77,27 @@ struct SettingsStringsTests {
         #expect(catalog["Keyboard shortcut: %@"]?["de"] == "Tastaturkurzbefehl: %@")
     }
 
+    @Test("The switch for the Undo button and what still undoes without it (issue #135)")
+    func undoButtonSwitch() throws {
+        let catalog = try #require(Self.catalog)
+        let switchTitle = "Show Undo button"
+        let footers = [
+            "When it's off, you can still undo by shaking your device or pressing ⌘Z on a keyboard.",
+            "When it's off, you can still undo with ⌘Z or in the Edit menu.",
+        ]
+        #expect(catalog[switchTitle]?["de"] == "Taste „Widerrufen“ zeigen", "It names the button as it is labelled")
+        for key in [switchTitle] + footers {
+            let values = try #require(catalog[key], "\(key) is in the catalog")
+            #expect(values["en"] == key)
+            #expect(values.count == 16)
+        }
+        for footer in footers {
+            for (language, text) in catalog[footer] ?? [:] {
+                #expect(text.contains("⌘Z"), "\(language)")
+            }
+        }
+    }
+
     @Test("German names of the accents and pages")
     func germanNames() throws {
         let catalog = try #require(Self.catalog)

@@ -10,6 +10,8 @@ import SwiftUI
 /// "Add Task", as it does where the destination doesn't fit beside it (issue #404).
 struct QuickAddAccessoryButton: View {
     let context: QuickAddContext
+    /// Only the "+", over the same width: in the minimised tab bar beside Undo.
+    var showsName = true
 
     /// The zoom transition's source ID.
     static let sourceID = "quick-add-accessory"
@@ -35,15 +37,17 @@ struct QuickAddAccessoryButton: View {
                     // heute" at the largest text size), the destination is left out. VoiceOver
                     // and Voice Control still get it from the accessibility label.
                     ViewThatFits(in: .horizontal) {
-                        if !isInline, let target = target(model) {
-                            HStack(spacing: 8) {
-                                title
-                                // On glass, use the same adaptive foreground as the action.
-                                // The title’s semibold weight distinguishes the two.
-                                Text(verbatim: target)
+                        if showsName {
+                            if !isInline, let target = target(model) {
+                                HStack(spacing: 8) {
+                                    title
+                                    // On glass, use the same adaptive foreground as the action.
+                                    // The title’s semibold weight distinguishes the two.
+                                    Text(verbatim: target)
+                                }
                             }
+                            title
                         }
-                        title
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

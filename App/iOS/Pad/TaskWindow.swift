@@ -107,6 +107,9 @@ private struct TaskWindowContent: View {
             }
         }
         .background {
+            ShellKeyboardUndo(undo: lists.undo, quickAdd: nil, nativeUndo: nativeUndo)
+        }
+        .background {
             let exposure = accounts?.sceneExposure(for: lists) ?? .allowed
             SceneTitle(title: SceneTitle.title(ofTask: continuity.model?.task?.title, exposure: exposure))
                 .accessibilityHidden(true)

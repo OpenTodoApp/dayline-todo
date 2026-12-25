@@ -65,6 +65,7 @@ enum SettingsLaunchOptions {
         defaults.removeObject(forKey: AccentPreference.key)
         defaults.removeObject(forKey: SidebarStyle.key)
         defaults.removeObject(forKey: TextSizePreference.key)
+        defaults.removeObject(forKey: UndoButtonPreference.key)
         defaults.removeObject(forKey: WhenPreferences.weekendDayKey)
         defaults.removeObject(forKey: QuickAddRecognitionPreference.key)
         defaults.removeObject(forKey: QuickAddRecognitionMode.key)
