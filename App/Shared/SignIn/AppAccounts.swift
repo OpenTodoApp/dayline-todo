@@ -185,8 +185,12 @@ final class AppAccounts {
     /// The live account's live-updates stream (issue #159); `nil` on fixture data.
     var liveUpdates: LiveUpdates? { session?.live }
 
-    /// Pull to refresh and ⌘R: `nil` while there is nothing to sync (fixture data, signed out).
+    /// Pull to refresh and ⌘R: `nil` while there is nothing to sync (fixture data unless a UI
+    /// test asks for ``SyncRefreshAction/fixture``, signed out).
     var refresh: SyncRefreshAction? {
+        #if DEBUG
+        if mode == .fixtures { return SyncRefreshAction.fixture }
+        #endif
         guard let sync, sync.isAttached else { return nil }
         return SyncRefreshAction(sync: sync)
     }

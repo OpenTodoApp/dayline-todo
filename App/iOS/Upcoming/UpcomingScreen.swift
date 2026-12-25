@@ -16,15 +16,26 @@ import SwiftUI
 /// date, under upstream's groups (``UpcomingPlannedSections``, issue #188).
 ///
 /// The week strip sits in the top bar slot: tapping a day scrolls the list there, and
-/// scrolling moves the mark to the first day on screen (``UpcomingModel/select(_:)``,
+/// scrolling moves the mark to the first day below the strip (``UpcomingModel/select(_:)``,
 /// ``UpcomingModel/visibleDaysChanged(_:)``). The marked day is where the accessory's
 /// Add task captures; each day also has its own Add task row.
+///
+/// The title is always inline (issue #132): a large title belongs to the list and moves with
+/// it when it is pulled down to refresh, while the strip stays with the bar, so the title ran
+/// into the strip.
 struct UpcomingScreen: View {
     let lists: TaskLists
     @Binding var scrollAnchor: String?
 
     @State private var scrollRequest: String?
-    @State private var visibleDays: Set<CalendarDay> = []
+    /// The days whose headings the list has on screen, also under the bar.
+    @State private var listedDays: Set<CalendarDay> = []
+    /// The days whose headings were last seen under the bar. Kept apart from
+    /// ``listedDays``: a heading that leaves the list and comes back in the same place reports
+    /// no change of its geometry.
+    @State private var daysUnderBar: Set<CalendarDay> = []
+    /// Where the week strip ends, in the window: a heading above it is under the bar.
+    @State private var barEdge: CGFloat = 0
     @State private var showsWaiting: Set<SectorPlan.Group> = []
     @Environment(\.quickAdd) private var quickAdd
     @Environment(\.calendar) private var calendar
@@ -65,7 +76,7 @@ struct UpcomingScreen: View {
                 daySection(section, rows: outline.rows(of: .day(section.day)))
             }
             // Issue #188: tasks planned by a time sector and no date, after the days.
-            UpcomingPlannedSections(lists: lists, showsWaiting: $showsWaiting)
+            UpcomingPlannedSections(lists: lists, showsWaiting: $showsWaiting, barEdge: barEdge)
         }
         // "Shows the specified content as a custom bar beside the modified view. …
         // Additionally, it extends the edge effect of any scroll views affected by the
@@ -79,9 +90,12 @@ struct UpcomingScreen: View {
                     // A task dropped on a day moves there, its time kept (issue #336).
                     lists.performDrop(items) { task in _ = await lists.drop(task, onDay: day) }
                 }
+                .onGeometryChange(for: CGFloat.self) { strip in
+                    strip.frame(in: .global).maxY
+                } action: { barEdge = $0 }
             }
         }
-        .onChange(of: visibleDays) { _, days in
+        .onChange(of: listedDays.subtracting(daysUnderBar)) { _, days in
             model.visibleDaysChanged(days)
         }
         // Only a drag hands the mark back to the scroll position; the scroll to a
@@ -95,6 +109,7 @@ struct UpcomingScreen: View {
         // events is not read).
         .calendarEventDays(calendarEvents, through: model.sections.last?.day ?? model.today)
         .navigationTitle(Text("Upcoming", tableName: "Upcoming"))
+        .toolbarTitleDisplayMode(.inline)
         .listSubtitle(monthSubtitle)
         // Select (issue #366) and, while someone else shares a project, "Show tasks
         // assigned to others" (issue #159).
@@ -163,8 +178,14 @@ struct UpcomingScreen: View {
         } header: {
             UpcomingDayHeading(day: section.day, title: model.title(for: section.day))
                 .taskDropDestination(lists: lists) { task in _ = await lists.drop(task, onDay: section.day) }
-                .onAppear { visibleDays.insert(section.day) }
-                .onDisappear { visibleDays.remove(section.day) }
+                .hiddenUnderBar(endingAt: barEdge)
+                .onGeometryChange(for: Bool.self) { [barEdge] heading in
+                    heading.isBelowBar(endingAt: barEdge)
+                } action: { isBelow in
+                    if isBelow { daysUnderBar.remove(section.day) } else { daysUnderBar.insert(section.day) }
+                }
+                .onAppear { listedDays.insert(section.day) }
+                .onDisappear { listedDays.remove(section.day) }
         }
         .id(Self.sectionID(section.day))
     }

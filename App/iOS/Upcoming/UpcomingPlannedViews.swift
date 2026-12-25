@@ -23,6 +23,8 @@ struct UpcomingPlannedSections: View {
 
     /// The groups switched to their waiting tasks.
     @Binding var showsWaiting: Set<SectorPlan.Group>
+    /// Where the week strip ends, in the window (``SwiftUI/View/hiddenUnderBar(endingAt:)``).
+    let barEdge: CGFloat
 
     private var model: UpcomingModel { lists.upcoming }
 
@@ -79,6 +81,7 @@ struct UpcomingPlannedSections: View {
             }
         } header: {
             UpcomingPlannedHeading(group: group.group, count: group.tasks.count)
+                .hiddenUnderBar(endingAt: barEdge)
         }
         .id(Self.sectionID(group.group))
     }

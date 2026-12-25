@@ -110,12 +110,110 @@ final class UpcomingTests: XCTestCase {
         }
     }
 
+    /// Issue #132: the title and the week strip stay where they are while the list refreshes,
+    /// also when it is scrolled up and down again before the refresh is over. The strip marks
+    /// the right day meanwhile and takes taps afterwards.
+    @MainActor
+    func testBarStaysInPlaceWhileRefreshing() {
+        let app = launch(flags: ["--fixture-refresh-seconds=20"])
+        let days = stripDays(in: app)
+        let first = "upcoming-day-\(days[0])"
+        let resting = element("upcoming-week-strip", in: app).frame
+
+        pullDown(in: app)
+        waitForScreen("The list makes room for the refresh", in: app) { screen in
+            (screen[first]?.frame.minY ?? 0) > resting.maxY + 30
+        }
+        assertBar(isAt: resting, in: app, "While it refreshes")
+        attach(app, "Refreshing")
+
+        app.swipeUp(velocity: .fast)
+        assertBar(isAt: resting, in: app, "Scrolled up while it refreshes")
+        waitForMarkedDay(in: app, "Scrolled up while it refreshes")
+        attach(app, "Scrolled up while refreshing")
+        app.swipeDown(velocity: .fast)
+        app.swipeDown(velocity: .fast)
+        waitForScreen("It still refreshes", in: app) { screen in
+            (screen[first]?.frame.minY ?? 0) > resting.maxY + 30
+        }
+        assertBar(isAt: resting, in: app, "Scrolled back while it refreshes")
+        attach(app, "Scrolled back while refreshing")
+
+        waitForScreen("The first day is back below the strip", in: app, timeout: 40) { screen in
+            guard let heading = screen[first] else { return false }
+            return abs(heading.frame.minY - resting.maxY) < 30
+        }
+        assertBar(isAt: resting, in: app, "After the refresh")
+        attach(app, "After the refresh")
+
+        let day = app.buttons["week-strip-\(days[3])"]
+        day.tap()
+        XCTAssertTrue(wait(until: day.isSelected), "The strip still takes taps")
+    }
+
+    /// Issue #132: scrolled by hand, the strip marks the day whose heading is below it, not
+    /// one that has gone under the bar.
+    @MainActor
+    func testScrollingMarksTheDayBelowTheStrip() {
+        let app = launch()
+        for step in 1...4 {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.48))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+            waitForMarkedDay(in: app, "Scrolled \(step)")
+            attach(app, "Scrolled \(step)")
+        }
+    }
+
     // MARK: - Helpers
 
+    /// A slow pull on the list, as for a refresh.
     @MainActor
-    private func launch() -> XCUIApplication {
+    private func pullDown(in app: XCUIApplication) {
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
+        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)
+    }
+
+    /// The strip marks the first day whose heading is below it.
+    @MainActor
+    private func waitForMarkedDay(in app: XCUIApplication, _ when: String) {
+        let edge = element("upcoming-week-strip", in: app).frame.maxY
+        waitForScreen("\(when): the day below the strip is marked", in: app) { screen in
+            let headings = screen.filter { $0.key.hasPrefix("upcoming-day-") && $0.value.frame.maxY > edge + 1 }
+            guard let day = headings.keys.min()?.dropFirst("upcoming-day-".count) else { return false }
+            return screen["week-strip-\(day)"]?.isSelected ?? true
+        }
+    }
+
+    /// The week strip is at `frame`, and the title is above it.
+    @MainActor
+    private func assertBar(
+        isAt frame: CGRect, in app: XCUIApplication, _ when: String, file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let strip = element("upcoming-week-strip", in: app).frame
+        XCTAssertEqual(strip.minY, frame.minY, accuracy: 1, "\(when): the strip stays", file: file, line: line)
+        XCTAssertEqual(strip.height, frame.height, accuracy: 1, "\(when): the strip stays", file: file, line: line)
+        let titles = app.staticTexts.matching(NSPredicate(format: "label == 'Upcoming'")).allElementsBoundByIndex
+        for title in titles where title.frame.maxY > 0 && title.frame.minY < frame.maxY {
+            XCTAssertLessThanOrEqual(
+                title.frame.maxY, strip.minY + 1, "\(when): the title is above the strip", file: file, line: line)
+        }
+    }
+
+    @MainActor
+    private func attach(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @MainActor
+    private func launch(flags: [String] = []) -> XCUIApplication {
         // English fixture data on Today with empty paths and no draft an earlier run left behind.
-        let app = XCUIApplication.launchWithFixtures(defaults: ["OpenTodoResetQuickAddDraft": "YES"])
+        let app = XCUIApplication.launchWithFixtures(defaults: ["OpenTodoResetQuickAddDraft": "YES"], flags: flags)
         let tab = app.tabBars.buttons["Upcoming"]
         if tab.waitForExistence(timeout: 10) {
             tab.tap()

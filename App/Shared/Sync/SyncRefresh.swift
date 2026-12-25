@@ -10,8 +10,8 @@ import SwiftUI
 /// app's root (a closure in an `@Entry` can't be compared; ``PassRequestsOn``).
 struct SyncRefreshAction: Equatable, Sendable {
     /// The app's sync triggers, which live as long as the app; the account behind them
-    /// changes.
-    private let sync: SyncScheduler
+    /// changes. `nil` only for ``fixture``.
+    private let sync: SyncScheduler?
 
     init(sync: SyncScheduler) {
         self.sync = sync
@@ -23,8 +23,31 @@ struct SyncRefreshAction: Equatable, Sendable {
 
     @MainActor
     func callAsFunction() async {
-        await sync.refresh()
+        #if DEBUG
+        if sync == nil, let duration = Self.fixtureDuration {
+            try? await Task.sleep(for: duration)
+            return
+        }
+        #endif
+        await sync?.refresh()
     }
+
+    #if DEBUG
+    /// Pull to refresh on fixture data, which has nothing to sync: it only takes the seconds
+    /// of the launch argument `--fixture-refresh-seconds=<n>`, so a UI test can look at a list
+    /// while it refreshes (issue #132). `nil` without the argument.
+    static let fixture: SyncRefreshAction? = fixtureDuration == nil ? nil : SyncRefreshAction(sync: nil)
+
+    private static let fixtureDuration: Duration? = {
+        let name = "--fixture-refresh-seconds="
+        let argument = ProcessInfo.processInfo.arguments.first { $0.hasPrefix(name) }
+        return argument.flatMap { Int($0.dropFirst(name.count)) }.map { .seconds($0) }
+    }()
+
+    private init(sync: SyncScheduler?) {
+        self.sync = sync
+    }
+    #endif
 }
 
 extension EnvironmentValues {
