@@ -178,17 +178,36 @@ struct LocalFirstQuickAddParserTests {
         #expect(try await parser.parse("Call tom p2") == refined)
     }
 
+    /// How a request to the slow server ended.
+    private enum RequestEnd { case answered, cancelled }
+
+    /// The server needs 2 s, less than the default timeout: a parser that waits for it, or
+    /// ignores `timeout`, gets the answer. The 2 s are many short waits, so a machine that
+    /// stands still holds them up along with the timeout, and the answer cannot win by that.
     @Test("A server slower than the timeout is given up; the device's reading stands")
     func timeout() async throws {
-        let parser = parser(delay: .seconds(30), timeout: .milliseconds(20))
-        let clock = ContinuousClock()
-        let started = clock.now
+        let ends = Mutex<[RequestEnd]>([])
+        let now: @Sendable () -> Date = { Self.now }
+        let server = ServerQuickAddParser(calendar: Self.berlin, now: now) { line, _, _ in
+            do {
+                for _ in 0..<20 { try await Task.sleep(for: .milliseconds(100)) }
+            } catch {
+                ends.withLock { $0.append(.cancelled) }
+                throw error
+            }
+            ends.withLock { $0.append(.answered) }
+            return QuickAddParseAnswer(
+                title: "Call", fields: .init(priority: 1), chips: [Self.chip("priority", "p2", in: line)])
+        }
+        let parser = LocalFirstQuickAddParser(
+            local: Self.local, server: server, timeout: .milliseconds(20), mode: { .automatic })
         let preview = await parser.preview("Call tom p2")
         await #expect(throws: AppError.timeout(cfRay: nil)) {
             try await parser.refined("Call tom p2", preview: preview)
         }
+        #expect(ends.withLock { $0 } == [.cancelled], "the request is stopped, neither awaited nor left running")
         #expect(try await parser.parse("Call tom p2") == preview)
-        #expect(started.duration(to: clock.now) < .seconds(10), "nothing waits for the transport's 30 s")
+        #expect(ends.withLock { $0 } == [.cancelled, .cancelled])
     }
 
     @Test(
