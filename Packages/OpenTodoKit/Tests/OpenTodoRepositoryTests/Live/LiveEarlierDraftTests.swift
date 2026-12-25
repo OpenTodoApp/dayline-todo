@@ -85,6 +85,10 @@ struct LiveEarlierDraftTests {
         /// As after the app was started again.
         @MainActor var store: FileQuickAddDraftStore { FileQuickAddDraftStore(url: url) }
         @MainActor var draft: QuickAddDraft? { store.load() }
+        /// Whether the file has the project that this version took out of the draft.
+        var keepsProject: Bool {
+            get throws { String(decoding: try Data(contentsOf: url), as: UTF8.self).contains("\"heldProject\"") }
+        }
     }
 
     // MARK: - The account
@@ -616,6 +620,8 @@ struct LiveEarlierDraftTests {
         case typedOn
         /// `#Shed` instead, which only the server has. Nothing but the word tells it from the stored task.
         case otherName
+        /// `#Attica`, typed on from `#Attic`. This device has both by then, and the words go on to wait.
+        case longerName
         case priority, otherProject, inbox, cleared
         var testDescription: String { rawValue }
 
@@ -623,7 +629,7 @@ struct LiveEarlierDraftTests {
         @MainActor var title: String {
             switch self {
             case .typedOn: LiveEarlierDraftTests.title + " and the bank"
-            case .otherName, .priority: LiveEarlierDraftTests.title
+            case .otherName, .longerName, .priority: LiveEarlierDraftTests.title
             case .otherProject, .inbox, .cleared: LiveEarlierDraftTests.title + " #Attic"
             }
         }
@@ -639,6 +645,9 @@ struct LiveEarlierDraftTests {
                 LiveEarlierDraftTests.answer(h, "#Shed", "shed")
                 Keys.delete("#Attic".count, in: add)
                 Keys.type("#Shed", in: add)
+                await add.parseNow()
+            case .longerName:
+                Keys.type("a", in: add)
                 await add.parseNow()
             case .priority: add.priority = 1
             case .otherProject: add.shownProject = try #require(add.projectOptions.first { $0.id == "garden" }).shown
@@ -656,11 +665,19 @@ struct LiveEarlierDraftTests {
             let h = try await Lists.makeAccount(.sqlite)
             let first = try Disk(File.serverOnly.data)
             let draft = try await Self.store(first, in: h)
+            if change == .longerName {
+                h.server.write("project", "attica", "name", .string("Attica"), ts: 3)
+                let window = try await Window(Lists.session(h))
+                defer { window.close() }
+                try await Self.sync(.own, h, window)
+            }
             let disk = try await endEarly(h, first, readBy: change == .otherName ? .server : .device) { add in
                 try await change.perform(in: add, h)
             }
             let left = try #require(disk.draft, note)
             #expect(left.taskID == draft.taskID && left.savedTitle == change.title, note)
+            // Only the same line, still without a project, is compared with the one it had.
+            if change != .priority { #expect(try !disk.keepsProject, note) }
             let window = try await Window(Lists.session(h))
             defer { window.close() }
             if isKnown { try await Self.sync(.own, h, window) }
