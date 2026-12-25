@@ -192,6 +192,28 @@ struct LiveRestoreNamesakeTests {
         try await expectKept(h, since: before, add)
     }
 
+    /// Another project of the owner can also come without a restore.
+    @Test("A namesake that comes as the access to the project ends doesn't take the text", arguments: [false, true])
+    func endedAccess(_ isRead: Bool) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let add = forms.quickAdd(window)
+        Keys.type(Self.title + " #Reno", in: add)
+        if isRead { await add.parseNow() }
+        h.server.update { $0.memberships = [] }
+        Self.list(h)
+        try await Account.settle(h)
+        try await hears(window, add, h)
+        let before = try await Written(h)
+
+        Keys.type(" today", in: add)
+
+        try await expectKept(h, since: before, add)
+        try Keys.retype(in: add)
+        try await expectSaved(h, add)
+    }
+
     // MARK: - Longer, shorter and unfinished names
 
     /// The name of `reno`, what was typed of it, the namesake's name and what was typed on.
@@ -326,6 +348,12 @@ struct LiveRestoreNamesakeTests {
         let before = try await Written(h)
 
         try await expectKept(h, since: before, add)
+        // Typed again, without a pause.
+        try #require(add.title.hasPrefix(Self.title))
+        Keys.delete(add.title.count - Self.title.count, in: add)
+        Keys.type(" " + words, in: add)
+        await add.parseNow()
+        try await expectSaved(h, add)
     }
 
     /// The device has not heard of the restore, and the server already names the namesake.
@@ -463,22 +491,37 @@ struct LiveRestoreNamesakeTests {
 
     @Test("A stored line isn't the namesake's after a relaunch", arguments: [false, true], Start.allCases)
     func relaunched(_ isRead: Bool, _ start: Start) async throws {
-        let h = try await Lists.makeAccount(.sqlite, owner: start.owner)
-        let window = try await Window(Lists.session(h))
-        defer { window.close() }
-        let earlier = forms.quickAdd(window)
-        Keys.type(Self.title + " #Reno", in: earlier)
-        if isRead { await earlier.parseNow() }
-        let draft = try JSONDecoder().decode(QuickAddDraft.self, from: JSONEncoder().encode(earlier.draft))
-        earlier.invalidate()
-        let add = forms.quickAdd(window, draft: draft)
-        try await Self.restore(h, start)
-        try await hears(window, add, h)
-        let before = try await Written(h)
+        // Opened before the restore, and a line that was read also after it.
+        for opensLate in isRead ? [false, true] : [false] {
+            let note: Comment = "opened after the restore: \(opensLate)"
+            let h = try await Lists.makeAccount(.sqlite, owner: start.owner)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let draft = try await stored(window, isRead: isRead)
+            if opensLate {
+                try await Self.restore(h, start)
+                try await window.showsStored()
+            }
+            let add = forms.quickAdd(window, draft: draft)
+            if !opensLate { try await Self.restore(h, start) }
+            try await hears(window, add, h)
+            let before = try await Written(h)
 
-        Keys.type(" today", in: add)
+            Keys.type(" today", in: add)
 
-        try await expectKept(h, since: before, add)
+            try await expectKept(h, since: before, add, note)
+        }
+    }
+
+    /// The draft with `#Reno` that a form of the window leaves in the store.
+    /// - Parameter known: The account, when the form knows of its restores as the user types.
+    private func stored(_ window: Window, isRead: Bool, known: Harness? = nil) async throws -> QuickAddDraft {
+        let add = forms.quickAdd(window)
+        if let known { try await forms.hears(add, known) }
+        Keys.type(Self.title + " #Reno", in: add)
+        if isRead { await add.parseNow() }
+        defer { add.invalidate() }
+        return try JSONDecoder().decode(QuickAddDraft.self, from: JSONEncoder().encode(add.draft))
     }
 
     /// As at launch, or in a panel that was just opened.
@@ -538,18 +581,33 @@ struct LiveRestoreNamesakeTests {
 
     // MARK: - What still works
 
+    enum Line: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case typed, read, stored
+        /// Stored without what was known of a restore, as by an earlier version.
+        case storedLongAgo
+        var testDescription: String { rawValue }
+        var isStored: Bool { self == .stored || self == .storedLongAgo }
+    }
+
     /// The backup had another name for it, and the namesake.
-    @Test("The project itself takes the text when the restore only gave it another name", arguments: [false, true])
-    func renamed(_ isRead: Bool) async throws {
+    @Test("The project itself takes the text when the restore only gave it another name", arguments: Line.allCases)
+    func renamed(_ line: Line) async throws {
         let h = try await Lists.makeAccount(.sqlite)
         let window = try await Window(Lists.session(h))
         defer { window.close() }
-        let add = forms.quickAdd(window)
-        Keys.type(Self.title + " #Reno", in: add)
-        if isRead { await add.parseNow() }
+        let draft = line.isStored ? try await stored(window, isRead: true, known: line == .stored ? h : nil) : nil
+        var add = forms.quickAdd(window)
+        if !line.isStored { Keys.type(Self.title + " #Reno", in: add) }
+        if line == .read { await add.parseNow() }
         try await Account.takeOver(h, .firstAnswer, owner: "u-first")
         Self.list(h)
         try await Keys.name(["reno": "Flat"], in: h)
+        try await window.showsStored()
+        if let draft {
+            // The app was started again since.
+            add.invalidate()
+            add = forms.quickAdd(window, draft: draft)
+        }
         try await hears(window, add, h)
 
         Keys.type(" today", in: add)
@@ -575,6 +633,31 @@ struct LiveRestoreNamesakeTests {
         try await Account.bringBack(h)
         try await hears(window, add, h)
         Keys.type("day", in: add)
+        try await expectSaved(h, add, into: "reno")
+    }
+
+    @Test("The project doesn't take the text when it is back as another owner's", arguments: [false, true])
+    func isBackAsTheirs(_ isRead: Bool) async throws {
+        let h = try await Lists.makeAccount(.sqlite, owner: "u-me")
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let add = forms.quickAdd(window)
+        Keys.type(Self.title + " #Reno", in: add)
+        if isRead { await add.parseNow() }
+        try await Self.restore(h, .ownAfterGap)
+        try await hears(window, add, h)
+        Keys.type(" today", in: add)
+        await add.parseNow()
+        // The namesake's access ends, so the name has one meaning again.
+        h.server.update { $0.memberships = [Account.membership(owner: "u-other")] }
+        Account.writeReno(h, title: "Their paint", notes: "Their notes")
+        try await Account.settle(h)
+        try await hears(window, add, h)
+        let before = try await Written(h)
+
+        // Nothing is typed, so the line isn't read again.
+        try await expectKept(h, since: before, add)
+        try Keys.retype(in: add)
         try await expectSaved(h, add, into: "reno")
     }
 
@@ -662,12 +745,18 @@ struct LiveRestoreNamesakeTests {
         let window = try await Window(Lists.session(h))
         defer { window.close() }
         // The device has "Reno" for "#Re", and the server a project the device doesn't have yet.
-        let add = asking(h, window, "#Re", "attic")
+        let answers = Hold()
+        let add = asking(h, window, "#Re", "attic", answers: answers)
         Keys.type(Self.title + " #Re", in: add)
         await add.parseNow()
         #expect(add.projectID == "attic" && add.isRecognised(.project))
+        await answers.arm()
         Keys.type(" today", in: add)
-        await add.parseNow()
+        let reading = Task { await add.parseNow() }
+        try await answers.reached()
+        #expect(add.projectID == "attic" && add.isRecognised(.project), "Before the server has answered again")
+        await answers.release()
+        await reading.value
         #expect(add.projectID == "attic" && add.isRecognised(.project))
         #expect(await add.save())
     }

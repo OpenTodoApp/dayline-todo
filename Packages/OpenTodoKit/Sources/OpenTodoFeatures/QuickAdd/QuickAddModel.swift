@@ -1459,8 +1459,9 @@ public final class QuickAddModel {
         guard let stored = try? await (scoped?.base ?? repository).currentProjects(),
             let mark = try? await repository.restoreMark()
         else { return earlier }
-        // A line from the store can be older than every list of this window.
-        let isOlder = isDrafts && projectMark.map { $0 != RestoreMark() && $0 != mark } ?? false
+        // A line from the store can be older than every list of this window, and is if its time isn't known.
+        let isTimeKnown = projectMark != nil && projectMark != RestoreMark()
+        let isOlder = isDrafts && (isTimeKnown ? projectMark != mark : typed.mark == nil)
         return isOlder || listed?.mark != mark || !stored.contains { $0.id == id } ? earlier : nil
     }
 
