@@ -19,7 +19,8 @@ public struct QuickAddParseAnswer: Hashable, Sendable, Decodable {
     public var fields: Fields
     /// The preview chips, in line order, with the part of the line each comes from.
     public var chips: [Chip]
-    /// The `#name` tokens that name no project; they stay in ``title``.
+    /// The `#name` tokens that didn't set the project; they stay in ``title``. A project can still have that name:
+    /// of several, the server takes the first (docs/server-contract.md, "Quick-add parse").
     public var unmatched: [String]
 
     /// The members of `fields` this client reads.
