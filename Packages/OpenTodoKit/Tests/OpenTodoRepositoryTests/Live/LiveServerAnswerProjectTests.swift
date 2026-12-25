@@ -32,16 +32,19 @@ struct LiveServerAnswerProjectTests {
         var new: String
         /// The title of the task in ``new``.
         var saved: String
+        /// What a server without ``new`` has, and the title of the task in ``here`` then.
+        var others: Set<String>
+        var savedHere: String
         var line: String { title + " " + words }
         var testDescription: String { line }
 
         static let all = [
             Line(
                 title: "Geschenk", words: "#Haus #Work", name: "#Haus", here: "Work", new: "Haus",
-                saved: "Geschenk #Work"),
+                saved: "Geschenk #Work", others: ["Work"], savedHere: "Geschenk #Haus"),
             Line(
                 title: "Tools", words: "#Garden&Shed", name: "#Garden&Shed", here: "Garden", new: "Garden & Shed",
-                saved: "Tools"),
+                saved: "Tools", others: ["Garden", "Garden Shed"], savedHere: "Tools &Shed"),
         ]
     }
 
@@ -152,6 +155,53 @@ struct LiveServerAnswerProjectTests {
         try await forms.expectSaved(h, add, into: new, titled: line.saved)
         #expect(Lists.titlesOnServer(h, in: new.rawValue) == [line.saved])
         #expect(Lists.titlesOnServer(h, in: here.rawValue).isEmpty)
+    }
+
+    /// Until December 2026 the project that this device has took the task, and the next sync sent it there.
+    @Test(
+        "Offline and never answered, nothing is written or waits to be sent until the server says which project it is",
+        arguments: Line.all, [false, true])
+    func neverAnswered(_ line: Line, isOnServer: Bool) async throws {
+        let recording = try Recording(line.line, serverHas: isOnServer ? [line.here, line.new] : line.others)
+        let h = try await Lists.makeAccount(.sqlite)
+        // The account has a Garden of its own. Of two, this device takes none.
+        h.server.write("project", "garden", "name", .string("Balcony"), ts: 3)
+        let here = try Self.write(line.here, recording, to: h)
+        try await Account.settle(h)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        try #require(window.lists.projects.project(here) != nil)
+        let new = isOnServer ? try Self.write(line.new, recording, to: h) : nil
+        h.server.update { $0.quickAddAnswer = recording.answer }
+        h.server.update { $0.network = .offline }
+        let add = try await quickAdd(h, window)
+        let projects = [here, new].compactMap(\.self)
+        for pauses in [false, true] {
+            Keys.type(line.line, in: add)
+            if pauses {
+                await add.parseNow()
+                #expect(add.projectID == here, "What the device reads")
+            }
+            try await expectWaiting(h, add, not: projects, "Offline, paused: \(pauses)")
+            try #require(add.title == line.line)
+            Keys.type("e", in: add, at: line.title.count)
+            try await expectWaiting(h, add, not: projects, "Another title, paused: \(pauses)")
+            add.title = ""
+        }
+        #expect(Self.questions(h) == 0)
+
+        Keys.type(line.line, in: add)
+        try await expectWaiting(h, add, not: projects, "Typed again")
+        h.server.update { $0.network = .up }
+        if let new {
+            try await expectWaiting(h, add, not: projects, "The server has the other project")
+            #expect(Self.questions(h) == 1)
+            #expect(Lists.titlesOnServer(h, in: new.rawValue).isEmpty)
+            #expect(Lists.titlesOnServer(h, in: here.rawValue).isEmpty)
+        } else {
+            try await forms.expectSaved(h, add, into: here, titled: line.savedHere)
+            #expect(Lists.titlesOnServer(h, in: here.rawValue) == [line.savedHere])
+        }
     }
 
     /// This device has both projects and reads only "#Garden". The server reads the whole word.

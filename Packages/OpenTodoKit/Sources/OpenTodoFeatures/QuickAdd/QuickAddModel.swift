@@ -1493,6 +1493,8 @@ public final class QuickAddModel {
         var name: String
         /// Whether more than a punctuation mark follows what this device reads, before the next space.
         var goesOn: Bool
+        /// Whether the server can read a longer name there than this device (``canBelongToName(_:)``).
+        var canBeLonger: Bool
         /// Whether only the server can say what it names: none or several projects here, the start of one's name, or
         /// a whole name that goes on, as in "#Garden&Shed" and "#Paper Work".
         var isOpen: Bool
@@ -1515,8 +1517,8 @@ public final class QuickAddModel {
                 return isName && !read.contains { $0.overlaps(word) } ? end : nil
             }
             let end = Self.endOfServerWord(from: range.lowerBound, in: characters)
-            let goesOn =
-                end > range.upperBound && !characters[range.upperBound..<end].allSatisfy { ",.;:!?)".contains($0) }
+            let rest = end > range.upperBound ? characters[range.upperBound..<end] : []
+            let goesOn = !rest.allSatisfy { ",.;:!?)".contains($0) }
             let isWhole = project.map { id in
                 projects.name(for: id).map { ProjectMatcher.isSpelledOut($0, by: text) } ?? true
             }
@@ -1525,7 +1527,8 @@ public final class QuickAddModel {
                 key: ProjectMatcher.folded(String(characters[range.lowerBound..<end])),
                 name: ProjectMatcher.folded(
                     String(characters[range.lowerBound..<(next ?? max(end, range.upperBound))])),
-                goesOn: goesOn, isOpen: isWhole != true || goesOn || next != nil)
+                goesOn: goesOn, canBeLonger: Self.canBelongToName(rest),
+                isOpen: isWhole != true || goesOn || next != nil)
         }
         let named = reading.tokens.compactMap { token -> ProjectWord? in
             guard case let .project(id) = token.value else { return nil }
@@ -1546,18 +1549,18 @@ public final class QuickAddModel {
     private func openWords(in reading: QuickAddParseResult?, of line: String) -> [ProjectWord] {
         let characters = Array(line)
         var open: [ProjectWord] = []
-        // A project of this device stands before it, and nobody said yet whether the server has that one.
-        var isAfterUnknown = false
+        // It names a project of this device, and nobody said yet whether the server has that one, too.
+        var unasked: ProjectWord?
         for word in projectWords(in: reading, of: line) {
             if let known = serverOnlyProject(of: word, in: characters) {
                 // Typed again once the project is here, only the server can read it.
                 let isRead = draft.tokens.contains { $0.range.overlaps(word.range) && isServerToken($0) }
-                if isAfterUnknown || (isListed(known.project) && !isRead) { open.append(word) }
+                if let unasked { open.append(unasked) } else if isListed(known.project), !isRead { open.append(word) }
                 break
             }
             if word.isOpen, !answeredWords.contains(word.name) { open.append(word) }
             if isTaken(word) { break }
-            if word.project != nil, !answeredWords.contains(word.key) { isAfterUnknown = true }
+            if unasked == nil, word.project != nil, !answeredWords.contains(word.key) { unasked = word }
         }
         return open
     }
@@ -1576,6 +1579,22 @@ public final class QuickAddModel {
     private static func endOfServerWord(from start: Int, in characters: [Character]) -> Int {
         let word = characters[start...].prefix { !$0.isWhitespace }
         return word.lastIndex { !",;".contains($0) }.map { $0 + 1 } ?? word.endIndex
+    }
+
+    /// Whether `rest`, which follows the words that this device reads without a space, can be more of the name, like
+    /// "&Shed" of "#Garden&Shed" and "++" of "#C++". Marks that end a sentence, a quote or a bracket can't. Chinese and
+    /// Japanese go on behind them without a space.
+    private static func canBelongToName(_ rest: ArraySlice<Character>) -> Bool {
+        guard let first = rest.first, !"、。，．；：！？）」』】〉》".contains(first) else { return false }
+        return !rest.allSatisfy { character in
+            guard !",.;:!?…،؛؟।\"'".contains(character) else { return true }
+            return character.unicodeScalars.allSatisfy {
+                switch $0.properties.generalCategory {
+                case .closePunctuation, .initialPunctuation, .finalPunctuation, .dashPunctuation: true
+                default: false
+                }
+            }
+        }
     }
 
     /// Where the word after the space at `end` ends, without punctuation marks behind it; `nil` when there is none.
@@ -1808,7 +1827,9 @@ public final class QuickAddModel {
     /// (``openWords(in:of:)``): it may be a project that isn't here yet (issue #81). That takes
     /// at most ``serverWait``. Without an answer, words that name a project here mean that one,
     /// if no other of the line does, and a number is text, like the one of a ticket. Any other
-    /// word keeps the task in the form until the server answers or the user chooses.
+    /// word keeps the task in the form until the server answers or the user chooses, also in
+    /// front of a project of this device, and so does a longer name that begins with one
+    /// (``unansweredProject(_:in:of:)``).
     /// - Parameters:
     ///   - placement: What ``confirmWorkspace()`` checked.
     ///   - started: When Add was pressed.
@@ -1854,7 +1875,7 @@ public final class QuickAddModel {
                     isRead
                     ? QuickAddParseResult(tokens: draft.tokens, hints: hints) : keepingServerWords(preview, in: line)
             }
-            let unanswered = answer == nil ? unansweredProject(open, in: reading) : nil
+            let unanswered = answer == nil ? unansweredProject(open, in: reading, of: line) : nil
             if let unanswered {
                 reading?.hints.removeAll { $0.range == unanswered.words.range }
                 reading?.tokens.append(unanswered.words)
@@ -1882,17 +1903,42 @@ public final class QuickAddModel {
         if !recognitionEnabled() { clearRecognisedOptions() }
     }
 
-    /// ``untoldProject`` for one of the `open` words when `reading` finds no project in the line, although the server
-    /// could know one. Not for a number.
-    private func unansweredProject(_ open: [ProjectWord], in reading: QuickAddParseResult?) -> EarlierProject? {
-        guard reading?.tokens.contains(where: { $0.option == .project }) != true,
-            let words = open.first(where: { words in
-                words.text.contains(where: \.isLetter)
-                    && reading?.tokens.contains { $0.range.overlaps(words.range) } != true
-            })
-        else { return nil }
-        let mark = typing.moment(of: words.range, isNew: { _ in false }, isReplaced: { _ in false })?.mark
-        return (QuickAddToken(value: .project(Self.untoldProject), range: words.range, text: words.text), mark)
+    /// ``untoldProject`` for the first of the `open` words that the server, which didn't answer, could take for a project
+    /// other than the one that `reading` finds in the line, if it finds any. Not for a number.
+    ///
+    /// The server takes the first word that it has a project for, and all of the word. So "#Haus #Work" can mean a Haus
+    /// that isn't here yet instead of the Work that is, and "#Garden&Shed" a project of that name instead of Garden.
+    /// A word behind a project of this device changes nothing, and neither do more words behind its name.
+    private func unansweredProject(
+        _ open: [ProjectWord], in reading: QuickAddParseResult?, of line: String
+    ) -> EarlierProject? {
+        let read = reading?.tokens ?? []
+        let named = read.last { $0.option == .project }
+        guard named?.value != .project(Self.untoldProject) else { return nil }
+        let found = open.first { word in
+            let name = word.project == nil ? word.text : word.key
+            guard name.contains(where: \.isLetter),
+                !read.contains(where: { $0.option != .project && $0.range.overlaps(word.range) })
+            else { return false }
+            guard let named else { return true }
+            // Not if it is what the server read there before.
+            if word.range.overlaps(named.range) {
+                return word.canBeLonger && word.project.map(QuickAddToken.Value.project) == named.value
+            }
+            return word.range.lowerBound < named.range.lowerBound
+        }
+        guard let found else { return nil }
+        let mark = typing.moment(of: found.range, isNew: { _ in false }, isReplaced: { _ in false })?.mark
+        guard found.project != nil, found.canBeLonger else {
+            return (QuickAddToken(value: .project(Self.untoldProject), range: found.range, text: found.text), mark)
+        }
+        // The whole word, so that "#Garden" is another one once the rest is deleted.
+        let characters = Array(line)
+        let start = found.range.lowerBound
+        let words = start..<Self.endOfServerWord(from: start, in: characters)
+        return (
+            QuickAddToken(value: .project(Self.untoldProject), range: words, text: String(characters[words])), mark
+        )
     }
 
     /// `result` without the words for an option the user chose by hand after `edits`, that

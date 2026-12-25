@@ -574,6 +574,139 @@ struct QuickAddUnansweredProjectTests {
         #expect(add.lastParseStart == asked, "A request that was not sent doesn't put off the next one")
     }
 
+    // MARK: - No answer, and a project of this device beside the word or in it
+
+    /// ``garden`` is named in each, but the server could take another project. "#Gar" fits two here.
+    private nonisolated static let doubtful = [
+        "Call Ann #Attic #Garden", "Call Ann #Attic, #Garden tomorrow", "Call Ann #Attic. #Garden",
+        "Call Ann #Gar #Garden", "#Attic call Ann #Garden", "Fix #4711 #Attic #Garden", "Call Ann #Attic #Gard",
+        "Call Ann #Garden&Shed", "Call Ann #Garden&Shed.", "Call Ann #Garden's", "Call Ann #Garden.Shed tomorrow",
+        "Call Ann #Garden++", "Call Ann #Garden🌱",
+    ]
+
+    /// Until December 2026 it went to Garden.
+    @Test(
+        "Without an answer, a project of this device doesn't take what could be meant for another one",
+        arguments: doubtful, Silence.allCases)
+    func inDoubt(line: String, _ silence: Silence) async {
+        for moment in Moment.allCases {
+            if silence == .offline { server.set(offline: true) } else { gate.shut() }
+            let limit = Limit()
+            let asked = server.asked.count
+            // Offline the request ends by itself.
+            let add = quickAdd(limit: silence == .late ? limit : nil)
+            add.title = line
+            let reading = moment == .whileAsked ? Task { await add.parseNow() } : nil
+            if reading != nil { #expect(await eventually { server.asked.count == asked + 1 }) }
+            for title in [line, "Please: " + line] {
+                add.title = title
+                if silence == .late { limit.end() }
+                await expectKept(add, "\(moment)")
+                #expect(store.load()?.title == title)
+            }
+            // The answer comes at last, and changes and saves nothing by itself.
+            server.set(offline: false)
+            gate.open()
+            await reading?.value
+            #expect(await staysTrue { !add.isSaving && add.isPresented && add.failure == .projectUnavailable })
+            #expect(await saved.isEmpty && add.title == "Please: " + line)
+
+            // Nobody has another project: Garden, now that the server says so.
+            #expect(await add.save(), "\(moment)")
+            #expect(add.lastSaved?.task.projectID == "garden", "\(moment)")
+            #expect(await add.undoLastSave())
+        }
+    }
+
+    @Test(
+        "Without an answer, a mark behind the name, more words and a number leave it the project of this device",
+        arguments: [
+            Line(text: "Call Ann #Garden.", title: "Call Ann .", project: "garden", asks: 0),
+            Line(text: "Call Ann #Garden!", title: "Call Ann !", project: "garden", asks: 0),
+            Line(text: "Call Ann #Garden, tomorrow", title: "Call Ann ,", project: "garden", asks: 0),
+            Line(text: "Call Ann (#Garden)", title: "Call Ann ()", project: "garden", asks: 0),
+            Line(text: "Call Ann #Garden…", title: "Call Ann …", project: "garden"),
+            Line(text: "Call Ann #Garden”", title: "Call Ann ”", project: "garden"),
+            Line(text: "Call Ann #Garden]", title: "Call Ann ]", project: "garden"),
+            Line(text: "Call Ann #Garden؟", title: "Call Ann ؟", project: "garden"),
+            // No space follows the mark in Chinese and Japanese.
+            Line(text: "#Garden，买花", title: "，买花", project: "garden"),
+            Line(text: "#Garden、花を買う。", title: "、花を買う。", project: "garden"),
+            Line(text: "Call Ann #Garden Shed", title: "Call Ann Shed", project: "garden"),
+            Line(text: "Call Ann #Garden & Shed", title: "Call Ann & Shed", project: "garden", asks: 0),
+            Line(text: "Call Ann #Garden #Attic", title: "Call Ann #Attic", project: "garden"),
+            Line(text: "Fix #4711 #Garden", title: "Fix #4711", project: "garden"),
+            Line(text: "Write \"#Attic\" #Garden", title: "Write \"#Attic\"", project: "garden", asks: 0),
+        ])
+    func notInDoubt(line: Line) async {
+        await offline(line: line)
+    }
+
+    @Test("What is typed while Add waits decides, not the line that was asked about", arguments: [false, true])
+    func correctedWhileWaiting(isInDoubtFirst: Bool) async {
+        gate.shut()
+        defer { gate.open() }
+        for doubtful in ["Call Ann #Attic #Garden", "Call Ann #Garden&Shed"] {
+            // "#Gard" is asked about, too, and is Garden without an answer.
+            let lines = isInDoubtFirst ? [doubtful, "Call Ann #Garden"] : ["Call Ann #Gard", doubtful]
+            let limit = Limit()
+            let asked = server.asked.count
+            let add = quickAdd(limit: limit)
+            add.title = lines[0]
+            let saving = Task { await add.save() }
+            #expect(await eventually { server.asked.count == asked + 1 })
+            add.title = lines[1]
+            limit.end()
+            #expect(await saving.value == isInDoubtFirst, "\(doubtful)")
+            if isInDoubtFirst {
+                #expect(add.lastSaved?.task.title == "Call Ann" && add.lastSaved?.task.projectID == "garden")
+                #expect(await add.undoLastSave())
+            } else {
+                #expect(add.failure == .projectUnavailable && add.title == doubtful)
+                add.title = ""
+                add.invalidate()
+            }
+            #expect(await saved.isEmpty)
+        }
+    }
+
+    @Test("The next task with the same words waits as well")
+    func nextTask() async {
+        server.set(offline: true)
+        let add = quickAdd()
+        for line in ["Call Ann #Attic #Garden", "Call Ann #Garden&Shed"] {
+            for _ in 1...2 {
+                add.present(in: .inbox)
+                add.title = line
+                await expectKept(add)
+                add.shownProject = nil
+                #expect(await add.save())
+                #expect(add.lastSaved?.task.title == line && add.lastSaved?.task.projectID == nil)
+                #expect(await add.undoLastSave())
+            }
+        }
+    }
+
+    /// The device can't read "#crew". The server did, before "#Garage" was there. Now it would take that one.
+    @Test("A project typed in front of a word that only the server reads is asked about, and waits without an answer")
+    func typedInFront() async {
+        server.knows("#crew", as: "garden")
+        let add = quickAdd()
+        add.title = "Call Ann #crew"
+        await add.parseNow()
+        #expect(add.projectID == "garden")
+        server.set(offline: true)
+        add.title = "Call Bob #crew"
+        await add.parseNow()
+        #expect(add.projectID == "garden", "Still what the server said")
+        add.title = "Call Bob #Garage #crew"
+        await expectKept(add)
+        server.set(offline: false)
+        server.knows("#crew", as: nil)
+        server.knows("#Garage", as: "garage")
+        await expectSaved(add, "Call Bob #crew", in: "garage")
+    }
+
     // MARK: - Nobody is asked
 
     /// An encrypted account and the demo have only the device's parser.
@@ -600,6 +733,23 @@ struct QuickAddUnansweredProjectTests {
         #expect(server.asked.isEmpty)
     }
 
+    @Test("Without server recognition the project of this device takes such a line at once", arguments: Local.allCases)
+    func localInDoubt(_ local: Local) async {
+        gate.shut()
+        for line in Self.doubtful {
+            for pauses in [false, true] {
+                let add = quickAdd(
+                    mode: local == .mode ? .onDevice : .automatic, isOnDevice: local == .parser,
+                    isEnabled: local != .recognition)
+                add.title = line
+                if pauses { await add.parseNow() }
+                #expect(await add.save(), "\(line)")
+                #expect(add.lastSaved?.task.projectID == (local == .recognition ? nil : "garden"), "\(line)")
+            }
+        }
+        #expect(server.asked.isEmpty)
+    }
+
     @Test("What only this device had read is asked about once server recognition is on")
     func switchedOn() async {
         server.knows("#Garden Shed", as: "shed")
@@ -614,6 +764,26 @@ struct QuickAddUnansweredProjectTests {
 
         await expectKept(add)
         #expect(server.asked.count == 1)
+    }
+
+    @Test("Once server recognition is off, the device decides about a line that waited for the server")
+    func switchedOff() async {
+        server.set(offline: true)
+        for line in ["Call Ann #Attic #Garden", "Call Ann #Garden&Shed"] {
+            server.set(mode: .automatic)
+            let add = quickAdd()
+            add.title = line
+            await expectKept(add)
+            let asked = server.asked.count
+
+            server.set(mode: .onDevice)
+            add.recognitionPreferenceChanged()
+
+            #expect(await add.save(), "\(line)")
+            #expect(add.lastSaved?.task.projectID == "garden", "\(line)")
+            #expect(server.asked.count == asked)
+            #expect(await add.undoLastSave())
+        }
     }
 
     @Test("The app's parser says for every line whether it asks the server")

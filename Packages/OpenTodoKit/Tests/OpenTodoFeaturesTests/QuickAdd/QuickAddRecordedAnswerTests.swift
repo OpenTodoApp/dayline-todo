@@ -681,21 +681,164 @@ struct QuickAddRecordedAnswerTests {
 
     // MARK: - No answer, and nobody to ask
 
-    @Test("Offline and never answered, a line that names a project of this device goes there, as before")
+    /// A line in which the server could take another project than the one that the device reads in it.
+    struct Doubt: Sendable, CustomTestStringConvertible {
+        var title: String
+        var words: String
+        /// The project that the device has and reads there.
+        var here: String
+        var server: Set<String>
+        /// The title of the task in ``here`` once the server has answered; `nil` if the text has to stay.
+        var saved: String?
+        var line: String { title + " " + words }
+        var testDescription: String { "\(line), the server has \(server.sorted().joined(separator: " and "))" }
+
+        static let all = [
+            Doubt(title: "Geschenk", words: "#Haus #Work", here: "Work", server: ["Work", "Haus"]),
+            Doubt(title: "Geschenk", words: "#Haus #Work", here: "Work", server: ["Haus"]),
+            Doubt(title: "Geschenk", words: "#Haus #Work", here: "Work", server: ["Work"], saved: "Geschenk #Haus"),
+            Doubt(title: "Tools", words: "#Garden&Shed", here: "Garden", server: ["Garden", "Garden & Shed"]),
+            Doubt(
+                title: "Tools", words: "#Garden&Shed", here: "Garden", server: ["Garden", "Garden Shed"],
+                saved: "Tools &Shed"),
+        ]
+    }
+
+    /// Until December 2026 Work and Garden took the text.
+    @Test(
+        "Never answered, a word that the server could take for another project keeps the text until it answers",
+        arguments: Doubt.all, [false, true])
+    func neverAnsweredInDoubt(_ doubt: Doubt, pauses: Bool) async throws {
+        try await sync(doubt.here)
+        let server = Server(doubt.server)
+        server.set(offline: true)
+        let add = try quickAdd(server)
+        for title in [doubt.title, doubt.title + "e", doubt.title + " bitte", doubt.title] {
+            add.title = title + " " + doubt.words
+            if pauses { await add.parseNow() }
+            for _ in 1...2 { await expectKept(add, "\(title)") }
+        }
+        server.set(offline: false)
+        let asked = server.asked.count
+        if let title = doubt.saved {
+            await expectSaved(add, title, in: doubt.here)
+        } else {
+            await expectKept(add, "The server has another project")
+        }
+        #expect(server.asked.count == asked + 1)
+    }
+
+    /// The user can also delete the word or put it in quotes.
+    @Test("Never answered, the user can still say what is meant", arguments: Doubt.all, Choice.allCases)
+    func neverAnsweredButChosen(_ doubt: Doubt, _ choice: Choice) async throws {
+        try await sync(doubt.here)
+        let server = Server(doubt.server)
+        server.set(offline: true)
+        for typesOn in [false, true] {
+            let add = try quickAdd(server)
+            add.title = doubt.line
+            await expectKept(add)
+            let asked = server.asked.count
+            add.shownProject = choice == .inbox ? nil : try #require(add.projectOptions.first).shown
+            if typesOn { add.title = "Neu: " + doubt.line }
+            #expect(await add.save(), "typed on: \(typesOn)")
+            let task = try #require(add.lastSaved?.task)
+            #expect(task.title == (typesOn ? "Neu: " : "") + doubt.line)
+            #expect(task.projectID == (choice == .inbox ? nil : Self.ids[doubt.here]))
+            #expect(server.asked.count == asked, "What the user chose isn't asked")
+            #expect(await add.undoLastSave())
+        }
+    }
+
+    @Test("Never answered, the project of this device takes the text once it is named alone", arguments: [false, true])
+    func neverAnsweredThenAlone(isOpenedAgain: Bool) async throws {
+        try await sync("Work", "Garden")
+        let server = Server([])
+        server.set(offline: true)
+        for (line, corrected, title, project) in [
+            ("Geschenk #Haus #Work", "Geschenk #Work", "Geschenk", "Work"),
+            ("Geschenk #Haus #Work", "Geschenk \"#Haus\" #Work", "Geschenk \"#Haus\"", "Work"),
+            ("Tools #Garden&Shed", "Tools #Garden", "Tools", "Garden"),
+            ("Tools #Garden&Shed", "Tools #Garden &Shed", "Tools &Shed", "Garden"),
+        ] {
+            var add = try quickAdd(server)
+            add.title = line
+            await expectKept(add)
+            if isOpenedAgain {
+                let draft = add.draft
+                add.invalidate()
+                add = try quickAdd(server, relaunching: draft)
+                await expectKept(add, "Opened again")
+            }
+            add.title = corrected
+            #expect(await add.save(), "\(corrected)")
+            #expect(add.lastSaved?.task.title == title, "\(corrected)")
+            #expect(add.lastSaved?.task.projectID == Self.ids[project], "\(corrected)")
+            #expect(await add.undoLastSave())
+        }
+    }
+
+    @Test("Never answered, the text waits in the stored draft as well", arguments: Doubt.all, [false, true])
+    func neverAnsweredAndOpenedAgain(_ doubt: Doubt, isSavedFirst: Bool) async throws {
+        try await sync(doubt.here)
+        let server = Server(doubt.server)
+        server.set(offline: true)
+        let first = try quickAdd(server)
+        first.title = doubt.line
+        await first.parseNow()
+        if isSavedFirst { await expectKept(first) }
+        let draft = first.draft
+        first.invalidate()
+        for title in [doubt.title, doubt.title + "e"] {
+            for pauses in [false, true] {
+                let add = try quickAdd(server, relaunching: draft)
+                add.title = title + " " + doubt.words
+                if pauses { await add.parseNow() }
+                await expectKept(add, "\(title), paused: \(pauses)")
+                add.invalidate()
+            }
+        }
+    }
+
+    @Test("What the server said holds offline: a word that it has no project for changes nothing")
+    func answeredThenOffline() async throws {
+        try await sync("Work", "Garden")
+        for doubt in Doubt.all where doubt.saved != nil {
+            let server = Server(doubt.server)
+            let add = try quickAdd(server)
+            add.title = doubt.line
+            await add.parseNow()
+            server.set(offline: true)
+            add.title = "Neu: " + doubt.line
+            #expect(await add.save(), "\(doubt)")
+            #expect(add.lastSaved?.task.title == doubt.saved.map { "Neu: " + $0 }, "\(doubt)")
+            #expect(add.lastSaved?.task.projectID == Self.ids[doubt.here], "\(doubt)")
+            #expect(server.asked == [doubt.line])
+        }
+    }
+
+    @Test("Never answered, any other line that names a project of this device goes there, as before")
     func neverAnswered() async throws {
         try await sync("Work", "Garden")
-        for (line, project, title) in [
-            ("Geschenk #Haus #Work", "Work", "Geschenk #Haus"), ("Geschenk #Work #Haus", "Work", "Geschenk #Haus"),
-            ("Tools #Garden&Shed", "Garden", "Tools &Shed"),
-        ] {
-            let server = Server(["Haus"])
-            server.set(offline: true)
-            let add = try quickAdd(server)
-            add.title = line
-            #expect(await add.save(), "\(line)")
-            #expect(add.lastSaved?.task.title == title, "\(line)")
-            #expect(add.lastSaved?.task.projectID == Self.ids[project], "\(line)")
-            #expect(server.asked.count == 1, "\(line)")
+        let friday = CalendarDay(year: 2026, month: 12, day: 25)
+        for (line, project, title, due) in [
+            // The server takes the first word that it has a project for.
+            ("Geschenk #Work #Haus", "Work", "Geschenk #Haus", nil), ("Geschenk #Work", "Work", "Geschenk", nil),
+            ("Tools #Garden Shed", "Garden", "Tools Shed", nil),
+            ("Tools #Garden & Shed", "Garden", "Tools & Shed", nil),
+            ("Tools #Garden Friday", "Garden", "Tools", friday),
+        ] as [(String, String, String, CalendarDay?)] {
+            for pauses in [false, true] {
+                let server = Server(["Haus"])
+                server.set(offline: true)
+                let add = try quickAdd(server)
+                add.title = line
+                if pauses { await add.parseNow() }
+                #expect(await add.save(), "\(line)")
+                #expect(add.lastSaved?.task.title == title, "\(line)")
+                #expect(add.lastSaved?.task.projectID == Self.ids[project], "\(line)")
+                #expect(add.lastSaved?.task.due?.date == due, "\(line)")
+            }
         }
     }
 

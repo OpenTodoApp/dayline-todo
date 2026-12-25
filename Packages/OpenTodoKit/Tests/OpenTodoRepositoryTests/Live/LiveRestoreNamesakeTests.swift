@@ -633,6 +633,56 @@ struct LiveRestoreNamesakeTests {
         try await expectSaved(h, add)
     }
 
+    /// The server could take "#flat", or all of "#Reno&Co", for another project. So the text waited for its answer and
+    /// had no project of this device meanwhile. The other owner's project has an ID of its own, or the earlier one's.
+    @Test(
+        "A line that waited for an answer through the restore isn't the next owner's once it comes",
+        arguments: Start.allCases, ["#flat #Reno", "#Reno&Co"])
+    func unansweredBefore(_ start: Start, _ words: String) async throws {
+        for project in [Self.namesake, "reno"] {
+            let note: Comment = "\(project)"
+            let h = try await Lists.makeAccount(.sqlite, owner: start.owner)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let line = Self.title + " " + words
+            let add = asking(h, window, "")
+            h.server.update { $0.network = .offline }
+            Keys.type(line, in: add)
+            await add.parseNow()
+            #expect(add.projectID == "reno", "What the device reads")
+            #expect(await add.save() == false, note)
+            #expect(add.projectID == QuickAddModel.untoldProject, note)
+
+            h.server.update { $0.network = .up }
+            if project == Self.namesake { try await Self.restore(h, start) } else { try await start.takeOver(h) }
+            try await hears(window, add, h)
+            let start = Self.title.utf16.count + " #flat ".utf16.count
+            let isTaken = words == "#flat #Reno"
+            let chip = #"{"kind":"project","text":"Reno","start":\#(start),"end":\#(start + "#Reno".utf16.count)}"#
+            h.server.update {
+                $0.quickAddAnswer = """
+                    {"title":"","fields":{\(isTaken ? #""project_id":"\#(project.rawValue)""# : "")},
+                     "unmatched":[],"origin":null,"chips":[\(isTaken ? chip : "")]}
+                    """
+            }
+            let (before, tasks) = (try await Written(h), try await h.store.projectSnapshot(project))
+
+            for pauses in [false, true] {
+                if pauses { await add.parseNow() }
+                #expect(await add.save() == false, note)
+                #expect(add.failure == .projectUnavailable && add.title == line && add.isPresented, note)
+                #expect(add.projectName == nil && !add.isRecognised(.project), note)
+            }
+            #expect(try await Written(h) == before, note)
+            #expect(try await h.store.projectSnapshot(project) == tasks, note)
+            await h.repository.flush()
+            #expect(h.server.sentOps.count == before.sent, note)
+
+            try Keys.retype(in: add)
+            try await expectSaved(h, add, into: project, titled: Self.title + (isTaken ? " #flat" : " &Co"), note)
+        }
+    }
+
     /// The device never knew what `#flat` means, and nobody had asked the server. If the namesake has that name,
     /// the device reads it as well after the restore.
     @Test(
