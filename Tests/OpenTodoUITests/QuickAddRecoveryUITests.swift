@@ -51,9 +51,7 @@ final class QuickAddRecoveryUITests: XCTestCase {
         // Not under the interrupted task's IDs, which would change that task or add nothing.
         let title = openQuickAdd(in: relaunched)
         XCTAssertFalse(relaunched.buttons["quick-add-save"].isEnabled, "Quick Add opens without the stored text")
-        relaunched.typeText(next)
-        waitForValue(next, of: title)
-        relaunched.buttons["quick-add-save"].tap()
+        guard typeBeforeTap(next, into: title, in: relaunched), tapAdd(in: relaunched) else { return }
         waitUntilQuickAddStaysClosed(in: relaunched)
         waitForInbox([interrupted, next], in: relaunched)
         waitForUnsentChanges(3, in: relaunched)
@@ -78,9 +76,7 @@ final class QuickAddRecoveryUITests: XCTestCase {
         let restored = element("quick-add-title", in: relaunched)
         waitUntil("Quick Add opens again with the edited draft", in: relaunched) { restored.exists }
         waitForValue(shortened, of: restored, "The edit is restored")
-        let add = relaunched.buttons["quick-add-save"].firstMatch
-        guard waitForStableControl(add, "Add can be tapped", in: relaunched) else { return }
-        add.tap()
+        guard tapAdd(in: relaunched) else { return }
         waitUntilQuickAddStaysClosed(in: relaunched)
         waitForInbox([stored, shortened], in: relaunched)
         end(relaunched)
@@ -126,9 +122,7 @@ final class QuickAddRecoveryUITests: XCTestCase {
                     destination.exists && destination.label == "Add to: \(project)"
                 })
         else { return }
-        let add = restored.buttons["quick-add-save"].firstMatch
-        guard waitForStableControl(add, "Add can be tapped", in: restored) else { return }
-        add.tap()
+        guard tapAdd(in: restored) else { return }
         waitUntilQuickAddStaysClosed(in: restored)
         end(restored)
 
@@ -255,10 +249,9 @@ final class QuickAddRecoveryUITests: XCTestCase {
         let app = launch(.interruptDetails)
         selectTab("Inbox", in: app)
         let title = openQuickAdd(in: app)
-        app.typeText(line)
-        waitForValue(line, of: title)
+        guard typeBeforeTap(line, into: title, in: app) else { return }
         waitForHomeLabel(in: app)
-        holdSave(from: title, in: app) { app.buttons["quick-add-save"].tap() }
+        holdSave(from: title, in: app) { _ = tapAdd(in: app) }
         shorten(title, from: line, to: shortened, in: app)
         end(app)
 
@@ -301,9 +294,8 @@ final class QuickAddRecoveryUITests: XCTestCase {
     private func holdSave(of name: String, in app: XCUIApplication) -> XCUIElement {
         selectTab("Inbox", in: app)
         let title = openQuickAdd(in: app)
-        app.typeText(name)
-        waitForValue(name, of: title)
-        holdSave(from: title, in: app) { app.buttons["quick-add-save"].tap() }
+        guard typeBeforeTap(name, into: title, in: app) else { return title }
+        holdSave(from: title, in: app) { _ = tapAdd(in: app) }
         return title
     }
 
@@ -314,9 +306,37 @@ final class QuickAddRecoveryUITests: XCTestCase {
         // Listens before the save: the notification is posted once.
         let stored = XCTDarwinNotificationExpectation(notificationName: Self.storedNotification)
         save()
-        XCTAssertEqual(XCTWaiter.wait(for: [stored], timeout: UIWait.timeout), .completed, "The task is stored")
+        let result = XCTWaiter.wait(for: [stored], timeout: UIWait.timeout)
+        // The wait is over. This only puts the state, the screen and the element tree in the failure.
+        let what = "The task is stored within \(Int(UIWait.timeout)) s of Add or Return"
+        guard waitUntil("\(what) (\(saveState(in: app)))", in: app, timeout: 0, { result == .completed })
+        else { return }
         XCTAssertTrue(title.exists, "Quick Add stays open: the save isn't confirmed")
         XCTAssertFalse(app.buttons["quick-add-cancel"].isEnabled, "The save still runs")
+    }
+
+    /// What Quick Add shows when the task was not stored, from one element tree. Cancel is off
+    /// only while a save runs: with it on and no refusal, the app most likely never got Add or
+    /// Return.
+    @MainActor
+    private func saveState(in app: XCUIApplication) -> String {
+        let shown: [any XCUIElementSnapshot]
+        do {
+            shown = try nodes(in: app.snapshot())
+        } catch {
+            return "no element tree: \(error.localizedDescription)"
+        }
+        func node(_ identifier: String) -> (any XCUIElementSnapshot)? {
+            shown.first { $0.identifier == identifier }
+        }
+        func button(_ identifier: String) -> String {
+            node(identifier).map { "\($0.isEnabled ? "on" : "off") at \($0.frame)" } ?? "missing"
+        }
+        let title = (node("quick-add-title")?.value as? String)?.debugDescription ?? "missing"
+        let refusal = node("quick-add-error")?.label ?? "none"
+        let keyboard = shown.first { $0.elementType == .keyboard }.map { "at \($0.frame)" } ?? "missing"
+        return "title \(title), Add \(button("quick-add-save")), Cancel \(button("quick-add-cancel")), "
+            + "refusal \(refusal), keyboard \(keyboard)"
     }
 
     /// Deletes the end of the title while its save runs: `line` becomes `shortened`.
@@ -500,6 +520,55 @@ final class QuickAddRecoveryUITests: XCTestCase {
         waitUntil("The title has the keyboard focus", in: app) {
             (title.value(forKey: "hasKeyboardFocus") as? Bool) == true
         }
+    }
+
+    /// Types `text` into the empty `title`, which has the keyboard focus, and returns once a
+    /// control of Quick Add can be tapped again: the keyboard is back where it was before.
+    ///
+    /// XCUITest types on a virtual hardware keyboard. On some Macs iOS puts the keyboard on
+    /// screen away for it and brings it back about 1.1 s after the last letter, and the sheet
+    /// moves down and up with it. A tap just then is lost, or hits the keyboard's Return key.
+    /// Add alone can't tell: it also rests while the keyboard is away. The same as in
+    /// `RevokedTaskDefaultUITests`. Return needs none of this: it is typed, not tapped.
+    @MainActor
+    private func typeBeforeTap(_ text: String, into title: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard let keyboardWasUp = waitForRestingKeyboard(in: app) else { return false }
+        app.typeText(text)
+        return waitForValue(text, of: title) && waitForKeyboard(up: keyboardWasUp, in: app)
+    }
+
+    /// Waits, before typing, until the keyboard and the sheet rest.
+    /// - Returns: Whether the keyboard is on screen, for ``waitForKeyboard(up:in:)``, or `nil`
+    ///   after a failure. Some simulators keep it away all the time.
+    @MainActor
+    private func waitForRestingKeyboard(in app: XCUIApplication) -> Bool? {
+        let add = app.buttons["quick-add-save"].firstMatch
+        var isUp = false
+        var previous: CGRect?
+        let rests = waitUntil("The keyboard and Quick Add rest before typing", in: app) {
+            let wasUp = isUp
+            isUp = isKeyboardUp(in: app)
+            let frame = add.frame
+            defer { previous = frame }
+            return !frame.isEmpty && frame == previous && isUp == wasUp
+        }
+        return rests ? isUp : nil
+    }
+
+    @MainActor
+    private func waitForKeyboard(up wasUp: Bool, in app: XCUIApplication) -> Bool {
+        waitUntil("The keyboard is \(wasUp ? "back" : "still away") after typing", in: app) {
+            isKeyboardUp(in: app) == wasUp
+        }
+    }
+
+    /// XCUITest can list a strip of the keyboard, or one below the screen, while it is away.
+    @MainActor
+    private func isKeyboardUp(in app: XCUIApplication) -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return false }
+        let frame = keyboard.frame
+        return frame.height > 100 && frame.maxY <= app.frame.maxY
     }
 
     @MainActor
