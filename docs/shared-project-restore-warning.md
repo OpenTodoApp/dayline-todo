@@ -175,7 +175,7 @@ Seven cases also ran with Dayline's package sources and databases on disk agains
 
 Limits:
 
-- A pick counts for the project that is on screen at that moment, as with [moves](#limits). If the menu, opened after the restore, or the suggestions already show the other owner's project, that one is chosen, and nothing in the form names its owner.
+- A pick counts for the project that is on screen at that moment, as with [moves](#limits). If the menu, opened after the restore, or the suggestions already show the other owner's project, that one is chosen, and nothing in the form names its owner. For the menu this is [accepted](#a-project-menu-opened-after-the-restore).
 - If the name of a `#project` is gone after the restore, or two projects have it, a line that was not read before goes to the Inbox with the `#project` in its title. One that was read stays in the form.
 - Until the device has synced the restore, a name that only the server knows, and had not read before, still goes to the project the server names. The answer of `quick-add/parse` says nothing of a restore, so this looks the same as a project that was just made on another device. An encrypted account's lines aren't read by the server.
 - A line that was stored before it was read, and is opened after a restore, asks again for every `#project`, also for one that the restore left alone. So does a line in an open form if the window didn't list the project when its name was typed, for example the user's own project that came with a sync in between, or if the name fitted several projects then.
@@ -286,6 +286,14 @@ These cases stay open without a change to the server:
 
 ## Limits
 
+### A project menu opened after the restore
+
+In a project menu opened after the restore, choosing a project is enough, even if a project with the same name belongs to another owner by now. The menu doesn't say so. **The task then goes to that owner's project, where the owner and the other members can read it.**
+
+The maintainer accepted this on 25 December 2026 for the internal TestFlight build of 1.1.0, without a further question. The external beta isn't covered. What was on screen before the restore and names typed by hand stay protected as described for [moves](#a-move-from-a-list) and [open forms](#open-quick-add-and-ramble-forms), with the limits named there.
+
+### Other limits
+
 - Without a remembered operation ID there is no proof: the restore came before the first sync with this version, or the server had already thinned out the history. The project is kept aside.
 - A project that an earlier version removed after a restore does not come back by itself. It does when it is shared again, or when the owner signs out and in again.
 - A project whose former role is not known stays aside for good. Nothing in the app can bring it back or export it yet. If the device was only a member's, the copy stays until the account's data is deleted.
@@ -325,7 +333,7 @@ These cases stay open without a change to the server:
 - Text that was only in a field of an open task, and never saved or put on the device, is gone when the task's project is kept aside or has another owner.
 - Text typed into a task of somebody else's project that has another owner since is not offered again. If the project was missing in between, the text went with it. If the first answer already listed the other owner, it stays in the draft file, and the question before signing out counts it.
 - A [move from a list](#a-move-from-a-list) compares the chosen project, not the tasks. If another owner's task has the ID of a dragged one by the time of the write, that one is moved into the chosen project. Changing the order of a list doesn't compare anything either. Neither brings the account's own content to somebody else.
-- A move counts for the project that is on screen at the moment of the click, the key or the drop. If the window has already replaced the earlier project by the other owner's, that one is chosen, and nothing on screen tells the two apart: they can have the same name, and neither the menus nor the question of an encrypted account name the owner. A menu for a move that was already open still stands for the earlier one, or closes. For a drop on a heading or between the rows of a project, the window's list of projects at the moment of the drop decides.
+- A move counts for the project that is on screen at the moment of the click, the key or the drop. If the window has already replaced the earlier project by the other owner's, that one is chosen, and nothing on screen tells the two apart: they can have the same name, and neither the menus nor the question of an encrypted account name the owner. For a project menu this is [accepted](#a-project-menu-opened-after-the-restore). A menu for a move that was already open still stands for the earlier one, or closes. For a drop on a heading or between the rows of a project, the window's list of projects at the moment of the drop decides.
 - A window that was just opened treats a choice as older than every restore until it has read what is kept aside. A move into a project that got another owner earlier does nothing then and has to be repeated.
 - A `#project` that nobody had read yet when its project went away names nothing any more. It is text, like the name of any unknown project: the task goes to the Inbox with the words in its title.
 - A project that is shared again takes a draft for it only after the next sync, or when the server names it in a new reading of the line.

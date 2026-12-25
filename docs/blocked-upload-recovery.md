@@ -86,6 +86,11 @@ No way out without loss has been shown. Signing out and in again ended the pause
 
 The sign-out question gives the number of unsent changes. It warns about drafts and such projects, but can't say whether there are any. Going back to 1.0 doesn't help either: [signing in or out there isn't safe](architecture.md#returning-to-10).
 
+The maintainer accepted this as a known limit on 25 December 2026, **for the internal TestFlight build of 1.1.0 only**, and decides again before the external beta. The way Dayline sends changes stays as it is. The [tester notes](../TestFlight/known-limits.en-US.txt) warn about it. If uploads pause and no review is offered:
+
+- **Stay signed in and keep the app installed.** Saved changes stay queued on this device. The pause doesn't end by itself, and new changes aren't uploaded either. Text that isn't saved yet is [still lost when Dayline quits](1.1-development.md#encrypted-accounts).
+- **Report it** with the platform, the build, the server version and the order in which the task was moved, the project shared and encryption turned on. Leave out names and texts of tasks and projects, addresses, passphrases and recovery keys. A screenshot can show them too.
+
 ## When no group is offered
 
 Everything stays queued and the pause remains when:

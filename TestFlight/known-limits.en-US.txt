@@ -3,14 +3,14 @@
 # Edit this file in the pull request that changes what the limit is about. Lines starting
 # with # are left out.
 # Put data-loss warnings first. Very long releases may need to omit later lines.
-If uploads pause, copy edits before discarding them locally. Signing out deletes unsent edits and waiting shares.
+If uploads pause, copy edits before discarding them locally. No review offered? Stay signed in and report it without private data. Signing out deletes unsent edits and waiting shares.
 If a move between shared projects or its Undo stops halfway, check both projects and Trash before retrying. Comments, reminders and places stay with the original.
 Back up before a server restore. If Dayline can’t confirm ownership, it keeps the project on this device. Signing out deletes that copy.
 Back on 1.0, don’t sign in, sign out or edit, even in widgets. You could lose work. Reinstall 1.1 without deleting the app.
-Timed reminders cover all signed-in accounts. Team and place alerts follow the open account. Encrypted accounts refresh only when open. Background sync can lag.
-Unlock encrypted accounts in each new session. Notifications omit task content. Place alerts and Spotlight indexing stay off.
-Completing or skipping a repeat needs a connection. Encrypted accounts need OpenTodo 1.25.1 or later. Confirm shared occurrences in Dayline. Use the web app for personal repeats with extra encrypted details such as a place.
-Watch shows Today, Inbox, the next seven days and up to three favorites. Keep encrypted accounts unlocked on a nearby iPhone.
-Ramble needs a supported device and language to record. You can type instead. Check suggestions before adding tasks.
-Use HTTP only on your own network (localhost, .local or private IP ranges).
-At the largest text sizes, Apple Watch hyphenates only words wider than a line.
+Timed reminders cover all signed-in accounts, team and place alerts only the open one. Encrypted accounts refresh only when open. Background sync can lag.
+Unlock encrypted accounts in each new session. Notifications omit task content. Place alerts and Spotlight stay off.
+Completing or skipping a repeat needs a connection. Encrypted accounts need OpenTodo 1.25.1+. Confirm shared occurrences in Dayline. Use the web app for personal repeats with encrypted extras like a place.
+Watch shows Today, Inbox, the next 7 days and up to 3 favorites. Keep encrypted accounts unlocked on a nearby iPhone.
+Ramble needs a supported device and language to record, or you can type. Check suggestions before adding them.
+Use HTTP only on your own network (localhost, .local, private IPs).
+At the largest text sizes, Watch splits only words wider than a line.
