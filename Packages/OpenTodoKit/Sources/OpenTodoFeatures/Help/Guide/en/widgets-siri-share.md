@@ -10,6 +10,8 @@ If your account uses end-to-end encryption, unlock it in Dayline first. **Add Ta
 
 Add the **Today** widget to your Home Screen, or to the desktop or Notification Center on the Mac. Select a circle to complete a task, and select it again to undo that while the task is still listed. The change is sent the next time Dayline runs. Repeating tasks show a repeat symbol and are completed in the app. With end-to-end encryption, the widget doesn't list your tasks, so you can't complete any there. After you unlock the account in Dayline, it shows only how many tasks are in **Today**. That number can stay until your day ends, even after Dayline quits. Select the widget to open **Today**, or “+” in the medium and large sizes to open Quick Add. On the Mac, “+” opens Quick Entry. Either way, the account has to be unlocked.
 
+Each widget has its own settings. Touch and hold it, or Control-click it on the Mac, then choose **Edit Widget**. Under **List**, choose **Today**, **Inbox** or a project of the open account. **Text Size** and **Row Spacing** make room for more tasks. Select the widget outside its tasks to open the list it shows. If that list is archived or belongs to an account that isn't open, the widget says so and shows no other tasks. If you sign out and in again, choose the list again. With an encrypted account you can only choose **Today**.
+
 ## Control Center and Action button
 
 On iPhone, add the **New Task** control to Control Center, the Lock Screen or the Action button. It opens Quick Add.

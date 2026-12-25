@@ -778,6 +778,66 @@ struct ScreenSnapshotTests {
         try await todayWidget(.large, .dark, appearance: .clear)
     }
 
+    // Issue #128: what "Edit Widget" can change. The standard settings are the images above.
+
+    @Test("Every Today widget size with small text and compact rows", arguments: ScreenVariant.allCases)
+    func todayWidgetCompact(_ variant: ScreenVariant) async throws {
+        let fixture = ScreenFixture()
+        let content = WidgetTodayContent(
+            status: .ready, rows: fixture.todayWidgetRows() + fixture.todayWidgetRows(after: 12), openCount: 112,
+            updatedAt: Fixtures.referenceDate)
+        let style = TodayWidgetStyle(textSize: .small, rowSpacing: .compact)
+        try await todayWidgets(
+            TodayWidgetSize.allCases.map { TodayWidgetSample(size: $0, content: content, style: style) }, fixture,
+            variant)
+    }
+
+    @Test("Today widgets set to the Inbox and to a project", arguments: ScreenVariant.allCases)
+    func todayWidgetLists(_ variant: ScreenVariant) async throws {
+        let fixture = ScreenFixture()
+        let account = SharedAccount(id: "account-1")
+        let project = WidgetListID(account: account.id, place: .project("p1", namesake: nil))
+        let inbox = WidgetListID(account: account.id, place: .inbox(nil))
+        func content(_ source: WidgetTodayContent.Source, openCount: Int) -> WidgetTodayContent {
+            WidgetTodayContent(
+                status: .ready, account: account, rows: Array(fixture.todayWidgetRows().prefix(openCount)),
+                openCount: openCount, updatedAt: Fixtures.referenceDate, source: source)
+        }
+        try await todayWidgets(
+            [
+                TodayWidgetSample(size: .small, content: content(.list(inbox, .inbox(workspace: nil)), openCount: 2)),
+                TodayWidgetSample(
+                    size: .medium, content: WidgetTodayContent(status: .gone, source: .list(project, .project(nil)))),
+                TodayWidgetSample(size: .large, content: content(.list(project, .project("Renovation")), openCount: 12)),
+            ], fixture, variant)
+    }
+
+    /// Several widgets, one below the other.
+    private func todayWidgets(
+        _ widgets: [TodayWidgetSample], _ fixture: ScreenFixture, _ variant: ScreenVariant,
+        testName: String = #function
+    ) async throws {
+        let strings = try ScreenFixture.widgetStrings()
+        let screen = VStack(alignment: .leading, spacing: 12) {
+            ForEach(widgets) { widget in
+                TodayWidgetContentView(
+                    content: widget.content, date: Fixtures.referenceDate, size: widget.size, style: widget.style,
+                    bundle: strings, calendar: fixture.calendar
+                ) { _, circle in
+                    circle
+                }
+                .padding(TodayWidgetSize.margin)
+                .frame(width: widget.size.widgetFrame.width, height: widget.size.widgetFrame.height)
+                .background { TodayWidgetHomeScreen.background(.fullColor) }
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background { TodayWidgetHomeScreen.wallpaper(.fullColor) }
+        try await snapshot(screen, fixture, variant, staticLayout: true, testName: testName)
+    }
+
     /// How the Home Screen draws the widget (``todayWidgetTinted()``).
     enum TodayWidgetAppearance {
         case fullColor, tinted, clear

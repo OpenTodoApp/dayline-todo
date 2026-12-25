@@ -10,6 +10,8 @@ Se il tuo account usa la crittografia end-to-end, sbloccalo prima in Dayline. **
 
 Aggiungi il widget **Oggi** alla schermata Home oppure, su Mac, alla scrivania o al Centro Notifiche. Seleziona un cerchio per completare un’attività, e selezionalo di nuovo per annullare finché l’attività è ancora in elenco. La modifica viene inviata la prossima volta che Dayline è in esecuzione. Le attività ripetute mostrano un simbolo di ripetizione e si completano nell’app. Con la crittografia end-to-end, il widget non mostra le tue attività, quindi lì non puoi completarne nessuna. Dopo che hai sbloccato l’account in Dayline, mostra solo quante attività ci sono in **Oggi**. Questo numero può restare fino alla fine della tua giornata, anche se Dayline è chiuso. Seleziona il widget per aprire **Oggi**, oppure «+» nelle dimensioni media e grande per aprire l’aggiunta rapida. Su Mac, «+» apre l’Inserimento rapido. In entrambi i casi l’account deve essere sbloccato.
 
+Ogni widget ha le proprie impostazioni. Tienilo premuto oppure, su Mac, fai clic su di esso tenendo premuto Ctrl, poi scegli **Modifica widget**. In **Elenco** scegli **Oggi**, **In arrivo** o un progetto dell’account aperto. **Dimensioni testo** e **Spaziatura righe** fanno spazio a più attività. Seleziona il widget fuori dalle sue attività per aprire l’elenco che mostra. Se quell’elenco è archiviato o appartiene a un account che non è aperto, il widget lo dice e non mostra altre attività. Se esci e accedi di nuovo, scegli di nuovo l’elenco. Con un account crittografato puoi scegliere solo **Oggi**.
+
 ## Centro di Controllo e tasto Azione
 
 Su iPhone, aggiungi il controllo **Nuova attività** al Centro di Controllo, alla schermata di blocco o al tasto Azione. Apre l’aggiunta rapida.

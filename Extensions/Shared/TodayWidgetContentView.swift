@@ -8,13 +8,62 @@ import WidgetKit
 enum TodayWidgetSize: String, CaseIterable, Sendable {
     case small, medium, large
 
-    /// The most rows the size ever lists; fewer when they do not fit
-    /// (``TodayWidgetContentView``).
-    var mostRows: Int {
-        switch self {
-        case .small, .medium: 3
-        case .large: 8
+    /// The most rows the size ever lists in `style`; fewer when they do not fit
+    /// (``TodayWidgetContentView``). For every other style than the standard one about as many as
+    /// can fit at the default Dynamic Type size, so few lists are measured in vain.
+    func mostRows(in style: TodayWidgetStyle) -> Int {
+        switch (self, style.textSize, style.rowSpacing) {
+        case (.small, .standard, .standard), (.medium, .standard, .standard): 3
+        case (.large, .standard, .standard): 8
+        case (.small, .small, .compact): 8
+        case (.small, _, _): 6
+        case (.medium, .small, .compact): 7
+        case (.medium, _, _): 5
+        case (.large, .small, .compact): 16
+        case (.large, _, _): 14
         }
+    }
+}
+
+/// How large and how close together "Edit Widget" sets the widget's rows (issue #128), each on its
+/// own. The standard one is what the widget looked like before there was a choice.
+struct TodayWidgetStyle: Hashable, Sendable {
+    var textSize = TodayWidgetTextSize.standard
+    var rowSpacing = TodayWidgetRowSpacing.standard
+
+    static let standard = TodayWidgetStyle()
+
+    /// Between two rows, and between everything else in the widget.
+    var spacing: CGFloat { rowSpacing == .compact ? 2 : 6 }
+    /// How much more there is below the header than between two rows.
+    var headerGap: CGFloat { rowSpacing == .compact ? 2 : 0 }
+
+    // Text styles, never sizes in points: every one follows Dynamic Type.
+    var headerFont: Font { textSize == .small ? .subheadline.weight(.semibold) : .headline }
+    var addFont: Font { textSize == .small ? .body : .title3 }
+    func titleFont(compact: Bool) -> Font {
+        switch textSize {
+        case .standard: compact ? .caption : .subheadline
+        case .small: compact ? .caption2 : .caption
+        }
+    }
+    func circleFont(compact: Bool) -> Font {
+        switch textSize {
+        case .standard: compact ? .body : .title3
+        case .small: compact ? .footnote : .subheadline
+        }
+    }
+    var moreFont: Font { textSize == .small ? .caption2 : .caption }
+
+    /// How far the circle's tap area reaches beyond the symbol: up to the title on one side
+    /// and into the widget's margin on the other, and no further up and down than half the
+    /// space to the next row's. The layout does not change.
+    var circleInsets: EdgeInsets {
+        EdgeInsets(top: spacing / 2, leading: 12, bottom: spacing / 2, trailing: 8)
+    }
+    /// The same for a smaller Add button, which keeps the area of the standard one.
+    var addInsets: EdgeInsets {
+        textSize == .small ? EdgeInsets(top: 4, leading: 8, bottom: 2, trailing: 8) : EdgeInsets()
     }
 }
 
@@ -43,6 +92,9 @@ enum TodayWidgetSize: String, CaseIterable, Sendable {
 /// A widget set to the Inbox or a project (issue #128) draws that list the same way, under its name.
 /// When the list can't be shown, the widget says why and never draws another one.
 ///
+/// Smaller text and closer rows (``TodayWidgetStyle``, issue #128) make room for more rows and change
+/// nothing else about the above: no text is shrunk or cut shorter than in the standard style.
+///
 /// Compiled into the widget extension, which draws it, and into the app, whose screen
 /// snapshot tests draw it at the widget sizes (the extension itself hosts no tests). The
 /// completion circle's button belongs to the extension (`CompleteTaskWidgetIntent`), so the
@@ -51,6 +103,7 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
     let content: WidgetTodayContent
     let date: Date
     let size: TodayWidgetSize
+    var style = TodayWidgetStyle.standard
     /// Where the "Widgets" strings are: the widget extension, which is the main bundle
     /// there.
     var bundle: Bundle = .main
@@ -91,11 +144,11 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
 
     /// The numbers of rows to try, the most first.
     private var rowCounts: [Int] {
-        Array((0...min(size.mostRows, content.rows.count)).reversed())
+        Array((0...min(size.mostRows(in: style), content.rows.count)).reversed())
     }
 
     private var header: some View {
-        TodayWidgetHeader(content: content, showsAdd: size != .small, bundle: bundle)
+        TodayWidgetHeader(content: content, showsAdd: size != .small, style: style, bundle: bundle)
     }
 
     private var age: some View {
@@ -105,17 +158,17 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
     /// The header, the first `count` rows and, when tasks are left out, "N more".
     private func list(rows count: Int) -> some View {
         let more = content.rows.count - count + max(0, content.openCount - openRows)
-        return VStack(alignment: .leading, spacing: 6) {
-            header
+        return VStack(alignment: .leading, spacing: style.spacing) {
+            header.padding(.bottom, style.headerGap)
             age
             ForEach(content.rows.prefix(count)) { row in
                 TodayWidgetRow(
-                    row: row, content: content, date: date, compact: size == .small, bundle: bundle,
+                    row: row, content: content, date: date, compact: size == .small, style: style, bundle: bundle,
                     calendar: calendar, completeButton: completeButton)
             }
             if count > 0 && more > 0 {
                 TodayWidgetWords(String(localized: "\(more) more", table: "Widgets", bundle: bundle))
-                    .font(.caption)
+                    .font(style.moreFont)
                     .foregroundStyle(.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -296,6 +349,7 @@ struct TodayWidgetAge: View {
 private struct TodayWidgetHeader: View {
     let content: WidgetTodayContent
     let showsAdd: Bool
+    let style: TodayWidgetStyle
     let bundle: Bundle
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -325,12 +379,16 @@ private struct TodayWidgetHeader: View {
             if showsAdd || !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             // Withheld too: Quick Add opens in the app, once its account is unlocked.
             if showsAdd, content.status == .ready || content.status == .withheld {
+                let insets = style.addInsets
                 Link(destination: ExtensionLink.quickAdd.url) {
                     Image(systemName: "plus.circle.fill")
-                        .font(.title3)
+                        .font(style.addFont)
                         .foregroundStyle(.tint)
                         .widgetAccentable()
+                        .padding(insets)
+                        .contentShape(.rect)
                 }
+                .padding(insets.negated)
                 .accessibilityLabel(Text("Add Task", tableName: "Widgets", bundle: bundle))
             }
         }
@@ -342,7 +400,7 @@ private struct TodayWidgetHeader: View {
             if symbol {
                 Image(systemName: content.source.symbolName)
                     .accessibilityLabel(TodayWidgetName(source: content.source, bundle: bundle).text)
-                    .font(.headline)
+                    .font(style.headerFont)
                     .foregroundStyle(.tint)
                     .widgetAccentable()
             } else {
@@ -355,7 +413,7 @@ private struct TodayWidgetHeader: View {
 
     private var name: some View {
         TodayWidgetName(source: content.source, bundle: bundle)
-            .font(.headline)
+            .font(style.headerFont)
             .foregroundStyle(.tint)
             .widgetAccentable()
     }
@@ -363,7 +421,7 @@ private struct TodayWidgetHeader: View {
     @ViewBuilder private var count: some View {
         if let count = content.shownCount {
             Text(count, format: .number)
-                .font(.headline)
+                .font(style.headerFont)
                 .foregroundStyle(.secondaryText)
                 .fixedSize()
                 .contentTransition(.numericText())
@@ -381,7 +439,9 @@ private struct TodayWidgetRow<CompleteButton: View>: View {
     /// (``WidgetTodayContent/dueLine(for:at:calendar:locale:)``).
     let content: WidgetTodayContent
     let date: Date
+    /// In the small widget: one line per task and no due line.
     let compact: Bool
+    let style: TodayWidgetStyle
     let bundle: Bundle
     let calendar: Calendar
     let completeButton: (WidgetTodayContent.Row, AnyView) -> CompleteButton
@@ -397,25 +457,10 @@ private struct TodayWidgetRow<CompleteButton: View>: View {
                 // row's control, so it takes the accent.
                 .widgetAccentable()
             Link(destination: content.link(to: row).url) {
-                VStack(alignment: .leading, spacing: 1) {
-                    title
-                        .font(compact ? .caption : .subheadline)
-                        .lineLimit(compact ? 1 : 2)
-                        .strikethrough(row.isCompleted)
-                        // Colours, not the hierarchical styles: inside a Link those resolve
-                        // to levels of the tint where the link is styled (the app's snapshots).
-                        .foregroundStyle(
-                            row.isCompleted ? AnyShapeStyle(.secondaryText) : AnyShapeStyle(Color.primary))
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    if !compact, let due = content.dueLine(for: row, at: date, calendar: calendar, locale: locale) {
-                        TodayWidgetDueLine(due: due)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // Hidden where the system hides private content (a locked device).
-                .privacySensitive()
+                texts
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Hidden where the system hides private content (a locked device).
+                    .privacySensitive()
             }
             // The circle shows the priority as a colour only.
             .accessibilityValue(Text(verbatim: spokenPriority))
@@ -428,6 +473,50 @@ private struct TodayWidgetRow<CompleteButton: View>: View {
                     .accessibilityHidden(true)
             }
         }
+    }
+
+    /// The title with its due line below. With compact spacing the due line goes beside the title when
+    /// both fit there whole, in full or in its short form: a line less, and not a word less.
+    @ViewBuilder private var texts: some View {
+        let due = compact ? nil : content.dueLine(for: row, at: date, calendar: calendar, locale: locale)
+        if style.rowSpacing == .compact, let due {
+            ViewThatFits(in: .horizontal) {
+                beside(TodayWidgetDueText(due: due))
+                if due.shortText != nil { beside(TodayWidgetDueText(due: due, isShort: true)) }
+                below(due)
+            }
+        } else {
+            below(due)
+        }
+    }
+
+    private func below(_ due: DuePresentation?) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            styled(title)
+                .lineLimit(compact ? 1 : 2)
+                .fixedSize(horizontal: false, vertical: true)
+            if let due { TodayWidgetDueLine(due: due) }
+        }
+    }
+
+    private func beside(_ due: TodayWidgetDueText) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            styled(Text(taskTitle: row.title, locale: locale))
+                .lineLimit(1)
+                .fixedSize()
+            Spacer(minLength: 0)
+            due.fixedSize()
+        }
+    }
+
+    private func styled(_ title: some View) -> some View {
+        title
+            .font(style.titleFont(compact: compact))
+            .strikethrough(row.isCompleted)
+            // Colours, not the hierarchical styles: inside a Link those resolve
+            // to levels of the tint where the link is styled (the app's snapshots).
+            .foregroundStyle(row.isCompleted ? AnyShapeStyle(.secondaryText) : AnyShapeStyle(Color.primary))
+            .multilineTextAlignment(.leading)
     }
 
     /// The title, its words kept whole; never the stored value of an encrypted title
@@ -458,22 +547,15 @@ private struct TodayWidgetRow<CompleteButton: View>: View {
         return PriorityPresentation(priority: row.priority, locale: locale)?.accessibilityLabel ?? ""
     }
 
-    /// How far the circle's tap area reaches beyond the symbol: up to the title on one side
-    /// and into the widget's margin on the other, and no further up and down than half the
-    /// space to the next row's. The layout does not change.
-    private static var hitInsets: EdgeInsets { EdgeInsets(top: 3, leading: 12, bottom: 3, trailing: 8) }
-
     @ViewBuilder private var circle: some View {
         let presentation = CompletionPresentation(isCompleted: row.isCompleted, priority: row.priority, locale: locale)
         let image = Image(systemName: row.canComplete ? presentation.symbolName : "repeat.circle")
-            .font(compact ? .body : .title3)
-            .foregroundStyle(Self.style(tint: presentation.tint, isCompleted: row.isCompleted))
+            .font(style.circleFont(compact: compact))
+            .foregroundStyle(Self.color(tint: presentation.tint, isCompleted: row.isCompleted))
         if row.canComplete {
-            let insets = Self.hitInsets
+            let insets = style.circleInsets
             completeButton(row, AnyView(image.padding(insets).contentShape(.rect)))
-                .padding(
-                    EdgeInsets(
-                        top: -insets.top, leading: -insets.leading, bottom: -insets.bottom, trailing: -insets.trailing))
+                .padding(insets.negated)
         } else if row.isCompleted {
             image.accessibilityLabel(Text("Completed", tableName: "Widgets", bundle: bundle))
         } else {
@@ -483,9 +565,16 @@ private struct TodayWidgetRow<CompleteButton: View>: View {
 
     /// The iPhone's `CompletionButton` colours: the priority colour when tinted, otherwise
     /// neutral when open and the accent colour when done.
-    private static func style(tint: PriorityPresentation.Tint?, isCompleted: Bool) -> AnyShapeStyle {
+    private static func color(tint: PriorityPresentation.Tint?, isCompleted: Bool) -> AnyShapeStyle {
         if let tint { return AnyShapeStyle(PriorityTint(tint)) }
         return isCompleted ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary)
+    }
+}
+
+extension EdgeInsets {
+    /// Takes back what the insets added: a tap area reaches further and the layout stays.
+    fileprivate var negated: EdgeInsets {
+        EdgeInsets(top: -top, leading: -leading, bottom: -bottom, trailing: -trailing)
     }
 }
 
@@ -498,24 +587,33 @@ private struct TodayWidgetDueLine: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            line(due.text)
-                .lineLimit(1)
-            if let short = due.shortText {
-                line(short)
-                    .lineLimit(1)
-                    .accessibilityLabel(Text(verbatim: due.text))
-            }
+            TodayWidgetDueText(due: due)
+            if due.shortText != nil { TodayWidgetDueText(due: due, isShort: true) }
             TodayWidgetWords(due.text)
-                .modifier(style)
+                .modifier(TodayWidgetDueStyle(isOverdue: due.isOverdue))
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// The due line on one line, in full or in its short form. VoiceOver reads the full text of both.
+private struct TodayWidgetDueText: View {
+    let due: DuePresentation
+    var isShort = false
+
+    var body: some View {
+        if isShort, let short = due.shortText {
+            line(short).accessibilityLabel(Text(verbatim: due.text))
+        } else {
+            line(due.text)
         }
     }
 
     private func line(_ text: String) -> some View {
-        Text(verbatim: text).modifier(style)
+        Text(verbatim: text)
+            .modifier(TodayWidgetDueStyle(isOverdue: due.isOverdue))
+            .lineLimit(1)
     }
-
-    private var style: TodayWidgetDueStyle { TodayWidgetDueStyle(isOverdue: due.isOverdue) }
 }
 
 private struct TodayWidgetDueStyle: ViewModifier {

@@ -16,7 +16,8 @@ import UIKit
 /// snapshots draw it) at every text size from the smallest to AX5, in the test run's
 /// language (CI runs this bundle in English and in German), with 0, 1, 12 and 112 tasks in
 /// a list of today, of an earlier day ("As of …") and one too old ("Open the app …"),
-/// signed out, before the app wrote anything and withheld (issue #81). Its text keeps its lines and is never
+/// signed out, before the app wrote anything and withheld (issue #81), and for the Inbox and a
+/// project (issue #128) with a long name. Its text keeps its lines and is never
 /// shrunk (``TodayWidgetContentView``), so a layout that does not fit measures taller or
 /// wider than the widget instead of being quietly cut short.
 @MainActor
@@ -24,15 +25,37 @@ import UIKit
 struct TodayWidgetLayoutTests {
     @Test("The content fits the widget at every text size", arguments: TodayWidgetSize.allCases)
     func fitsTheWidget(_ size: TodayWidgetSize) throws {
+        let rows = ScreenFixture().todayWidgetRows()
+        try expectFit(size, TodayWidgetScenario.all(rows: rows))
+    }
+
+    @Test("The Inbox and a project fit too, whatever they are called", arguments: TodayWidgetSize.allCases)
+    func listsFitTheWidget(_ size: TodayWidgetSize) throws {
+        try expectFit(size, TodayWidgetScenario.lists(rows: ScreenFixture().todayWidgetRows()))
+    }
+
+    @Test(
+        "So does every other text size and row spacing (issue #128)", arguments: TodayWidgetSize.allCases,
+        TodayWidgetStyle.others)
+    func stylesFitTheWidget(_ size: TodayWidgetSize, _ style: TodayWidgetStyle) throws {
+        let rows = ScreenFixture().todayWidgetRows()
+        let scenarios = (TodayWidgetScenario.all(rows: rows) + TodayWidgetScenario.lists(rows: rows))
+            .filter { $0.content.rows.count != 1 }
+        try expectFit(size, scenarios, style)
+    }
+
+    private func expectFit(
+        _ size: TodayWidgetSize, _ scenarios: [TodayWidgetScenario], _ style: TodayWidgetStyle = .standard
+    ) throws {
         let fixture = ScreenFixture()
         let strings = try ScreenFixture.widgetStrings()
         let room = size.contentSize
         var overflows: [String] = []
-        for scenario in TodayWidgetScenario.all(rows: fixture.todayWidgetRows()) {
+        for scenario in scenarios {
             for typeSize in DynamicTypeSize.allCases {
                 let view = TodayWidgetContentView(
-                    content: scenario.content, date: Fixtures.referenceDate, size: size, bundle: strings,
-                    calendar: fixture.calendar
+                    content: scenario.content, date: Fixtures.referenceDate, size: size, style: style,
+                    bundle: strings, calendar: fixture.calendar
                 ) { _, circle in
                     circle
                 }
@@ -50,6 +73,95 @@ struct TodayWidgetLayoutTests {
             overflows.isEmpty,
             "Larger than the \(size) widget's \(room.width) × \(room.height) points:\n\(overflows.joined(separator: "\n"))")
     }
+
+    // MARK: - How many tasks fit (issue #128)
+
+    /// The rows the widget draws, counted in its picture: each circle is marked, and only what is drawn
+    /// counts, not what was measured and left out. Every mark is as high as the first one, so none is cut.
+    private func shownRows(
+        _ size: TodayWidgetSize, _ style: TodayWidgetStyle, at typeSize: DynamicTypeSize = .large
+    ) throws -> Int {
+        let fixture = ScreenFixture()
+        let rows = (0..<24).map { index in
+            WidgetTodayContent.Row(
+                id: TaskID("row-\(index)"), title: "Synthetic \(index)", due: nil, deadline: nil, isOverdue: false,
+                isEvening: false, priority: TaskItem.defaultPriority, isCompleted: false, canComplete: true)
+        }
+        let frame = size.widgetFrame
+        let view = TodayWidgetContentView(
+            content: WidgetTodayContent(status: .ready, rows: rows, openCount: rows.count),
+            date: Fixtures.referenceDate, size: size, style: style, bundle: try ScreenFixture.widgetStrings(),
+            calendar: fixture.calendar
+        ) { _, circle in
+            // As high as the symbol, without the tap area around it, which reaches to the next row's.
+            circle.overlay { Color(red: 1, green: 0, blue: 1).padding(.vertical, style.spacing / 2) }
+        }
+        .padding(TodayWidgetSize.margin)
+        .frame(width: frame.width, height: frame.height)
+        .background(.white)
+        .environment(\.colorScheme, .light)
+        .environment(\.locale, Locale.current)
+        .dynamicTypeSize(typeSize)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        let marks = try MarkedRuns(#require(renderer.cgImage), column: Int(TodayWidgetSize.margin * 2) + 8).lengths
+        for mark in marks { #expect(abs(mark - marks[0]) <= 2, "A row is cut off: \(marks)") }
+        return marks.count
+    }
+
+    @Test("Smaller text and closer rows each show more tasks, together the most", arguments: TodayWidgetSize.allCases)
+    func showsMore(_ size: TodayWidgetSize) throws {
+        let standard = try shownRows(size, .standard)
+        let small = try shownRows(size, TodayWidgetStyle(textSize: .small))
+        let close = try shownRows(size, TodayWidgetStyle(rowSpacing: .compact))
+        let both = try shownRows(size, TodayWidgetStyle(textSize: .small, rowSpacing: .compact))
+        print("Rows in the \(size) widget: standard \(standard), small \(small), compact \(close), both \(both)")
+        #expect(standard == size.mostRows(in: .standard), "As before there was a choice")
+        #expect(small > standard)
+        #expect(close > standard)
+        #expect(both > max(small, close))
+    }
+
+    @Test("Larger text on the device makes the small text larger too", arguments: TodayWidgetSize.allCases)
+    func followsDynamicType(_ size: TodayWidgetSize) throws {
+        let style = TodayWidgetStyle(textSize: .small, rowSpacing: .compact)
+        let rows = try [DynamicTypeSize.large, .xxxLarge, .accessibility5].map { try shownRows(size, style, at: $0) }
+        #expect(rows[0] > rows[1])
+        #expect(rows[1] > rows[2])
+    }
+}
+
+/// The runs of ``TodayWidgetLayoutTests``' mark in one column of a picture, in pixels.
+private struct MarkedRuns {
+    private(set) var lengths: [Int] = []
+
+    init(_ image: CGImage, column: Int) throws {
+        let (width, height) = (image.width, image.height)
+        let context = try #require(
+            CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let pixels = [UInt8](
+            UnsafeRawBufferPointer(start: try #require(context.data), count: width * height * 4))
+        var length = 0
+        for row in 0...height {
+            let offset = (row * width + column) * 4
+            if row < height, pixels[offset] > 200, pixels[offset + 1] < 60, pixels[offset + 2] > 200 {
+                length += 1
+            } else if length > 0 {
+                lengths.append(length)
+                length = 0
+            }
+        }
+    }
+}
+
+extension TodayWidgetStyle {
+    /// Every style but the standard one.
+    static let others: [TodayWidgetStyle] = TodayWidgetTextSize.allCases.flatMap { textSize in
+        TodayWidgetRowSpacing.allCases.map { TodayWidgetStyle(textSize: textSize, rowSpacing: $0) }
+    }.filter { $0 != .standard }
 }
 
 /// What the widget can show, for ``TodayWidgetLayoutTests``.
@@ -88,9 +200,54 @@ struct TodayWidgetScenario {
         }
         return scenarios
     }
+
+    /// The Inbox of a workspace and a project (issue #128) with open tasks, without any, from the day
+    /// before, and why they can't be shown.
+    static func lists(rows: [WidgetTodayContent.Row]) -> [TodayWidgetScenario] {
+        let account = SharedAccount(id: "account-1")
+        let project = WidgetListID(account: account.id, place: .project("p1", namesake: nil))
+        let inbox = WidgetListID(account: account.id, place: .inbox("w1"))
+        let long = "Kitchen renovation, contractors, deliveries and everything that still has to be decided"
+        let sources: [(String, WidgetTodayContent.Source)] = [
+            ("project", .list(project, .project(long))), ("unnamed project", .list(project, .project(nil))),
+            ("inbox", .list(inbox, .inbox(workspace: long))), ("only inbox", .list(inbox, .inbox(workspace: nil))),
+        ]
+        let states: [(String, WidgetTodayContent.Status)] = [
+            ("not ready", .notReady), ("signed out", .signedOut), ("withheld", .withheld),
+            ("in another account", .otherAccount), ("gone", .gone),
+        ]
+        let yesterday = Fixtures.referenceDate.addingTimeInterval(-86_400)
+        var scenarios: [TodayWidgetScenario] = []
+        for (name, source) in sources {
+            for (state, status) in states {
+                scenarios.append(
+                    TodayWidgetScenario(
+                        name: "\(name) \(state)", content: WidgetTodayContent(status: status, source: source)))
+            }
+            for (listed, open) in [(0, 0), (12, 12), (12, 11_112)] {
+                for freshness in [TodaySnapshot.Freshness.current, .earlierDay] {
+                    scenarios.append(
+                        TodayWidgetScenario(
+                            name: "\(name) with \(open) tasks, \(freshness)",
+                            content: WidgetTodayContent(
+                                status: .ready, account: account, rows: Array(rows.prefix(listed)), openCount: open,
+                                updatedAt: yesterday, freshness: freshness, source: source)))
+                }
+            }
+        }
+        return scenarios
+    }
 }
 
 // MARK: - Shared with the screen snapshots
+
+/// One of several widgets on a screen.
+struct TodayWidgetSample: Identifiable {
+    let size: TodayWidgetSize
+    let content: WidgetTodayContent
+    var style = TodayWidgetStyle.standard
+    var id: TodayWidgetSize { size }
+}
 
 extension TodayWidgetSize {
     /// The widget's size on the pinned iPhone 17: 170 × 170, 364 × 170 and 364 × 382 points.
@@ -130,6 +287,15 @@ extension ScreenFixture {
             return WidgetTodayContent.Row(
                 id: task.id, title: task.title, due: task.due, deadline: task.deadline, isOverdue: index < 2,
                 isEvening: false, priority: task.priority, isCompleted: false, canComplete: index != 4)
+        }
+    }
+
+    /// The same tasks once more, as others: a row's ID is in a list once.
+    func todayWidgetRows(after count: Int) -> [WidgetTodayContent.Row] {
+        todayWidgetRows().enumerated().map { index, row in
+            var row = row
+            row.id = TaskID("again-\(count + index)")
+            return row
         }
     }
 }

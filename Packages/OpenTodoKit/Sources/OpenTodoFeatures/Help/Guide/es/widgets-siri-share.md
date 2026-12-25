@@ -10,6 +10,8 @@ Si tu cuenta usa cifrado de extremo a extremo, desbloquéala primero en Dayline.
 
 Añade el widget **Hoy** a tu pantalla de inicio o, en el Mac, al escritorio o al centro de notificaciones. Selecciona un círculo para completar una tarea y vuelve a seleccionarlo para deshacerlo mientras la tarea siga en la lista. El cambio se envía la próxima vez que se ejecute Dayline. Las tareas que se repiten muestran un símbolo de repetición y se completan en la app. Con el cifrado de extremo a extremo, el widget no muestra tus tareas, así que no puedes completar ninguna allí. Después de desbloquear la cuenta en Dayline, solo muestra cuántas tareas hay en **Hoy**. Ese número puede quedarse hasta que termine tu día, aunque Dayline esté cerrado. Selecciona el widget para abrir **Hoy**, o «+» en los tamaños mediano y grande para abrir el Añadido rápido. En el Mac, «+» abre la Entrada rápida. En ambos casos, la cuenta debe estar desbloqueada.
 
+Cada widget tiene sus propios ajustes. Mantenlo pulsado, o haz clic en él con la tecla Control en el Mac, y elige **Editar widget**. En **Lista** eliges **Hoy**, **Entrada** o un proyecto de la cuenta abierta. **Tamaño del texto** y **Espacio entre filas** hacen sitio para más tareas. Selecciona el widget fuera de sus tareas para abrir la lista que muestra. Si esa lista está archivada o es de una cuenta que no está abierta, el widget lo indica y no muestra otras tareas. Si cierras sesión y vuelves a iniciarla, elige la lista de nuevo. Con una cuenta cifrada solo puedes elegir **Hoy**.
+
 ## Centro de control y botón de acción
 
 En el iPhone, añade el control **Nueva tarea** al centro de control, a la pantalla bloqueada o al botón de acción. Abre el Añadido rápido.

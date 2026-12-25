@@ -5,8 +5,8 @@ import WidgetKit
 
 /// What the user sets a Today widget to in "Edit Widget" (issue #128): each widget on its own.
 ///
-/// Nothing chosen is Today, so a widget from before there was a choice stays what it was. Kept under
-/// the ``kind`` that widget has.
+/// Nothing chosen is Today in the standard style, so a widget from before there was a choice stays what
+/// it was. Kept under the ``kind`` that widget has.
 ///
 /// Compiled into the widget extension, which draws by it, and into the app, which reads it to learn
 /// which lists widgets show (``shownLists()``). Its texts are therefore in the "Extensions" table.
@@ -20,6 +20,35 @@ struct TodayWidgetConfiguration: WidgetConfigurationIntent {
 
     @Parameter(title: LocalizedStringResource("List", table: "Extensions"))
     var list: WidgetListEntity?
+
+    @Parameter(title: LocalizedStringResource("Text Size", table: "Extensions"), default: .standard)
+    var textSize: TodayWidgetTextSize
+
+    @Parameter(title: LocalizedStringResource("Row Spacing", table: "Extensions"), default: .standard)
+    var rowSpacing: TodayWidgetRowSpacing
+
+    /// The Lock Screen's widget has one task and the system's text sizes.
+    static var parameterSummary: some ParameterSummary {
+        #if os(iOS)
+        When(widgetFamily: .equalTo, .accessoryRectangular) {
+            Summary { \.$list }
+        } otherwise: {
+            Summary {
+                \.$list
+                \.$textSize
+                \.$rowSpacing
+            }
+        }
+        #else
+        Summary {
+            \.$list
+            \.$textSize
+            \.$rowSpacing
+        }
+        #endif
+    }
+
+    var style: TodayWidgetStyle { TodayWidgetStyle(textSize: textSize, rowSpacing: rowSpacing) }
 
     /// The list the widget shows.
     var chosen: Choice { Choice(list?.id) }
@@ -59,6 +88,30 @@ struct TodayWidgetConfiguration: WidgetConfigurationIntent {
         guard widgets.count(where: { $0.kind == kind }) > 1 else { return }
         WidgetCenter.shared.reloadTimelines(ofKind: kind)
     }
+}
+
+/// The text size of a widget's rows, on top of the user's own for the whole device (Dynamic Type).
+enum TodayWidgetTextSize: String, AppEnum, CaseIterable, Sendable {
+    case standard, small
+
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(
+        name: LocalizedStringResource("Text Size", table: "Extensions"))
+    static let caseDisplayRepresentations: [TodayWidgetTextSize: DisplayRepresentation] = [
+        .standard: DisplayRepresentation(title: LocalizedStringResource("Standard", table: "Extensions")),
+        .small: DisplayRepresentation(title: LocalizedStringResource("Small", table: "Extensions")),
+    ]
+}
+
+/// How close together a widget's rows are.
+enum TodayWidgetRowSpacing: String, AppEnum, CaseIterable, Sendable {
+    case standard, compact
+
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(
+        name: LocalizedStringResource("Row Spacing", table: "Extensions"))
+    static let caseDisplayRepresentations: [TodayWidgetRowSpacing: DisplayRepresentation] = [
+        .standard: DisplayRepresentation(title: LocalizedStringResource("Standard", table: "Extensions")),
+        .compact: DisplayRepresentation(title: LocalizedStringResource("Compact", table: "Extensions")),
+    ]
 }
 
 /// Today, or a list of the open account, as "Edit Widget" offers it.
@@ -129,12 +182,17 @@ struct WidgetListEntity: AppEntity {
 /// Reads what can be chosen from the file the app wrote (``WidgetListChoice``): only lists of the
 /// account that is open in the app, and none while its tasks stay in the app.
 struct WidgetListQuery: EntityStringQuery {
+    func entities(for identifiers: [WidgetListEntity.ID]) async throws -> [WidgetListEntity] {
+        Self.entities(for: identifiers, in: AppGroup.container)
+    }
+
     /// Every identifier comes back, also one of another account, of a list that is gone, or asked for
     /// before the file can be read. The system would take a missing one for "nothing chosen", which is
     /// Today: the widget would show other tasks than the ones it was set to.
-    func entities(for identifiers: [WidgetListEntity.ID]) async throws -> [WidgetListEntity] {
-        let container = AppGroup.container
-        return identifiers.map { identifier in
+    static func entities(
+        for identifiers: [WidgetListEntity.ID], in container: SharedContainer?
+    ) -> [WidgetListEntity] {
+        identifiers.map { identifier in
             if identifier == WidgetListEntity.todayID { return .today }
             return WidgetListID(rawValue: identifier).flatMap { WidgetListChoice.known($0, in: container) }
                 .map { WidgetListEntity($0) } ?? WidgetListEntity(unavailable: identifier)
@@ -142,24 +200,24 @@ struct WidgetListQuery: EntityStringQuery {
     }
 
     func suggestedEntities() async throws -> IntentItemCollection<WidgetListEntity> {
-        Self.collection { _ in true }
+        Self.collection(in: AppGroup.container) { _ in true }
     }
 
     func entities(matching string: String) async throws -> IntentItemCollection<WidgetListEntity> {
         let text = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        return Self.collection { text.isEmpty || $0.matches(text) }
+        return Self.collection(in: AppGroup.container) { text.isEmpty || $0.matches(text) }
     }
 
     /// "Edit Widget" names what a widget shows that nothing was chosen for.
     func defaultResult() async -> WidgetListEntity? { .today }
 
     /// Today first, then the lists, under their workspace's name when there are several.
-    private static func collection(
-        _ isIncluded: (WidgetListEntity) -> Bool
+    static func collection(
+        in container: SharedContainer?, where isIncluded: (WidgetListEntity) -> Bool
     ) -> IntentItemCollection<WidgetListEntity> {
         var sections: [IntentItemSection<WidgetListEntity>] = []
         if isIncluded(.today) { sections.append(IntentItemSection(items: [IntentItem(.today)])) }
-        for group in WidgetListChoice.groups(in: AppGroup.container) {
+        for group in WidgetListChoice.groups(in: container) {
             let items = group.choices.map { WidgetListEntity($0) }.filter(isIncluded).map { IntentItem($0) }
             guard !items.isEmpty else { continue }
             if let name = group.name {

@@ -10,6 +10,8 @@ Se a sua conta usa criptografia de ponta a ponta, desbloqueie-a primeiro no Dayl
 
 Adicione o widget **Hoje** à Tela de Início, ou à mesa ou à Central de Notificações no Mac. Selecione um círculo para concluir uma tarefa e selecione-o de novo para desfazer enquanto a tarefa ainda estiver na lista. A alteração é enviada na próxima vez que o Dayline for executado. As tarefas que se repetem mostram um símbolo de repetição e são concluídas no app. Com criptografia de ponta a ponta, o widget não mostra as suas tarefas, então você não pode concluir nenhuma ali. Depois que você desbloqueia a conta no Dayline, ele mostra apenas quantas tarefas há em **Hoje**. Esse número pode ficar até o seu dia terminar, mesmo com o Dayline encerrado. Selecione o widget para abrir **Hoje**, ou “+” nos tamanhos médio e grande para abrir a Adição Rápida. No Mac, “+” abre a Entrada Rápida. Nos dois casos, a conta precisa estar desbloqueada.
 
+Cada widget tem os próprios ajustes. Toque nele e segure, ou clique nele com a tecla Control no Mac, e escolha **Editar Widget**. Em **Lista**, escolha **Hoje**, **Entrada** ou um projeto da conta aberta. **Tamanho do Texto** e **Espaçamento entre Linhas** abrem espaço para mais tarefas. Selecione o widget fora das tarefas para abrir a lista que ele mostra. Se essa lista estiver arquivada ou for de uma conta que não está aberta, o widget avisa e não mostra outras tarefas. Se você encerrar a sessão e iniciá-la de novo, escolha a lista outra vez. Com uma conta criptografada, você só pode escolher **Hoje**.
+
 ## Central de Controle e botão de Ação
 
 No iPhone, adicione o controle **Nova Tarefa** à Central de Controle, à Tela Bloqueada ou ao botão de Ação. Ele abre a Adição Rápida.

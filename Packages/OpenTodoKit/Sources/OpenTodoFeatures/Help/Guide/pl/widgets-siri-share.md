@@ -10,6 +10,8 @@ Jeśli Twoje konto używa szyfrowania end-to-end, najpierw odblokuj je w Dayline
 
 Dodaj widżet **Dzisiaj** do ekranu początkowego, a na Macu do biurka lub centrum powiadomień. Zaznacz kółko, aby ukończyć zadanie, i zaznacz je ponownie, aby to cofnąć, dopóki zadanie jest jeszcze na liście. Zmiana zostaje wysłana przy następnym uruchomieniu Dayline. Powtarzające się zadania mają symbol powtarzania i są kończone w aplikacji. Przy szyfrowaniu end-to-end widżet nie pokazuje Twoich zadań, więc nie możesz ich tam ukończyć. Po odblokowaniu konta w Dayline pokazuje tylko, ile zadań jest na liście **Dzisiaj**. Ta liczba może pozostać do końca Twojego dnia, nawet po zamknięciu Dayline. Zaznacz widżet, aby otworzyć listę **Dzisiaj**, lub „+” w średnim i dużym rozmiarze, aby otworzyć szybkie dodawanie. Na Macu „+” otwiera Szybki wpis. W obu przypadkach konto musi być odblokowane.
 
+Każdy widżet ma własne ustawienia. Przytrzymaj go albo na Macu kliknij go z wciśniętym klawiszem Control, a potem wybierz **Edytuj widżet**. W polu **Lista** wybierz **Dzisiaj**, **Skrzynka odbiorcza** lub projekt z otwartego konta. **Wielkość tekstu** i **Odstępy między wierszami** robią miejsce na więcej zadań. Zaznacz widżet poza zadaniami, aby otworzyć listę, którą pokazuje. Jeśli ta lista jest zarchiwizowana lub należy do konta, które nie jest otwarte, widżet o tym informuje i nie pokazuje innych zadań. Po wylogowaniu i ponownym zalogowaniu wybierz listę jeszcze raz. Przy zaszyfrowanym koncie możesz wybrać tylko **Dzisiaj**.
+
 ## Centrum sterowania i przycisk czynności
 
 Na iPhonie dodaj element **Nowe zadanie** do centrum sterowania, ekranu blokady lub przycisku czynności. Otwiera on szybkie dodawanie.

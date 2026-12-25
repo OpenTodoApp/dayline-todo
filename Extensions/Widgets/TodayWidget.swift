@@ -19,9 +19,9 @@ import WidgetKit
 /// data, and one for the day after, when the widget begins to say that it is too old. What
 /// could not be read now (before the first unlock) is read again after a while.
 ///
-/// "Edit Widget" sets each widget to Today, the Inbox or a project (``TodayWidgetConfiguration``,
-/// issue #128). The kind is the one the widget had before there was a choice, so one that is already
-/// there stays, and shows Today.
+/// "Edit Widget" sets each widget to Today, the Inbox or a project, and to smaller text and closer rows
+/// (``TodayWidgetConfiguration``, issue #128). The kind is the one the widget had before there was a
+/// choice, so one that is already there stays, and shows Today in the standard style.
 struct TodayWidget: Widget {
     static let kind = TodayWidgetConfiguration.kind
 
@@ -49,6 +49,7 @@ struct TodayWidget: Widget {
 struct TodayEntry: TimelineEntry {
     let date: Date
     let content: WidgetTodayContent
+    var style = TodayWidgetStyle.standard
 }
 
 struct TodayProvider: AppIntentTimelineProvider {
@@ -59,12 +60,13 @@ struct TodayProvider: AppIntentTimelineProvider {
     func snapshot(for configuration: TodayWidgetConfiguration, in context: Context) async -> TodayEntry {
         if context.isPreview { return TodayEntry(date: Date(), content: .placeholder) }
         let first = Self.timeline(for: configuration, at: Date()).entries[0]
-        return TodayEntry(date: first.date, content: first.content)
+        return TodayEntry(date: first.date, content: first.content, style: configuration.style)
     }
 
     func timeline(for configuration: TodayWidgetConfiguration, in context: Context) async -> Timeline<TodayEntry> {
         let timeline = Self.timeline(for: configuration, at: Date())
-        let entries = timeline.entries.map { TodayEntry(date: $0.date, content: $0.content) }
+        let style = configuration.style
+        let entries = timeline.entries.map { TodayEntry(date: $0.date, content: $0.content, style: style) }
         let policy: TimelineReloadPolicy =
             switch timeline.reload {
             case .atEnd: .atEnd
@@ -127,7 +129,9 @@ struct TodayWidgetView: View {
                 TodayAccessoryView(content: entry.content, date: entry.date)
             #endif
             default:
-                TodayWidgetContentView(content: entry.content, date: entry.date, size: size) { row, circle in
+                TodayWidgetContentView(
+                    content: entry.content, date: entry.date, size: size, style: entry.style
+                ) { row, circle in
                     // Only a task the widget can complete gets here, or one completed here
                     // that the app has not taken in yet. The account the row was drawn for
                     // goes with it (issue #60). Never the stored value of an encrypted title

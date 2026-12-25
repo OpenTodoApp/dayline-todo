@@ -10,6 +10,8 @@ Hesabınız uçtan uca şifreleme kullanıyorsa önce Dayline’da hesabın kili
 
 **Bugün** widget’ını ana ekranınıza, Mac’te ise masaüstüne ya da Bildirim Merkezi’ne ekleyin. Bir görevi tamamlamak için daireyi seçin; görev hâlâ listedeyken bunu geri almak için daireyi yeniden seçin. Değişiklik, Dayline bir sonraki çalıştığında gönderilir. Yinelenen görevler bir yineleme simgesi gösterir ve uygulamada tamamlanır. Uçtan uca şifrelemede widget görevlerinizi göstermez, bu yüzden orada görev tamamlayamazsınız. Dayline’da hesabın kilidini açtıktan sonra yalnızca **Bugün** listesinde kaç görev olduğunu gösterir. Bu sayı, Dayline kapansa bile gününüz bitene kadar kalabilir. **Bugün**’ü açmak için widget’ı, Hızlı Ekle’yi açmak için orta ve büyük boyutlardaki “+” simgesini seçin. Mac’te “+” Hızlı Giriş’i açar. Her iki durumda da hesabın kilidi açık olmalıdır.
 
+Her widget’ın kendi ayarları vardır. Widget’ı basılı tutun ya da Mac’te Control tuşunu basılı tutarak tıklayın, ardından **Widget’ı Düzenle**’yi seçin. **Liste** altında **Bugün**, **Gelen Kutusu** veya açık hesabın bir projesini seçin. **Metin Puntosu** ve **Satır Aralığı** daha fazla göreve yer açar. Gösterdiği listeyi açmak için widget’ı görevlerin dışında bir yerden seçin. Bu liste arşivlenmişse veya açık olmayan bir hesaba aitse widget bunu belirtir ve başka görev göstermez. Çıkış yapıp yeniden giriş yaparsanız listeyi yeniden seçin. Şifreli bir hesapta yalnızca **Bugün** seçilebilir.
+
 ## Denetim Merkezi ve Eylem düğmesi
 
 iPhone’da **Yeni Görev** denetimini Denetim Merkezi’ne, Kilitli Ekran’a ya da Eylem düğmesine ekleyin. Hızlı Ekle’yi açar.

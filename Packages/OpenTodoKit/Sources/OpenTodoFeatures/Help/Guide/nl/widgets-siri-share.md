@@ -10,6 +10,8 @@ Gebruikt je account end-to-end-versleuteling, ontgrendel het dan eerst in Daylin
 
 Zet de widget **Vandaag** op je beginscherm, of op de Mac op het bureaublad of in het berichtencentrum. Selecteer een rondje om een taak te voltooien, en selecteer het opnieuw om dat terug te draaien zolang de taak nog in de lijst staat. De wijziging wordt verstuurd wanneer Dayline weer actief is. Herhalende taken tonen een herhaalsymbool en worden in de app voltooid. Met end-to-end-versleuteling toont de widget je taken niet, dus je kunt er daar ook geen voltooien. Nadat je het account in Dayline hebt ontgrendeld, laat de widget alleen zien hoeveel taken er in **Vandaag** staan. Dat aantal kan blijven staan tot je dag voorbij is, ook als Dayline is gestopt. Selecteer de widget om **Vandaag** te openen, of “+” in het middelgrote en grote formaat om Snel toevoegen te openen. Op de Mac opent “+” Snelle invoer. In beide gevallen moet het account ontgrendeld zijn.
 
+Elke widget heeft eigen instellingen. Houd de widget ingedrukt, of klik er op de Mac op met de Control-toets ingedrukt, en kies **Wijzig widget**. Kies onder **Lijst** voor **Vandaag**, **Inbox** of een project van het geopende account. **Tekstgrootte** en **Rijafstand** maken ruimte voor meer taken. Selecteer de widget naast de taken om de lijst te openen die de widget toont. Is die lijst gearchiveerd of hoort die bij een account dat niet open is, dan staat dat in de widget en toont die geen andere taken. Als je uitlogt en weer inlogt, kies je de lijst opnieuw. Bij een versleuteld account kun je alleen **Vandaag** kiezen.
+
 ## Bedieningspaneel en actieknop
 
 Voeg op de iPhone de regelaar **Nieuwe taak** toe aan het bedieningspaneel, het toegangsscherm of de actieknop. Hij opent Snel toevoegen.
