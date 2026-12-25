@@ -113,7 +113,7 @@ public struct QuickAddCompletion: Hashable, Sendable {
     }
 
     /// Characters of a typed name, as the line's references read them.
-    private static func isNameCharacter(_ character: Character) -> Bool {
+    static func isNameCharacter(_ character: Character) -> Bool {
         character.isLetter || character.isNumber || character == "_" || character == "-" || character == "/"
             || character.unicodeScalars.allSatisfy { $0.properties.generalCategory == .nonspacingMark }
     }

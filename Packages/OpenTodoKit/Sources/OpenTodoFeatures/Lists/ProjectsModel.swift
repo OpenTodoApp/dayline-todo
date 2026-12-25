@@ -39,6 +39,8 @@ public final class ProjectsModel {
     public private(set) var projects: [Project] = []
     /// `true` once the first snapshot has arrived.
     public private(set) var hasLoaded = false
+    /// The first snapshot, for what was typed before it (issue #81).
+    @ObservationIgnored private(set) var firstListed: ListedProjects?
     /// The projects that are not archived, in display order with their depth. A
     /// sub-project whose parent is archived is at the top level (upstream docs/sync.md
     /// v1.15.0, "Missing parents render at the top level").
@@ -105,6 +107,7 @@ public final class ProjectsModel {
         rows = Self.hierarchy(of: projects.active).map { row in
             ProjectRow(project: row.project, depth: row.depth, listedAt: listedAt[row.id] ?? mark)
         }
+        if firstListed == nil { firstListed = ListedProjects(projects: projects, mark: mark) }
         archivedRows = Self.archived(of: projects)
         let archived = Set(archivedRows.map(\.id))
         if archived != archivedIDs { archivedIDs = archived }

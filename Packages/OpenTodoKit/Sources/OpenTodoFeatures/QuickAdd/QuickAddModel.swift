@@ -58,6 +58,8 @@ import OpenTodoRepository
 ///   project picked from a menu or a suggestion is the one shown there (``shownProject``,
 ///   ``accept(_:of:)``), however long it was open. A `#project` typed by hand is the one of the time
 ///   its word was typed, however long the user types on before the line is read (``QuickAddTyping``).
+///   A restore can also bring another project with the name under an ID of its own. The words don't
+///   move on to that one either, until they are typed again (``earlierProject(than:in:isOnDevice:)``).
 /// - **A project that is gone (issue #81):** once this device knows that the access to the chosen
 ///   project ended, or that it was deleted, nothing is saved into it, and the text doesn't go to the
 ///   Inbox instead. Only a project the server's reading named and this device never had since
@@ -270,8 +272,8 @@ public final class QuickAddModel {
     /// What a server restore keeps aside, as last heard; of an unknown time until then (issue #81).
     private(set) var restoreMark = RestoreMark()
     @ObservationIgnored private var restoreFollower: Task<Void, Never>?
-    /// ``restoreMark`` when the characters of the line were typed, for a project they name: they are
-    /// read later.
+    /// ``restoreMark`` and the projects when the characters of the line were typed, for a project they
+    /// name: they are read later.
     @ObservationIgnored private var typing = QuickAddTyping()
     /// The project only the server's last reading of the line names: this device didn't list it
     /// when the server was asked, nor since. Any other project that is missing here is gone
@@ -294,8 +296,8 @@ public final class QuickAddModel {
     private var isSettling = false
     /// Where the user opened capture; `nil` when only a stored draft opened it.
     @ObservationIgnored private var openedIn: QuickAddContext?
-    /// The project ``lostProject(in:found:)`` kept: the line's words named it once, and no
-    /// reading of the line finds it now.
+    /// The project ``lostProject(in:found:gone:)`` or ``earlierProject(than:in:isOnDevice:)`` kept: the
+    /// line's words named it once, and no reading of the line finds it now.
     private var keptProject: ProjectID?
     /// Every label this Quick Add has seen in the account, so that one that is gone is told
     /// from one that only the server knows yet.
@@ -374,7 +376,7 @@ public final class QuickAddModel {
         // Another window's draft stays that window's (audit E-8).
         let stored = store.load().flatMap { windows.isHeld($0) ? nil : $0 }
         draft = stored ?? .new(for: .inbox, today: CalendarDay(now(), in: calendar))
-        typing = QuickAddTyping(stored: draft.title)
+        typing = QuickAddTyping(stored: draft.title, among: typedAmong)
         windows.join(self, storing: stored != nil)
         bindDraft(in: nil)
         followWorkspaces()
@@ -402,8 +404,9 @@ public final class QuickAddModel {
                 draft.tokens = QuickAddLine.relocate(draft.tokens, in: newValue)
                 draft.keptAsText.removeAll { !newValue.contains($0.text) }
             }
-            typing.change(to: newValue, at: restoreMark)
+            typing.change(to: newValue, at: restoreMark, among: typedAmong)
             hints.removeAll { !newValue.contains($0.text) }
+            serverTokens.removeAll { !newValue.contains($0.text) }
             // Words deleted and typed again are new ones: they are read, also after an ×.
             let words = QuickAddLine.words(newValue)
             wordsAtHandEdit = wordsAtHandEdit.mapValues { $0.intersection(words) }
@@ -836,7 +839,7 @@ public final class QuickAddModel {
         draft = stored
         windows.stored(self)
         beginning = nil
-        typing = QuickAddTyping(stored: stored.title)
+        typing = QuickAddTyping(stored: stored.title, among: typedAmong)
         bindStoredDraft(in: workspaceScope)
         settleStoredDraft()
     }
@@ -953,7 +956,16 @@ public final class QuickAddModel {
         let result = completion.accepting(item, in: title)
         let start = min(completion.range.lowerBound, title.count)
         title = result.line
-        if let project = item.project { typing.pick(start..<start + 1 + item.text.count, shownAt: project.listedAt) }
+        if let project = item.project {
+            // The text can be a path: the project below its parent.
+            let parent = item.detail.map { Project(id: ProjectID("parent of \(project.id.rawValue)"), name: $0) }
+            let picked = Project(id: project.id, name: item.name, parentID: parent?.id)
+            typing.pick(
+                start..<start + 1 + item.text.count, among: [parent, picked].compactMap(\.self),
+                shownAt: project.listedAt)
+            // What the server read in these words before was another choice.
+            serverTokens.removeAll { $0.option == .project }
+        }
         // Of several projects in a line the last one counts, as when it is read.
         let isLast = !tokens.contains { $0.option == .project && $0.range.lowerBound > completion.range.lowerBound }
         if let project = item.project, isLast {
@@ -1310,17 +1322,22 @@ public final class QuickAddModel {
             } catch {
                 return
             }
+            let isOnDevice = parsing is any QuickAddDeviceReading
             let gone = await goneProject(notIn: result)
+            let earlier = await earlierProject(than: result, in: line, isOnDevice: isOnDevice)
             guard isCurrent() else { return }
-            noteUnsyncedProject(
-                in: result, beyond: parsing is any QuickAddDeviceReading ? result : nil, askedWith: listed)
-            apply(keepingChoicesByHand(result, since: editsAtStart, in: line), to: line, gone: gone)
+            noteUnsyncedProject(in: result, beyond: isOnDevice ? result : nil, askedWith: listed)
+            apply(
+                keepingChoicesByHand(result, since: editsAtStart, in: line), to: line, gone: gone, earlier: earlier)
             return
         }
         let preview = await staged.preview(line)
         let gone = await goneProject(notIn: preview)
+        let shown = keepingServerWords(preview)
+        let earlier = await earlierProject(than: shown, in: line)
         guard isCurrent() else { return }
-        apply(keepingChoicesByHand(keepingServerWords(preview), since: editsAtStart, in: line), to: line, gone: gone)
+        apply(
+            keepingChoicesByHand(shown, since: editsAtStart, in: line), to: line, gone: gone, earlier: earlier)
 
         await pace()
         guard isCurrent() else { return }
@@ -1335,12 +1352,19 @@ public final class QuickAddModel {
             return
         }
         let stillGone = await goneProject(notIn: refined)
+        let stillEarlier = await earlierProject(than: refined, in: line, isOnDevice: false)
         guard isCurrent() else { return }
         // A late answer never overrides what the user chose by hand in the meantime.
         if asked.duration(to: .now) > serverBudget, handEdits != editsAtStart { return }
         serverTokens = (refined?.tokens ?? []).filter { !(preview?.tokens.contains($0) ?? false) }
+        if let stillEarlier {
+            serverTokens.removeAll { $0.option == .project }
+            serverTokens.append(stillEarlier.words)
+        }
         noteUnsyncedProject(in: refined, beyond: preview, askedWith: listed)
-        apply(keepingChoicesByHand(refined, since: editsAtStart, in: line), to: line, gone: stillGone)
+        apply(
+            keepingChoicesByHand(refined, since: editsAtStart, in: line), to: line, gone: stillGone,
+            earlier: stillEarlier)
     }
 
     /// The projects this window lists, of every workspace once they are known.
@@ -1379,6 +1403,67 @@ public final class QuickAddModel {
         return project
     }
 
+    /// The projects that a `#project` typed now can mean; `nil` before the window has a list.
+    private var typedAmong: ListedProjects? {
+        projects.hasLoaded ? ListedProjects(projects: projects.projects, mark: projects.mark) : nil
+    }
+
+    /// The project that words of the line named until now, with what was known of a restore then.
+    private typealias EarlierProject = (words: QuickAddToken, mark: RestoreMark?)
+
+    /// The project that the words named when they were typed, or read last, when `reading` takes them for
+    /// another one only because the first is gone or a server was restored since (issue #81). They go on to
+    /// mean the first one, however long the user types on next to them. `nil` when `reading` stands.
+    ///
+    /// The names are looked up in the list the window had then. Nobody is asked, and the store is read only
+    /// when the words would change their project.
+    /// - Parameter isOnDevice: Whether this device read the line. The server can name a project before this
+    ///   device has heard of anything. Its answer stands where the device only knew a longer name.
+    private func earlierProject(
+        than reading: QuickAddParseResult?, in line: String, isOnDevice: Bool = true
+    ) async -> EarlierProject? {
+        guard draft.title == line,
+            let now = reading?.tokens.last(where: { $0.option == .project })
+                .flatMap({ QuickAddToken(value: $0.value, range: $0.range, in: line) })
+        else { return nil }
+        let (project, projectMark) = (draft.projectID.map(QuickAddToken.Value.project), draft.projectMark)
+        // Read as it already, also when only the server knows the name.
+        let isFromWords = draft.optionsFromWords.contains(.project)
+        var read = draft.tokens.last { $0.value == project && $0.range == now.range && isFromWords }
+        let byServer = serverTokens.last { $0.option == .project && $0.text == now.text }
+        if read == nil, let byServer { read = QuickAddToken(value: byServer.value, range: now.range, text: now.text) }
+        var known: (moment: QuickAddTyping.Moment, words: QuickAddToken?)?
+        func named(at moment: QuickAddTyping.Moment) -> QuickAddToken? {
+            if let read { return read }
+            if let known, known.moment === moment { return known.words }
+            let listed = moment.listed ?? projects.firstListed
+            let words = ProjectMatcher.token(at: now.range.lowerBound, in: line, among: listed?.projects ?? [])
+            known = (moment, words)
+            return words
+        }
+        let typed = typing.moment(
+            of: now.range, isNew: { project != now.value && project != named(at: $0)?.value },
+            isReplaced: { named(at: $0).map { $0.value != now.value } ?? false })
+        guard let typed, let words = named(at: typed), words.value != now.value,
+            case let .project(id) = words.value
+        else { return nil }
+        let isDrafts = words.value == project
+        let earlier = (words, isDrafts ? projectMark : typed.mark)
+        let listed = typed.listed ?? projects.firstListed
+        if !isOnDevice {
+            let name = listed?.projects.first { $0.id == id }?.name
+            let isSpelledOut = name.map { ProjectMatcher.isSpelledOut($0, by: words.text) } ?? false
+            if isSpelledOut || byServer?.value == words.value { return earlier }
+        }
+        // Read after the line was, so a restore that `reading` knows of counts here, too.
+        guard let stored = try? await (scoped?.base ?? repository).currentProjects(),
+            let mark = try? await repository.restoreMark()
+        else { return earlier }
+        // A line from the store can be older than every list of this window.
+        let isOlder = isDrafts && projectMark.map { $0 != RestoreMark() && $0 != mark } ?? false
+        return isOlder || listed?.mark != mark || !stored.contains { $0.id == id } ? earlier : nil
+    }
+
     /// Reads the line on the device when that has not happened since the last change, so
     /// that a task saved at once is the same as one saved after a pause (issue #4). The
     /// server is not asked. A line that was read is left alone: what its chips show, the
@@ -1391,7 +1476,8 @@ public final class QuickAddModel {
         while let device, recognitionEnabled(), readLine != draft.title, !Task.isCancelled {
             let line = draft.title
             let edits = handEdits
-            let reading = await device.preview(line)
+            let reading = keepingServerWords(await device.preview(line))
+            let earlier = await earlierProject(than: reading, in: line)
             // Typed on, switched off or cancelled meanwhile: look again.
             guard recognitionEnabled(), draft.title == line, !Task.isCancelled else { continue }
             if let scoped, let placement,
@@ -1399,7 +1485,7 @@ public final class QuickAddModel {
             {
                 throw problem
             }
-            apply(keepingChoicesByHand(keepingServerWords(reading), since: edits, in: line), to: line)
+            apply(keepingChoicesByHand(reading, since: edits, in: line), to: line, earlier: earlier)
         }
         if !recognitionEnabled() { clearRecognisedOptions() }
     }
@@ -1492,12 +1578,16 @@ public final class QuickAddModel {
     }
 
     private func apply(
-        _ result: QuickAddParseResult?, to line: String, keepingLostProject: Bool = true, gone: ProjectID? = nil
+        _ result: QuickAddParseResult?, to line: String, keepingLostProject: Bool = true, gone: ProjectID? = nil,
+        earlier: EarlierProject? = nil
     ) {
         readLine = line
         let team = team
         var found = result?.tokens ?? []
         var hints = result?.hints ?? []
+        // Not when the user has chosen a project by hand since.
+        let earlier = found.contains { $0.option == .project } ? earlier : nil
+        if let earlier { found.removeAll { $0.option == .project || $0.range.overlaps(earlier.words.range) } }
         // A `#project` the user may only view is not applied (below); say so.
         for token in found {
             guard case let .project(id) = token.value, let team, !team.canWriteTasks(in: id) else { continue }
@@ -1509,9 +1599,9 @@ public final class QuickAddModel {
             guard case let .project(id) = token.value, let team else { return true }
             return team.canWriteTasks(in: id)
         }
-        let lost = keepingLostProject ? lostProject(in: line, found: writable, gone: gone) : nil
+        let lost = earlier?.words ?? (keepingLostProject ? lostProject(in: line, found: writable, gone: gone) : nil)
         if let lost { found = writable + [lost] }
-        keptProject = lost == nil ? nil : draft.projectID
+        keptProject = lost.flatMap { if case let .project(id) = $0.value { id } else { nil } }
         let (typing, restoreMark) = (typing, restoreMark)
         edit { draft in
             let (project, mark) = (draft.projectID, draft.projectMark)
@@ -1558,11 +1648,14 @@ public final class QuickAddModel {
                 }
                 draft.optionsFromWords.insert(token.option)
             }
-            if let words = placed.last(where: { $0.option == .project }), let named = draft.projectID {
+            if let earlier, placed.contains(where: { $0.value == earlier.words.value }) {
+                draft.projectMark = earlier.mark
+            } else if let words = placed.last(where: { $0.option == .project }), let named = draft.projectID {
                 func isReplaced(since mark: RestoreMark?) -> Bool {
                     restoreMark.keepsAside(named, chosenAt: mark ?? RestoreMark())
                 }
-                let typed = typing.mark(of: words.range, isNew: named != project, isReplaced: isReplaced)
+                let typed = typing.moment(
+                    of: words.range, isNew: { _ in named != project }, isReplaced: { isReplaced(since: $0.mark) })?.mark
                 // Read again, the words still mean the project they named first, until the whole word is typed
                 // again after the restore.
                 let isKept =
@@ -1918,7 +2011,7 @@ public final class QuickAddModel {
         let (workspace, section) = typed.isEmpty ? (nil, nil) : (draft.workspace, draft.initialSection)
         let mark = draft.initialProjectMark
         // What was typed on keeps its time. Without any, the next line has nothing of the saved one.
-        typing.change(to: typed, at: restoreMark)
+        typing.change(to: typed, at: restoreMark, among: typedAmong)
         draft = .new(for: draft.context, today: today)
         (draft.projectMark, draft.initialProjectMark) = (mark, mark)
         draft.workspace = workspace

@@ -1,3 +1,4 @@
+import OpenTodoModel
 import OpenTodoRepository
 import Testing
 @testable import OpenTodoFeatures
@@ -26,7 +27,7 @@ struct QuickAddTypingTests {
             let range = try #require(line.range(of: name))
             let start = line.distance(from: line.startIndex, to: range.lowerBound)
             // `nil` is the time before.
-            return typing.mark(of: start..<start + name.count, isNew: true) { $0 == nil } != nil
+            return typing.typedAt(start..<start + name.count) != nil
         }
     }
 
@@ -74,8 +75,45 @@ struct QuickAddTypingTests {
     func picked() {
         var typing = QuickAddTyping(stored: "Call #Re")
         typing.change(to: "Call #Reno ", at: RestoreMark())
-        #expect(typing.mark(of: 5..<10, isNew: true) { $0 == nil } == nil)
-        typing.pick(5..<10, shownAt: RestoreMark())
-        #expect(typing.mark(of: 5..<10, isNew: true) { $0 == nil } != nil)
+        #expect(typing.typedAt(5..<10) == nil)
+        typing.pick(5..<10, among: [Project(id: "reno", name: "Reno")], shownAt: RestoreMark())
+        #expect(typing.typedAt(5..<10) != nil)
+    }
+
+    /// A list of names pasted over another one. It took minutes while every `#word` was looked for in the whole
+    /// line, and takes a fraction of a second.
+    @Test("A long line full of # is replaced at once")
+    func longLine() {
+        var typing = QuickAddTyping()
+        let names = (0..<10_000).map { "#a\($0)" }
+        typing.change(to: names.joined(separator: " "), at: RestoreMark())
+        let time = ContinuousClock().measure {
+            typing.change(to: "x " + names.reversed().joined(separator: " "), at: RestoreMark())
+        }
+        #expect(time < .seconds(20))
+    }
+
+    @Test("A line keeps a list of projects only while something typed with it is left")
+    func lists() throws {
+        var typing = QuickAddTyping()
+        func listed(_ name: String) -> ListedProjects {
+            ListedProjects(projects: [Project(id: "reno", name: name)], mark: RestoreMark())
+        }
+        typing.change(to: "#Reno", at: RestoreMark(), among: listed("Reno"))
+        weak let first = typing.moment(of: 0..<5, isNew: { _ in false }, isReplaced: { _ in false })
+        typing.change(to: "#Reno a", at: RestoreMark(), among: listed("Reno"))
+        #expect(typing.moment(of: 6..<7, isNew: { _ in false }, isReplaced: { _ in false }) === first)
+        typing.change(to: "#Reno b", at: RestoreMark(), among: listed("Flat"))
+        #expect(first != nil)
+        typing.change(to: "", at: RestoreMark(), among: listed("Flat"))
+        #expect(first == nil)
+    }
+}
+
+extension QuickAddTyping {
+    /// When the project that the words at `range` name was typed, for a draft that had another one; `nil` is the
+    /// time before the restore.
+    fileprivate func typedAt(_ range: Range<Int>) -> RestoreMark? {
+        moment(of: range, isNew: { _ in true }, isReplaced: { $0.mark == nil })?.mark
     }
 }

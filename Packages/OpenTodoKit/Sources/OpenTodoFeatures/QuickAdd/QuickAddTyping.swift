@@ -1,50 +1,77 @@
+import OpenTodoModel
 import OpenTodoRepository
 
-/// Before or after which server restore each character of Quick Add's line was typed (issue #81).
+/// Before or after which server restore each character of Quick Add's line was typed (issue #81), and which
+/// projects there were.
 ///
 /// The line is read once typing pauses, or by a save. A restore can come before that and put another owner's
-/// project under the name and the ID of the one a `#project` was typed for. The words still mean the project
-/// of the time they were typed, whatever was typed next to them since.
+/// project under the name of the one a `#project` was typed for, with its ID or another. The words still mean
+/// the project of the time they were typed, whatever was typed next to them since.
 ///
 /// The `#word` up to the first space decides: it says that a project is meant. The words after it can belong
 /// to the name or to the title ("#Paper work out the plan").
 struct QuickAddTyping {
-    private struct Key {
+    /// What the window knew when a part of the line was typed. The characters share it, so a long line holds
+    /// each list of projects once, and only while something typed with it is left.
+    final class Moment: Sendable {
         /// What was known of a restore; `nil` in a line from the store.
-        var mark: RestoreMark?
+        let mark: RestoreMark?
+        /// The projects as the window listed them; `nil` before it had a list.
+        let listed: ListedProjects?
+
+        init(mark: RestoreMark?, listed: ListedProjects?) {
+            self.mark = mark
+            self.listed = listed
+        }
+    }
+
+    private struct Key {
+        var moment: Moment
         /// The line was read with this character in it.
         var isRead = false
     }
 
     private var line: [Character]
     private var keys: [Key]
+    /// The last one, for the next key.
+    private var latest: Moment
 
-    init(stored line: String = "") {
+    /// - Parameter listed: What the window lists now, for a line from the store.
+    init(stored line: String = "", among listed: ListedProjects? = nil) {
+        let moment = Moment(mark: nil, listed: listed)
         self.line = Array(line)
-        keys = self.line.map { _ in Key() }
+        keys = self.line.map { _ in Key(moment: moment) }
+        latest = moment
     }
 
-    /// The line is `text` now. What is new in it was typed at `mark`.
-    mutating func change(to text: String, at mark: RestoreMark) {
+    /// The line is `text` now. What is new in it was typed at `mark`, with `listed` in the window.
+    mutating func change(to text: String, at mark: RestoreMark, among listed: ListedProjects? = nil) {
+        if latest.mark != mark || latest.listed != listed { latest = Moment(mark: mark, listed: listed) }
         let new = Array(text)
         let start = zip(line, new).prefix { $0 == $1 }.count
         let end = zip(line.reversed(), new.reversed()).prefix(min(line.count, new.count) - start)
             .prefix { $0 == $1 }.count
         let (replaced, typed) = (start..<line.count - end, start..<new.count - end)
         var keys = keys
-        keys.replaceSubrange(replaced, with: repeatElement(Key(mark: mark), count: typed.count))
+        keys.replaceSubrange(replaced, with: repeatElement(Key(moment: latest), count: typed.count))
         // One change can replace the whole line (dictation, a paste). A `#word` that is still in it was not
         // typed again.
-        for word in Self.words(of: new) where word.overlaps(typed) {
-            let same = Self.words(of: line).first { $0.overlaps(replaced) && line[$0] == new[word] }
-            if let same { keys.replaceSubrange(word, with: self.keys[same]) }
+        let words = Self.words(of: new).filter { $0.overlaps(typed) }
+        if !words.isEmpty {
+            let earlier = Dictionary(
+                Self.words(of: line).filter { $0.overlaps(replaced) }.map { (line[$0], $0) },
+                uniquingKeysWith: { first, _ in first })
+            for word in words {
+                if let same = earlier[new[word]] { keys.replaceSubrange(word, with: self.keys[same]) }
+            }
         }
         (line, self.keys) = (new, keys)
     }
 
-    /// The characters at `range` name a project that was shown at `mark`.
-    mutating func pick(_ range: Range<Int>, shownAt mark: RestoreMark) {
-        keys.replaceSubrange(range, with: repeatElement(Key(mark: mark), count: range.count))
+    /// The characters at `range` name the one of `projects` that they fit, which was shown at `mark`.
+    mutating func pick(_ range: Range<Int>, among projects: [Project], shownAt mark: RestoreMark) {
+        let moment = Moment(mark: mark, listed: ListedProjects(projects: projects, mark: mark))
+        keys.replaceSubrange(range, with: repeatElement(Key(moment: moment), count: range.count))
     }
 
     /// The line was read as it is.
@@ -52,22 +79,24 @@ struct QuickAddTyping {
         for index in keys.indices { keys[index].isRead = true }
     }
 
-    /// What was known of a restore when the project that the words at `range` name was typed; `nil` when that
-    /// is not known.
+    /// What the window knew when the project that the words at `range` name was typed; `nil` when the words are
+    /// none of the line.
     /// - Parameters:
-    ///   - isNew: The draft had another project until now, or none.
-    ///   - isReplaced: Whether another owner's project took the place of this one after a mark.
-    func mark(of range: Range<Int>, isNew: Bool, isReplaced: (RestoreMark?) -> Bool) -> RestoreMark? {
+    ///   - isNew: Whether the draft had another project until now than the words named at a moment, or none.
+    ///   - isReplaced: Whether another project took the place of the one the words named at a moment.
+    func moment(of range: Range<Int>, isNew: (Moment) -> Bool, isReplaced: (Moment) -> Bool) -> Moment? {
         let name = line[range].first == "#" ? range.dropFirst() : range
         let word = name.prefix { !line[$0].isWhitespace }
-        guard let earlier = word.first(where: { isReplaced(keys[$0].mark) }) else {
-            return word.first.flatMap { keys[$0].mark }
+        guard let earlier = word.first(where: { isReplaced(keys[$0].moment) }) else {
+            return word.first.map { keys[$0].moment }
         }
         // Read without what was typed since, the words named something else, or nothing.
-        if isNew, keys[earlier].isRead, let later = name.last(where: { !isReplaced(keys[$0].mark) }) {
-            return keys[later].mark
+        if keys[earlier].isRead, isNew(keys[earlier].moment),
+            let later = name.last(where: { !isReplaced(keys[$0].moment) })
+        {
+            return keys[later].moment
         }
-        return keys[earlier].mark
+        return keys[earlier].moment
     }
 
     /// Every `#word` of `line`, up to the first space or punctuation mark.

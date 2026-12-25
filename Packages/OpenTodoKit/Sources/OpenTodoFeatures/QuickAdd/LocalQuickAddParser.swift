@@ -205,6 +205,21 @@ enum ProjectMatcher {
         return (range, match(String(line[range].dropFirst()), in: projects))
     }
 
+    /// The words from the `#` at `offset` of `line` on and the project they name among `projects`, as
+    /// ``LocalQuickAddParser`` reads them; `nil` when they name none, or several.
+    static func token(at offset: Int, in line: String, among projects: [Project]) -> QuickAddToken? {
+        guard let start = line.index(line.startIndex, offsetBy: offset, limitedBy: line.endIndex),
+            start < line.endIndex, line[start] == "#"
+        else { return nil }
+        let rest = line[line.index(after: start)...]
+        let end = rest.firstIndex { !QuickAddCompletion.isNameCharacter($0) } ?? line.endIndex
+        let named = ProjectDestinations.projects(in: projects).filter { !EncryptedValue.isEncrypted($0.name) }
+        let found = reference(at: start..<end, in: line, projects: named)
+        guard case let .matched(id) = found.match else { return nil }
+        let text = String(line[found.range])
+        return QuickAddToken(value: .project(id), range: offset..<offset + text.count, text: text)
+    }
+
     static func match(_ path: String, in projects: [Project]) -> Match {
         var components = path.split(separator: "/", omittingEmptySubsequences: false)[...]
         // "#/Home": the Home that is in no other project.
@@ -233,6 +248,12 @@ enum ProjectMatcher {
             parent = found[0].project.id
         }
         return parent.map(Match.matched) ?? .missing
+    }
+
+    /// Whether the `#word` `words` has the whole `name`, alone or at the end of a path, and not only a part.
+    static func isSpelledOut(_ name: String, by words: String) -> Bool {
+        let path = words.split(separator: "/", omittingEmptySubsequences: false)
+        return [normalized(words), normalized(path.last ?? "")].contains(normalized(name))
     }
 
     /// Without case and accents; the apostrophe of smart punctuation is a plain one.

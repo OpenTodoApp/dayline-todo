@@ -26,7 +26,7 @@ struct LiveRestoreTypedProjectTests {
     // MARK: - Keys
 
     /// Types `text` one key at a time, at the end or from `caret` on.
-    private static func type(_ text: String, in add: QuickAddModel, at caret: Int? = nil) {
+    static func type(_ text: String, in add: QuickAddModel, at caret: Int? = nil) {
         for (index, key) in text.enumerated() {
             var line = Array(add.title)
             line.insert(key, at: caret.map { $0 + index } ?? line.count)
@@ -35,12 +35,12 @@ struct LiveRestoreTypedProjectTests {
     }
 
     /// Deletes `count` characters at the end, one key at a time.
-    private static func delete(_ count: Int, in add: QuickAddModel) {
+    static func delete(_ count: Int, in add: QuickAddModel) {
         for _ in 0..<count { add.title.removeLast() }
     }
 
     /// Deletes the line back to the `#Reno` in it and types it again, without a pause.
-    private static func retype(in add: QuickAddModel) throws {
+    static func retype(in add: QuickAddModel) throws {
         let name = try #require(add.title.range(of: "#Reno"))
         let rest = String(add.title[name.lowerBound...])
         delete(rest.count, in: add)
@@ -57,7 +57,7 @@ struct LiveRestoreTypedProjectTests {
         try await forms.hears(add, h)
     }
 
-    private static func name(_ names: [String: String], in h: Harness) async throws {
+    static func name(_ names: [String: String], in h: Harness) async throws {
         guard !names.isEmpty else { return }
         for (id, name) in names { h.server.write("project", id, "name", .string(name), ts: 5) }
         try await Account.settle(h)
