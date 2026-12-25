@@ -35,6 +35,8 @@ Tanınan sözcükler etiketçik olarak görünür. Sözcüklerini düz metin ola
 
 Bir ad birden fazla projeye uyuyorsa Dayline bunu söyler ve tahmin etmez. Adın daha fazlasını yazın.
 
+Sunucuda tanıma açıkken sunucunuz henüz bu aygıtta olmayan bir projeyi tanıyabilir, örneğin web uygulamasında az önce oluşturduğunuz bir projeyi. Dayline o zaman metninizi Hızlı Ekle’de tutar. Proje eşzamanlandıktan sonra adını yeniden yazın veya projeyi seçin. Sunucu yanıt vermediğinde ve ad bu aygıtta tam olarak bir projeyle eşleşmediğinde de metin orada kalır. `#4711` gibi bir numara bu durumda düz metin olarak kaydedilir. Adı düz metin olarak kaydetmek için **Gelen Kutusu**’nu seçin.
+
 > [!NOTE]
 > Bitmemiş bir görev taslak olarak saklanır ve Dayline’dan çıkmış olsanız bile bir dahaki sefere görev eklediğinizde yeniden açılır. Şifreli hesaplar bunun istisnasıdır. Bu hesapların yeni taslakları yalnızca bellekte tutulur ve oturum sona erdiğinde, örneğin Dayline’dan çıktığınızda kaybolur.
 

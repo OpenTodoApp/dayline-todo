@@ -35,6 +35,8 @@ Les mots reconnus apparaissent sous forme de pastilles. Retirez une pastille pou
 
 Si un nom correspond à plusieurs projets, Dayline vous le signale et ne devine pas. Tapez davantage du nom.
 
+Avec la reconnaissance sur le serveur, votre serveur peut connaître un projet qui n’est pas encore sur cet appareil, par exemple un projet que vous venez de créer dans l’app web. Dayline garde alors votre texte dans l’ajout rapide. Une fois le projet synchronisé, tapez de nouveau son nom ou choisissez le projet. Le texte reste aussi si le serveur ne répond pas et que le nom ne correspond pas à exactement un projet de cet appareil. Un numéro comme `#4711` est alors enregistré comme texte normal. Pour enregistrer le nom comme texte normal, choisissez **Boîte de réception**.
+
 > [!NOTE]
 > Une tâche commencée est conservée comme brouillon et se rouvre la prochaine fois que vous ajoutez une tâche, même si vous avez quitté Dayline entre-temps. Les comptes chiffrés font exception. Leurs nouveaux brouillons restent uniquement en mémoire et sont perdus à la fin de la session, par exemple lorsque vous quittez Dayline.
 

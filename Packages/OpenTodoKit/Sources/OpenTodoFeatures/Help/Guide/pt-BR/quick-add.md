@@ -35,6 +35,8 @@ As palavras reconhecidas aparecem como blocos. Remova um bloco para manter as pa
 
 Se um nome servir para vários projetos, o Dayline avisa e não tenta adivinhar. Digite mais do nome.
 
+Com o reconhecimento no servidor ativado, o seu servidor pode conhecer um projeto que ainda não está neste dispositivo, por exemplo um que você acabou de criar no app web. O Dayline mantém então o texto na Adição Rápida. Quando o projeto estiver sincronizado, digite o nome de novo ou escolha o projeto. O texto também fica lá se o servidor não responder e o nome não corresponder a exatamente um projeto deste dispositivo. Um número como `#4711` é salvo nesse caso como texto simples. Para salvar o nome como texto simples, escolha **Entrada**.
+
 > [!NOTE]
 > Uma tarefa inacabada é guardada como rascunho e abre de novo na próxima vez que você adicionar uma tarefa, mesmo depois de encerrar o Dayline. As contas criptografadas são uma exceção. Os novos rascunhos delas ficam só na memória e são perdidos quando a sessão termina, por exemplo, ao encerrar o Dayline.
 

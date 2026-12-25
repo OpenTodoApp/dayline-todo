@@ -35,6 +35,8 @@ Rozpoznane słowa pojawiają się jako znaczniki. Usuń znacznik, aby zachować 
 
 Jeśli nazwa pasuje do kilku projektów, Dayline o tym informuje i nie zgaduje. Wpisz dłuższą część nazwy.
 
+Gdy rozpoznawanie na serwerze jest włączone, serwer może znać projekt, którego nie ma jeszcze na tym urządzeniu, na przykład utworzony przed chwilą w aplikacji internetowej. Dayline zostawia wtedy tekst w szybkim dodawaniu. Gdy projekt się zsynchronizuje, wpisz jego nazwę jeszcze raz albo wybierz projekt. Tekst zostaje też wtedy, gdy serwer nie odpowiada, a nazwa nie pasuje do dokładnie jednego projektu na tym urządzeniu. Numer taki jak `#4711` zostaje wtedy zachowany jako zwykły tekst. Aby zachować nazwę jako zwykły tekst, wybierz **Skrzynka odbiorcza**.
+
 > [!NOTE]
 > Niedokończone zadanie jest przechowywane jako szkic i otworzy się ponownie, gdy następnym razem dodasz zadanie, nawet po zakończeniu Dayline. Wyjątkiem są zaszyfrowane konta. Ich nowe szkice pozostają tylko w pamięci i zostają utracone po zakończeniu sesji, na przykład gdy zakończysz Dayline.
 

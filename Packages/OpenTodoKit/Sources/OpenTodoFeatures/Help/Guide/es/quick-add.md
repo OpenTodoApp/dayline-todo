@@ -35,6 +35,8 @@ Las palabras reconocidas aparecen como fichas. Quita una ficha para conservar su
 
 Si un nombre coincide con varios proyectos, Dayline te lo dice y no adivina. Escribe más letras del nombre.
 
+Con el reconocimiento del servidor activado, tu servidor puede conocer un proyecto que todavía no está en este dispositivo, por ejemplo uno que acabas de crear en la app web. Dayline conserva entonces tu texto en el Añadido rápido. Cuando el proyecto se haya sincronizado, vuelve a escribir su nombre o elige el proyecto. El texto también se conserva si el servidor no responde y el nombre no coincide con exactamente un proyecto de este dispositivo. Un número como `#4711` se guarda en ese caso como texto normal. Para guardar el nombre como texto normal, elige **Entrada**.
+
 > [!NOTE]
 > Una tarea sin terminar se guarda como borrador y se vuelve a abrir la próxima vez que añadas una tarea, incluso después de salir de Dayline. Las cuentas cifradas son una excepción. Sus borradores nuevos se guardan solo en la memoria y se pierden cuando termina la sesión, por ejemplo, al salir de Dayline.
 

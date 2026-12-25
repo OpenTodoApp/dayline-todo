@@ -35,6 +35,8 @@ Recognised words appear as chips. Remove a chip to keep its words as plain text.
 
 If a name fits several projects, Dayline says so and doesn't guess. Type more of the name.
 
+With server recognition on, your server can know a project that isn't on this device yet, such as one you've just made in the web app. Dayline then keeps your text in Quick Add. Once the project has synced, type its name again or choose the project. The text also stays if the server doesn't answer and the name doesn't match exactly one project on this device. A number such as `#4711` is then saved as plain text. To save the name as plain text, choose **Inbox**.
+
 > [!NOTE]
 > When you add a task, Dayline reopens your unfinished draft, even after you quit and restart the app. Encrypted accounts keep new drafts in memory only. Those drafts are lost when the session ends, including when you quit Dayline.
 
