@@ -128,21 +128,51 @@ struct LiveRestoreShortcutTests {
         try await expectNothing(h, since: before)
     }
 
-    /// Without the check nothing would tell the user, and the task would wait for whoever has the ID.
-    @Test("A project that goes away before the write gets no task that waits", arguments: StoreKind.allCases)
-    func goneBeforeWrite(_ kind: StoreKind) async throws {
-        for firstOwner in ["u-me", "u-first"] {
-            let h = try await forms.makeAccount(kind, owner: firstOwner)
-            let target = target(h.repository)
-            let draft = try await lookUp(Self.saved, in: target)
+    /// The device can't know then, so the task is stored. The sync keeps it from the next owner.
+    @Test(
+        "A task added before the device heard of the restore is not sent to the next owner",
+        arguments: Restore.allCases, StoreKind.allCases)
+    func beforeSync(_ restore: Restore, _ kind: StoreKind) async throws {
+        let h = try await forms.makeAccount(kind, owner: restore.firstOwner)
+        try await run(Self.saved, in: target(h.repository, isScoped: kind == .sqlite))
+        #expect(try await Forms.Written(h).tasks.map(\.projectID) == ["reno"])
+
+        try await restore.apply(to: h)
+
+        #expect(try await Forms.Written(h).tasks.isEmpty)
+        #expect(try await h.outbox().isEmpty)
+        #expect(h.server.taskIDs.isEmpty)
+    }
+
+    /// How the project goes, with no other one under its ID.
+    enum Loss: CaseIterable, Sendable, CustomTestStringConvertible {
+        case ownInRestore, othersInRestore
+        /// Without a restore.
+        case accessEnded
+
+        var testDescription: String { "\(self)" }
+    }
+
+    /// Stored, the task would be in no list and wait for whoever has the ID next.
+    @Test(
+        "A project that goes away before the write gets no task that waits",
+        arguments: Loss.allCases, StoreKind.allCases)
+    func goneBeforeWrite(_ loss: Loss, _ kind: StoreKind) async throws {
+        let h = try await forms.makeAccount(kind, owner: loss == .ownInRestore ? "u-me" : "u-first")
+        let target = target(h.repository)
+        let draft = try await lookUp(Self.saved, in: target)
+        if loss == .accessEnded {
+            h.server.update { $0.memberships = [] }
+            try await Forms.settle(h)
+        } else {
             try await Forms.restoreServer(h, .nothing)
-            let before = try await Forms.Written(h)
-
-            await #expect(throws: CommandError.self) { try await target.create(draft) }
-
-            try await expectNothing(h, since: before)
-            await #expect(throws: Unavailable.self) { try await run(Self.saved, in: target) }
         }
+        let before = try await Forms.Written(h)
+
+        await #expect(throws: CommandError.self) { try await target.create(draft) }
+
+        try await expectNothing(h, since: before)
+        await #expect(throws: Unavailable.self) { try await run(Self.saved, in: target) }
     }
 
     #if canImport(CryptoKit)
