@@ -35,10 +35,18 @@ struct LiveRestoreOpenFormTests {
         Self.writeSection(h)
         await h.repository.refresh()
         #expect(try await h.store.read { try $0.section("walls") }?.projectID == "reno")
-        // Known at once, so a second repository doesn't store it in the background: a held store
-        // stops the save instead.
+        // A reopened form can also learn the account from the database.
         try await h.store.write { try $0.setSyncMetadata(Data("u-me".utf8), for: AccountIdentity.key) }
         return h
+    }
+
+    /// The hold must stop the form's write. Two team reads (proposing and saving in Ramble)
+    /// can overlap while the first is still resolving the stored ID. A lookup on the server
+    /// could then write the ID through the hold before the task reaches it.
+    func heldSession(_ h: Harness, _ held: HeldStore) -> LiveRepository {
+        LiveRepository(
+            store: held, client: h.client, clock: h.clock.clock, calendar: Fixtures.referenceCalendar,
+            options: .init(autoSync: false, jitter: { 0.5 }), dayChanges: .never, userID: "u-me")
     }
 
     static func writeSection(_ h: Harness) {
@@ -269,7 +277,7 @@ struct LiveRestoreOpenFormTests {
         for kind in StoreKind.allCases {
             let h = try await makeAccount(kind)
             let held = HeldStore(h.store)
-            let model = try await quickAdd(h, repository: h.repository(store: held))
+            let model = try await quickAdd(h, repository: heldSession(h, held))
             await fill(model, choice)
             await held.hold.arm()
             let saving = Task { await model.save() }
@@ -404,7 +412,7 @@ struct LiveRestoreOpenFormTests {
     func failedBefore(_ next: Next) async throws {
         let h = try await makeAccount(.sqlite)
         let held = HeldStore(h.store)
-        let model = try await quickAdd(h, repository: h.repository(store: held))
+        let model = try await quickAdd(h, repository: heldSession(h, held))
         await fill(model, .opened)
         await held.hold.arm()
         let saving = Task { await model.save() }
@@ -646,13 +654,26 @@ struct LiveRestoreOpenFormTests {
     @Test("A restore right before the write keeps Ramble's task out too", arguments: StoreKind.allCases, After.allCases)
     func rambleBeforeWrite(_ kind: StoreKind, _ after: After) async throws {
         let h = try await makeAccount(kind)
+        try await saveRambleAcrossRestore(h) { try await Self.restoreServer(h, after) }
+    }
+
+    /// The project task must still be waiting for its first write when the restore starts.
+    func saveRambleAcrossRestore(_ h: Harness, restore: () async throws -> Void) async throws {
         let held = HeldStore(h.store)
-        let model = ramble(h, repository: h.repository(store: held))
+        let model = ramble(h, repository: heldSession(h, held))
         let id = try await fill(model)
         await held.hold.arm()
         let saving = Task { await model.save() }
-        try await held.hold.reached()
-        try await Self.restoreServer(h, after)
+        do {
+            try await held.hold.reached()
+            #expect(model.stage == .saving)
+            #expect(try await h.task(id) == nil)
+            try await restore()
+        } catch {
+            await held.hold.release(failing: error)
+            _ = await saving.value
+            throw error
+        }
         await held.hold.release()
 
         #expect(await saving.value == false)
@@ -664,5 +685,14 @@ struct LiveRestoreOpenFormTests {
         #expect(model.problem == .targetsChanged)
         #expect(model.issues == [id: .projectUnavailable])
         #expect(try await h.task(id) == nil)
+
+        // A restore could have removed a local row. Check both the queue and what actually went out.
+        let inbox = try await h.store.inboxSnapshot()
+        #expect(inbox.map(\.title) == ["Buy milk"])
+        #expect(try await h.outbox().allSatisfy { $0.entity.id != id.rawValue })
+        await h.repository.flush()
+        #expect(h.server.sentOps.allSatisfy { $0.entityId != id.rawValue })
+        #expect(h.server.taskIDs == Set(inbox.map(\.id.rawValue)))
+        #expect(h.server.task(id) == nil)
     }
 }

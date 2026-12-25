@@ -157,7 +157,7 @@ extension LiveRestoreOpenFormTests {
         for kind in StoreKind.allCases {
             let h = try await makeMember(kind)
             let held = HeldStore(h.store)
-            let model = try await quickAdd(h, repository: h.repository(store: held))
+            let model = try await quickAdd(h, repository: heldSession(h, held))
             await fill(model, choice)
             await held.hold.arm()
             let saving = Task { await model.save() }
@@ -228,7 +228,7 @@ extension LiveRestoreOpenFormTests {
     func formerMemberFailedBefore(_ next: Next, _ course: Course) async throws {
         let h = try await makeMember(.sqlite)
         let held = HeldStore(h.store)
-        let model = try await quickAdd(h, repository: h.repository(store: held))
+        let model = try await quickAdd(h, repository: heldSession(h, held))
         await fill(model, .opened)
         await held.hold.arm()
         let saving = Task { await model.save() }
@@ -443,24 +443,7 @@ extension LiveRestoreOpenFormTests {
         arguments: StoreKind.allCases, Course.allCases)
     func formerMemberRambleBeforeWrite(_ kind: StoreKind, _ course: Course) async throws {
         let h = try await makeMember(kind)
-        let held = HeldStore(h.store)
-        let model = ramble(h, repository: h.repository(store: held))
-        let id = try await fill(model)
-        await held.hold.arm()
-        let saving = Task { await model.save() }
-        try await held.hold.reached()
-        try await Self.takeOver(h, course)
-        await held.hold.release()
-
-        #expect(await saving.value == false)
-
-        #expect(try await h.task(id) == nil)
-        #expect(model.proposals.map(\.id) == [id], "The Inbox task was stored")
-        #expect(model.problem == .notStored(saved: 1, failed: 1))
-        #expect(await model.save() == false)
-        #expect(model.problem == .targetsChanged)
-        #expect(model.issues == [id: .projectUnavailable])
-        #expect(try await h.task(id) == nil)
+        try await saveRambleAcrossRestore(h) { try await Self.takeOver(h, course) }
     }
 
     @Test("Member: under the same owner an open Ramble saves as ever", arguments: [Course.firstAnswer, .afterGap])
