@@ -29,6 +29,18 @@ extension DayTimeline {
     }
 }
 
+#if os(iOS)
+/// A part of the hours, across their whole width.
+private struct DayTimelineItemPlace: Shape {
+    let top: CGFloat
+    let height: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX, y: rect.minY + top, width: rect.width, height: height))
+    }
+}
+#endif
+
 /// The hours of the day with everything that has a time.
 struct DayTimelineHours<TaskMenu: View>: View {
     let day: DayTimeline
@@ -134,12 +146,32 @@ struct DayTimelineHours<TaskMenu: View>: View {
         .dropDestination(for: TaskDragItem.self) { (items: [TaskDragItem], session: DropSession) in
             drop(items, atY: session.location.y)
         }
+        #if os(iOS)
+        .contentShape(.accessibility, firstItemPlace)
+        #endif
         .sensoryFeedback(.selection, trigger: target) { _, new in haptics && new != nil }
     }
 
     private var items: [Item] {
         (day.gaps.map(Item.gap) + day.blocks.map(Item.block)).sorted { $0.start < $1.start }
     }
+
+    #if os(iOS)
+    /// SwiftUI gives an element that is alone in the hours, as the free time of a day without other items, the
+    /// frame of all of them. It then also was under the bar above the hours, and everything in the bar counted
+    /// as covered. With more items each has its own frame, and this changes nothing.
+    private var firstItemPlace: DayTimelineItemPlace {
+        switch items.first {
+        case let .gap(gap):
+            DayTimelineItemPlace(
+                top: scale.y(gap.lowerBound), height: DayTimelineGap.labelHeight(in: scale.height(gap)))
+        case let .block(block):
+            DayTimelineItemPlace(top: scale.y(block.shown.lowerBound), height: scale.height(block.shown))
+        case nil:
+            DayTimelineItemPlace(top: 0, height: 0)
+        }
+    }
+    #endif
 
     private func hourLines(_ text: DayTimelineText) -> some View {
         ForEach(day.hours(in: calendar), id: \.self) { hour in

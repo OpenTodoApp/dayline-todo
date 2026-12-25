@@ -439,9 +439,12 @@ struct DayTimelineGap: View {
         .font(.footnote)
         .padding(.horizontal, Spacing.s)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: min(height, 44))
+        .frame(height: Self.labelHeight(in: height))
         .contentShape(.rect)
     }
+
+    /// How much of a free time this tall the label with its menu takes, from the top.
+    static func labelHeight(in height: CGFloat) -> CGFloat { min(height, 44) }
 
     /// The task's length, and whether it is too long for this free time. It can be placed
     /// anyway: the day may overlap.
