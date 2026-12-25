@@ -8,7 +8,7 @@ import OpenTodoRepository
 ///
 /// Projects and counts come from the window's shared models (``ProjectsModel``,
 /// ``OpenCountsModel``), which ``TaskLists/run()`` already observes; this model observes
-/// the labels and each label's tasks itself, while the screen is shown.
+/// the labels and their counts itself, while the screen is shown.
 @Observable
 @MainActor
 public final class ProjectsOverviewModel {
@@ -21,9 +21,8 @@ public final class ProjectsOverviewModel {
     public let counts: OpenCountsModel
     public let status: StatusModel
     @ObservationIgnored private let repository: any Repository
-    /// Open tasks per label; a label is missing until its first snapshot arrives.
+    /// Open tasks per label; a label is missing until its count is known.
     private var labelCounts: [LabelID: Int] = [:]
-    @ObservationIgnored private var labelObservers: [LabelID: Task<Void, Never>] = [:]
 
     public init(repository: any Repository, projects: ProjectsModel, counts: OpenCountsModel, status: StatusModel) {
         self.repository = repository
@@ -76,31 +75,25 @@ public final class ProjectsOverviewModel {
         items.flatMap { [$0] + $0.children }.map(\.id.rawValue) + labels.map(\.id.rawValue)
     }
 
-    /// Observes the labels and their tasks until the calling task is cancelled.
+    /// Observes the labels and their counts until the calling task is cancelled.
     public func run() async {
+        await withDiscardingTaskGroup { group in
+            group.addTask { await self.observeLabels() }
+            group.addTask { await self.observeLabelCounts() }
+        }
+    }
+
+    private func observeLabels() async {
         for await labels in repository.labels() {
-            let ids = Set(labels.map(\.id))
-            for (id, observer) in labelObservers where !ids.contains(id) {
-                observer.cancel()
-                labelObservers[id] = nil
-                labelCounts[id] = nil
-            }
-            for id in labels.map(\.id) where labelObservers[id] == nil {
-                labelObservers[id] = Task { await self.observeLabel(id) }
-            }
             self.labels = labels
             hasLoadedLabels = true
         }
-        for observer in labelObservers.values {
-            observer.cancel()
-        }
-        labelObservers = [:]
     }
 
-    private func observeLabel(_ id: LabelID) async {
-        for await tasks in repository.labelRows(id) {
-            guard !Task.isCancelled else { return }
-            labelCounts[id] = tasks.count
+    /// One observation for all labels (``Repository/labelCounts()``).
+    private func observeLabelCounts() async {
+        for await counts in repository.labelCounts() where counts != labelCounts {
+            labelCounts = counts
         }
     }
 }

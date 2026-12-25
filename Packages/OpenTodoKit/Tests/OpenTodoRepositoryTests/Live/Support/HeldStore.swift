@@ -177,6 +177,7 @@ final class HeldStore: LocalStore {
         base.observeGroupedProject(projectID)
     }
     func observeLabels() -> AsyncStream<[TaskLabel]> { base.observeLabels() }
+    func observeLabelCounts() -> AsyncStream<[LabelID: Int]> { base.observeLabelCounts() }
     func observeLabelTasks(_ id: LabelID) -> AsyncStream<[TaskItem]> { base.observeLabelTasks(id) }
     func observePlaces() -> AsyncStream<[Place]> { base.observePlaces() }
     func observeReminders(of taskID: TaskID) -> AsyncStream<[Reminder]> { base.observeReminders(of: taskID) }

@@ -107,6 +107,10 @@ public protocol Repository: Sendable {
     func labels() -> AsyncStream<[TaskLabel]>
     /// Open tasks carrying the label, in list order. Empty for an unknown or deleted label.
     func labelTasks(_ id: LabelID) -> AsyncStream<[TaskItem]>
+    /// How many tasks ``labelRows(_:)`` lists for each label of ``labels()``, after every change. A
+    /// label is missing until its count is known, and `0` without open tasks. The default
+    /// implementation observes one list per label.
+    func labelCounts() -> AsyncStream<[LabelID: Int]>
     /// The saved locations that are not deleted, in list order `(position, id)` (WP-45).
     /// Read-only here: the official apps create and edit them ("saved locations are written
     /// through sync", upstream docs/api.md v1.15.0). Encrypted ones are included
@@ -685,6 +689,9 @@ extension Repository {
     public func plannedRows() -> AsyncStream<[TaskItem]> { planned() }
     public func assignedRows() -> AsyncStream<[TaskItem]> { assignedToMe() }
     public func labelRows(_ id: LabelID) -> AsyncStream<[TaskItem]> { labelTasks(id) }
+    public func labelCounts() -> AsyncStream<[LabelID: Int]> {
+        LabelRowCounts.stream(of: labels()) { labelRows($0) }
+    }
     public func projectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]> { project(id) }
     public func groupedProjectRows(_ id: ProjectID) -> AsyncStream<[SectionGroup]> { groupedProject(id) }
     public func searchRows(_ text: String) -> AsyncStream<[TaskItem]> { search(text) }

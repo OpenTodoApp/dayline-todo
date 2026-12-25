@@ -557,6 +557,7 @@ struct QueryTrackingTests {
             Query("the label's tasks", store.observeLabelTasks("L"), in: db) {
                 try SQLiteQueries.labelTasks($0, labelID: "L")
             },
+            Query("the label counts", store.observeLabelCounts(), in: db) { try SQLiteQueries.labelCounts($0) },
             Query("the subtasks", store.observeSubtasks(of: "parent"), in: db) {
                 try SQLiteQueries.subtasks($0, parentID: "parent")
             },
@@ -673,7 +674,7 @@ private final class StatementLog: Sendable {
 
 extension Received {
     /// `true` once the latest value sent satisfies `predicate`; `false` after `timeout`.
-    fileprivate func latest(timeout: Duration = .seconds(5), _ predicate: (Element) -> Bool) async -> Bool {
+    func latest(timeout: Duration = .seconds(5), _ predicate: (Element) -> Bool) async -> Bool {
         let deadline = ContinuousClock.now + timeout
         while ContinuousClock.now < deadline {
             if let last = values.last, predicate(last) { return true }

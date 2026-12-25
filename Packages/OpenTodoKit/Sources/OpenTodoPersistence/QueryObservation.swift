@@ -34,6 +34,8 @@ extension QueryTracking {
 
     /// Tasks and the state of their projects, without sync states: the open counts, Spotlight.
     static let taskFacts: QueryTracking = .fixed(["tasks", "projects"])
+    /// The same for the count of each label.
+    static let labelCounts: QueryTracking = .fixed(["tasks", "projects", "labels"])
     /// The Inbox reads no project.
     static let inbox: QueryTracking = .fixed(syncStates.union(["tasks"]))
     /// Any other list of tasks, and one visible task.

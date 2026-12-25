@@ -204,6 +204,7 @@ public actor LiveRepository: Repository {
     private nonisolated let plannedRowsFeed = SharedObservation<AccountList, [TaskItem]>()
     private nonisolated let assignedRowsFeed = SharedObservation<UserID, [TaskItem]>()
     private nonisolated let labelRowsFeed = SharedObservation<LabelID, [TaskItem]>()
+    private nonisolated let labelCountsFeed = SharedObservation<AccountList, [LabelID: Int]>()
     /// Every window's outline reads all subtask rows (``TaskLists``): one observation for all
     /// of them, not one per window (audit A-4). After a commit it reads only the children of
     /// the parents the commit touched, and nothing for a commit that touched none (audit R6).
@@ -498,6 +499,12 @@ public actor LiveRepository: Repository {
     public nonisolated func labelRows(_ id: LabelID) -> AsyncStream<[TaskItem]> {
         let store = store
         return labelRowsFeed.stream(id) { store.observeLabelRows(id) }
+    }
+
+    /// One query for every label and every window that shows them (``LocalStore/observeLabelCounts()``).
+    public nonisolated func labelCounts() -> AsyncStream<[LabelID: Int]> {
+        let store = store
+        return labelCountsFeed.stream(.current) { store.observeLabelCounts() }
     }
 
     public nonisolated func assignedRows() -> AsyncStream<[TaskItem]> {

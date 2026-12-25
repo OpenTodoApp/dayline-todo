@@ -181,6 +181,9 @@ public protocol LocalStore: Sendable {
     func observeGroupedProject(_ projectID: ProjectID) -> AsyncStream<[SectionGroup]>
     /// ``labelsSnapshot()`` after every change.
     func observeLabels() -> AsyncStream<[TaskLabel]>
+    /// How many tasks ``labelTasksSnapshot(_:)`` lists for each label of ``labelsSnapshot()``, `0`
+    /// included, after every change. An unreadable task counts as little as it is listed.
+    func observeLabelCounts() -> AsyncStream<[LabelID: Int]>
     /// ``labelTasksSnapshot(_:)`` after every change.
     func observeLabelTasks(_ id: LabelID) -> AsyncStream<[TaskItem]>
     /// ``placesSnapshot()`` after every change.

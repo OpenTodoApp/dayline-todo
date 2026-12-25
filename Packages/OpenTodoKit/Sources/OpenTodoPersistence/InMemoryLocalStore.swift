@@ -25,6 +25,7 @@ public actor InMemoryLocalStore: LocalStore {
         case sections(ProjectID, AsyncStream<[ProjectSection]>.Continuation)
         case groupedProject(ProjectID, AsyncStream<[SectionGroup]>.Continuation)
         case labels(AsyncStream<[TaskLabel]>.Continuation)
+        case labelCounts(AsyncStream<[LabelID: Int]>.Continuation)
         case labelTasks(LabelID, AsyncStream<[TaskItem]>.Continuation)
         case places(AsyncStream<[Place]>.Continuation)
         case reminders(TaskID, AsyncStream<[Reminder]>.Continuation)
@@ -301,6 +302,10 @@ public actor InMemoryLocalStore: LocalStore {
         observe { .labels($0) }
     }
 
+    public nonisolated func observeLabelCounts() -> AsyncStream<[LabelID: Int]> {
+        observe { .labelCounts($0) }
+    }
+
     public nonisolated func observeLabelTasks(_ id: LabelID) -> AsyncStream<[TaskItem]> {
         observe { .labelTasks(id, $0) }
     }
@@ -398,6 +403,7 @@ public actor InMemoryLocalStore: LocalStore {
         case let .sections(id, c): isLive(c.yield(state.visibleSections(id)))
         case let .groupedProject(id, c): isLive(c.yield(state.groupedProject(id)))
         case let .labels(c): isLive(c.yield(state.visibleLabels()))
+        case let .labelCounts(c): isLive(c.yield(state.labelCounts()))
         case let .labelTasks(id, c): isLive(c.yield(state.labelTasks(id)))
         case let .places(c): isLive(c.yield(state.visiblePlaces()))
         case let .reminders(id, c): isLive(c.yield(state.liveReminders(of: id)))
@@ -604,11 +610,22 @@ struct InMemoryState: Sendable {
     /// Open tasks carrying a visible label; empty for an unknown or deleted label.
     func labelTasks(_ id: LabelID) -> [TaskItem] {
         guard let label = labels[id], !label.isDeleted else { return [] }
-        return withSyncStates(
-            tasks.values.filter {
-                $0.labelIDs.contains(id) && isVisible($0) && !$0.isCompleted && !isInArchivedProject($0)
-            }
-        ).sortedForList()
+        return withSyncStates(tasks.values.filter { $0.labelIDs.contains(id) && isInLabelLists($0) }).sortedForList()
+    }
+
+    /// How many tasks ``labelTasks(_:)`` lists for each visible label.
+    func labelCounts() -> [LabelID: Int] {
+        var counts: [LabelID: Int] = [:]
+        for label in labels.values where !label.isDeleted { counts[label.id] = 0 }
+        for task in tasks.values where isInLabelLists(task) {
+            // A task that names a label twice is listed once.
+            for id in Set(task.labelIDs) { counts[id]? += 1 }
+        }
+        return counts
+    }
+
+    private func isInLabelLists(_ task: TaskItem) -> Bool {
+        isVisible(task) && !task.isCompleted && !isInArchivedProject(task)
     }
 
     func visiblePlaces() -> [Place] {

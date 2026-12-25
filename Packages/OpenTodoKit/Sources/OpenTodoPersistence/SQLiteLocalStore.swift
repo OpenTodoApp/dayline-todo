@@ -526,6 +526,10 @@ public final class SQLiteLocalStore: LocalStore {
         observe { db, _ in try SQLiteQueries.visibleLabels(db) }
     }
 
+    public func observeLabelCounts() -> AsyncStream<[LabelID: Int]> {
+        observe(.labelCounts) { db, unreadable in try SQLiteQueries.labelCounts(db, unreadable: unreadable) }
+    }
+
     public func observeLabelTasks(_ id: LabelID) -> AsyncStream<[TaskItem]> {
         observe(.labelTasks) { db, unreadable in try SQLiteQueries.labelTasks(db, labelID: id, unreadable: unreadable) }
     }

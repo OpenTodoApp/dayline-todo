@@ -98,6 +98,38 @@ public final class WorkspaceScopedRepository: Repository {
     public func plannedRows() -> AsyncStream<[TaskItem]> { scopedTasks(base.plannedRows()) }
     public func assignedRows() -> AsyncStream<[TaskItem]> { scopedTasks(base.assignedRows()) }
     public func labelRows(_ id: LabelID) -> AsyncStream<[TaskItem]> { scopedTasks(base.labelRows(id)) }
+    /// The account's own counts while nothing is filtered. With two or more workspaces every label's
+    /// filtered list is counted: a task without a known project belongs where its parent task does, which
+    /// only ``WorkspaceScope`` tells, with parents a label's list does not hold (docs/architecture.md,
+    /// "Workspaces").
+    public func labelCounts() -> AsyncStream<[LabelID: Int]> {
+        let (base, hub) = (base, hub)
+        let (stream, continuation) = AsyncStream.makeStream(
+            of: [LabelID: Int].self, bufferingPolicy: .bufferingNewest(1))
+        let task = Task {
+            var partitioned: Bool?
+            var inner: Task<Void, Never>?
+            for await scope in await hub.subscribe() where partitioned != scope.isPartitioned {
+                partitioned = scope.isPartitioned
+                // Ended before the next one starts, so it never sends a count after it.
+                inner?.cancel()
+                await inner?.value
+                let source =
+                    scope.isPartitioned
+                    ? LabelRowCounts.stream(of: Self.scopedLabels(base, hub)) {
+                        Self.scopedTasks(base.labelRows($0), base, hub)
+                    }
+                    : base.labelCounts()
+                inner = Task {
+                    for await counts in source { continuation.yield(counts) }
+                }
+            }
+            inner?.cancel()
+            continuation.finish()
+        }
+        continuation.onTermination = { _ in task.cancel() }
+        return stream
+    }
     public func searchRows(_ text: String) -> AsyncStream<[TaskItem]> { scopedTasks(base.searchRows(text)) }
     public func projectRows(_ id: ProjectID) -> AsyncStream<[TaskItem]> { base.projectRows(id) }
     public func groupedProjectRows(_ id: ProjectID) -> AsyncStream<[SectionGroup]> { base.groupedProjectRows(id) }
@@ -123,9 +155,7 @@ public final class WorkspaceScopedRepository: Repository {
     public func trash() -> AsyncStream<[TrashItem]> { base.trash() }
     public func restore(_ item: TrashItem.ID) async throws { try await base.restore(item) }
 
-    public func labels() -> AsyncStream<[TaskLabel]> {
-        scoped(base.labels()) { labels, scope, _ in scope.labels(labels) }
-    }
+    public func labels() -> AsyncStream<[TaskLabel]> { Self.scopedLabels(base, hub) }
 
     public func labelTasks(_ id: LabelID) -> AsyncStream<[TaskItem]> {
         scopedTasks(base.labelTasks(id))
@@ -514,7 +544,14 @@ public final class WorkspaceScopedRepository: Repository {
         _ source: AsyncStream<Element>,
         _ transform: @escaping @Sendable (Element, WorkspaceScope, ParentResolver) async -> Output
     ) -> AsyncStream<Output> {
-        let hub = hub
+        Self.scoped(source, base, hub, transform)
+    }
+
+    /// Without this repository, for a stream that opens others later: an open list never keeps it alive.
+    private static func scoped<Element: Sendable, Output: Sendable>(
+        _ source: AsyncStream<Element>, _ base: any Repository, _ hub: WorkspaceScopeHub,
+        _ transform: @escaping @Sendable (Element, WorkspaceScope, ParentResolver) async -> Output
+    ) -> AsyncStream<Output> {
         let resolver = ParentResolver(base: base)
         let (stream, continuation) = AsyncStream.makeStream(of: Output.self, bufferingPolicy: .bufferingNewest(1))
         let task = Task {
@@ -551,9 +588,19 @@ public final class WorkspaceScopedRepository: Repository {
 
     /// A task list through ``WorkspaceScope/tasks(_:parents:)``.
     private func scopedTasks(_ source: AsyncStream<[TaskItem]>) -> AsyncStream<[TaskItem]> {
-        scoped(source) { tasks, scope, resolver in
+        Self.scopedTasks(source, base, hub)
+    }
+
+    private static func scopedTasks(
+        _ source: AsyncStream<[TaskItem]>, _ base: any Repository, _ hub: WorkspaceScopeHub
+    ) -> AsyncStream<[TaskItem]> {
+        scoped(source, base, hub) { tasks, scope, resolver in
             scope.tasks(tasks, parents: await resolver.parents(of: tasks, in: scope))
         }
+    }
+
+    private static func scopedLabels(_ base: any Repository, _ hub: WorkspaceScopeHub) -> AsyncStream<[TaskLabel]> {
+        scoped(base.labels(), base, hub) { labels, scope, _ in scope.labels(labels) }
     }
 }
 

@@ -732,16 +732,81 @@ enum SQLiteQueries {
     /// used by the other open lists.
     private static let labelTaskSource = "task_label_membership m CROSS JOIN tasks t ON t.id = m.task_id"
 
+    /// An open task a label's list shows (`t` is the tasks alias). ``labelTasks(_:labelID:)`` lists these and
+    /// ``labelCounts(_:)`` counts them, so a label's count and its list agree.
+    private static let openLabelTask = "\(openProjectTask) AND \(projectNotArchived)"
+
     /// Open tasks carrying a visible label.
     static func labelTasks(
         _ db: Database, labelID: LabelID, includeDetails: Bool = true, unreadable: UnreadableTasks? = nil
     ) throws -> [TaskItem] {
         try tasks(db, from: labelTaskSource, where: """
-            m.label_id = ? AND t.completed_at IS NULL AND t.deleted_at IS NULL AND \(projectVisible)
-                AND \(projectNotArchived)
+            m.label_id = ? AND \(openLabelTask)
                 AND EXISTS (SELECT 1 FROM labels l WHERE l.id = m.label_id AND l.deleted_at IS NULL)
             """, arguments: [labelID.rawValue], includeDetails: includeDetails, unreadable: unreadable
         ).sortedForList()
+    }
+
+    /// How many tasks ``labelTasks(_:labelID:)`` lists for each visible label, `0` included: one query,
+    /// however many labels there are.
+    ///
+    /// It starts with the open tasks, so the completed history is not read. The lists leave out a task that
+    /// cannot be decoded. Only a label with a task that may be one (``surelyDecodable``) is counted row by row.
+    static func labelCounts(_ db: Database, unreadable: UnreadableTasks? = nil) throws -> [LabelID: Int] {
+        let visible = try String.fetchAll(db.cachedStatement(sql: "SELECT id FROM labels WHERE deleted_at IS NULL"))
+        var counts = Dictionary(visible.map { (LabelID($0), 0) }, uniquingKeysWith: { first, _ in first })
+        guard !counts.isEmpty else { return counts }
+        var doubtful: [LabelID] = []
+        let rows = try Row.fetchCursor(db.cachedStatement(sql: """
+            SELECT m.label_id, COUNT(*), COUNT(CASE WHEN (\(surelyDecodable)) IS NOT TRUE THEN 1 END)
+            FROM tasks t CROSS JOIN task_label_membership m ON m.task_id = t.id
+            WHERE \(openLabelTask)
+            GROUP BY m.label_id
+            """))
+        while let row = try rows.next() {
+            let label = LabelID(row[0] as String)
+            guard counts[label] != nil else { continue }
+            counts[label] = row[1]
+            let unsure: Int = row[2]
+            if unsure > 0 { doubtful.append(label) }
+        }
+        for label in doubtful { counts[label] = try decodedLabelCount(db, label, unreadable) }
+        return counts
+    }
+
+    /// The tasks of one label that can be decoded, counted by decoding them.
+    private static func decodedLabelCount(
+        _ db: Database, _ label: LabelID, _ unreadable: UnreadableTasks?
+    ) throws -> Int {
+        let rows = try Row.fetchCursor(
+            db.cachedStatement(sql: """
+                SELECT \(taskColumns(includeDetails: false)) FROM \(labelTaskSource)
+                WHERE m.label_id = ? AND \(openLabelTask)
+                """),
+            arguments: [label.rawValue])
+        var count = 0
+        while let row = try rows.next() {
+            if try readable(row[0], unreadable, { try decodeTask(row) }) != nil { count += 1 }
+        }
+        return count
+    }
+
+    /// `true` only for a task (`t` is the tasks alias) that ``decodeTask(_:)`` reads as a list row. For anything
+    /// unusual it is not, also when the value can be read: an early year, an escape in the label list.
+    /// The label list has labels here, so it is JSON (the triggers of `task_label_membership`).
+    private static let surelyDecodable = """
+        t.label_ids GLOB '[[]"*"]' AND t.label_ids NOT GLOB '*,[^"]*' AND t.label_ids NOT GLOB '*\\*'
+            AND json_valid(t.label_ids)
+            AND (t.due_date IS NULL OR (\(isDay("t.due_date"))
+                AND (t.due_time IS NULL OR strftime('%H:%M', t.due_time) IS t.due_time)))
+            AND (t.deadline IS NULL OR (\(isDay("t.deadline"))))
+            AND (t.start IS NULL OR t.start = 'someday' OR (\(isDay("t.start"))))
+            AND (t.day_part IS NULL OR t.day_part IN ('morning', 'afternoon'))
+        """
+
+    /// SQLite writes a day back as it was only if it exists: 30 February becomes 1 or 2 March.
+    private static func isDay(_ column: String) -> String {
+        "\(column) >= '1583' AND date(\(column)) IS \(column)"
     }
 
     /// The tasks that are not deleted in a section, open and completed (issue #320).
