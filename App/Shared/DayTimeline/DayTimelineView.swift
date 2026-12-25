@@ -103,7 +103,7 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.m) {
-                    if !pinsHeader { header }
+                    if !pinsHeader { header.frame(maxWidth: .infinity, alignment: .leading) }
                     eachMinute { day, now in
                         DayTimelineHours(day: day, now: now, model: model, actions: actions, edit: edit)
                             .padding(.horizontal, Spacing.l)
@@ -118,9 +118,7 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
                 }
                 .padding(.bottom, Spacing.xl)
             }
-            .safeAreaBar(edge: .top, spacing: 0) {
-                if pinsHeader { header }
-            }
+            .pinnedHeader(isPinned: pinsHeader) { header }
             #if os(iOS)
             .syncRefreshable()
             #else
@@ -162,7 +160,6 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
                     .redrawnWhenChanged()
             }
             .padding(.vertical, Spacing.s)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

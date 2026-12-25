@@ -79,13 +79,14 @@ struct PinnedStatusBannersTests {
         try await screen.expectReachable(screen.content, in: empty)
     }
 
-    @Test("In the timeline's bar the banner stays below its share of the screen", arguments: languages)
-    func timelineBar(language: String) async throws {
-        let size = CGSize(width: 375, height: 667)
+    @Test(
+        "In the timeline's bar the banner takes its share of the page, and no less",
+        arguments: [CGSize(width: 375, height: 667), CGSize(width: 546, height: 1040)], languages)
+    func timelineBar(size: CGSize, language: String) async throws {
         // The largest size at which the timeline pins its header.
         let screen = try Screen(size: size, textSize: .extraExtraExtraLarge) { screen in
             ScrollView { Color.clear.frame(height: 2000) }
-                .safeAreaBar(edge: .top, spacing: 0) {
+                .pinnedHeader {
                     VStack(alignment: .leading, spacing: 8) {
                         PinnedStatusBanners { Notice(.both, language, dismiss: screen.dismiss).padding() }
                         Color.clear.frame(height: 130)
@@ -95,7 +96,8 @@ struct PinnedStatusBannersTests {
         defer { screen.close() }
 
         let banners = try await screen.settledScrollView(around: screen.dismiss)
-        #expect(screen.frame(of: banners).height <= (size.height - 130) * 0.75 + 0.5)
+        let share = (size.height - 130 - 8) * 0.75
+        #expect(abs(screen.frame(of: banners).height - min(banners.contentSize.height, share)) <= 1)
         try await screen.expectReachable(screen.dismiss, in: banners)
     }
 

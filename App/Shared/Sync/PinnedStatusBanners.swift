@@ -53,7 +53,58 @@ private struct PinnedBannersLayout: Layout {
     }
 }
 
+/// Offers its content the same height each time. A bar and a flexible frame ask their content a second
+/// time with the height it has just taken, and ``PinnedStatusBanners`` would take its share of that again:
+/// cut off beside free room.
+private struct PinnedHeaderLayout: Layout {
+    /// `nil` passes on what is offered.
+    let height: CGFloat?
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first?.sizeThatFits(offer(proposal)) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: offer(proposal))
+    }
+
+    private func offer(_ proposal: ProposedViewSize) -> ProposedViewSize {
+        ProposedViewSize(width: proposal.width, height: height ?? proposal.height)
+    }
+}
+
+private struct PinnedHeader<Header: View>: ViewModifier {
+    let isPinned: Bool
+    let header: () -> Header
+
+    /// The page's height, with the header.
+    @State private var height: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaBar(edge: .top, spacing: 0) {
+                if isPinned {
+                    PinnedHeaderLayout(height: height) { header() }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.height
+            } action: {
+                height = $0
+            }
+    }
+}
+
 extension View {
+    /// Keeps `header` above a page that scrolls, if `isPinned`. It is a stack that can have
+    /// ``PinnedStatusBanners`` in it: they get their share of what its other views leave of the page.
+    func pinnedHeader<Header: View>(
+        isPinned: Bool = true, @ViewBuilder _ header: @escaping () -> Header
+    ) -> some View {
+        modifier(PinnedHeader(isPinned: isPinned, header: header))
+    }
+
     /// Scrolls an empty state that is taller than the room below the banners, as ``EmptyState``
     /// does by itself. It then gives way to ``PinnedStatusBanners`` instead of being cut off.
     func scrollsWhenTooTall() -> some View {
