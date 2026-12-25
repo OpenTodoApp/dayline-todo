@@ -237,6 +237,7 @@ private struct RambleTaskRow: View {
                     Text(verbatim: RambleWording.issue(issue, locale: locale))
                         .font(.footnote)
                         .foregroundStyle(StatusTint(.attention))
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("ramble-issue")
                 }
                 if let source = proposal.source {
