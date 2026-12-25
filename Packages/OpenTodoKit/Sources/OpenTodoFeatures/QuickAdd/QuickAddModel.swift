@@ -368,6 +368,8 @@ public final class QuickAddModel {
     @ObservationIgnored private var labelLoad: Task<Void, Never>?
     /// The account's labels as last read, for suggestions while `@name` is typed.
     public private(set) var knownLabels: [TaskLabel] = []
+    /// The names ``completion(caret:)`` searched last, prepared for the next key.
+    @ObservationIgnored private var searchNames = QuickAddSearchNames()
 
     /// - Parameters:
     ///   - repository: Where the `create` command goes.
@@ -1029,7 +1031,7 @@ public final class QuickAddModel {
         guard parsing != nil, recognitionEnabled(), readsDraftWorkspace else { return nil }
         return QuickAddCompletion.suggestions(
             in: draft.title, caret: caret, labels: knownLabels, projects: projectOptions.map(\.project),
-            known: projects.rows.map(\.project), shown: { projects.shown($0) })
+            known: projects.rows.map(\.project), names: &searchNames, shown: { projects.shown($0) })
     }
 
     /// Writes `item` in place of the typed reference. A project is the draft's at once, as it was

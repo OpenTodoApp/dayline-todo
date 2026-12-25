@@ -66,6 +66,18 @@ public struct QuickAddCompletion: Hashable, Sendable {
         in line: String, caret: Int, labels: [TaskLabel], projects: [Project], known: [Project]? = nil,
         shown: (ProjectID) -> ShownProject? = { _ in nil }
     ) -> QuickAddCompletion? {
+        var names = QuickAddSearchNames()
+        return suggestions(
+            in: line, caret: caret, labels: labels, projects: projects, known: known ?? projects, names: &names,
+            shown: shown)
+    }
+
+    /// The same with the names an earlier search prepared. The labels are read only at an `@`, the
+    /// projects only at a `#`.
+    static func suggestions(
+        in line: String, caret: Int, labels: @autoclosure () -> [TaskLabel], projects: @autoclosure () -> [Project],
+        known: @autoclosure () -> [Project], names: inout QuickAddSearchNames, shown: (ProjectID) -> ShownProject?
+    ) -> QuickAddCompletion? {
         let characters = Array(line)
         guard caret > 0, caret <= characters.count else { return nil }
         // The insertion point must end the word: a name goes on with letters after it.
@@ -80,22 +92,27 @@ public struct QuickAddCompletion: Hashable, Sendable {
         let typed = String(characters[start..<caret])
         let range = triggerIndex..<caret
         let kind: Kind = trigger == "@" ? .label : .project
-        let candidates: [Item]
+        let candidates: [Candidate]
         switch kind {
         case .label:
-            candidates = labels.filter { !EncryptedValue.isEncrypted($0.name) && !$0.name.isEmpty }
-                .map { Item(text: $0.name, name: $0.name) }
+            candidates = labels().filter { !EncryptedValue.isEncrypted($0.name) && !$0.name.isEmpty }.map {
+                let name = names.labels($0.name)
+                return Candidate(name: name, text: name)
+            }
+            names.labels.endSearch()
         case .project:
-            candidates = projectItems(projects, among: known ?? projects, shown: shown)
+            candidates = projectCandidates(projects(), among: known(), names: &names.projects)
+            names.projects.endSearch()
         }
-        let items = ranked(candidates, typed: typed)
-        guard !items.isEmpty else { return nil }
-        let spelledOut = items.contains { path($0.text) == path(typed) }
-        if spelledOut, items.count == 1 || typed.contains("/") { return nil }
+        let found = ranked(candidates, typed: typed, shown: shown)
+        guard !found.isEmpty else { return nil }
+        let typedPath = QuickAddSearchNames.Name(typed).path
+        let spelledOut = found.contains { $0.text.path == typedPath }
+        if spelledOut, found.count == 1 || typed.contains("/") { return nil }
         guard !LocalQuickAddGrammar.isShielded(line.index(line.startIndex, offsetBy: triggerIndex), in: line) else {
             return nil
         }
-        return QuickAddCompletion(kind: kind, range: range, items: Array(items.prefix(limit)))
+        return QuickAddCompletion(kind: kind, range: range, items: found.prefix(limit).map { $0.item(shown) })
     }
 
     /// The line with `item` written in place of the typed reference, and where the
@@ -118,56 +135,75 @@ public struct QuickAddCompletion: Hashable, Sendable {
             || character.unicodeScalars.allSatisfy { $0.properties.generalCategory == .nonspacingMark }
     }
 
+    /// A label or project the typed word may mean.
+    private struct Candidate {
+        var name: QuickAddSearchNames.Name
+        /// What choosing it writes (``Item/text``).
+        var text: QuickAddSearchNames.Name
+        var detail: String?
+        var projectID: ProjectID?
+
+        func item(_ shown: (ProjectID) -> ShownProject?) -> Item {
+            Item(text: text.text, name: name.text, detail: detail, project: projectID.flatMap(shown))
+        }
+    }
+
     /// Open, readable projects. A name that several of `known` share gets its path, so that
     /// the line reads it as exactly this project.
-    private static func projectItems(
-        _ projects: [Project], among known: [Project], shown: (ProjectID) -> ShownProject?
-    ) -> [Item] {
+    private static func projectCandidates(
+        _ projects: [Project], among known: [Project], names: inout QuickAddSearchNames.NameForms
+    ) -> [Candidate] {
         func readable(_ projects: [Project]) -> [Project] {
             ProjectDestinations.projects(in: projects).filter { !EncryptedValue.isEncrypted($0.name) }
         }
         let known = readable(known)
         let byID = Dictionary(known.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let counts = Dictionary(grouping: known, by: { ProjectMatcher.folded($0.name) }).mapValues(\.count)
+        var counts: [String: Int] = [:]
+        for project in known { counts[names(project.name).folded, default: 0] += 1 }
         return readable(projects).compactMap { project in
             guard !project.name.isEmpty else { return nil }
+            let name = names(project.name)
             let parent = project.parentID.flatMap { byID[$0] }
-            let isShared = (counts[ProjectMatcher.folded(project.name)] ?? 0) > 1
-            let text = isShared ? path(of: project, in: parent) ?? project.name : project.name
-            return Item(text: text, name: project.name, detail: parent?.name, project: shown(project.id))
+            let isShared = (counts[name.folded] ?? 0) > 1
+            let path = isShared ? path(of: project, in: parent, names: &names) : nil
+            return Candidate(
+                name: name, text: path.map { names($0) } ?? name, detail: parent?.name, projectID: project.id)
         }
     }
 
     /// `Parent/Name`, or `/Name` at the top level, each name as one word: letters and numbers
     /// only, all the matcher compares ("#PaperWork/Prototypes"). `nil` when a name has none, or
     /// the parent is not known.
-    private static func path(of project: Project, in parent: Project?) -> String? {
-        func word(_ name: String) -> String { name.filter { $0.isLetter || $0.isNumber } }
-        let name = word(project.name)
+    private static func path(
+        of project: Project, in parent: Project?, names: inout QuickAddSearchNames.NameForms
+    ) -> String? {
+        let name = names(project.name).pathWord
         guard !name.isEmpty else { return nil }
         if project.parentID == nil { return "/\(name)" }
-        guard let parent = parent.map({ word($0.name) }), !parent.isEmpty else { return nil }
+        guard let parent = parent.map({ names($0.name).pathWord }), !parent.isEmpty else { return nil }
         return "\(parent)/\(name)"
     }
 
-    /// `text` as the matchers compare it, with the `/` of a path.
-    private static func path(_ text: String) -> String {
-        ProjectMatcher.folded(text).filter { $0.isLetter || $0.isNumber || $0 == "/" }
-    }
-
     /// The candidates that fit `typed`, by the matchers' rules in their order; an empty
-    /// word fits every name, in list order.
-    private static func ranked(_ candidates: [Item], typed: String) -> [Item] {
+    /// word fits every name, in list order. Of several that read the same only the first is kept.
+    private static func ranked(
+        _ candidates: [Candidate], typed: String, shown: (ProjectID) -> ShownProject?
+    ) -> [Candidate] {
         let name = ProjectMatcher.normalized(typed)
         guard !name.isEmpty else { return candidates }
-        let rules: [(Item) -> Bool] = [
-            { ProjectMatcher.normalized($0.name).hasPrefix(name) },
-            { item in ProjectMatcher.words(item.name).contains { $0.hasPrefix(name) } },
-            { name.count >= 3 && ProjectMatcher.normalized($0.name).contains(name) },
+        let rules: [(QuickAddSearchNames.Name) -> Bool] = [
+            { $0.normalized.hasPrefix(name) },
+            { $0.words.contains { $0.hasPrefix(name) } },
+            { name.count >= 3 && $0.normalized.contains(name) },
         ]
-        var result: [Item] = []
+        var result: [Candidate] = []
+        var items: Set<Item> = []
+        var fits = Array(repeating: false, count: candidates.count)
         for rule in rules {
-            for item in candidates where rule(item) && !result.contains(item) { result.append(item) }
+            for (index, candidate) in candidates.enumerated() where !fits[index] && rule(candidate.name) {
+                fits[index] = true
+                if items.insert(candidate.item(shown)).inserted { result.append(candidate) }
+            }
         }
         return result
     }
