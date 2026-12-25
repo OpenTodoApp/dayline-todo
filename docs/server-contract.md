@@ -481,6 +481,22 @@ Model: a **field-level last-writer-wins operation log** (a state-based CRDT of L
 - Purged entities arrive in `purged` (`{entity, entityId}`); delete them locally together with any outbox ops for them. Late ops for purged entities are discarded and counted as duplicates [SYNC "Purge"].
 - A project that disappears from `memberships` (unshared/left) must be purged locally with its tasks [SYNC "Sharing scopes"].
 
+#### Projects that are gone
+
+What a device is told about a project that others no longer see, observed on a disposable 1.25.1 server (issue #136 of dayline-todo). A device with an older copy and one that signs in afresh end up the same in every row but the last.
+
+| On the server | `GET /api/v1/projects` | `/sync` | This client |
+|---|---|---|---|
+| Archived | Listed, `archived: true` | The project's `archived` op | In the archive, with its tasks |
+| In the Trash | Only with `include_deleted=true` | The project's `deleted_at` op | In no list; back when restored |
+| Purged: by hand, by emptying the Trash, or after the retention time | Missing, also with `include_deleted=true` | A marker in `purged`, for a new device too, whatever the page. A later op for it is a duplicate and creates nothing | Removed with its tasks, sections and unsent changes |
+| Shared by someone else, and the share ended | Missing | No longer in `memberships` | Removed the same way |
+| The account's own, then shared, given to someone else and left, all between two syncs of a device | Missing | Nothing: no op, no marker, and the device never knew it as shared | Stays on this device; a new sign-in does not have it |
+
+- **Absence says nothing.** An exchange sends changes, so it leaves out every project that did not change; a page, an answer from before a restore and a withheld project ([Restores](#cursor-semantics)) leave out more. This client removes a project only for one of the three signals above, never because an answer or a REST list lacks it. That also keeps projects with changes not sent yet.
+- **A REST list can be shorter than the account.** A token can be limited to some workspaces (`POST /api/v1/tokens` with `workspaces`). `GET /api/v1/projects` then leaves out the projects of the others without saying so, also with `include_deleted=true`, and `/sync` refuses the token (403 `token_restricted`). Comparing such a list with a device shows a difference that is none.
+- **An overtaken answer.** Two exchanges can cross: the answer from before the purge may arrive after the marker, and would bring the project back with its name and tasks for good, because the server never mentions it again. Dayline 1.0.0 stored it. Since 1.1.0 an answer from behind the cursor is discarded (`ExchangePlan.overtaken(by:in:)`), and Undo and Redo no longer write to a project that is gone. A copy that 1.0.0 brought back stays until the account is signed in afresh.
+
 ### Conflict behaviour
 
 **The server does not report value conflicts.** Concurrent edits to the same field resolve silently by the winner rule `op.ts > cur.ts || (op.ts == cur.ts && op.device > cur.device)`; different fields of the same task both survive [SYNC "Winner rule"]. What the server *does* report:
