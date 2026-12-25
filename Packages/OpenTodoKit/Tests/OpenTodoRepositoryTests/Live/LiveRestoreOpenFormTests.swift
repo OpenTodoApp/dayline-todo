@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import OpenTodoAPI
 import OpenTodoFixtures
 import OpenTodoModel
