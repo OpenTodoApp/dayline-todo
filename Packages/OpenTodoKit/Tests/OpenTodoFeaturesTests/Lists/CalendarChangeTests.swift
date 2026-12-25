@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import OpenTodoCredentials
 import OpenTodoFixtures
 import OpenTodoModel
@@ -27,6 +28,16 @@ private final class Device: Sendable {
 
     func travel(to zone: String) {
         calendar.withLock { $0.timeZone = TimeZone(identifier: zone)! }
+        signal()
+    }
+
+    /// Another kind of calendar is chosen in the settings.
+    func use(_ other: Calendar) {
+        calendar.withLock { $0 = other }
+        signal()
+    }
+
+    private func signal() {
         for listener in listeners.withLock({ $0 }) { listener.yield() }
     }
 }
@@ -73,6 +84,61 @@ struct CalendarChangeTests {
         }
         #expect(order("Europe/Berlin") == ["floating", "zoned"])
         #expect(order("America/New_York") == ["zoned", "floating"])
+    }
+
+    @Test("A project's order by date moves with the time zone, although no task changed; the others stay")
+    func projectOrder() async throws {
+        let device = Device(calendar("Europe/Berlin"))
+        let zoned = TaskItem(
+            id: "zoned", title: "Zoned",
+            due: .zoned(Self.march11, hour: 12, timeZone: try #require(TimeZone(identifier: "Europe/Berlin"))),
+            projectID: "p", createdAt: Self.now, position: 1)
+        let floating = TaskItem(
+            id: "floating", title: "Floating", due: .floating(Self.march11, hour: 10), projectID: "p",
+            createdAt: Self.now, position: 2)
+        // The repository keeps its zone: only the model's own signal can change the order.
+        let repository = FixtureRepository(
+            projects: [Project(id: "p", name: "Travel")], tasks: [zoned, floating], calendar: calendar("Europe/Berlin"),
+            now: { Self.now })
+        let lists = TaskLists(repository: repository, now: { Self.now }, calendars: device.provider)
+        let model = lists.projectSectionsModel("p")
+        model.sort = .date
+        let run = Task { await model.run() }
+        defer { run.cancel() }
+        func order() -> [TaskID] { model.outline(in: lists.tree).taskIDs }
+        #expect(await eventually { device.listenerCount == 1 && order() == ["floating", "zoned"] })
+
+        // Whoever shows the kept order is told, without a new list from the repository.
+        let told = Mutex(false)
+        withObservationTracking {
+            _ = order()
+        } onChange: {
+            told.withLock { $0 = true }
+        }
+        var builds = model.layoutBuilds
+        device.travel(to: "America/New_York")
+        #expect(await eventually { told.withLock { $0 } })
+        #expect(order() == ["zoned", "floating"])
+        #expect(model.sections[0].tasks.map(\.id) == order() && model.tasks.map(\.id) == order())
+        #expect(model.layoutBuilds == builds + 1)
+
+        // Another kind of calendar in the same zone, and another zone while sorted by hand or by
+        // priority, sort nothing again.
+        builds = model.layoutBuilds
+        device.use(calendar("America/New_York", .buddhist))
+        #expect(order() == ["zoned", "floating"])
+        #expect(model.layoutBuilds == builds)
+        for sort in [ProjectTaskSort.manual, .priority] {
+            model.sort = sort
+            #expect(order() == ["zoned", "floating"])
+            builds = model.layoutBuilds
+            device.travel(to: "Europe/Berlin")
+            #expect(order() == ["zoned", "floating"])
+            #expect(model.layoutBuilds == builds)
+        }
+        // Back by date, in the zone of now and not in the one it was sorted in last.
+        model.sort = .date
+        #expect(order() == ["floating", "zoned"])
     }
 
     @Test("Tomorrow Morning is 09:00 where the device is when the button is used")

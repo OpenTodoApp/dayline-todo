@@ -129,8 +129,13 @@ public final class ProjectSectionsModel {
     public let projects: ProjectsModel
     public let counts: OpenCountsModel
     @ObservationIgnored private let repository: any Repository
-    @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored private let calendars: CalendarProvider
+    /// Counts the changes of the user's calendar and time zone while ``run()`` observes them, so
+    /// that a screen in the order by date follows them.
+    private var calendarChanges = 0
 
+    /// - Parameter calendars: The user's calendar: the order by date places a due time with a
+    ///   time zone on a day in the user's zone, again when that changes.
     public init(
         projectID: ProjectID,
         repository: any Repository,
@@ -138,7 +143,7 @@ public final class ProjectSectionsModel {
         status: StatusModel,
         projects: ProjectsModel,
         counts: OpenCountsModel,
-        calendar: Calendar = .autoupdatingCurrent
+        calendars: CalendarProvider = .system
     ) {
         self.projectID = projectID
         self.repository = repository
@@ -146,7 +151,7 @@ public final class ProjectSectionsModel {
         self.status = status
         self.projects = projects
         self.counts = counts
-        self.calendar = calendar
+        self.calendars = calendars
     }
 
     /// The project, `nil` while unknown or after it was deleted.
@@ -257,8 +262,13 @@ public final class ProjectSectionsModel {
     private var layout: Layout {
         // Read also when the value is there, so that whoever asks follows the rows.
         let groups = groups
-        let key = LayoutKey(
-            groups: groupsRevision, sort: sort, timeZone: sort == .date ? calendar.timeZone.identifier : nil)
+        var key = LayoutKey(groups: groupsRevision, sort: sort)
+        // Read once, so that one order never mixes two time zones.
+        let calendar = calendars.current
+        if sort == .date {
+            _ = calendarChanges
+            key.timeZone = calendar.timeZone.identifier
+        }
         if let storedLayout, storedLayout.key == key { return storedLayout }
         let layout = Layout(key: key, sections: ProjectSectionLayout.items(groups, sort: sort, calendar: calendar))
         storedLayout = layout
@@ -275,8 +285,20 @@ public final class ProjectSectionsModel {
         ListPhase(hasLoaded: hasLoaded, isEmpty: groups.isEmpty && subprojects.isEmpty, status: status.status)
     }
 
-    /// Observes the project's grouped tasks until the calling task is cancelled.
+    /// Observes the project's grouped tasks and the user's time zone until the calling task is
+    /// cancelled.
     public func run() async {
+        await withDiscardingTaskGroup { group in
+            group.addTask { await self.observeGroups() }
+            group.addTask { await self.observeCalendar() }
+        }
+    }
+
+    private func observeCalendar() async {
+        for await _ in calendars.changes() { calendarChanges &+= 1 }
+    }
+
+    private func observeGroups() async {
         for await groups in repository.groupedProjectRows(projectID) {
             self.groups = groups
             // After the groups are the new ones, so that no order of the old ones counts as theirs.
@@ -368,11 +390,12 @@ extension TaskLists {
         ProjectsOverviewModel(repository: repository, projects: projects, counts: counts, status: status)
     }
 
-    /// A model for one project's screen with its sections.
-    public func projectSectionsModel(_ id: ProjectID, calendar: Calendar = .autoupdatingCurrent) -> ProjectSectionsModel {
+    /// A model for one project's screen with its sections. `calendar` pins one calendar
+    /// (tests); `nil` follows the window's.
+    public func projectSectionsModel(_ id: ProjectID, calendar: Calendar? = nil) -> ProjectSectionsModel {
         ProjectSectionsModel(
             projectID: id, repository: repository, undo: undo, status: status, projects: projects, counts: counts,
-            calendar: calendar)
+            calendars: calendar.map { .fixed($0) } ?? calendars)
     }
 
     /// A model for one label's screen.
