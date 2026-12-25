@@ -14,7 +14,7 @@ import Testing
 /// the server is restored. It names only the task's ID. When the account's own shared project is kept
 /// aside after the restore and another owner's project has its IDs, that action must not reach the
 /// other project. Synthetic data only.
-@Suite("LiveRepository: waiting actions from outside the app after a server restore")
+@Suite("LiveRepository: waiting actions from outside the app after a server restore", .serialized)
 struct LiveRestoreDelayedActionTests {
     // MARK: - The account
 

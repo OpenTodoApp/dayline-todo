@@ -11,7 +11,7 @@ import Testing
 /// owner's with the same name under an ID of its own. Typing on in the title doesn't make it the other one.
 /// Typing the name again, or choosing the project, does. ``LiveRestoreTypedProjectTests`` has the same with one
 /// ID for both. Synthetic data only.
-@Suite("A project typed by hand before a server restore that brings a namesake", .timeLimit(.minutes(5)))
+@Suite("A project typed by hand before a server restore that brings a namesake", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveRestoreNamesakeTests {
     typealias Account = LiveRestoreOpenDetailTests

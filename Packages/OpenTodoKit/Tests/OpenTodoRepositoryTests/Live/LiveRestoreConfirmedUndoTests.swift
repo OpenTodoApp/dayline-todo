@@ -12,7 +12,7 @@ import Testing
 /// of its own (``StructureStep/isConfirmed``). They stop before the question when the project is
 /// kept aside after a server restore: nobody is shown a name or a title of it. So does Retry of a
 /// change that was not stored. Synthetic data only.
-@Suite("LiveRepository: undo and Retry of confirmed changes after a server restore")
+@Suite("LiveRepository: undo and Retry of confirmed changes after a server restore", .serialized)
 struct LiveRestoreConfirmedUndoTests {
     /// Agrees to everything and keeps what it was shown.
     private actor Asked: SharedDisclosureConfirming {

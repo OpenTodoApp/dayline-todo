@@ -9,7 +9,7 @@ import Testing
 /// Issue #81: the undo history outlives a server restore. No step of it may send, show or delete
 /// anything of a project that is kept aside without a confirmed owner, or that the account has no
 /// access to any more, not even as one part of a larger step. Synthetic data only.
-@Suite("LiveRepository: undo and redo after a server restore")
+@Suite("LiveRepository: undo and redo after a server restore", .serialized)
 struct LiveRestoreUndoTests {
     // MARK: - The account
 

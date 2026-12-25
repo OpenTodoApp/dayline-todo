@@ -13,7 +13,7 @@ import Testing
 /// The account's own shared project can be kept aside then, or have been somebody else's all along.
 /// When another owner's project has its IDs, the answer must not set a time for that owner's task,
 /// however much the two look alike. Synthetic data only.
-@Suite("Plan Today over a server restore", .timeLimit(.minutes(5)))
+@Suite("Plan Today over a server restore", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveRestoreTodayPlanTests {
     private static let today = CalendarDay(year: 2026, month: 3, day: 11)

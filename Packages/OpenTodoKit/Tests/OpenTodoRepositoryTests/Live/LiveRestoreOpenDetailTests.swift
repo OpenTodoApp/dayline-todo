@@ -12,7 +12,7 @@ import Testing
 /// owner's can have its ID, with a task under the ID of the one on screen. Nothing made for one of
 /// the two is written into the other, also when the restore comes right before the write.
 /// Synthetic data only.
-@Suite("An open task detail after a server restore", .timeLimit(.minutes(3)))
+@Suite("An open task detail after a server restore", .serialized, .timeLimit(.minutes(3)))
 @MainActor
 struct LiveRestoreOpenDetailTests {
     static let created = Fixtures.referenceDate

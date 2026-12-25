@@ -10,7 +10,7 @@ import Testing
 /// and ID before the line is read. What the user types next to it doesn't make it the other owner's. Typing
 /// the name again does. The lines are typed key by key, as the editor hands them over.
 /// Synthetic data only.
-@Suite("A project typed by hand before a server restore", .timeLimit(.minutes(5)))
+@Suite("A project typed by hand before a server restore", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveRestoreTypedProjectTests {
     typealias Account = LiveRestoreOpenDetailTests

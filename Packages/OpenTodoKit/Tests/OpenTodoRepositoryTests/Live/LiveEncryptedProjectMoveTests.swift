@@ -20,7 +20,7 @@ import Testing
 /// request whole or not at all. So a target that changed is found after the copies were queued
 /// but before they left the device, and copies that can never be sent would hold back every
 /// later change. Only the server's answers are synthetic here.
-@Suite("LiveRepository: moving a task between shared projects in an encrypted session")
+@Suite("LiveRepository: moving a task between shared projects in an encrypted session", .serialized)
 struct LiveEncryptedProjectMoveTests {
     private static let me: UserID = "u-me"
     private static let owner = AccountID(rawValue: "home")

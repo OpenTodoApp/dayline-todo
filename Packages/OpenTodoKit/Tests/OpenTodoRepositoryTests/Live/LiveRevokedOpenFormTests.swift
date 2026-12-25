@@ -12,7 +12,7 @@ import Testing
 /// nowhere until the user chooses again. A project the server names before this device has it takes
 /// nothing either, until it is here and the user named it again: ``LiveServerOnlyProjectTests``.
 /// Synthetic data only.
-@Suite("Open Quick Add and Ramble forms after the access to a project ended", .timeLimit(.minutes(2)))
+@Suite("Open Quick Add and Ramble forms after the access to a project ended", .serialized, .timeLimit(.minutes(2)))
 @MainActor
 struct LiveRevokedOpenFormTests {
     private nonisolated static let title = "Call the notary"

@@ -12,7 +12,7 @@ import Testing
 /// until the user chooses again. ``LiveRestoreOpenFormTests`` has the choices made before the restore,
 /// ``LiveRestoreTypedProjectTests`` a project typed by hand.
 /// Synthetic data only.
-@Suite("A project that Quick Add showed before a server restore", .timeLimit(.minutes(5)))
+@Suite("A project that Quick Add showed before a server restore", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveRestoreShownQuickAddTests {
     typealias Account = LiveRestoreOpenDetailTests

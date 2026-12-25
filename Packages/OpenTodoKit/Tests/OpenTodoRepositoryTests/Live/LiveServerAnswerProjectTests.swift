@@ -11,7 +11,7 @@ import Testing
 /// (Fixtures/quick-add-parse-v1.25.1.json): the line also names a project that this device has, but the server takes
 /// one that is not here yet. `QuickAddRecordedAnswerTests` has more lines, and ``LiveServerOnlyProjectTests`` the ones
 /// that name nothing else. Synthetic data only.
-@Suite("A project that a 1.25.1 server takes instead of one this device has", .timeLimit(.minutes(5)))
+@Suite("A project that a 1.25.1 server takes instead of one this device has", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveServerAnswerProjectTests {
     typealias Account = LiveRestoreOpenDetailTests

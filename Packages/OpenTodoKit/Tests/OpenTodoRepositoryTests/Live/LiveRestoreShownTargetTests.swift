@@ -11,7 +11,7 @@ import Testing
 /// a server restore puts another owner's under the same ID, with the same values. What the user picks
 /// there still means the earlier one, also once the window has heard of the restore.
 /// Synthetic data only.
-@Suite("A move into a project that was shown before a server restore", .timeLimit(.minutes(5)))
+@Suite("A move into a project that was shown before a server restore", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveRestoreShownTargetTests {
     typealias Account = LiveRestoreOpenDetailTests

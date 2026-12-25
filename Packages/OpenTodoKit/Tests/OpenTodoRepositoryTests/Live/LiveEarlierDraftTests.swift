@@ -11,7 +11,7 @@ import Testing
 /// the draft at once. After the update such a draft waits for the project to sync and for the user to name it
 /// again, like a line typed now (``LiveServerOnlyProjectTests``). The files are what the Quick Add of 1.0.0 wrote,
 /// byte for byte, with its own parser, sync and store against the simulated server. Synthetic data only.
-@Suite("A draft that an earlier version stored", .timeLimit(.minutes(5)))
+@Suite("A draft that an earlier version stored", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveEarlierDraftTests {
     typealias Account = LiveRestoreOpenDetailTests

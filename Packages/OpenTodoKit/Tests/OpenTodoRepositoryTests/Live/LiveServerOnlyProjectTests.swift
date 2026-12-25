@@ -11,7 +11,7 @@ import Testing
 /// moment ago. The text stays in the form until the project came with a sync and the user named it after that:
 /// typed the name again, or chose the project. ``LiveRestoreNamesakeTests`` has the names that a server restore
 /// gives to another project. Synthetic data only.
-@Suite("A project typed by hand that only the server knows", .timeLimit(.minutes(5)))
+@Suite("A project typed by hand that only the server knows", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveServerOnlyProjectTests {
     typealias Account = LiveRestoreOpenDetailTests

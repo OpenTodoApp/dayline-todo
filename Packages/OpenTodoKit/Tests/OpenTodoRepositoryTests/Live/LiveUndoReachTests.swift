@@ -9,7 +9,7 @@ import Testing
 
 /// Issue #81: which steps of the undo history a window must take off its Undo and Redo, with
 /// their names, and which failed changes it must not offer again. Synthetic data only.
-@Suite("LiveRepository: what the undo history may name after a restore", .timeLimit(.minutes(1)))
+@Suite("LiveRepository: what the undo history may name after a restore", .serialized, .timeLimit(.minutes(1)))
 struct LiveUndoReachTests {
     /// The steps made before anything is restored.
     struct Steps {

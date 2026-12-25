@@ -11,7 +11,7 @@ import Testing
 /// restore can put another owner's project under the ID of the chosen one before the move is written.
 /// The account's private tasks must not go there, and what the user chooses after that must.
 /// Synthetic data only.
-@Suite("A move from a list after a server restore", .timeLimit(.minutes(5)))
+@Suite("A move from a list after a server restore", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveRestoreListMoveTests {
     typealias Account = LiveRestoreOpenDetailTests

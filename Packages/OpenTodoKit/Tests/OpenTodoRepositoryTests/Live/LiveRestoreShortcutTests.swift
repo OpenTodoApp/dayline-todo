@@ -12,7 +12,7 @@ import Testing
 /// restore. Shortcuts keeps the project's identifier for as long as the shortcut exists. Another owner
 /// can have a project with the same ID since, and a run without anybody there would give them the text.
 /// Synthetic data only.
-@Suite("Add Task with a fixed project after a server restore", .timeLimit(.minutes(2)))
+@Suite("Add Task with a fixed project after a server restore", .serialized, .timeLimit(.minutes(2)))
 @MainActor
 struct LiveRestoreShortcutTests {
     private typealias Forms = LiveRestoreOpenFormTests

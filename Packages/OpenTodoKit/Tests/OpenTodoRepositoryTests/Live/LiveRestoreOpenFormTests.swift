@@ -12,7 +12,7 @@ import Testing
 /// written for a project of the account's own. When that is kept aside and another owner's
 /// project has its ID, or nothing has, the text goes nowhere until the user chooses again.
 /// Synthetic data only.
-@Suite("Open Quick Add and Ramble forms after a server restore", .timeLimit(.minutes(2)))
+@Suite("Open Quick Add and Ramble forms after a server restore", .serialized, .timeLimit(.minutes(2)))
 @MainActor
 struct LiveRestoreOpenFormTests {
     static let title = "Call the notary"
