@@ -104,7 +104,9 @@ struct QuickAddRecordedAnswerTests {
                     mode: { mode })
             } ?? device,
             // Typing never pauses long enough: a line is read by `parseNow()` or a save.
-            parseDelay: .seconds(3_600), serverInterval: .zero, calendar: calendar, now: now)
+            parseDelay: .seconds(3_600), serverInterval: .zero,
+            // The server answers or fails at once. A save waits for that, not for three seconds of a busy Mac.
+            sleep: { _ in try await Task.sleep(for: .seconds(3_600)) }, calendar: calendar, now: now)
         add.present(in: .inbox)
         return add
     }
