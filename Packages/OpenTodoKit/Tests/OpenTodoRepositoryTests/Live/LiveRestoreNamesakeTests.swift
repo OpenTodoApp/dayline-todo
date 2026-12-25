@@ -235,6 +235,127 @@ struct LiveRestoreNamesakeTests {
         try await expectSaved(h, add)
     }
 
+    /// What a stored line says of the projects there were when it was typed.
+    enum Remembered: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case read, unread
+        /// Not read, and stored without the hash of the list: by an earlier version, or before the window had one.
+        case unreadWithoutList
+        var testDescription: String { rawValue }
+    }
+
+    /// No server was restored, so only the hash of the list (``QuickAddDraft/typedAmong``) tells that the project
+    /// with the name can be another one.
+    @Test(
+        "A stored line isn't the namesake's either if the access ended and the app was started again since",
+        arguments: Remembered.allCases, [false, true])
+    func endedAccessThenRelaunched(_ line: Remembered, _ asksServer: Bool) async throws {
+        // The window of the form can also have been open all the time.
+        for isNewWindow in [true, false] {
+            let note: Comment = "the window is a new one: \(isNewWindow)"
+            let h = try await Lists.makeAccount(.sqlite)
+            var window = try await Window(Lists.session(h))
+            defer { window.close() }
+            var draft = try await stored(window, isRead: line == .read)
+            #expect(draft.typedAmong != nil && draft.projectID == (line == .read ? "reno" : nil))
+            if line == .unreadWithoutList { draft.typedAmong = nil }
+            h.server.update { $0.memberships = [] }
+            Self.list(h)
+            try await Account.settle(h)
+            if isNewWindow {
+                window.close()
+                window = try await Window(Lists.session(h))
+            } else {
+                try await window.showsStored()
+            }
+            func opened(_ draft: QuickAddDraft) async throws -> QuickAddModel {
+                let add =
+                    asksServer
+                    ? asking(h, window, "#Reno", Self.namesake, draft: draft) : forms.quickAdd(window, draft: draft)
+                try await hears(window, add, h)
+                return add
+            }
+            var add = try await opened(draft)
+            #expect(!add.restoreMark.isAfterRestore(since: draft.typedMark), "No server was restored")
+            #expect(window.lists.projects.name(for: Self.namesake) == "Reno")
+            let before = try await Written(h)
+
+            func expectStays(_ note: Comment) async throws {
+                if line == .read {
+                    try await expectKept(h, since: before, add, note)
+                } else {
+                    try await expectUntold(h, since: before, add, note)
+                }
+            }
+            try await expectStays(note)
+            Keys.type(" today", in: add)
+            await add.parseNow()
+            try await expectStays(note)
+            // And when the app is started once more.
+            draft = try Self.relaunched(add)
+            #expect(draft.projectID != Self.namesake)
+            add.invalidate()
+            add = try await opened(draft)
+            try await expectStays(note)
+
+            try Keys.retype(in: add)
+            try await expectSaved(h, add, note)
+        }
+    }
+
+    /// The window lists only the projects of the workspace it shows.
+    @Test(
+        "Nor if another workspace was shown when the line was typed or opened again", arguments: [false, true],
+        [false, true])
+    func endedAccessElsewhere(_ isTypedElsewhere: Bool, _ endsAccess: Bool) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let spaces = [Workspace(id: "ws-own", name: "Own", isDefault: true), Workspace(id: "ws-other", name: "Other")]
+        let directory = try JSONEncoder().encode(spaces)
+        try await h.store.write { try $0.setSyncMetadata(directory, for: "workspaces") }
+        func show(_ workspace: WorkspaceID, in window: Window) async throws {
+            try #require(window.lists.repository as? WorkspaceScopedRepository).selection.choose(workspace)
+            let isEmpty = workspace == "ws-other"
+            try #require(await Account.eventually { window.lists.projects.projects.isEmpty == isEmpty })
+        }
+        var window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let earlier = forms.quickAdd(window)
+        Keys.type(Self.title, in: earlier)
+        try #require(await Account.eventually { earlier.draft.workspace?.id == "ws-own" })
+        if isTypedElsewhere { try await show("ws-other", in: window) }
+        Keys.type(" #Reno", in: earlier)
+        let draft = try Self.relaunched(earlier)
+        #expect(draft.typedAmong != nil && draft.projectID == nil)
+        earlier.invalidate()
+        if endsAccess {
+            h.server.update { $0.memberships = [] }
+            Self.list(h)
+        }
+        try await Account.settle(h)
+        window.close()
+        window = try await Window(Lists.session(h))
+        try await show("ws-other", in: window)
+
+        let add = forms.quickAdd(window, draft: draft)
+        #expect(await add.save() == false)
+        #expect(await Account.eventually { add.workspaceFailure == .otherWorkspace })
+        try await show("ws-own", in: window)
+        try await hears(window, add, h)
+        try #require(await Account.eventually { add.workspaceFailure == nil && add.failure == nil })
+
+        if endsAccess {
+            let before = try await Written(h)
+            try await expectUntold(h, since: before, add)
+            Keys.type(" today", in: add)
+            await add.parseNow()
+            try await expectUntold(h, since: before, add, "Typed on")
+            try Keys.retype(in: add)
+            try await expectSaved(h, add)
+        } else {
+            // Nothing came or went: it is the project it was.
+            try await expectSaved(h, add, into: "reno")
+        }
+    }
+
     // MARK: - Names that no project had
 
     /// An account in which `#Reno` names nothing until the restore brings the namesake.

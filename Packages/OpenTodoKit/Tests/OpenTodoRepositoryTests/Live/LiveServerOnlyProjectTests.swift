@@ -659,6 +659,7 @@ struct LiveServerOnlyProjectTests {
     }
 
     /// The list was not there yet, as at launch or in a panel that was just opened.
+    /// Stored before that, the line doesn't say what there was, and waits for the name to be typed again.
     @Test("A name typed before the window had its projects means one of the first list", arguments: [false, true])
     func typedBeforeTheList(isStored: Bool) async throws {
         let h = try await Lists.makeAccount(.sqlite)
@@ -685,6 +686,10 @@ struct LiveServerOnlyProjectTests {
         projects.apply(try await h.repository.currentProjects())
         Keys.type(" today", in: add)
 
+        if isStored {
+            try await expectWaiting(h, since: try await Written(h), add)
+            try Self.retype("#Garden", in: add)
+        }
         try await expectSaved(h, add, into: "garden")
     }
 

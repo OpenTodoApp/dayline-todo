@@ -1672,7 +1672,7 @@ public final class QuickAddModel {
     /// The project's ID decides, and the window's list when the `#word` was typed. So a project that this device
     /// had under another name is no new one. A line from the store has only the hash of that list: if projects came
     /// or went since, it can't tell which, and a name that was not read before counts as one that this device
-    /// didn't have.
+    /// didn't have. So it does without the hash, as in a line of an earlier version.
     private func unconfirmedProject(
         in reading: QuickAddParseResult?, line: String, isOnDevice: Bool
     ) async -> EarlierProject? {
@@ -1702,8 +1702,9 @@ public final class QuickAddModel {
             if let known, known.moment === moment { return known.had }
             let isStored = moment.mark == nil
             let had: Bool
-            if isStored, isHeld {
-                // The words waited for a sync when the draft was stored, and still do.
+            if isStored, isHeld || typing.storedFingerprint == nil {
+                // The words waited for a sync when the draft was stored, and still do. Or the draft doesn't say what
+                // there was: a project of the same name can have taken the place of the one that was meant.
                 had = false
             } else if isStored, let typed = typing.storedFingerprint {
                 had = [moment.listed, first, current].contains { has($0) && $0?.fingerprint == typed }
