@@ -151,17 +151,7 @@ public struct CalendarDay: Hashable, Sendable, Codable, Comparable, CustomString
     public var isValid: Bool {
         // Use Foundation for historical dates and years outside the four-digit format.
         // Modern date-only values need no midnight or daylight-saving resolution.
-        if (1583...9999).contains(year) {
-            guard day >= 1 else { return false }
-            switch month {
-            case 2:
-                let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-                return day <= (leap ? 29 : 28)
-            case 4, 6, 9, 11: return day <= 30
-            case 1, 3, 5, 7, 8, 10, 12: return day <= 31
-            default: return false
-            }
-        }
+        if Self.countedYears.contains(year) { return isCounted }
         guard let start = start(in: Calendar.utcGregorian) else { return false }
         return CalendarDay(start, in: Calendar.utcGregorian) == self
     }
@@ -180,7 +170,30 @@ public struct CalendarDay: Hashable, Sendable, Codable, Comparable, CustomString
     }
 
     /// The day `days` days after this one (negative for earlier days).
+    ///
+    /// From 1583 to 9999 this is an addition of day numbers. Foundation's calendar answers the
+    /// rest: a date that does not exist, and a start or a result outside those years.
     public func adding(days: Int) -> CalendarDay {
+        if let number = countedDayNumber {
+            // The range also keeps `init(dayNumber:)` from overflowing.
+            let (moved, overflow) = number.addingReportingOverflow(days)
+            if !overflow, Self.countedDayNumbers.contains(moved) { return CalendarDay(dayNumber: moved) }
+        }
+        return calendarAdding(days: days)
+    }
+
+    /// Whole days from this day to `other` (positive when `other` is later). Counted or asked
+    /// as in ``adding(days:)``.
+    public func days(until other: CalendarDay) -> Int {
+        if let first = countedDayNumber, let last = other.countedDayNumber { return last - first }
+        return calendarDays(until: other)
+    }
+
+    // The calendar's answers. Kept out of line: a function with Foundation's `Date` and `Calendar`
+    // in it makes room for them on every call, which takes longer than counting does.
+
+    @inline(never)
+    private func calendarAdding(days: Int) -> CalendarDay {
         let calendar = Calendar.utcGregorian
         guard let start = start(in: calendar),
               let moved = calendar.date(byAdding: .day, value: days, to: start)
@@ -188,12 +201,31 @@ public struct CalendarDay: Hashable, Sendable, Codable, Comparable, CustomString
         return CalendarDay(moved, in: calendar)
     }
 
-    /// Whole days from this day to `other` (positive when `other` is later).
-    public func days(until other: CalendarDay) -> Int {
+    @inline(never)
+    private func calendarDays(until other: CalendarDay) -> Int {
         let calendar = Calendar.utcGregorian
         guard let a = start(in: calendar), let b = other.start(in: calendar) else { return 0 }
         return calendar.dateComponents([.day], from: a, to: b).day ?? 0
     }
+
+    /// The years with plain Gregorian rules: from the first full year after the change from the
+    /// Julian calendar in October 1582, which Foundation's calendar follows and `dayNumber`
+    /// does not, to the last year with four digits.
+    private static let countedYears = 1583...9999
+
+    private static let countedDayNumbers: ClosedRange<Int> = {
+        let first = CalendarDay(year: countedYears.lowerBound, month: 1, day: 1)
+        let last = CalendarDay(year: countedYears.upperBound, month: 12, day: 31)
+        return first.dayNumber...last.dayNumber
+    }()
+
+    /// `true` when this date exists and is in ``countedYears``.
+    private var isCounted: Bool {
+        Self.countedYears.contains(year) && (1...12).contains(month)
+            && day >= 1 && day <= Self.length(ofMonth: month, year: year)
+    }
+
+    private var countedDayNumber: Int? { isCounted ? dayNumber : nil }
 
     public static func < (lhs: CalendarDay, rhs: CalendarDay) -> Bool {
         (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)

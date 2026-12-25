@@ -411,8 +411,25 @@ public struct RepeatRule: Hashable, Sendable {
     }
 }
 
+// Day numbers: a date as a running count of days, for the repeat rules, `CalendarDay.adding(days:)`
+// and `CalendarDay.days(until:)`. Whole numbers only, no `Calendar`.
+//
+// Years start on 1 March here. The leap day is then the last day of its year and moves no other
+// date. The Gregorian rules repeat after an era of 400 years. Every 4th year has a leap day (100),
+// but of the full centuries (4) only one, so an era has 400 * 365 + 97 = 146,097 days.
+//
+// - A date's number adds up the days of the eras, years and months before it. From March on, the
+//   months have 31, 30, 31, 30, 31 days, then the same again: 153 days in five months, which
+//   `(153 * month + 2) / 5` spreads correctly.
+// - The way back takes the same steps in reverse. Without leap days every year has 365 days, so
+//   `yearOfEra` first corrects for the leap days after 4, 100 and 400 years and then divides.
+// - 719,468 days lie between 1 March of the year 0 and 1 January 1970, which has the number 0.
+//
+// Apart from the era the calculation is the same every 400 years. CalendarDayArithmeticTests checks
+// each day of two eras.
 extension CalendarDay {
-    /// Days since 1970-01-01 in the proleptic Gregorian calendar (negative before).
+    /// Days since 1970-01-01 in the proleptic Gregorian calendar (negative before). Not checked:
+    /// the date has to exist.
     var dayNumber: Int {
         let y = month <= 2 ? year - 1 : year
         let era = (y >= 0 ? y : y - 399) / 400
@@ -422,7 +439,7 @@ extension CalendarDay {
         return era * 146_097 + dayOfEra - 719_468
     }
 
-    /// The day `dayNumber` days after 1970-01-01.
+    /// The day `dayNumber` days after 1970-01-01, in the same calendar.
     init(dayNumber: Int) {
         let z = dayNumber + 719_468
         let era = (z >= 0 ? z : z - 146_096) / 146_097
