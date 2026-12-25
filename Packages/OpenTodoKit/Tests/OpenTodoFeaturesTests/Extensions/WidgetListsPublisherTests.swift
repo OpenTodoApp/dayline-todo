@@ -220,6 +220,30 @@ struct WidgetListsPublisherTests {
         func change(_ body: (inout Value) -> Void) { content.withLock { body(&$0) } }
     }
 
+    /// The projects as a repository lists them, with a mark that a restore can change alone.
+    private struct Listings {
+        private let current: Box<ListedProjects>
+        private let observers = Box([UUID: AsyncStream<ListedProjects>.Continuation]())
+
+        init(_ projects: [Project]) { current = Box(ListedProjects(projects: projects, mark: RestoreMark())) }
+
+        var isObserved: Bool { !observers.value.isEmpty }
+
+        func stream() -> AsyncStream<ListedProjects> {
+            AsyncStream { continuation in
+                let id = UUID()
+                continuation.onTermination = { [observers] _ in observers.change { $0[id] = nil } }
+                observers.change { $0[id] = continuation }
+                continuation.yield(current.value)
+            }
+        }
+
+        func restore(_ mark: RestoreMark) {
+            current.change { $0.mark = mark }
+            for observer in observers.value.values { observer.yield(current.value) }
+        }
+    }
+
     private static func list(_ place: WidgetListPlace, of owner: SharedAccount = account) -> WidgetListID {
         WidgetListID(account: owner.id, place: place)
     }
@@ -314,18 +338,9 @@ struct WidgetListsPublisherTests {
     func followsRestoreMark() async throws {
         let setup = try Setup()
         defer { setup.cleanUp() }
-        let projects = try await setup.repository.currentProjects()
-        let current = Box(ListedProjects(projects: projects, mark: RestoreMark()))
-        let observers = Box([UUID: AsyncStream<ListedProjects>.Continuation]())
+        let listings = Listings(try await setup.repository.currentProjects())
         var repository = FailingWritesRepository(base: setup.repository) { _ in false }
-        repository.projectListings = {
-            AsyncStream { continuation in
-                let id = UUID()
-                continuation.onTermination = { _ in observers.change { $0[id] = nil } }
-                observers.change { $0[id] = continuation }
-                continuation.yield(current.value)
-            }
-        }
+        repository.projectListings = { listings.stream() }
         let reloads = Box(0)
         let publisher = WidgetListsPublisher(
             container: setup.container, account: account, repository: repository, calendar: calendar,
@@ -335,19 +350,120 @@ struct WidgetListsPublisherTests {
         defer { run.cancel() }
         try #require(
             await eventually {
-                setup.container.shownWidgetLists()?.list(Self.garden.place) != nil && !observers.value.isEmpty
+                setup.container.shownWidgetLists()?.list(Self.garden.place) != nil && listings.isObserved
             })
         let mark = try restoreMark(keepingAside: "garden")
         let namesake = try #require(mark.namesake(of: "garden"))
         let previous = reloads.value
-        current.change { $0.mark = mark }
-        for observer in observers.value.values { observer.yield(current.value) }
+        listings.restore(mark)
         #expect(
             await eventually {
                 guard let lists = setup.container.shownWidgetLists() else { return false }
                 return lists.list(Self.garden.place) == nil
                     && lists.list(.project("garden", namesake: namesake)) != nil && reloads.value > previous
             })
+        await publisher.stop()
+    }
+
+    /// Files of the shared folder with a title or a name of ``widgetRepository(workspaces:)``.
+    private static func namingFiles(in container: SharedContainer) throws -> [String] {
+        try #require(FileManager.default.subpaths(atPath: container.url.path)).filter { file in
+            let data = (try? Data(contentsOf: container.url.appendingPathComponent(file))) ?? Data()
+            let text = String(decoding: data, as: UTF8.self)
+            return text.contains("Synthetic") || text.contains("Garden")
+        }
+    }
+
+    // Issue #81: the app stops the publisher only after the report, so one write can still come. The
+    // session's side of the report is in `ReportedEncryptionTests`.
+    @Test(
+        "The write that a restore mark alone set off brings nothing back once the account is reported as encrypted",
+        arguments: [false, true])
+    @MainActor
+    func restoreMarkBeforeReport(isReading: Bool) async throws {
+        let setup = try Setup()
+        defer { setup.cleanUp() }
+        let container = setup.container
+        let listings = Listings(try await setup.repository.currentProjects())
+        var repository = FailingWritesRepository(base: setup.repository) { _ in false }
+        repository.projectListings = { listings.stream() }
+        let mark = try restoreMark(keepingAside: "garden")
+        let restored = Self.list(.project("garden", namesake: try #require(mark.namesake(of: "garden"))))
+        // No waiting time ends by itself: a write that was set off is made by `publishPending()`, which
+        // does nothing without one and returns once it is over.
+        let (atStart, afterMark) = (ManualSleeper(), ManualSleeper())
+        let turn = Box(atStart)
+        let (attempts, reloads, reportsWhileReading) = (Box(0), Box(0), Box(false))
+        let publisher = WidgetListsPublisher(
+            container: container, account: account, repository: repository, calendar: calendar,
+            timing: .init(interval: 0, idleInterval: 0, sleep: { try await turn.value.clock.sleep(.seconds($0)) }),
+            now: {
+                // Asked for once per attempt, when it has read the projects with their mark.
+                attempts.change { $0 += 1 }
+                if reportsWhileReading.value { _ = try? container.withhold(account.id, untilSignIn: true) }
+                return now
+            },
+            shown: { [Self.garden, restored] }, onChange: { reloads.change { $0 += 1 } })
+        let run = Task { await publisher.run() }
+        defer { run.cancel() }
+
+        // The lists are there, and what the streams say at the start is dealt with.
+        try #require(await eventually { listings.isObserved && !atStart.pending.isEmpty }, "Initial write scheduled")
+        turn.change { $0 = afterMark }
+        await publisher.publishPending()
+        try #require(WidgetListChoice.known(Self.garden, in: container)?.title == .project("Garden"))
+        try #require(try Self.namingFiles(in: container) == ["widget-lists.json"])
+        let (earlierAttempts, earlierReloads) = (attempts.value, reloads.value)
+
+        listings.restore(mark)
+        try #require(await eventually { !afterMark.pending.isEmpty }, "Write scheduled after the restore mark changed")
+        await publisher.todayWritten()
+        #expect(attempts.value == earlierAttempts, "The write waits for its turn, and none was refused so far")
+
+        func expectNothing(_ moment: Comment) throws {
+            #expect(try Self.namingFiles(in: container).isEmpty, moment)
+            for folder in [container, SharedContainer(url: container.url)] {
+                #expect(folder.widgetListsRead() == .missing, moment)
+                #expect(WidgetListChoice.groups(in: folder).isEmpty, moment)
+                for list in [Self.garden, restored] {
+                    #expect(WidgetListChoice.known(list, in: folder) == nil, moment)
+                    let drawn = WidgetTodayTimeline.read(list: list, from: folder, now: now, calendar: calendar)
+                    #expect(
+                        drawn.entries.map(\.content) == [
+                            WidgetTodayContent(status: .withheld, source: .list(list, .project(nil)))
+                        ], moment)
+                }
+            }
+            #expect(reloads.value == earlierReloads, moment)
+        }
+
+        if isReading {
+            reportsWhileReading.change { $0 = true }
+        } else {
+            try container.withhold(account.id, untilSignIn: true)
+            try expectNothing("Before the late write")
+        }
+        await publisher.publishPending()
+        reportsWhileReading.change { $0 = false }
+        try #require(container.isWithheldUntilSignIn(account.id))
+        #expect(attempts.value == earlierAttempts + 1, "The late write was made")
+        try expectNothing("After the late write")
+        // Tries again only when the folder refused the write before.
+        await publisher.todayWritten()
+        #expect(attempts.value == earlierAttempts + 2, "It got as far as the folder")
+        try expectNothing("After one more")
+
+        // Nothing but the report kept these lists out: a sign-in without encryption lets the same
+        // publisher write them.
+        try container.readmit(account.id)
+        try container.writeState(Setup.today())
+        await publisher.todayWritten()
+        #expect(attempts.value == earlierAttempts + 3)
+        #expect(WidgetListChoice.known(restored, in: container)?.title == .project("Garden"))
+        #expect(WidgetListChoice.known(Self.garden, in: container) == nil)
+        #expect(try Self.namingFiles(in: container) == ["widget-lists.json"])
+        #expect(reloads.value == earlierReloads + 1)
+
         await publisher.stop()
     }
 
