@@ -21,7 +21,7 @@ AREAS = {
 LISTS = {
     "SearchModel": "SearchTests", "CompletedModel": "CompletedTests",
     "UpcomingModel": "UpcomingTests", "TaskDetailModel": "TaskDetailTests",
-    "ProjectCountsModel": "ProjectsTests", "ProjectsModel": "ProjectsTests",
+    "ProjectsModel": "ProjectsTests",
     "TaskDragAndDrop": "ManualOrderTests", "ParentCompletionOffer": "TaskTreesTests",
 }
 UI_SUITES = set(AREAS.values()) | set(LISTS.values()) | {"PhoneShellUITests", "FocusRestorationTests"}

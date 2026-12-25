@@ -563,6 +563,10 @@ public final class UpcomingModel {
 /// overdue tasks). Today's counts what Today lists once it has loaded: the tasks assigned
 /// to someone else only while the switch shows them (``TodayModel/badgeCount``, issues
 /// #159 and #334).
+///
+/// The project rows of every platform read their open count and progress here, too
+/// (``OpenTaskCounts/count(for:)``, ``OpenTaskCounts/progress(for:)``): one query for all
+/// projects, never one per row.
 @Observable
 @MainActor
 public final class OpenCountsModel {

@@ -67,12 +67,12 @@ struct ProjectRowCountTests {
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         let overview = lists.projectsOverviewModel()
-        let sidebar = ProjectCountsModel(repository: repository)
+        // What the Mac sidebar's rows read.
+        var sidebar: OpenTaskCounts { lists.counts.counts }
         let garageScreen = lists.projectSectionsModel(Self.garage, calendar: Fixtures.referenceCalendar)
         let shelfScreen = lists.projectSectionsModel(Self.shelf, calendar: Fixtures.referenceCalendar)
         let observers = [
-            Task { await overview.run() }, Task { await sidebar.run() },
-            Task { await garageScreen.run() }, Task { await shelfScreen.run() },
+            Task { await overview.run() }, Task { await garageScreen.run() }, Task { await shelfScreen.run() },
         ]
         defer { for observer in observers { observer.cancel() } }
 
@@ -105,9 +105,10 @@ struct ProjectRowCountTests {
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         let overview = lists.projectsOverviewModel()
-        let sidebar = ProjectCountsModel(repository: repository)
+        // What the Mac sidebar's rows read.
+        var sidebar: OpenTaskCounts { lists.counts.counts }
         let screen = lists.projectSectionsModel(Self.garage, calendar: Fixtures.referenceCalendar)
-        let observers = [Task { await overview.run() }, Task { await sidebar.run() }, Task { await screen.run() }]
+        let observers = [Task { await overview.run() }, Task { await screen.run() }]
         defer { for observer in observers { observer.cancel() } }
         #expect(await eventually { screen.tasks.count == 7 && overview.items.first?.openCount == 7 })
 

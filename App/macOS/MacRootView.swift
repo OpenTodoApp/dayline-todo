@@ -58,7 +58,6 @@ enum MacFocus: Hashable {
 
 struct MacShell: View {
     @State private var lists: TaskLists
-    @State private var counts: ProjectCountsModel
     @State private var undoRegistrar: MacUndoRegistrar
     /// The menu bar's commands for this window, published while it is the key window.
     @State private var commands: MacWindowCommands
@@ -167,7 +166,6 @@ struct MacShell: View {
             toastDuration: TransientUIDuration.undoForLaunch)
         _lists = State(initialValue: lists)
         _completedVisibility = State(initialValue: CompletedVisibility(owner: owner))
-        _counts = State(initialValue: ProjectCountsModel(repository: repository))
         let registrar = MacUndoRegistrar(coordinator: lists.undo, scope: undoScope ?? RepositoryUndoScope())
         _undoRegistrar = State(initialValue: registrar)
         _commands = State(initialValue: MacWindowCommands(undo: registrar.menu))
@@ -184,7 +182,7 @@ struct MacShell: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             MacSidebar(
-                lists: lists, counts: counts, selection: sidebarBinding,
+                lists: lists, selection: sidebarBinding,
                 editor: $structureEditor, deletion: $structureDeletion,
                 sectionsProject: $sectionsProject, failure: $structureFailure,
                 showsCombinedLists: $showsCombinedLists, actions: sidebarActions)
@@ -329,7 +327,6 @@ struct MacShell: View {
         .environment(\.teamModel, lists.team)
         // The account's own profile picture, for Assigned to me (issue #397).
         .ownAvatar(from: lists.team)
-        .task { await counts.run() }
         .task(id: sidebarSelection) { await observeProject() }
         .task(id: sidebarSelection) { await observeCompleted() }
         .task(id: shownCompletedProject) { await observeProjectCompleted() }

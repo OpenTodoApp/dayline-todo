@@ -57,7 +57,6 @@ struct MacSidebarTests {
 
     private struct Sidebar: View {
         let lists: TaskLists
-        let counts: ProjectCountsModel
         let accounts: AppAccounts?
         let defaults: UserDefaults
         @State private var selection: SidebarItem?
@@ -65,7 +64,7 @@ struct MacSidebarTests {
 
         var body: some View {
             MacSidebar(
-                lists: lists, counts: counts, selection: $selection, editor: .constant(nil), deletion: .constant(nil),
+                lists: lists, selection: $selection, editor: .constant(nil), deletion: .constant(nil),
                 sectionsProject: .constant(nil), failure: .constant(nil), showsCombinedLists: $showsCombinedLists,
                 actions: MacSidebarActions(addServer: {}, customize: {})
             )
@@ -74,7 +73,6 @@ struct MacSidebarTests {
             .environment(\.routeOwner, lists.owner)
             .defaultAppStorage(defaults)
             .task { await lists.run() }
-            .task { await counts.run() }
         }
     }
 
@@ -92,8 +90,7 @@ struct MacSidebarTests {
         defaults.set(style.rawValue, forKey: SidebarStyle.key)
         defaults.set(true, forKey: MacServerHint.seenKey)
         let sidebar = Sidebar(
-            lists: TaskLists(repository: repository, owner: owner),
-            counts: ProjectCountsModel(repository: repository), accounts: accounts, defaults: defaults)
+            lists: TaskLists(repository: repository, owner: owner), accounts: accounts, defaults: defaults)
         let reader = MacAccessibilityReader(size: CGSize(width: width, height: height), sidebar)
         defer { reader.close() }
         let last = Self.projects.map(\.identifier)

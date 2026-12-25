@@ -71,23 +71,35 @@ struct MacSupportTests {
         #expect(TaskSelection.neighbour(of: "x", in: []) == nil)
     }
 
-    @Test("Projects show their open-task counts, which follow completions")
-    func projectCounts() async {
+    /// The sidebar's rows read ``TaskLists/counts``: the number of open tasks, and the ring.
+    @Test("Projects show their open-task counts and progress, which follow completions")
+    func projectCounts() async throws {
         let repository = makeRepository()
-        let counts = ProjectCountsModel(repository: repository)
-        let run = Task { await counts.run() }
+        let (lists, run) = makeLists(repository)
         defer { run.cancel() }
-        #expect(await eventually { counts.counts.count == P.allCases.count })
+        #expect(
+            await eventually {
+                lists.projects.projects.count == P.allCases.count && lists.counts.counts.projects[P.work.en] != nil
+                    && lists.counts.counts.completedProjects != nil
+            })
+        var counts: OpenTaskCounts { lists.counts.counts }
         // Work: expense report, slides, onboarding guide, stand-up notes, Tokyo call,
         // the upcoming team offsite, New York review and quarter plan, and (WP-27b) the
         // contract with a deadline today and the started summer party.
         #expect(counts.count(for: P.work.en) == 10)
         #expect(counts.count(for: P.garden.en) == 0)
-        #expect(counts.count(for: "unknown") == nil)
+        #expect(counts.count(for: "unknown") == 0)
+        let progress = try #require(counts.progress(for: P.work.en))
+        let done = try #require(counts.completedProjects)[P.work.en, default: 0]
+        #expect(progress == Double(done) / Double(done + 10))
 
-        let expense = await repository.task(T.expenseReport.en)!
-        _ = try? await repository.perform(.complete(expense, at: Fixtures.referenceDate))
-        #expect(await eventually { counts.count(for: P.work.en) == 9 })
+        let expense = try #require(await repository.task(T.expenseReport.en))
+        _ = try await repository.perform(.complete(expense, at: Fixtures.referenceDate))
+        #expect(
+            await eventually {
+                counts.count(for: P.work.en) == 9
+                    && counts.progress(for: P.work.en) == Double(done + 1) / Double(done + 10)
+            })
     }
 
     @Test("A column hides when the window gets narrow and returns when it gets wide")

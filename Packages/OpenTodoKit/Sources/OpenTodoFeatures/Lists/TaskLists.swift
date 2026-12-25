@@ -27,7 +27,7 @@ public final class TaskLists {
     public let inbox: InboxModel
     public let upcoming: UpcomingModel
     public let search: SearchModel
-    /// The Inbox and Today badges.
+    /// The Inbox and Today badges, and each project's open count and progress.
     public let counts: OpenCountsModel
     /// The workspace switcher (issue #196); hidden unless `repository` is a
     /// ``WorkspaceScopedRepository`` of an account with two or more workspaces.

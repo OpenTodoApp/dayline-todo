@@ -5,7 +5,8 @@ import OpenTodoModel
 import SwiftUI
 
 /// The sidebar uses the icon family and density selected in Appearance. Projects
-/// keeps its progress rings and open counts in every style.
+/// keeps its progress rings and open counts in every style. Both come from ``TaskLists/counts``,
+/// one query for all projects: a row never observes its project's tasks.
 /// It is the system's floating glass sidebar of `NavigationSplitView`: no custom background or
 /// material.
 ///
@@ -35,7 +36,6 @@ struct MacSidebar: View {
     @AppStorage(SidebarStyle.key) private var sidebarStyle = SidebarStyle.clear
     @Environment(\.openWindow) private var openWindow
     let lists: TaskLists
-    let counts: ProjectCountsModel
     @Binding var selection: SidebarItem?
     /// The shell's structure sheets (issue #320).
     @Binding var editor: StructureEditorRoute?
@@ -137,7 +137,7 @@ struct MacSidebar: View {
                 if !lists.projects.archivedRows.isEmpty {
                     Section(isExpanded: $showsArchived) {
                         ForEach(lists.projects.archivedRows) { archived in
-                            row(.project(archived.id), count: counts.count(for: archived.id) ?? 0) {
+                            row(.project(archived.id), count: lists.counts.counts.count(for: archived.id)) {
                                 Label {
                                     Text(projectName: archived.project.name)
                                         .lineLimit(2)
@@ -261,7 +261,7 @@ struct MacSidebar: View {
             OutlineGroup(lists.projects.tree, children: \.children) { node in
                 // As the row shows it: a drop is about this one (issue #81).
                 let target = lists.projects.shown(node.id)
-                row(.project(node.id), count: counts.count(for: node.id) ?? 0) {
+                row(.project(node.id), count: lists.counts.counts.count(for: node.id)) {
                     Label {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(projectName: node.project.name)
