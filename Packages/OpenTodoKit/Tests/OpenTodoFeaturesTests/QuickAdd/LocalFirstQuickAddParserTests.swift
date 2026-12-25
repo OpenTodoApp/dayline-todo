@@ -152,20 +152,19 @@ struct LocalFirstQuickAddParserTests {
         let count = Mutex(0)
     }
 
-    /// A server that answers after `delay`, or fails.
+    /// A server that answers at once, or fails.
     private func parser(
-        delay: Duration = .zero, timeout: Duration = .seconds(3), failing error: (any Error & Sendable)? = nil,
-        mode: QuickAddRecognitionMode = .automatic, asked: Counter? = nil
+        failing error: (any Error & Sendable)? = nil, mode: QuickAddRecognitionMode = .automatic,
+        asked: Counter? = nil
     ) -> LocalFirstQuickAddParser {
         let now: @Sendable () -> Date = { Self.now }
         let server = ServerQuickAddParser(calendar: Self.berlin, now: now) { line, _, _ in
             asked?.count.withLock { $0 += 1 }
-            try await Task.sleep(for: delay)
             if let error { throw error }
             return QuickAddParseAnswer(
                 title: "Call", fields: .init(priority: 1), chips: [Self.chip("priority", "p2", in: line)])
         }
-        return LocalFirstQuickAddParser(local: Self.local, server: server, timeout: timeout, mode: { mode })
+        return LocalFirstQuickAddParser(local: Self.local, server: server, mode: { mode })
     }
 
     @Test("In time, the server's answer is merged; the preview is the device's")
@@ -253,12 +252,29 @@ struct LocalFirstQuickAddParserTests {
         #expect(asked.count.withLock { $0 } == 0)
     }
 
+    /// The request cancels the parse as it reaches the server, so the test needs no wait that
+    /// could end before the request starts or after the timeout. A parser that leaves the
+    /// request running gets its answer after 2 s, before the default timeout.
     @Test("Cancelling the parse cancels the request")
     func cancellation() async throws {
-        let parser = parser(delay: .seconds(30))
-        let task = Task { try await parser.parse("Call tom p2") }
-        try await Task.sleep(for: .milliseconds(20))
-        task.cancel()
+        let parse = Mutex<Task<QuickAddParseResult?, any Error>?>(nil)
+        let ends = Mutex<[RequestEnd]>([])
+        let now: @Sendable () -> Date = { Self.now }
+        let server = ServerQuickAddParser(calendar: Self.berlin, now: now) { _, _, _ in
+            parse.withLock { $0 }?.cancel()
+            try? await Task.sleep(for: .seconds(2))
+            ends.withLock { $0.append(Task.isCancelled ? .cancelled : .answered) }
+            try Task.checkCancellation()
+            return nil
+        }
+        let parser = LocalFirstQuickAddParser(local: Self.local, server: server) { .automatic }
+        // Started under the lock, so the request finds the task even if it gets there first.
+        let task = parse.withLock { parse in
+            let task = Task { try await parser.parse("Call tom p2") }
+            parse = task
+            return task
+        }
         await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(ends.withLock { $0 } == [.cancelled], "the server was asked, and the request is stopped")
     }
 }
