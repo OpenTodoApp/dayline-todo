@@ -136,12 +136,29 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
                 sentCopy = nil
                 return
             }
-            copy.sentCopy = nil
+            (copy.sentCopy, copy.foundCopy) = (nil, nil)
             sentCopy = [copy]
         }
     }
     /// ``sent``, in an array because a struct can't hold itself.
     private var sentCopy: [QuickAddDraft]?
+    /// The draft as the store had it, once the app alone has read its line otherwise since: recognition is off now, or
+    /// "tomorrow" is another day. `nil` as soon as the user changes anything. Only to recognise a task that was stored
+    /// from the draft (``QuickAddModel/settleStoredDraft()``), also when the app ends before that is known. Nothing of
+    /// it goes back into the draft or into a task.
+    var found: QuickAddDraft? {
+        get { foundCopy?.first }
+        set {
+            guard var copy = newValue else {
+                foundCopy = nil
+                return
+            }
+            (copy.sentCopy, copy.foundCopy) = (nil, nil)
+            foundCopy = [copy]
+        }
+    }
+    /// ``found``, as ``sentCopy``.
+    private var foundCopy: [QuickAddDraft]?
 
     public init(
         context: QuickAddContext,
@@ -181,7 +198,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
     /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong``, ``isProjectProven``,
-    /// ``heldProject`` and ``sent`` existed, too.
+    /// ``heldProject``, ``sent`` and ``found`` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -211,6 +228,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         keptAsText = try container.decodeIfPresent([QuickAddToken].self, forKey: .keptAsText) ?? []
         optionsFromWords = try container.decodeIfPresent(Set<QuickAddOption>.self, forKey: .optionsFromWords) ?? []
         sentCopy = try container.decodeIfPresent([QuickAddDraft].self, forKey: .sentCopy)
+        foundCopy = try container.decodeIfPresent([QuickAddDraft].self, forKey: .foundCopy)
     }
 
     /// A fresh, unedited draft for `context`, with the context's project and due date.

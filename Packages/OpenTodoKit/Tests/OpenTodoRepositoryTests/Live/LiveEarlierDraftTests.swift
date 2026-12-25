@@ -154,11 +154,13 @@ struct LiveEarlierDraftTests {
     }
 
     /// Quick Add with the draft of `store`, which may be stored as a task: the repository was not heard yet.
+    /// - Parameter recognises: Whether recognition is on in Settings. The form says it to the model as it appears
+    ///   (`recognitionPreferenceChanged()`), which is left to the test.
     private static func open(
         _ h: Harness, _ window: Window, _ store: any QuickAddDraftStore, readBy reader: Reader = .device,
-        knowsProjects: Bool = true
+        knowsProjects: Bool = true, recognises: Bool = true, now: Date = Fixtures.referenceDate
     ) -> QuickAddModel {
-        let (calendar, now) = (Fixtures.referenceCalendar, Fixtures.referenceDate)
+        let calendar = Fixtures.referenceCalendar
         let repository = window.lists.repository
         let projects =
             knowsProjects
@@ -169,6 +171,7 @@ struct LiveEarlierDraftTests {
                 local: LocalQuickAddParser(repository: repository, calendar: calendar, now: { now }),
                 server: ServerQuickAddParser(repository: h.repository, calendar: calendar, now: { now }),
                 mode: { reader == .server ? .automatic : .onDevice }),
+            recognitionEnabled: { recognises },
             // A line is read by `parseNow()` or a save.
             parseDelay: .seconds(3_600), serverInterval: .zero, calendar: calendar, now: { now })
         add.team = window.lists.team
@@ -474,6 +477,7 @@ struct LiveEarlierDraftTests {
     /// - Returns: The file as the end left it.
     private func endEarly(
         _ h: Harness, _ disk: Disk, hasWorkspaces: Bool = false, readBy reader: Reader = .device,
+        recognises: Bool = true, now: Date = Fixtures.referenceDate,
         after work: @MainActor (QuickAddModel) async throws -> Void
     ) async throws -> Disk {
         if hasWorkspaces { try await Self.addWorkspace(to: h) }
@@ -488,7 +492,9 @@ struct LiveEarlierDraftTests {
             written.yield()
         }
         await held.reads.arm()
-        let add = Self.open(h, window, FileQuickAddDraftStore(url: disk.url, files: files), readBy: reader)
+        let add = Self.open(
+            h, window, FileQuickAddDraftStore(url: disk.url, files: files), readBy: reader, recognises: recognises,
+            now: now)
         try await held.reads.reached()
         if !isWritten { for await _ in writes { break } }
         try await work(add)
@@ -701,6 +707,129 @@ struct LiveEarlierDraftTests {
         try Self.retype("#Attic", in: add)
         try await expectSaved(h, add, disk, into: Self.new)
         #expect(add.lastSaved?.task.id == draft.taskID)
+    }
+
+    // MARK: - Read otherwise without the user
+
+    /// Recognition was switched off since 1.0.0 stored the task. That leaves the draft as it is while no form shows it,
+    /// like the one of the Mac's panel. The form makes the words text as it appears, and the user did nothing to them.
+    @Test(
+        "A draft whose task is stored is dropped also after a session without recognition", arguments: [false, true],
+        [false, true])
+    func savedAndRecognitionOff(isOnAgain: Bool, isAddedAtOnce: Bool) async throws {
+        for (times, opensLate) in [(0, false), (1, false), (1, true), (2, true)] {
+            let note: Comment = "ended early \(times)x, opened after the sync: \(opensLate)"
+            let h = try await Lists.makeAccount(.sqlite)
+            var disk = try Disk(File.serverOnly.data)
+            let draft = try await Self.store(disk, in: h)
+            for _ in 0..<times {
+                disk = try await endEarly(h, disk, recognises: false) { $0.recognitionPreferenceChanged() }
+                let left = try #require(disk.draft, note)
+                #expect(left.projectID == nil && left.savedTitle == Self.title + " #Attic", note)
+                #expect((left.taskID, left.commandID) == (draft.taskID, draft.commandID), note)
+            }
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            if opensLate { try await Self.sync(.own, h, window) }
+
+            let add = Self.open(h, window, disk.store, recognises: isOnAgain)
+            add.recognitionPreferenceChanged()
+            if isAddedAtOnce { #expect(await add.save(), note) } else { await add.waitUntilReady() }
+            #expect(add.title.isEmpty && !add.isPresented && disk.draft == nil, note)
+            if !opensLate { try await Self.sync(.own, h, window) }
+            await h.repository.flush()
+            #expect(Self.sent(h) == [.string("new")], note)
+            #expect(try await h.store.projectSnapshot(Self.new).map(\.id) == [draft.taskID], note)
+        }
+    }
+
+    /// The other side of ``savedAndRecognitionOff(isOnAgain:isAddedAtOnce:)``: whatever the user does to the words that
+    /// are text now makes them a task of its own, also the same text typed again (`nil`) and the target it had anyway.
+    @Test(
+        "What the user changed without recognition stays, as a task of its own",
+        arguments: [nil] + Change.allCases.map(Optional.some))
+    func changedWithoutRecognition(_ change: Change?) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let first = try Disk(File.serverOnly.data)
+        let draft = try await Self.store(first, in: h)
+        let disk = try await endEarly(h, first, recognises: false) { add in
+            add.recognitionPreferenceChanged()
+            if let change { try await change.perform(in: add, h) } else { try Self.retype("#Attic", in: add) }
+        }
+        let left = try #require(disk.draft)
+        #expect(left.taskID == draft.taskID && left.savedTitle == left.title)
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+
+        let add = Self.open(h, window, disk.store, recognises: false)
+        add.recognitionPreferenceChanged()
+        await add.waitUntilReady()
+        #expect(add.isPresented && add.title == left.title && add.priority == left.priority)
+        #expect(add.draft.taskID != draft.taskID)
+        #expect(await add.save())
+        let added = try #require(add.lastSaved?.task)
+        #expect(added.title == left.title && added.priority == (change == .priority ? 1 : 4))
+        #expect(added.projectID == (change == .otherProject ? "garden" : nil) && disk.draft == nil)
+        try await Self.sync(.own, h, window)
+        await h.repository.flush()
+        let stored = try #require(try await h.task(draft.taskID))
+        #expect(stored.title == Self.title && stored.projectID == Self.new && stored.priority == 4)
+        #expect(Self.sent(h).count == 2 && Self.sent(h).filter { $0 == .string("new") }.count == 1)
+    }
+
+    /// Nothing was stored: what the draft was before says nothing about where the text goes.
+    @Test("A draft that was not saved is text without recognition, and waits with it", arguments: [false, true])
+    func notSavedAndRecognitionOff(isOnAgain: Bool) async throws {
+        let h = try await Lists.makeAccount(.sqlite)
+        let disk = try await endEarly(h, try Disk(File.serverOnly.data), recognises: false) {
+            $0.recognitionPreferenceChanged()
+        }
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        try await Self.sync(.own, h, window)
+        let add = Self.open(h, window, disk.store, recognises: isOnAgain)
+        add.recognitionPreferenceChanged()
+        await add.waitUntilReady()
+        try await forms.hears(add, h)
+        #expect(add.isPresented && add.title == Self.title + " #Attic")
+        guard isOnAgain else {
+            try await expectSaved(h, add, disk, into: nil, titled: Self.title + " #Attic")
+            return
+        }
+        try await expectWaiting(h, since: try await Written(h), add, disk)
+        try Self.retype("#Attic", in: add)
+        try await expectSaved(h, add, disk, into: Self.new)
+    }
+
+    /// The same without a setting: "tomorrow" is another day when the line is read again a day later.
+    /// - Parameter wasSent: Whether this version saved the draft, and noted what it sent.
+    @Test(
+        "A draft whose task is stored is dropped also when its words mean another date by now",
+        arguments: [false, true], [false, true])
+    func savedAndReadNextDay(wasSent: Bool, isAddedAtOnce: Bool) async throws {
+        let today = CalendarDay(Fixtures.referenceDate, in: Fixtures.referenceCalendar)
+        let nextDay = Fixtures.referenceDate.addingTimeInterval(24 * 60 * 60)
+        let due = Due.allDay(today.adding(days: 1))
+        var stored = QuickAddDraft(
+            context: .inbox, title: Self.title + " tomorrow", due: due,
+            tokens: [QuickAddToken(value: .due(due), range: 16..<24, text: "tomorrow")], optionsFromWords: [.due])
+        if wasSent { stored.sent = stored }
+        let h = try await Lists.makeAccount(.sqlite)
+        let first = try Disk(try Self.stored(stored))
+        let draft = try await Self.store(first, in: h)
+        let disk = try await endEarly(h, first, now: nextDay) { await $0.parseNow() }
+        let left = try #require(disk.draft)
+        #expect(left.due == .allDay(today.adding(days: 2)) && left.savedTitle == Self.title)
+        #expect((left.taskID, left.commandID) == (draft.taskID, draft.commandID))
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+
+        let add = Self.open(h, window, disk.store, now: nextDay)
+        if isAddedAtOnce { #expect(await add.save()) } else { await add.waitUntilReady() }
+        #expect(add.title.isEmpty && !add.isPresented && disk.draft == nil)
+        await h.repository.flush()
+        #expect(Self.sent(h) == [.null])
+        #expect(try await h.task(draft.taskID)?.due == due)
     }
 
     // MARK: - Several names, and marks in a name

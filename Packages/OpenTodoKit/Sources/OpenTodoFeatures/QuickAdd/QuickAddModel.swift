@@ -305,6 +305,9 @@ public final class QuickAddModel {
     /// What may be stored already under the draft's IDs: the draft came from the store, or a
     /// save of it was sent and did not succeed. `nil` for a draft that is new.
     @ObservationIgnored private var unsettled: Attempt?
+    /// The draft as the store had it, until the user changes something: what is different by then is only how the app
+    /// reads the line (``QuickAddDraft/found``). `nil` for a draft that didn't come from the store.
+    @ObservationIgnored private var untouched: QuickAddDraft?
     /// The running check of ``settleStoredDraft()``. Whoever cancels one takes its place or
     /// clears it, so a cancelled check never says anything about the draft that came after it.
     @ObservationIgnored private var settling: Task<Void, Never>? {
@@ -402,6 +405,7 @@ public final class QuickAddModel {
         var opened = stored ?? .new(for: .inbox, today: CalendarDay(now(), in: calendar))
         opened.holdUnprovenProject()
         draft = opened
+        if stored != nil { untouched = opened.found ?? opened }
         typing = QuickAddTyping(
             stored: draft.title, among: typedAmong, typedAt: draft.typedMark, fingerprint: draft.typedAmong)
         windows.join(self, storing: stored != nil)
@@ -865,6 +869,7 @@ public final class QuickAddModel {
         var stored = stored
         stored.holdUnprovenProject()
         draft = stored
+        untouched = stored.found ?? stored
         windows.stored(self)
         beginning = nil
         typing = QuickAddTyping(
@@ -1086,11 +1091,12 @@ public final class QuickAddModel {
     /// between storing the task and removing its draft, or its last save failed only on the
     /// way back. Such a draft is dropped. Text its task does not have stays, as a draft with
     /// IDs of its own: under the old ones the repository would take the task for stored and
-    /// drop the text.
+    /// drop the text. What only the app has read otherwise since is no such text (``QuickAddDraft/found``).
     ///
     /// ``save()`` asks again when this has no answer yet, and ``waitUntilReady()``, too.
     private func settleStoredDraft() {
         let opened = draft
+        let found = opened.found ?? opened
         let notes = attachedNotes
         let edits = handEdits
         // Asked again, it is still about what was sent first.
@@ -1099,10 +1105,10 @@ public final class QuickAddModel {
                 if let sent = opened.sent {
                     Attempt(draft: sent, notes: nil, wasSent: true)
                 } else {
-                    Attempt(draft: opened, notes: notes?.text, wasSent: false)
+                    Attempt(draft: found, notes: notes?.text, wasSent: false)
                 }
             // The words wait for the user to name the project again. A task saved from the draft is there.
-            if let project = opened.heldProject { unsettled?.hold(project) }
+            if let project = found.heldProject { unsettled?.hold(project) }
         }
         settling?.cancel()
         settling = Task { [weak self, repository] in
@@ -1251,12 +1257,13 @@ public final class QuickAddModel {
     /// Whether `attempt`, of which the repository knows `earlier`, stored `draft` with `notes`.
     /// What was sent counts, not the task as it is now: the task, its section or a label of it
     /// can have been changed or deleted since, also on another device, and the same draft would
-    /// bring that back. Only without knowing what was sent does the task have to say it.
+    /// bring that back. Only without knowing what was sent does the task have to say it. A draft that
+    /// the user left alone counts as the store had it, however the app reads its line now.
     private func isStored(
         _ draft: QuickAddDraft, notes: String?, by earlier: EarlierSave, of attempt: Attempt
     ) -> Bool {
         guard case let .stored(task) = earlier else { return false }
-        let draft = attempt.asStored(draft)
+        let draft = attempt.asStored(draft.found ?? draft)
         if attempt.wasSent, attempt.isRepeated(by: draft, notes: notes) { return true }
         return task.map { isStored(draft, notes: notes, as: $0) } ?? false
     }
@@ -1274,8 +1281,8 @@ public final class QuickAddModel {
 
     /// Makes the draft a task of its own, apart from the one stored under its old IDs.
     private func renewIDs() {
-        unsettled = nil
-        draft.sent = nil
+        (unsettled, untouched) = (nil, nil)
+        (draft.sent, draft.found) = (nil, nil)
         draft.taskID = .generate()
         draft.commandID = .generate()
         keepDraft()
@@ -1985,7 +1992,7 @@ public final class QuickAddModel {
             .compactMap { QuickAddToken(value: $0.value, range: $0.range, in: line) }
         guard !late.isEmpty else { return result }
         result.tokens.removeAll(where: isText)
-        edit { draft in
+        edit(byReading: true) { draft in
             for token in late
             where !draft.keptAsText.contains(where: { $0.option == token.option && $0.text == token.text }) {
                 draft.keptAsText.append(token)
@@ -2183,7 +2190,7 @@ public final class QuickAddModel {
         if let lost { found = writable + [lost] }
         keptProject = lost.flatMap { if case let .project(id) = $0.value { id } else { nil } }
         let (typing, restoreMark) = (typing, restoreMark)
-        edit { draft in
+        edit(byReading: true) { draft in
             let (project, mark) = (draft.projectID, draft.projectMark)
             let tokens = found.compactMap { QuickAddToken(value: $0.value, range: $0.range, in: line) }
                 .filter { token in
@@ -2355,7 +2362,7 @@ public final class QuickAddModel {
         }
         hints += draft.tokens.filter(isLost).map { QuickAddHint(text: $0.text, range: $0.range, reason: .noLabel) }
         serverTokens.removeAll(where: isLost)
-        edit { draft in
+        edit(byReading: true) { draft in
             draft.tokens.removeAll(where: isLost)
             draft.labelIDs.removeAll(where: lost.contains)
             if draft.labelIDs.isEmpty { draft.optionsFromWords.remove(.labels) }
@@ -2514,10 +2521,18 @@ public final class QuickAddModel {
 
     /// Changes the draft and stores it: an edited draft is kept, an unedited one
     /// removed.
-    private func edit(_ change: (inout QuickAddDraft) -> Void) {
+    /// - Parameter byReading: The app reads the line, and the user did nothing. Whatever the user does makes the
+    ///   draft another one than the store had, also typing a word again or choosing what was chosen.
+    private func edit(byReading: Bool = false, _ change: (inout QuickAddDraft) -> Void) {
         let (project, section, workspace) = (draft.projectID, draft.section?.id, draft.workspace?.id)
         let mark = draft.projectMark
         change(&draft)
+        if !byReading {
+            untouched = nil
+            if draft.found != nil { draft.found = nil }
+        } else if draft.found == nil, let untouched, !draft.isStored(as: untouched.task(createdAt: .distantPast)) {
+            draft.found = untouched
+        }
         bindDraft(in: workspaceScope)
         // Another target was chosen: what was wrong with the last one no longer applies.
         if failure?.needsAnotherTarget == true,
@@ -2558,7 +2573,7 @@ public final class QuickAddModel {
         readLine = nil
         readingWaits = false
         beginning = nil
-        unsettled = nil
+        (unsettled, untouched) = (nil, nil)
         settling?.cancel()
         settling = nil
         keptProject = nil
