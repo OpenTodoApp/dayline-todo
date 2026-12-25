@@ -195,6 +195,19 @@ Limits:
 - On 1.6.0 and 1.14.0 only a project of somebody else that got another owner after a restore was tried ([protocol](1.1-verification.md#open-forms-and-open-tasks-in-the-combined-version-24-december-2026)).
 - The running app was checked on iPhone and iPad simulators with a project menu open during a restore, in [Quick Add and above an open task](1.1-verification.md#project-menus-open-on-iphone-and-ipad-during-a-restore-25-december-2026) and in [Ramble](1.1-verification.md#rambles-project-menu-open-during-a-restore-25-december-2026). The running Mac app, signed builds, the system Keychain and devices have not been tested.
 
+## Add Task in Shortcuts with a fixed project
+
+A shortcut or an automation can have Add Task with a project that was picked long before a restore. It runs without a form, and an automation runs again and again. Shortcuts keeps the project's ID and the account it was picked in, nothing about when that was or whose project it was.
+
+- **It counts as picked before every restore.** If another owner has a project with that ID since a restore, it gets no task (`IntentTarget.create(_:)`). It doesn't matter whether the earlier project was the account's own or [somebody else's](#when-somebody-elses-project-has-another-owner), or which version the shortcut was made with.
+- **The write decides.** The check is the one for [open forms](#open-quick-add-and-ramble-forms), in the transaction that writes. So a sync after Add Task looked the project up counts too, and so does a project that is gone by then, also without a restore. In an encrypted account nobody is asked about it.
+- **What a refusal does.** Nothing is stored, waits or is sent, and the task doesn't go to the Inbox instead. Add Task says "Couldn't add the task. Open Dayline and try again.", and the shortcut stops there. The text isn't kept: it was only in the shortcut.
+- **What stays as it was.** A project under the same owner, one given to another member without a restore, every other project, Add Task without a project, and other accounts, also with the same project ID. The setting of the shortcut isn't changed.
+
+**The way out is the app.** Picking the next owner's project again in the shortcut doesn't help: it has the same ID, and Shortcuts can't tell Dayline that it was picked again. It stays refused on this device for as long as the account is signed in. In the app, the project can be chosen in Quick Add as before, and takes the task. A shortcut can use another project, or none.
+
+`LiveRestoreShortcutTests` covers this with the real repository and sync against a simulated server, `SiriRestoredProjectTests` that the app's Add Task asks for the check ([results](1.1-verification.md#add-task-in-shortcuts-after-a-restore-25-december-2026)).
+
 ## When the account owns the project
 
 The backup can be from before the account shared its own project. The restored server then holds it as a personal project, so `memberships` does not list it. It looks the same when the backup doesn't have the project at all.
@@ -327,6 +340,7 @@ The maintainer accepted this on 25 December 2026 for the internal TestFlight bui
 - A notification stays until the app has synced after the restore. If its account is locked, needs a new sign-in or can't be read, it stays until the account can be read again. The same goes for an account that isn't open while reminders are off or not allowed.
 - A notification that names no account, from a very old version, can't be assigned to one and stays.
 - A Watch that the iPhone can't reach shows its last snapshot until the next one arrives. A notification mirrored to the Watch goes when the system removes it there. Words dictated on the Watch stay in its own list until it drops them.
+- [Add Task in Shortcuts](#add-task-in-shortcuts-with-a-fixed-project) with a fixed project knows only what this device recorded of a restore. If an earlier version processed it, nothing tells the next owner's project from the earlier one, and the next owner's takes the task. It doesn't know of a restore before the next sync either. A task added until then is stored, and the sync doesn't send it to the next owner: it is lost with somebody else's project, or kept aside with the account's own.
 - A withdrawn undo step is not offered again when its project comes back, although the repository would undo it. Neither is a change whose Retry was dropped.
 - The Retry of several changes goes as a whole when one of them is about something kept aside. It also goes for a change to a project of somebody else that has the ID of one kept aside.
 - A refused change from the Watch, a widget or a notification is not kept. It has to be made again: on the task that is shown now, or on the account's own once its project is back.
