@@ -761,13 +761,11 @@ struct QuickAddView: View {
         // Voice Control: the name as shown ("Inbox"), then the menu's title (issue #413).
         .accessibilityInputLabels([Text(verbatim: targetName), Text("Add to", tableName: "QuickAdd")])
         .accessibilityIdentifier("quick-add-target")
-        #if os(macOS)
         // SwiftUI updates this menu while it is open, like the one above an open task
         // (`TaskDetailBreadcrumbMenu`). After a server restore a project in it would be the next owner's, and
-        // look the same (issue #81). With other projects it is another menu, so an open one keeps the
-        // projects it was opened with.
+        // look the same (issue #81). With other projects it is another menu, so an open one never offers
+        // them: on the Mac it keeps the projects it was opened with, and on iPhone and iPad it closes.
         .id(model.projectOptions.map(\.shown))
-        #endif
     }
 
     /// The chosen project's name, or "Inbox". An encrypted name is its placeholder (issue #32).
