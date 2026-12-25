@@ -71,6 +71,59 @@ struct QuickAddConfirmedProjectTests {
         #expect(earlier.typedAmong == nil && earlier.title == draft.title)
     }
 
+    /// `draft` without the fields named `keys`, as a version stored it that didn't have them.
+    private static func stored(_ draft: QuickAddDraft, without keys: String...) throws -> QuickAddDraft {
+        var fields = try #require(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any])
+        for key in keys { fields[key] = nil }
+        return try JSONDecoder().decode(QuickAddDraft.self, from: JSONSerialization.data(withJSONObject: fields))
+    }
+
+    /// ``LiveEarlierDraftTests`` has the files of 1.0.0.
+    @Test("Only a project from the words of a draft that says nothing of the projects there were is held back")
+    func unproven() throws {
+        func words(_ text: String, _ start: Int, _ project: ProjectID) -> QuickAddToken {
+            QuickAddToken(value: .project(project), range: start..<start + text.count, text: text)
+        }
+        let line = "Call #Reno #Attic p1"
+        let priority = QuickAddToken(value: .priority(1), range: 18..<20, text: "p1")
+        let read = QuickAddDraft(
+            context: .inbox, title: line, projectID: "attic", priority: 1,
+            tokens: [words("#Reno", 5, "reno"), words("#Attic", 11, "attic"), priority],
+            optionsFromWords: [.project, .priority])
+
+        var earlier = try Self.stored(read, without: "isProjectProven")
+        #expect(earlier.projectID == "attic" && !earlier.isProjectProven)
+        #expect(earlier.holdUnprovenProject() == "attic")
+        let untold = QuickAddModel.untoldProject
+        #expect(earlier.projectID == untold)
+        #expect(earlier.tokens == [words("#Reno", 5, untold), words("#Attic", 11, untold), priority])
+        #expect(earlier.title == line && earlier.priority == 1)
+        #expect((earlier.taskID, earlier.commandID) == (read.taskID, read.commandID))
+        // Stored like that, it is one of this version.
+        var again = try Self.stored(earlier)
+        #expect(again == earlier && again.holdUnprovenProject() == nil && again == earlier)
+
+        // Read by this version, or by the first ones that went by the hash.
+        var hashed = read
+        hashed.typedAmong = 7
+        for draft in [try Self.stored(read), try Self.stored(hashed, without: "isProjectProven")] {
+            var opened = draft
+            #expect(opened.isProjectProven && opened.holdUnprovenProject() == nil && opened == draft)
+        }
+        // Chosen by hand; the one the form was opened in; none.
+        var (chosen, context, none) = (read, read, read)
+        chosen.keepWordsAsText(for: .project)
+        context.initialProjectID = "attic"
+        none.keepWordsAsText(for: .project)
+        none.projectID = nil
+        for draft in [chosen, context, none] {
+            var opened = try Self.stored(draft, without: "isProjectProven")
+            #expect(opened.holdUnprovenProject() == nil && opened.projectID == draft.projectID)
+            #expect(opened.tokens == draft.tokens)
+        }
+    }
+
     // MARK: - Several workspaces
 
     /// The device's reading, and then the server's: it knows `names` as well, of every workspace.
@@ -210,6 +263,31 @@ struct QuickAddConfirmedProjectTests {
         #expect(add.failure == nil && add.draftWorkspace == personal)
         #expect(await add.save())
         #expect(await window.tasks.map(\.projectID) == ["attic"])
+    }
+
+    @Test("A draft of an earlier version waits in the workspace that is shown, not in the one of its project")
+    func earlierVersion() async throws {
+        let window = Window(showing: "ws-personal")
+        let words = QuickAddToken(value: .project("plans"), range: 9..<15, text: "#Plans")
+        let draft = try Self.stored(
+            QuickAddDraft(
+                context: .inbox, title: "Call Sam #Plans", projectID: "plans", tokens: [words],
+                optionsFromWords: [.project]),
+            without: "isProjectProven")
+        let add = try await window.quickAdd(draft: draft)
+        try #require(await eventually { add.draft.workspace != nil })
+        #expect(add.draftWorkspace == personal)
+        await expectWaiting(window, add)
+        await add.parseNow()
+        await expectWaiting(window, add)
+
+        try await window.show("ws-work", listing: "plans")
+        #expect(await add.save() == false)
+        #expect(add.failure == .otherWorkspace && add.title == "Call Sam #Plans")
+        add.shownProject = try #require(add.projectOptions.first { $0.id == "plans" }).shown
+        #expect(add.failure == nil && add.draftWorkspace == work)
+        #expect(await add.save())
+        #expect(await window.tasks.map(\.projectID) == ["plans"])
     }
 
     @Test("A project of the draft's workspace that is typed while another one is shown takes the text there")

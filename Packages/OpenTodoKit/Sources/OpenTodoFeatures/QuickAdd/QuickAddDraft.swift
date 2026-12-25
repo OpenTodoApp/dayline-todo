@@ -102,6 +102,10 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// opened can have come since. `nil` without any `#word`, when it is not known, and in drafts stored before
     /// this existed.
     var typedAmong: UInt64?
+    /// Whether every project that words gave the draft was one this device had when they were typed (issue #81).
+    /// `false` only in a draft from the store that doesn't say so: earlier versions also took one that only the
+    /// server knew, and noted nothing of it. Opening the draft settles it (``holdUnprovenProject()``).
+    private(set) var isProjectProven = true
     public var taskID: TaskID
     public var commandID: CommandID
     /// Recognised words in ``title``, highlighted and left out of the saved title.
@@ -168,7 +172,8 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     }
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
-    /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong`` and ``sent`` existed, too.
+    /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong``, ``isProjectProven`` and ``sent``
+    /// existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -188,6 +193,9 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         initialProjectMark = try container.decodeIfPresent(RestoreMark.self, forKey: .initialProjectMark)
         typedMark = try container.decodeIfPresent(RestoreMark.self, forKey: .typedMark)
         typedAmong = try container.decodeIfPresent(UInt64.self, forKey: .typedAmong)
+        // The first versions with the hash didn't say it, but went by it.
+        isProjectProven =
+            try container.decodeIfPresent(Bool.self, forKey: .isProjectProven) ?? (typedAmong != nil)
         taskID = try container.decode(TaskID.self, forKey: .taskID)
         commandID = try container.decode(CommandID.self, forKey: .commandID)
         tokens = try container.decodeIfPresent([QuickAddToken].self, forKey: .tokens) ?? []
@@ -247,6 +255,23 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         keptAsText += tokens(for: option)
         tokens.removeAll { $0.option == option }
         optionsFromWords.remove(option)
+    }
+
+    /// For a draft from the store, before it is shown: a project that its words gave it, and that this device may not
+    /// have had then, has to be named again by the user. Until then the words stand for
+    /// ``QuickAddModel/untoldProject``, as when they are read now. A project chosen by hand stays, and so does the
+    /// one the form was opened in, which was here.
+    /// - Returns: The project it had; `nil` when the draft stays as it is.
+    mutating func holdUnprovenProject() -> ProjectID? {
+        defer { isProjectProven = true }
+        guard !isProjectProven, optionsFromWords.contains(.project), let project = projectID,
+            project != initialProjectID, project != QuickAddModel.untoldProject
+        else { return nil }
+        projectID = QuickAddModel.untoldProject
+        for index in tokens.indices where tokens[index].option == .project {
+            tokens[index].value = .project(QuickAddModel.untoldProject)
+        }
+        return project
     }
 
     /// Takes the draft to another workspace, which the user chose. Labels belong to one

@@ -399,14 +399,16 @@ public final class QuickAddModel {
         self.windows = windows
         // Another window's draft stays that window's (audit E-8).
         let stored = store.load().flatMap { windows.isHeld($0) ? nil : $0 }
-        draft = stored ?? .new(for: .inbox, today: CalendarDay(now(), in: calendar))
+        var opened = stored ?? .new(for: .inbox, today: CalendarDay(now(), in: calendar))
+        let unproven = opened.holdUnprovenProject()
+        draft = opened
         typing = QuickAddTyping(
             stored: draft.title, among: typedAmong, typedAt: draft.typedMark, fingerprint: draft.typedAmong)
         windows.join(self, storing: stored != nil)
         bindDraft(in: nil)
         followWorkspaces()
         followRestores()
-        if stored != nil { settleStoredDraft() }
+        if stored != nil { settleStoredDraft(of: unproven) }
     }
 
     deinit {
@@ -860,13 +862,15 @@ public final class QuickAddModel {
 
     /// Opens with `stored`, a draft of the store that no window holds.
     private func take(_ stored: QuickAddDraft) {
+        var stored = stored
+        let unproven = stored.holdUnprovenProject()
         draft = stored
         windows.stored(self)
         beginning = nil
         typing = QuickAddTyping(
             stored: stored.title, among: typedAmong, typedAt: stored.typedMark, fingerprint: stored.typedAmong)
         bindStoredDraft(in: workspaceScope)
-        settleStoredDraft()
+        settleStoredDraft(of: unproven)
     }
 
     private func followWorkspaces() {
@@ -1085,7 +1089,9 @@ public final class QuickAddModel {
     /// drop the text.
     ///
     /// ``save()`` asks again when this has no answer yet, and ``waitUntilReady()``, too.
-    private func settleStoredDraft() {
+    /// - Parameter unproven: The project the draft had in the store, when it waits to be named again
+    ///   (``QuickAddDraft/holdUnprovenProject()``): a task saved from it is there.
+    private func settleStoredDraft(of unproven: ProjectID? = nil) {
         let opened = draft
         let notes = attachedNotes
         let edits = handEdits
@@ -1097,6 +1103,7 @@ public final class QuickAddModel {
                 } else {
                     Attempt(draft: opened, notes: notes?.text, wasSent: false)
                 }
+            if let unproven { unsettled?.hold(unproven) }
         }
         settling?.cancel()
         settling = Task { [weak self, repository] in
@@ -1131,10 +1138,26 @@ public final class QuickAddModel {
         /// Whether a save sent `draft` just so. Otherwise it is only what the store held, which
         /// can have been edited after the save.
         var wasSent: Bool
+        /// The project of a stored draft that waits for the user to name it again.
+        var held: ProjectID?
+
+        mutating func hold(_ project: ProjectID) {
+            held = project
+            draft = asStored(draft)
+        }
+
+        /// `other` with the project it had in the store, unless the line was changed since.
+        func asStored(_ other: QuickAddDraft) -> QuickAddDraft {
+            guard let held, other.projectID == untoldProject, other.title == draft.title else { return other }
+            var other = other
+            other.projectID = held
+            return other
+        }
 
         /// Whether `other` is the same task in the same place. Only that may be sent under the
         /// same IDs again.
         func isRepeated(by other: QuickAddDraft, notes: String?) -> Bool {
+            let other = asStored(other)
             if let own = draft.workspace, let workspace = other.workspace, own.id != workspace.id { return false }
             return notes == self.notes && other.isStored(as: draft.task(createdAt: .distantPast, notes: notes))
         }
@@ -1234,6 +1257,7 @@ public final class QuickAddModel {
         _ draft: QuickAddDraft, notes: String?, by earlier: EarlierSave, of attempt: Attempt
     ) -> Bool {
         guard case let .stored(task) = earlier else { return false }
+        let draft = attempt.asStored(draft)
         if attempt.wasSent, attempt.isRepeated(by: draft, notes: notes) { return true }
         return task.map { isStored(draft, notes: notes, as: $0) } ?? false
     }
@@ -1636,7 +1660,7 @@ public final class QuickAddModel {
     /// since they were typed, or could have been, or they name a project that this device didn't have then. No
     /// project has this ID, so the draft can't be saved until the user chooses or types again, or the next
     /// readings tell that the words mean a project this device had.
-    static let untoldProject = ProjectID("dayline.untold-since-restore")
+    nonisolated static let untoldProject = ProjectID("dayline.untold-since-restore")
 
     /// The project that the words named when they were typed, or read last, when `reading` takes them for
     /// another one only because the first is gone or a server was restored since (issue #81). They go on to
