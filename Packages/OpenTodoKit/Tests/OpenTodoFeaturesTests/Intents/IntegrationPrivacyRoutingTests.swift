@@ -36,6 +36,12 @@ struct IntegrationPrivacyRoutingTests {
         #expect(policy.allowsWrites(for: ownerA))
         #expect(!policy.allowsWrites(for: ownerB))
         #expect(policy.showsLists(for: .demo), "Invented data is never withheld")
+        for owner in [ownerA, ownerB, .demo, .fixtures] {
+            #expect(policy.isReported(owner) == (owner == ownerA), "Complete Task is refused for this one only")
+            for other in [IntegrationPrivacy.legacy, .unknown, .locked("account-a"), .unlocked("account-a")] {
+                #expect(!other.isReported(owner))
+            }
+        }
     }
 
     @Test("An unlocked account accepts shortcuts but names nothing without an export grant")

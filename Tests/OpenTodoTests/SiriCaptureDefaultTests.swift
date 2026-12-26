@@ -36,6 +36,8 @@ struct SiriCaptureDefaultTests {
         var screenLocked = false
         var inFront = true
         var sessionUnlocked = true
+        /// The account that its server has reported as encrypted by now.
+        var reported: RouteOwner?
     }
 
     private let a: Account
@@ -54,6 +56,7 @@ struct SiriCaptureDefaultTests {
         bridge.isDeviceLocked = { state.deviceLocked }
         bridge.isScreenLocked = { state.screenLocked }
         bridge.isInFront = { state.inFront }
+        bridge.isReportedAccount = { $0 == state.reported }
         let stored = accounts.map(\.stored)
         favorites.reconcile(accounts: stored)
         favorites.rename(a.stored, to: "Private")
@@ -414,6 +417,33 @@ struct SiriCaptureDefaultTests {
         state.options = offer([], partial: true)
         await #expect(throws: AddTaskIntentError.notSaved) { try await add { _ in nil } }
         await expectNothingWritten()
+    }
+
+    @Test("An account reported as encrypted while the question is open or the task is stored is not named after that")
+    func reportedMeanwhile() async throws {
+        let many = (0..<9).map { IntentInbox(id: WorkspaceRef(WorkspaceID("m\($0)"), owner: b.owner), workspace: nil) }
+        state.options = offer(many)
+        var pages = 0
+        await #expect(throws: AddTaskIntentError.notSaved) {
+            try await add { [state, b] _ in
+                pages += 1
+                state.reported = b.owner
+                return .more
+            }
+        }
+        #expect(pages == 1)
+        await expectNothingWritten()
+
+        state.reported = nil
+        state.preference = .inbox(b.first.id)
+        state.options = offer(a.inboxes + b.inboxes)
+        let added = try await add()
+        #expect(said(added) == "Added “Buy milk” to the Inbox in the “Work” account.")
+        state.reported = b.owner
+        #expect(said(added) == "Task added.")
+        #expect(await created(in: b) == ["w1"], "It stays stored")
+        state.preference = .inbox(a.first.id)
+        #expect(said(try await add()) == "Added “Buy milk” to the Inbox in the “Private” account.")
     }
 
     // MARK: A protected account is open

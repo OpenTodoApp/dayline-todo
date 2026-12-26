@@ -19,6 +19,13 @@ extension AccountSession {
         return (enrolledAccounts.first { $0.id == account.id } ?? account).encryptionReported == true
     }
 
+    /// Whether `owner`'s account was reported as encrypted and no new sign-in has settled it yet, also
+    /// while another account is open. For an answer that comes after a switch, when the policy already
+    /// speaks for the next account.
+    public func isReportedEncrypted(_ owner: RouteOwner) -> Bool {
+        enrolledAccounts.contains { .account($0.id) == owner && $0.encryptionReported == true }
+    }
+
     /// The policy for the integrations that keep or send a copy outside the app's process. Ask again
     /// with ``onRepositoryChange`` and ``onConnectedAccountsChange``.
     ///

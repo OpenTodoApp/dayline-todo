@@ -52,7 +52,7 @@ An account that was signed in to without encryption can get it later, in the web
 | Surface | Between the report and the new sign-in |
 | --- | --- |
 | Spotlight | The index is emptied, also of a title that is just being written. At a launch this doesn't wait for the database. |
-| Siri and Shortcuts | Pickers and saved shortcuts get no task, project, workspace or account name. **Add Task** works as before and answers "Task added." A Default for New Tasks in this account still counts. While another account is open, this one gets no new task. **Complete Task** is refused, because its question would show titles. |
+| Siri and Shortcuts | Pickers and saved shortcuts get no task, project, workspace or account name. **Add Task** works as before and answers "Task added." A Default for New Tasks in this account still counts. While another account is open, this one gets no new task. **Complete Task** is refused, because its question would show titles. The refusal says only that Dayline can't open the tasks right now. **Reopen** and Undo of an earlier completion still work and name nothing. |
 | Apple Watch | Gets the withheld state instead of Today. It keeps the changes made there, and the iPhone takes them in once after the new sign-in. |
 | Notifications | Pending and delivered ones that name something are removed. Reminders and snoozes of the open account stay due, without titles. Location reminders are off. While another account is open, the [rules for accounts that are not open](reminder-actions-1.1.md) apply, and an account that can still be used counts as locked. |
 | Quick actions on the app icon | No count. |
@@ -61,6 +61,8 @@ An account that was signed in to without encryption can get it later, in the web
 A sign-in that is told `false` brings everything back. One that confirms the encryption goes on with the rules for encrypted accounts. When the sign-in isn't told, it stays as it is until the server's first explicit answer. A restart without a network or another account in between changes nothing. The other account keeps all of its own.
 
 **A rule of its own.** `AccountSession.integrationPrivacy` and `notificationPrivacy` say `reported` then. `contentExposure` stays `.allowed`: it also decides that drafts are kept in memory only, whether the outbox may be opened for another account and how the database is opened. `AppIntegrationPrivacy` hands the rules to every integration before the app goes on with a change of the accounts. Dayline's own windows and the shared folder use the policy without the report (`IntegrationPrivacy.ignoringReport`).
+
+**While an intent is running.** The report can come at any time, so Complete Task asks once more after it has read the task, right before the first write (`QuickAddIntentBridge.allowsCompletion(in:)`). If the report is there by then, nothing is written, and the answer is the same for an open, a completed and a missing task. A completion that was already being written is finished, and its answer has no title. Add Task's answer checks the report when it is given, also after a switch to another account, and a question with several pages does not go on to one that names the account. Other writes keep their rule: `allowsWrites` stays `true` for a reported account, because what is added waits with its other unsent changes.
 
 What this does not reach:
 
@@ -75,7 +77,7 @@ What this does not reach:
 | `IntegrationPrivacyTests`, `IntegrationPrivacyRoutingTests`, `NotificationPrivacyTests`, `IntentAccountNameTests` | What each rule allows, and for which account |
 | `ReportedEncryptionIntegrationsTests` | The session with real database files: the report, a restart without a network, A to B and back, each answer to the new sign-in, a sign-out, Add Task's Inbox, reminders and snoozes, the Watch's changes. Drafts, outbox and queued saves stay |
 | `AppIntegrationPrivacyTests` (app) | The app's own wiring with stand-ins for every system service: who is told and in which order, late writes to Spotlight, a picker that is still reading |
-| `SiriPrivacyTests`, `SiriEncryptedSessionTests`, `MacContentExportPrivacyTests` (app) | Siri's answers and refusals, Quick Entry and the Mac's exports |
+| `SiriPrivacyTests`, `SiriEncryptedSessionTests`, `SiriCaptureDefaultTests`, `MacContentExportPrivacyTests` (app) | Siri's answers and refusals, also when the report comes while Complete Task reads or before Add Task answers, Quick Entry and the Mac's exports |
 
 The calls in `AppAccounts.connect()` and `AppReminders` have no test here, because both use the real notification center.
 

@@ -266,6 +266,11 @@ struct AddTaskIntent: AppIntent {
             of: destinations, avoiding: otherChoices, label: { Self.label(of: $0, through: bridge) })
         {
             guard bridge.mayAskForInbox else { throw nobodyToAsk }
+            // Reported as encrypted while the page before was on screen: no other page names it.
+            let namesReported = page.rows.contains { row in
+                if case let .inbox(inbox) = row.destination { bridge.isReported(inbox.id.owner) } else { false }
+            }
+            guard !namesReported else { throw AddTaskIntentError.notSaved }
             switch try await ask(page) {
             case let .destination(destination)?: return destination
             case .more?: continue
@@ -349,7 +354,8 @@ struct AddTaskIntent: AppIntent {
     /// What Add Task says about `added`. Once another account is open, neither a project nor
     /// "the Inbox" is named: it would be taken for that account's. While several accounts are
     /// signed in, the one it went to is named wherever its project may be (issue #60). An
-    /// encrypted account's answer names nothing, not even the title (issue #81). An account that
+    /// encrypted account's answer names nothing, not even the title (issue #81), nor does the one of an
+    /// account that was reported as encrypted by the time it is given. An account that
     /// was not open is named with its Inbox, or the answer leaves out where the task is. A task that
     /// waits (``Added/isWaiting``) is never called added, and its answer names nothing.
     @MainActor
@@ -358,7 +364,9 @@ struct AddTaskIntent: AppIntent {
             return LocalizedStringResource(
                 "The task is waiting on this device until Dayline can check the Inbox.", table: "QuickAdd")
         }
-        if added.withholdsContent { return LocalizedStringResource("Task added.", table: "QuickAdd") }
+        if added.withholdsContent || bridge.isReported(added.target.owner) {
+            return LocalizedStringResource("Task added.", table: "QuickAdd")
+        }
         let (title, due) = (added.draft.trimmedTitle, added.draft.due)
         if added.isInClosedAccount {
             let account = bridge.closedAccountName(of: added.target.owner)

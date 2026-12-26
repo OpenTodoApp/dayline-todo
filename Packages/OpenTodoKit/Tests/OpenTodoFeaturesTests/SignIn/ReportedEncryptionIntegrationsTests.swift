@@ -179,12 +179,16 @@ struct ReportedEncryptionIntegrationsTests {
 
         let session = setup.launch()
         #expect(Rules.of(session) == .reported(a), "Before any answer")
+        #expect(session.isReportedEncrypted(.account(a)))
         var followed: [Rules] = []
         session.onRepositoryChange = { [weak session] repository in
             if repository != nil, let session { followed.append(.of(session)) }
         }
         let b = try await addB(to: session)
         #expect(Rules.of(session) == .ordinary)
+        #expect(session.isReportedEncrypted(.account(a)), "For an answer that comes after the switch")
+        #expect(!session.isReportedEncrypted(.account(b)))
+        #expect(!session.isReportedEncrypted(.demo))
         #expect(session.notificationPrivacy.access(for: b) == .full)
         #expect(session.connectedReminderAccounts == [b], "A's notifications go: its token was rejected")
         #expect(await session.connectedReminderSources().isEmpty)
@@ -222,6 +226,7 @@ struct ReportedEncryptionIntegrationsTests {
         }
         flow.finish()
         #expect(told.last == .ordinary, "The repository stays, so nothing else tells the app")
+        #expect(!session.isReportedEncrypted(.account(a)))
         #expect(Rules.of(session) == .ordinary)
         #expect(Servers.same(session.repository, live))
         try #require(await eventually { !setup.network.requests(to: "/api/v1/sync").isEmpty })

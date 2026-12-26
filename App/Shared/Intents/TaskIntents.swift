@@ -130,7 +130,8 @@ struct TaskEntityQuery: EntityStringQuery {
 /// Only an action in the Shortcuts app (issue #400): never an App Shortcut, never donated.
 ///
 /// In an encrypted account (issue #81) the task is chosen on screen in every run, and the
-/// result, its Reopen button and Undo name nothing.
+/// result, its Reopen button and Undo name nothing. An account that was only reported as encrypted
+/// is refused until the new sign-in, also when the report comes while this runs, right up to the write.
 struct CompleteTaskIntent: UndoableIntent {
     static let title = LocalizedStringResource("Complete Task", table: "Intents")
     static let description = IntentDescription(
@@ -290,9 +291,13 @@ struct CompleteTaskIntent: UndoableIntent {
         // Issue #81: nothing is written while the account is locked or its state unknown.
         // Asked again once the task was read: the account can change or lock meanwhile.
         try await bridge.requireVerifiedWrites(in: target)
+        guard !bridge.isReported(target.owner) else { throw TaskIntentError.accountUnavailable }
         let outcome = await CompleteTaskAction.complete(
             shown, in: target.repository, refusesShared: bridge.withholdsContent(of: target),
-            mayWrite: { bridge.allowsWrites(in: target) })
+            mayWrite: { bridge.allowsCompletion(in: target) })
+        // Reported as encrypted while it read, and nothing was written: the answer then does not
+        // say how the task stands either.
+        if bridge.isReported(target.owner), CompletionReceipt(outcome) == nil { return (target, .refused) }
         return (target, outcome)
     }
 }
