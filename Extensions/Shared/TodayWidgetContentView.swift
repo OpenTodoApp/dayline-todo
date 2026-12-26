@@ -49,7 +49,9 @@ struct TodayWidgetStyle: Hashable, Sendable {
     }
     func circleFont(compact: Bool) -> Font {
         switch textSize {
-        case .standard: compact ? .body : .title3
+        // The circle makes a row as high as it is. Closer rows get the small widget's, or a medium
+        // one would show no task more than with the standard spacing.
+        case .standard: compact || rowSpacing == .compact ? .body : .title3
         case .small: compact ? .footnote : .subheadline
         }
     }
@@ -59,7 +61,9 @@ struct TodayWidgetStyle: Hashable, Sendable {
     /// and into the widget's margin on the other, and no further up and down than half the
     /// space to the next row's. The layout does not change.
     var circleInsets: EdgeInsets {
-        EdgeInsets(top: spacing / 2, leading: 12, bottom: spacing / 2, trailing: 8)
+        // As wide around the smaller circle of closer rows (``circleFont(compact:)``).
+        let leading: CGFloat = textSize == .standard && rowSpacing == .compact ? 15 : 12
+        return EdgeInsets(top: spacing / 2, leading: leading, bottom: spacing / 2, trailing: 8)
     }
     /// The same for a smaller Add button, which keeps the area of the standard one.
     var addInsets: EdgeInsets {
@@ -122,10 +126,10 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
                     empty(showsSymbol: true)
                     empty(showsSymbol: false)
                     VStack(alignment: .leading, spacing: 6) {
-                        header
+                        header(isAlone: true)
                         age
                     }
-                    header
+                    header(isAlone: true)
                 }
             case .ready:
                 // The first list that fits the height: the most rows first, then one row
@@ -135,7 +139,7 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
                     ForEach(rowCounts, id: \.self) { count in
                         list(rows: count)
                     }
-                    header
+                    header(isAlone: true)
                 }
             }
         }
@@ -147,8 +151,9 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
         Array((0...min(size.mostRows(in: style), content.rows.count)).reversed())
     }
 
-    private var header: some View {
-        TodayWidgetHeader(content: content, showsAdd: size != .small, style: style, bundle: bundle)
+    /// - Parameter isAlone: No task is below it.
+    private func header(isAlone: Bool = false) -> some View {
+        TodayWidgetHeader(content: content, showsAdd: size != .small, isAlone: isAlone, style: style, bundle: bundle)
     }
 
     private var age: some View {
@@ -159,7 +164,7 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
     private func list(rows count: Int) -> some View {
         let more = content.rows.count - count + max(0, content.openCount - openRows)
         return VStack(alignment: .leading, spacing: style.spacing) {
-            header.padding(.bottom, style.headerGap)
+            header(isAlone: count == 0).padding(.bottom, style.headerGap)
             age
             ForEach(content.rows.prefix(count)) { row in
                 TodayWidgetRow(
@@ -178,7 +183,7 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
     /// Nothing left for today or in the list, or a list too old to know (then not "nothing planned").
     private func empty(showsSymbol: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            header
+            header()
             age
             if content.freshness != .outdated {
                 TodayWidgetEmpty(source: content.source, showsSymbol: showsSymbol, bundle: bundle)
@@ -193,13 +198,13 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
         let words = TodayWidgetWords(text).font(.subheadline).foregroundStyle(.secondaryText)
         return ViewThatFits(in: .vertical) {
             VStack(alignment: .leading, spacing: 6) {
-                header
+                header()
                 Spacer(minLength: 0)
                 words.fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
             if keepsHeader {
-                header
+                header()
             } else {
                 words.fixedSize(horizontal: false, vertical: true)
                 words
@@ -345,10 +350,14 @@ struct TodayWidgetAge: View {
 /// "Today" in every form.
 ///
 /// A list's name can be of any length (issue #128): one that does not fit on the line ends with "…",
-/// and the count always stays. VoiceOver reads it whole.
+/// and the count always stays. Without a task below it, the count goes below the name, which then has
+/// the whole line. A count wider than the widget (five digits in a small one at the largest text
+/// sizes) is set in narrower digits of the same size. VoiceOver reads the name whole.
 private struct TodayWidgetHeader: View {
     let content: WidgetTodayContent
     let showsAdd: Bool
+    /// No task is below it, so it may take a second line.
+    let isAlone: Bool
     let style: TodayWidgetStyle
     let bundle: Bundle
 
@@ -365,12 +374,23 @@ private struct TodayWidgetHeader: View {
                         HStack(alignment: .firstTextBaseline) { heading(symbol: true) }
                         VStack(alignment: .leading, spacing: 0) { heading(symbol: true) }
                     }
+                } else if isAlone {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline) {
+                            listName.fixedSize()
+                            count
+                        }
+                        ForEach([Font.Width.standard, .condensed, .compressed], id: \.self) { width in
+                            VStack(alignment: .leading, spacing: 0) {
+                                // Any name fits, cut short: only the count decides.
+                                listName.frame(idealWidth: 0, alignment: .leading)
+                                count.fontWidth(width)
+                            }
+                        }
+                    }
                 } else {
                     HStack(alignment: .firstTextBaseline) {
-                        name
-                            .lineLimit(1)
-                            // Hidden where the system hides private content, like the titles.
-                            .privacySensitive()
+                        listName
                         count
                     }
                 }
@@ -416,6 +436,11 @@ private struct TodayWidgetHeader: View {
             .font(style.headerFont)
             .foregroundStyle(.tint)
             .widgetAccentable()
+    }
+
+    /// A list's name on one line. Hidden where the system hides private content, like the titles.
+    private var listName: some View {
+        name.lineLimit(1).privacySensitive()
     }
 
     @ViewBuilder private var count: some View {

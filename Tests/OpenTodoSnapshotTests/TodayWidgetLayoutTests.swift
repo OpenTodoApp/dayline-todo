@@ -224,7 +224,7 @@ struct TodayWidgetScenario {
                     TodayWidgetScenario(
                         name: "\(name) \(state)", content: WidgetTodayContent(status: status, source: source)))
             }
-            for (listed, open) in [(0, 0), (12, 12), (12, 11_112)] {
+            for (listed, open) in [(0, 0), (12, 12), (12, 11_112), (12, 88_888)] {
                 for freshness in [TodaySnapshot.Freshness.current, .earlierDay] {
                     scenarios.append(
                         TodayWidgetScenario(
