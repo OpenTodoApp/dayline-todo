@@ -27,6 +27,11 @@ The choice stays on the device. While Today is empty, loading or unavailable, bo
 - **Free time** starts at the next five-minute mark after now and lasts at least 15 minutes. All tasks
   and timed events count as busy, including the ones a filter leaves out. An event that lasts the whole
   day by its times fills it; an all-day event does not.
+- The page opens with the full hour before the current one at the top, so that what is going on is in view.
+  In the evening the day ends before that hour is at the top, and the page opens at its end. When an
+  iPhone or iPad is turned, its window resized, or the header above the hours grows, a page that is
+  still at its end goes to the hour again. The user's own place in the day, the passing time, a sync
+  and the keyboard don't move it.
 
 ## Changing a task
 
@@ -126,4 +131,5 @@ other, so a task moves twice.
   OpenTodoSync
 - Tests: `OpenTodoFeaturesTests/DayTimeline`, `EstimateCommandTests`, `EstimateWireTests`,
   `EstimateStoreTests`, `EstimateSyncTests` and `LiveEstimateTests`. `DayTimelineMenuTests` in
-  OpenTodoTests keeps an open menu as it is while the minutes pass.
+  OpenTodoTests keeps an open menu as it is while the minutes pass. `DayTimelineNoticeTests` and
+  `DayTimelineTurnTests` check where the page opens and what it shows after a turn or Dismiss.

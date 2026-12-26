@@ -126,7 +126,7 @@ struct DayTimelineNoticeTests {
     }
 }
 
-/// The app's timeline with a notice as tall as the test says.
+/// The app's timeline with a notice as tall as the test says, on 11 March 2026 at 15:10 unless it says otherwise.
 @MainActor
 final class TimelinePage {
     enum Kind: Sendable {
@@ -148,27 +148,50 @@ final class TimelinePage {
         }
     }
 
+    /// What a test changes while the page is open.
+    @Observable
+    @MainActor
+    final class Look {
+        var kind: Kind
+        var noticeHeight: CGFloat
+        var now: Date
+        /// What the keyboard covers at the bottom.
+        var keyboard: CGFloat = 0
+
+        init(kind: Kind, noticeHeight: CGFloat, now: Date) {
+            self.kind = kind
+            self.noticeHeight = noticeHeight
+            self.now = now
+        }
+    }
+
     /// The header's first line, and the notice.
     fileprivate(set) var header = CGRect.null
     fileprivate(set) var notice = CGRect.null
-    private let repository = FixtureRepository(
-        tasks: [
-            TaskItem(
-                id: "notes", title: "Write notes", due: .floating(TimelinePage.day, hour: 8), createdAt: .distantPast),
-            TaskItem(id: "bill", title: "Pay the bill", due: .allDay(TimelinePage.day), createdAt: .distantPast),
-        ])
+    let look: Look
+    let day: CalendarDay
+    let repository: FixtureRepository
     private let lists: TaskLists
     private let updates: Task<Void, Never>
-    private static let day = CalendarDay(year: 2026, month: 3, day: 11)
+    nonisolated static let day = CalendarDay(year: 2026, month: 3, day: 11)
 
     /// 14 hours up, or at least 1,000 points.
     var isAtHour: Bool { header.minY < -1000 }
     var isAtTop: Bool { (0..<100).contains(header.minY) }
 
     init(
-        size: CGSize? = nil, kind: Kind, noticeHeight: CGFloat, showsNotice: Bool, isOffline: Bool = false
+        size: CGSize? = nil, kind: Kind, noticeHeight: CGFloat, showsNotice: Bool, isOffline: Bool = false,
+        day: CalendarDay = TimelinePage.day, dayStartMinutes: Int = 0,
+        at time: WallTime = WallTime(hour: 15, minute: 10)
     ) async throws {
-        let now = try #require(Self.day.instant(at: WallTime(hour: 15, minute: 10), in: .current))
+        let now = try #require(day.instant(at: time, in: .current))
+        look = Look(kind: kind, noticeHeight: noticeHeight, now: now)
+        self.day = day
+        repository = FixtureRepository(
+            tasks: [
+                TaskItem(id: "notes", title: "Write notes", due: .floating(day, hour: 8), createdAt: .distantPast),
+                TaskItem(id: "bill", title: "Pay the bill", due: .allDay(day), createdAt: .distantPast),
+            ], now: { now }, dayStartMinutes: dayStartMinutes)
         let lists = TaskLists(repository: repository, now: { now })
         self.lists = lists
         updates = Task { await lists.run() }
@@ -179,10 +202,7 @@ final class TimelinePage {
             try await wait("The status never came") { lists.status.banner != nil }
         }
         try await wait("The tasks never came") { !lists.today.tasks.isEmpty }
-        host.show(
-            TimelinePageContent(page: self, lists: lists, noticeHeight: noticeHeight)
-                .environment(\.fixedNow, now)
-                .modifier(KindModifier(kind: kind)))
+        host.show(TimelinePageContent(page: self, lists: lists))
         try await wait("The timeline never showed") { !header.isNull }
     }
 
@@ -218,7 +238,7 @@ final class TimelinePage {
         var previous: [CGRect] = []
         var matching = 0
         try await wait("The page never came to rest") {
-            let current = [header, notice]
+            let current = [header, notice, host.visible]
             matching = current == previous ? matching + 1 : 0
             previous = current
             return matching >= 12
@@ -230,6 +250,15 @@ final class TimelinePage {
     private let host: Host
 
     func scroll(to y: CGFloat) throws { try host.scroll(to: y) }
+
+    #if os(iOS)
+    /// The part of the page below its bar, in the page, and how high the whole page is.
+    var visible: CGRect { host.visible }
+    var height: CGFloat { host.page?.contentSize.height ?? 0 }
+
+    /// The window as after the device was turned.
+    func turn(to size: CGSize) { host.resize(to: size) }
+    #endif
 
     #if os(iOS)
     @MainActor
@@ -257,12 +286,24 @@ final class TimelinePage {
             window.rootViewController = nil
         }
 
-        /// The page is the outermost scroll view.
-        func scroll(to y: CGFloat) throws {
-            func first(in view: UIView) -> UIScrollView? {
-                view as? UIScrollView ?? view.subviews.lazy.compactMap { first(in: $0) }.first
+        func resize(to size: CGSize) { window.frame.size = size }
+
+        /// The highest of the scroll views. The bar above the hours can have others.
+        var page: UIScrollView? {
+            func all(in view: UIView) -> [UIScrollView] {
+                ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(all)
             }
-            try #require(first(in: window)).contentOffset.y = y
+            return all(in: window).max { $0.contentSize.height < $1.contentSize.height }
+        }
+
+        var visible: CGRect {
+            guard let page else { return .null }
+            return page.bounds.inset(by: page.adjustedContentInset)
+        }
+
+        func scroll(to y: CGFloat) throws {
+            let page = try #require(page)
+            page.contentOffset.y = y - page.adjustedContentInset.top
         }
     }
     #else
@@ -285,6 +326,9 @@ final class TimelinePage {
 
         func layOut() { window.contentView?.layoutSubtreeIfNeeded() }
 
+        /// Only the header is measured here.
+        var visible: CGRect { .null }
+
         func close() {
             window.contentView = nil
             window.close()
@@ -301,33 +345,30 @@ final class TimelinePage {
         }
     }
     #endif
-
-    private struct KindModifier: ViewModifier {
-        let kind: Kind
-
-        func body(content: Content) -> some View {
-            switch kind {
-            case .standard: content.dynamicTypeSize(.large)
-            case .largestText: content.dynamicTypeSize(.accessibility5)
-            #if os(iOS)
-            case .littleHeight: content.dynamicTypeSize(.large).environment(\.verticalSizeClass, .compact)
-            #endif
-            }
-        }
-    }
 }
 
 private struct TimelinePageContent: View {
     let page: TimelinePage
     let lists: TaskLists
-    let noticeHeight: CGFloat
 
-    #if os(macOS)
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    #else
     @State private var selection: Set<TaskID> = []
     @FocusState private var focus: MacFocus?
     #endif
 
     var body: some View {
+        timeline
+            .environment(\.fixedNow, page.look.now)
+            .dynamicTypeSize(page.look.kind == .largestText ? .accessibility5 : .large)
+            #if os(iOS)
+        .environment(\.verticalSizeClass, page.look.kind == .littleHeight ? .compact : verticalSizeClass)
+        .safeAreaPadding(.bottom, page.look.keyboard)
+            #endif
+    }
+
+    private var timeline: some View {
         DayTimelineView(actions: actions, calendarEvents: nil) {
             Color.clear.frame(height: 1)
                 .onGeometryChange(for: CGRect.self) {
@@ -336,7 +377,7 @@ private struct TimelinePageContent: View {
                     page.header = $0
                 }
             if lists.status.restoreAccessNotice != nil {
-                PinnedStatusBanners { Color.gray.frame(height: noticeHeight) }
+                PinnedStatusBanners { Color.gray.frame(height: page.look.noticeHeight) }
                     .onGeometryChange(for: CGRect.self) {
                         $0.frame(in: .global)
                     } action: {

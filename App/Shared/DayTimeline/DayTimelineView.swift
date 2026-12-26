@@ -114,6 +114,13 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
                     eachMinute { day, now in
                         DayTimelineHours(day: day, now: now, model: model, actions: actions, edit: edit)
                             .padding(.horizontal, Spacing.l)
+                            #if os(iOS)
+                        .onGeometryChange(for: DayTimelineHourPlace?.self) { hours in
+                            DayTimelineHourPlace(in: day, at: now, calendar: calendar, height: hours.size.height)
+                        } action: {
+                            opening.hour = $0
+                        }
+                            #endif
                             .onAppear { opening.pageAppears() }
                             .task(id: opensAtNotice) {
                                 // Let the hours take their places first.
@@ -128,8 +135,17 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
                     }
                     .typesettingLanguage(locale.language)
                 }
-                .padding(.bottom, Spacing.xl)
+                .padding(.bottom, DayTimelineOpening.bottomSpace)
             }
+            #if os(iOS)
+            .onScrollGeometryChange(for: DayTimelineReach.self, of: DayTimelineReach.init) { old, new in
+                opening.reaches = [old, new]
+            }
+            .onGeometryChange(for: DayTimelineRoom.self, of: DayTimelineRoom.init) { old, new in
+                guard !opensAtNotice, let hour = opening.hourCutOff(from: old, to: new) else { return }
+                proxy.scrollTo(hour, anchor: .top)
+            }
+            #endif
             .pinnedHeader(isPinned: pinsHeader) { header }
             // Before the page is laid out without the notice.
             .onChange(of: opensAtNotice) { opening.noticeChanges(waits: opensAtNotice) }
@@ -195,6 +211,15 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
 /// Where the page shows by itself: at the hour, or at a notice that scrolls along above it, as a list
 /// does. Only until the user goes somewhere else; what comes or goes then doesn't move the page.
 struct DayTimelineOpening: Equatable {
+    /// Below the last hour.
+    static var bottomSpace: CGFloat { Spacing.xl }
+
+    #if os(iOS)
+    /// The hour to go to now.
+    var hour: DayTimelineHourPlace?
+    /// Whether the page was at its end, before and after that or its size last changed.
+    var reaches: [DayTimelineReach] = []
+    #endif
     /// Whether the page still goes where it opens.
     private(set) var isFollowed = true
     private var hasScrolled = false
@@ -216,7 +241,64 @@ struct DayTimelineOpening: Equatable {
         isFollowed = waits ? !hasScrolled : showsHeader
         if isFollowed { hasScrolled = false }
     }
+
+    #if os(iOS)
+    /// The hour to go to again when the room for the hours got smaller: the window was turned or resized, or the
+    /// header above them grew.
+    ///
+    /// The page then keeps what is at its top, which is the hour. Not so in the evening: the page ends before
+    /// the hour is at the top, so it opened at its end, with earlier hours above. Those would stay, and the
+    /// hour would be cut off. Only for a page that is still at its end: wherever else the user went, it stays.
+    func hourCutOff(from old: DayTimelineRoom, to new: DayTimelineRoom) -> Date? {
+        guard let hour, new.height < old.height, old.visible >= hour.rest,
+            // SwiftUI may already have told how it is at the new size.
+            reaches.last(where: { $0.visible == old.visible })?.isEnd == true
+        else { return nil }
+        return hour.date
+    }
+    #endif
 }
+
+#if os(iOS)
+/// The hour a timeline opens at, and how much of the page there is from it on.
+struct DayTimelineHourPlace: Equatable {
+    let date: Date
+    let rest: CGFloat
+
+    /// - Parameter height: of all hours of `day`.
+    init?(in day: DayTimeline, at now: Date, calendar: Calendar, height: CGFloat) {
+        guard let hour = day.firstHour(at: now, calendar: calendar) else { return nil }
+        let hours = CGFloat(day.window.upperBound.timeIntervalSince(day.window.lowerBound) / 3600)
+        let scale = DayTimelineScale(window: day.window, hourHeight: (height - 2 * DayTimelineScale.inset) / hours)
+        date = hour
+        rest = scale.height - scale.y(hour) + DayTimelineOpening.bottomSpace
+    }
+}
+
+/// How much room the hours have.
+struct DayTimelineRoom: Equatable {
+    let visible: CGFloat
+    /// With what the keyboard covers, so it doesn't change this.
+    let height: CGFloat
+
+    init(_ page: GeometryProxy) {
+        visible = page.size.height
+        height = visible + page.safeAreaInsets.bottom
+    }
+}
+
+/// Whether the page is scrolled to its end, with as much of it as shows.
+struct DayTimelineReach: Equatable {
+    let visible: CGFloat
+    let isEnd: Bool
+
+    init(_ page: ScrollGeometry) {
+        // Without the insets.
+        visible = page.containerSize.height
+        isEnd = page.contentOffset.y + page.contentInsets.top + visible > page.contentSize.height - 1
+    }
+}
+#endif
 
 /// Which project's tasks are named. Nothing while no task of Today is in a project.
 private struct DayTimelineFilterPicker: View {
