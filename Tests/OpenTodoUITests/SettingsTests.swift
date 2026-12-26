@@ -254,6 +254,10 @@ final class SettingsTests: XCTestCase {
     /// (issue #135). The choice stays after a relaunch.
     @MainActor
     func testUndoButtonCanBeTurnedOff() {
+        // The choice stays on the device, also when this test fails. The next ones need the button.
+        addTeardownBlock { @MainActor in
+            XCUIApplication.launchWithFixtures(defaults: ["OpenTodoResetSettings": "YES"]).terminate()
+        }
         let app = launch(resettingSettings: true)
         openSettings(in: app)
         open(page: "appearance", in: app)
