@@ -411,7 +411,7 @@ private struct DayTimelineCard<TaskMenu: View>: View {
         .contextMenu {
             DayTimelineTaskMenu(task: task, day: day, model: model, actions: actions, edit: edit)
         }
-        .modifier(DayTimelineDragging(task: task, owner: actions.lists.owner, isEnabled: canReschedule))
+        .modifier(DayTimelineDragging(task: task, lists: actions.lists, isEnabled: canReschedule))
         .typesettingLanguage(locale.language)
     }
 

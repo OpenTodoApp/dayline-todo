@@ -4,8 +4,8 @@ import OpenTodoModel
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// A task being dragged (issue #336), or on the Mac all selected ones: only their IDs and
-/// their owner. The drop reads the tasks as they are stored then
+/// A task being dragged (issue #336), or on the Mac all selected ones: only their IDs,
+/// their owner and when the drag began. The drop reads the tasks as they are stored then
 /// (``TaskLists/droppedTask(_:)``, ``TaskLists/droppedTasks(_:)``), so a drag that outlives
 /// a sync acts on the current tasks.
 ///
@@ -14,21 +14,29 @@ import UniformTypeIdentifiers
 /// where another task can have it, and the window says so (``SwiftUI/View/tellsRefusedDrops(_:)``).
 /// A drag from a build without the owner does not decode.
 ///
+/// The start (issue #81) keeps a drag that was held over a server restore out of a project that another
+/// owner has since. It is a random ID that says nothing outside the app (``DragStart``). Make the item only
+/// when the drag begins, as `draggable(_:)` does.
+///
 /// Its type is this app's own (`<bundle id>.task`, declared in Config/OpenTodo-Info.plist),
 /// so a task dragged out of the app is nothing other apps take, and text or files dragged
 /// in are nothing the lists take. Not `Identifiable`: SwiftUI's `draggable(_:)` for
 /// identifiable items is newer than the app's systems.
 struct TaskDragItem: Codable, Hashable, Sendable, Transferable {
     let owner: RouteOwner
+    let start: DragStart
     /// In the order the list shows them.
     let taskIDs: [String]
 
-    init(_ task: TaskItem, owner: RouteOwner) {
-        self.init([task], owner: owner)
+    /// Of a drag that begins now in the window of `lists`.
+    @MainActor
+    init(_ tasks: [TaskItem], from lists: TaskLists) {
+        self.init(tasks, owner: lists.owner, start: lists.dragStart)
     }
 
-    init(_ tasks: [TaskItem], owner: RouteOwner) {
+    init(_ tasks: [TaskItem], owner: RouteOwner, start: DragStart) {
         self.owner = owner
+        self.start = start
         taskIDs = tasks.map(\.id.rawValue)
     }
 
@@ -52,11 +60,12 @@ extension TaskLists {
     /// drop of anything else does nothing, and one of tasks that are not all this window's
     /// owner's (issue #54) only shows ``TaskLists/refusedDrop``. Nonisolated: SwiftUI's drop
     /// actions are not main-actor closures, so the work hops to the main actor here. The place is the
-    /// one chosen by then, however long the lookup takes (``UndoCoordinator/asChosenNow(_:)``).
+    /// one chosen by then, however long the lookup takes, and never a project that another owner has
+    /// since the drag began (``TaskLists/dropping(since:_:)``).
     nonisolated func performDrop(_ items: [TaskDragItem], _ drop: @escaping @MainActor (TaskItem) async -> Void) {
-        let refs = items.flatMap(\.refs)
+        let (refs, starts) = (items.flatMap(\.refs), items.map(\.start))
         Task { @MainActor in
-            await self.undo.asChosenNow {
+            await self.dropping(since: starts) {
                 guard let task = await self.droppedTask(refs) else { return }
                 await drop(task)
             }
@@ -68,9 +77,9 @@ extension TaskLists {
     nonisolated func performDropOfAll(
         _ items: [TaskDragItem], _ drop: @escaping @MainActor ([TaskItem]) async -> Void
     ) {
-        let refs = items.flatMap(\.refs)
+        let (refs, starts) = (items.flatMap(\.refs), items.map(\.start))
         Task { @MainActor in
-            await self.undo.asChosenNow {
+            await self.dropping(since: starts) {
                 let tasks = await self.droppedTasks(refs)
                 guard !tasks.isEmpty else { return }
                 await drop(tasks)

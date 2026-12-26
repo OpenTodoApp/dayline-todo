@@ -201,6 +201,9 @@ extension TaskLists {
     /// the drop is refused (``DropRouting``) or no task is left that may be moved
     /// (``canMove(_:)``). Tasks of another owner are never looked up in this repository;
     /// ``refusedDrop`` then tells the user, so call this only once something was dropped.
+    ///
+    /// After a server restore another owner's task can have a dragged ID (issue #81). Within
+    /// ``dropping(since:_:)`` it counts as gone when its project has another owner since the drag began.
     public func droppedTasks(_ refs: [TaskRef]) async -> [TaskItem] {
         let ids: [TaskID]
         switch DropRouting.tasks(of: refs, droppedInto: owner) {
@@ -214,6 +217,8 @@ extension TaskLists {
         for id in ids {
             if let task = await storedTask(id) { tasks.append(task) }
         }
+        let replaced = await replacedSinceDrag(Set(tasks.compactMap(\.projectID)))
+        tasks.removeAll { $0.projectID.map(replaced.contains) ?? false }
         guard await acceptsDrag(tasks) else { return [] }
         return tasks.filter(canMove)
     }

@@ -3,6 +3,7 @@ import OpenTodoCredentials
 import OpenTodoFeatures
 import OpenTodoModel
 import OpenTodoRepository
+import Synchronization
 import Testing
 @testable import OpenTodo
 
@@ -323,6 +324,8 @@ final class InterruptedRepository: Repository {
     private let base: FixtureRepository
     private let replaced: Set<ProjectID>
     private let change: @MainActor () -> Void
+    /// What a server restore has kept aside by now.
+    let mark = Mutex(RestoreMark())
 
     /// - Parameter replaced: Projects that another owner has since a server restore.
     init(
@@ -343,6 +346,8 @@ final class InterruptedRepository: Repository {
         }
         return try await base.create(task, id: id, chosenAt: mark, isKnown: isKnown)
     }
+
+    func restoreMark() async throws -> RestoreMark { mark.withLock { $0 } }
 
     func currentTask(_ id: TaskID) async throws -> TaskItem? {
         await change()

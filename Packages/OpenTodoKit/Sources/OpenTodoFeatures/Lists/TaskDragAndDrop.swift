@@ -40,10 +40,12 @@ extension TaskLists {
         return projects.project(projectID)?.isArchived == false && !team.isReadOnly(projectID)
     }
 
-    /// The rendered target may outlive its project or the selected workspace.
+    /// The rendered target may outlive its project or the selected workspace, and a drag the owner of the
+    /// project it was meant for (``dropping(since:_:)``).
     func canDropNow(in projectID: ProjectID?) async -> Bool {
         guard let projectID else { return true }
-        guard let current = try? await repository.currentProjects() else { return false }
+        guard let current = try? await repository.currentProjects(), await replacedSinceDrag([projectID]).isEmpty
+        else { return false }
         return ProjectDestinations.accepts(projectID, in: current) && !team.isReadOnly(projectID)
     }
 
