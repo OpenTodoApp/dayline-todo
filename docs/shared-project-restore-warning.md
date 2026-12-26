@@ -246,7 +246,7 @@ A shortcut or an automation can keep a task for Complete Task as well. Another o
 - **Picking the task again helps**, unlike with Add Task. The picker offers the next owner's task with its mark, and Complete Task completes it like any other. For somebody else's project the pick stays valid for as long as the same owner has it, also after a further restore. While the account's own project is kept aside, the mark changes with every restore, so the task has to be picked again each time. When that project is back, the earlier pick works again.
 - **What stays as it was.** Tasks in a project under the same owner, private tasks, every other project, a task chosen anew in each run, and other accounts with the same task ID. An encrypted account still completes nothing in a shared project from a shortcut. A task picked on another device, or before the account was signed in again, still has to be picked again: every sign-in has its own account ID.
 
-`LiveRestoreDelayedActionTests` covers this with the real repository and sync against a simulated server, for the account's own project and for somebody else's, and `SiriRestoredTaskTests` that the app's Complete Task and its picker ask for the check. It has not been tried with a real server or in the Shortcuts app.
+`LiveRestoreDelayedActionTests` covers both the account's own project and somebody else's with the real repository and sync against a simulated server. `SiriRestoredTaskTests` checks that Complete Task and its picker ask for the check. A separate test with a local OpenTodo server exercised lookup and completion after a change of owner, including subtasks and repeating tasks. The Shortcuts app itself and physical devices were outside that test.
 
 ## When the account owns the project
 
