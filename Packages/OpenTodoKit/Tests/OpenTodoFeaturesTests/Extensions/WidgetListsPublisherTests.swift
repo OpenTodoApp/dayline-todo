@@ -44,8 +44,10 @@ private func widgetRepository(workspaces: [Workspace] = twoWorkspaces) -> Fixtur
             Project(id: "secret", name: "enc:v1:synthetic", position: 4),
         ] + (hasWork ? [Project(id: "w1", name: "Garden", position: 5, workspaceID: "work")] : []),
         tasks: [
-            task("in-1", due: today.adding(days: 5), position: 1), task("in-2", position: 2),
-            task("in-others", assignee: "someone", position: 3),
+            task("in-1", position: 1), task("in-2", position: 2),
+            // A date takes a task out of the Inbox.
+            task("in-dated", due: today.adding(days: 5), position: 3),
+            task("in-others", assignee: "someone", position: 4),
             task("g-none", project: "garden", position: 9),
             task("g-late", project: "garden", section: "spring", due: today.adding(days: -2), position: 1),
             task("g-others", project: "garden", assignee: "someone", position: 10),
