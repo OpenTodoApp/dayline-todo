@@ -29,8 +29,8 @@ public enum StructureFailure: Hashable, Sendable, Error {
     /// The change could not be stored on this device.
     case notSaved
     /// The user was asked about a change of a shared project (issue #81), and what it is about
-    /// is not what they were asked about any more. Or they began to enter it before a server
-    /// restore, and another owner has the project's ID since. Nothing was written.
+    /// is not what they were asked about any more. Or they began it before a server restore, and
+    /// another owner has the project's ID since. Nothing was written.
     case changed
     /// The user was asked about a change of a shared project and said no, or closed the
     /// question. Nothing was written and there is nothing to tell them.
@@ -146,16 +146,19 @@ public final class StructureModel {
         StructurePlanner.projectsToArchive(id, in: projects?.projects ?? [], rights: role(in:)).contains { $0.id != id }
     }
 
-    // MARK: What the user enters (issue #81)
+    // MARK: What the user begins (issue #81)
 
     /// The project as this window knows it now. A view takes it when the user begins to enter a name or a
     /// colour of the project, a section of it or a sub-project in it, and passes it on with the change
-    /// (`enteredFor`). After a server restore another owner's project can have the ID, and then the change
-    /// is refused with ``StructureFailure/changed``. Without one, a change counts as entered now.
+    /// (`enteredFor`). A menu takes it while it is built, for what it offers and for the confirmation that
+    /// it opens (`as`). After a server restore another owner's project can have the ID, and then the change
+    /// is refused with ``StructureFailure/changed``. Without one, a change counts as begun now.
     ///
     /// Not ``ProjectsModel/shown(_:)``: that is about the projects this window lists, and a project of
     /// another workspace isn't one of them.
     public func shown(_ id: ProjectID) -> ShownProject {
+        // Registers the dependency for observation: a menu is built again when another owner has a project.
+        _ = projects?.shown(id)
         // What is entered while nobody has the ID is about the project that had it.
         guard let mark = projects?.mark, !mark.isGone(id) else { return ShownProject(id) }
         return ShownProject(id, listedAt: mark)
@@ -196,33 +199,46 @@ public final class StructureModel {
             name: newName == nil ? project.name : trimmed, enteredFor: shown ?? self.shown(project.id))
     }
 
+    /// - Parameter shown: The project as the user was asked about it (``shown(_:)``).
     @discardableResult
-    public func deleteProject(_ project: Project) async -> StructureFailure? {
+    public func deleteProject(_ project: Project, as shown: ShownProject? = nil) async -> StructureFailure? {
         let failure = await run(
-            StructureCommand(.deleteProject(project.id)), .project, .deleted, name: project.name)
+            StructureCommand(.deleteProject(project.id)), .project, .deleted, name: project.name,
+            enteredFor: shown ?? self.shown(project.id))
         if failure == nil { projectsDeletedHere.insert(project.id) }
         return failure
     }
 
+    /// - Parameter shown: The project as the menu showed it (``shown(_:)``).
     @discardableResult
-    public func moveProject(_ project: Project, _ step: ManualOrder.Step) async -> StructureFailure? {
-        await run(StructureCommand(.moveProject(project.id, step)), .project, .moved, name: project.name)
+    public func moveProject(
+        _ project: Project, _ step: ManualOrder.Step, as shown: ShownProject? = nil
+    ) async -> StructureFailure? {
+        await run(
+            StructureCommand(.moveProject(project.id, step)), .project, .moved, name: project.name,
+            enteredFor: shown ?? self.shown(project.id))
     }
 
     /// Archives the project with its sub-projects (issue #418). Undo restores exactly the
     /// projects this archived. Nothing, and no Undo, when it is archived already.
+    /// - Parameter shown: The project as the user was asked about it (``shown(_:)``).
     @discardableResult
-    public func archiveProject(_ project: Project) async -> StructureFailure? {
+    public func archiveProject(_ project: Project, as shown: ShownProject? = nil) async -> StructureFailure? {
         if projects?.project(project.id)?.isArchived == true { return nil }
-        return await run(StructureCommand(.archiveProject(project.id)), .projectArchived(name: project.name))
+        return await run(
+            StructureCommand(.archiveProject(project.id)), .projectArchived(name: project.name),
+            enteredFor: shown ?? self.shown(project.id))
     }
 
     /// Restores one archived project; its sub-projects stay archived. Nothing, and no Undo,
     /// when it is not archived any more (another device restored it).
+    /// - Parameter shown: The project as the menu showed it (``shown(_:)``).
     @discardableResult
-    public func restoreProject(_ project: Project) async -> StructureFailure? {
+    public func restoreProject(_ project: Project, as shown: ShownProject? = nil) async -> StructureFailure? {
         if projects?.project(project.id)?.isArchived == false { return nil }
-        return await run(StructureCommand(.unarchiveProject(project.id)), .projectRestored(name: project.name))
+        return await run(
+            StructureCommand(.unarchiveProject(project.id)), .projectRestored(name: project.name),
+            enteredFor: shown ?? self.shown(project.id))
     }
 
     // MARK: Sections
@@ -253,14 +269,22 @@ public final class StructureModel {
             enteredFor: shown)
     }
 
+    /// - Parameter shown: The section's project as the user was asked (``shown(_:)``).
     @discardableResult
-    public func deleteSection(_ section: ProjectSection) async -> StructureFailure? {
-        await run(StructureCommand(.deleteSection(section.id)), .section, .deleted, name: section.name)
+    public func deleteSection(_ section: ProjectSection, as shown: ShownProject? = nil) async -> StructureFailure? {
+        await run(
+            StructureCommand(.deleteSection(section.id)), .section, .deleted, name: section.name,
+            enteredFor: shown ?? self.shown(section.projectID))
     }
 
+    /// - Parameter shown: The section's project as the menu showed it (``shown(_:)``).
     @discardableResult
-    public func moveSection(_ section: ProjectSection, _ step: ManualOrder.Step) async -> StructureFailure? {
-        await run(StructureCommand(.moveSection(section.id, step)), .section, .moved, name: section.name)
+    public func moveSection(
+        _ section: ProjectSection, _ step: ManualOrder.Step, as shown: ShownProject? = nil
+    ) async -> StructureFailure? {
+        await run(
+            StructureCommand(.moveSection(section.id, step)), .section, .moved, name: section.name,
+            enteredFor: shown ?? self.shown(section.projectID))
     }
 
     // MARK: Labels

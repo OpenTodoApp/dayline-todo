@@ -193,6 +193,8 @@ struct StructureLabelMenu: View {
 /// project, which has ``StructureArchivedProjectMenu``.
 struct StructureProjectMenu: View {
     let project: Project
+    /// The project as the menu shows it, for the confirmations (``StructureModel/shown(_:)``).
+    let shown: ShownProject
     let rights: ProjectRights
     @Binding var editor: StructureEditorRoute?
     @Binding var deletion: StructureDeletion?
@@ -253,7 +255,7 @@ struct StructureProjectMenu: View {
         if rights.canArchiveProject {
             Divider()
             Button {
-                deletion = .archive(project)
+                deletion = .archive(project, shown)
             } label: {
                 Label {
                     Text("Archive…", tableName: "Structure")
@@ -266,7 +268,7 @@ struct StructureProjectMenu: View {
         if rights.canDeleteProject {
             Divider()
             Button(role: .destructive) {
-                deletion = .project(project)
+                deletion = .project(project, shown)
             } label: {
                 Label {
                     Text("Delete…", tableName: "Structure")
@@ -282,13 +284,15 @@ struct StructureProjectMenu: View {
 /// the people who may archive it (``StructureModel/canRestore(_:)``). Empty for anyone else.
 struct StructureArchivedProjectMenu: View {
     let project: Project
+    /// The project as the menu shows it (``StructureModel/shown(_:)``).
+    let shown: ShownProject
     let structure: StructureModel
     @Binding var failure: StructureFailure?
 
     var body: some View {
         if structure.canRestore(project.id) {
             Button {
-                Task { failure = await structure.restoreProject(project) }
+                Task { failure = await structure.restoreProject(project, as: shown) }
             } label: {
                 Label {
                     Text("Restore", tableName: "Structure")

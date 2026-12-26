@@ -61,7 +61,7 @@ extension LiveRepository {
     /// The run of ``perform(_:)-(StructureCommand)`` and of a move across sharing scopes
     /// (``perform(_:)-(Command)``), whose ID is reserved: the step is recorded once written.
     /// - Parameter protection: of a move that is tried again (``performUnlessKeptAway(_:since:on:)``), or
-    ///   of what was entered for a project (``perform(_:enteredFor:at:)``).
+    ///   of what the user began for a project (``perform(_:enteredFor:at:)``).
     func performStructureNow(
         _ command: StructureCommand, retrying protection: UndoProtection? = nil
     ) async throws -> Bool {
@@ -121,6 +121,8 @@ extension LiveRepository {
             try protection?.check(in: tx)
             let snapshot = try LocalStructure.snapshot(for: command.intent, me: me, in: tx)
             let writes = try StructurePlanner.plan(command.intent, in: snapshot, now: now)
+            // A project's change can write others: sub-projects, or its neighbours in the order.
+            try protection?.check(applying: writes, in: tx)
             try EncryptedWriteGuard.check(writes, of: command.intent, in: tx)
             if !writes.isEmpty { try LocalStructure.apply(writes, commandID: command.id, now: now, in: tx) }
             return (writes, try UndoScope(of: writes, in: tx))

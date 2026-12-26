@@ -23,7 +23,7 @@ struct LiveRestoreStructureInputTests {
     /// The projects of a window, and what changes them. Nothing else runs, so the first write on a held
     /// store is the change.
     @MainActor
-    private final class Window {
+    final class Window {
         let lists: TaskLists
         private let repository: LiveRepository
         private var run: Task<Void, Never>?

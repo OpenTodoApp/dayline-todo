@@ -309,7 +309,8 @@ struct ProjectsScreen: View {
 
     /// Restore, for an archived project the user may restore (issue #418).
     private func restoreAction(_ project: Project) -> some View {
-        StructureArchivedProjectMenu(project: project, structure: lists.structure, failure: $failure)
+        StructureArchivedProjectMenu(
+            project: project, shown: lists.structure.shown(project.id), structure: lists.structure, failure: $failure)
     }
 
     private var trashLink: some View {
@@ -359,19 +360,21 @@ struct ProjectsScreen: View {
     /// A project's context menu and swipe actions, as far as the user's role allows.
     private func managed(_ row: some View, _ project: Project) -> some View {
         let rights = lists.structure.rights(of: project.id)
+        // As the row shows it: its menu and its swipe actions are about this one (issue #81).
+        let shown = lists.structure.shown(project.id)
         return row
             .contextMenu {
                 ProjectPinButton(project: project, workspace: lists.workspaces.scopeID)
                 StructureProjectMenu(
-                    project: project, rights: rights, editor: $editor, deletion: $deletion
+                    project: project, shown: shown, rights: rights, editor: $editor, deletion: $deletion
                 ) { step in
-                    Task { failure = await lists.structure.moveProject(project, step) }
+                    Task { failure = await lists.structure.moveProject(project, step, as: shown) }
                 }
             }
             .swipeActions(edge: .trailing) {
                 if rights.canDeleteProject {
                     Button(role: .destructive) {
-                        deletion = .project(project)
+                        deletion = .project(project, shown)
                     } label: {
                         Label {
                             Text("Delete", tableName: "Structure")
@@ -401,7 +404,8 @@ struct ProjectsScreen: View {
         guard let from = source.first,
             let step = ManualOrder.Step.dropped(siblings.map(\.id.rawValue), from: from, to: destination)
         else { return }
-        Task { failure = await lists.structure.moveProject(siblings[from], step) }
+        let shown = lists.structure.shown(siblings[from].id)
+        Task { failure = await lists.structure.moveProject(siblings[from], step, as: shown) }
     }
 
     /// The width of the disclosure triangle's column (design review P-2).

@@ -1055,11 +1055,15 @@ struct MacShell: View {
         guard let id = selectedProjectID, let project = lists.projects.project(id) else { return nil }
         let structure = lists.structure
         let rights = structure.rights(of: id)
+        // The menu runs what is on screen at the click (``MacCommands``).
+        let shown = structure.shown(id)
         var commands = MacProjectCommands()
         if rights.canEditProject {
             commands.edit = { structureEditor = .editProject(project) }
             commands.newSubproject = { structureEditor = .newProject(parent: project) }
-            commands.move = { step in Task { structureFailure = await structure.moveProject(project, step) } }
+            commands.move = { step in
+                Task { structureFailure = await structure.moveProject(project, step, as: shown) }
+            }
         }
         if rights.canEditSections { commands.sections = { sectionsProject = project } }
         // Not an archived project: its favorite would not show (``ServerFavorites``).
@@ -1070,11 +1074,11 @@ struct MacShell: View {
             commands.isFavorite = pin.isPinned
             commands.toggleFavorite = { pin.toggle() }
         }
-        if rights.canArchiveProject { commands.archive = { structureDeletion = .archive(project) } }
+        if rights.canArchiveProject { commands.archive = { structureDeletion = .archive(project, shown) } }
         if structure.canRestore(id) {
-            commands.restore = { Task { structureFailure = await structure.restoreProject(project) } }
+            commands.restore = { Task { structureFailure = await structure.restoreProject(project, as: shown) } }
         }
-        if rights.canDeleteProject { commands.delete = { structureDeletion = .project(project) } }
+        if rights.canDeleteProject { commands.delete = { structureDeletion = .project(project, shown) } }
         return commands
     }
 

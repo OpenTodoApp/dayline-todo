@@ -224,6 +224,8 @@ struct ProjectOverviewScreen: View {
             .disabled(!isManaged)
             .accessibilityHidden(!isManaged)
             .accessibilityIdentifier("project-overview-menu-\(item.id.rawValue)")
+            // An open menu never becomes the next owner's (``TaskDetailBreadcrumbMenu``, issue #81).
+            .id(lists.projects.shown(item.id))
         }
         .contextMenu { menu(item.project, rights) }
     }
@@ -236,14 +238,16 @@ struct ProjectOverviewScreen: View {
 
     @ViewBuilder
     private func menu(_ project: Project, _ rights: ProjectRights) -> some View {
+        let shown = lists.structure.shown(project.id)
         if archivedOnly {
-            StructureArchivedProjectMenu(project: project, structure: lists.structure, failure: $failure)
+            StructureArchivedProjectMenu(
+                project: project, shown: shown, structure: lists.structure, failure: $failure)
         } else {
             StructureProjectMenu(
-                project: project, rights: rights, editor: $editor, deletion: $deletion,
+                project: project, shown: shown, rights: rights, editor: $editor, deletion: $deletion,
                 onSections: { sectionsProject = project },
                 onMove: { step in
-                    Task { failure = await lists.structure.moveProject(project, step) }
+                    Task { failure = await lists.structure.moveProject(project, step, as: shown) }
                 }
             )
         }

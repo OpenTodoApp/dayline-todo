@@ -122,6 +122,8 @@ struct SectionsEditorSheet: View {
     /// At the accessibility text sizes the buttons go below the name, so the name has the
     /// row's whole width and a short name isn't hyphenated ("Meet-ings" beside the buttons).
     private func row(_ section: ProjectSection) -> some View {
+        // As the row shows it: its actions are about this one (issue #81).
+        let shown = structure.shown(section.projectID)
         let layout =
             dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
@@ -129,17 +131,17 @@ struct SectionsEditorSheet: View {
             Text(sectionName: section.name)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
-            rowButtons(section)
+            rowButtons(section, shown)
         }
         .accessibilityElement(children: .combine)
         .accessibilityActions {
             Button {
-                Task { failure = await structure.moveSection(section, .up) }
+                Task { failure = await structure.moveSection(section, .up, as: shown) }
             } label: {
                 Text("Move Up", tableName: "Structure")
             }
             Button {
-                Task { failure = await structure.moveSection(section, .down) }
+                Task { failure = await structure.moveSection(section, .down, as: shown) }
             } label: {
                 Text("Move Down", tableName: "Structure")
             }
@@ -148,7 +150,7 @@ struct SectionsEditorSheet: View {
     }
 
     /// Rename and Delete.
-    private func rowButtons(_ section: ProjectSection) -> some View {
+    private func rowButtons(_ section: ProjectSection, _ shown: ShownProject) -> some View {
         HStack(spacing: 12) {
             Button {
                 if structure.canRename(section) {
@@ -171,7 +173,7 @@ struct SectionsEditorSheet: View {
             .help(Text("Rename", tableName: "Structure"))
             .accessibilityIdentifier("sections-rename-\(section.id.rawValue)")
             Button(role: .destructive) {
-                deletion = .section(section)
+                deletion = .section(section, shown)
             } label: {
                 Label {
                     Text("Delete", tableName: "Structure")
@@ -214,6 +216,7 @@ struct SectionsEditorSheet: View {
     private func move(from source: IndexSet, to destination: Int) {
         guard let from = source.first, destination != from, destination != from + 1 else { return }
         let section = model.sections[from]
-        Task { failure = await structure.moveSection(section, .dropped(from: from, to: destination)) }
+        let shown = structure.shown(section.projectID)
+        Task { failure = await structure.moveSection(section, .dropped(from: from, to: destination), as: shown) }
     }
 }

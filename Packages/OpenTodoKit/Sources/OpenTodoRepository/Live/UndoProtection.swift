@@ -87,7 +87,7 @@ struct UndoProtection: Sendable {
     private var isRetry = false
     /// Of a change made outside the app, and not of an undo: the row it was made on.
     private var shown: ShownTask?
-    /// Of a move from a list or of a project's or section's name, and not of an undo.
+    /// Of a move from a list or of a change of a project or section, and not of an undo.
     private var isChoice = false
 
     /// Of the undo `inverse` of a command that carried the updates `carried`.
@@ -174,11 +174,13 @@ struct UndoProtection: Sendable {
         isChoice = true
     }
 
-    /// Of a change of `project`, of a section of it or of a sub-project in it that the user began to
-    /// enter at `mark` (``Repository/perform(_:enteredFor:at:)``). Only whose project that is counts.
-    init(enteredFor project: ProjectID, at mark: RestoreMark) {
+    /// Of a change of `project`, of `section` in it or of a sub-project in it that the user began at `mark`
+    /// (``Repository/perform(_:enteredFor:at:)``). Only whose projects it writes counts, and that the
+    /// section is still in that project.
+    init(enteredFor project: ProjectID, section: SectionID? = nil, at mark: RestoreMark) {
         scope = UndoScope(mark: mark)
         targets = [.project(project)]
+        if let section { items = [.section(section)] }
         isChoice = true
     }
 
@@ -208,7 +210,7 @@ struct UndoProtection: Sendable {
             }
             if !isRetry { return }
         }
-        if isChoice { return try checkChosenProject(in: tx) }
+        if isChoice { return try checkChosenProject(applying: writes, in: tx) }
         if isRetry {
             let named = items.union(targets).union(origins)
             guard try !LiveRepository.isKeptAway(named, since: scope.mark, in: tx) else { throw Refusal() }
@@ -253,12 +255,19 @@ struct UndoProtection: Sendable {
         }
     }
 
-    /// Throws ``Refusal`` when another project has the ID of the chosen one. While nobody has it, the
-    /// write itself fails and the user is told.
-    private func checkChosenProject(in tx: any LocalStoreTransaction) throws {
+    /// Throws ``Refusal`` when another project has the ID of the chosen one, or of one that `writes` change
+    /// as well, such as a sub-project that is archived with it. While nobody has it, the write itself fails
+    /// and the user is told.
+    private func checkChosenProject(applying writes: [FieldWrite], in tx: any LocalStoreTransaction) throws {
         let mark = try RestoreProtection.mark(in: tx)
-        let replaced = targets.filter { $0.kind == .project && mark.keepsAside($0.id, since: scope.mark) }
+        let projects = targets.union(writes.items).filter { $0.kind == .project }
+        let replaced = projects.filter { mark.keepsAside($0.id, since: scope.mark) }
         guard try replaced.isSubset(of: RestoreProtection.protectedEntities(in: tx)) else { throw Refusal() }
+        // A section never leaves its project. One that is elsewhere now is another one with its ID.
+        for section in items where section.kind == .section {
+            let place = try Self.containers(of: section, in: tx) ?? []
+            guard place.isSubset(of: targets) else { throw Refusal() }
+        }
     }
 
     /// What `ref` is in, as far as access follows from it: a section or note is in its project, a

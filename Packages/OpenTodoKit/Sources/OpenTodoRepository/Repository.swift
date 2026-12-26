@@ -539,12 +539,13 @@ public protocol Repository: Sendable {
     ///   cannot be stored.
     @discardableResult
     func perform(_ command: StructureCommand) async throws -> CommandID
-    /// ``perform(_:)-(StructureCommand)`` for something the user began to enter for `project` at `mark`: its
-    /// name or colour, a section of it or a sub-project in it. Another owner's project can have its ID
-    /// since then, and would get it; this is decided before an encrypted account is asked and in the
-    /// transaction that writes (issue #81). The default implementation performs it.
-    /// - Returns: The command's ID, or `nil` when the ID stands for another project by now. Nothing was
-    ///   written then.
+    /// ``perform(_:)-(StructureCommand)`` for something the user began for `project` at `mark`, in an
+    /// editor, a menu or a confirmation: a change of it, of a section of it or a sub-project in it. Another
+    /// owner's project can have its ID since then, and would get it; this is decided before an encrypted
+    /// account is asked and in the transaction that writes (issue #81). The default implementation performs
+    /// it.
+    /// - Returns: The command's ID, or `nil` when the ID stands for another project by now, or that of
+    ///   another project it would write, or when the section is in another one. Nothing was written then.
     func perform(
         _ command: StructureCommand, enteredFor project: ProjectID, at mark: RestoreMark
     ) async throws -> CommandID?

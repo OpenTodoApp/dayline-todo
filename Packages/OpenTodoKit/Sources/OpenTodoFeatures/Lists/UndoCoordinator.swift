@@ -1532,9 +1532,8 @@ public final class UndoCoordinator {
     /// command. Unlike a task command, a refusal is not kept for Retry: it comes from the
     /// stored rows or the user's role (``StructureError``) and is shown where the change
     /// was asked for.
-    /// - Parameter project: The project as it was when the user began to enter the change. When another
-    ///   owner has it by now, nothing is written, and it ends as ``SharedDisclosureError/changed``
-    ///   (issue #81).
+    /// - Parameter project: The project as it was when the user began the change. When another owner has it
+    ///   by now, nothing is written, and it ends as ``SharedDisclosureError/changed`` (issue #81).
     /// - Returns: `nil` when the change was stored, else the error that stopped it.
     @discardableResult
     public func perform(

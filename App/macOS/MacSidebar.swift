@@ -155,7 +155,8 @@ struct MacSidebar: View {
                             .help(Text(verbatim: StructureNamePresentation.text(.project, archived.project.name)))
                             .contextMenu {
                                 StructureArchivedProjectMenu(
-                                    project: archived.project, structure: lists.structure, failure: $failure)
+                                    project: archived.project, shown: lists.structure.shown(archived.id),
+                                    structure: lists.structure, failure: $failure)
                             }
                         }
                     } header: {
@@ -285,15 +286,17 @@ struct MacSidebar: View {
                     _ = await lists.drop(tasks, on: target)
                 }
                 .contextMenu {
+                    let shown = lists.structure.shown(node.id)
                     ProjectPinButton(project: node.project, workspace: lists.workspaces.scopeID)
                     StructureProjectMenu(
                         project: node.project,
+                        shown: shown,
                         rights: lists.structure.rights(of: node.id),
                         editor: $editor,
                         deletion: $deletion,
                         onSections: { sectionsProject = node.project }
                     ) { step in
-                        Task { failure = await lists.structure.moveProject(node.project, step) }
+                        Task { failure = await lists.structure.moveProject(node.project, step, as: shown) }
                     }
                 }
             }
