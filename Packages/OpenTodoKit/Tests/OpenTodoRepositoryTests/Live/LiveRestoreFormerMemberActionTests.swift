@@ -104,6 +104,15 @@ extension LiveRestoreDelayedActionTests {
         }
     }
 
+    @Test(
+        "Former member: Complete Task with a fixed series sends no request about the next owner's series",
+        .timeLimit(.minutes(5)), arguments: Course.allCases)
+    func formerMemberShortcutOccurrence(course: Course) async throws {
+        for kind in StoreKind.allCases {
+            try await expectRefused(Action(way: .shortcut, task: "bins"), course, kind)
+        }
+    }
+
     /// Twice, the second time after a relaunch.
     private func expectRefused(_ action: Action, _ course: Course, _ kind: StoreKind) async throws {
         let h = try await makeMember(kind)
@@ -152,9 +161,11 @@ extension LiveRestoreDelayedActionTests {
         "Former member: a restore while the completion of a series is prepared stops its request",
         .timeLimit(.minutes(5)), arguments: [Course.firstAnswer, .afterGap], StoreKind.allCases)
     func formerMemberRestoreMeanwhileOccurrence(course: Course, kind: StoreKind) async throws {
-        try await expectStopped(
-            Action(way: .watch, task: "bins", isRepeating: true), account: { try await makeMember(kind) },
-            restore: { try await restore($0, course) })
+        for way in [Way.watch, .shortcut] {
+            try await expectStopped(
+                Action(way: way, task: "bins", isRepeating: true), account: { try await makeMember(kind) },
+                restore: { try await restore($0, course) })
+        }
     }
 
     // MARK: - Made on the next owner's task
@@ -202,18 +213,20 @@ extension LiveRestoreDelayedActionTests {
         "Former member: a completion made on the next owner's series sends one request",
         .timeLimit(.minutes(5)), arguments: Course.allCases, StoreKind.allCases)
     func formerMemberFreshOccurrence(course: Course, kind: StoreKind) async throws {
-        let h = try await makeMember(kind)
-        try await restore(h, course)
-        let fresh = try await made(Action(way: .watch, task: "bins", id: "fresh", isRepeating: true), on: h)
-        #expect(fresh.namesake != nil)
-        #expect(try await deliver(fresh, to: h.repository) == .done)
-        #expect(completions(h) == 1)
-        #expect(try await h.task("bins")?.due == .allDay(Self.today.adding(days: 7)))
+        for way in [Way.watch, .shortcut] {
+            let h = try await makeMember(kind)
+            try await restore(h, course)
+            let fresh = try await made(Action(way: way, task: "bins", id: "fresh", isRepeating: true), on: h)
+            #expect(fresh.namesake != nil, "\(way)")
+            #expect(try await deliver(fresh, to: h.repository) == .done, "\(way)")
+            #expect(completions(h) == 1, "\(way)")
+            #expect(try await h.task("bins")?.due == .allDay(Self.today.adding(days: 7)), "\(way)")
+        }
     }
 
     @Test(
         "Former member: a task of the first owner that is under a new one of the next owner is completed with it",
-        .timeLimit(.minutes(5)), arguments: [Way.watch, .widget], StoreKind.allCases)
+        .timeLimit(.minutes(5)), arguments: [Way.watch, .widget, .shortcut], StoreKind.allCases)
     func formerMemberSubtask(way: Way, kind: StoreKind) async throws {
         let h = try await makeMember(kind)
         try await restore(h, .afterGap)

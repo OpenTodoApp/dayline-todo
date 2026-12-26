@@ -13,7 +13,7 @@ import Testing
 /// Issue #81: a completion or a reopening from the Watch, a widget or a notification can wait while
 /// the server is restored. It names only the task's ID. When the account's own shared project is kept
 /// aside after the restore and another owner's project has its IDs, that action must not reach the
-/// other project. Synthetic data only.
+/// other project. The same goes for Complete Task in a shortcut that keeps its task. Synthetic data only.
 @Suite("LiveRepository: waiting actions from outside the app after a server restore", .serialized)
 struct LiveRestoreDelayedActionTests {
     // MARK: - The account
@@ -124,6 +124,8 @@ struct LiveRestoreDelayedActionTests {
 
     enum Way: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case watch, widget, reminder, locationReminder
+        /// Complete Task in a shortcut that keeps its task.
+        case shortcut
         var testDescription: String { rawValue }
     }
 
@@ -162,6 +164,7 @@ struct LiveRestoreDelayedActionTests {
         case .widget: try await deliverFromWidget(action, to: repository)
         case .reminder: await deliverFromReminder(action, to: repository)
         case .locationReminder: await deliverFromLocationReminder(action, to: repository)
+        case .shortcut: try await deliverFromShortcut(action, to: repository)
         }
     }
 
@@ -238,6 +241,21 @@ struct LiveRestoreDelayedActionTests {
             .done, reminderID: "reminder", taskID: action.task, accountID: account, namesake: action.namesake)
         await coordinator.waitUntilIdle()
         return outcome == .completed || outcome == .unchanged ? .done : .refused
+    }
+
+    /// One run of the shortcut, as the intent does it.
+    private func deliverFromShortcut(_ action: Action, to repository: LiveRepository) async throws -> Outcome {
+        let picked = try IntentRouting.task(identifier(of: action), for: .account(Self.owner)).get()
+        switch await CompleteTaskAction.complete(picked, in: repository, at: action.tappedAt) {
+        case .completed, .partiallyCompleted, .alreadyCompleted: return .done
+        case .notFound: return .refused
+        default: return .waiting
+        }
+    }
+
+    /// What Shortcuts keeps of the task that `action` is about.
+    private func identifier(of action: Action) -> String {
+        TaskRef(action.task, owner: .account(Self.owner)).intentIdentifier
     }
 
     // MARK: - What a refusal leaves alone
@@ -325,6 +343,41 @@ struct LiveRestoreDelayedActionTests {
         try await expectRefused(Action(way: .watch, task: "bins", isRepeating: isRepeating), kind: kind)
     }
 
+    @Test(
+        "Complete Task with a fixed series sends no request about another owner's series",
+        .timeLimit(.minutes(5)), arguments: StoreKind.allCases)
+    func shortcutOccurrence(kind: StoreKind) async throws {
+        try await expectRefused(Action(way: .shortcut, task: "bins"), kind: kind)
+    }
+
+    @Test(
+        "Shortcuts finds its task until another owner's has the ID, and hears nothing about that one",
+        .timeLimit(.minutes(5)), arguments: [false, true], StoreKind.allCases)
+    func shortcutLookup(isCompleted: Bool, kind: StoreKind) async throws {
+        let h = try await makeAccount(kind)
+        let saved = [identifier(of: Action(way: .shortcut))]
+        #expect(await lookUp(saved, in: h.repository).map(\.title) == ["Paint"])
+        try await restoreServer(h)
+        #expect(await lookUp(saved, in: h.repository).isEmpty)
+        try await listAsForeign(completed: isCompleted ? Fixtures.referenceDate : nil, on: h)
+        let before = try await everything(h)
+
+        #expect(await lookUp(saved, in: h.repository).isEmpty)
+        // Not "already completed" either, and an encrypted account is not sent to the app for it: both name the task.
+        let picked = try IntentRouting.task(try #require(saved.first), for: .account(Self.owner)).get()
+        for isEncrypted in [false, true] {
+            let outcome = await CompleteTaskAction.complete(picked, in: h.repository, refusesShared: isEncrypted)
+            #expect(outcome == .notFound, "encrypted: \(isEncrypted)")
+        }
+        #expect(try await everything(h) == before)
+    }
+
+    /// The tasks that Shortcuts gets for the identifiers it keeps.
+    private func lookUp(_ identifiers: [String], in repository: LiveRepository) async -> [TaskSummary] {
+        await TaskShortcutQuery.tasks(
+            for: IntentRouting.tasks(identifiers, for: .account(Self.owner)), in: repository)
+    }
+
     /// Twice, the second time after a relaunch: a refusal is not forgotten, and never counts as done.
     private func expectRefused(_ action: Action, kind: StoreKind) async throws {
         let h = try await makeAccount(kind)
@@ -357,10 +410,10 @@ struct LiveRestoreDelayedActionTests {
 
     @Test(
         "A restore while the completion of a series is prepared stops its request",
-        .timeLimit(.minutes(5)), arguments: StoreKind.allCases)
-    func restoreMeanwhileOccurrence(kind: StoreKind) async throws {
+        .timeLimit(.minutes(5)), arguments: [Way.watch, .shortcut], StoreKind.allCases)
+    func restoreMeanwhileOccurrence(way: Way, kind: StoreKind) async throws {
         try await expectStopped(
-            Action(way: .watch, task: "bins", isRepeating: true), account: { try await makeAccount(kind) },
+            Action(way: way, task: "bins", isRepeating: true), account: { try await makeAccount(kind) },
             restore: restoreUnderAnother)
     }
 
@@ -416,8 +469,8 @@ struct LiveRestoreDelayedActionTests {
 
     // MARK: - Made on the other owner's task
 
-    /// What the Watch, the widget and notifications get from the app now, and `action` as it is made
-    /// on that.
+    /// What the Watch, the widget, notifications and Shortcuts get from the app now, and `action` as it
+    /// is made on that.
     /// - Parameter relaunched: the app's repository, when it is another one than `h` made.
     func made(
         _ action: Action, on h: Harness, relaunched: LiveRepository? = nil
@@ -447,6 +500,10 @@ struct LiveRestoreDelayedActionTests {
                 .addLocationReminder(
                     to: task, kind: .arrive, reminderID: ReminderID("place-\(action.id)"), at: action.tappedAt))
             action.namesake = try await repository.reminderSnapshot().namesakes[action.task]
+        case .shortcut:
+            // What the task picker offers, and the shortcut keeps.
+            let offered = await TaskShortcutQuery.suggestedTasks(in: repository)
+            _ = try #require(offered.first { $0.id == action.task })
         }
         return action
     }
@@ -540,12 +597,12 @@ struct LiveRestoreDelayedActionTests {
 
     @Test(
         "A completion made on the other owner's series sends one request", .timeLimit(.minutes(5)),
-        arguments: StoreKind.allCases)
-    func freshOccurrence(kind: StoreKind) async throws {
+        arguments: [Way.watch, .shortcut], StoreKind.allCases)
+    func freshOccurrence(way: Way, kind: StoreKind) async throws {
         let h = try await makeAccount(kind)
         try await restoreServer(h)
         try await listAsForeign(on: h)
-        let fresh = try await made(Action(way: .watch, task: "bins", id: "fresh", isRepeating: true), on: h)
+        let fresh = try await made(Action(way: way, task: "bins", id: "fresh", isRepeating: true), on: h)
         #expect(fresh.namesake != nil)
         #expect(try await deliver(fresh, to: h.repository) == .done)
         #expect(h.server.requests.count { $0.hasPrefix("POST") && $0.hasSuffix("/complete") } == 1)
