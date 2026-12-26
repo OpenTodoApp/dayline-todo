@@ -9,9 +9,9 @@ extension WidgetTodayContent {
     /// The list `id` at `now`.
     ///
     /// The Today state decides whether anything may be shown at all, as for every widget: signed out,
-    /// withheld and "not written yet" are told from it. Then only the very list the widget is set to is
-    /// looked up, in its own account. Neither another list nor Today's tasks or number ever takes its
-    /// place.
+    /// withheld and "not written yet" are told from it. A list of an account that signed out for good is
+    /// gone, whoever is signed in now. Then only the very list the widget is set to is looked up, in its
+    /// own account. Neither another list nor Today's tasks or number ever takes its place.
     /// - Parameters:
     ///   - lists: `nil` when there are none to show now (``SharedContainer/widgetListsRead()``).
     ///   - isRetired: the list's account signed out on this device for good.
@@ -22,9 +22,9 @@ extension WidgetTodayContent {
         let unnamed = Source.list(id, id.place.unnamedTitle)
         func only(_ status: Status) -> WidgetTodayContent { WidgetTodayContent(status: status, source: unnamed) }
         guard let state, state.version == ExtensionSchema.version else { return only(.notReady) }
-        guard state.account != nil || state.isWithheld else { return only(.signedOut) }
         // Its account never comes back under this ID, also when the same user signs in again.
         if isRetired { return only(.gone) }
+        guard state.account != nil || state.isWithheld else { return only(.signedOut) }
         guard let account = state.account else {
             let open = state.withheldAccount?.id
             return only(open == nil || open == id.account ? .withheld : .otherAccount)
