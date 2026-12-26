@@ -292,9 +292,9 @@ struct WidgetListsPublisherTests {
         try await Self.complete("in-2", in: setup.repository)
         await setup.publisher.publishNow()
         #expect(setup.reloads.value == 3)
-        // When the widgets' settings can't be read, one of them may show it.
+        // When the widgets' settings can't be read, one of them may show it. "Beds" went with "Garden".
         setup.shown.change { $0 = nil }
-        try await Self.complete("b-1", in: setup.repository)
+        try await Self.complete("w-1", in: setup.repository)
         await setup.publisher.publishNow()
         #expect(setup.reloads.value == 4)
     }
