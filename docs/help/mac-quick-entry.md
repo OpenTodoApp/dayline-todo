@@ -34,7 +34,7 @@ Press the keys in any app and Quick Entry opens over it.
 ### Use Quick Entry
 
 - The title field has the keyboard focus. Type the task.
-- **Date**, **Priority** and **Project** are optional; Tab moves to them, and Space opens one. Without a project or date, the task goes to the **Inbox**.
+- **Date**, **Priority** and **Project** are optional. If **Keyboard navigation** is turned on in System Settings › Keyboard, Tab moves to them and Space opens one. Without a project or date, the task goes to the **Inbox**.
 - **Return** saves the task and closes Quick Entry. The keyboard focus goes back to the app you were in, and the Dayline window is not brought forward.
 - **Undo:** a task saved from Quick Entry can be undone in the Dayline window like one added there: Edit › Undo Add Task (⌘Z). Redo (⇧⌘Z) adds it again. With several windows open, the active one (or the next one you switch to) has it in its undo history.
 - **Esc** closes Quick Entry. If you have typed something, Dayline asks first whether to discard it.
@@ -75,7 +75,7 @@ Drückst du die Tasten in einer beliebigen App, öffnet sich die Schnelleingabe 
 ### Schnelleingabe verwenden
 
 - Das Titelfeld hat den Tastaturfokus. Tippe die Aufgabe.
-- **Datum**, **Priorität** und **Projekt** sind optional; mit Tab gelangst du dorthin, mit der Leertaste öffnest du sie. Ohne Projekt und Datum landet die Aufgabe im **Eingang**.
+- **Datum**, **Priorität** und **Projekt** sind optional. Ist die **Tastaturnavigation** in Systemeinstellungen › Tastatur eingeschaltet, gelangst du mit Tab dorthin und öffnest sie mit der Leertaste. Ohne Projekt und Datum landet die Aufgabe im **Eingang**.
 - **Zeilenschalter** sichert die Aufgabe und schließt die Schnelleingabe. Der Tastaturfokus geht zurück an die App, in der du warst, und das Dayline-Fenster kommt nicht nach vorn.
 - **Widerrufen:** Eine aus der Schnelleingabe gesicherte Aufgabe lässt sich im Dayline-Fenster widerrufen wie eine dort hinzugefügte: Bearbeiten › „Aufgabe hinzufügen“ widerrufen (⌘Z). Wiederholen (⇧⌘Z) fügt sie wieder hinzu. Sind mehrere Fenster offen, hat das aktive (oder das nächste, zu dem du wechselst) sie in seinem Verlauf.
 - **Esc** schließt die Schnelleingabe. Hast du etwas getippt, fragt Dayline zuerst, ob es verworfen werden soll.

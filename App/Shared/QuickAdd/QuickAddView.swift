@@ -325,10 +325,10 @@ struct QuickAddView: View {
             .submitLabel(.done)
             .onKeyPress(.downArrow) { moveCompletion(by: 1) }
             .onKeyPress(.upArrow) { moveCompletion(by: -1) }
-            .onKeyPress(.tab) { acceptHighlightedCompletion() }
             .onKeyPress(.return) { acceptHighlightedCompletion() }
             .onAppear { model.refreshLabels() }
             #if os(macOS)
+            .onKeyPress(keys: QuickAddTabKey.keys) { tabPressed($0) }
             .onKeyPress(.escape) {
                 if let completion {
                     dismissedCompletion = completion.range
@@ -337,6 +337,8 @@ struct QuickAddView: View {
                 model.cancel()
                 return .handled
             }
+            #else
+            .onKeyPress(.tab) { acceptHighlightedCompletion() }
             #endif
             .accessibilityLabel(Text("Task name", tableName: "QuickAdd"))
             .accessibilityIdentifier("quick-add-title")
@@ -367,6 +369,17 @@ struct QuickAddView: View {
             accept(completion.items[index], of: completion)
             return
         }
+        #if os(macOS)
+        // Tab reached the text view before ``tabPressed(_:)``: take the character out again.
+        if let tab = QuickAddTabKey(NSApp.currentEvent),
+            Self.insertedKey(old: model.title, new: typed)?.1 == "\t",
+            let editor = NSApp.keyWindow?.firstResponder as? NSTextView
+        {
+            restyle()
+            leaveTitle(editor, with: tab)
+            return
+        }
+        #endif
         // The user typed: focus is where it belongs, never ask for it again.
         titleFocus.userTyped()
         let hadHighlight = !model.tokens.isEmpty
@@ -444,6 +457,24 @@ struct QuickAddView: View {
         accept(completion.items[min(completionIndex, completion.items.count - 1)], of: completion)
         return .handled
     }
+
+    #if os(macOS)
+    /// Tab chooses the highlighted name. Without one, Tab and Shift-Tab leave the title.
+    private func tabPressed(_ press: KeyPress) -> KeyPress.Result {
+        if press.key == .tab, acceptHighlightedCompletion() == .handled { return .handled }
+        guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+            let tab = QuickAddTabKey(press.key, modifiers: press.modifiers, isComposing: editor.hasMarkedText())
+        else { return .ignored }
+        leaveTitle(editor, with: tab)
+        return .handled
+    }
+
+    private func leaveTitle(_ editor: NSTextView, with tab: QuickAddTabKey) {
+        // The keyboard leaves on purpose: never ask for it again.
+        titleFocus.userTyped()
+        tab.move(from: editor)
+    }
+    #endif
 
     /// Writes `item` in place of the typed reference and puts the insertion point after it.
     private func accept(_ item: QuickAddCompletion.Item, of completion: QuickAddCompletion) {

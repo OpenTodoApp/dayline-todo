@@ -5,6 +5,7 @@ import XCTest
 /// The Mac Quick Entry panel (WP-43) on the English fixture data: File › Quick Entry
 /// opens a floating panel with the title focused; Return saves to the Inbox and
 /// closes it; Esc closes it without saving. Signed out, it asks to sign in first.
+/// Tab in the title is tested in ⌘N's popover too: both show the same form (issue #42).
 ///
 /// The global key itself is bound by the user in the Shortcuts app, which UI tests
 /// can't drive; it opens the same panel through `OpenQuickAddIntent`.
@@ -121,7 +122,133 @@ final class MacQuickEntryTests: XCTestCase {
         XCTAssertTrue(message.waitForNonExistence(timeout: 5), "Esc closes the panel")
     }
 
+    // MARK: - Tab in the title (issue #42)
+
+    @MainActor
+    func testTabLeavesNewTasksTitleInEnglish() {
+        checkTab(in: .newTask, .english)
+    }
+
+    @MainActor
+    func testTabLeavesNewTasksTitleInGerman() {
+        checkTab(in: .newTask, .german)
+    }
+
+    @MainActor
+    func testTabLeavesQuickEntrysTitleInEnglish() {
+        checkTab(in: .quickEntry, .english)
+    }
+
+    @MainActor
+    func testTabLeavesQuickEntrysTitleInGerman() {
+        checkTab(in: .quickEntry, .german)
+    }
+
+    @MainActor
+    func testTabChoosesTheSuggestionInNewTask() {
+        checkSuggestion(in: .newTask)
+    }
+
+    @MainActor
+    func testTabChoosesTheSuggestionInQuickEntry() {
+        checkSuggestion(in: .quickEntry)
+    }
+
+    private enum Form {
+        /// ⌘N, the popover in the window.
+        case newTask
+        /// File › Quick Entry, the floating panel.
+        case quickEntry
+    }
+
+    private enum Language {
+        case english
+        case german
+
+        var code: String { self == .english ? "en" : "de" }
+        var locale: String { self == .english ? "en_US" : "de_DE" }
+        var fileMenu: String { self == .english ? "File" : "Ablage" }
+        var quickEntry: String { self == .english ? "Quick Entry" : "Schnelleingabe" }
+        var title: String { self == .english ? "Mail the forms" : "Formulare abschicken" }
+    }
+
+    /// Tab and Shift-Tab type nothing. Where Tab goes is the Mac's setting, which the test reads and
+    /// never changes: with Keyboard navigation (System Settings › Keyboard) to the form's next control,
+    /// without it nowhere, because the title is the form's only text field.
+    @MainActor
+    private func checkTab(in form: Form, _ language: Language) {
+        let app = launch(in: language)
+        let title = open(form, in: app, language)
+        app.typeText(language.title)
+        XCTAssertTrue(wait(for: title, value: language.title))
+
+        app.pressKey(.tab, modifierFlags: [])
+        settle()
+        XCTAssertEqual(title.value as? String, language.title, "Tab types nothing")
+        let navigates = NSApplication.shared.isFullKeyboardAccessEnabled
+        XCTAssertEqual(hasKeyboard(title), !navigates, "Tab leaves the title with Keyboard navigation (\(navigates))")
+
+        app.pressKey(.tab, modifierFlags: .shift)
+        settle()
+        XCTAssertEqual(title.value as? String, language.title, "Shift-Tab types nothing")
+        XCTAssertTrue(hasKeyboard(title), "Shift-Tab goes back to the title")
+    }
+
+    /// While names are suggested, Tab writes the highlighted one and stays in the title.
+    @MainActor
+    private func checkSuggestion(in form: Form) {
+        let app = launch(in: .english)
+        let title = open(form, in: app, .english)
+        app.typeText("Mail the forms #Hom")
+        let home = element("quick-add-suggestion-Home", in: app)
+        waitUntil("Home is suggested and highlighted", in: app) { home.exists && home.isSelected }
+
+        app.pressKey(.tab, modifierFlags: [])
+        XCTAssertTrue(
+            wait(for: title, value: "Mail the forms #Home "),
+            "Tab writes the name and no tab (\(String(describing: title.value)))")
+        XCTAssertTrue(hasKeyboard(title), "The title keeps the keyboard")
+    }
+
+    @MainActor
+    private func open(_ form: Form, in app: XCUIApplication, _ language: Language) -> XCUIElement {
+        switch form {
+        case .newTask:
+            app.pressKey("n", modifierFlags: .command)
+            let title = element("quick-add-title", in: app)
+            waitUntil("⌘N opens the form with the keyboard in its title", in: app) { hasKeyboard(title) }
+            return title
+        case .quickEntry:
+            return openQuickEntry(in: app, language)
+        }
+    }
+
+    @MainActor
+    private func hasKeyboard(_ element: XCUIElement) -> Bool {
+        element.exists && (element.value(forKey: "hasKeyboardFocus") as? Bool) == true
+    }
+
+    /// A typed character or a moved focus would show by then.
+    @MainActor
+    private func settle() {
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+    }
+
     // MARK: - Helpers
+
+    /// Fixture data in `language`. The Mac's own spelling correction stays out of the typed text.
+    @MainActor
+    private func launch(in language: Language) -> XCUIApplication {
+        let app = XCUIApplication.launchMac(defaults: [
+            "AppleLanguages": "(\(language.code))",
+            "AppleLocale": language.locale,
+            "NSAutomaticSpellingCorrectionEnabled": "NO",
+        ])
+        let row = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'task-row-'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        return app
+    }
 
     /// English fixture data in one fresh window, no draft an earlier run left behind.
     @MainActor
@@ -134,9 +261,9 @@ final class MacQuickEntryTests: XCTestCase {
     /// Chooses File › Quick Entry and returns the title field, checking that it has
     /// the keyboard focus.
     @MainActor
-    private func openQuickEntry(in app: XCUIApplication) -> XCUIElement {
-        app.menuBars.menuBarItems["File"].click()
-        let item = app.menuItems["Quick Entry"]
+    private func openQuickEntry(in app: XCUIApplication, _ language: Language = .english) -> XCUIElement {
+        app.menuBars.menuBarItems[language.fileMenu].click()
+        let item = app.menuItems[language.quickEntry]
         XCTAssertTrue(item.waitForPresence(timeout: 5))
         item.click()
 
