@@ -20,7 +20,8 @@ public enum CompleteTaskOutcome: Hashable, Sendable {
     /// The task repeats, and completing its occurrence needs the server, which could not
     /// be reached (issue #221). Nothing was written.
     case needsConnection(title: String)
-    /// The task is unknown, deleted or in a deleted project.
+    /// The task is unknown, deleted or in a deleted project, or another one has its ID since a server
+    /// restore (issue #81). Nothing was written, and nothing says what the other one is.
     case notFound
     /// The change could not be stored on this device (``AppError``); nothing is queued.
     case notStored
@@ -38,18 +39,29 @@ public enum CompleteTaskOutcome: Hashable, Sendable {
 /// repository, so they apply locally, sync like any change and can be undone. A repeating
 /// task completes its current occurrence through the server, as in a list (issue #221).
 public enum CompleteTaskAction {
-    /// Completes the task with ID `id` at `date`.
+    /// Completes the task `shown` at `date`.
+    ///
+    /// A shortcut can have kept it since before a server restore, and another owner's task can have
+    /// its ID by now. That one is not completed, nor are its subtasks or the occurrence of its series:
+    /// ``Repository/perform(_:for:ifUnchangedSince:)`` decides in the transaction that writes, as for
+    /// the Watch, the widgets and notifications (issue #81).
     /// - Parameter refusesShared: `true` in an encrypted account: a task in a shared project
     ///   is left alone (``CompleteTaskOutcome/asksInApp(title:)``).
     /// - Parameter mayWrite: Asked once, after the task was read and right before the first
     ///   write; `false` writes nothing (``CompleteTaskOutcome/refused``). Not asked between
     ///   the task and its subtasks, which are one completion.
     public static func complete(
-        _ id: TaskID, in repository: any Repository, at date: Date = Date(), refusesShared: Bool = false,
+        _ shown: ShownTask, in repository: any Repository, at date: Date = Date(), refusesShared: Bool = false,
         mayWrite: @MainActor () -> Bool = { true }
     ) async -> CompleteTaskOutcome {
         let found: TaskItem?
-        do { found = try await repository.currentTask(id) } catch { return .notStored }
+        do {
+            found = try await repository.currentTask(shown.id)
+            // Asked after the task was read, so no outcome names another owner's task.
+            if try await repository.isAnother(shown) { return .notFound }
+        } catch {
+            return .notStored
+        }
         guard let task = found, !task.isDeleted else { return .notFound }
         // A saved entity can outlive project access. Re-check at execution even
         // when the system has cached the result of the entity query.
@@ -69,7 +81,8 @@ public enum CompleteTaskAction {
         var failedSubtasks = 0
         for command in commands {
             do {
-                stored.append(try await repository.perform(command))
+                _ = try await repository.perform(command, for: shown, ifUnchangedSince: nil)
+                stored.append(command.id)
             } catch {
                 // The task itself was not stored: nothing happened. A subtask that could
                 // not be stored stays open, as in the lists, and the outcome says so.
@@ -80,6 +93,8 @@ public enum CompleteTaskAction {
                 // Another completion took the occurrence first, or the series moved on
                 // since it was read (C-3): nothing was written, and it is done.
                 if case CommandError.occurrenceMoved = error { return .alreadyCompleted(title: task.title) }
+                // Gone since it was read, or another task has its ID (issue #81).
+                if case CommandError.taskNotFound = error { return .notFound }
                 if task.isRecurring {
                     if case CommandError.unsupported = error { return .repeats(title: task.title) }
                     if let error = error as? AppError, error.isTransient {

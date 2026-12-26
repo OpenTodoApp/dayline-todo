@@ -323,16 +323,21 @@ extension Command {
 final class InterruptedRepository: Repository {
     private let base: FixtureRepository
     private let replaced: Set<ProjectID>
+    private let marks: [TaskID: String]
     private let change: @MainActor () -> Void
     /// What a server restore has kept aside by now.
     let mark = Mutex(RestoreMark())
 
-    /// - Parameter replaced: Projects that another owner has since a server restore.
+    /// - Parameters:
+    ///   - replaced: Projects that another owner has since a server restore.
+    ///   - marks: What tells the tasks that have the ID of an earlier one since a restore from that one.
     init(
-        _ base: FixtureRepository, replaced: Set<ProjectID> = [], _ change: @escaping @MainActor () -> Void = {}
+        _ base: FixtureRepository, replaced: Set<ProjectID> = [], marks: [TaskID: String] = [:],
+        _ change: @escaping @MainActor () -> Void = {}
     ) {
         self.base = base
         self.replaced = replaced
+        self.marks = marks
         self.change = change
     }
 
@@ -348,6 +353,31 @@ final class InterruptedRepository: Repository {
     }
 
     func restoreMark() async throws -> RestoreMark { mark.withLock { $0 } }
+
+    func namesakes() -> AsyncStream<[TaskID: TaskNamesake]> {
+        AsyncStream { [base, marks] continuation in
+            Task {
+                var namesakes: [TaskID: TaskNamesake] = [:]
+                for (id, mark) in marks {
+                    guard let task = try? await base.currentTask(id) else { continue }
+                    namesakes[id] = TaskNamesake(mark: mark, task: task)
+                }
+                continuation.yield(namesakes)
+                continuation.finish()
+            }
+        }
+    }
+
+    func isAnother(_ shown: ShownTask) async throws -> Bool { marks[shown.id] != shown.namesake }
+
+    /// Refuses a change that was made on another task with the ID, as the account's own repository does.
+    func perform(
+        _ command: Command, for shown: ShownTask, ifUnchangedSince revision: CompletionRevision?
+    ) async throws -> Bool {
+        if try await isAnother(shown) { throw CommandError.taskNotFound(command.taskID) }
+        _ = try await base.perform(command)
+        return true
+    }
 
     func currentTask(_ id: TaskID) async throws -> TaskItem? {
         await change()

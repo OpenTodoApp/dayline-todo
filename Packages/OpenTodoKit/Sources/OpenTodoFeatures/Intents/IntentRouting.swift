@@ -7,6 +7,9 @@ import OpenTodoRepository
 // that was open when it was made, and a server's IDs are only unique within one account
 // (issue #54). So everything an App Intent hands to the system names its owner, and is
 // only ever acted on in that owner's repository (issue #60).
+//
+// Within one account a server restore can give a task's ID to another owner's task (issue #81).
+// A task picked since then carries the mark that tells the two apart (`ShownTask`).
 
 /// The repository the App Intents use, with the owner whose data it holds.
 public struct IntentTarget: Sendable {
@@ -65,6 +68,25 @@ enum IntentIdentifier {
         else { return nil }
         return (owner, String(parts[3]))
     }
+
+    /// With the mark of a task that has the ID of an earlier one (``ShownTask/namesake``). A version
+    /// that doesn't know marks finds no owner in it, and asks for the task again.
+    static func encode(kind: String, owner: RouteOwner, namesake: String, value: String) -> String {
+        let fields = [owner.storageValue, namesake].map { Data($0.utf8).base64EncodedString() }
+        return "\(kind).v2.\(fields[0]).\(fields[1]).\(value)"
+    }
+
+    static func decodeMarked(
+        kind: String, _ identifier: String
+    ) -> (owner: RouteOwner, namesake: String, value: String)? {
+        let parts = identifier.split(separator: ".", maxSplits: 4, omittingEmptySubsequences: false)
+        guard parts.count == 5, parts[0] == kind, parts[1] == "v2", !parts[4].isEmpty else { return nil }
+        let fields = parts[2...3].compactMap { part in
+            Data(base64Encoded: String(part)).flatMap { String(data: $0, encoding: .utf8) }
+        }
+        guard fields.count == 2, !fields[1].isEmpty, let owner = RouteOwner(storageValue: fields[0]) else { return nil }
+        return (owner, fields[1], String(parts[4]))
+    }
 }
 
 extension Routed where Value == TaskID {
@@ -78,6 +100,27 @@ extension Routed where Value == TaskID {
     public init?(intentIdentifier: String) {
         guard let (owner, value) = IntentIdentifier.decode(kind: "intent-task", intentIdentifier) else { return nil }
         self.init(TaskID(value), owner: owner)
+    }
+}
+
+extension Routed where Value == ShownTask {
+    /// The task as Shortcuts stores it, with its mark. Without one it is the identifier of the
+    /// ``TaskRef``, as every version since 1.0 stores it.
+    public var intentIdentifier: String {
+        guard let namesake = value.namesake else { return TaskRef(value.id, owner: owner).intentIdentifier }
+        return IntentIdentifier.encode(
+            kind: "intent-task", owner: owner, namesake: namesake, value: value.id.rawValue)
+    }
+
+    /// `nil` for anything else, the bare task ID an earlier build stored included.
+    public init?(intentIdentifier: String) {
+        if let task = TaskRef(intentIdentifier: intentIdentifier) {
+            self.init(ShownTask(task.value), owner: task.owner)
+        } else if let marked = IntentIdentifier.decodeMarked(kind: "intent-task", intentIdentifier) {
+            self.init(ShownTask(TaskID(marked.value), namesake: marked.namesake), owner: marked.owner)
+        } else {
+            return nil
+        }
     }
 }
 
@@ -99,9 +142,10 @@ extension Routed where Value == ProjectID {
 /// Decides whose repository an App Intent may act on (issues #54 and #60): only the
 /// current target's, and only for what that target's owner handed out.
 public enum IntentRouting {
-    /// The task `identifier` names in `owner`'s data, or why it may not be used.
-    public static func task(_ identifier: String, for owner: RouteOwner) -> Result<TaskID, IntentRouteRefusal> {
-        guard let ref = TaskRef(intentIdentifier: identifier) else { return .failure(.unowned) }
+    /// The task `identifier` names in `owner`'s data, or why it may not be used. Its ID can stand for
+    /// another task by now: ``Repository/isAnother(_:)`` tells.
+    public static func task(_ identifier: String, for owner: RouteOwner) -> Result<ShownTask, IntentRouteRefusal> {
+        guard let ref = Routed<ShownTask>(intentIdentifier: identifier) else { return .failure(.unowned) }
         return ref.owner == owner ? .success(ref.value) : .failure(.otherOwner)
     }
 
@@ -113,7 +157,7 @@ public enum IntentRouting {
 
     /// The tasks of `identifiers` that are `owner`'s, in the order given. Tasks of another
     /// owner and bare IDs are left out, so the system finds nothing for them.
-    public static func tasks(_ identifiers: [String], for owner: RouteOwner) -> [TaskID] {
+    public static func tasks(_ identifiers: [String], for owner: RouteOwner) -> [ShownTask] {
         identifiers.compactMap { try? task($0, for: owner).get() }
     }
 

@@ -13,10 +13,14 @@ import SwiftUI
 // The logic that is not AppIntents API is in OpenTodoFeatures (Intents), tested on Linux.
 //
 // What a shortcut stores names its owner (issues #54 and #60): a task's entity ID is the
-// task with the account it was picked in (`TaskRef.intentIdentifier`), and Reopen and Undo
+// task with the account it was picked in (`Routed.intentIdentifier`), and Reopen and Undo
 // carry the owner of the repository the completion was written to. An intent only acts
 // while that owner's repository is the one the intents use; a task of another account, and
 // a bare ID stored by an earlier build, is never looked up (`IntentRouting`).
+//
+// After a server restore another owner's task can have the ID of a stored one (issue #81). It is
+// not the one that was picked: it isn't found, named or completed until it is picked itself
+// (`ShownTask`).
 //
 // Complete Task is an explicit action of the Shortcuts app only (owner decision 2026-12-12,
 // issue #400): it is not an App Shortcut (`OpenTodoShortcuts`), so it has no Siri phrase,
@@ -34,7 +38,7 @@ struct TaskEntity: AppEntity {
         name: LocalizedStringResource("Task", table: "Intents"))
     static let defaultQuery = TaskEntityQuery()
 
-    /// The task with its owner (``TaskRef/intentIdentifier``), never the bare task ID.
+    /// The task with its owner (``Routed/intentIdentifier``), never the bare task ID.
     let id: String
     let title: String
     let projectName: String?
@@ -43,7 +47,7 @@ struct TaskEntity: AppEntity {
 
     init(_ summary: TaskSummary, owner: RouteOwner, accountName: String? = nil) {
         self.accountName = accountName
-        id = TaskRef(summary.id, owner: owner).intentIdentifier
+        id = Routed(summary.shown, owner: owner).intentIdentifier
         title = summary.title
         projectName = summary.projectName
     }
@@ -99,8 +103,8 @@ struct TaskEntityQuery: EntityStringQuery {
             }
         }
         return await choices(from: bridge) { target in
-            let ids = IntentRouting.tasks(identifiers, for: target.owner)
-            return await TaskShortcutQuery.tasks(for: ids, in: target.repository)
+            let picked = IntentRouting.tasks(identifiers, for: target.owner)
+            return await TaskShortcutQuery.tasks(for: picked, in: target.repository)
         }
     }
 
@@ -217,12 +221,12 @@ struct CompleteTaskIntent: UndoableIntent {
         saved: String?, in target: IntentTarget, through bridge: QuickAddIntentBridge,
         ask: @MainActor (TaskChoicePage) async throws -> TaskChoicePage.Answer?
     ) async throws -> String {
-        var savedTask: TaskID?
+        var savedTask: ShownTask?
         if let saved {
-            guard case let .success(id) = IntentRouting.task(saved, for: target.owner) else {
+            guard case let .success(shown) = IntentRouting.task(saved, for: target.owner) else {
                 throw TaskIntentError.taskUnavailable
             }
-            savedTask = id
+            savedTask = shown
         }
         try await bridge.requireVerifiedWrites(in: target)
         try bridge.requireQuestions(in: target)
@@ -239,7 +243,9 @@ struct CompleteTaskIntent: UndoableIntent {
             let answer = try await ask(page)
             try bridge.requireQuestions(in: target)
             switch answer {
-            case let .task(id)?: return TaskRef(id, owner: target.owner).intentIdentifier
+            case let .task(id)?:
+                guard let task = tasks.first(where: { $0.id == id }) else { throw TaskIntentError.nothingChosen }
+                return Routed(task.shown, owner: target.owner).intentIdentifier
             case .more?: continue
             case nil: throw TaskIntentError.nothingChosen
             }
@@ -278,14 +284,14 @@ struct CompleteTaskIntent: UndoableIntent {
         _ identifier: String, through bridge: QuickAddIntentBridge
     ) async throws -> (target: IntentTarget, outcome: CompleteTaskOutcome) {
         let target = try await bridge.requiredTarget()
-        guard case let .success(taskID) = IntentRouting.task(identifier, for: target.owner) else {
+        guard case let .success(shown) = IntentRouting.task(identifier, for: target.owner) else {
             throw TaskIntentError.taskUnavailable
         }
         // Issue #81: nothing is written while the account is locked or its state unknown.
         // Asked again once the task was read: the account can change or lock meanwhile.
         try await bridge.requireVerifiedWrites(in: target)
         let outcome = await CompleteTaskAction.complete(
-            taskID, in: target.repository, refusesShared: bridge.withholdsContent(of: target),
+            shown, in: target.repository, refusesShared: bridge.withholdsContent(of: target),
             mayWrite: { bridge.allowsWrites(in: target) })
         return (target, outcome)
     }

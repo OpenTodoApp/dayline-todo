@@ -236,6 +236,18 @@ A shortcut or an automation can have Add Task with a project that was picked lon
 
 `LiveRestoreShortcutTests` covers this with the real repository and sync against a simulated server, `SiriRestoredProjectTests` that the app's Add Task asks for the check ([results](1.1-verification.md#add-task-in-shortcuts-after-a-restore-25-december-2026)).
 
+## Complete Task in Shortcuts with a fixed task
+
+A shortcut or an automation can keep a task for Complete Task as well. Another owner's task can have its ID after a restore. The mark that [rows and notifications](#changes-made-there-that-were-still-waiting) carry tells the two apart here too.
+
+- **What the shortcut keeps.** The task's ID, the account it was picked in and, if the task has the ID of an earlier one by then, its mark (`ShownTask`, `Routed.intentIdentifier`). Almost no task has one. Its identifier is then the same as in every version since 1.0.0, so existing shortcuts keep working.
+- **A task picked before the restore.** It isn't found any more, and the next owner's is neither completed nor named. Complete Task says "That task isn't in Dayline anymore." An encrypted account doesn't show the next owner's title in its question either.
+- **The write decides.** The mark is compared in the transaction that writes, for the task and each of its subtasks, and before the request for a repeating task. So a restore that is synced after the task was looked up counts too. If it comes between the task and a subtask, the rest isn't completed, and the answer says that not every subtask could be saved.
+- **Picking the task again helps**, unlike with Add Task. The picker offers the next owner's task with its mark, and Complete Task completes it like any other. For somebody else's project the pick stays valid for as long as the same owner has it, also after a further restore. While the account's own project is kept aside, the mark changes with every restore, so the task has to be picked again each time. When that project is back, the earlier pick works again.
+- **What stays as it was.** Tasks in a project under the same owner, private tasks, every other project, a task chosen anew in each run, and other accounts with the same task ID. An encrypted account still completes nothing in a shared project from a shortcut. A task picked on another device, or before the account was signed in again, still has to be picked again: every sign-in has its own account ID.
+
+`LiveRestoreDelayedActionTests` covers this with the real repository and sync against a simulated server, for the account's own project and for somebody else's, and `SiriRestoredTaskTests` that the app's Complete Task and its picker ask for the check. It has not been tried with a real server or in the Shortcuts app.
+
 ## When the account owns the project
 
 The backup can be from before the account shared its own project. The restored server then holds it as a personal project, so `memberships` does not list it. It looks the same when the backup doesn't have the project at all.
@@ -369,6 +381,7 @@ The maintainer accepted this on 25 December 2026 for the internal TestFlight bui
 - A notification that names no account, from a very old version, can't be assigned to one and stays.
 - A Watch that the iPhone can't reach shows its last snapshot until the next one arrives. A notification mirrored to the Watch goes when the system removes it there. Words dictated on the Watch stay in its own list until it drops them.
 - [Add Task in Shortcuts](#add-task-in-shortcuts-with-a-fixed-project) with a fixed project knows only what this device recorded of a restore. If an earlier version processed it, nothing tells the next owner's project from the earlier one, and the next owner's takes the task. It doesn't know of a restore before the next sync either. A task added until then is stored, and the sync doesn't send it to the next owner: it is lost with somebody else's project, or kept aside with the account's own.
+- [Complete Task in Shortcuts](#complete-task-in-shortcuts-with-a-fixed-task) with a fixed task knows only what this device recorded of a restore, too. If an earlier version processed it, or the earlier task was already gone from this device then, the next owner's task has no mark, and a pick from before the restore completes it. It doesn't know of a restore before the next sync either. A completion until then is stored, and the sync doesn't send it to the next owner. The request for a repeating task goes straight to the server, and only the server could refuse it then.
 - A withdrawn undo step is not offered again when its project comes back, although the repository would undo it. Neither is a change whose Retry was dropped.
 - The Retry of several changes goes as a whole when one of them is about something kept aside. It also goes for a change to a project of somebody else that has the ID of one kept aside.
 - A refused change from the Watch, a widget or a notification is not kept. It has to be made again: on the task that is shown now, or on the account's own once its project is back.

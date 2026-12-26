@@ -255,7 +255,7 @@ struct LiveRestoreDelayedActionTests {
 
     /// What Shortcuts keeps of the task that `action` is about.
     private func identifier(of action: Action) -> String {
-        TaskRef(action.task, owner: .account(Self.owner)).intentIdentifier
+        Routed(ShownTask(action.task, namesake: action.namesake), owner: .account(Self.owner)).intentIdentifier
     }
 
     // MARK: - What a refusal leaves alone
@@ -370,6 +370,23 @@ struct LiveRestoreDelayedActionTests {
             #expect(outcome == .notFound, "encrypted: \(isEncrypted)")
         }
         #expect(try await everything(h) == before)
+    }
+
+    @Test(
+        "Shortcuts finds the other owner's task once that one was picked, and still not by the earlier pick",
+        .timeLimit(.minutes(5)), arguments: StoreKind.allCases)
+    func shortcutFreshLookup(kind: StoreKind) async throws {
+        let h = try await makeAccount(kind)
+        try await restoreUnderAnother(h)
+        let earlier = Action(way: .shortcut)
+        let picked = try await made(earlier, on: h)
+        #expect(picked.namesake != nil)
+
+        let found = await lookUp([identifier(of: earlier), identifier(of: picked)], in: relaunched(h))
+        #expect(found.map(\.shown) == [ShownTask("paint", namesake: picked.namesake)])
+        // Searching offers the same task as the suggestions do.
+        let searched = await TaskShortcutQuery.openTasks(matching: "Paint", in: h.repository)
+        #expect(searched.map(\.shown) == [ShownTask("paint", namesake: picked.namesake)])
     }
 
     /// The tasks that Shortcuts gets for the identifiers it keeps.
@@ -503,7 +520,7 @@ struct LiveRestoreDelayedActionTests {
         case .shortcut:
             // What the task picker offers, and the shortcut keeps.
             let offered = await TaskShortcutQuery.suggestedTasks(in: repository)
-            _ = try #require(offered.first { $0.id == action.task })
+            action.namesake = try #require(offered.first { $0.id == action.task }).namesake
         }
         return action
     }

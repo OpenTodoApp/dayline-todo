@@ -9,9 +9,15 @@ public struct TaskSummary: Identifiable, Hashable, Sendable {
     /// the project is unknown here or its name is encrypted.
     public var projectName: String?
     public var isCompleted: Bool
+    /// ``TaskNamesake/mark`` of the task that was offered or picked in Shortcuts (issue #81). `nil` for
+    /// almost every task, and always in Spotlight, where a result only opens the task.
+    public var namesake: String?
     /// Who the task is assigned to; never shown. Only for leaving out the tasks assigned
     /// to someone else (issue #334).
     package var assigneeID: UserID?
+
+    /// The task that this summary is about, also when another one has its ID later.
+    public var shown: ShownTask { ShownTask(id, namesake: namesake) }
 
     public init(id: TaskID, title: String, projectName: String? = nil, isCompleted: Bool = false) {
         self.id = id

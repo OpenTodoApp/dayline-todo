@@ -28,8 +28,9 @@ private func makeRepository(_ title: String) -> FixtureRepository {
 /// the write in the target's repository. `nil` when the route is refused (nothing is read
 /// or written).
 private func complete(_ entityID: String, in target: IntentTarget) async -> CompletionReceipt? {
-    guard case let .success(taskID) = IntentRouting.task(entityID, for: target.owner) else { return nil }
-    return CompletionReceipt(await CompleteTaskAction.complete(taskID, in: target.repository, at: now), owner: target.owner)
+    guard case let .success(shown) = IntentRouting.task(entityID, for: target.owner) else { return nil }
+    let outcome = await CompleteTaskAction.complete(shown, in: target.repository, at: now)
+    return CompletionReceipt(outcome, owner: target.owner)
 }
 
 /// The Reopen button as the intent runs it; `nil` when the route is refused.
@@ -58,6 +59,23 @@ struct IntentIdentifierTests {
         #expect(TaskRef(intentIdentifier: dotted.intentIdentifier) == dotted)
     }
 
+    @Test("A task keeps the mark it was picked with; without one it is stored as since 1.0 (issue #81)")
+    func marks() {
+        for id in ["t1", "a.b.c"] as [TaskID] {
+            let marked = Routed(ShownTask(id, namesake: "1k.9z"), owner: ownerA)
+            #expect(Routed<ShownTask>(intentIdentifier: marked.intentIdentifier) == marked)
+            #expect(IntentRouting.task(marked.intentIdentifier, for: ownerA) == .success(marked.value))
+            #expect(IntentRouting.task(marked.intentIdentifier, for: ownerB) == .failure(.otherOwner))
+            #expect(TaskRef(intentIdentifier: marked.intentIdentifier) == nil, "The mark is never dropped")
+            #expect(ProjectRef(intentIdentifier: marked.intentIdentifier) == nil)
+            let other = Routed(ShownTask(id, namesake: "1k.9y"), owner: ownerA)
+            #expect(other.intentIdentifier != marked.intentIdentifier)
+        }
+        let stored = "intent-task.v1.YWNjb3VudDphY2NvdW50LWE=.t1"
+        #expect(Routed(ShownTask("t1"), owner: ownerA).intentIdentifier == stored)
+        #expect(IntentRouting.task(stored, for: ownerA) == .success(ShownTask("t1")))
+    }
+
     @Test("The same task ID of two accounts gives two identifiers")
     func distinct() {
         #expect(TaskRef("t1", owner: ownerA).intentIdentifier != TaskRef("t1", owner: ownerB).intentIdentifier)
@@ -83,13 +101,23 @@ struct IntentIdentifierTests {
             "intent-task.v1." + Data("account:account-a".utf8).base64EncodedString() + ".",
         ] {
             #expect(TaskRef(intentIdentifier: damaged) == nil, "\(damaged)")
+            #expect(Routed<ShownTask>(intentIdentifier: damaged) == nil, "\(damaged)")
+        }
+        // With a mark: `YTE=` is one, and `eA==` is no owner.
+        let owner = Data("account:account-a".utf8).base64EncodedString()
+        for damaged in [
+            "intent-task.v2.\(owner)..t1", "intent-task.v2.\(owner).not-base64.t1", "intent-task.v2..YTE=.t1",
+            "intent-task.v2.eA==.YTE=.t1", "intent-task.v2.\(owner).YTE=.", "intent-task.v2.\(owner).YTE=",
+            "intent-task.v3.\(owner).YTE=.t1", "intent-project.v2.\(owner).YTE=.t1",
+        ] {
+            #expect(IntentRouting.task(damaged, for: ownerA) == .failure(.unowned), "\(damaged)")
         }
     }
 
     @Test("Routing: the owner's own, another owner's, and one without an owner")
     func routing() {
         let task = TaskRef("t1", owner: ownerA).intentIdentifier
-        #expect(IntentRouting.task(task, for: ownerA) == .success("t1"))
+        #expect(IntentRouting.task(task, for: ownerA) == .success(ShownTask("t1")))
         #expect(IntentRouting.task(task, for: ownerB) == .failure(.otherOwner))
         #expect(IntentRouting.task(task, for: .demo) == .failure(.otherOwner))
         #expect(IntentRouting.task("t1", for: ownerA) == .failure(.unowned))
@@ -99,8 +127,8 @@ struct IntentIdentifierTests {
         #expect(IntentRouting.project("p1", for: ownerB) == .failure(.unowned))
         // The system asks for stored entities by ID: only the open owner's are found.
         let mixed = [task, "t1", TaskRef("t2", owner: ownerB).intentIdentifier, TaskRef("t3", owner: ownerA).intentIdentifier]
-        #expect(IntentRouting.tasks(mixed, for: ownerA) == ["t1", "t3"])
-        #expect(IntentRouting.tasks(mixed, for: ownerB) == ["t2"])
+        #expect(IntentRouting.tasks(mixed, for: ownerA) == [ShownTask("t1"), ShownTask("t3")])
+        #expect(IntentRouting.tasks(mixed, for: ownerB) == [ShownTask("t2")])
         #expect(IntentRouting.projects([project, "p1"], for: ownerA).isEmpty)
     }
 }
