@@ -390,7 +390,8 @@ struct WidgetListsPublisherTests {
         var repository = FailingWritesRepository(base: setup.repository) { _ in false }
         repository.projectListings = { listings.stream() }
         let mark = try restoreMark(keepingAside: "garden")
-        let restored = Self.list(.project("garden", namesake: try #require(mark.namesake(of: "garden"))))
+        let namesake = try #require(mark.namesake(of: "garden"))
+        let restored = Self.list(.project("garden", namesake: namesake))
         // No waiting time ends by itself: a write that was set off is made by `publishPending()`, which
         // does nothing without one and returns once it is over.
         let (atStart, afterMark) = (ManualSleeper(), ManualSleeper())
