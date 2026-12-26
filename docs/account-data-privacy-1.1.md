@@ -47,7 +47,9 @@ The first case needs an upgrade from a very early TestFlight build whose draft w
 
 ## When the encryption is turned on in the web app
 
-An account that was signed in to without encryption can get it later, in the web app. From the moment its server says so to this device until a new sign-in settles it, Dayline offers nothing of the account's content outside its own windows. The account itself stays an ordinary one for that long: its database, drafts, outbox, queued saves and credentials are not touched, and nothing is sent.
+An account that was signed in to without encryption can get it later, in the web app. From the moment its server says so to this device until a new sign-in settles it, Dayline hands nothing of the account's content to the system or another device by itself. The account itself stays an ordinary one for that long: its database, drafts, outbox, queued saves and credentials are not touched, and nothing is sent.
+
+**Handed over by Dayline, or taken out by the user.** This is about what Dayline hands over without being asked: Spotlight's index, the pickers and answers of Siri and Shortcuts, the Watch, notifications, widgets and the share sheet's destinations. All of that stops with the report. What the user does in Dayline's own windows is not part of it and goes on as for an ordinary account: Copy, Print and Services, Quick Entry, every setting, and the picture in the app switcher.
 
 | Surface | Between the report and the new sign-in |
 | --- | --- |
@@ -69,7 +71,7 @@ What this does not reach:
 - **What the system has already shown or stored:** a banner on the screen, an answer Siri has given, a name that a saved shortcut or a widget's settings keep. The Watch shows its last Today until the withheld state reaches it, and its unsent changes stay in its file.
 - **The time before the report.** While the app isn't running, nothing learns of the change.
 - **A database that is still opening.** If Dayline ended right after the report was stored, the next launch empties Spotlight at once. The Watch follows when the database is open, the notifications when it is open or can't be opened.
-- **Dayline's own windows** go on as for an ordinary account: Copy, Print, Services, Quick Entry and the picture in the app switcher.
+- **What the user takes out of Dayline's own windows** with Copy, Print or Services, and the system's picture of the window in the app switcher (see above).
 - **A return to 1.0**, which doesn't know the report ([Returning to 1.0](architecture.md#returning-to-10)).
 
 | Tests | Cover |

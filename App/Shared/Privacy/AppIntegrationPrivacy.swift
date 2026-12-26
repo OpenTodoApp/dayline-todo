@@ -28,7 +28,8 @@ final class AppIntegrationPrivacy {
     /// What the app's integrations go by now.
     static var current: IntegrationPrivacy { shared.current }
     /// What Dayline's own windows go by now: Copy, Print and Services, the cover in the app
-    /// switcher and the questions before a shared project gets unencrypted text.
+    /// switcher and the questions before a shared project gets unencrypted text. There the user takes
+    /// content out. ``current`` is about what Dayline hands to the system by itself.
     static var inApp: IntegrationPrivacy { shared.current.ignoringReport }
 
     /// Who is told. The app's own are ``app``; a test passes stand-ins and touches none of the
