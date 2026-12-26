@@ -49,11 +49,12 @@ actor Hold {
 }
 
 /// `base`, with its writes passing ``hold`` first, and what a change of a list reads once before it
-/// writes passing ``reads``.
+/// writes passing ``reads``. A task and the projects pass ``around`` before and after they are read.
 final class HeldStore: LocalStore {
     let base: any LocalStore
     let hold = Hold()
     let reads = Hold()
+    let around = Hold()
 
     init(_ base: any LocalStore) {
         self.base = base
@@ -71,7 +72,10 @@ final class HeldStore: LocalStore {
     func task(_ id: TaskID) async throws -> TaskItem? { try await base.task(id) }
     func visibleTaskSnapshot(_ id: TaskID) async throws -> TaskItem? {
         try await reads.pass()
-        return try await base.visibleTaskSnapshot(id)
+        try await around.pass()
+        let task = try await base.visibleTaskSnapshot(id)
+        try await around.pass()
+        return task
     }
     func todaySnapshot(now: Date, calendar: Calendar) async throws -> TodayBuckets {
         try await base.todaySnapshot(now: now, calendar: calendar)
@@ -87,7 +91,10 @@ final class HeldStore: LocalStore {
     func assignedSnapshot(to user: UserID) async throws -> [TaskItem] { try await base.assignedSnapshot(to: user) }
     func projectsSnapshot() async throws -> [Project] {
         try await reads.pass()
-        return try await base.projectsSnapshot()
+        try await around.pass()
+        let projects = try await base.projectsSnapshot()
+        try await around.pass()
+        return projects
     }
     func projectSnapshot(_ id: ProjectID) async throws -> [TaskItem] { try await base.projectSnapshot(id) }
     func searchSnapshot(_ text: String) async throws -> [TaskItem] { try await base.searchSnapshot(text) }

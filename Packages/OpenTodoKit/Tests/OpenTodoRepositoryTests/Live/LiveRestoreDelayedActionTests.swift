@@ -389,6 +389,86 @@ struct LiveRestoreDelayedActionTests {
         #expect(searched.map(\.shown) == [ShownTask("paint", namesake: picked.namesake)])
     }
 
+    /// Whose project has the IDs before the restore that comes while Shortcuts looks its task up, and
+    /// whose after it.
+    enum Turn: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case ownToTheirs, theirsToOwn
+        var testDescription: String { rawValue }
+    }
+
+    @Test(
+        "A restore while Shortcuts looks its task up puts nothing of the other owner's into the answer",
+        .timeLimit(.minutes(5)), arguments: Turn.allCases, StoreKind.allCases)
+    func shortcutLookupMeanwhile(turn: Turn, kind: StoreKind) async throws {
+        let picked = ShownTask("paint")
+        try await expectNoForeignText(turn, kind) { repository in
+            let found = await TaskShortcutQuery.tasks(for: [picked], in: repository)
+            return found.map(\.title) + found.compactMap(\.projectName)
+        }
+        try await expectNoForeignText(turn, kind) { repository in
+            switch await CompleteTaskAction.complete(picked, in: repository) {
+            case let .completed(title, _), let .alreadyCompleted(title): [title]
+            case .notFound: []
+            case let other: ["\(other)"]
+            }
+        }
+    }
+
+    /// Lets the restore come before and after each thing that `ask` reads, in turn.
+    ///
+    /// - Parameter ask: gives the texts that Shortcuts gets.
+    private func expectNoForeignText(
+        _ turn: Turn, _ kind: StoreKind, ask: @escaping @Sendable (LiveRepository) async -> [String]
+    ) async throws {
+        let own: Set<String> = ["Paint", "Reno"]
+        for reads in 0..<20 {
+            let h = try await makeAccount(kind)
+            if turn == .theirsToOwn { try await restoreUnderAnotherNamed(h) }
+            let store = HeldStore(h.store)
+            let repository = relaunched(h, store: store)
+            await repository.refresh()
+            await store.around.arm(skipping: reads)
+            let (events, event) = AsyncStream.makeStream(of: Bool.self)
+            let asking = Task {
+                defer { event.yield(false) }
+                return await ask(repository)
+            }
+            let arrival = Task {
+                try await store.around.reached()
+                event.yield(true)
+            }
+            var iterator = events.makeAsyncIterator()
+            let isHeld = await iterator.next() == true
+            arrival.cancel()
+            guard isHeld else {
+                let texts = await asking.value
+                #expect(own.isSuperset(of: texts), "Without a restore: \(texts)")
+                return
+            }
+            switch turn {
+            case .ownToTheirs: try await restoreUnderAnotherNamed(h)
+            case .theirsToOwn:
+                try await restoreAsOwn(h, generation: "generation-3")
+                #expect(try await h.task("paint")?.title == "Paint")
+            }
+            await store.around.release()
+            let texts = await asking.value
+            #expect(own.isSuperset(of: texts), "At \(reads): \(texts)")
+        }
+        Issue.record("The lookup never came to its end")
+    }
+
+    /// The restore, and then another owner's project with the same IDs. Its texts are its own, and its
+    /// task is completed.
+    private func restoreUnderAnotherNamed(_ h: Harness) async throws {
+        try await restoreServer(h)
+        try await listAsForeign(completed: Fixtures.referenceDate, on: h)
+        h.server.write("project", "reno", "name", .string("Their project"), ts: 3)
+        h.server.write("task", "paint", "title", .string("Their task"), ts: 3)
+        try await settle(h)
+        #expect(try await h.task("paint")?.title == "Their task")
+    }
+
     /// The tasks that Shortcuts gets for the identifiers it keeps.
     private func lookUp(_ identifiers: [String], in repository: LiveRepository) async -> [TaskSummary] {
         await TaskShortcutQuery.tasks(
