@@ -63,5 +63,5 @@ See the [verification log](1.1-verification.md) for combined runs. The calls in 
 
 - **Copy buttons in the windows:** copying a note draft or a refused change is the user's own action and stays possible in an encrypted account. Other apps can read the clipboard.
 - **Memory:** emptying a cache doesn't overwrite the freed memory. A window that is still closing can remember a preview again until the next account opens. The toolbar keeps its last four account pictures.
-- **Saves from Share or a widget made before encryption** stay in the App Group until sign-out, and they block switching, as before.
+- **[Shares and widget actions saved before encryption](encrypted-share-inbox-1.1.md#saved-before-the-encryption)** can remain in plain text in the App Group. Once Dayline confirms that the account is encrypted, these entries no longer prevent switching or adding a server. They stay with the original account for review when it is unlocked. Signing out of that account removes any remaining entries.
 - **On a device:** the real Keychain, file protection, backups, the app switcher's picture and an upgrade from 1.0 with an account that is encrypted later.
