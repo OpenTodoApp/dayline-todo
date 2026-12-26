@@ -56,8 +56,10 @@ public enum CompleteTaskAction {
     ) async -> CompleteTaskOutcome {
         let found: TaskItem?
         do {
+            // Asked before the task is read and again after it: a restore in between can hand the ID over
+            // either way, and no outcome names another owner's task.
+            if try await repository.isAnother(shown) { return .notFound }
             found = try await repository.currentTask(shown.id)
-            // Asked after the task was read, so no outcome names another owner's task.
             if try await repository.isAnother(shown) { return .notFound }
         } catch {
             return .notStored

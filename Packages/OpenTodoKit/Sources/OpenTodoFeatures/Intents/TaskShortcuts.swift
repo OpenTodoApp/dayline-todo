@@ -25,12 +25,17 @@ public enum TaskShortcutQuery {
     /// its task whichever workspace the app shows now. Left out is also a task whose ID stands for
     /// another one since a server restore, and nothing is said about that one (issue #81).
     public static func tasks(for picked: [ShownTask], in repository: any Repository) async -> [TaskSummary] {
+        // Asked before the projects and the task are read, and again after them: a restore in between can
+        // hand the ID over either way.
+        var current: [ShownTask] = []
+        var seen: Set<ShownTask> = []
+        for shown in picked where seen.insert(shown).inserted {
+            if (try? await repository.isAnother(shown)) == false { current.append(shown) }
+        }
         let projects = (try? await repository.unscoped.currentProjects()) ?? []
         let names = TaskSummary.projectNames(projects)
         var result: [TaskSummary] = []
-        var seen: Set<ShownTask> = []
-        for shown in picked where seen.insert(shown).inserted {
-            // Asked after the task was read: a restore in between shows then.
+        for shown in current {
             guard let task = try? await repository.currentTask(shown.id),
                 (try? await repository.isAnother(shown)) == false,
                 ProjectDestinations.accepts(task.projectID, in: projects),
