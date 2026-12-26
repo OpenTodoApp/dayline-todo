@@ -363,6 +363,18 @@ struct LiveRestoreDragTests {
         }
     }
 
+    /// The task is there under its ID and isn't deleted, neither here nor on the server. A move to another project
+    /// writes a copy and deletes the original, which keeps its project and its title.
+    private func expectNotDeleted(
+        _ id: TaskID, _ h: Harness, _ note: Comment, sourceLocation: SourceLocation = #_sourceLocation
+    ) async throws {
+        let here = try await h.task(id)
+        #expect(here?.id == id, note, sourceLocation: sourceLocation)
+        #expect(here?.deletedAt == nil, note, sourceLocation: sourceLocation)
+        #expect(h.server.taskIDs.contains(id.rawValue), note, sourceLocation: sourceLocation)
+        #expect((h.server.task(id)?["deleted_at"] ?? .null) == .null, note, sourceLocation: sourceLocation)
+    }
+
     @Test("Of several dragged tasks, only the account's own go on to another project", arguments: Start.allCases)
     func ownAmongTheirs(_ start: Start) async throws {
         let h = try await Lists.makeAccount(.sqlite, owner: start.owner)
@@ -371,6 +383,7 @@ struct LiveRestoreDragTests {
         let drag = try Drag(["paint", "milk"], from: window)
         try await start.takeOver(h)
         try await window.showsStored()
+        try await expectNotDeleted("paint", h, "before the drop")
 
         #expect(await release(drag, .dropAllOnProject, in: window, over: "garden"))
 
@@ -380,6 +393,7 @@ struct LiveRestoreDragTests {
         #expect(try await h.task("paint")?.projectID == "reno")
         #expect(Lists.titlesOnServer(h, in: "garden") == ["Milk"])
         #expect(Lists.titlesOnServer(h).contains("Paint"))
+        try await expectNotDeleted("paint", h, "after the sync")
     }
 
     // MARK: - What still works
