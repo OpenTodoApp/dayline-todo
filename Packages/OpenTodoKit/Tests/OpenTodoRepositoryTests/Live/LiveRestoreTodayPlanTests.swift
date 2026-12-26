@@ -12,7 +12,8 @@ import Testing
 /// Issue #81: Plan Today stays open, with its question on the screen, while the server is restored.
 /// The account's own shared project can be kept aside then, or have been somebody else's all along.
 /// When another owner's project has its IDs, the answer must not set a time for that owner's task,
-/// however much the two look alike. Synthetic data only.
+/// however much the two look alike. An encrypted account is asked before a time goes to a shared
+/// project, and the restore can come during that question, too. Synthetic data only.
 @Suite("Plan Today over a server restore", .serialized, .timeLimit(.minutes(5)))
 @MainActor
 struct LiveRestoreTodayPlanTests {
@@ -137,11 +138,15 @@ struct LiveRestoreTodayPlanTests {
 
         var undo: UndoCoordinator { lists.undo }
 
-        init(_ h: Harness, store: (any LocalStore)? = nil) async {
-            let repository = LiveRepository(
-                store: store ?? h.store, client: h.client, clock: h.clock.clock,
-                calendar: Fixtures.referenceCalendar, options: .init(autoSync: false, jitter: { 0.5 }),
-                dayChanges: .never, userID: "u-me")
+        convenience init(_ h: Harness, store: (any LocalStore)? = nil) async {
+            await self.init(
+                LiveRepository(
+                    store: store ?? h.store, client: h.client, clock: h.clock.clock,
+                    calendar: Fixtures.referenceCalendar, options: .init(autoSync: false, jitter: { 0.5 }),
+                    dayChanges: .never, userID: "u-me"))
+        }
+
+        init(_ repository: LiveRepository) async {
             await repository.refresh()
             // As the windows see the account.
             let lists = TaskLists(
@@ -361,4 +366,247 @@ struct LiveRestoreTodayPlanTests {
         #expect(try await other.task("paint")?.due != .allDay(Self.today))
         #expect(try await h.task("paint")?.due == .allDay(Self.today))
     }
+
+    // MARK: - An encrypted account
+
+    #if canImport(CryptoKit)
+    /// Agrees to every question, after an event, unless told otherwise.
+    private actor Asked: SharedDisclosureConfirming {
+        private(set) var requests: [SharedDisclosureRequest] = []
+        private var next: (answer: Bool, event: @Sendable () async throws -> Void)?
+
+        func duringNext(answering answer: Bool = true, _ event: @escaping @Sendable () async throws -> Void = {}) {
+            next = (answer, event)
+        }
+
+        func confirm(_ request: SharedDisclosureRequest) async -> Bool {
+            requests.append(request)
+            guard let next else { return true }
+            self.next = nil
+            do { try await next.event() } catch { Issue.record(error) }
+            return next.answer
+        }
+    }
+
+    /// What was stored at a point within a test.
+    @MainActor
+    private final class Noted {
+        var written: Written?
+    }
+
+    /// An unlocked session of an encrypted account on the store of `h`.
+    private static func encryptedSession(
+        _ h: Harness, _ presenter: any SharedDisclosureConfirming, store: (any LocalStore)? = nil
+    ) async throws -> LiveRepository {
+        try await h.store.write { try $0.setSyncMetadata(Data([1]), for: AccountBoundDatabase.encryptionMarker) }
+        let session = UUID()
+        return LiveRepository(
+            store: store ?? h.store, transport: h.client, clock: h.clock.clock, calendar: Fixtures.referenceCalendar,
+            options: .init(autoSync: false, jitter: { 0.5 }), dayChanges: .never, userID: "u-me",
+            disclosureGate: SharedDisclosureGate(
+                accountID: "home", server: URL(string: "https://opentodo.example.com")!, user: "u-me",
+                presenter: presenter, sessionID: { session }))
+    }
+
+    /// The ops that may go to the shared project.
+    private func recorded(_ h: Harness) async throws -> [String] {
+        let account = SharedIntentAccount(
+            accountID: "home", server: URL(string: "https://opentodo.example.com")!, user: "u-me")
+        return try await h.store.read { try SharedIntentLedger.intents(for: account, in: $0).map(\.opID) }
+    }
+
+    @Test(
+        "An encrypted account is asked once, the time is sent once, and Undo asks again",
+        arguments: Planned.allCases, Former.allCases)
+    func encryptedScheduled(planned: Planned, former: Former) async throws {
+        let h = try await makeAccount(.sqlite, former)
+        let asked = Asked()
+        let window = await Window(try await Self.encryptedSession(h, asked))
+        if planned == .theirs { try await restore(h, former, as: .theirs, in: window) }
+        let proposal = try await window.ask(isTheirs: planned == .theirs)
+        if planned == .ownRestored { try await restore(h, former, as: .own, in: window) }
+        let (before, noted) = (try await written(h), Noted())
+        await asked.duringNext { try await self.note(h, in: noted) }
+
+        #expect(await window.confirm(proposal))
+        #expect(noted.written == before, "Nothing is written before the answer")
+        #expect(await asked.requests.count == 1)
+        let request = try #require(await asked.requests.first)
+        #expect(request.taskID == "paint" && request.title == "Paint" && request.destinationName == "Reno")
+        #expect(request.ownerID == (planned == .theirs ? "u-other" : former.owner))
+        #expect(request.contentRevision.map(\.field) == ["due"])
+        #expect(window.undo.failure == nil && window.undo.toast?.action == .scheduled(.today))
+        let due = try #require(try await h.task("paint")?.due)
+        #expect(due.local(in: Fixtures.referenceCalendar).time != nil)
+        let queued = try await h.outbox().map(\.id.rawValue)
+        #expect(queued.count == 1)
+        #expect(try await recorded(h) == queued)
+
+        await window.repository.flush()
+        await window.repository.flush()
+        #expect(h.server.sentOps.dropFirst(before.sent).map(\.id) == queued)
+        #expect(try await h.outbox().isEmpty)
+
+        await window.undo.undo()
+        #expect(await asked.requests.count == 2)
+        #expect(try await h.task("paint")?.due == .allDay(Self.today))
+    }
+
+    private func note(_ h: Harness, in noted: Noted) async throws { noted.written = try await written(h) }
+
+    /// When the restore comes in an encrypted account.
+    enum EncryptedMoment: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        /// While Plan Today asks.
+        case asked
+        /// The answer was checked, and the sheet closes.
+        case checked
+        /// While the app asks whether the time may go to the project.
+        case sharing
+        var testDescription: String { rawValue }
+    }
+
+    @Test(
+        "An encrypted account's answer from before the restore sets no time for another owner's task",
+        arguments: EncryptedMoment.allCases, Former.allCases)
+    func encryptedRestored(moment: EncryptedMoment, former: Former) async throws {
+        let h = try await makeAccount(.sqlite, former)
+        let asked = Asked()
+        let window = await Window(try await Self.encryptedSession(h, asked))
+        let proposal = try await window.ask()
+        let noted = Noted()
+        let takeOver: @Sendable () async throws -> Void = {
+            try await self.restore(h, former, as: .theirs, in: window)
+            try await self.note(h, in: noted)
+        }
+        switch moment {
+        case .asked:
+            try await takeOver()
+            #expect(await window.model.command(for: proposal) == nil)
+            #expect(window.model.skipped == .taskChanged)
+        case .checked:
+            let command = try #require(await window.model.command(for: proposal))
+            try await takeOver()
+            #expect(await window.model.schedule(command) == false)
+        case .sharing:
+            await asked.duringNext(takeOver)
+            #expect(await window.confirm(proposal) == false)
+        }
+        // The sheet is gone after the check, so the window says why.
+        if moment != .asked { #expect(window.undo.failure?.canRetry == false) }
+        let questions = moment == .sharing ? 1 : 0
+        #expect(await asked.requests.count == questions)
+        #expect(window.undo.toast == nil && window.undo.latestUndo == nil)
+        await window.undo.retry()
+        await window.repository.flush()
+        #expect(await asked.requests.count == questions)
+        let before = try #require(noted.written)
+        #expect(try await written(h) == before)
+        #expect(try await recorded(h).isEmpty)
+        #expect(try await h.task("paint")?.due == .allDay(Self.today))
+
+        // The other owner's task is asked about by itself.
+        #expect(await window.confirm(try await window.ask(isTheirs: true)))
+        #expect(await asked.requests.count == questions + 1)
+        #expect(await asked.requests.last?.ownerID == "u-other")
+        #expect(try await h.task("paint")?.due != .allDay(Self.today))
+    }
+
+    /// What comes between a write that failed and Retry's.
+    enum BeforeRetry: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case nothing
+        /// Another owner's project, before Retry or while it asks.
+        case restored, restoredWhileAsked
+        var testDescription: String { rawValue }
+    }
+
+    @Test(
+        "Retry asks an encrypted account again, and sets no time for another owner's task",
+        arguments: BeforeRetry.allCases, Former.allCases)
+    func encryptedRetry(_ event: BeforeRetry, former: Former) async throws {
+        let h = try await makeAccount(.sqlite, former)
+        let (asked, store) = (Asked(), HeldStore(h.store))
+        let window = await Window(try await Self.encryptedSession(h, asked, store: store))
+        let command = try #require(await window.model.command(for: try await window.ask()))
+        await store.hold.arm()
+        let writing = Task { await window.model.schedule(command) }
+        // The question was answered, and the write waits for the database.
+        try await store.hold.reached()
+        #expect(await asked.requests.count == 1)
+        await store.hold.release(failing: LocalStoreError.corruptValue("synthetic"))
+        #expect(await writing.value == false)
+        #expect(window.undo.failure?.canRetry == true)
+        #expect(try await h.outbox().isEmpty)
+
+        let noted = Noted()
+        let takeOver: @Sendable () async throws -> Void = {
+            try await self.restore(h, former, as: .theirs, in: window)
+            try await self.note(h, in: noted)
+        }
+        switch event {
+        case .nothing: break
+        case .restored: try await takeOver()
+        case .restoredWhileAsked: await asked.duringNext(takeOver)
+        }
+        await window.undo.retry()
+
+        #expect(await asked.requests.count == (event == .restored ? 1 : 2))
+        if event == .nothing {
+            #expect(try await h.outbox().map(\.field) == ["due"])
+            #expect(try await recorded(h).count == 1)
+            #expect(try await h.task("paint")?.due != .allDay(Self.today))
+        } else {
+            await window.repository.flush()
+            let before = try #require(noted.written)
+            #expect(try await written(h) == before)
+            #expect(try await recorded(h).isEmpty)
+            #expect(window.undo.toast == nil)
+        }
+    }
+
+    @Test("Declining in an encrypted account sets nothing and reports no failure", arguments: Former.allCases)
+    func encryptedDeclined(former: Former) async throws {
+        let h = try await makeAccount(.sqlite, former)
+        let asked = Asked()
+        let window = await Window(try await Self.encryptedSession(h, asked))
+        let before = try await written(h)
+        await asked.duringNext(answering: false)
+
+        #expect(await window.confirm(try await window.ask()) == false)
+        #expect(window.undo.failure == nil && window.undo.toast == nil)
+        await window.repository.flush()
+        #expect(try await written(h) == before)
+
+        #expect(await window.confirm(try await window.ask()))
+        #expect(await asked.requests.count == 2)
+        #expect(try await h.task("paint")?.due != .allDay(Self.today))
+    }
+
+    @Test("The question shows the time, and is refused when the account closes before the answer")
+    func encryptedClosed() async throws {
+        let h = try await makeAccount(.sqlite, .others)
+        let (prompt, screen) = (SharedDisclosurePrompt(), UUID())
+        prompt.attach(screen)
+        let window = await Window(try await Self.encryptedSession(h, prompt))
+        let proposal = try await window.ask()
+        let before = try await written(h)
+        let writing = Task { await window.confirm(proposal) }
+        var shown: SharedDisclosurePrompt.Presentation?
+        for await presentation in Observations({ @MainActor in prompt.presentation(in: screen) }) {
+            shown = presentation
+            if presentation != nil { break }
+        }
+        let question = try #require(shown)
+        #expect(question.title == "Paint" && question.project == "Reno" && question.changesDate)
+        #expect(question.due?.time != nil && question.isTextEdit)
+        #expect(try await written(h) == before)
+
+        // Locking, signing out and switching the account close the prompt.
+        prompt.close()
+        prompt.answer(question, confirmed: true)
+        #expect(await writing.value == false)
+        #expect(window.undo.failure == nil && window.undo.toast == nil)
+        await window.repository.flush()
+        #expect(try await written(h) == before)
+    }
+    #endif
 }

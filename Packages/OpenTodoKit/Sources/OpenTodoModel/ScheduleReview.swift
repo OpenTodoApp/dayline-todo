@@ -35,6 +35,9 @@ package struct ScheduleReview: Hashable, Codable, Sendable {
         self.shown = shown
     }
 
+    /// Whether the change was made on a row of `task`, and not on a reminder of it in a notification.
+    package func isOfRow(_ task: TaskID) -> Bool { reminder == nil && shown?.id == task }
+
     package struct Changed: Error {
         package init() {}
     }

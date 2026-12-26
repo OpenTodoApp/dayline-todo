@@ -93,6 +93,20 @@ enum WriteSafety {
         return RowMaterializer.reminder(id, current: row, winners: winners).row ?? row
     }
 
+    /// Throws ``ScheduleReview/Changed`` when `command` is a reviewed schedule change and `current`, the
+    /// stored task, or its project is no longer what the user was shown. Every other command passes.
+    static func checkScheduleReview(
+        of command: Command, current: TaskItem?, in tx: any LocalStoreTransaction
+    ) throws {
+        guard case let .update(_, _, changes) = command, let review = changes.scheduleReview else { return }
+        try review.check(task: current, due: changes.due) { try currentReminder($0, in: tx) }
+        if let project = current?.projectID,
+            try tx.projectDeletedAt(project) != nil || tx.project(project)?.isArchived == true
+        {
+            throw ScheduleReview.Changed()
+        }
+    }
+
     /// Re-derives the rows of the reminders that `ops` write, except `own` (whose row the
     /// command sets itself), after the ops were enqueued or cancelled in the same
     /// transaction (WP-45): a due or deadline change writes the `fire_at` of the task's

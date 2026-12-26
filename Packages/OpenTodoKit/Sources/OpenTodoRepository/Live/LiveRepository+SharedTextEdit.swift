@@ -44,6 +44,8 @@ extension LiveRepository {
             guard let project, try TeamDirectory.read(tx).contains(where: { $0.projectID == project }) else {
                 return nil
             }
+            // Nobody is asked about a time whose facts changed since it was picked. The write checks again.
+            try WriteSafety.checkScheduleReview(of: command, current: current, in: tx)
             let resolved = resolving ? command.resolved(current: current) : command
             let comment = try resolved.commentID.flatMap { try tx.comment($0) }
             guard SharedTextApproval.isSupported(resolved, previous: current, comment: comment, user: gate.user),
@@ -195,10 +197,14 @@ struct SharedTextApproval: Sendable {
             return isMoveWithinProject(from: from, to: to, of: previous)
                 && CommandOps.fields(of: command).allSatisfy(moveFields.contains)
         case let .update(_, _, changes):
+            if changes.scheduleReview != nil {
+                guard let previous else { return false }
+                return isPlannedTime(changes, of: previous)
+            }
             if let previous, changes.position != nil {
                 return isReorder(changes, of: previous) && CommandOps.fields(of: command) == [.position]
             }
-            // Equal only when nothing else changes: no order, no review.
+            // Equal only when nothing else changes: no order, and no review, which has its own rule above.
             guard let previous, !changes.isEmpty,
                 changes
                     == TaskChanges(
@@ -237,6 +243,25 @@ struct SharedTextApproval: Sendable {
         default:
             return false
         }
+    }
+
+    /// Whether `changes` give `task` a time and do nothing else, as Plan Today does: the new due date,
+    /// and what one clears with it (``Command/resolved(current:)``, This Evening on an overdue task).
+    ///
+    /// The review must be of a row of this task and name no reminder. Move to Tomorrow in a
+    /// notification names the one it came from, and has no approval. Whether the facts of the review
+    /// still hold is checked before the question and in the write
+    /// (``WriteSafety/checkScheduleReview(of:current:in:)``).
+    private static func isPlannedTime(_ changes: TaskChanges, of task: TaskItem) -> Bool {
+        guard let review = changes.scheduleReview, review.isOfRow(task.id), let due = changes.due,
+            due.old == task.due, due.new?.time != nil, !task.isRecurring, !task.isOccurrence, !task.isTitleEncrypted
+        else { return false }
+        var planned = TaskChanges(due: due)
+        planned.scheduleReview = review
+        if task.start == .someday { planned.start = FieldChange(old: .someday, new: nil) }
+        if let sector = task.sector { planned.sector = FieldChange(old: sector, new: nil) }
+        if task.evening { planned.setPartOfDay(nil, current: task) }
+        return changes == planned
     }
 
     /// Whether the sheet can show `rule`: in words, or as it is stored when this client cannot

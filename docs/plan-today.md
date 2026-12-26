@@ -67,6 +67,28 @@ Nothing is written, and the sheet says why, when:
 Closing the sheet during the check cancels it. A change that can't be stored is kept for Retry in the
 window's banner, like any other change.
 
+### In an encrypted account
+
+Shared projects aren't encrypted, so an encrypted account asks before it changes a task in one, the
+account's own or somebody else's ([direct changes](encrypted-shared-intent.md#integration)). A time from
+Plan Today gets the same question once the sheet has closed. It names the task, the project and the date
+and time.
+
+- **What it covers**: the new date with its time, and what a time clears on the task (Someday, the time
+  sector, This Evening). A change that carries a plan's review and anything else is refused without
+  asking.
+- **What was reviewed** (`ScheduleReview`) is compared before the question and again in the transaction
+  that writes. A task, project or owner that changed in between, also through a restore, writes and sends
+  nothing.
+- **Cancel** writes nothing and shows no error. Locking the account, signing out or switching accounts
+  closes the question as if it was cancelled.
+- **Retry and Undo** ask again. Undo of a time that was not sent yet is the exception: it is dropped on
+  the device.
+
+Tasks that aren't shared are scheduled without this question. Move to Tomorrow in a
+[notification](reminder-actions-1.1.md) has a review too, but it names the reminder and doesn't get this
+approval: it is still refused for shared projects of an encrypted account.
+
 ### After a server restore
 
 The sheet and its question can stay open while the server is restored (issue
@@ -83,6 +105,8 @@ IDs then, with a task that looks the same. The earlier one was the account's own
 - **In the transaction that writes**, the repository compares it again (`ScheduleReview.shown`), because a
   restore can come after the check. The sheet is closed by then, so the window's banner says that the task
   changed in the meantime.
+- **In an encrypted account** the restore can also come while the app asks about the shared project. The
+  answer then counts for neither task.
 - **A refusal** writes and sends nothing and offers no Undo. Retry of a time that couldn't be stored
   doesn't set it for the other task either, whichever of the two it was meant for.
 
@@ -103,6 +127,9 @@ task the user scheduled.
 - Only the start time is saved, not a duration, and no calendar event is made.
 - Events marked as free, tentative or declined still block time: `CalendarEvent` doesn't carry that.
 - The hours can't run past midnight.
+- The free time is checked before the question about a shared project, not after it. The question shows the
+  date and time, but an answer given late can set a time that has passed or was taken meanwhile. The same
+  goes for Retry.
 - The change is named like other moves to today in the undo banner.
 - While the account's own project is kept aside, a question about the other owner's task is also
   refused after a further restore, even if the task is still the same. It has to be picked again.
@@ -119,4 +146,7 @@ task the user scheduled.
   while the question is open, after the check and before the write, with a simulated server. A question
   about a task of somebody else's project was also tried on [disposable
   servers](1.1-verification.md#open-forms-and-open-tasks-in-the-combined-version-24-december-2026), the
-  other cases were not. Nothing was tested in the running app or on a device.
+  other cases were not. Nothing was tested in the running app or on a device. The cases of an encrypted
+  account ran with the simulated server only.
+- `Packages/OpenTodoKit/Tests/OpenTodoRepositoryTests/Live/LiveSharedPlannedTimeApprovalTests.swift`: what
+  an encrypted account is asked about, and what is refused, without a restore

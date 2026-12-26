@@ -891,6 +891,29 @@ struct LiveRestoreDelayedActionTests {
         }
     }
 
+    #if canImport(CryptoKit)
+    /// Plan Today has an approval (LiveRestoreTodayPlanTests.swift). A move that a notification began has none.
+    @Test(
+        "In an encrypted account Move to Tomorrow asks nobody and writes nothing in a shared project",
+        .timeLimit(.minutes(5)))
+    @MainActor
+    func encryptedMoveToTomorrow() async throws {
+        let h = try await makeAccount(.sqlite)
+        try await seedReminder(on: h)
+        let asked = LiveRestoreOpenDetailTests.Asked()
+        let window = Window(try await LiveRestoreOpenDetailTests.encryptedSession(h, asked))
+        let review = try await window.ask(try await window.notification())
+        let before = try await everything(h)
+
+        #expect(await window.confirm(review) == .notStored)
+        #expect(window.undo.failure?.reason == .unsupported(.readOnlyProject))
+        #expect(window.undo.toast == nil && window.center.removed.isEmpty)
+        await window.repository.flush()
+        #expect(await asked.count == 0)
+        #expect(try await everything(h) == before)
+    }
+    #endif
+
     /// When the restore comes.
     enum Moment: String, CaseIterable, Sendable, CustomTestStringConvertible {
         /// While the question is open.
