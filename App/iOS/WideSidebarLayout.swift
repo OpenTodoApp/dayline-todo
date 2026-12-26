@@ -37,6 +37,8 @@ struct WideSidebarLayout: View {
     let onShowSettings: () -> Void
     /// The window's remembered sidebar choice (the shell's scene storage).
     @Binding private var prefersSidebar: Bool
+    /// A new choice until ``prefersSidebar`` has it, one update later (``columnVisibility(width:)``).
+    @State private var reportedSidebar: Bool?
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The inspector's width grows with the text, as far as the window allows
     /// (``WideSidebarVisibility/inspectorWidth``; audit E-6).
@@ -85,6 +87,11 @@ struct WideSidebarLayout: View {
                 splitView(width: proxy.size.width, isShort: proxy.size.height > 0 && proxy.size.height < 680)
             }
         }
+        .onChange(of: reportedSidebar) { _, reported in
+            guard let reported else { return }
+            prefersSidebar = reported
+            reportedSidebar = nil
+        }
         .onChange(of: model.archivedItems, initial: true) {
             if case let .project(id) = shownItem, model.archivedItems.contains(where: { $0.id == id }) {
                 archiveOpen = true
@@ -100,7 +107,7 @@ struct WideSidebarLayout: View {
     }
 
     private func layout(width: CGFloat) -> WideSidebarVisibility {
-        var layout = WideSidebarVisibility(prefersSidebar: prefersSidebar)
+        var layout = WideSidebarVisibility(prefersSidebar: reportedSidebar ?? prefersSidebar)
         layout.inspectorChanged(isShown: navigation.openTask != nil)
         layout.layoutChanged(
             width: Double(width), sidebarWidth: Double(sidebarWidth), inspectorWidth: scaledInspectorWidth)
@@ -132,14 +139,20 @@ struct WideSidebarLayout: View {
 
     private var sidebarWidth: CGFloat { typeSize.isAccessibilitySize ? 384 : 288 }
 
+    /// The split view reports the system's button here, and also a sidebar that it hides itself
+    /// while the window turns to compact width. Nothing tells the two apart yet: the window and
+    /// its size class are still the old ones. But that turn takes this layout away in the same
+    /// update. So a report stays in the layout's own state first, and only a layout that is
+    /// still there passes it on to the window's storage (issue #56).
     private func columnVisibility(width: CGFloat) -> Binding<NavigationSplitViewVisibility> {
         Binding {
             layout(width: width).isShown ? .all : .detailOnly
         } set: { new in
             // Beside an open task there may be no room: the user asked for the lists.
             var visibility = layout(width: width)
+            let before = visibility.prefersSidebar
             let closeInspector = visibility.userChanged(to: new != .detailOnly)
-            if visibility.prefersSidebar != prefersSidebar { prefersSidebar = visibility.prefersSidebar }
+            if visibility.prefersSidebar != before { reportedSidebar = visibility.prefersSidebar }
             if closeInspector { navigation.inspectWideTask(nil) }
         }
     }

@@ -479,6 +479,57 @@ final class WideSidebarUITests: XCTestCase {
         XCTAssertTrue(element("task-title-field", in: app).exists, "The detail stays")
     }
 
+    /// Turning a large iPhone to portrait and back leaves the sidebar as it was: shown while nobody
+    /// hid it, and hidden or shown as the system's button left it. Skipped where turning doesn't
+    /// change the layout.
+    @MainActor
+    func testTurningKeepsTheSidebarsChoice() throws {
+        let app = XCUIApplication.launchWithFixtures()
+        let row = element("task-row-fixture-en-electricity-bill", in: app)
+        XCTAssertTrue(row.waitForPresence(timeout: 15), "Today shows its tasks after the launch")
+        let sidebar = element("wide-sidebar-today", in: app)
+        if sidebar.waitForExistence(timeout: 3) {
+            throw XCTSkip("The window is wide either way")
+        }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        guard sidebar.waitForExistence(timeout: 5) else {
+            throw XCTSkip("Turning keeps the compact width")
+        }
+        turnToPortraitAndBack(in: app)
+        checkSidebar(isShown: true, "Nobody hid the sidebar", in: app)
+
+        try sidebarToggle(in: app).tap()
+        checkSidebar(isShown: false, "The button hides the sidebar", in: app)
+        turnToPortraitAndBack(in: app)
+        checkSidebar(isShown: false, "The sidebar stays hidden", in: app)
+
+        try sidebarToggle(in: app).tap()
+        checkSidebar(isShown: true, "The button shows the sidebar", in: app)
+        turnToPortraitAndBack(in: app)
+        checkSidebar(isShown: true, "The sidebar stays shown", in: app)
+    }
+
+    @MainActor
+    private func turnToPortraitAndBack(in app: XCUIApplication) {
+        XCUIDevice.shared.orientation = .portrait
+        waitUntil("Portrait has the tab bar", in: app) { app.tabBars.firstMatch.exists }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        waitUntil("Landscape has no tab bar", in: app) {
+            app.frame.width > app.frame.height && !app.tabBars.firstMatch.exists
+        }
+    }
+
+    /// The sidebar comes to be as expected and is still so after the split view's own animation.
+    @MainActor
+    private func checkSidebar(
+        isShown: Bool, _ what: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let row = element("wide-sidebar-today", in: app)
+        waitUntil(what, in: app, file: file, line: line) { self.isOnScreen(row, in: app) == isShown }
+        RunLoop.current.run(until: Date().addingTimeInterval(2))
+        XCTAssertEqual(isOnScreen(row, in: app), isShown, "\(what), also afterwards", file: file, line: line)
+    }
+
     /// Compare Versions… (issue #27) is a sheet of the open task as well: like the When sheet
     /// above, it stays open with both versions while the layout changes, and Cancel keeps
     /// both. Skipped where turning doesn't change the layout.

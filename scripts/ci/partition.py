@@ -70,6 +70,7 @@ PAD_FLOWS = tuple(WIDE + method for method in (
 # so an iPad and an iPhone Duo (the wide run's last choice) skip them.
 UNREQUIRED_WIDE = tuple(WIDE + method for method in (
     "testWhenSheetStaysOpenWhileTheLayoutChanges", "testNoteComparisonStaysOpenWhileTheLayoutChanges",
+    "testTurningKeepsTheSidebarsChoice",
 ))
 # iPad flows the iPad mini leaves out, each with its reason; the iPad Pro still runs them.
 SMALL_IPAD_SKIPS = {
