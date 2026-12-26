@@ -121,10 +121,12 @@ struct AccountLifecycleSetup {
     /// A launch whose repositories sync only when a test asks.
     /// - Parameters:
     ///   - learned: the user ID the open repository learned from its server.
+    ///   - client: makes the client of an open repository out of the account's own.
     ///   - onOpen: gets what the open account's own client finds out about its profile.
     func launch(
         presenter: (any AccessLoginPresenter)? = nil, credentials: (any CredentialStore)? = nil,
         learned: @escaping @Sendable () -> String? = { nil },
+        client changed: @escaping @MainActor (OpenTodoClient) -> OpenTodoClient = { $0 },
         onOpen: @escaping @MainActor (OrdinaryAccountCheck) -> Void = { _ in }
     ) -> AccountSession {
         let session = AccountSession(
@@ -138,7 +140,7 @@ struct AccountLifecycleSetup {
             var opened = OpenedRepository(
                 repository: try LiveRepository.open(
                     databaseAt: try #require(url),
-                    client: client.requiringOrdinaryAccount(userID: user, reportingTo: check),
+                    client: changed(client).requiringOrdinaryAccount(userID: user, reportingTo: check),
                     options: LiveRepository.Options(autoSync: false), userID: user.map { UserID($0) }),
                 userID: learned)
             opened.ordinaryCheck = check
