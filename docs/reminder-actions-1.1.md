@@ -88,7 +88,7 @@ Timed reminders and snoozes from all connected accounts share one device budget.
 | Cloudflare Access session ended | Stay. The session comes and goes | A follow-up says that the account can’t be used right now | Comes back without a title |
 | Token rejected | Removed. The profile may be another one now | Nothing happens | Nothing happens |
 | Never said whether it is encrypted, or its database can’t be opened | Stay | The same follow-up | Comes back without a title |
-| Encrypted | Only those that name nothing stay | The follow-up for a locked account | Comes back without a title |
+| Encrypted, or [reported as encrypted](account-data-privacy-1.1.md#when-the-encryption-is-turned-on-in-the-web-app) with a token that still works | Only those that name nothing stay | The follow-up for a locked account | Comes back without a title |
 
 If the open account’s database can’t be opened at launch, the other accounts are still planned. The open account’s own notifications stay as they are until its database opens.
 
@@ -168,6 +168,7 @@ A key counts only for the run of the app that unlocked with it. Every start, als
 | The server hasn't answered yet | Those that name nothing stay, nothing new is scheduled | Keeps its number | Wait for the answer, at most ten seconds |
 | Not unlocked since the start | The same | No number | Nothing of the account is read or written, see below |
 | Unlocked, also while a change waits for review | Scheduled and removed as for any account | Today's count | All that can finish without a question |
+| Opened without encryption, and [reported as encrypted](account-data-privacy-1.1.md#when-the-encryption-is-turned-on-in-the-web-app) since | As unlocked. Pending snoozes come back without their titles | Today's count | As unlocked |
 | The key stopped working, or the server's answer blocks the account | All removed, snoozes too | No number | Nothing happens |
 | Another account opens | Only content-free reminders and snoozes may stay | The next account’s | As while locked |
 | Signed out | All removed, snoozes too | No count for this account | Nothing happens |

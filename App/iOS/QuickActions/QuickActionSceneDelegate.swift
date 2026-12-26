@@ -43,7 +43,7 @@ final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
 
     private func coverIfRestricted(_ scene: UIScene) {
         guard let scene = scene as? UIWindowScene,
-            !AppIntegrationPrivacy.current.showsLists(for: nil)
+            !AppIntegrationPrivacy.inApp.showsLists(for: nil)
         else { return }
         privacyCover.show(in: scene)
     }

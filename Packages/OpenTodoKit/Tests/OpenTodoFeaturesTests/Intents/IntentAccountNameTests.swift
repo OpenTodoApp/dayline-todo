@@ -110,6 +110,17 @@ struct IntentAccountNameTests {
         }
     }
 
+    @Test("An account that was reported as encrypted is not named until its new sign-in; the other one is")
+    func reportedAsEncrypted() throws {
+        let work = try account("work", user: "Sam")
+        var home = try account("home")
+        home.encryptionReported = true
+        #expect(accountName(of: home, among: [home, work]) == nil)
+        #expect(accountName(of: work, among: [home, work])?.spoken == "Sam")
+        home.encryptionReported = nil
+        #expect(accountName(of: home, among: [home, work])?.spoken == "Alex")
+    }
+
     @Test("The demo, the fixtures and an account that is gone are not named")
     func otherOwners() throws {
         let accounts = try [account("home"), account("work")]

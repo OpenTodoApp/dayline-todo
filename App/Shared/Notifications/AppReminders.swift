@@ -1,4 +1,5 @@
 import Foundation
+import OpenTodoCredentials
 import OpenTodoFeatures
 import OpenTodoModel
 import OpenTodoRepository
@@ -22,7 +23,8 @@ import UserNotifications
 /// The badge, the bell, team notifications and location reminders follow the open account only.
 ///
 /// Privacy (issue #81): ``applyPrivacy(_:)`` takes the account session's
-/// ``NotificationPrivacy``, again whenever an encrypted account is unlocked, locked or blocked.
+/// ``NotificationPrivacy``, again whenever an encrypted account is unlocked, locked or blocked, or
+/// an ordinary one is reported as encrypted.
 ///
 /// - Unlocked, its reminders, team notifications and count work, but name no task, project,
 ///   due date or member, whatever Show Task Titles says.
@@ -31,6 +33,8 @@ import UserNotifications
 /// - Once its key stopped working or the server's answer blocks it, everything is removed.
 /// - Location reminders stay off throughout: the system would store the place's coordinates.
 /// - While another account is open it is locked, so what it scheduled stays and nothing is added.
+/// - An account that is open without encryption and was reported as encrypted is treated as an
+///   unlocked one: it still reminds, and its snoozes come back without their titles.
 ///
 /// A step down from an account without encryption removes what was delivered with its titles.
 @MainActor
@@ -64,6 +68,8 @@ final class AppReminders {
     private var isConnected = false
     /// The coordinator was told which account is open, or that its data can't be opened.
     private var hasFollowed = false
+    /// The account whose database can't be opened and whose notifications may name nothing.
+    private var unopened: AccountID?
     private var session: AccountSession?
     private var repository: (any Repository)?
     /// What notifications may show and do (issue #81); everything until the account session
@@ -239,12 +245,15 @@ final class AppReminders {
     /// The open account's database may fail to open at launch (issue #28). ``follow(_:session:)``
     /// is not called then, because nothing of that account may be taken away. The others are
     /// planned all the same, from here on, and the open account's own notifications stay as they
-    /// are until its database opens.
+    /// are until its database opens. Once it is reported as encrypted, only what names nothing stays.
     func connectedAccountsChanged() {
-        if !hasFollowed, let session, session.databaseUnavailable != nil, let open = session.account {
+        if let session, session.databaseUnavailable != nil, let open = session.account,
+            !hasFollowed || (session.integrationPrivacy.encryption == .reported && unopened != open.id)
+        {
             hasFollowed = true
             // One without encryption keeps its titles. Of any other only what names nothing stays.
-            let kept = session.contentExposure == .allowed ? nil : open.id
+            let kept = session.notificationPrivacy.access(for: open.id) == .full ? nil : open.id
+            unopened = kept
             coordinator.setHidesTitles(kept != nil, keepingContentFreeOf: kept)
             let holders = ReminderCoordinator.snoozeHolders(in: session, disclosesOpenAccount: kept == nil)
             coordinator.follow(
@@ -260,6 +269,7 @@ final class AppReminders {
     /// read, also after a restart of the app.
     func follow(_ repository: (any Repository)?, session: AccountSession?) {
         hasFollowed = true
+        unopened = nil
         let previous = granted
         self.repository = repository
         followedSession = session

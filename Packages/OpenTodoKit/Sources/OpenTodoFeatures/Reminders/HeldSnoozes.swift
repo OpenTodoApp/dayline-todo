@@ -108,12 +108,16 @@ extension ReminderCoordinator {
     /// The accounts of `session` whose snoozes may wait for their return: signed in on this
     /// device and not encrypted. At a sign-out the session takes the account off its list
     /// before it closes the repository, so that account is not among them.
+    ///
+    /// The open account that was reported as encrypted stays one of them: its pending snoozes go
+    /// because they name their tasks, and come back at once without that. What is held has no title.
     /// - Parameter disclosesOpenAccount: `false` while the privacy policy withholds or redacts
     ///   the open account's content.
     public static func snoozeHolders(in session: AccountSession?, disclosesOpenAccount: Bool) -> Set<AccountID> {
         guard let session else { return [] }
         var holders = Set(session.enrolledAccounts.filter { $0.account.encryptionEnabled != true }.map(\.id))
-        if !disclosesOpenAccount || session.contentExposure == .restricted, let open = session.account?.id {
+        let holdsOpenAccount = disclosesOpenAccount || session.isReportedEncrypted
+        if !holdsOpenAccount || session.contentExposure == .restricted, let open = session.account?.id {
             holders.remove(open)
         }
         return holders

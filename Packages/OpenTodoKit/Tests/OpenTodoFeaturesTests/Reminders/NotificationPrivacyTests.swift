@@ -44,6 +44,15 @@ struct NotificationPrivacyTests {
         }
     }
 
+    @Test("An open account that was reported as encrypted still reminds, without content")
+    func reported() {
+        let reported = NotificationPrivacy.reported(owner)
+        #expect(reported.access(for: owner) == .contentFree)
+        #expect(reported.access(forAccountID: owner.rawValue) == .contentFree)
+        #expect(reported.access(for: other) == .withheld)
+        #expect(reported.access(for: nil) == .withheld)
+    }
+
     @Test("Before the server answered, nothing is decided")
     func waiting() {
         #expect(access(nil) == .waiting)

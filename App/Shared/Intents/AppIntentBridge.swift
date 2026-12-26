@@ -15,9 +15,9 @@ import OpenTodoRepository
 ///   another account's tasks go in. Fixture data is never indexed (issue #185): on it the
 ///   index is cleared, as at sign-out, while the intents still use the fixtures.
 /// - **Privacy (issue #81):** Spotlight holds an account's tasks only while its
-///   ``IntegrationPrivacy`` shows lists (``applyPrivacy(_:)``): locked, unknown, or
-///   encrypted without an export grant clears the index, as at sign-out, and nothing is
-///   indexed until the policy allows it again.
+///   ``IntegrationPrivacy`` shows lists (``applyPrivacy(_:)``): locked, unknown, reported as
+///   encrypted, or encrypted without an export grant clears the index, as at sign-out, and
+///   nothing is indexed until the policy allows it again.
 /// - **Sending a change made from Siri:** the system may launch the app in the background
 ///   for an intent and suspend it right after; ``syncAfterWrite()`` asks for a little
 ///   background time so the change reaches the server.
@@ -37,11 +37,16 @@ final class AppIntentBridge {
     @ObservationIgnored var backgroundTime = AppBackgroundSync.backgroundTime(named: "Sync after Shortcut")
     @ObservationIgnored private weak var live: LiveRepository?
     #endif
-    @ObservationIgnored private let spotlight = SpotlightTaskIndexer(index: CoreSpotlightTaskIndex())
+    @ObservationIgnored private let spotlight: SpotlightTaskIndexer
     /// What Spotlight may hold (issue #81); the 1.0 behavior until the account session
     /// connects a policy (`AppIntegrationPrivacy`).
     @ObservationIgnored private(set) var privacy = IntegrationPrivacy.legacy
     @ObservationIgnored private var followed: (repository: (any Repository)?, owner: RouteOwner)?
+
+    /// - Parameter spotlight: Core Spotlight's index; tests pass one of their own.
+    init(spotlight: SpotlightTaskIndexer = SpotlightTaskIndexer(index: CoreSpotlightTaskIndex())) {
+        self.spotlight = spotlight
+    }
 
     /// The live account's repository, or `nil` while signed out or on fixture data: Spotlight
     /// follows it.
@@ -61,9 +66,14 @@ final class AppIntentBridge {
     /// The account session's privacy policy for Spotlight (issue #81). When it stops
     /// allowing the open account's tasks, the index is cleared; when it allows them again,
     /// they are indexed again.
+    ///
+    /// At a launch nothing is followed until the account's database is open, which can fail. An
+    /// account that was reported as encrypted does not wait for that: what an earlier launch may
+    /// have left of it goes at once.
     func applyPrivacy(_ privacy: IntegrationPrivacy) {
         let previous = self.privacy
         self.privacy = privacy
+        if followed == nil, privacy.encryption == .reported { spotlight.follow(nil) }
         guard let followed, case let .account(id) = followed.owner,
             previous.showsLists(for: id.rawValue) != privacy.showsLists(for: id.rawValue)
         else { return }

@@ -10,7 +10,7 @@ import OpenTodoModel
 public struct IntentInbox: Hashable, Sendable {
     /// The account and its workspace. The same value ``WorkspaceViews/captureDefault`` holds.
     public let id: WorkspaceRef
-    /// `nil` for a server without a workspace directory.
+    /// `nil` for a server without a workspace directory, and where the account may not be named.
     public let workspace: Workspace?
 
     public init(id: WorkspaceRef, workspace: Workspace?) {
@@ -22,9 +22,9 @@ public struct IntentInbox: Hashable, Sendable {
 /// Where Add Task can store a task that names no project.
 public enum IntentDestination: Hashable, Sendable {
     case inbox(IntentInbox)
-    /// The Inbox of the open account, which is encrypted or not known to be ordinary (issue
-    /// #81). It can't be the default, nothing about it is named, and the task goes through the
-    /// checks of that account's own session.
+    /// The Inbox of the open account, which is encrypted, was reported as such or is not known to be
+    /// ordinary (issue #81). It can't be the default, nothing about it is named, and the task goes
+    /// through the checks of that account's own session.
     case openProtectedAccount
 }
 

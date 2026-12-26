@@ -25,7 +25,8 @@ public struct NotificationPrivacy: Hashable, Sendable {
         /// As ``locked``, but the server has not answered yet whether the account is unlocked:
         /// the icon keeps its number, and a button waits for the answer.
         case waiting
-        /// Unlocked: reminders, team notifications and the count, without any content.
+        /// Unlocked, or open without encryption and reported as encrypted: reminders, team
+        /// notifications and the count, without any content.
         case contentFree
         /// Everything Show Task Titles allows: an account without encryption.
         case full
@@ -44,6 +45,12 @@ public struct NotificationPrivacy: Hashable, Sendable {
 
     /// Any account without end-to-end encryption.
     public static let unencrypted = NotificationPrivacy(account: nil, access: .full)
+
+    /// An account that is open without encryption and was reported as encrypted. It still reminds,
+    /// and nothing names a task any more.
+    public static func reported(_ account: AccountID) -> NotificationPrivacy {
+        NotificationPrivacy(account: account, access: .contentFree)
+    }
 
     /// - Parameters:
     ///   - exposure: Whether the open session may hold decrypted content.
@@ -79,15 +86,5 @@ public struct NotificationPrivacy: Hashable, Sendable {
     /// it (`SharedAccount`).
     public func access(forAccountID id: String) -> Access {
         access(for: AccountID(rawValue: id))
-    }
-}
-
-extension AccountSession {
-    /// What the notifications and the app icon's count may do with the open account now.
-    /// ``onEncryptedSessionStatusChange`` says when to ask again.
-    public var notificationPrivacy: NotificationPrivacy {
-        NotificationPrivacy(
-            account: account?.id, exposure: contentExposure, status: encryptedSessionStatus,
-            wasUnlocked: encryptedSessionWasUnlocked)
     }
 }

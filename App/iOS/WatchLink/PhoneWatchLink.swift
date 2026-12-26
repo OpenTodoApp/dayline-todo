@@ -29,9 +29,9 @@ import WatchConnectivity
 /// and ``sendTodayNow()``.
 ///
 /// Privacy (issue #81): ``applyPrivacy(_:)`` takes the account session's
-/// ``IntegrationPrivacy``. While it withholds the open account's lists (locked, unknown, or
-/// encrypted without an export grant), the account's bridge is closed and the Watch gets
-/// the withheld snapshot (``PhoneWatchAccountLink/withhold(accountKey:)``): no tasks, and no
+/// ``IntegrationPrivacy``. While it withholds the open account's lists (locked, unknown, reported
+/// as encrypted, or encrypted without an export grant), the account's bridge is closed and the
+/// Watch gets the withheld snapshot (``PhoneWatchAccountLink/withhold(accountKey:)``): no tasks, and no
 /// change of the Watch is taken in, though the Watch keeps them for the account. The bridge
 /// opens again when the policy allows. ``IntegrationPrivacy/legacy`` (the default) keeps the
 /// 1.0 behavior.

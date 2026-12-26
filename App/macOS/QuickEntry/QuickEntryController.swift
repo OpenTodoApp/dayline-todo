@@ -254,15 +254,17 @@ final class QuickEntryController {
     ///
     /// Where the session's policy (``QuickAddIntentBridge/applyPrivacy(_:)``) lets the
     /// account's projects be listed outside the windows, it only has to accept writes.
-    /// ``IntegrationPrivacy/legacy``, every ordinary launch, always does.
+    /// ``IntegrationPrivacy/legacy``, every ordinary launch, always does. So does the policy of an
+    /// account that was reported as encrypted: nothing of it is listed for the system, but the
+    /// panel is Dayline's own and its draft stays in reach.
     ///
     /// An encrypted account's policy withholds everything, unlocked or not, and stays so. The
     /// panel is Dayline's own, so it asks the session itself, as the intents do: `target` has
     /// to be the open account's own repository, its session unlocked right now, and the screen
     /// not locked (``QuickAddIntentBridge/allowsWrites(in:)``).
     static func showsForm(for target: IntentTarget, in bridge: QuickAddIntentBridge) -> Bool {
-        guard bridge.withholdsContent(of: target) else {
-            return bridge.showsContent(of: target) && bridge.privacy.allowsWrites(for: target.owner)
+        guard bridge.isEncrypted(target) else {
+            return target.isSame(as: bridge.intentTarget) && bridge.privacy.allowsWrites(for: target.owner)
         }
         return bridge.isSessionUnlocked?(target) == true && bridge.allowsWrites(in: target)
     }
@@ -342,7 +344,7 @@ final class QuickEntryController {
 
     /// Whether the policy keeps what `target` holds in the app: an encrypted account.
     private func isEncrypted(_ target: IntentTarget?) -> Bool {
-        target.map { bridge.withholdsContent(of: $0) } ?? false
+        target.map { bridge.isEncrypted($0) } ?? false
     }
 
     /// Right after the app started, an encrypted account is only known to be unlocked after its

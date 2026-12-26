@@ -319,7 +319,7 @@ struct TaskDetailScreen: View {
             }
             .listRowSeparator(.hidden)
 
-            let canAddChild = model.offersSubtaskEntry(under: AppIntegrationPrivacy.current)
+            let canAddChild = model.offersSubtaskEntry(under: AppIntegrationPrivacy.inApp)
             if !model.checklist.isEmpty || canAddChild {
                 TaskDetailSubtasks(
                     rows: model.checklist,

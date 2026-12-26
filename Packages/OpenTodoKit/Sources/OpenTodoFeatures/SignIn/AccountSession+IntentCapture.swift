@@ -20,10 +20,13 @@ extension AccountSession {
     ///   default may be another of its workspaces, or an account that is gone. Its Inbox never
     ///   takes the task in place of those unasked.
     /// - An ordinary open account offers the Inbox of each of its workspaces, a protected one
-    ///   only the Inbox it shows (``IntentDestination/openProtectedAccount``).
+    ///   only the Inbox it shows (``IntentDestination/openProtectedAccount``). So does one that was
+    ///   reported as encrypted (``isReportedEncrypted``), and it names no workspace. A default of its
+    ///   own still counts.
     /// - Another account offers its Inboxes while it is active, known to be unencrypted, and its
     ///   database on this device passes the checks of ``CombinedServer``. An encrypted one offers
-    ///   none, because it can only be written to while it is open and unlocked.
+    ///   none, because it can only be written to while it is open and unlocked. One that was reported
+    ///   as encrypted offers none until its new sign-in.
     ///
     /// - Parameters:
     ///   - target: The open account, as the intent found it at its start; `nil` when none was open.
@@ -48,6 +51,8 @@ extension AccountSession {
         for account in accounts.filter({ $0.id == open }) + accounts.filter({ $0.id != open }) {
             if account.id == open, !isOrdinary(account) {
                 destinations.append(.openProtectedAccount)
+            } else if account.id == open, isReportedEncrypted {
+                destinations.append(await reportedInbox(of: account, for: target, preference: preference))
             } else if let server = await inboxes(of: account, for: target) {
                 destinations += server.sources.map {
                     IntentDestination.inbox(IntentInbox(id: $0.id, workspace: $0.workspace))
@@ -170,10 +175,23 @@ extension AccountSession {
     }
 
     /// Whether `account` is known to be unencrypted and, while it is the open one, its session
-    /// does not withhold its content.
+    /// does not withhold its content. The open one stays ordinary after a report that it is encrypted
+    /// now: a new task waits in its outbox with the others. A closed one gets none then.
     private func isOrdinary(_ account: StoredAccount) -> Bool {
-        account.account.encryptionEnabled == false
-            && (account.id != self.account?.id || contentExposure == .allowed)
+        guard account.account.encryptionEnabled == false else { return false }
+        return account.id == self.account?.id
+            ? contentExposure == .allowed : !account.isWithheldFromExtensions
+    }
+
+    /// What the open account offers after the report that it is encrypted now: exactly the default
+    /// while that is one of its Inboxes, else the Inbox it shows. Neither names a workspace.
+    private func reportedInbox(
+        of account: StoredAccount, for target: IntentTarget?, preference: IntentCaptureDefault
+    ) async -> IntentDestination {
+        guard case let .inbox(id) = preference, id.owner == .account(account.id),
+            let server = await inboxes(of: account, for: target), server.sources.contains(where: { $0.id == id })
+        else { return .openProtectedAccount }
+        return .inbox(IntentInbox(id: id, workspace: nil))
     }
 
     /// The Inboxes of `account` from its data on this device; `nil` when it may not be used or
@@ -210,6 +228,7 @@ private struct IntentAccountAccess: Hashable {
     let server: ServerAddress
     let userID: String?
     let encryptionEnabled: Bool?
+    let isWithheld: Bool
     let status: AccountStatus
 
     init(_ stored: StoredAccount) {
@@ -217,6 +236,7 @@ private struct IntentAccountAccess: Hashable {
         server = stored.account.server
         userID = stored.account.userID
         encryptionEnabled = stored.account.encryptionEnabled
+        isWithheld = stored.isWithheldFromExtensions
         status = stored.status
     }
 }

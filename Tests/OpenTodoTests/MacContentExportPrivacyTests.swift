@@ -24,9 +24,18 @@ struct MacContentExportPrivacyTests {
             // A grant for one account is not a grant for whichever window asks.
             (.unlocked("account", allowsDecryptedExport: true), false),
             (.unencrypted("account"), false),
+            (.reported("account"), false),
         ])
     func policy(privacy: IntegrationPrivacy, allows: Bool) {
         #expect(MacContentExport.allows(privacy) == allows)
+    }
+
+    @Test("The windows go on for an account that was only reported as encrypted, and for no other withheld one")
+    func reportedAccount() {
+        #expect(MacContentExport.allows(IntegrationPrivacy.reported("account").ignoringReport))
+        for privacy in [IntegrationPrivacy.unknown, .locked("account"), .unlocked("account")] {
+            #expect(!MacContentExport.allows(privacy.ignoringReport))
+        }
     }
 
     // MARK: - Services
@@ -108,6 +117,30 @@ struct MacContentExportPrivacyTests {
         bridge.applyPrivacy(.unencrypted("account"))
         await controller.present(from: .menu)
         #expect(controller.shownContent == .form)
+    }
+
+    @Test("An account that is reported as encrypted while the panel is open keeps its form and its draft")
+    func quickEntryReported() async throws {
+        let bridge = QuickAddIntentBridge()
+        let draft = InMemoryQuickAddDraftStore()
+        let controller = makeController(bridge, draft: draft)
+        bridge.follow(FixtureRepository(projects: [], tasks: []), owner: Self.owner)
+        defer {
+            controller.close()
+            bridge.follow(nil)
+        }
+        await controller.present(from: .menu)
+        let session = try #require(controller.session)
+        session.model.title = "Private title"
+
+        bridge.applyPrivacy(.reported("account"))
+        #expect(controller.shownContent == .form)
+        #expect(controller.session === session)
+        #expect(session.model.title == "Private title")
+        controller.close()
+        await controller.present(from: .menu)
+        #expect(controller.shownContent == .form)
+        #expect(controller.session?.model.title == "Private title")
     }
 }
 #endif

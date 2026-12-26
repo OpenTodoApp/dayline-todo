@@ -220,37 +220,13 @@ final class AppAccounts {
                 session.accountsWithheldFromExtensions, listLeft: session.takeWidgetReload())
             AppExtensionLink.shared.connect(session: session, views: serverViews)
         }
-        AppIntegrationPrivacy.apply(for: session)
-        // Unlocked or locked while it stays open: its reminders and the badge follow (issue #81).
-        session?.onEncryptedSessionStatusChange = { [weak session] in
-            AppIntegrationPrivacy.apply(for: session)
-        }
+        // Before anything follows the account, now and with every change of it (issue #81).
+        if let session { connectPrivacy(of: session) }
         // Reminder notifications and the background refresh (issue #156). The signposts in
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
         AppReminders.shared.responses.connectedSession = session
-        session?.onConnectedAccountsChange = { [weak session, mode] in
-            if let session, mode.sharesDataWithExtensions {
-                AppExtensionLink.shared.applyWithheldAccounts(
-                    session.accountsWithheldFromExtensions, listLeft: session.takeWidgetReload())
-            }
-            AppReminders.shared.connectedAccountsChanged()
-        }
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
         session?.onAccountConfirmedUnencrypted = { [weak self] in self?.followFavorites() }
-        session?.onRepositoryChange = { [weak self] repository in
-            self?.updateWatchAccounts()
-            // The rows' note previews are the previous account's, decrypted ones included.
-            NotesPreview.forgetCached()
-            // The profile can change on sign-in or reauthentication. Publish the policy
-            // before any integration follows a newly opened repository.
-            if let session = self?.session { AppIntegrationPrivacy.apply(for: session) }
-            self?.undoScope.invalidate()
-            self?.undoScope = RepositoryUndoScope()
-            self?.onboarding.accountChanged(isSignedIn: repository != nil)
-            self?.repositoryDidChange()
-            // After a sign-in the next background run is asked for again (issue #377).
-            if repository != nil { AppBackgroundSync.shared.accountOpened() }
-        }
         if let session {
             // The account's database opens in the background: an App Intent or a
             // notification's button the system started the app for waits for it.
@@ -314,6 +290,33 @@ final class AppAccounts {
         // next background runs, the flush on the way to the background, and on the Mac the
         // poll and the sync on wake (issue #377).
         LaunchSignpost.interval("LaunchBackgroundSync") { AppBackgroundSync.shared.connect(session: session) }
+    }
+
+    /// Lets the policies of `session`'s open account go ahead of what the app does with a change of
+    /// the accounts (``AppIntegrationPrivacy``).
+    private func connectPrivacy(of session: AccountSession) {
+        AppIntegrationPrivacy.shared.follow(
+            session,
+            accountsChanged: { [weak session, mode] in
+                if let session, mode.sharesDataWithExtensions {
+                    AppExtensionLink.shared.applyWithheldAccounts(
+                        session.accountsWithheldFromExtensions, listLeft: session.takeWidgetReload())
+                }
+                AppReminders.shared.connectedAccountsChanged()
+            },
+            repositoryWillFollow: { [weak self] in
+                self?.updateWatchAccounts()
+                // The rows' note previews are the previous account's, decrypted ones included.
+                NotesPreview.forgetCached()
+            },
+            repositoryChanged: { [weak self] repository in
+                self?.undoScope.invalidate()
+                self?.undoScope = RepositoryUndoScope()
+                self?.onboarding.accountChanged(isSignedIn: repository != nil)
+                self?.repositoryDidChange()
+                // After a sign-in the next background run is asked for again (issue #377).
+                if repository != nil { AppBackgroundSync.shared.accountOpened() }
+            })
     }
 
     /// Whether any scene of the app is active (`.foreground` and the poll).

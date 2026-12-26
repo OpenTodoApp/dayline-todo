@@ -68,6 +68,32 @@ struct SiriPrivacyTests {
         #expect(saved.allSatisfy { !$0.name.contains(Self.marker) })
     }
 
+    @Test("Reported as encrypted: it takes a task on a locked device as an ordinary one, and names and lists nothing")
+    func reported() async throws {
+        let (bridge, target) = try make(.reported(Self.accountID))
+        bridge.accountNames = { _ in
+            Issue.record("Its name was asked for")
+            return nil
+        }
+        #expect(!bridge.isEncrypted(target))
+        #expect(bridge.withholdsContent(of: target))
+        #expect(!bridge.showsContent(of: target))
+        #expect(!bridge.mayNameProject(in: target))
+        #expect(bridge.accountName(of: target) == nil)
+        #expect(await ProjectEntityQuery.suggestions(from: bridge).isEmpty)
+        let saved = await ProjectEntityQuery.saved([savedProjectID(target)], from: bridge)
+        #expect(saved.map(\.id) == [savedProjectID(target)], "A saved shortcut keeps its project")
+        #expect(saved.allSatisfy { !$0.name.contains(Self.marker) })
+        #expect(throws: TaskIntentError.accountUnavailable) { try bridge.requireQuestions(in: target) }
+
+        bridge.isDeviceLocked = { true }
+        bridge.isScreenLocked = { true }
+        try bridge.requireWrites(in: target)
+        #if os(macOS)
+        #expect(QuickEntryController.showsForm(for: target, in: bridge), "Dayline's own panel keeps its draft in reach")
+        #endif
+    }
+
     @Test("A policy for another account withholds everything")
     func otherAccount() async throws {
         let (bridge, target) = try make(.unencrypted("account-b"))

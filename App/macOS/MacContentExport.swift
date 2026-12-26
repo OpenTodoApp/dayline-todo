@@ -11,7 +11,9 @@ import OpenTodoModel
 /// everything for any account (``IntegrationPrivacy/legacy``, every launch without an
 /// encrypted session) lets the content out. A restricted session (`.unknown` for the
 /// whole session, locked, verifying or unlocked without an explicit grant) keeps it in the
-/// windows, so ordinary launches behave as before.
+/// windows, so ordinary launches behave as before. An account that is open without encryption and
+/// was reported as encrypted is still an ordinary one here (``AppIntegrationPrivacy/inApp``): the
+/// user takes what a window shows, and nothing is offered by itself.
 @MainActor
 enum MacContentExport {
     /// Whether `privacy` lets the windows' task content leave the app.
@@ -20,6 +22,6 @@ enum MacContentExport {
     }
 
     /// Whether the policy in force lets the windows' task content leave the app.
-    static var isAllowed: Bool { allows(AppIntegrationPrivacy.current) }
+    static var isAllowed: Bool { allows(AppIntegrationPrivacy.inApp) }
 }
 #endif

@@ -502,6 +502,11 @@ public final class AccountSession {
     private func refreshEnrolledAccounts() {
         let accounts = manager.accounts
         if enrolledAccounts != accounts {
+            // A sign-out takes the open account off the list before its repository closes. Until that
+            // is done nothing may show its titles again, and only the list has the report.
+            if isReportedEncrypted, let open = account?.id, !accounts.contains(where: { $0.id == open }) {
+                account?.encryptionReported = true
+            }
             enrolledAccounts = accounts
             // In the same step: nothing that closes or opens for the change may hold this up. A
             // write that fails is tried again by ``ShareCapture/refresh()``.
@@ -1797,12 +1802,13 @@ extension AccountSession {
     }
 
     /// An encrypted inactive account is always locked: switching servers ended the only session
-    /// that could have held its key.
+    /// that could have held its key. So is one that was reported as encrypted and can still be read:
+    /// its reminders would name its tasks.
     public var lockedReminderAccounts: Set<AccountID> {
         let connected = connectedReminderAccounts
         return Set(
             enrolledAccounts.compactMap { server in
-                guard connected.contains(server.id), server.account.encryptionEnabled == true else { return nil }
+                guard connected.contains(server.id), server.isWithheldFromExtensions else { return nil }
                 if server.id == account?.id {
                     let access = notificationPrivacy.access(for: server.id)
                     guard access == .locked || access == .waiting else { return nil }

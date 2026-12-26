@@ -152,7 +152,7 @@ struct AddTaskIntent: AppIntent {
             guard let project = ProjectDestinations.projects(in: projects).first(where: { $0.id == projectID }) else {
                 throw AddTaskIntentError.projectUnavailable
             }
-            if bridge.withholdsContent(of: target) {
+            if bridge.isEncrypted(target) {
                 // Dayline asks in a window before the members of a shared project get
                 // unencrypted text. Without one the task stays unsaved, and nothing waits.
                 let team = await target.repository.currentTeam()

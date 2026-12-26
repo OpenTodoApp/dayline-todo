@@ -18,13 +18,15 @@ public struct IntentAccountName: Hashable, Sendable {
     public let saved: String?
 
     /// `nil` with a single account, for the demo and the fixtures, for an account that is not
-    /// in `accounts`, and for one that is encrypted or not known to be unencrypted.
+    /// in `accounts`, and for one that is encrypted, was reported as such or is not known to be
+    /// unencrypted.
     ///
     /// - Parameter accounts: Every account signed in on this device.
     @MainActor
     public init?(of owner: RouteOwner, among accounts: [StoredAccount], in favorites: ServerFavorites) {
         guard accounts.count > 1, case let .account(id) = owner,
-            let account = accounts.first(where: { $0.id == id }), account.account.encryptionEnabled == false
+            let account = accounts.first(where: { $0.id == id }), account.account.encryptionEnabled == false,
+            !account.isWithheldFromExtensions
         else { return nil }
         let name = favorites.displayName(for: account)
         spoken = name

@@ -43,6 +43,33 @@ struct IntegrationPrivacyTests {
         #expect(!granted.allowsWrites(for: "a"))
     }
 
+    @Test("Reported as encrypted: nothing is disclosed, and only its own account still takes writes")
+    func reported() {
+        let granted = IntegrationPrivacy(accountID: "a", encryption: .reported, allowsDecryptedExport: true)
+        for policy in [IntegrationPrivacy.reported("a"), granted] {
+            #expect(!policy.isLegacy)
+            #expect(policy.disclosure(for: "a") == .none)
+            #expect(!policy.showsLists(for: "a"))
+            #expect(!policy.showsTitles(for: "a"))
+            #expect(policy.allowsWrites(for: "a"))
+            for other in ["b", nil] as [String?] {
+                #expect(policy.disclosure(for: other) == .none)
+                #expect(!policy.allowsWrites(for: other))
+            }
+        }
+    }
+
+    @Test("Where the report does not count, only that policy becomes the ordinary one")
+    func ignoringReport() {
+        #expect(IntegrationPrivacy.reported("a").ignoringReport == .legacy)
+        for policy in [
+            IntegrationPrivacy.legacy, .unencrypted("a"), .unknown, .locked("a"), .unlocked("a"),
+            .unlocked("a", allowsDecryptedExport: true),
+        ] {
+            #expect(policy.ignoringReport == policy)
+        }
+    }
+
     @Test("Unlocked accepts writes but exports no decrypted content by default")
     func unlockedDefault() {
         let policy = IntegrationPrivacy.unlocked("a")

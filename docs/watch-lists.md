@@ -54,7 +54,7 @@ A Watch or iPhone app without these fields ignores them. What happens to a chang
 
 ## Privacy
 
-- Signed out, locked, or encrypted: the stored snapshot carries no lists. Both `setLists(_:)` and the decoder enforce it, and the Watch replaces its stored copy. An unlocked encrypted account's lists reach the Watch another way, see [Encrypted accounts](#encrypted-accounts).
+- Signed out, locked, encrypted, or [reported as encrypted](account-data-privacy-1.1.md#when-the-encryption-is-turned-on-in-the-web-app): the stored snapshot carries no lists. Both `setLists(_:)` and the decoder enforce it, and the Watch replaces its stored copy. An unlocked encrypted account's lists reach the Watch another way, see [Encrypted accounts](#encrypted-accounts).
 - In Always On, task titles, project names and the workspace's name are redacted. A navigation title can't be redacted, so a project's screen is then called "Project".
 - The complications and the Smart Stack get nothing of the lists. A change to the lists alone does not reload them.
 - Accounts with encryption have no favorites. Their projects are chosen for the Watch alone, see [Encrypted accounts](#encrypted-accounts).

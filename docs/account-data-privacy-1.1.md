@@ -45,6 +45,40 @@ The first case needs an upgrade from a very early TestFlight build whose draft w
 - **Network cache:** requests use an ephemeral session, so no answer is cached on disk.
 - **Help, privacy and roadmap.** Bundled Help describes the installed version in all 16 languages. The public roadmap and privacy page distinguish 1.0 from 1.1. The English and German policy explains the local copy of an offline edit that loses to a new note document. Check the published copy before distribution.
 
+## When the encryption is turned on in the web app
+
+An account that was signed in to without encryption can get it later, in the web app. From the moment its server says so to this device until a new sign-in settles it, Dayline offers nothing of the account's content outside its own windows. The account itself stays an ordinary one for that long: its database, drafts, outbox, queued saves and credentials are not touched, and nothing is sent.
+
+| Surface | Between the report and the new sign-in |
+| --- | --- |
+| Spotlight | The index is emptied, also of a title that is just being written. At a launch this doesn't wait for the database. |
+| Siri and Shortcuts | Pickers and saved shortcuts get no task, project, workspace or account name. **Add Task** works as before and answers "Task added." A Default for New Tasks in this account still counts. While another account is open, this one gets no new task. **Complete Task** is refused, because its question would show titles. |
+| Apple Watch | Gets the withheld state instead of Today. It keeps the changes made there, and the iPhone takes them in once after the new sign-in. |
+| Notifications | Pending and delivered ones that name something are removed. Reminders and snoozes of the open account stay due, without titles. Location reminders are off. While another account is open, the [rules for accounts that are not open](reminder-actions-1.1.md) apply, and an account that can still be used counts as locked. |
+| Quick actions on the app icon | No count. |
+| Widgets, share sheet | See [architecture](architecture.md#widgets-and-extensions-wp-51), "Encryption turned on in the web app". |
+
+A sign-in that is told `false` brings everything back. One that confirms the encryption goes on with the rules for encrypted accounts. When the sign-in isn't told, it stays as it is until the server's first explicit answer. A restart without a network or another account in between changes nothing. The other account keeps all of its own.
+
+**A rule of its own.** `AccountSession.integrationPrivacy` and `notificationPrivacy` say `reported` then. `contentExposure` stays `.allowed`: it also decides that drafts are kept in memory only, whether the outbox may be opened for another account and how the database is opened. `AppIntegrationPrivacy` hands the rules to every integration before the app goes on with a change of the accounts. Dayline's own windows and the shared folder use the policy without the report (`IntegrationPrivacy.ignoringReport`).
+
+What this does not reach:
+
+- **What the system has already shown or stored:** a banner on the screen, an answer Siri has given, a name that a saved shortcut or a widget's settings keep. The Watch shows its last Today until the withheld state reaches it, and its unsent changes stay in its file.
+- **The time before the report.** While the app isn't running, nothing learns of the change.
+- **A database that is still opening.** If Dayline ended right after the report was stored, the next launch empties Spotlight at once. The Watch follows when the database is open, the notifications when it is open or can't be opened.
+- **Dayline's own windows** go on as for an ordinary account: Copy, Print, Services, Quick Entry and the picture in the app switcher.
+- **A return to 1.0**, which doesn't know the report ([Returning to 1.0](architecture.md#returning-to-10)).
+
+| Tests | Cover |
+| --- | --- |
+| `IntegrationPrivacyTests`, `IntegrationPrivacyRoutingTests`, `NotificationPrivacyTests`, `IntentAccountNameTests` | What each rule allows, and for which account |
+| `ReportedEncryptionIntegrationsTests` | The session with real database files: the report, a restart without a network, A to B and back, each answer to the new sign-in, a sign-out, Add Task's Inbox, reminders and snoozes, the Watch's changes. Drafts, outbox and queued saves stay |
+| `AppIntegrationPrivacyTests` (app) | The app's own wiring with stand-ins for every system service: who is told and in which order, late writes to Spotlight, a picker that is still reading |
+| `SiriPrivacyTests`, `SiriEncryptedSessionTests`, `MacContentExportPrivacyTests` (app) | Siri's answers and refusals, Quick Entry and the Mac's exports |
+
+The calls in `AppAccounts.connect()` and `AppReminders` have no test here, because both use the real notification center.
+
 ## Tests
 
 ```sh

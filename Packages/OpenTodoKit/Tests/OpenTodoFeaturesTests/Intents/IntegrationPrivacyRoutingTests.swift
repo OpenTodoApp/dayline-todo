@@ -28,6 +28,16 @@ struct IntegrationPrivacyRoutingTests {
         #expect(!policy.allowsWrites(for: ownerA))
     }
 
+    @Test("An account reported as encrypted accepts shortcuts and names nothing")
+    func reported() {
+        let policy = IntegrationPrivacy.reported("account-a")
+        #expect(!policy.showsLists(for: ownerA))
+        #expect(!policy.showsTitles(for: ownerA))
+        #expect(policy.allowsWrites(for: ownerA))
+        #expect(!policy.allowsWrites(for: ownerB))
+        #expect(policy.showsLists(for: .demo), "Invented data is never withheld")
+    }
+
     @Test("An unlocked account accepts shortcuts but names nothing without an export grant")
     func unlocked() {
         let policy = IntegrationPrivacy.unlocked("account-a")

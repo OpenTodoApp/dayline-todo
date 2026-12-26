@@ -213,6 +213,22 @@ struct SiriEncryptedSessionTests {
         }
     }
 
+    @Test("Only reported as encrypted: Add Task stores as before and repeats nothing, Complete Task shows no title")
+    func reportedAccount() async throws {
+        (state.unlocked, state.deviceLocked, state.screenLocked) = (false, true, true)
+        bridge.applyPrivacy(.reported("account-a"))
+        for project in [nil, "own", "team"] as [ProjectID?] {
+            let added = try await add(to: project)
+            #expect(text(AddTaskIntent.answer(for: added, through: bridge)) == "Task added.")
+        }
+        #expect(await base.pendingCommands().count == 3)
+
+        (state.deviceLocked, state.screenLocked) = (false, false)
+        await expectRefusal(.accountUnavailable, saved: nil)
+        await expectRefusal(.accountUnavailable, saved: TaskRef("t1", owner: owner).intentIdentifier)
+        #expect(await base.pendingCommands().count == 3)
+    }
+
     // MARK: Changes while an intent runs
 
     @Test("Launched for a shortcut: it waits until the session is verified, and is refused if it stays locked")
