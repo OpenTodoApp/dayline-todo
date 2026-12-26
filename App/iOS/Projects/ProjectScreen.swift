@@ -39,6 +39,9 @@ struct ProjectScreen: View {
     @State private var addsSection = false
     @State private var renaming: ProjectSection?
     @State private var renameText = ""
+    /// The project when New Section or Rename opened its field: after a server restore another owner's
+    /// can have the ID, and the name isn't for that one (issue #81).
+    @State private var namingIn: ShownProject?
     /// A Rename of an encrypted section name: explained, never a field (issue #32).
     @State private var encryptedRename: StructureNameKind?
 
@@ -132,8 +135,11 @@ struct ProjectScreen: View {
             }
             Button {
                 let name = newSectionName
+                let shown = namingIn
                 newSectionName = ""
-                Task { failure = await lists.structure.createSection(in: model.projectID, name: name) }
+                Task {
+                    failure = await lists.structure.createSection(in: model.projectID, name: name, enteredFor: shown)
+                }
             } label: {
                 Text("Add", tableName: "Structure")
             }
@@ -153,8 +159,9 @@ struct ProjectScreen: View {
             }
             Button {
                 let name = renameText
+                let shown = namingIn
                 renaming = nil
-                Task { failure = await lists.structure.renameSection(section, to: name) }
+                Task { failure = await lists.structure.renameSection(section, to: name, enteredFor: shown) }
             } label: {
                 Text("Rename", tableName: "Structure")
             }
@@ -396,6 +403,7 @@ struct ProjectScreen: View {
         Button {
             if lists.structure.canRename(section) {
                 renameText = section.name
+                namingIn = lists.structure.shown(section.projectID)
                 renaming = section
             } else {
                 encryptedRename = .section
@@ -455,6 +463,7 @@ struct ProjectScreen: View {
             }
             if rights.canEditSections {
                 Button {
+                    namingIn = lists.structure.shown(model.projectID)
                     addsSection = true
                 } label: {
                     Label {

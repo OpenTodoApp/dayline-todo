@@ -24,6 +24,9 @@ struct RefusedStructureSheet: View {
     @Environment(\.locale) private var locale
     @Environment(\.serverAccounts) private var accounts
     @State private var name: String
+    /// The change's project when the sheet opened: after a server restore another owner's can have the
+    /// ID, and the name isn't for that one (issue #81).
+    @State private var shown: ShownProject?
     @State private var failure: StructureFailure?
     @State private var isWorking = false
 
@@ -33,6 +36,7 @@ struct RefusedStructureSheet: View {
         self.onClose = onClose
         // An encrypted name never becomes editable text (issue #32).
         _name = State(initialValue: change.name.flatMap { EncryptedValue.isEncrypted($0) ? nil : $0 } ?? "")
+        _shown = State(initialValue: change.projectID.flatMap { status.structure?.shown($0) })
     }
 
     private var isCurrent: Bool { status.refusedStructureChanges.contains(change) }
@@ -174,7 +178,7 @@ struct RefusedStructureSheet: View {
         isWorking = true
         Task {
             guard isCurrent, let structure = status.structure else { return }
-            failure = await structure.correct(change, name: name)
+            failure = await structure.correct(change, name: name, enteredFor: shown)
             isWorking = false
             if failure == nil { onClose() }
         }

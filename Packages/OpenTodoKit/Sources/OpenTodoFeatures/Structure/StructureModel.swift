@@ -29,7 +29,8 @@ public enum StructureFailure: Hashable, Sendable, Error {
     /// The change could not be stored on this device.
     case notSaved
     /// The user was asked about a change of a shared project (issue #81), and what it is about
-    /// is not what they were asked about any more. Nothing was written.
+    /// is not what they were asked about any more. Or they began to enter it before a server
+    /// restore, and another owner has the project's ID since. Nothing was written.
     case changed
     /// The user was asked about a change of a shared project and said no, or closed the
     /// question. Nothing was written and there is nothing to tell them.
@@ -145,25 +146,46 @@ public final class StructureModel {
         StructurePlanner.projectsToArchive(id, in: projects?.projects ?? [], rights: role(in:)).contains { $0.id != id }
     }
 
+    // MARK: What the user enters (issue #81)
+
+    /// The project as this window knows it now. A view takes it when the user begins to enter a name or a
+    /// colour of the project, a section of it or a sub-project in it, and passes it on with the change
+    /// (`enteredFor`). After a server restore another owner's project can have the ID, and then the change
+    /// is refused with ``StructureFailure/changed``. Without one, a change counts as entered now.
+    ///
+    /// Not ``ProjectsModel/shown(_:)``: that is about the projects this window lists, and a project of
+    /// another workspace isn't one of them.
+    public func shown(_ id: ProjectID) -> ShownProject {
+        // What is entered while nobody has the ID is about the project that had it.
+        guard let mark = projects?.mark, !mark.isGone(id) else { return ShownProject(id) }
+        return ShownProject(id, listedAt: mark)
+    }
+
     // MARK: Projects
 
     /// A new project, last among its siblings, in a colour of the web app's palette when
     /// none is chosen.
+    /// - Parameter parent: The project `parentID` as the user began (``shown(_:)``).
     @discardableResult
     public func createProject(
-        name: String, color: String? = nil, parentID: ProjectID? = nil, id: ProjectID = .generate()
+        name: String, color: String? = nil, parentID: ProjectID? = nil, id: ProjectID = .generate(),
+        enteredFor parent: ShownProject? = nil
     ) async -> StructureFailure? {
         let command = StructureCommand(
             .createProject(
                 id, name: name, color: color ?? StructurePalette.randomProjectColor(), parentID: parentID,
                 workspaceID: nil))
-        return await run(command, .project, .added, name: name)
+        return await run(
+            command, .project, .added, name: name, enteredFor: parentID.map { parent ?? shown($0) })
     }
 
     /// A new name and/or colour; nothing when neither changes. The name of a project whose
     /// name is encrypted is not changed: pass its name as it is to change only the colour.
+    /// - Parameter shown: The project as the user began (``shown(_:)``).
     @discardableResult
-    public func editProject(_ project: Project, name: String, color: String?) async -> StructureFailure? {
+    public func editProject(
+        _ project: Project, name: String, color: String?, enteredFor shown: ShownProject? = nil
+    ) async -> StructureFailure? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let newName: String? = trimmed == project.name ? nil : name
         let newColor: String? = color == project.color ? nil : color
@@ -171,7 +193,7 @@ public final class StructureModel {
         if newName != nil, !canRename(project) { return .encrypted }
         return await run(
             StructureCommand(.editProject(project.id, name: newName, color: newColor)), .project, .changed,
-            name: newName == nil ? project.name : trimmed)
+            name: newName == nil ? project.name : trimmed, enteredFor: shown ?? self.shown(project.id))
     }
 
     @discardableResult
@@ -205,21 +227,30 @@ public final class StructureModel {
 
     // MARK: Sections
 
+    /// - Parameter shown: The project as the user began (``shown(_:)``).
     @discardableResult
-    public func createSection(in projectID: ProjectID, name: String, id: SectionID = .generate()) async
-        -> StructureFailure?
-    {
-        await run(StructureCommand(.createSection(id, projectID: projectID, name: name)), .section, .added, name: name)
+    public func createSection(
+        in projectID: ProjectID, name: String, id: SectionID = .generate(), enteredFor shown: ShownProject? = nil
+    ) async -> StructureFailure? {
+        await run(
+            StructureCommand(.createSection(id, projectID: projectID, name: name)), .section, .added, name: name,
+            enteredFor: shown ?? self.shown(projectID))
     }
 
     /// A new name; nothing when it is the same. Refused when the section's name is encrypted,
     /// as this window has it or as it is stored now.
+    /// - Parameter shown: The section's project as the user began (``shown(_:)``).
     @discardableResult
-    public func renameSection(_ section: ProjectSection, to name: String) async -> StructureFailure? {
+    public func renameSection(
+        _ section: ProjectSection, to name: String, enteredFor shown: ShownProject? = nil
+    ) async -> StructureFailure? {
+        let shown = shown ?? self.shown(section.projectID)
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed != section.name else { return nil }
         guard canRename(section), await !isStoredNameEncrypted(of: section) else { return .encrypted }
-        return await run(StructureCommand(.renameSection(section.id, name: name)), .section, .changed, name: trimmed)
+        return await run(
+            StructureCommand(.renameSection(section.id, name: name)), .section, .changed, name: trimmed,
+            enteredFor: shown)
     }
 
     @discardableResult
@@ -291,9 +322,14 @@ public final class StructureModel {
     /// as it was chosen): a new change with Undo, planned against the user's current role
     /// like any other, so it is refused here when the role no longer allows it. Once it is
     /// queued, the refused one is discarded.
+    /// - Parameter shown: The project of the change as the user began (``shown(_:)``).
     /// - Returns: `nil` when it was queued, else why not; the refused change then stays.
     @discardableResult
-    public func correct(_ change: RefusedStructureChange, name: String) async -> StructureFailure? {
+    public func correct(
+        _ change: RefusedStructureChange, name: String, enteredFor shown: ShownProject? = nil
+    ) async -> StructureFailure? {
+        // A label is in no project.
+        let project = change.projectID.map { shown ?? self.shown($0) }
         if protectsName(change) { return .encrypted }
         if change.kind == .section, change.name != nil, let projectID = change.projectID,
             await isStoredNameEncrypted(of: SectionID(change.entityID), in: projectID)
@@ -315,7 +351,7 @@ public final class StructureModel {
             command = StructureCommand(.editLabel(LabelID(change.entityID), name: newName, color: change.color))
             kind = .label
         }
-        let failure = await run(command, kind, .changed, name: newName ?? change.currentName)
+        let failure = await run(command, kind, .changed, name: newName ?? change.currentName, enteredFor: project)
         if failure == nil { await repository.dismissRefusedStructureChange(change.id) }
         return failure
     }
@@ -353,15 +389,35 @@ public final class StructureModel {
     }
 
     private func run(
-        _ command: StructureCommand, _ kind: StructureUndo.Kind, _ change: StructureUndo.Change, name: String
+        _ command: StructureCommand, _ kind: StructureUndo.Kind, _ change: StructureUndo.Change, name: String,
+        enteredFor project: ShownProject? = nil
     ) async -> StructureFailure? {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return await run(command, .structure(StructureUndo(kind, change, name: name)))
+        return await run(command, .structure(StructureUndo(kind, change, name: name)), enteredFor: project)
     }
 
-    private func run(_ command: StructureCommand, _ action: UndoAction) async -> StructureFailure? {
-        guard let error = await undo.perform(command, action: action) else { return nil }
+    private func run(
+        _ command: StructureCommand, _ action: UndoAction, enteredFor project: ShownProject? = nil
+    ) async -> StructureFailure? {
+        guard let error = await undo.perform(command, enteredFor: project, action: action) else { return nil }
         return StructureFailure(error, labels: labels())
+    }
+}
+
+/// The name of a new section as it is typed, with its project as it was when the user began (issue #81):
+/// the field of the Sections editor stays on screen through a server restore.
+public struct NewSectionInput: Hashable, Sendable {
+    public private(set) var name = ""
+    /// ``StructureModel/shown(_:)`` from the first letter on; `nil` while the field is empty.
+    public private(set) var project: ShownProject?
+
+    public init() {}
+
+    /// The field has `name` now, and the window has the project as `shown`. Clearing the field ends the
+    /// input: what is typed then is a new one.
+    public mutating func enter(_ name: String, for shown: ShownProject) {
+        self.name = name
+        project = name.isEmpty ? nil : project ?? shown
     }
 }
 

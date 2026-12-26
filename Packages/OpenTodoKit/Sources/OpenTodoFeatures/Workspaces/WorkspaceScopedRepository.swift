@@ -423,6 +423,13 @@ public final class WorkspaceScopedRepository: Repository {
         try await base.perform(try await placed(command))
     }
 
+    /// Placed like ``perform(_:)-(StructureCommand)``.
+    public func perform(
+        _ command: StructureCommand, enteredFor project: ProjectID, at mark: RestoreMark
+    ) async throws -> CommandID? {
+        try await base.perform(try await placed(command), enteredFor: project, at: mark)
+    }
+
     /// `command` with the current workspace written into a new top-level project or a new
     /// label that names none; nothing in the default workspace.
     func placed(_ command: StructureCommand) async throws -> StructureCommand {

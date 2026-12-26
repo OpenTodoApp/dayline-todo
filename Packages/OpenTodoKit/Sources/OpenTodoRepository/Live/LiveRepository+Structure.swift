@@ -60,7 +60,8 @@ extension LiveRepository {
 
     /// The run of ``perform(_:)-(StructureCommand)`` and of a move across sharing scopes
     /// (``perform(_:)-(Command)``), whose ID is reserved: the step is recorded once written.
-    /// - Parameter protection: of a move that is tried again (``performUnlessKeptAway(_:since:on:)``).
+    /// - Parameter protection: of a move that is tried again (``performUnlessKeptAway(_:since:on:)``), or
+    ///   of what was entered for a project (``perform(_:enteredFor:at:)``).
     func performStructureNow(
         _ command: StructureCommand, retrying protection: UndoProtection? = nil
     ) async throws -> Bool {
@@ -97,12 +98,12 @@ extension LiveRepository {
         }
         // The same for a section of a shared project. Without an approval the write below
         // refuses it (``EncryptedWriteGuard``).
-        if let approval = try await confirmSharedSection(command) {
+        if let approval = try await confirmSharedSection(command, checking: protection) {
             try await performSharedSection(approval)
             return true
         }
         // And for the shared project itself.
-        if let approval = try await confirmSharedProject(command) {
+        if let approval = try await confirmSharedProject(command, checking: protection) {
             try await performSharedProject(approval)
             return true
         }

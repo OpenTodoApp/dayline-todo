@@ -19,6 +19,15 @@ enum StructureEditorRoute: Identifiable, Hashable {
         case let .editLabel(label): "edit-label-" + label.id.rawValue
         }
     }
+
+    /// The project it is about: the edited one, or the one that gets a sub-project.
+    var project: Project? {
+        switch self {
+        case let .newProject(parent): parent
+        case let .editProject(project): project
+        case .newLabel, .editLabel: nil
+        }
+    }
 }
 
 /// Creates or edits a project or a label (issue #320): its name and its colour, from the
@@ -34,12 +43,17 @@ enum StructureEditorRoute: Identifiable, Hashable {
 ///
 /// A shared project of an encrypted account asks here before the change is saved (issue #81).
 /// When the user declines, the sheet stays open with what they entered and says nothing.
+///
+/// What is entered here is for the project as it was when the sheet opened. When a server restore has
+/// given its ID to another owner's since, Save writes nothing and says why.
 struct StructureEditorSheet: View {
     let route: StructureEditorRoute
     let structure: StructureModel
 
     @State private var name: String
     @State private var color: String?
+    /// The route's project when the sheet opened: later values are not what the user began with.
+    @State private var shown: ShownProject?
     @State private var failure: StructureFailure?
     @State private var isSaving = false
     @FocusState private var isNameFocused: Bool
@@ -51,6 +65,7 @@ struct StructureEditorSheet: View {
     init(route: StructureEditorRoute, structure: StructureModel) {
         self.route = route
         self.structure = structure
+        _shown = State(initialValue: route.project.map { structure.shown($0.id) })
         switch route {
         case let .newProject(parent):
             _name = State(initialValue: "")
@@ -209,11 +224,12 @@ struct StructureEditorSheet: View {
             let failure: StructureFailure?
             switch route {
             case let .newProject(parent):
-                failure = await structure.createProject(name: name, color: color, parentID: parent?.id)
+                failure = await structure.createProject(
+                    name: name, color: color, parentID: parent?.id, enteredFor: shown)
             case let .editProject(project):
                 // An encrypted name is passed on as stored: only the colour changes.
                 failure = await structure.editProject(
-                    project, name: savingName ? name : project.name, color: color)
+                    project, name: savingName ? name : project.name, color: color, enteredFor: shown)
             case .newLabel:
                 failure = await structure.createLabel(name: name, color: color)
             case let .editLabel(label):

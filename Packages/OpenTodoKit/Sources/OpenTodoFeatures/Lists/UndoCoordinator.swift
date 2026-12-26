@@ -1532,11 +1532,23 @@ public final class UndoCoordinator {
     /// command. Unlike a task command, a refusal is not kept for Retry: it comes from the
     /// stored rows or the user's role (``StructureError``) and is shown where the change
     /// was asked for.
+    /// - Parameter project: The project as it was when the user began to enter the change. When another
+    ///   owner has it by now, nothing is written, and it ends as ``SharedDisclosureError/changed``
+    ///   (issue #81).
     /// - Returns: `nil` when the change was stored, else the error that stopped it.
     @discardableResult
-    public func perform(_ command: StructureCommand, action: UndoAction) async -> (any Error)? {
+    public func perform(
+        _ command: StructureCommand, enteredFor project: ShownProject? = nil, action: UndoAction
+    ) async -> (any Error)? {
         do {
-            let id = try await repository.perform(command)
+            let id: CommandID
+            if let project {
+                guard let stored = try await repository.perform(command, enteredFor: project.id, at: project.listedAt)
+                else { return SharedDisclosureError.changed }
+                id = stored
+            } else {
+                id = try await repository.perform(command)
+            }
             await offer(id, action)
             return nil
         } catch {

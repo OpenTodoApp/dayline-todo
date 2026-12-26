@@ -88,6 +88,21 @@ struct StructureModelTests {
         #expect(ManualOrder.Step.dropped(from: 0, to: 3) == .index(2))
     }
 
+    @Test("A new section is for the project it was begun for; an empty field begins again (issue #81)")
+    func newSectionInput() {
+        var input = NewSectionInput()
+        #expect(input.name.isEmpty)
+        #expect(input.project == nil)
+        input.enter("C", for: ShownProject("first"))
+        input.enter("Cellar", for: ShownProject("later"))
+        #expect(input.name == "Cellar")
+        #expect(input.project == ShownProject("first"))
+        input.enter("", for: ShownProject("later"))
+        #expect(input == NewSectionInput())
+        input.enter("Attic", for: ShownProject("later"))
+        #expect(input.project == ShownProject("later"))
+    }
+
     @Test("Add to Note queues the text, shown as not synced yet; empty text is refused")
     func addToNote() async throws {
         let task = TaskItem(id: "t1", title: "Plan", createdAt: now)

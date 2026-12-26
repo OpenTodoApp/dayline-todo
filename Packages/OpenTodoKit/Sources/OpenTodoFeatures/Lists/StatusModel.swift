@@ -33,7 +33,7 @@ public final class StatusModel {
     /// How many unreadable tasks the user was told about and dismissed.
     private var dismissedUnreadableTasks = 0
     /// The window's structure model: the user's current rights, and entering a refused
-    /// change again (``StructureModel/correct(_:name:)``).
+    /// change again (``StructureModel/correct(_:name:enteredFor:)``).
     @ObservationIgnored public weak var structure: StructureModel?
 
     @ObservationIgnored private let repository: any Repository

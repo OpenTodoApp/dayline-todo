@@ -87,7 +87,7 @@ struct UndoProtection: Sendable {
     private var isRetry = false
     /// Of a change made outside the app, and not of an undo: the row it was made on.
     private var shown: ShownTask?
-    /// Of a move from a list, and not of an undo.
+    /// Of a move from a list or of a project's or section's name, and not of an undo.
     private var isChoice = false
 
     /// Of the undo `inverse` of a command that carried the updates `carried`.
@@ -171,6 +171,14 @@ struct UndoProtection: Sendable {
     /// (``Repository/perform(_:chosenAt:)``). Only whose project that is counts.
     init(choosing command: Command, at mark: RestoreMark) {
         self.init(command, scope: UndoScope(mark: mark))
+        isChoice = true
+    }
+
+    /// Of a change of `project`, of a section of it or of a sub-project in it that the user began to
+    /// enter at `mark` (``Repository/perform(_:enteredFor:at:)``). Only whose project that is counts.
+    init(enteredFor project: ProjectID, at mark: RestoreMark) {
+        scope = UndoScope(mark: mark)
+        targets = [.project(project)]
         isChoice = true
     }
 

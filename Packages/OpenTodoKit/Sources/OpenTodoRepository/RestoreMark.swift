@@ -24,4 +24,7 @@ public struct RestoreMark: Hashable, Codable, Sendable {
         guard let earlier, earlier != RestoreMark() else { return value.hasLostProjects }
         return earlier != self
     }
+
+    /// Whether a restore took `project` away and nobody's has the ID yet.
+    package func isGone(_ project: ProjectID) -> Bool { value.isGone(project.rawValue) }
 }

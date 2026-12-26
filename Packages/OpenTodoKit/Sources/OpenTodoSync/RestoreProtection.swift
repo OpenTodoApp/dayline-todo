@@ -65,6 +65,9 @@ package enum RestoreProtection {
             !guarded.isEmpty || !withheld.isEmpty || takeovers?.isEmpty == false
         }
 
+        /// Whether a restore took `project` away and nobody's has the ID yet.
+        package func isGone(_ project: String) -> Bool { guarded.contains(project) }
+
         /// Whether the project that had the ID `project` at `earlier` is kept aside at this mark, or
         /// has another owner. The rule of ``protectedEntities(since:in:)`` for one project, without
         /// the store.

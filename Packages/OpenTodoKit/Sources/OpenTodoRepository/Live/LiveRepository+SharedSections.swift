@@ -301,14 +301,19 @@ extension LiveRepository {
     /// an ordinary account, one that changes nothing, and one that has no approval at all
     /// (``SharedSectionApproval/request(_:section:commandID:gate:in:)``). The caller writes it as
     /// usual, and ``EncryptedWriteGuard`` refuses the last.
-    func confirmSharedSection(_ command: StructureCommand) async throws -> ConfirmedSection? {
+    /// - Parameter protection: of a name entered for the project (``perform(_:enteredFor:at:)``).
+    func confirmSharedSection(
+        _ command: StructureCommand, checking protection: UndoProtection? = nil
+    ) async throws -> ConfirmedSection? {
         guard let gate = disclosureGate, let id = SharedSectionApproval.sectionID(of: command.intent) else {
             return nil
         }
         let me = identity.current
         // One time for the question and the write, so that both plan the same values.
         let planned = clock.now()
+        // Runs before the question and again in the write.
         let plan: SectionPlan = { tx in
+            try protection?.check(in: tx)
             let snapshot = try LocalStructure.snapshot(for: command.intent, me: me, in: tx)
             return try StructurePlanner.plan(command.intent, in: snapshot, now: planned)
         }
