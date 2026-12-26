@@ -88,7 +88,8 @@ package struct OpenedRepository: Sendable {
 ///   #139), the live-updates stream closes, and the gate shows "Sign in again". Drafts
 ///   and the outbox stay.
 /// - **Signed in again:** the transport and the triggers resume and the failed changes
-///   are sent again (`retryFailed()`).
+///   are sent again. A rejection that sync still reports about the credential from before
+///   counts for nothing (``AccountSyncSession/retryAfterSignIn()``).
 /// - **Replacing an account** (issue #154): an already enrolled server must be selected through
 ///   the picker. For other servers or a different user on this server, when the token flow of
 ///   "Sign in again" returns another OpenTodo user, or one that nothing confirms to be the
@@ -935,8 +936,8 @@ public final class AccountSession {
 
     /// Sends the account's failed changes again: now, or as soon as its database is open.
     private func retryFailedChanges() {
-        if let repository = opened?.repository {
-            Task { await repository.retryFailed() }
+        if let running {
+            running.retryAfterSignIn()
         } else if opening != nil {
             retriesFailedWhenOpened = true
         }
