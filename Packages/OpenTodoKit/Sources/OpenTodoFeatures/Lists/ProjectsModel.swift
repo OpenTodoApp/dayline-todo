@@ -86,6 +86,24 @@ public final class ProjectsModel {
         id.map { ShownProject($0, listedAt: listedAt[$0] ?? RestoreMark()) }
     }
 
+    /// What the window lists now, for a sheet that the user opens (``ShownProjects``).
+    public var shownNow: ShownProjects {
+        ShownProjects(listed: hasLoaded ? ListedProjects(projects: projects, mark: mark) : nil)
+    }
+
+    /// `rows` of now as a sheet offers them that was opened with `shown`. Each stands for the project as it
+    /// was then, so a choice doesn't reach another owner that has it since (``UndoCoordinator``'s
+    /// `moving(to:heard:_:)`). Left out is a project that came with a restore while the sheet was open: it
+    /// can be another owner's and have the name of one that the sheet showed.
+    func rows(_ rows: [ProjectRow], in shown: ShownProjects) -> [ProjectRow] {
+        guard let opened = shown.listed ?? firstListed else { return rows }
+        let known = Set(opened.projects.map(\.id))
+        return rows.compactMap { row in
+            guard known.contains(row.id) || !row.listedAt.isAfterRestore(since: opened.mark) else { return nil }
+            return ProjectRow(project: row.project, depth: row.depth, listedAt: opened.mark)
+        }
+    }
+
     /// Observes the projects until the calling task is cancelled.
     public func run() async {
         for await listed in repository.listedProjects() {

@@ -86,6 +86,81 @@ struct ShownProjectTests {
         #expect(after[1].target == model.shown("reno"))
     }
 
+    // MARK: - A sheet that stays open
+
+    @Test("In an open sheet a project stays the one from when it was opened, also when another owner has it")
+    func openSheet() throws {
+        let model = Self.makeModel()
+        model.apply([Self.reno, Self.garden], at: try Self.mark("first"))
+        let opened = model.shownNow
+        let before = model.rows(model.rows, in: opened)
+        #expect(before == model.rows)
+
+        model.apply([Self.reno, Self.garden], at: try Self.mark("second", withheld: ["reno"]))
+        // The sheet's list is the same, and only the choice of this one is refused.
+        #expect(model.rows(model.rows, in: opened) == before)
+        #expect(before.filter { $0.shown.isReplaced(at: model.mark) }.map(\.id) == ["reno"])
+        // Opened again it offers the next owner's.
+        let again = model.rows(model.rows, in: model.shownNow)
+        #expect(again.map(\.project) == before.map(\.project))
+        #expect(!again.contains { $0.shown.isReplaced(at: model.mark) })
+    }
+
+    @Test("A project that was gone while the sheet was open comes back as the one from when it was opened")
+    func openSheetAfterGap() throws {
+        let model = Self.makeModel()
+        model.apply([Self.reno, Self.garden], at: try Self.mark("first"))
+        let opened = model.shownNow
+        let mark = try Self.mark("second", withheld: ["reno"])
+        model.apply([Self.garden], at: mark)
+        #expect(model.rows(model.rows, in: opened).map(\.id) == ["garden"])
+
+        model.apply([Self.reno, Self.garden], at: mark)
+        // The window has listed no other one since, so only the sheet knows of the earlier one.
+        #expect(model.shown("reno")?.isReplaced(at: model.mark) == false)
+        let reno = try #require(model.rows(model.rows, in: opened).first { $0.id == "reno" })
+        #expect(reno.shown.isReplaced(at: model.mark))
+    }
+
+    @Test("An open sheet leaves out a project that comes with a restore, and offers it once it is opened again")
+    func openSheetNamesake() throws {
+        let model = Self.makeModel()
+        model.apply([Self.reno, Self.garden], at: try Self.mark("first"))
+        let opened = model.shownNow
+        let namesake = Project(id: "reno-2", name: Self.reno.name)
+        model.apply([namesake, Self.garden], at: try Self.mark("second"))
+        #expect(model.rows(model.rows, in: opened).map(\.id) == ["garden"])
+        #expect(model.rows(model.rows, in: model.shownNow).map(\.id) == model.rows.map(\.id))
+    }
+
+    @Test("Without a restore an open sheet follows the projects")
+    func openSheetFollows() throws {
+        let model = Self.makeModel()
+        let mark = try Self.mark("first")
+        model.apply([Self.reno, Self.garden], at: mark)
+        let opened = model.shownNow
+        var renamed = Self.garden
+        renamed.name = "Allotment"
+        let attic = Project(id: "attic", name: "Attic")
+        model.apply([renamed, attic], at: mark)
+        #expect(model.rows(model.rows, in: opened) == model.rows)
+        #expect(Set(model.rows.map(\.project.name)) == ["Allotment", "Attic"])
+    }
+
+    @Test("A sheet that was opened before the window listed any project counts from the first list")
+    func openSheetBeforeFirstList() throws {
+        let model = Self.makeModel()
+        let opened = model.shownNow
+        #expect(model.rows(model.rows, in: opened).isEmpty)
+        // Another owner has had it since an earlier restore, which this list says at once.
+        model.apply([Self.reno], at: try Self.mark("second", withheld: ["reno"]))
+        #expect(model.rows(model.rows, in: opened) == model.rows)
+        #expect(model.rows.map { $0.shown.isReplaced(at: model.mark) } == [false])
+
+        model.apply([Self.reno], at: try Self.mark("third", withheld: ["reno"]))
+        #expect(model.rows(model.rows, in: opened).map { $0.shown.isReplaced(at: model.mark) } == [true])
+    }
+
     @Test("A repository whose server is never restored lists its projects")
     func withoutRestores() async throws {
         let (lists, run) = makeLists(makeRepositoryWithSections())

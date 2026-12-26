@@ -312,7 +312,7 @@ struct TaskRowActions: ViewModifier {
         case .complete: model.toggleCompletion(task)
         case .skip: model.skip(task)
         case .schedule: whenPresenter?.present([task])
-        case .move: model.moving = task
+        case .move: model.openMoveSheet(for: task)
         case .priority: model.prioritizing = task
         case .delete: model.delete(task)
         }

@@ -134,9 +134,17 @@ private struct PhoneTaskSelectionModifier: ViewModifier {
     @Environment(\.selectionBarSlot) private var slot
     @AppStorage(WhenPreferences.weekendDayKey) private var weekend = WhenWeekendDay.default
 
-    private enum Picker: Hashable, Identifiable {
-        case schedule, project
-        var id: Self { self }
+    private enum Picker: Identifiable {
+        case schedule
+        /// With the projects from when it was opened, which a choice in it is about (issue #81).
+        case project(ShownProjects)
+
+        var id: BulkCommand {
+            switch self {
+            case .schedule: .when
+            case .project: .move
+            }
+        }
     }
 
     func body(content: Content) -> some View {
@@ -203,7 +211,7 @@ private struct PhoneTaskSelectionModifier: ViewModifier {
         case .when:
             picker = .schedule
         case .move:
-            picker = .project
+            picker = .project(lists.projects.shownNow)
         case .delete:
             perform(.delete) { await lists.deleteAll($0) }
         case .reopen, .priority:
@@ -224,10 +232,9 @@ private struct PhoneTaskSelectionModifier: ViewModifier {
                 picker = nil
             }
             .whenSheetPresentation()
-        case .project:
+        case let .project(shown):
             TaskRowMoveSheet(
-                options: TaskRowProjectOption.options(
-                    sharedProject: selection.selection.sharedProject, rows: lists.moveTargets),
+                lists: lists, shown: shown, current: selection.selection.sharedProject,
                 canMoveTo: lists.acceptsDrop(in:)
             ) { target in
                 picker = nil

@@ -12,13 +12,21 @@ import SwiftUI
 @MainActor
 final class TaskRowActionsModel {
     let lists: TaskLists
-    /// The task whose Move to Project sheet is open.
-    var moving: TaskItem?
+    /// The Move to Project sheet that is open.
+    fileprivate(set) var moving: MoveSheet?
     /// The task whose priority dialog is open (VoiceOver's Priority action).
     var prioritizing: TaskItem?
     /// After a task was completed, moved or deleted from its row's menu or sheet, the
     /// focus goes to its row, or to the next one when it left the list (issue #411).
     @ObservationIgnored var rowFocus: RowFocusModel?
+
+    /// A Move to Project sheet from when the user opened it.
+    struct MoveSheet: Identifiable {
+        let id = UUID()
+        let task: TaskItem
+        /// The projects that a choice in it is about (issue #81).
+        let shown: ShownProjects
+    }
 
     init(lists: TaskLists) {
         self.lists = lists
@@ -39,8 +47,19 @@ final class TaskRowActionsModel {
         Task { await lists.applyWhen(choice, to: [task], calendar: calendar, weekend: weekend) }
     }
 
-    func move(_ task: TaskItem, to target: ShownProject?) {
+    /// Opens the Move to Project sheet.
+    func openMoveSheet(for task: TaskItem) {
+        moving = MoveSheet(task: task, shown: lists.projects.shownNow)
+    }
+
+    /// The choice in `sheet`. Only the first one counts: another tap can come while the sheet closes.
+    func move(in sheet: MoveSheet, to target: ShownProject?) {
+        guard moving?.id == sheet.id else { return }
         moving = nil
+        move(sheet.task, to: target)
+    }
+
+    func move(_ task: TaskItem, to target: ShownProject?) {
         Task {
             await lists.move(task, to: target)
             rowFocus?.restore(task.id)
@@ -93,9 +112,11 @@ struct TaskRowActionsHost: ViewModifier {
             .environment(\.taskRowActions, model)
             .onAppear { model.rowFocus = rowFocus }
             .whenPickerHost(lists: lists)
-            .sheet(item: $model.moving) { task in
-                TaskRowMoveSheet(options: lists.rowProjectOptions(for: task)) { target in
-                    model.move(task, to: target)
+            .sheet(item: $model.moving) { sheet in
+                TaskRowMoveSheet(
+                    lists: lists, shown: sheet.shown, current: SharedValue(sheet.task.projectID)
+                ) { target in
+                    model.move(in: sheet, to: target)
                 } onCancel: {
                     model.moving = nil
                 }
@@ -148,9 +169,18 @@ struct TaskRowPriorityName: View {
 }
 
 /// Move to Project from the row's swipe: No Project, then every project with
-/// sub-projects indented, the current one checked. Also used for a batch selection.
+/// sub-projects indented, the current one checked. Also used for a batch selection and the
+/// open task.
+///
+/// The sheet follows the window's projects while it is open, and a choice in it still means the
+/// project from when it was opened. After a server restore another owner's can be in the same row
+/// and look the same: it takes the tasks only once the sheet is opened again (issue #81).
 struct TaskRowMoveSheet: View {
-    let options: [TaskRowProjectOption]
+    let lists: TaskLists
+    /// Taken when the user opened the sheet, not in a view: its state can start over meanwhile.
+    let shown: ShownProjects
+    /// The project that every task is in, checked in the list; `nil` when they are in different ones.
+    let current: SharedValue<ProjectID?>?
     var canMoveTo: (ProjectID?) -> Bool = { _ in true }
     let onMove: (ShownProject?) -> Void
     let onCancel: () -> Void
@@ -159,7 +189,7 @@ struct TaskRowMoveSheet: View {
 
     var body: some View {
         NavigationStack {
-            List(options, id: \.target) { option in
+            List(lists.moveOptions(current: current, in: shown), id: \.target) { option in
                 Button {
                     onMove(option.target)
                 } label: {

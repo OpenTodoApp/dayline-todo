@@ -169,6 +169,10 @@ public final class TaskLists {
     /// ``TeamModel/taskTargets(_:)``).
     public var moveTargets: [ProjectRow] { team.taskTargets(projects.rows) }
 
+    /// ``moveTargets`` for a sheet that the user opened with `shown`. A sheet takes these and never the ones
+    /// of now, which can be another owner's since a server restore (issue #81, ``ShownProjects``).
+    public func moveTargets(in shown: ShownProjects) -> [ProjectRow] { projects.rows(moveTargets, in: shown) }
+
     /// A model for one project's list.
     public func projectModel(_ id: ProjectID) -> ProjectModel {
         ProjectModel(projectID: id, repository: repository, undo: undo, status: status, projects: projects, team: team)

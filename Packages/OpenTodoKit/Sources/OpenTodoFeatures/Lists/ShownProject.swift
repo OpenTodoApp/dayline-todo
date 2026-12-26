@@ -24,3 +24,15 @@ public struct ShownProject: Hashable, Sendable {
     /// The ID is enough: a list has it once.
     public func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
+
+/// The projects as a window listed them when the user opened a sheet to choose one. The sheet follows the
+/// window's list while it is open. After a server restore its row of the user's project would stand for the
+/// next owner's, and look the same (issue #81). So whatever is chosen in the sheet counts as shown when it
+/// was opened (``TaskLists/moveTargets(in:)``), and the next owner's can be chosen once it is opened again.
+///
+/// Take it when the user opens the sheet (``ProjectsModel/shownNow``), and keep it with what presents the
+/// sheet: the state of the sheet's own view can start over while it is open.
+public struct ShownProjects: Equatable, Sendable {
+    /// `nil` before the window listed any. The first list counts then.
+    let listed: ListedProjects?
+}

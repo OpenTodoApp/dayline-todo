@@ -25,7 +25,7 @@ struct LiveRestoreNamesakeTests {
     private let forms = Forms()
     private static let title = Forms.title
     /// The other owner's project, named as `reno` was.
-    private static let namesake: ProjectID = "reno-2"
+    static let namesake: ProjectID = "reno-2"
 
     // MARK: - The restore
 
@@ -45,7 +45,7 @@ struct LiveRestoreNamesakeTests {
     }
 
     /// The server comes back without `reno` and with its namesake, and the device has synced.
-    private static func restore(_ h: Harness, _ start: Start, as name: String = "Reno") async throws {
+    static func restore(_ h: Harness, _ start: Start, as name: String = "Reno") async throws {
         if start == .memberAfterGap || start == .ownAfterGap {
             try await Account.restoreServer(h, .nothing)
         } else {

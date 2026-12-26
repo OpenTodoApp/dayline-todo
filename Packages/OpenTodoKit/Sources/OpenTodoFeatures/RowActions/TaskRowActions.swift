@@ -176,6 +176,15 @@ extension TaskLists {
         TaskRowProjectOption.options(current: task.projectID, rows: moveTargets)
     }
 
+    /// What a Move to Project sheet offers that the user opened with `shown` (``moveTargets(in:)``), for one
+    /// task or several.
+    /// - Parameter current: The project that every task is in (``BulkSelection/sharedProject``).
+    public func moveOptions(
+        current: SharedValue<ProjectID?>?, in shown: ShownProjects
+    ) -> [TaskRowProjectOption] {
+        TaskRowProjectOption.options(sharedProject: current, rows: moveTargets(in: shown))
+    }
+
     /// Completes (or reopens) `task` from its row: the leading swipe or the context
     /// menu. Plays the list's completion haptic (``UndoCoordinator/completionFeedbackCount``)
     /// once the completion is stored, as the row's circle does (issue #36).

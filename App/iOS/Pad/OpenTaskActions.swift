@@ -15,12 +15,20 @@ final class OpenTaskActions {
     let handOver = OpenTaskHandOver()
     /// The sheets of When… and Move to Project….
     fileprivate var scheduling: Target?
-    fileprivate var moving: Target?
+    fileprivate(set) var moving: MoveSheet?
 
     /// The detail a sheet acts on. It stays the same when another task opens meanwhile.
     fileprivate struct Target: Identifiable {
         let model: TaskDetailModel
         var id: ObjectIdentifier { ObjectIdentifier(model) }
+    }
+
+    /// Move to Project… from when the user opened it, for the detail of that moment.
+    struct MoveSheet: Identifiable {
+        let id = UUID()
+        let model: TaskDetailModel
+        /// The projects that a choice in it is about (issue #81).
+        let shown: ShownProjects
     }
 
     init(continuity: TaskDetailContinuity) {
@@ -67,7 +75,7 @@ final class OpenTaskActions {
     /// Move to Project….
     func move() {
         guard state?.canEdit == true, let model = continuity.model else { return }
-        moving = Target(model: model)
+        moving = MoveSheet(model: model, shown: model.projects.shownNow)
     }
 
     func setPriority(_ level: Int) {
@@ -113,8 +121,11 @@ final class OpenTaskActions {
         }
     }
 
-    fileprivate func move(_ model: TaskDetailModel, to target: ShownProject?) {
+    /// The choice in `sheet`. Only the first one counts: another tap can come while the sheet closes.
+    func move(in sheet: MoveSheet, to target: ShownProject?) {
+        guard moving?.id == sheet.id else { return }
         moving = nil
+        let model = sheet.model
         handOver.expectRemoval(of: model.taskID)
         Task { await model.move(to: target) }
     }
@@ -166,11 +177,12 @@ private struct OpenTaskSheets: ViewModifier {
                 }
             }
             .background {
-                Color.clear.sheet(item: $actions.moving) { target in
-                    let model = target.model
-                    if let task = model.task {
-                        TaskRowMoveSheet(options: lists.rowProjectOptions(for: task)) { target in
-                            actions.move(model, to: target)
+                Color.clear.sheet(item: $actions.moving) { sheet in
+                    if let task = sheet.model.task {
+                        TaskRowMoveSheet(
+                            lists: lists, shown: sheet.shown, current: SharedValue(task.projectID)
+                        ) { target in
+                            actions.move(in: sheet, to: target)
                         } onCancel: {
                             actions.moving = nil
                         }
