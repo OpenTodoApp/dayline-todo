@@ -47,6 +47,15 @@ public final class TeamModel {
     public private(set) var ownAvatarVersion: Int?
 
     @ObservationIgnored private let repository: any Repository
+    /// The account's choice as last read or written: what ``showsOthersTasks`` goes back to
+    /// when the latest choice made here cannot be stored.
+    @ObservationIgnored private var storedShowsOthersTasks = false
+    /// Choices made here (``setShowsOthersTasks(_:)``) whose write has not ended yet.
+    @ObservationIgnored private var switchWritesInFlight = 0
+    /// The write of the latest of them, which the next one waits for.
+    @ObservationIgnored private var latestSwitchWrite: Task<Void, Never>?
+    /// The subscription ``observeSwitch()`` reads. The last write under way cancels it.
+    @ObservationIgnored private var switchSubscription: Task<Void, Never>?
 
     public init(repository: any Repository) {
         self.repository = repository
@@ -63,21 +72,26 @@ public final class TeamModel {
 
     /// Turns "Show tasks assigned to others" on or off: the lists follow at once, and the
     /// account's choice is written (``Repository/setShowsOthersTasks(_:)``), which applies
-    /// offline too and reaches the other devices through sync. When it cannot be stored,
-    /// the switch goes back.
+    /// offline too and reaches the other devices through sync. Choices made in quick
+    /// succession are written one after the other, so the latest one is stored last. When
+    /// that one cannot be stored, the switch goes back to what is.
     /// - Returns: The write, for tests to wait on.
     @discardableResult
     public func setShowsOthersTasks(_ isOn: Bool) -> Task<Void, Never> {
-        let previous = showsOthersTasks
         showsOthersTasks = isOn
-        let repository = repository
-        return Task {
-            do {
-                try await repository.setShowsOthersTasks(isOn)
-            } catch {
-                if showsOthersTasks == isOn { showsOthersTasks = previous }
-            }
+        switchWritesInFlight += 1
+        let earlier = latestSwitchWrite
+        let write = Task {
+            await earlier?.value
+            if (try? await repository.setShowsOthersTasks(isOn)) != nil { storedShowsOthersTasks = isOn }
+            switchWritesInFlight -= 1
+            guard switchWritesInFlight == 0 else { return }
+            latestSwitchWrite = nil
+            if showsOthersTasks != storedShowsOthersTasks { showsOthersTasks = storedShowsOthersTasks }
+            switchSubscription?.cancel()
         }
+        latestSwitchWrite = write
+        return write
     }
 
     // MARK: Profile pictures (issue #397)
@@ -239,9 +253,31 @@ public final class TeamModel {
         if picture != ownAvatar { ownAvatar = picture }
     }
 
+    /// Follows the account's choice, which another window or device can change too.
+    ///
+    /// A value read before a choice made here was written can arrive after it and would turn
+    /// the switch back. So values are ignored until the last write has ended, and that write
+    /// cancels the subscription. A new one starts with the value as it is then: the old one
+    /// would not repeat a value it has sent before, even if it was ignored here. A stream that
+    /// ends by itself is not asked again.
     private func observeSwitch() async {
-        for await isOn in repository.showsOthersTasks() where isOn != showsOthersTasks {
-            showsOthersTasks = isOn
+        var isOutdated = true
+        while isOutdated, !Task.isCancelled {
+            let subscription = Task {
+                for await isOn in repository.showsOthersTasks() {
+                    guard !Task.isCancelled else { return }
+                    guard switchWritesInFlight == 0 else { continue }
+                    storedShowsOthersTasks = isOn
+                    if isOn != showsOthersTasks { showsOthersTasks = isOn }
+                }
+            }
+            switchSubscription = subscription
+            await withTaskCancellationHandler {
+                await subscription.value
+            } onCancel: {
+                subscription.cancel()
+            }
+            isOutdated = subscription.isCancelled
         }
     }
 }
