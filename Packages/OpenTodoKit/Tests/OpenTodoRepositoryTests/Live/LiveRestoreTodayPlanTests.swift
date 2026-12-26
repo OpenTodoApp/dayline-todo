@@ -591,9 +591,12 @@ struct LiveRestoreTodayPlanTests {
         let before = try await written(h)
         let writing = Task { await window.confirm(proposal) }
         var shown: SharedDisclosurePrompt.Presentation?
-        for await presentation in Observations({ @MainActor in prompt.presentation(in: screen) }) {
+        // A refusal without a question ends the wait, too.
+        for await (presentation, isRefused) in Observations({ @MainActor in
+            (prompt.presentation(in: screen), window.undo.failure != nil)
+        }) {
             shown = presentation
-            if presentation != nil { break }
+            if presentation != nil || isRefused { break }
         }
         let question = try #require(shown)
         #expect(question.title == "Paint" && question.project == "Reno" && question.changesDate)
