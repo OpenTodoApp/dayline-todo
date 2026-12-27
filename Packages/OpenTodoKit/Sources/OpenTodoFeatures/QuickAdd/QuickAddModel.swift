@@ -290,6 +290,9 @@ public final class QuickAddModel {
     @ObservationIgnored private var answeredWords: Set<String> = []
     /// The ``answeredWords`` that name a project of this device, but none of the server: a later one counted.
     @ObservationIgnored private var passedWords: Set<String> = []
+    /// The `#words` of this form that the server read as a project, that project, and whether the window listed it
+    /// then. A server that passes over them later has lost it, maybe before this device heard of that.
+    @ObservationIgnored private var takenWords: [String: (project: ProjectID, wasListed: Bool)] = [:]
     /// `#words` that stand for ``untoldProject`` only because the server didn't answer before they were saved.
     /// Its next answer settles them.
     @ObservationIgnored private var unansweredWords: Set<String> = []
@@ -540,8 +543,10 @@ public final class QuickAddModel {
         let lostSection = failure == .sectionUnavailable
         let workspace = workspaceChosen(with: project)
         let moves = workspace?.id != draft.workspace?.id
+        let names = unreadNames
         edit {
             $0.keepWordsAsText(for: .project)
+            $0.keptAsText += names
             if project != $0.projectID || lostSection { $0.initialSection = nil }
             $0.projectID = project
             $0.projectMark = mark
@@ -551,6 +556,17 @@ public final class QuickAddModel {
         serverTokens = []
         readLine = nil
         scheduleParse()
+    }
+
+    /// The names of projects in the line that set none, as this device takes none of several. They are text as well
+    /// once the user chose a project or the Inbox, also after a relaunch, when only one of them is left.
+    private var unreadNames: [QuickAddToken] {
+        guard parsing != nil, recognitionEnabled(), let listed = typedAmong else { return [] }
+        return projectReferences(in: draft.title).compactMap { reference in
+            ProjectMatcher.token(at: reference.lowerBound, in: draft.title, among: listed.projects)
+        }.filter { name in
+            !(draft.tokens + draft.keptAsText).contains { $0.option == .project && $0.text == name.text }
+        }
     }
 
     /// The chosen due date; `nil` for none. Choosing one keeps recognised date words as
@@ -649,8 +665,10 @@ public final class QuickAddModel {
     public func clear(_ option: QuickAddOption) {
         // Without a date there is no rule either (below).
         if option == .due { choseByHand(.due, .recurrence) } else { choseByHand(option) }
+        let names = option == .project ? unreadNames : []
         edit { draft in
             draft.keepWordsAsText(for: option)
+            draft.keptAsText += names
             switch option {
             case .due:
                 draft.due = nil
@@ -1314,7 +1332,7 @@ public final class QuickAddModel {
     private func clearRecognisedOptions() {
         serverTokens = []
         (serverOnlyWords, answeredWords, unansweredWords) = ([:], [], [])
-        passedWords = []
+        (takenWords, passedWords) = ([:], [])
         guard !draft.optionsFromWords.isEmpty || !draft.tokens.isEmpty || !hints.isEmpty else { return }
         apply(nil, to: title, keepingLostProject: false)
         readLine = nil
@@ -1540,10 +1558,7 @@ public final class QuickAddModel {
         let characters = Array(line)
         let read = reading.tokens.map(\.range) + reading.hints.map(\.range)
         func word(_ text: String, _ range: Range<Int>, naming project: ProjectID? = nil) -> ProjectWord? {
-            guard range.upperBound <= characters.count,
-                wordsAtHandEdit[.project]?.isSuperset(of: QuickAddLine.words(text)) != true,
-                !draft.keptAsText.contains(where: { $0.option == .project && $0.text == text })
-            else { return nil }
+            guard range.upperBound <= characters.count, !isProjectText(text) else { return nil }
             let next = Self.endOfNextWord(after: range.upperBound, in: characters).flatMap { end in
                 let word = range.upperBound..<end
                 let isName = characters[word].contains { $0.isLetter || $0.isNumber }
@@ -1575,6 +1590,21 @@ public final class QuickAddModel {
             }
         }
         return (named + unnamed).sorted { $0.range.lowerBound < $1.range.lowerBound }
+    }
+
+    /// Whether the user keeps the `#word` `words` as text: a project or the Inbox was chosen by hand since.
+    private func isProjectText(_ words: String) -> Bool {
+        wordsAtHandEdit[.project]?.isSuperset(of: QuickAddLine.words(words)) == true
+            || draft.keptAsText.contains { $0.option == .project && $0.text == words }
+    }
+
+    /// Where the `#words` of `line` are that this device reads as names of projects, up to the first space.
+    private func projectReferences(in line: String) -> [Range<Int>] {
+        guard line.contains("#") else { return [] }
+        return LocalQuickAddGrammar(line: line, today: today).phrases().projects.map { reference in
+            let start = line.distance(from: line.startIndex, to: reference.range.lowerBound)
+            return start..<start + line[reference.range].count
+        }
     }
 
     /// The `#words` of `line` for which the server may know a project that this device doesn't have, and that it has
@@ -1773,6 +1803,15 @@ public final class QuickAddModel {
     ) async -> EarlierProject? {
         let named = reading?.tokens.last { $0.option == .project }
         guard let named, named.value != .project(Self.untoldProject) else { return nil }
+        let own = await ownStandIn(for: named, of: reading, in: line, isOnDevice: isOnDevice)
+        guard own?.words.value != .project(Self.untoldProject) else { return own }
+        return await lostProject(beside: own?.words ?? named, in: line, isOnDevice: isOnDevice) ?? own
+    }
+
+    /// ``standIn(for:in:isOnDevice:)`` for what `reading` names, whatever stands beside it.
+    private func ownStandIn(
+        for named: QuickAddToken, of reading: QuickAddParseResult?, in line: String, isOnDevice: Bool
+    ) async -> EarlierProject? {
         let earlier = await earlierProject(than: reading, in: line, isOnDevice: isOnDevice)
         if let earlier, isOnDevice || earlier.words.range.upperBound >= named.range.upperBound { return earlier }
         // "#Paper&Work" doesn't mean the "Paper" of this device when the server has a project of the whole name.
@@ -1782,6 +1821,82 @@ public final class QuickAddModel {
         else { return nil }
         // Nor does it after a restore, which can have given the longer name to another project.
         return (QuickAddToken(value: .project(Self.untoldProject), range: named.range, text: named.text), earlier.mark)
+    }
+
+    /// The other `#word` of `line` that a project of this device had while `named` was in the line, if it names that one
+    /// no more: the project is gone, or has another name (issue #81). The line went there, or to none of several. That
+    /// it now names only the project of `named` is nothing the user did, and others can see that one. So the words keep
+    /// the draft: with the project it has from them, else as ``untoldProject``. `nil` when `named` stands: it is what
+    /// the draft shows already, or the user typed its whole name since, or deleted the other word.
+    ///
+    /// Nobody is asked, and the store is read only when the server passes over a name of this device.
+    /// - Parameter isOnDevice: Whether this device read the line. It takes none of several names, the server the first.
+    ///   So for the server only the words in front of `named` count.
+    private func lostProject(
+        beside named: QuickAddToken, in line: String, isOnDevice: Bool
+    ) async -> EarlierProject? {
+        let isFromWords = draft.optionsFromWords.contains(.project)
+        let project = draft.projectID
+        guard draft.title == line, line.count(where: { $0 == "#" }) > 1,
+            // Where the form was opened says nothing of the words.
+            named.value != project.map(QuickAddToken.Value.project)
+                || (!isFromWords && project == draft.initialProjectID)
+        else { return nil }
+        let first = projects.firstListed
+        let typed = typing.moments(of: named.range)
+        var stored: [Project]?
+        for word in projectReferences(in: line)
+        where !word.overlaps(named.range) && (isOnDevice || word.upperBound <= named.range.lowerBound) {
+            let held = draft.tokens.last {
+                isFromWords && $0.value == project.map(QuickAddToken.Value.project)
+                    && $0.value != .project(Self.untoldProject) && $0.range.overlaps(word)
+            }
+            func name(among listed: [Project]) -> QuickAddToken? {
+                ProjectMatcher.token(at: word.lowerBound, in: line, among: listed)
+            }
+            /// The words with the project that they had at `moment`.
+            func had(at moment: QuickAddTyping.Moment) -> QuickAddToken? {
+                // A line from the store is as old as what the draft has from it.
+                let isStored = moment.mark == nil
+                if let held, isStored { return held }
+                let listed = (moment.window ?? first)?.projects ?? []
+                if let held, let project {
+                    let isHere =
+                        isProjectKeptAside
+                        ? restoreMark.keepsAside(project, chosenAt: moment.mark ?? RestoreMark())
+                        : ProjectDestinations.projects(in: listed).contains { $0.id == project }
+                    if isHere { return held }
+                }
+                return name(among: listed) ?? (isStored ? name(among: first?.projects ?? []) : nil)
+            }
+            // Typed after `named`, the word can have a project that came in between.
+            let last = typing.moments(of: word).max { $0.number < $1.number }
+            let beside = typed.lazy.compactMap { moment in
+                had(at: moment) ?? last.flatMap { $0.number > moment.number ? had(at: $0) : nil }
+            }.first
+            guard let beside, beside.value != named.value, !beside.range.overlaps(named.range),
+                case let .project(lost) = beside.value,
+                !isProjectText(beside.text), !isProjectText(String(line.dropFirst(word.lowerBound).prefix(word.count)))
+            else { continue }
+            if !isOnDevice, takenWords[serverWord(at: word.lowerBound, in: line)]?.project != lost {
+                // The server may never have had it: a project that was made here and isn't sent yet.
+                let current: [Project]
+                if let stored { current = stored } else { current = (try? await repository.currentProjects()) ?? [] }
+                stored = current
+                guard draft.title == line else { return nil }
+                if name(among: current)?.value == beside.value { continue }
+            }
+            if let held { return (held, draft.projectMark) }
+            let mark = typing.moment(of: beside.range, isNew: { _ in false }, isReplaced: { _ in false })?.mark
+            return (QuickAddToken(value: .project(Self.untoldProject), range: beside.range, text: beside.text), mark)
+        }
+        return nil
+    }
+
+    /// The word that begins at `start` as the server reads it, as in ``takenWords``.
+    private func serverWord(at start: Int, in line: String) -> String {
+        let characters = Array(line)
+        return ProjectMatcher.folded(String(characters[start..<Self.endOfServerWord(from: start, in: characters)]))
     }
 
     /// ``untoldProject`` for words that `reading` takes for a project this device didn't have when they were
@@ -2083,6 +2198,7 @@ public final class QuickAddModel {
             taken.text.contains(where: \.isWhitespace)
             ? taken.range.upperBound : Self.endOfServerWord(from: taken.range.lowerBound, in: characters)
         let words = ProjectMatcher.folded(String(characters[taken.range.lowerBound..<end]))
+        takenWords[words] = (id, isListed(id))
         let isReadHere = preview?.tokens.contains { $0.value == taken.value && $0.range.overlaps(taken.range) } == true
         let isOnlyThere = (value == nil || value == waits) && !(isReadHere && isListed(id))
         serverOnlyWords[words] = isOnlyThere ? id : nil
@@ -2136,24 +2252,40 @@ public final class QuickAddModel {
         for word: ProjectWord, in characters: [Character], beside reading: QuickAddParseResult
     ) -> QuickAddToken? {
         let known = serverOnlyProject(of: word, in: characters)
+        let asksServer = (parsing as? any QuickAddStagedParsing)?.asksServer == true
         // The words as they were read. What this device names by all of them is looked at later (``standIn``).
         if let held = draft.tokens.last(where: { $0.option == .project && $0.range.overlaps(word.range) }),
             case let .project(id) = held.value,
             word.project == nil || held.range.upperBound > word.range.upperBound
         {
-            // Of a stored line nothing else is known. It gives way only to a new reading of the same words.
+            // Of a stored line nothing else is known. It gives way only to a new reading of the same words. Once the
+            // server has no project for them, or where it isn't asked, also to another one whose whole name was typed
+            // since.
             let isStored = !typing.contains(held.range) { $0.mark != nil }
+            let isUpToServer = asksServer && !answeredWords.contains(word.name)
             let stands =
                 if id == Self.untoldProject {
-                    known != nil || (isStored && reading.tokens.contains { $0.option == .project })
+                    known != nil
+                        || (isStored
+                            && reading.tokens.contains { token in
+                                token.option == .project
+                                    && (isUpToServer || typing.contains(token.range) { $0.mark == nil })
+                            })
                 } else {
                     isListed(id) && (isServerToken(held) || (isStored && word.project != nil))
                 }
             if stands { return held }
         }
         // Typed again. The device alone can't read it even if the project is here by now, so the server is asked.
-        let asksServer = (parsing as? any QuickAddStagedParsing)?.asksServer == true
         guard let known, asksServer || !isListed(known.project) else { return nil }
+        // It was here and is gone: it gives way to another project that the user named since.
+        if takenWords[ProjectMatcher.folded(String(characters[known.words]))]?.wasListed == true,
+            !isListed(known.project), let other = reading.tokens.last(where: { $0.option == .project }),
+            !other.range.overlaps(known.words),
+            !typing.contains(other.range, where: { wasListed(known.project, at: $0) })
+        {
+            return nil
+        }
         return QuickAddToken(
             value: .project(Self.untoldProject), range: known.words, text: String(characters[known.words]))
     }
@@ -2652,7 +2784,7 @@ public final class QuickAddModel {
         settling = nil
         keptProject = nil
         (serverOnlyWords, answeredWords, unansweredWords) = ([:], [], [])
-        passedWords = []
+        (takenWords, passedWords) = ([:], [])
         // What was typed on belongs where the saved task was typed.
         let (workspace, section) = typed.isEmpty ? (nil, nil) : (draft.workspace, draft.initialSection)
         let mark = draft.initialProjectMark

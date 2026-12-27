@@ -81,6 +81,26 @@ struct QuickAddTypingTests {
         #expect(typing.typedAt(5..<10) != nil)
     }
 
+    /// A name counts as chosen with the projects that were there for each of its letters.
+    @Test("A name remembers every list it was typed with, and the window's list when it was picked")
+    func moments() {
+        func listed(_ names: String...) -> ListedProjects {
+            ListedProjects(projects: names.map { Project(id: ProjectID($0), name: $0) }, mark: RestoreMark())
+        }
+        func windows(_ typing: QuickAddTyping, _ range: Range<Int>) -> [[String]?] {
+            typing.moments(of: range).map { $0.window?.projects.map(\.name) }
+        }
+        var typing = QuickAddTyping(stored: "#Plans", among: listed("Plans", "Hobby"))
+        typing.change(to: "#Plans #Hobb", at: RestoreMark(), among: listed("Plans", "Hobby"))
+        typing.change(to: "#Plans #Hobby", at: RestoreMark(), among: listed("Hobby"))
+        #expect(windows(typing, 7..<13) == [["Plans", "Hobby"], ["Hobby"]])
+        #expect(typing.moments(of: 0..<13).map(\.number) == [0, 1, 2])
+
+        typing.pick(7..<13, among: [Project(id: "Hobby", name: "Hobby")], shownAt: RestoreMark())
+        #expect(windows(typing, 7..<13) == [["Hobby"]])
+        #expect(typing.moments(of: 7..<13).map { $0.listed?.projects.count } == [1])
+    }
+
     /// What was known of a restore of the server's data `generation`.
     private static func mark(_ generation: String) throws -> RestoreMark {
         try JSONDecoder().decode(

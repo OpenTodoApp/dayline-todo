@@ -19,12 +19,18 @@ struct QuickAddTyping {
         /// The projects as the window listed them; `nil` before it had a list. For a line from the store it is
         /// the list it was opened with, which can be from after a restore (``QuickAddTyping/storedMark``).
         let listed: ListedProjects?
+        /// The same for the words beside a project that was picked: ``listed`` has only that one.
+        let window: ListedProjects?
         /// ``ListedProjects/fingerprint`` of the window's list; `nil` before it had one.
         let fingerprint: UInt64?
+        /// Later moments of a line have higher numbers. 0 is a line from the store.
+        let number: Int
 
-        init(mark: RestoreMark?, listed: ListedProjects?) {
+        init(mark: RestoreMark?, listed: ListedProjects?, number: Int = 0) {
             self.mark = mark
             self.listed = listed
+            self.number = number
+            window = listed
             fingerprint = listed?.fingerprint
         }
 
@@ -32,7 +38,7 @@ struct QuickAddTyping {
         init(picking projects: [Project], shownAt mark: RestoreMark, during latest: Moment) {
             self.mark = mark
             listed = ListedProjects(projects: projects, mark: mark)
-            fingerprint = latest.fingerprint
+            (window, fingerprint, number) = (latest.window, latest.fingerprint, latest.number)
         }
     }
 
@@ -75,7 +81,9 @@ struct QuickAddTyping {
 
     /// The line is `text` now. What is new in it was typed at `mark`, with `listed` in the window.
     mutating func change(to text: String, at mark: RestoreMark, among listed: ListedProjects? = nil) {
-        if latest.mark != mark || latest.listed != listed { latest = Moment(mark: mark, listed: listed) }
+        if latest.mark != mark || latest.listed != listed {
+            latest = Moment(mark: mark, listed: listed, number: latest.number + 1)
+        }
         let new = Array(text)
         let start = zip(line, new).prefix { $0 == $1 }.count
         let end = zip(line.reversed(), new.reversed()).prefix(min(line.count, new.count) - start)
@@ -195,6 +203,13 @@ struct QuickAddTyping {
     /// Whether any part of the name at `range` was typed at such a moment. The `#` doesn't count.
     func contains(_ range: Range<Int>, where isSuch: (Moment) -> Bool) -> Bool {
         keys[line[range].first == "#" ? range.dropFirst() : range].contains { isSuch($0.moment) }
+    }
+
+    /// When the parts of the name at `range` were typed, each moment once. The `#` doesn't count.
+    func moments(of range: Range<Int>) -> [Moment] {
+        keys[line[range].first == "#" ? range.dropFirst() : range].reduce(into: []) { moments, key in
+            if !moments.contains(where: { $0 === key.moment }) { moments.append(key.moment) }
+        }
     }
 
     /// Every `#word` of `line`, up to the first space or punctuation mark.
