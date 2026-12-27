@@ -442,12 +442,17 @@ struct RenewedAccountRejectionTests {
         let session = launch()
         try await setup.createTask("Unsent", in: session)
         let live = try setup.live(session)
-        setup.network.hold(Self.sync)
+        setup.network.hold(Self.me)
         try await session.addServer(Servers.resultA(token: "ot_new-a"))
         try #require(await eventually { setup.network.isHolding })
+        // Only until the server has answered: a status that comes after that may record it at once.
         try #require(session.account?.account.encryptionEnabled == nil)
+        try #require(setup.registry.stored[a]?.account.encryptionEnabled == nil)
 
-        // Its profile check has just said that the account is not encrypted.
+        setup.network.hold(Self.sync)
+        setup.network.release(with: Setup.ordinaryProfile)
+        try #require(await eventually { setup.network.isHolding })
+        // The profile check has said that the account is not encrypted. The next status brings it, at the latest.
         try await live.create(TaskDraft(title: "Another"), taskID: "another", commandID: "another", at: testNow)
         #expect(await eventually(timeout: .seconds(5)) { session.account?.account.encryptionEnabled == false })
         #expect(setup.registry.stored[a]?.account.encryptionEnabled == false)
