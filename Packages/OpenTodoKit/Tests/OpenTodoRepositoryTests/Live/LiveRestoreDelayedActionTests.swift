@@ -724,6 +724,89 @@ struct LiveRestoreDelayedActionTests {
         #expect(try await everything(h) == before)
     }
 
+    // MARK: - What was kept aside can't be read
+
+    /// What became of the data that is kept aside. In the last two nothing names a task any more.
+    enum Damage: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case missing, cut, emptied, overwritten
+        var testDescription: String { rawValue }
+
+        func damaged(_ part: Data) -> Data? {
+            switch self {
+            case .missing: nil
+            case .cut: part.dropLast()
+            case .emptied: Data()
+            case .overwritten: Data("x".utf8)
+            }
+        }
+    }
+
+    @Test(
+        "While it can't be read what was kept aside, no waiting action reaches the other owner's task",
+        .timeLimit(.minutes(5)), arguments: Way.allCases, Damage.allCases)
+    func unreadable(way: Way, damage: Damage) async throws {
+        for kind in StoreKind.allCases {
+            var actions = [Action(way: way)]
+            if way == .watch || way == .shortcut { actions.append(Action(way: way, task: "bins")) }
+            if way == .watch || way == .widget { actions.append(Action(way: way, change: .reopen)) }
+            for action in actions {
+                let label: Comment = "\(kind), \(action.task), \(action.change)"
+                let h = try await makeAccount(kind)
+                let completed = action.change == .reopen ? action.tappedAt.addingTimeInterval(-60) : nil
+                try await restoreServer(h)
+                try await listAsForeign(completed: completed, on: h)
+                let parts = try await keptAside(h)
+                #expect(!parts.isEmpty)
+                let before = try await everything(h)
+                try await h.store.write { tx in
+                    for (key, part) in parts { try tx.setSyncMetadata(damage.damaged(part), for: key) }
+                }
+
+                #expect(try await deliver(action, to: h.repository) != .done, label)
+                let restarted = relaunched(h)
+                await restarted.refresh()
+                #expect(try await deliver(action, to: restarted) != .done, label)
+                if way == .shortcut { await expectNoTitle(of: action, in: restarted) }
+                await restarted.flush()
+
+                // Readable again, only to compare.
+                try await h.store.write { tx in
+                    for (key, part) in parts { try tx.setSyncMetadata(part, for: key) }
+                }
+                #expect(try await everything(h) == before, label)
+                try await expectForeignUntouched(h, completed: completed)
+            }
+        }
+    }
+
+    /// Shortcuts hears nothing about the task that has the ID, whoever's it is.
+    private func expectNoTitle(of action: Action, in repository: LiveRepository) async {
+        #expect(await lookUp([identifier(of: action)], in: repository).isEmpty)
+        for isEncrypted in [false, true] {
+            let outcome = await CompleteTaskAction.complete(
+                ShownTask(action.task), in: repository, at: action.tappedAt, refusesShared: isEncrypted)
+            #expect(outcome == .notStored, "encrypted: \(isEncrypted)")
+        }
+    }
+
+    @Test(
+        "Data that can't be read and names no task stops no action on a private one",
+        .timeLimit(.minutes(5)), arguments: Way.allCases, [Damage.emptied, .overwritten])
+    func unreadablePrivateTask(way: Way, damage: Damage) async throws {
+        for kind in StoreKind.allCases {
+            let h = try await makeAccount(kind)
+            try await restoreUnderAnother(h)
+            let parts = try await keptAside(h)
+            try await h.store.write { tx in
+                for (key, part) in parts { try tx.setSyncMetadata(damage.damaged(part), for: key) }
+            }
+            #expect(try await deliver(Action(way: way, task: "milk"), to: h.repository) == .done, "\(kind)")
+            await h.repository.flush()
+            #expect(try await h.task("milk")?.isCompleted == true, "\(kind)")
+            try await expectForeignUntouched(h)
+        }
+    }
+
     // MARK: - The account's own tasks
 
     @Test(

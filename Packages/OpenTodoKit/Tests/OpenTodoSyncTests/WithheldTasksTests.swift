@@ -146,4 +146,144 @@ struct WithheldTasksTests {
         try await setup.device.store.write { tx in try tx.setSyncMetadata(nil, for: key) }
         await #expect(throws: damaged) { try await keys(of: "chore", setup) }
     }
+
+    // MARK: - A part that cannot be read and names nobody
+
+    /// What can be left of a part that cannot be read, without the ID of any task.
+    enum Damage: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case emptied, overwritten, zeroed, cutBeforeTheTask, anotherRecord, incomplete
+        var testDescription: String { rawValue }
+
+        func damaged(_ part: Data, before task: TaskID) throws -> Data {
+            switch self {
+            case .emptied: return Data()
+            case .overwritten: return Data("x".utf8)
+            case .zeroed: return Data(count: part.count)
+            case .cutBeforeTheTask:
+                let name = try #require(part.range(of: Data("\"\(task)\"".utf8)))
+                return part.prefix(upTo: name.lowerBound)
+            // These two are JSON.
+            case .anotherRecord: return Data(#"{"undecided":{},"withheld":{}}"#.utf8)
+            case .incomplete: return Data(#"{"registers":[{"field":"title"}],"tasks":[]}"#.utf8)
+            }
+        }
+    }
+
+    /// `reno` is kept aside, and the server lists another owner's with the same IDs and a new task `fresh`.
+    /// Shared with others as well: `team`, which is this account's, and `club`, which is not.
+    private func restoreUnderAnother(_ setup: OwnerSetup) async throws -> String {
+        let shared = setup.server.backup()
+        let key = try await withhold(setup)
+        setup.server.restore(shared, generation: "generation-3")
+        setup.server.update {
+            $0.membershipObjects = [
+                OwnerSetup.membership(role: "editor", owner: "account-b"),
+                OwnerSetup.membership("club", role: "editor", owner: "account-c"),
+                OwnerSetup.membership("team"),
+            ]
+        }
+        // The server sends a project's ID or `null`. The last ones are neither, and stored as they come.
+        let places: [String: JSONValue] = [
+            "fresh": .string("reno"), "visit": .string("club"), "agenda": .string("team"), "errand": .null,
+            "empty": .string(""), "number": .number(7), "flag": .bool(false), "list": .array([.string("reno")]),
+            "odd-step": .object([:]),
+        ]
+        for (task, project) in places {
+            setup.server.write("task", task, "title", .string("Step \(task)"), ts: 60, device: "device-of-b")
+            setup.server.write("task", task, "project_id", project, ts: 60, device: "device-of-b")
+        }
+        // This device had put `regained` into the project itself. No pull says so, and it looks like `loose`,
+        // which the server never named a place for.
+        for task in ["regained", "loose"] {
+            setup.server.write("task", task, "title", .string("Step \(task)"), ts: 60, device: "device-of-b")
+        }
+        let device = try await setup.device.store.syncCheckpoint().deviceID
+        setup.server.write("task", "regained", "project_id", .string("reno"), ts: 60, device: device)
+        // These name only their parent, and one names a parent that isn't here.
+        // `odd-step` is below one of the account's own, but its own project counts first.
+        for (task, parent) in [
+            ("visit-step", "visit"), ("chore-step", "chore"), ("stray", "unknown"), ("odd-step", "chore"),
+        ] {
+            setup.server.write("task", task, "title", .string("Substep"), ts: 60, device: "device-of-b")
+            setup.server.write("task", task, "parent_id", .string(parent), ts: 60, device: "device-of-b")
+        }
+        await setup.sync()
+        await setup.sync()
+        #expect(try await keys(of: "theirs", setup) == [key])
+        for task in Self.others + Self.own.dropLast() {
+            #expect(try await setup.device.store.task(task) != nil, "\(task)")
+        }
+        #expect(try await setup.device.store.task("regained")?.projectID == nil)
+        return key
+    }
+
+    /// In a project of somebody else, or nobody knows where.
+    private static let others: [TaskID] = [
+        "theirs", "fresh", "visit", "visit-step", "stray", "regained", "loose", "empty", "number", "flag", "list",
+        "odd-step",
+    ]
+    /// The account's own, also in a project it shares, and last one that the store doesn't have.
+    private static let own: [TaskID] = ["chore", "chore-step", "agenda", "errand", "stranger"]
+
+    @Test(
+        "A part that cannot be read stops every change to a task that can be somebody else's, and no other",
+        arguments: Damage.allCases, [false, true])
+    func damagedWithoutTheTask(damage: Damage, sqlite: Bool) async throws {
+        let setup = try await OwnerSetup(sqlite: sqlite)
+        let key = try await restoreUnderAnother(setup)
+        let part = try #require(try await setup.metadata(key))
+        let mark = try #require(
+            try await setup.device.store.read { tx in try WithheldTasks.mark(of: "theirs", in: tx) })
+        let error = LocalStoreError.corruptValue("sync_meta.\(key)")
+        let broken = try damage.damaged(part, before: "theirs")
+
+        // The second time after it could be read again.
+        for _ in 0..<2 {
+            for task in Self.others.dropFirst() + Self.own {
+                #expect(try await keys(of: task, setup).isEmpty, "\(task)")
+                #expect(try await mayWrite(task, ShownTask(task), setup), "\(task)")
+            }
+            #expect(try await !mayWrite("theirs", ShownTask("theirs"), setup))
+            #expect(try await mayWrite("theirs", ShownTask("theirs", namesake: mark), setup))
+
+            try await setup.device.store.write { tx in try tx.setSyncMetadata(broken, for: key) }
+            for task in Self.others {
+                #expect(broken.range(of: Data("\"\(task)\"".utf8)) == nil)
+                await #expect(throws: error, "\(task)") { try await keys(of: task, setup) }
+                for namesake in [nil, mark] {
+                    await #expect(throws: error, "\(task)") {
+                        try await mayWrite(task, ShownTask(task, namesake: namesake), setup)
+                    }
+                }
+                // Not as a subtask of one of the account's own either.
+                await #expect(throws: error, "\(task)") { try await mayWrite(task, ShownTask("chore"), setup) }
+            }
+            for task in Self.own {
+                #expect(try await keys(of: task, setup).isEmpty, "\(task)")
+                #expect(try await mayWrite(task, ShownTask(task), setup), "\(task)")
+                #expect(try await !mayWrite(task, ShownTask(task, namesake: mark), setup), "\(task)")
+            }
+            try await setup.device.store.write { tx in try tx.setSyncMetadata(part, for: key) }
+        }
+    }
+
+    @Test("One part that cannot be read is enough, whatever the others say")
+    func oneOfTwoDamaged() async throws {
+        let setup = try await OwnerSetup()
+        _ = try await restoreUnderAnother(setup)
+        let second = WithheldProjects.keyPrefix + "second"
+        try await setup.device.store.write { tx in
+            let stored = try RestoredProjects.read(tx)
+            var restored = stored
+            restored.didKeepAside("reno", part: second, changes: 0)
+            try restored.write(replacing: stored, in: tx)
+            try tx.setSyncMetadata(Data("x".utf8), for: second)
+        }
+        for task in Self.others {
+            await #expect(throws: LocalStoreError.corruptValue("sync_meta.\(second)"), "\(task)") {
+                try await keys(of: task, setup)
+            }
+        }
+        for task in Self.own { #expect(try await keys(of: task, setup).isEmpty, "\(task)") }
+    }
 }

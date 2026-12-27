@@ -343,6 +343,34 @@ struct LiveRestoreOpenDetailTests {
     }
 
     @Test(
+        "While it can't be read what was kept aside, an open detail writes nothing into the other owner's task",
+        arguments: Edit.allCases, StoreKind.allCases)
+    func unreadableBeforeWrite(_ edit: Edit, _ kind: StoreKind) async throws {
+        let h = try await Self.makeAccount(kind)
+        let held = HeldStore(h.store)
+        let window = try await Window(h.repository(store: held))
+        defer { window.close() }
+        var before = try await Written(h)
+
+        try await perform(edit, in: window, on: held) {
+            try await Self.restoreServer(h, .twin)
+            let keys = try await h.repository.withheldKeys(of: "paint")
+            // Nothing in it names a task any more.
+            try await h.store.write { tx in
+                for key in keys { try tx.setSyncMetadata(Data("x".utf8), for: key) }
+            }
+            before = try await Written(h)
+        }
+
+        #expect(try await Written(h) == before)
+        #expect(window.undo.latestUndo == nil)
+        await window.undo.retry()
+        #expect(try await Written(h) == before)
+        await h.repository.flush()
+        #expect(h.server.sentOps.count == before.sent)
+    }
+
+    @Test(
         "A detail that has not heard of the restore changes nothing under the ID",
         arguments: Edit.allCases, After.allCases)
     func covered(_ edit: Edit, _ after: After) async throws {
