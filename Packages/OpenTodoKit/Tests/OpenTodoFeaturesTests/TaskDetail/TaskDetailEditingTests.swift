@@ -15,6 +15,8 @@ struct TaskDetailEditingTests {
     let calendar = Fixtures.referenceCalendar
     let today = CalendarDay(year: 2026, month: 3, day: 11)
 
+    init() async { await rushIsOver() }
+
     /// A running detail model for `task`, opened without a list snapshot (like a
     /// restored route).
     private func open(_ task: T, lists: TaskLists) -> (TaskDetailModel, Task<Void, Never>) {

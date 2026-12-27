@@ -24,6 +24,8 @@ struct TaskDetailNoteDraftTests {
     nonisolated static let otherNotes = "Basil and chives."
     nonisolated static let cipherNotes = "enc:v1:bm90ZXMtY2lwaGVydGV4dA"
 
+    init() async { await rushIsOver() }
+
     private func makeRepository() -> FixtureRepository {
         let tasks = [
             TaskItem(

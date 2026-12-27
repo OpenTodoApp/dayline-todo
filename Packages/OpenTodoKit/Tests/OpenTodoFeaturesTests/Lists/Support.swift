@@ -48,6 +48,25 @@ func eventually(timeout: Duration = .seconds(20), _ condition: @MainActor () -> 
     return condition()
 }
 
+/// Returns once the main actor answers promptly, or after a minute.
+///
+/// Testing starts all tests of the bundle together, and most of them run on the main actor. In that
+/// rush every step of a test waits for a step of all the others. A window with a task detail needs
+/// several steps until the task is there and more for its sections. On a busy CI Mac (2026-12-27)
+/// that took longer than ``eventually(timeout:_:)`` allows, for the tests that had started first.
+/// A suite that awaits this in its `init` opens its windows after the rush.
+@MainActor
+func rushIsOver() async {
+    let clock = ContinuousClock()
+    let deadline = clock.now.advanced(by: .seconds(60))
+    var promptAnswers = 0
+    while promptAnswers < 5, clock.now < deadline {
+        let due = clock.now.advanced(by: .milliseconds(20))
+        try? await Task.sleep(until: due, clock: clock)
+        promptAnswers = clock.now - due < .milliseconds(100) ? promptAnswers + 1 : 0
+    }
+}
+
 /// Lets pending stream deliveries run, then checks that `condition` still holds.
 @MainActor
 func staysTrue(for duration: Duration = .milliseconds(100), _ condition: @MainActor () -> Bool) async -> Bool {

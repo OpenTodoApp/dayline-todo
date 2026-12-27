@@ -16,6 +16,8 @@ struct TitleWhenSuggestionTests {
     let calendar = Fixtures.referenceCalendar
     let today = CalendarDay(year: 2026, month: 3, day: 11)
 
+    init() async { await rushIsOver() }
+
     private func open(_ task: T, lists: TaskLists) -> (TaskDetailModel, Task<Void, Never>) {
         let model = lists.detailModel(task.en)
         return (model, Task { await model.run() })

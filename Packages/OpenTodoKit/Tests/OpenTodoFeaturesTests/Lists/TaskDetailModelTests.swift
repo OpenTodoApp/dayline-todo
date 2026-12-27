@@ -10,6 +10,8 @@ import OpenTodoRepository
 struct TaskDetailModelTests {
     let repository = makeRepository()
 
+    init() async { await rushIsOver() }
+
     /// A running detail model for `task`, opened without a list snapshot (like a
     /// restored route).
     private func open(_ task: T, lists: TaskLists) -> (TaskDetailModel, Task<Void, Never>) {
