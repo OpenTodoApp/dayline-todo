@@ -41,6 +41,6 @@ Anheften kannst du nur Projekte aus Konten, bei denen Dayline sicher weiß, dass
 
 Öffne das Projektmenü und wähle **Archivieren …**. Bestätige die Auswahl. Aktive Unterprojekte, die du archivieren darfst, wandern mit ins Archiv. Aufgaben und Abschnitte bleiben erhalten.
 
-Öffne in der Projektübersicht die archivierten Projekte und wähle im Menü des Projekts **Wiederherstellen**. Hole Unterprojekte einzeln zurück. Wenn du gerade erst archiviert hast, bringt Rückgängig die zusammen archivierten Projekte auf einmal zurück.
+Öffne in der Projektübersicht die archivierten Projekte und wähle im Menü des Projekts **Wiederherstellen**. Hole Unterprojekte einzeln zurück. Wenn du gerade erst archiviert hast, bringt Widerrufen die zusammen archivierten Projekte auf einmal zurück.
 
 Ein langes Projekt unterteilst du am besten in [Abschnitte](sections.md).
