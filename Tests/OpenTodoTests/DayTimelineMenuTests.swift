@@ -1,4 +1,5 @@
 #if os(iOS)
+import Darwin
 import Dispatch
 import Observation
 import OpenTodoFeatures
@@ -58,6 +59,7 @@ struct DayTimelineMenuTests {
         parent.title = "Write more notes"
         try await window.wait("The change was not drawn") { parent.rows.count > 1 }
         #expect(parent.rows == ["Write notes", "Write more notes"])
+        #expect(try await types.areUnknown, "SwiftUI worked out the types meanwhile, so this showed nothing")
     }
 
     @Test("A block and a free time are drawn again for what they show, not for the time")
@@ -167,14 +169,11 @@ private final class UnknownTypes {
     /// Another one each time: SwiftUI knows a type until the process ends.
     private static var kind: Any.Type = Never.self
 
-    /// More than Dispatch runs at once on the queue SwiftUI uses.
-    private let blocks = 128
-    private let gate = DispatchSemaphore(value: 0)
+    private let threads = HeldThreads()
     private var parent = RedrawParent()
     private var window: HostWindow?
 
     init() async throws {
-        for _ in 0..<blocks { DispatchQueue.global().async { [gate] in gate.wait() } }
         do {
             try await waitUntilHeld()
         } catch {
@@ -186,7 +185,7 @@ private final class UnknownTypes {
     func release() {
         window?.close()
         window = nil
-        for _ in 0..<blocks { gate.signal() }
+        threads.release()
     }
 
     /// Whether a view is drawn again although it is equal.
@@ -199,14 +198,26 @@ private final class UnknownTypes {
         }
     }
 
-    /// What SwiftUI has begun it still finishes, with the types it meets meanwhile.
+    /// What SwiftUI has begun it still finishes, with the types it meets meanwhile. It does so at a lower priority
+    /// than the main thread's: on a busy device a type can stay unknown for as long as it is watched here, and be
+    /// worked out later all the same. So that work goes on at the main thread's priority for as long.
     private func waitUntilHeld() async throws {
+        let raised = RaisedThreads()
+        defer { raised.lower() }
         for _ in 0..<40 {
+            if !threads.areAllTaken { threads.takeMore() }
+            raised.raise()
+            let begun = threads.begun
             try watchNewType()
             for _ in 0..<10 where try await areUnknown { try await Task.sleep(for: .milliseconds(20)) }
-            if try await areUnknown { return }
+            // A block that began meanwhile has the thread of work that ended, maybe SwiftUI's.
+            if try await areUnknown, threads.areAllTaken, threads.begun == begun { return }
         }
-        Issue.record("SwiftUI could not be kept from working out types: does it still use Dispatch's default queue?")
+        Issue.record(
+            """
+            SwiftUI could not be kept from working out types, with \(threads.begun) threads taken: \
+            does it still use Dispatch's global queues?
+            """)
         throw CancellationError()
     }
 
@@ -218,6 +229,66 @@ private final class UnknownTypes {
             return AnyView(RedrawParentView(parent: parent) { (row: RedrawRow<Next<Kind>>) in row.equatable() })
         }
         window = try HostWindow(view(of: Self.kind))
+    }
+}
+
+/// Blocks that wait on Dispatch's default queue. While one of them is left without a thread, so is all work that
+/// comes to the global queues later with the same or a lower priority, as SwiftUI's does.
+private final class HeldThreads: Sendable {
+    private let gate = DispatchSemaphore(value: 0)
+    private let blocks = Mutex((queued: 0, begun: 0))
+
+    /// How many blocks have a thread.
+    var begun: Int { blocks.withLock { $0.begun } }
+
+    /// Whether a block is left without a thread. How many there are is up to Dispatch.
+    var areAllTaken: Bool { blocks.withLock { $0.begun < $0.queued } }
+
+    func takeMore() {
+        let more = 128
+        blocks.withLock { $0.queued += more }
+        for _ in 0..<more {
+            DispatchQueue.global().async { [self] in
+                blocks.withLock { $0.begun += 1 }
+                gate.wait()
+            }
+        }
+    }
+
+    func release() {
+        for _ in 0..<blocks.withLock({ $0.queued }) { gate.signal() }
+    }
+}
+
+/// Threads of the app that do background work, at the main thread's priority until ``lower()``.
+@MainActor
+private final class RaisedThreads {
+    private var overrides: [pthread_t: pthread_override_t] = [:]
+
+    /// Also those that came since the last time.
+    func raise() {
+        var ports: thread_act_array_t?
+        var count: mach_msg_type_number_t = 0
+        let app = task_self_trap()
+        guard task_threads(app, &ports, &count) == KERN_SUCCESS, let ports else { return }
+        for port in UnsafeBufferPointer(start: ports, count: Int(count)) {
+            if let thread = pthread_from_mach_thread_np(port), overrides[thread] == nil, isInBackground(thread) {
+                overrides[thread] = pthread_override_qos_class_start_np(thread, QOS_CLASS_USER_INTERACTIVE, 0)
+            }
+            mach_port_deallocate(app, port)
+        }
+        vm_deallocate(app, vm_address_t(bitPattern: ports), vm_size_t(Int(count) * MemoryLayout<thread_act_t>.stride))
+    }
+
+    func lower() {
+        for override in overrides.values { pthread_override_qos_class_end_np(override) }
+        overrides = [:]
+    }
+
+    private func isInBackground(_ thread: pthread_t) -> Bool {
+        var priority = QOS_CLASS_UNSPECIFIED
+        pthread_get_qos_class_np(thread, &priority, nil)
+        return priority == QOS_CLASS_UTILITY || priority == QOS_CLASS_BACKGROUND
     }
 }
 
