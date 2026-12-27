@@ -558,6 +558,177 @@ struct MacSidebarTests {
         }
     }
 
+    // MARK: After a switch
+
+    /// The shell on what ``AccountWindow`` gives it, as `MacRootView` builds it.
+    private struct AccountShell: View {
+        @Environment(\.repository) private var repository
+        @Environment(\.routeOwner) private var owner
+        @Environment(\.repositoryUndoScope) private var undoScope
+        @Environment(\.taskEditDrafts) private var editDrafts
+        @Environment(\.serverNavigation) private var navigation
+        @Binding var sidebar: String
+        @Binding var inspector: Bool
+        @Binding var hidden: Bool
+        let opened: (ServerNavigation?) -> Void
+
+        var body: some View {
+            MacShell(
+                repository: repository, owner: owner, undoScope: undoScope, editDrafts: editDrafts,
+                storedSidebar: $sidebar, showsInspector: $inspector, hidesSidebar: $hidden
+            )
+            .onAppear { opened(navigation) }
+        }
+    }
+
+    /// A main window's content in the app's own ``AccountWindow``, which makes it again for every
+    /// account. What the window keeps is outside of it.
+    private struct AccountContent: View {
+        let accounts: AppAccounts
+        let defaults: UserDefaults
+        let language: String
+        let opened: (ServerNavigation?) -> Void
+        @State private var sidebar = ""
+        @State private var inspector = true
+        @State private var hidden = false
+
+        var body: some View {
+            AccountShell(sidebar: $sidebar, inspector: $inspector, hidden: $hidden, opened: opened)
+                .modifier(AccountWindow(accounts: accounts, scenePhase: .inactive))
+                .environment(\.locale, Locale(identifier: language))
+                .defaultAppStorage(defaults)
+                // The header's symbol is found by its color, whatever this Mac's accent is.
+                .tint(.blue)
+        }
+    }
+
+    /// A window in which servers are switched.
+    struct SwitchingWindow: Sendable, CustomTestStringConvertible {
+        let language: String
+        let width: CGFloat
+        let height: CGFloat
+        let showsHint: Bool
+        var testDescription: String {
+            "\(language), \(Int(width)) × \(Int(height)) pt, \(showsHint ? "with" : "without") the hint"
+        }
+
+        /// The usual window and a small one, each way round.
+        static let all = [
+            Self(language: "en", width: 1_100, height: 700, showsHint: true),
+            Self(language: "de", width: 1_100, height: 360, showsHint: true),
+            Self(language: "de", width: 700, height: 700, showsHint: false),
+            Self(language: "en", width: 700, height: 360, showsHint: false),
+        ]
+    }
+
+    /// Where the parts are that a switch must not move.
+    private struct Layout: Equatable {
+        let header: CGRect
+        let help: CGRect
+        /// Down to where the title bar covers the content.
+        let titleBar: CGFloat
+        /// Where each item of the toolbar starts, in the toolbar's order.
+        let toolbar: [CGFloat]
+
+        @MainActor
+        init?(_ reader: MacAccessibilityReader) {
+            let elements = reader.elements
+            guard let header = elements.first(where: { $0.identifier == "server-switcher" }),
+                let help = elements.first(where: { $0.identifier == "sidebar-help" })
+            else { return nil }
+            self.header = header.frame
+            self.help = help.frame
+            titleBar = reader.window.frame.height - reader.window.contentLayoutRect.maxY
+            toolbar = (reader.window.toolbar?.items ?? []).compactMap(\.view).map {
+                $0.convert($0.bounds, to: nil).minX
+            }
+        }
+
+        /// The same items in the same places, but for the few points that AppKit puts before the
+        /// first one in some layouts.
+        func hasToolbar(of other: Layout) -> Bool {
+            toolbar.count == other.toolbar.count
+                && zip(toolbar, other.toolbar).allSatisfy { abs($0 - $1) <= 8 }
+        }
+    }
+
+    private func splitViews(in view: NSView?) -> [NSSplitView] {
+        guard let view else { return [] }
+        return (view as? NSSplitView).map { [$0] } ?? view.subviews.flatMap { splitViews(in: $0) }
+    }
+
+    /// The layout once `isReady` and nothing has moved for half a second.
+    private func layout(of reader: MacAccessibilityReader, when isReady: () -> Bool) async throws -> Layout {
+        var last: Layout?
+        var looks = 0
+        let isSteady = try await eventually {
+            guard isReady(), let layout = Layout(reader) else {
+                looks = 0
+                return false
+            }
+            looks = layout == last ? looks + 1 : 0
+            last = layout
+            return looks == 10
+        }
+        try #require(isSteady, "\(String(describing: last)), \(reader.elements.map(\.identifier))")
+        return try #require(last)
+    }
+
+    /// The next account's sidebar lost the title bar's height when the last one's had faded out
+    /// after it came. The header was then behind the window's buttons, and the bell where the
+    /// sidebar's button belongs, after every other switch (issue #56).
+    @Test(
+        "Switching servers leaves the header below the title bar and the toolbar as it was",
+        arguments: SwitchingWindow.all)
+    func switchingServers(_ place: SwitchingWindow) async throws {
+        let suite = "sidebar-tests"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(!place.showsHint, forKey: MacServerHint.seenKey)
+        let accounts = try await accounts(2)
+        var navigation: ServerNavigation?
+        let reader = MacAccessibilityReader(
+            size: CGSize(width: place.width, height: place.height), hasToolbar: true,
+            AccountContent(accounts: accounts, defaults: defaults, language: place.language) { navigation = $0 })
+        defer { reader.close() }
+        let window = reader.window
+        let first = try await layout(of: reader) { navigation != nil && reader.element("sidebar-inbox") != nil }
+        #expect((reader.element("sidebar-server-hint") != nil) == place.showsHint)
+        #expect(first.titleBar > 0 && !first.toolbar.isEmpty)
+
+        for server in ["Work", "Home", "Work"] {
+            navigation?.switchServer(to: AccountID(rawValue: server), accounts: accounts)
+            let now = try await layout(of: reader) {
+                splitViews(in: window.contentView).count == 1
+                    && reader.element("server-switcher")?.value.hasPrefix(server) == true
+            }
+            let place: Comment = "\(server): \(now), before: \(first)"
+            #expect(now.header.minY >= now.titleBar, place)
+            #expect(now.header.minY == first.header.minY && now.help.maxY == first.help.maxY, place)
+            #expect(now.titleBar == first.titleBar && now.hasToolbar(of: first), place)
+            #expect(isInSidebar(now.header, of: window), place)
+            // Drawn there too, and nothing of it under the title bar.
+            let bitmap = try #require(reader.bitmap())
+            let above = CGRect(x: now.header.minX, y: 0, width: now.header.width, height: now.titleBar)
+            #expect(drawsColor(in: now.header, of: bitmap) && !drawsColor(in: above, of: bitmap), place)
+            for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                let button = try #require(window.standardWindowButton(kind))
+                let bottom = window.frame.height - button.convert(button.bounds, to: nil).minY
+                #expect(bottom <= now.header.minY, place)
+            }
+            #expect(reader.element("sidebar-server-hint") == nil)
+        }
+    }
+
+    /// Whether a click in the middle of an element's frame reaches the sidebar, and not the title bar.
+    private func isInSidebar(_ element: CGRect, of window: NSWindow) -> Bool {
+        guard let frame = window.contentView?.superview,
+            let sidebar = splitViews(in: window.contentView).first?.arrangedSubviews.first
+        else { return false }
+        let point = CGPoint(x: element.midX, y: window.frame.height - element.midY)
+        return frame.hitTest(point)?.isDescendant(of: sidebar) == true
+    }
+
     // MARK: Pixels
 
     /// How many of the bitmap's pixels in `frame` have the hue of `color`.
@@ -574,6 +745,10 @@ struct MacSidebarTests {
         let brightness = pixels(in: frame, of: bitmap).map(\.brightnessComponent)
         guard let lightest = brightness.max(), let darkest = brightness.min() else { return false }
         return lightest - darkest > 0.1
+    }
+
+    private func drawsColor(in frame: CGRect, of bitmap: NSBitmapImageRep) -> Bool {
+        pixels(in: frame, of: bitmap).contains { $0.alphaComponent > 0.5 && $0.saturationComponent > 0.35 }
     }
 
     private func pixels(in frame: CGRect, of bitmap: NSBitmapImageRep) -> [NSColor] {

@@ -23,17 +23,27 @@ final class MacAccessibilityReader {
     let window: NSWindow
     private let content: NSViewController
 
-    init(size: CGSize, _ view: some View) {
+    /// - Parameter hasToolbar: As a main window of the app: the view reaches up under the title bar and
+    ///   fills its toolbar. Otherwise it has a plain window below the title bar, and no toolbar.
+    init(size: CGSize, hasToolbar: Bool = false, _ view: some View) {
         // Without it SwiftUI builds no accessibility elements. It is what a client of the
         // accessibility API sets on the app it reads.
         _ = NSApplication.shared.perform(
             NSSelectorFromString("accessibilitySetValue:forAttribute:"), with: true, with: "AXEnhancedUserInterface")
         window = NSWindow(
-            contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
+            contentRect: CGRect(origin: .zero, size: size),
+            styleMask: hasToolbar
+                ? [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView] : [.titled],
+            backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.appearance = NSAppearance(named: .aqua)
-        let content = NSHostingController(rootView: view.frame(width: size.width, height: size.height))
-        content.sceneBridgingOptions = []
+        let content = NSHostingController(
+            rootView: view.frame(width: hasToolbar ? nil : size.width, height: hasToolbar ? nil : size.height))
+        content.sceneBridgingOptions = hasToolbar ? .all : []
+        if hasToolbar {
+            window.toolbarStyle = .unified
+            content.sizingOptions = []
+        }
         self.content = content
         window.contentViewController = content
         window.setContentSize(size)

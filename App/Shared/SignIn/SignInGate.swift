@@ -170,6 +170,13 @@ struct SignInGate: ViewModifier {
                 .takesLaunchRequests()
         } else {
             content
+                #if os(macOS)
+                // Goes at once, before the next account's content comes (issue #56). Two split
+                // views in a window share its title bar and toolbar: when the first one went after
+                // a fade, the second lost the title bar's height, and its toolbar items were in the
+                // wrong places. `.asymmetric` with a fade in keeps the old content just as long.
+                .transition(.identity)
+                #endif
         }
     }
 

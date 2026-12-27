@@ -145,7 +145,7 @@ extension View {
 
 /// What every window of the app shares: the open account's data, the sign-in gate and the
 /// onboarding.
-private struct AccountWindow: ViewModifier {
+struct AccountWindow: ViewModifier {
     #if os(iOS)
     @State private var requestWindow = UUID()
     #endif
