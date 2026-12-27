@@ -931,6 +931,95 @@ struct LiveEarlierDraftTests {
         }
     }
 
+    /// "Reno" is somebody else's. The server takes it while it stands beside "#Attic", which it doesn't have any more.
+    /// The others in Reno see what the user added there, and nothing that waits.
+    /// - Parameter context: Where the form was opened. Without a project of its own, the task goes there.
+    @Test(
+        "A shared project named beside it takes the text, but not once it is deleted again",
+        arguments: ["#Attic #Reno", "#Reno #Attic"], [nil, "reno"] as [ProjectID?])
+    func besideShared(_ words: String, openedIn context: ProjectID?) async throws {
+        let line = Self.title + " #Attic"
+        let token = QuickAddToken(value: .project(Self.new), range: 16..<22, text: "#Attic")
+        let stored = QuickAddDraft(
+            context: context.map(QuickAddContext.project) ?? .inbox, title: line, projectID: Self.new,
+            initialProjectID: context, tokens: [token], optionsFromWords: [.project])
+        for (isKept, isRead, isOffline, isReopened) in [
+            (true, false, false, false), (false, false, false, false), (false, true, false, false),
+            (false, false, true, false), (false, true, true, false), (false, false, false, true),
+            (false, true, false, true),
+        ] {
+            let note: Comment = "read: \(isRead), offline: \(isOffline), opened again: \(isReopened)"
+            let h = try await Lists.makeAccount(.sqlite, owner: "u-first")
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let disk = try Disk(try Self.stored(stored))
+            var add = try await quickAdd(h, window, disk, readBy: .server)
+            Self.answer(h, "#Attic", nil, unmatched: ["#Attic"])
+            let before = try await Written(h)
+            try await expectWaiting(h, since: before, add, disk, note)
+
+            Self.answer(
+                h, "#Reno", "reno", after: words.hasPrefix("#Reno") ? 1 : 1 + "#Attic ".count, unmatched: ["#Attic"])
+            add.title = Self.title + " " + words
+            await add.parseNow()
+            #expect(add.projectID == "reno" && add.projectName == "Reno", note)
+            if isKept {
+                try await expectSaved(h, add, disk, into: "reno", titled: line, note)
+                continue
+            }
+            if isReopened {
+                add.invalidate()
+                add = Self.open(h, window, disk.store, readBy: .server)
+                await add.waitUntilReady()
+                try await forms.hears(add, h)
+                #expect(add.projectID == "reno", note)
+            }
+            Self.answer(h, "#Attic", nil, unmatched: ["#Attic"])
+            h.server.update { $0.network = isOffline ? .offline : .up }
+            add.title = line
+            if isRead { await add.parseNow() }
+            try await expectWaiting(h, since: before, add, disk, note)
+            h.server.update { $0.network = .up }
+            await add.parseNow()
+            try await expectWaiting(h, since: before, add, disk, "Read once more; \(note)")
+
+            add.shownProject = nil
+            try await expectSaved(h, add, disk, into: nil, titled: line, note)
+            #expect(!Lists.titlesOnServer(h).contains(line), note)
+        }
+    }
+
+    /// The same for a draft of this version, or in the same session: "#Reno" was there when the text began to wait. The
+    /// server loses the project of "#Attic", and takes the shared one behind it.
+    @Test("A shared project that stood behind it all the time doesn't take the text", arguments: [false, true])
+    func besideBefore(isReopened: Bool) async throws {
+        let h = try await Lists.makeAccount(.sqlite, owner: "u-first")
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let disk = try Disk(File.plain.data)
+        var add = try await quickAdd(h, window, disk, readBy: .server)
+        Self.answer(h, "#Attic", Self.new, unmatched: ["#Reno"])
+        Keys.type(" #Attic #Reno", in: add)
+        await add.parseNow()
+        let before = try await Written(h)
+        try await expectWaiting(h, since: before, add, disk)
+
+        Self.answer(h, "#Reno", "reno", after: 1 + "#Attic ".count, unmatched: ["#Attic"])
+        if isReopened {
+            add.invalidate()
+            add = Self.open(h, window, disk.store, readBy: .server)
+            await add.waitUntilReady()
+            try await forms.hears(add, h)
+        }
+        try await expectWaiting(h, since: before, add, disk, "Add at once")
+        await add.parseNow()
+        try await expectWaiting(h, since: before, add, disk, "Read again")
+
+        Self.answer(h, "#Reno", "reno")
+        add.title = Self.title + " #Reno"
+        try await expectSaved(h, add, disk, into: "reno")
+    }
+
     /// The file of `draft` as 1.0.0 would have it: without what came later.
     private static func stored(_ draft: QuickAddDraft) throws -> Data {
         var fields = try #require(

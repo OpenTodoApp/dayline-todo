@@ -40,6 +40,8 @@ struct QuickAddTyping {
         var moment: Moment
         /// The line was read with this character in it.
         var isRead = false
+        /// It was in the line when words of it began to wait for their project, and they still do.
+        var isFromBeforeWait = false
     }
 
     /// What was known of a restore when the line from the store was typed (``QuickAddDraft/typedMark``).
@@ -131,6 +133,16 @@ struct QuickAddTyping {
     /// The line was read as it is.
     mutating func wasRead() {
         for index in keys.indices { keys[index].isRead = true }
+    }
+
+    /// Words of the line as it is wait for their project from now on, or none do any more.
+    mutating func setWaiting(_ isWaiting: Bool) {
+        for index in keys.indices { keys[index].isFromBeforeWait = isWaiting }
+    }
+
+    /// Whether the name at `range` was in the line already when words of it began to wait. The `#` doesn't count.
+    func isFromBeforeWait(_ range: Range<Int>) -> Bool {
+        keys[line[range].first == "#" ? range.dropFirst() : range].allSatisfy(\.isFromBeforeWait)
     }
 
     /// What the window knew when the project that the words at `range` name was typed; `nil` when the words are

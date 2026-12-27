@@ -553,6 +553,44 @@ struct QuickAddUnansweredProjectTests {
         }
     }
 
+    /// Until December 2026 Garden took the text then, and the user had done nothing.
+    @Test(
+        "A project behind words that began to wait takes the text only once the user names it",
+        arguments: [false, true])
+    func behindWaiting(isOpenedAgain: Bool) async throws {
+        for pauses in [false, true] {
+            let note: Comment = "after a pause: \(pauses)"
+            let line = "Call Ann #Attic #Garden"
+            server.knows("#Garden", as: nil)
+            server.knows("#Attic", as: "attic")
+            var add = quickAdd(limit: Limit())
+            add.title = line
+            await expectKept(add, note)
+            // Attic is gone there, and Garden is the first name that the server has a project for.
+            server.knows("#Attic", as: nil)
+            server.knows("#Garden", as: "garden")
+            if isOpenedAgain {
+                let draft = try JSONDecoder().decode(QuickAddDraft.self, from: JSONEncoder().encode(add.draft))
+                add.invalidate()
+                add = quickAdd(relaunching: draft, limit: Limit())
+            }
+            for title in [line, "Please: " + line, line] {
+                add.title = title
+                if pauses { await add.parseNow() }
+                for _ in 1...2 { await expectKept(add, note) }
+            }
+
+            add.title = "Call Ann #Attic"
+            add.title = line
+            await add.parseNow()
+            #expect(add.projectID == "garden" && add.isRecognised(.project), note)
+            #expect(await add.save(), note)
+            #expect(add.lastSaved?.task.title == "Call Ann #Attic", note)
+            #expect(add.lastSaved?.task.projectID == "garden", note)
+            #expect(await add.undoLastSave())
+        }
+    }
+
     enum WayOut: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case inbox = "the Inbox"
         case project = "a project"

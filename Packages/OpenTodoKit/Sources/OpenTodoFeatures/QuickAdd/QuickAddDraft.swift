@@ -122,6 +122,10 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// Words the user kept as text (× on a chip): parsing that finds them again is
     /// ignored, so they stay in the title.
     public var keptAsText: [QuickAddToken]
+    /// The `#words` that held the task back until another project of the line took it (issue #81). They are text
+    /// beside that one, and hold the task back again once it is deleted, also after a relaunch. Not once they were
+    /// typed again, or the user chose a project or the Inbox by hand.
+    var waitingBeside: [QuickAddToken] = []
     /// The options that recognised words set, as opposed to the context or the user.
     public var optionsFromWords: Set<QuickAddOption>
     /// The draft as its last save sent it, stored with the draft before the task is written;
@@ -198,7 +202,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
     /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong``, ``isProjectProven``,
-    /// ``heldProject``, ``sent`` and ``found`` existed, too.
+    /// ``heldProject``, ``waitingBeside``, ``sent`` and ``found`` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -226,6 +230,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         commandID = try container.decode(CommandID.self, forKey: .commandID)
         tokens = try container.decodeIfPresent([QuickAddToken].self, forKey: .tokens) ?? []
         keptAsText = try container.decodeIfPresent([QuickAddToken].self, forKey: .keptAsText) ?? []
+        waitingBeside = try container.decodeIfPresent([QuickAddToken].self, forKey: .waitingBeside) ?? []
         optionsFromWords = try container.decodeIfPresent(Set<QuickAddOption>.self, forKey: .optionsFromWords) ?? []
         sentCopy = try container.decodeIfPresent([QuickAddDraft].self, forKey: .sentCopy)
         foundCopy = try container.decodeIfPresent([QuickAddDraft].self, forKey: .foundCopy)
@@ -282,6 +287,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         keptAsText += tokens(for: option)
         tokens.removeAll { $0.option == option }
         optionsFromWords.remove(option)
+        if option == .project { waitingBeside = [] }
     }
 
     /// For a draft from the store, before it is shown: a project that its words gave it, and that this device may not

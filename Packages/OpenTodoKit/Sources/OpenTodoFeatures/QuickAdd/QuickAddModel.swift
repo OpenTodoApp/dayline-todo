@@ -408,6 +408,7 @@ public final class QuickAddModel {
         if stored != nil { untouched = opened.found ?? opened }
         typing = QuickAddTyping(
             stored: draft.title, among: typedAmong, typedAt: draft.typedMark, fingerprint: draft.typedAmong)
+        typing.setWaiting(draft.projectID == Self.untoldProject)
         windows.join(self, storing: stored != nil)
         bindDraft(in: nil)
         followWorkspaces()
@@ -434,6 +435,7 @@ public final class QuickAddModel {
             edit { draft in
                 draft.title = newValue
                 draft.tokens = QuickAddLine.relocate(draft.tokens, in: newValue)
+                draft.waitingBeside = QuickAddLine.relocate(draft.waitingBeside, in: newValue)
                 draft.keptAsText.removeAll { !newValue.contains($0.text) }
             }
             hints.removeAll { !newValue.contains($0.text) }
@@ -874,6 +876,7 @@ public final class QuickAddModel {
         beginning = nil
         typing = QuickAddTyping(
             stored: stored.title, among: typedAmong, typedAt: stored.typedMark, fingerprint: stored.typedAmong)
+        typing.setWaiting(stored.projectID == Self.untoldProject)
         bindStoredDraft(in: workspaceScope)
         settleStoredDraft()
     }
@@ -1437,10 +1440,10 @@ public final class QuickAddModel {
         let isSettled = draft.tokens.contains {
             $0.value == .project(Self.untoldProject) && unansweredWords.contains(ProjectMatcher.folded($0.text))
         }
-        unansweredWords = []
         apply(
             keepingChoicesByHand(answer, since: edits, in: line), to: line, keepingLostProject: !isSettled,
             gone: gone, earlier: earlier)
+        unansweredWords = []
     }
 
     // MARK: - Asking the server
@@ -1805,7 +1808,7 @@ public final class QuickAddModel {
         let named = draft.optionsFromWords.contains(.project) ? draft.projectID : nil
         guard draft.title == line, named != id else { return nil }
         let isWaiting = named == Self.untoldProject
-        let isHeld = draft.tokens.contains {
+        let isHeld = (draft.tokens + draft.waitingBeside).contains {
             $0.value == .project(Self.untoldProject) && $0.range.overlaps(now.range)
         }
         let isNamedElsewhere = draft.tokens.contains { $0.option == .project && !$0.range.overlaps(now.range) }
@@ -1938,8 +1941,9 @@ public final class QuickAddModel {
         if !recognitionEnabled() { clearRecognisedOptions() }
     }
 
-    /// ``untoldProject`` for the words that held the draft back before the save, or gave it a project that `reading`
-    /// doesn't find any more; `nil` when there are none, or when they only wait for an answer (``unansweredWords``).
+    /// ``untoldProject`` for the words that held the draft back before the save (``heldWords(in:gone:)``), or gave it a
+    /// project that `reading` doesn't find any more; `nil` when there are none, or when they only wait for an answer
+    /// (``unansweredWords``).
     ///
     /// The server's next answer settles only words that wait for nothing else. Taken for some of those, a `#project`
     /// that an earlier version stored would become text of an Inbox task once the server says that it has none.
@@ -1949,7 +1953,11 @@ public final class QuickAddModel {
             case let .project(id) = words.value, !unansweredWords.contains(ProjectMatcher.folded(words.text)),
             // One of this device gives way to another one that the line names.
             !isListed(id) || !read.contains(where: { $0.option == .project })
-        else { return nil }
+        else {
+            return heldWords(in: line, gone: nil).last { word in
+                !read.contains { $0.option != .project && $0.range.overlaps(word.range) }
+            }
+        }
         words.value = .project(Self.untoldProject)
         return words
     }
@@ -2164,25 +2172,52 @@ public final class QuickAddModel {
     private func lostProject(in line: String, found: [QuickAddToken], gone: ProjectID?) -> QuickAddToken? {
         guard let projectID = draft.projectID, draft.optionsFromWords.contains(.project),
             let token = QuickAddLine.relocate(draft.tokens, in: line).last(where: { $0.value == .project(projectID) }),
-            !found.contains(where: { $0.option == .project || $0.range.overlaps(token.range) })
+            !found.contains(where: { $0.option == .project || $0.range.overlaps(token.range) }),
+            Self.endsWord(token, in: line)
         else { return nil }
-        // "#Work" typed on to "#Workshop" names something else.
-        let characters = Array(line)
-        let end = token.range.upperBound
-        guard end == characters.count || characters[end].isWhitespace || ",.;:!?)".contains(characters[end]) else {
-            return nil
-        }
-        if isSaving || isProjectKeptAside || gone == projectID { return token }
+        return isSaving || isProjectLost(gone: gone) ? token : nil
+    }
+
+    /// Whether the words of `token` end there in `line`: "#Work" typed on to "#Workshop" names something else.
+    private static func endsWord(_ token: QuickAddToken, in line: String) -> Bool {
+        let rest = line.dropFirst(token.range.upperBound)
+        return rest.first.map { $0.isWhitespace || ",.;:!?)".contains($0) } ?? true
+    }
+
+    /// Whether the draft's project is gone or takes no tasks any more, as far as known.
+    private func isProjectLost(gone: ProjectID?) -> Bool {
+        guard let projectID = draft.projectID else { return false }
+        if isProjectKeptAside || gone == projectID { return true }
         let project: Project?
         if draft.workspace != nil {
             project = workspaceScope?.allProjects.first { $0.id == projectID }
         } else {
             // Not known yet: the save, which reads the line again, decides.
-            guard projects.hasLoaded else { return nil }
+            guard projects.hasLoaded else { return false }
             project = projects.project(projectID)
         }
-        let takesTasks = project?.isArchived == false && team?.canWriteTasks(in: projectID) != false
-        return takesTasks ? nil : token
+        return project?.isArchived != false || team?.canWriteTasks(in: projectID) == false
+    }
+
+    /// The words of `line` that hold the draft back, or did before another project of the line took the text
+    /// (``QuickAddDraft/waitingBeside``), each as ``untoldProject``. The other project settles nothing about them: they
+    /// were neither typed again nor chosen. Not the ones that wait only for an answer (``unansweredWords``).
+    /// - Parameter gone: What ``goneProject(notIn:)`` says of this reading.
+    private func heldWords(in line: String, gone: ProjectID?) -> [QuickAddToken] {
+        // Without recognition they are text.
+        guard recognitionEnabled() else { return [] }
+        let isLost = draft.optionsFromWords.contains(.project) && isProjectLost(gone: gone)
+        let project = isLost ? draft.projectID : nil
+        let words = draft.tokens.filter {
+            guard case let .project(id) = $0.value else { return false }
+            return id == Self.untoldProject || id == project
+        }
+        let held = (draft.waitingBeside + words).map {
+            QuickAddToken(value: .project(Self.untoldProject), range: $0.range, text: $0.text)
+        }
+        return QuickAddLine.relocate(held, in: line).filter {
+            Self.endsWord($0, in: line) && !unansweredWords.contains(ProjectMatcher.folded($0.text))
+        }
     }
 
     private func apply(
@@ -2203,11 +2238,23 @@ public final class QuickAddModel {
                 QuickAddHint(text: token.text, range: token.range, reason: .viewOnly(projects.name(for: id) ?? "")))
         }
         self.hints = hints.sorted { $0.range.lowerBound < $1.range.lowerBound }
-        let writable = found.filter { token in
+        var writable = found.filter { token in
             guard case let .project(id) = token.value, let team else { return true }
             return team.canWriteTasks(in: id)
         }
-        let lost = earlier?.words ?? (keepingLostProject ? lostProject(in: line, found: writable, gone: gone) : nil)
+        let held = heldWords(in: line, gone: gone)
+        // Behind words that wait, a project that was there before they did is no choice, whatever the server says now.
+        if earlier == nil, draft.projectID == Self.untoldProject,
+            let named = writable.last(where: { $0.option == .project }), typing.isFromBeforeWait(named.range),
+            held.contains(where: { $0.range.upperBound <= named.range.lowerBound })
+        {
+            writable.removeAll { $0.option == .project }
+        }
+        var lost = earlier?.words ?? (keepingLostProject ? lostProject(in: line, found: writable, gone: gone) : nil)
+        // The project that took the text from them is not in the line any more.
+        lost = lost ?? held.last { word in
+            !writable.contains { $0.option == .project || $0.range.overlaps(word.range) }
+        }
         if let lost { found = writable + [lost] }
         keptProject = lost.flatMap { if case let .project(id) = $0.value { id } else { nil } }
         let (typing, restoreMark) = (typing, restoreMark)
@@ -2272,8 +2319,13 @@ public final class QuickAddModel {
                 draft.projectMark = named == project && isKept ? mark : typed
             }
             draft.tokens = placed
+            draft.waitingBeside = held.filter { word in !placed.contains { $0.range.overlaps(word.range) } }
         }
         self.typing.wasRead()
+        // Beside words that go on to wait, what was typed since is still new.
+        if draft.projectID != Self.untoldProject || held.isEmpty {
+            self.typing.setWaiting(draft.projectID == Self.untoldProject)
+        }
     }
 
     // MARK: - Saving

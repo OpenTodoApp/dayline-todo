@@ -183,13 +183,14 @@ struct QuickAddConfirmedProjectTests {
         deinit { run.cancel() }
 
         func quickAdd(
-            server names: [String: ProjectID] = [:], draft: QuickAddDraft? = nil
+            server names: [String: ProjectID] = [:], draft: QuickAddDraft? = nil,
+            recognises: @escaping @MainActor () -> Bool = { true }
         ) async throws -> QuickAddModel {
             let device = LocalQuickAddParser(
                 repository: repository, calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
             let add = QuickAddModel(
                 repository: repository, projects: projects, store: InMemoryQuickAddDraftStore(draft: draft),
-                parsing: Server(device: device, connection: connection, names: names),
+                parsing: Server(device: device, connection: connection, names: names), recognitionEnabled: recognises,
                 // Typing never pauses long enough: a line is read by `parseNow()` or a save.
                 parseDelay: .seconds(3_600), serverInterval: .zero,
                 sleep: { [connection] _ in try await connection.limit() }, calendar: Fixtures.referenceCalendar,
@@ -361,19 +362,167 @@ struct QuickAddConfirmedProjectTests {
                 if pauses { await add.parseNow() }
                 await expectWaiting(window, add, note)
 
-                switch choice {
-                case .project: add.shownProject = try #require(add.projectOptions.first { $0.id == "hobby" }).shown
-                case .inbox: add.shownProject = nil
-                case .typedAgain:
-                    add.title = "Call Sam"
-                    add.title = "Call Sam #Plans"
-                }
-                #expect(await add.save(), note)
-                let tasks = await window.tasks
-                #expect(tasks.map(\.title) == ["Call Sam #Plans"], note)
-                #expect(tasks.map(\.projectID) == [choice == .project ? "hobby" : nil], note)
+                try await expectSaved(window, add, choosing: choice, note)
             }
         }
+    }
+
+    /// The user makes `choice` for "Call Sam #Plans", and it goes there.
+    private func expectSaved(
+        _ window: Window, _ add: QuickAddModel, choosing choice: Choice, _ note: Comment,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async throws {
+        switch choice {
+        case .project: add.shownProject = try #require(add.projectOptions.first { $0.id == "hobby" }).shown
+        case .inbox: add.shownProject = nil
+        case .typedAgain:
+            add.title = "Call Sam"
+            add.title = "Call Sam #Plans"
+        }
+        #expect(await add.save(), note, sourceLocation: sourceLocation)
+        let tasks = await window.tasks
+        #expect(tasks.map(\.title) == ["Call Sam #Plans"], note, sourceLocation: sourceLocation)
+        #expect(
+            tasks.map(\.projectID) == [choice == .project ? "hobby" : nil], note, sourceLocation: sourceLocation)
+    }
+
+    /// When the line is read, and what comes between "#Hobby" and its deletion.
+    enum Way: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case atOnce = "Add at once"
+        case pauses = "typing pauses"
+        case unanswered = "the server is silent once it is deleted"
+        case relaunched = "the app ends in between"
+        var testDescription: String { rawValue }
+    }
+
+    /// "#Plans" waits. "#Hobby", typed beside it, counts for the server and has the text while it stands there. Until
+    /// December 2026 that settled "#Plans", too: with "#Hobby" deleted, the task went to the Inbox.
+    @Test(
+        "Words that waited wait again once the project named beside them is deleted", arguments: Held.allCases,
+        ["#Plans #Hobby", "#Hobby #Plans"])
+    func besideDeleted(_ held: Held, words: String) async throws {
+        for way in Way.allCases {
+            for choice in Choice.allCases {
+                let note: Comment = "\(way), then \(choice)"
+                let window = Window(showing: "ws-personal")
+                var add = try await window.quickAdd(draft: try Self.draft(held))
+                try #require(await eventually { add.draft.workspace != nil })
+                add.title = "Call Sam " + words
+                await add.parseNow()
+                #expect(add.projectID == "hobby" && add.savedTitle == "Call Sam #Plans", note)
+
+                if way == .relaunched {
+                    let draft = try Self.stored(add.draft)
+                    add.invalidate()
+                    add = try await window.quickAdd(draft: draft)
+                    #expect(add.projectID == "hobby", note)
+                }
+                add.title = "Call Sam #Plans"
+                if way == .pauses { await add.parseNow() }
+                window.connection.set(silent: way == .unanswered)
+                await expectWaiting(window, add, note)
+                window.connection.set(silent: false)
+                for title in ["Call Sam #Plans soon", "Call Sam #Plans"] {
+                    add.title = title
+                    await add.parseNow()
+                    await expectWaiting(window, add, note)
+                }
+
+                try await expectSaved(window, add, choosing: choice, note)
+            }
+        }
+    }
+
+    /// The user's own choice settles the words, also if it is taken back: as text, they name nothing any more.
+    @Test(
+        "What the user says of the words beside another project counts", arguments: Held.allCases,
+        ["#Plans #Hobby", "#Hobby #Plans"])
+    func besideDecided(_ held: Held, words: String) async throws {
+        func type(_ window: Window) async throws -> QuickAddModel {
+            let add = try await window.quickAdd(draft: try Self.draft(held))
+            try #require(await eventually { add.draft.workspace != nil })
+            add.title = "Call Sam " + words
+            await add.parseNow()
+            #expect(add.projectID == "hobby")
+            return add
+        }
+        // The project beside them takes the text.
+        var window = Window(showing: "ws-personal")
+        #expect(await try type(window).save())
+        #expect(await window.tasks.map(\.projectID) == ["hobby"])
+        #expect(await window.tasks.map(\.title) == ["Call Sam #Plans"])
+
+        for pauses in [false, true] {
+            // Typed again beside it, the word is a new one, which nobody has a project for.
+            window = Window(showing: "ws-personal")
+            var add = try await type(window)
+            add.title = "Call Sam #Hobby"
+            add.title = "Call Sam " + words
+            if pauses { await add.parseNow() }
+            add.title = "Call Sam #Plans"
+            if pauses { await add.parseNow() }
+            #expect(await add.save(), "typed again, paused: \(pauses)")
+            #expect(await window.tasks.map(\.projectID) == [nil])
+
+            // Chosen in the menu, or with the × of the chip.
+            for project in ["reno", nil] as [ProjectID?] {
+                window = Window(showing: "ws-personal")
+                add = try await type(window)
+                if let project {
+                    add.shownProject = try #require(add.projectOptions.first { $0.id == project }).shown
+                } else {
+                    add.clear(.project)
+                }
+                add.title = "Call Sam #Plans"
+                if pauses { await add.parseNow() }
+                #expect(await add.save(), "\(project?.rawValue ?? "Inbox"), paused: \(pauses)")
+                #expect(await window.tasks.map(\.projectID) == [project])
+                #expect(await window.tasks.map(\.title) == ["Call Sam #Plans"])
+            }
+        }
+    }
+
+    /// Nothing held them before: the server says that it has no such project.
+    @Test("New words beside a project are text once it is deleted", arguments: ["#Plans #Hobby", "#Hobby #Plans"])
+    func besideNew(words: String) async throws {
+        for isSilentFirst in [false, true] {
+            for pauses in [false, true] {
+                let note: Comment = "silent first: \(isSilentFirst), paused: \(pauses)"
+                let window = Window(showing: "ws-personal")
+                let add = try await window.quickAdd()
+                window.connection.set(silent: isSilentFirst)
+                if isSilentFirst {
+                    add.title = "Call Sam #Plans"
+                    await expectWaiting(window, add, note)
+                }
+                add.title = "Call Sam " + words
+                window.connection.set(silent: false)
+                await add.parseNow()
+                #expect(add.projectID == "hobby", note)
+                add.title = "Call Sam #Plans"
+                if pauses { await add.parseNow() }
+                #expect(await add.save(), note)
+                #expect(await window.tasks.map(\.title) == ["Call Sam #Plans"], note)
+                #expect(await window.tasks.map(\.projectID) == [nil], note)
+            }
+        }
+    }
+
+    @Test("Without recognition the words that waited beside a project are text")
+    func besideWithoutRecognition() async throws {
+        let window = Window(showing: "ws-personal")
+        let isOn = Mutex(true)
+        let add = try await window.quickAdd(
+            draft: try Self.draft(.earlierVersion), recognises: { isOn.withLock { $0 } })
+        try #require(await eventually { add.draft.workspace != nil })
+        add.title = "Call Sam #Plans #Hobby"
+        await add.parseNow()
+        #expect(add.projectID == "hobby")
+        isOn.withLock { $0 = false }
+        add.recognitionPreferenceChanged()
+        add.title = "Call Sam #Plans"
+        #expect(await add.save())
+        #expect(await window.tasks.map(\.projectID) == [nil])
     }
 
     @Test("A project of the draft's workspace that is typed while another one is shown takes the text there")
