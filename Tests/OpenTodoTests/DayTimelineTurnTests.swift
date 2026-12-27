@@ -38,6 +38,27 @@ struct DayTimelineTurnTests {
         ]
     }
 
+    /// The room for the page, and how tall the notice is in it.
+    struct Window: CustomTestStringConvertible {
+        let size: CGSize
+        let notice: CGFloat
+        let testDescription: String
+
+        /// The larger iPad is worked out from the smaller one: the sidebar and the bars are the same.
+        static let all = [
+            Window(size: Pad.upright, notice: Pad.notice.upright, testDescription: "iPad 11\" upright"),
+            Window(size: Pad.onItsSide, notice: Pad.notice.onItsSide, testDescription: "iPad 11\" on its side"),
+            Window(size: CGSize(width: 744, height: 1172.5), notice: 193, testDescription: "iPad 13\" upright"),
+            Window(size: CGSize(width: 1088, height: 828.5), notice: 193, testDescription: "iPad 13\" on its side"),
+            Window(size: CGSize(width: 390, height: 620), notice: 213, testDescription: "iPhone"),
+        ]
+    }
+
+    private nonisolated static let times = [
+        WallTime(hour: 10, minute: 30), WallTime(hour: 15, minute: 10), WallTime(hour: 18, minute: 5),
+        WallTime(hour: 22, minute: 5), WallTime(hour: 23, minute: 55),
+    ]
+
     private static func page(
         _ kind: TimelinePage.Kind = .standard, on day: Day = Day.all[0], at time: WallTime, showsNotice: Bool = true
     ) async throws -> TimelinePage {
@@ -66,6 +87,17 @@ struct DayTimelineTurnTests {
     ) {
         let showsHour = page.showsHour
         #expect(showsHour, "\(step): \(page.place)", sourceLocation: sourceLocation)
+    }
+
+    /// The page kept its place, or went back to its end if it would have been past it. A day that is shorter than the
+    /// window is at its top.
+    private static func expectPlace(
+        _ shown: CGFloat, on page: TimelinePage, _ step: String = "After Dismiss",
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let end = max(page.height - page.visible.height, 0)
+        let isInPlace = abs(page.visible.minY - min(shown, end)) < 1
+        #expect(isInPlace, "\(step), from \(shown): \(page.place)", sourceLocation: sourceLocation)
     }
 
     // MARK: - The hour
@@ -208,6 +240,92 @@ struct DayTimelineTurnTests {
         #expect(abs(page.visible.minY - min(shown, last)) < 1, "From \(shown): \(page.place)")
     }
 
+    // MARK: - The header gets smaller
+
+    /// Up to 221 points were empty below the last hour. The page isn't turned first.
+    @Test("After Dismiss nothing is empty below the day", arguments: times, Window.all)
+    func dismissed(time: WallTime, in window: Window) async throws {
+        let page = try await TimelinePage(
+            size: window.size, kind: .standard, noticeHeight: window.notice, showsNotice: true, at: time)
+        defer { page.close() }
+        try await page.settle()
+        let shown = page.visible
+        await page.dismissNotice()
+        try await page.settle()
+        #expect(page.visible.height > shown.height + 190, "The hours take the notice's room")
+        Self.expectPlace(shown.minY, on: page)
+    }
+
+    @Test("Nor after the iPad was turned", arguments: times, [false, true])
+    func turnedAndDismissed(time: WallTime, isUpright: Bool) async throws {
+        let page = try await Self.page(at: time)
+        defer { page.close() }
+        try await Self.turnOnItsSide(page)
+        if isUpright { try await Self.turnUpright(page) }
+        let shown = page.visible.minY
+        await page.dismissNotice()
+        try await page.settle()
+        Self.expectPlace(shown, on: page)
+    }
+
+    /// From where the day still fills the window, where it doesn't quite, and from its end. Never to the hour.
+    @Test(
+        "A page that was scrolled moves only as far as it has to after Dismiss",
+        arguments: [WallTime(hour: 10, minute: 30), WallTime(hour: 22, minute: 5)], [CGFloat(500), 1000, .infinity])
+    func scrolledAndDismissed(time: WallTime, from place: CGFloat) async throws {
+        let page = try await Self.page(at: time)
+        defer { page.close() }
+        try page.scroll(to: min(place, page.height - page.visible.height))
+        try await page.settle()
+        let shown = page.visible.minY
+        await page.dismissNotice()
+        try await page.settle()
+        Self.expectPlace(shown, on: page)
+    }
+
+    /// The latest start of a day there is, in a window as tall as on an external display.
+    @Test("A day that is shorter than the window is at its top after Dismiss")
+    func shortDay() async throws {
+        let page = try await TimelinePage(
+            size: CGSize(width: 900, height: 1500), kind: .standard, noticeHeight: 193, showsNotice: true,
+            dayStartMinutes: 6 * 60, at: WallTime(hour: 22, minute: 5))
+        defer { page.close() }
+        try await page.settle()
+        let opensAtEnd = page.showsEnd && page.visible.minY > 1
+        #expect(opensAtEnd, "\(page.place)")
+        await page.dismissNotice()
+        try await page.settle()
+        #expect(page.height < page.visible.height)
+        #expect(abs(page.visible.minY) < 1, "\(page.place)")
+    }
+
+    /// The notice then scrolls along above the hours. What the user left behind doesn't bring the hour back.
+    @Test("At the largest text size nothing is empty below the day either")
+    func largestTextAtTheEnd() async throws {
+        let page = try await Self.page(.largestText, at: WallTime(hour: 10, minute: 30))
+        defer { page.close() }
+        try page.scroll(to: page.height - page.visible.height)
+        try await page.settle()
+        await page.dismissNotice()
+        try await page.settle()
+        let end = page.height - page.visible.height
+        #expect(abs(page.visible.minY - end) < 1, "\(page.place)")
+    }
+
+    @Test("Completing the last task without a time leaves nothing empty below the day")
+    func trayGoes() async throws {
+        let page = try await Self.page(at: WallTime(hour: 22, minute: 5), showsNotice: false)
+        defer { page.close() }
+        let shown = page.visible
+        _ = try await page.repository.perform(
+            .complete(id: .generate(), taskID: "bill", completedAt: page.look.now))
+        try await page.wait("The header never got smaller") { page.visible.height > shown.height + 40 }
+        try await page.settle()
+        Self.expectPlace(shown.minY, on: page, "Completed")
+    }
+
+    // MARK: - The keyboard
+
     /// Only what it covers, at the lower edge. No keyboard is on screen.
     @Test("The keyboard doesn't move the page")
     func keyboard() async throws {
@@ -221,6 +339,27 @@ struct DayTimelineTurnTests {
         page.look.keyboard = 0
         try await page.settle()
         #expect(page.visible == shown)
+    }
+
+    @Test(
+        "Scrolled to the end above the keyboard, the page ends at the lower edge without it", arguments: [false, true])
+    func keyboardGoes(isDismissedFirst: Bool) async throws {
+        let page = try await Self.page(at: WallTime(hour: 22, minute: 5))
+        defer { page.close() }
+        page.look.keyboard = 320
+        try await page.settle()
+        try page.scroll(to: page.height - page.visible.height)
+        try await page.settle()
+        var shown = page.visible.minY
+        if isDismissedFirst {
+            await page.dismissNotice()
+            try await page.settle()
+            Self.expectPlace(shown, on: page)
+            shown = page.visible.minY
+        }
+        page.look.keyboard = 0
+        try await page.settle()
+        Self.expectPlace(shown, on: page, "Without the keyboard")
     }
 }
 

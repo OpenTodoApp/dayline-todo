@@ -136,10 +136,14 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
                     .typesettingLanguage(locale.language)
                 }
                 .padding(.bottom, DayTimelineOpening.bottomSpace)
+                #if os(iOS)
+                .id(Self.pageID)
+                #endif
             }
             #if os(iOS)
             .onScrollGeometryChange(for: DayTimelineReach.self, of: DayTimelineReach.init) { old, new in
                 opening.reaches = [old, new]
+                if new.leavesRoomEmpty(after: old) { proxy.scrollTo(Self.pageID, anchor: .bottom) }
             }
             .onGeometryChange(for: DayTimelineRoom.self, of: DayTimelineRoom.init) { old, new in
                 guard !opensAtNotice, let hour = opening.hourCutOff(from: old, to: new) else { return }
@@ -183,6 +187,10 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
     }
 
     private static var headerID: String { "timeline-header" }
+    #if os(iOS)
+    /// All that scrolls, with the room below the last hour.
+    private static var pageID: String { "timeline-page" }
+    #endif
 
     /// Whether a notice scrolls along that says once what a server did, until Dismiss: at the hour it
     /// would be far out of sight. Not the sync status, which comes and goes by itself and would keep the
@@ -291,12 +299,22 @@ struct DayTimelineRoom: Equatable {
 struct DayTimelineReach: Equatable {
     let visible: CGFloat
     let isEnd: Bool
+    /// Scrolled further than that. Not a page that is shorter than the room for it, at its top.
+    let isPastEnd: Bool
 
     init(_ page: ScrollGeometry) {
         // Without the insets.
         visible = page.containerSize.height
-        isEnd = page.contentOffset.y + page.contentInsets.top + visible > page.contentSize.height - 1
+        let top = page.contentOffset.y + page.contentInsets.top
+        isEnd = top + visible > page.contentSize.height - 1
+        isPastEnd = top > 1 && top + visible > page.contentSize.height + 1
     }
+
+    /// Whether there is now more room than the rest of the page fills. The page keeps what is at its top when the
+    /// header above the hours gets smaller, as after Dismiss, even if the day then ends far above the lower edge.
+    ///
+    /// Only the room counts: a page that is pulled past its end with a finger goes back by itself.
+    func leavesRoomEmpty(after old: DayTimelineReach) -> Bool { isPastEnd && visible > old.visible }
 }
 #endif
 

@@ -31,7 +31,8 @@ The choice stays on the device. While Today is empty, loading or unavailable, bo
   In the evening the day ends before that hour is at the top, and the page opens at its end. When an
   iPhone or iPad is turned, its window resized, or the header above the hours grows, a page that is
   still at its end goes to the hour again. The user's own place in the day, the passing time, a sync
-  and the keyboard don't move it.
+  and the keyboard don't move it. When the header gets smaller, as after Dismiss, the page keeps its place
+  too, but goes back to its end if the window would be empty below the day.
 
 ## Changing a task
 
