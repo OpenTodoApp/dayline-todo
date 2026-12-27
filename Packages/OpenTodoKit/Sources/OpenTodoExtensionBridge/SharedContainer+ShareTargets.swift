@@ -141,11 +141,16 @@ extension SharedContainer {
         case unusable
     }
 
-    /// The published destinations, without those of accounts that signed out on this device.
+    /// The published destinations, without those of accounts that signed out on this device or are
+    /// withheld until their next sign-in.
     func shareChoices() -> ShareChoicesRead {
         let read = storedShareChoices()
         guard case let .found(stored) = read else { return read }
-        return .found(stored.removing(signedOut: true, isRetired))
+        return .found(offerable(stored))
+    }
+
+    private func offerable(_ choices: ShareChoices) -> ShareChoices {
+        choices.removing(signedOut: true, isRetired).removing(signedOut: false, isWithheldUntilSignIn)
     }
 
     /// The file as written, whichever accounts it names.
@@ -175,7 +180,7 @@ extension SharedContainer {
             return try withQueueLock { try removeShareChoices() }
         }
         return try withQueueLock {
-            let offered = choices.removing(signedOut: true, isRetired)
+            let offered = offerable(choices)
             guard offered.isWellFormed else { throw SharedContainerError.shareTargetUnavailable }
             if storedShareChoices() == .found(offered) { return false }
             try write(ExtensionCoder.encode(offered), to: shareChoicesFile)

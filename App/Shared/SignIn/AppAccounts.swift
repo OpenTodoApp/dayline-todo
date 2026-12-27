@@ -212,6 +212,8 @@ final class AppAccounts {
             AppExtensionLink.shared.enrolledAccounts = { [weak session] in
                 Set(session?.enrolledAccounts.map { $0.id.rawValue } ?? [])
             }
+            AppExtensionLink.shared.applyWithheldAccounts(
+                session.accountsWithheldFromExtensions, listLeft: session.takeWidgetReload())
             AppExtensionLink.shared.connect(session: session, views: serverViews)
         }
         AppIntegrationPrivacy.apply(for: session)
@@ -222,7 +224,13 @@ final class AppAccounts {
         // Reminder notifications and the background refresh (issue #156). The signposts in
         // here say where the launch's time goes (issue #414, `LaunchSignpost`).
         AppReminders.shared.responses.connectedSession = session
-        session?.onConnectedAccountsChange = { AppReminders.shared.connectedAccountsChanged() }
+        session?.onConnectedAccountsChange = { [weak session, mode] in
+            if let session, mode.sharesDataWithExtensions {
+                AppExtensionLink.shared.applyWithheldAccounts(
+                    session.accountsWithheldFromExtensions, listLeft: session.takeWidgetReload())
+            }
+            AppReminders.shared.connectedAccountsChanged()
+        }
         LaunchSignpost.interval("LaunchReminders") { AppReminders.shared.connect(session: session) }
         session?.onAccountConfirmedUnencrypted = { [weak self] in self?.followFavorites() }
         session?.onRepositoryChange = { [weak self] repository in

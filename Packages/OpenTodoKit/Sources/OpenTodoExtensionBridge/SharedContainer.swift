@@ -39,6 +39,9 @@ import Glibc
 ///   An account ID is generated at sign-in and never reused, so it is the account's one
 ///   generation: once retired, nothing is queued and no Today state is written for it again,
 ///   and what is still stored for it is not shown.
+/// - `withheld-accounts.json`: the accounts whose server said that they are encrypted now
+///   (`SharedContainer+WithheldAccounts.swift`). They show no list until a new sign-in says that
+///   they are not, whatever `today.json` holds meanwhile.
 /// - `queue.lock`: the queue's lock between the app and its extensions (``withQueueLock(waiting:_:)``).
 ///
 /// None of it is part of the device's backups (``keepOutOfBackups(_:)``), and all of it is
@@ -177,12 +180,14 @@ public struct SharedContainer: Hashable, Sendable {
             let stored = try? ExtensionCoder.decode(SharedTodayState.self, from: data)
         else { return .missing }
         if let owner = stored.ownerID, isRetired(owner) { return .state(.signedOut) }
+        // Its list could not be replaced when the encryption was reported.
+        if let account = stored.account, isWithheldUntilSignIn(account.id) { return .state(.withheld) }
         return .state(stored)
     }
 
     /// The state file as written, whichever account it names (``storeState(_:)`` compares with
     /// it, so a state that only reads as signed out is still replaced).
-    private func storedState() -> SharedTodayState? {
+    func storedState() -> SharedTodayState? {
         guard let data = try? Data(contentsOf: stateFile), Self.version(of: data) == ExtensionSchema.version else {
             return nil
         }
@@ -194,14 +199,17 @@ public struct SharedContainer: Hashable, Sendable {
     /// ``SharedContainerError/accountSignedOut``: a publisher that is still stopping never
     /// names the account to the extensions again. So is, with
     /// ``SharedContainerError/contentWithheld``, the list of an account that the stored state
-    /// withholds by name (``withhold(_:)``): an account that was seen encrypted stays encrypted.
+    /// withholds by name (``withhold(_:untilSignIn:)``): an account that was seen encrypted stays
+    /// encrypted. An account withheld until its next sign-in is refused whatever is stored.
     /// - Returns: `true` when the file changed (the widgets should reload).
     /// - Throws: when nothing was written: the file still holds what it held.
     @discardableResult
     public func writeState(_ state: SharedTodayState) throws -> Bool {
         try withQueueLock {
             if let owner = state.ownerID, isRetired(owner) { throw SharedContainerError.accountSignedOut }
-            if let account = state.account, storedState()?.withheldAccount?.id == account.id {
+            if let account = state.account,
+                storedState()?.withheldAccount?.id == account.id || isWithheldUntilSignIn(account.id)
+            {
                 throw SharedContainerError.contentWithheld
             }
             return try storeState(state)
@@ -214,17 +222,34 @@ public struct SharedContainer: Hashable, Sendable {
     /// a publisher of its list that has not stopped yet is refused (``writeState(_:)``).
     ///
     /// Another account's state and destinations stay, and so does everything that waits.
+    /// - Parameter untilSignIn: keeps the account's list out also once the state names another
+    ///   account or nobody, and when there was none yet, until ``readmit(_:)``: its server said that
+    ///   it is encrypted, while the app still has it open as an ordinary account.
     /// - Returns: `true` when the state changed (the widgets should reload).
     @discardableResult
-    public func withhold(_ account: String) throws -> Bool {
+    public func withhold(_ account: String, untilSignIn: Bool = false) throws -> Bool {
         // Nothing to lock or to create a folder for.
-        guard FileManager.default.fileExists(atPath: url.path) else { return false }
+        guard untilSignIn || FileManager.default.fileExists(atPath: url.path) else { return false }
         return try withQueueLock {
-            let isShown = storedState()?.account?.id == account
-            let changed = isShown ? try storeState(.withholding(SharedWithheldAccount(id: account))) : false
-            try removeShareChoices(of: account, signedOut: false)
+            // First: whatever fails after it, nothing of the account is shown or written.
+            let recorded = Result {
+                guard untilSignIn else { return }
+                try recordWithheld(account)
+            }
+            let changed = try removeContent(of: account)
+            try recorded.get()
             return changed
         }
+    }
+
+    /// The Today list and the destinations of `account`, whose state withholds it by name then. For a
+    /// caller that holds the queue's lock.
+    /// - Returns: `true` when the state changed.
+    func removeContent(of account: String) throws -> Bool {
+        let isShown = storedState()?.account?.id == account
+        let changed = isShown ? try storeState(.withholding(SharedWithheldAccount(id: account))) : false
+        try removeShareChoices(of: account, signedOut: false)
+        return changed
     }
 
     /// Takes the account's list out of the folder (``SharedTodayState/withheld``, issue #81),
@@ -245,12 +270,13 @@ public struct SharedContainer: Hashable, Sendable {
         }
     }
 
-    /// ``writeState(_:)`` for a caller that holds the queue's lock.
+    /// ``writeState(_:)`` for a caller that holds the queue's lock and has checked whose it is.
     ///
     /// The address for sealed shares (``shareInbox()``) goes first when `state` shows an account's
     /// tasks, nobody or another withheld account: it must not come back into use when a later
     /// state is withheld without a name. If it can't be removed, the old state stays.
-    private func storeState(_ state: SharedTodayState) throws -> Bool {
+    @discardableResult
+    func storeState(_ state: SharedTodayState) throws -> Bool {
         if !state.isWithheld {
             try removeShareInbox(exceptFor: nil)
         } else if let account = state.withheldAccount {
@@ -284,7 +310,9 @@ public struct SharedContainer: Hashable, Sendable {
             guard !isRetired(command.accountID) else { throw SharedContainerError.accountSignedOut }
             if refusesWithheld {
                 let state = storedState()
-                if state?.isWithheld == true { throw SharedContainerError.contentWithheld }
+                if state?.isWithheld == true || isWithheldUntilSignIn(command.accountID) {
+                    throw SharedContainerError.contentWithheld
+                }
                 guard state?.account?.id == command.accountID else { throw SharedContainerError.accountSignedOut }
             }
             try write(data, to: file(of: command))
@@ -737,6 +765,7 @@ public struct SharedContainer: Hashable, Sendable {
             // state reads as signed out (``readState()``, audit 6).
             _ = try? storeState(.signedOut)
             try? removeShareChoices(of: account, signedOut: true)
+            try? removeWithheld(account)
             removeCommands(of: account)
             try? FileManager.default.removeItem(at: openRequestFile)
             return true
@@ -809,6 +838,8 @@ public struct SharedContainer: Hashable, Sendable {
             // The names of whoever signed out. Without an account nobody is enrolled.
             if let account {
                 try? removeShareChoices(of: account, signedOut: true)
+                // The retirement says more, and lasts.
+                try? removeWithheld(account)
             } else {
                 _ = try? removeShareChoices()
             }

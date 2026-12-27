@@ -102,6 +102,10 @@ final class AppExtensionLink {
     /// the account session connects a policy, none is shown for a withheld account:
     /// ``NotificationPrivacy/unencrypted`` never says ``NotificationPrivacy/Access/contentFree``.
     private(set) var countPrivacy = NotificationPrivacy.unencrypted
+    /// The accounts whose lists stay in the app although ``privacy`` still is the one of an ordinary
+    /// account (``AccountSession/accountsWithheldFromExtensions``): encrypted elsewhere, and not
+    /// signed in to again yet.
+    private var withheldAccounts: Set<String> = []
     /// What opens the sealed shares of the open encrypted account while it is verified and
     /// unlocked (issue #81); `nil` in every other state.
     private var sealedShares: SealedShareReader?
@@ -126,6 +130,29 @@ final class AppExtensionLink {
             previous.showsLists(for: account) != privacy.showsLists(for: account)
                 || previous.allowsWrites(for: account) != privacy.allowsWrites(for: account)
         else { return }
+        follow(followed.repository, account: account, ledger: followed.ledger)
+    }
+
+    /// The accounts that are encrypted, or were reported as such (issue #128). When it changes for
+    /// the open one, its publishers stop, or start again after a sign-in, and the widgets read the
+    /// folder again. Taking in what the extensions saved goes on: ``privacy`` decides that. Call it
+    /// before ``follow(_:account:ledger:)`` and whenever the accounts change.
+    /// - Parameter listLeft: a list left the folder (``AccountSession/takeWidgetReload()``). Following
+    ///   the open account again reloads the widgets. Without that, as while its database is still
+    ///   being opened or can't be used, they are asked here.
+    func applyWithheldAccounts(_ accounts: Set<String>, listLeft: Bool) {
+        let previous = withheldAccounts
+        withheldAccounts = accounts
+        guard let followed, let account = followed.account, followed.repository != nil,
+            privacy.showsLists(for: account), previous.contains(account) != accounts.contains(account)
+        else {
+            // Not within the app's `init()`, which this can be called from.
+            if listLeft { Task { @MainActor in AppExtensionLink.reloadWidgets() } }
+            // The folder may have refused the open account's list until now, although nothing here
+            // withheld it (``SharedContainer/withholdRecorded(_:)``). Nothing when no write failed.
+            if let publisher { Task { await publisher.retryPending() } }
+            return
+        }
         follow(followed.repository, account: account, ledger: followed.ledger)
     }
 
@@ -244,7 +271,7 @@ final class AppExtensionLink {
             return
         }
         openIntake(repository, account: account, ledger: ledger)
-        let showsLists = privacy.showsLists(for: account)
+        let showsLists = privacy.showsLists(for: account) && !withheldAccounts.contains(account)
         // Before the withheld state: from here on nothing is queued for it as plain text.
         if !showsLists { try? container.withdrawShareChoices(of: account) }
         let countAccess = countPrivacy.access(forAccountID: account)

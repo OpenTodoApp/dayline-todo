@@ -91,16 +91,28 @@ public struct StoredAccount: Hashable, Sendable, Codable, Identifiable {
     /// Why ``status`` is what it is, when this build or a later one changed it; `nil` in a
     /// file an earlier build wrote.
     public var statusChange: AccountStatusChange?
+    /// `true` when the server explicitly said that the account, opened as an ordinary one, is
+    /// encrypted now: turned on elsewhere (issues #81 and #128). Its names and titles stay in the app
+    /// (``isWithheldFromExtensions``) and it needs a new sign-in, which clears this once it was told
+    /// how the account is. ``SignedInAccount/encryptionEnabled`` can't say it: that one decides how
+    /// the database is opened, and a report must not change that. Otherwise `nil`, as in a file that
+    /// an earlier build wrote.
+    public var encryptionReported: Bool?
+
+    /// Whether widgets and the share sheet may show nothing of the account, not even a name: it is
+    /// known to be encrypted, or its server has said so and no new sign-in confirmed it yet.
+    public var isWithheldFromExtensions: Bool { account.encryptionEnabled == true || encryptionReported == true }
 
     public init(
         id: AccountID, account: SignedInAccount, status: AccountStatus = .active, signedInAt: Date,
-        statusChange: AccountStatusChange? = nil
+        statusChange: AccountStatusChange? = nil, encryptionReported: Bool? = nil
     ) {
         self.id = id
         self.account = account
         self.status = status
         self.signedInAt = signedInAt
         self.statusChange = statusChange
+        self.encryptionReported = encryptionReported
     }
 }
 

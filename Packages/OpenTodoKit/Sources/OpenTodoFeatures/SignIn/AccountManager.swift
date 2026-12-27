@@ -169,6 +169,9 @@ public final class AccountManager: Sendable {
         var unsettledSignOuts: Set<AccountID> = []
         /// The last error of the Keychain, for diagnostics.
         var lastCredentialError: CredentialStoreError?
+        /// When this launch last heard that an account is encrypted now: a sign-in that asked its
+        /// server before that says nothing against it.
+        var encryptionReportedAt: [AccountID: ContinuousClock.Instant] = [:]
     }
 
     /// `false` when the account list could not be read at launch: no account is shown,
@@ -557,6 +560,12 @@ public final class AccountManager: Sendable {
     /// ``SignedInAccount/encryptionEnabled`` existed (issue #54): `nil` becomes `false`, and
     /// nothing else ever changes, so `true` stays `true`.
     ///
+    /// It also ends ``StoredAccount/encryptionReported`` once a new sign-in made the account
+    /// active again without saying whether it is still encrypted. Otherwise a reported account is
+    /// active only while the Keychain can't say what the report means for it
+    /// (``recordReportedEncryption(of:keepingStatus:)``). `profile` is newer than the report either
+    /// way: the client's check starts anew with both.
+    ///
     /// `profile` is what the account's own ordinary client was told before a request
     /// (``OrdinaryAccountCheck``). It has to name the stored account's server and its
     /// confirmed user ID, and the account must not wait for a sign-in. A list that cannot
@@ -567,11 +576,55 @@ public final class AccountManager: Sendable {
         profileChange.lock()
         defer { profileChange.unlock() }
         guard let stored = state.withLock({ $0.list[account] }), stored.status == .active,
-            stored.account.encryptionEnabled == nil, stored.account.server.url == profile.server.baseURL,
+            stored.account.encryptionEnabled == nil
+                || (stored.account.encryptionEnabled == false && stored.encryptionReported == true),
+            stored.account.server.url == profile.server.baseURL,
             Self.confirmedUserID(stored.account) == profile.userID,
-            commit({ $0[account]?.account.encryptionEnabled = false })
+            commit({ list in
+                list[account]?.account.encryptionEnabled = false
+                list[account]?.encryptionReported = nil
+            })
         else { return nil }
         return state.withLock { $0.list[account] }
+    }
+
+    /// Records that `account`, open as an ordinary one, is encrypted now: its server explicitly
+    /// said so to a request with the account's credentials (``StoredAccount/encryptionReported``).
+    /// It needs a new sign-in from here on, and only that one can lift the report. Nothing about
+    /// the database, the outbox or the keys changes.
+    ///
+    /// A list that cannot be written keeps the report for this launch and takes it along with its
+    /// next write.
+    /// - Parameter keepingStatus: records the report alone, so only the account's lists and names go.
+    ///   For an entry that may have lost that the account is encrypted, while the Keychain can't say
+    ///   (``hasLostEncryption(_:)``): what it needs is decided once it can.
+    /// - Returns: whether the account is stored and was not known to be encrypted.
+    @discardableResult
+    package func recordReportedEncryption(of account: AccountID, keepingStatus: Bool = false) -> Bool {
+        profileChange.withLock { markReportedEncryption(of: account, keepingStatus: keepingStatus) }
+    }
+
+    /// ``recordReportedEncryption(of:keepingStatus:)`` for a caller that holds `profileChange`.
+    @discardableResult
+    private func markReportedEncryption(of account: AccountID, keepingStatus: Bool = false) -> Bool {
+        let now = environment.now()
+        let (applies, changed) = state.withLock { state -> (Bool, Bool) in
+            guard var stored = state.list[account], stored.account.encryptionEnabled != true else {
+                return (false, false)
+            }
+            state.encryptionReportedAt[account] = ContinuousClock.now
+            let needsStatus = !keepingStatus && stored.status != .tokenRejected
+            guard stored.encryptionReported != true || needsStatus else { return (true, false) }
+            stored.encryptionReported = true
+            if needsStatus {
+                stored.status = .tokenRejected
+                stored.statusChange = AccountStatusChange(.sync, errorCode: Self.errorCode(.expired), at: now)
+            }
+            state.list[account] = stored
+            return (true, true)
+        }
+        if changed { persist() }
+        return applies
     }
 
     /// Whether the entry of `account` lost that the account is encrypted (issue #81): it does
@@ -713,6 +766,14 @@ public final class AccountManager: Sendable {
         // seen encrypted, its database is never taken for an ordinary one (issue #81).
         var known = existing?.account.encryptionEnabled ?? reclaimed?.encryptionEnabled
         if let existing {
+            // "Not encrypted" from before the latest report is no answer to it: the flow can stay open
+            // for long before the user finishes it.
+            if account.encryptionEnabled == false,
+                let reportedAt = state.withLock({ $0.encryptionReportedAt[existing.id] }),
+                result.askedAt.map({ $0 > reportedAt }) != true
+            {
+                account.encryptionEnabled = nil
+            }
             switch hasLostEncryption(existing) {
             case true?: known = true
             case false?: break
@@ -720,10 +781,13 @@ public final class AccountManager: Sendable {
             case nil: if account.encryptionEnabled == false { account.encryptionEnabled = nil }
             }
         }
+        // Only an answer settles a report. Without one, or while it can't be recorded, the account's
+        // names stay out of the widgets.
+        let reported = account.encryptionEnabled == nil ? existing?.encryptionReported : nil
         account.encryptionEnabled = Self.encryptionEnabled(signedIn: account.encryptionEnabled, known: known)
         let stored = StoredAccount(
             id: id, account: account, status: .active, signedInAt: existing?.signedInAt ?? now,
-            statusChange: AccountStatusChange(.signedIn, at: now))
+            statusChange: AccountStatusChange(.signedIn, at: now), encryptionReported: reported)
         let token = StoredCredential(value: result.credentials.apiToken.revealedValue, acceptedAt: now)
         let access = result.credentials.access.flatMap { Self.storedAccess($0, acceptedAt: now) }
         return (stored, token, access)
@@ -1076,7 +1140,9 @@ public final class AccountManager: Sendable {
     /// A status that was stored wrongly (a Keychain that could not be read was taken for a
     /// missing token by an earlier build) so heals at the next launch instead of lasting
     /// until the user pastes the token again. A token that was turned down for its scope
-    /// is not asked about: `me` answers such a token too.
+    /// is not asked about: `me` answers such a token too. Nor is an account that was reported as
+    /// encrypted (``StoredAccount/encryptionReported``), whatever the server would say now, unless
+    /// its entry may have lost that it is (``hasLostEncryption(_:)``).
     ///
     /// The request goes over the manager's transport, which follows no redirect, to the
     /// account's own server only.
@@ -1085,6 +1151,8 @@ public final class AccountManager: Sendable {
             let server = ServerConfiguration(baseURL: stored.account.server.url)
         else { return .undecided }
         if stored.statusChange?.errorCode == Self.errorCode(.insufficientScope) { return .rejected }
+        // An entry that may have lost the encryption still has to be told apart (below).
+        if stored.encryptionReported == true, hasLostEncryption(stored) == false { return .rejected }
         let auth = authProvider(for: account)
         guard auth.reloadIfNeeded() else {
             if let error = auth.readError { state.withLock { $0.lastCredentialError = error } }
@@ -1104,15 +1172,24 @@ public final class AccountManager: Sendable {
         do {
             let me = try await check.me()
             if let expected = stored.account.userID, let actual = me.user?.id, expected != actual { return .rejected }
+            let lost = hasLostEncryption(stored)
+            // Token validity alone cannot resume an ordinary repository after a
+            // server-side encryption change. Sign-in must reopen it sealed. While the Keychain
+            // can't say whether the entry lost the setting, only the account's lists go.
+            if lost != true, me.encryptionEnabled == true, stored.account.encryptionEnabled != true {
+                let applies = profileChange.withLock {
+                    // Not to an account that was signed in to again meanwhile.
+                    isInUse(token.value, by: auth, of: account)
+                        && markReportedEncryption(of: account, keepingStatus: lost == nil)
+                }
+                if lost == false { return applies ? .rejected : .undecided }
+            }
             guard TokenScope(serverValue: me.auth?.scope ?? "").canSync else { return .rejected }
             // An entry that lost the setting needs a new sign-in, whatever the server says now.
             // The key can be read only while the device is unlocked, the token before that too:
             // until the Keychain can say, the account is not made active.
-            guard let isLost = hasLostEncryption(stored) else { return .undecided }
+            guard let isLost = lost else { return .undecided }
             isEncryptionLost = isLost
-            // Token validity alone cannot resume an ordinary repository after a
-            // server-side encryption change. Sign-in must reopen it sealed.
-            if !isLost, me.encryptionEnabled == true, stored.account.encryptionEnabled != true { return .rejected }
         } catch {
             let appError = LiveSignInService.appError(error)
             return AccountStatus(signInError: appError) == .tokenRejected ? .rejected : .undecided
@@ -1120,10 +1197,12 @@ public final class AccountManager: Sendable {
         // Only when nothing else changed the account meanwhile: another token that was stored
         // and rejected while this one was checked stays rejected.
         return profileChange.withLock {
-            guard state.withLock({ $0.list[account]?.status }) == .tokenRejected,
+            guard let current = state.withLock({ $0.list[account] }), current.status == .tokenRejected,
                 isInUse(token.value, by: auth, of: account)
             else { return .undecided }
             if isEncryptionLost { return .encryptionUnconfirmed }
+            // Reported meanwhile, or while the Keychain could not say: only a new sign-in settles it.
+            if current.encryptionReported == true { return .rejected }
             setStatus(.active, of: account, because: .recheck)
             return .accepted
         }
@@ -1135,7 +1214,9 @@ public final class AccountManager: Sendable {
     /// Runs the login web view, then `GET /api/v1/me` with the account's token and the new
     /// Access credential. On success the credential is stored and the account is active.
     /// If OpenTodo no longer accepts the token, the account becomes `tokenRejected` and the
-    /// error is thrown. Throws nothing and changes nothing when the user cancels.
+    /// error is thrown. So it does, as `expired`, when the server says that the account is
+    /// encrypted now (``recordReportedEncryption(of:keepingStatus:)``): only the complete sign-in opens it
+    /// sealed. Throws nothing and changes nothing when the user cancels.
     ///
     /// **The token is the one the account's clients use** (``AccountAuth``), read from the
     /// Keychain only when none is loaded: an account whose sign-in the Keychain could not
@@ -1208,8 +1289,9 @@ public final class AccountManager: Sendable {
                     OpenTodoTokenAuth(token: OpenTodoAPI.Secret(token.value), previouslyAccepted: token.wasAccepted),
                     CloudflareAccessAuth(.accessToken(OpenTodoAPI.Secret(value.revealedValue)))),
                 retryPolicy: .never, environment: environment)
+            let me: MeResponse
             do {
-                _ = try await check.me()
+                me = try await check.me()
             } catch {
                 let appError = LiveSignInService.appError(error)
                 // Checked and marked in one step, so a renewal can't come in between.
@@ -1226,6 +1308,20 @@ public final class AccountManager: Sendable {
                     continue
                 }
                 throw appError
+            }
+            let (known, answered) = (Self.confirmedUserID(stored.account), me.user?.id ?? "")
+            let isAnotherUser = known != nil && !answered.isEmpty && known != answered
+            if me.encryptionEnabled == true, !isAnotherUser, stored.account.encryptionEnabled != true {
+                let lost = hasLostEncryption(stored)
+                let applies = profileChange.withLock {
+                    lost != true && isInUse(token.value, by: auth, of: account)
+                        && markReportedEncryption(of: account, keepingStatus: lost == nil)
+                }
+                // While the Keychain can't say, only the account's lists go and the login counts.
+                if lost == false {
+                    guard applies else { return false }
+                    throw .expired
+                }
             }
             let now = environment.now()
             guard let access = Self.storedAccess(.loginToken(value), acceptedAt: now) else { throw .contract() }

@@ -48,28 +48,58 @@ extension AccountSession {
         return ClosedShareAccount(account: stored, folder: folder, user: user)
     }
 
-    /// Takes the Today list of every account that is known to be encrypted out of the shared
-    /// folder, and its destinations out of the share sheet, with their names. Without a choice of
-    /// destinations the share sheet saves to the account of that list. It needs no repository and
-    /// no settled session, because that account's database may hang while it opens, or never open.
+    /// The accounts whose lists the widgets must not get, by the IDs the shared folder uses:
+    /// known to be encrypted, or reported as such since their last sign-in
+    /// (``StoredAccount/isWithheldFromExtensions``). A reported one stays open as an ordinary
+    /// account, so ``contentExposure`` does not say it: its drafts, its outbox and the saves that
+    /// wait for it go on as they are until that sign-in.
+    public var accountsWithheldFromExtensions: Set<String> {
+        Set(enrolledAccounts.filter(\.isWithheldFromExtensions).map(\.id.rawValue))
+    }
+
+    /// Takes the Today list of every account that is known to be encrypted, or was reported as
+    /// such (``StoredAccount/encryptionReported``), out of the shared folder, and its destinations
+    /// out of the share sheet, with their names. Without a choice of destinations the share sheet
+    /// saves to the account of that list. It needs no repository and no settled session, because
+    /// that account's database may hang while it opens, or never open.
     /// A share sheet that is open already finds its destination gone at Save. The other accounts'
     /// list and destinations stay, and so does everything that waits in the queue.
-    /// - Returns: `true` when a list went: the widgets should read the folder again.
-    @discardableResult
-    func withholdEncryptedAccounts(in container: SharedContainer) -> Bool {
-        var changed = false
-        for stored in enrolledAccounts where stored.account.encryptionEnabled == true {
-            if (try? container.withhold(stored.id.rawValue)) == true { changed = true }
+    ///
+    /// A reported account stays out until its server explicitly said to a later sign-in, or after it,
+    /// that it is not encrypted (``confirmedUnencrypted``, ``SharedContainer/readmit(_:)``). Both are
+    /// tried again with every call. ``takeWidgetReload()`` then says whether a list went.
+    ///
+    /// The folder can still have an account on record whose report the account list has lost: 1.0 drops
+    /// it and writes the account's titles again (issue #61). They go here too, before any server
+    /// answers (``SharedContainer/withholdRecorded(_:)``).
+    func withholdEncryptedAccounts(in container: SharedContainer) {
+        for stored in enrolledAccounts {
+            let id = stored.id.rawValue
+            if stored.isWithheldFromExtensions {
+                let isReported = stored.encryptionReported == true
+                if (try? container.withhold(id, untilSignIn: isReported)) == true { needsWidgetReload = true }
+            } else if stored.account.encryptionEnabled == false, confirmedUnencrypted.contains(stored.id) {
+                _ = try? container.readmit(id)
+            } else if (try? container.withholdRecorded(id)) == true {
+                needsWidgetReload = true
+            }
         }
-        return changed
+    }
+
+    /// Whether a list left the shared folder (``withholdEncryptedAccounts(in:)``) and nobody asked
+    /// the widgets to read it again yet: `true` once for each time. Whoever takes it asks them.
+    public func takeWidgetReload() -> Bool {
+        defer { needsWidgetReload = false }
+        return needsWidgetReload
     }
 
     /// The Inboxes of every unencrypted account, and the user's default among them.
     ///
-    /// An encrypted account is left out and never named; while it is open, the share sheet offers
-    /// it without a name (``ShareOption/sealed(_:)``). Any other account that cannot be offered now
-    /// makes the list incomplete: then no destination is taken for the only one. A default that is
-    /// lost or can't be read does the same.
+    /// An encrypted account, or one that was reported as such, is left out and never named. While
+    /// an encrypted one is open, the share sheet offers it without a name
+    /// (``ShareOption/sealed(_:)``). Any other account that cannot be offered now makes the list
+    /// incomplete: then no destination is taken for the only one. A default that is lost or can't
+    /// be read does the same.
     ///
     /// A single account that is open is only offered with a default, or a lost one: its share must
     /// not go to another workspace, or to this account instead of the one that is gone. While no
@@ -84,7 +114,7 @@ extension AccountSession {
         let (open, repository) = (account?.id, repository)
         var choices: [ShareChoice] = []
         var isPartial = preference.isMissing
-        for stored in enrolled where stored.account.encryptionEnabled != true {
+        for stored in enrolled where !stored.isWithheldFromExtensions {
             var server: CombinedServer?
             if stored.id == open {
                 if contentExposure == .allowed, let repository {

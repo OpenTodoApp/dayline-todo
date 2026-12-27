@@ -266,6 +266,10 @@ public struct SignInCredentials: Hashable, Sendable, CustomStringConvertible {
 public struct SignInResult: Hashable, Sendable {
     public var account: SignedInAccount
     public var credentials: SignInCredentials
+    /// When the flow asked the server about ``account``; `nil` when that isn't known. The user may
+    /// finish it much later, and the account can be reported as encrypted meanwhile
+    /// (``AccountManager/recordReportedEncryption(of:keepingStatus:)``).
+    var askedAt: ContinuousClock.Instant?
 
     public init(account: SignedInAccount, credentials: SignInCredentials) {
         self.account = account

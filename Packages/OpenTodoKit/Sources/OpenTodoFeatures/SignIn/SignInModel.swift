@@ -117,6 +117,9 @@ public final class SignInModel {
     /// Called by ``finish()`` with the result. The gate stores the account; WP-21 puts
     /// the credentials in the Keychain.
     public var onFinish: (@MainActor (SignInResult) -> Void)?
+    /// Called as soon as the server said that the account is encrypted, also when the user then
+    /// leaves the flow without finishing it: a stored account's lists must leave the widgets.
+    var onEncryptionReport: (@MainActor (SignInResult) -> Void)?
 
     private let service: any SignInService
     private var accessCredential: AccessCredential?
@@ -410,6 +413,7 @@ public final class SignInModel {
         let token = Secret(typed)
         begin(.checkingToken, attempt: .apiToken)
         defer { activity = nil }
+        let askedAt = ContinuousClock.now
         let info: TokenInfo
         do {
             info = try await service.validateToken(token, at: server, access: accessCredential)
@@ -425,7 +429,7 @@ public final class SignInModel {
         }
         apiToken = ""
         showsEncryptionNotice = info.encryptionEnabled == true
-        result = SignInResult(
+        var result = SignInResult(
             account: SignedInAccount(
                 server: server,
                 connectionMode: connectionMode,
@@ -438,6 +442,9 @@ public final class SignInModel {
             ),
             credentials: SignInCredentials(apiToken: token, access: accessCredential)
         )
+        result.askedAt = askedAt
+        self.result = result
+        if showsEncryptionNotice { onEncryptionReport?(result) }
         move(to: .done)
     }
 

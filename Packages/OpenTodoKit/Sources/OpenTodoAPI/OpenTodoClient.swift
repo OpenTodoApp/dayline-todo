@@ -422,7 +422,10 @@ public final class OpenTodoClient: Sendable {
         // blocks this attempt, but allows the next complete answer to settle the check.
         let id = profile.user?.id ?? ""
         let changedUser = !id.isEmpty && account.userID != nil && account.userID != id
-        try account.check.authorize(signIn, matches: profile.encryptionEnabled != true && !changedUser)
+        let isEncrypted = profile.encryptionEnabled == true
+        // Another user's encryption says nothing about this account.
+        try account.check.authorize(
+            signIn, matches: !isEncrypted && !changedUser, reportsEncryption: isEncrypted && !changedUser)
         guard !id.isEmpty, profile.encryptionEnabled == false else { throw AppError.contract() }
         try Task.checkCancellation()
         confirmed = OrdinaryProfile(server: server, userID: id)

@@ -377,7 +377,10 @@ struct LostEncryptionSettingTests {
         defer { cleanUp() }
         let seeded = try await seed()
         try writeListLikeVersion1(status: .tokenRejected)
-        let entry = try stored(seeded.id)
+        // The server says that it is encrypted: its lists stay out of the widgets from here on. Nothing
+        // else about the entry changes.
+        var entry = try #require(try stored(seeded.id))
+        entry.encryptionReported = true
         let device = LockedDeviceStore(fixture.credentials)
         let manager = manager(credentials: device)
         let asked = fixture.transport.requests(to: Self.me).count

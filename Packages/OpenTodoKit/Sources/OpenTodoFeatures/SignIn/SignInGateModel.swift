@@ -162,6 +162,9 @@ public final class SignInGateModel {
 
     /// Called after a finished sign-in (first sign-in, or a new token for the account).
     public var onSignedIn: (@MainActor (SignInResult) -> Void)?
+    /// Called when the server told the sign-in flow that its account is encrypted
+    /// (``SignInModel/onEncryptionReport``), before the flow is finished.
+    var onEncryptionReport: (@MainActor (SignInResult) -> Void)?
     /// Called after a confirmed sign-out. The app wipes the Keychain items, the Access
     /// web view's data store and the local data here.
     public var onSignedOut: (@MainActor (SignedInAccount) -> Void)?
@@ -754,6 +757,7 @@ public final class SignInGateModel {
             guard let self, let model, self.signIn === model else { return }
             self.complete(result)
         }
+        model.onEncryptionReport = { [weak self] in self?.onEncryptionReport?($0) }
         signIn = model
     }
 

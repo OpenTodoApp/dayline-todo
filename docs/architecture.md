@@ -676,11 +676,22 @@ The cost: on iPhone a completion made in the widget reaches the server only when
 
 **Without new data.** The widget's timeline has one entry per day the state covers and one for the first day after (`WidgetTodayContent.timelineDates`), so each day's tasks join at the account's day start while the app does not run. From the next day on it says "As of …", and past the covered days that the app must be opened. A completion made in the widget can be taken back there with a tap on the checked circle: the widget withdraws a completion that is still queued and queues a reopen for one the app may have taken in already (`WidgetCompletion.reopen`). A completed row leaves the list when the app writes a state without it or the day turns.
 
+**Encryption turned on in the web app** (issue #81). The app does not wait for the new sign-in. As soon as a `GET /api/v1/me` explicitly says `encryption.enabled: true` for the account's own user, its Today list and share destinations leave the folder and the widget is asked to reload. It does not matter whether a sync, another request of the account's client, the check of a rejected token, an Access login or an unfinished sign-in asked, or whether the account is open. Usually following the account again reloads the widget; while its database is still being opened or can't be used, nothing does, so `AccountSession.takeWidgetReload()` says once that a list went.
+- **What stays.** The account then needs a new sign-in. `StoredAccount.encryptionReported` keeps that apart from `encryptionEnabled`, which decides how the database is opened: the database, drafts, outbox and queued saves stay as they are, and nothing is sent.
+- **It stays out.** `withheld-accounts.json` refuses the account's list and destinations in the folder itself, so a restart without a network, another account in between or a publisher that has not stopped cannot bring them back.
+- **The new sign-in.** After one that confirms the encryption the widget gets Today's number only. After one that is told `false` the list comes back. When the sign-in was told neither, it waits for an explicit `false` to the account's own client. So it does when the sign-in was told `false` before the latest report and the user finished it later (`SignInResult.askedAt`).
+- **An entry that 1.0 wrote** doesn't say whether the account is encrypted. While the Keychain can't say either whether it lost that (`AccountManager.hasLostEncryption(_:)`), a report by a token check, an Access login or an unfinished sign-in takes the list out and leaves the rest of the entry as it is.
+- **What withholds nothing.** An expired token, an answer that doesn't say, another user's answer and one from before the latest sign-in.
+- **Limits.** What the system has already drawn changes only when it draws the widget again; a tap on such a row is refused. While the app doesn't run nothing learns of the change. Spotlight, Siri and Shortcuts, the Watch and notifications don't follow the report: they change with the new sign-in.
+
+Tests: `ReportedEncryptionTests`, `ReportedAccountTodayTests`, `WithheldAccountsTests`.
+
 **The App Group folder** (`SharedContainer`, `<group container>/OpenTodo/Extensions`):
 
 | File | Written by | Content |
 |---|---|---|
 | `today.json` | the app only | `SharedTodayState`: the signed-in account's ID (nothing else about it) and its open Overdue, Today and This Evening tasks as the Watch's `TodaySnapshot` (same rules, day start, caps and the next six days), plus which of them cannot be completed there (a repeating series). Written at most once a second, only when it changed; the app then reloads the widget. |
+| `withheld-accounts.json` | the app only | The local IDs of accounts whose server said that they are encrypted now, until a new sign-in says otherwise or the account signs out (above). Nothing of them is shown or written here, whatever `today.json` names. While it can't be read, that goes for every account. |
 | `shares/<command ID>.json` | Share extension or app | One capture per file, with its task ID, title and notes: a share, or a task from Siri or Shortcuts for an account that is not open. |
 | `widget-changes/<command ID>.json` | widget or app | One completion or reopen per file. Intake combines every folder of the queue in issue order and removes a matching command only after recording it. |
 | `queue/<command ID>.json`, `completions/<command ID>.json` | 1.0 and earlier 1.1 betas | The same two kinds, where 1.0 keeps them. Early builds also placed widget commands in `queue/`. 1.1 still reads both folders and queues nothing new there ([Returning to 1.0](#returning-to-10)). |
@@ -746,6 +757,12 @@ This protects what waits in the shared folder. It doesn't make signing in or out
 - Entries and edits of an account made on 1.0 are not shown or synced in 1.1. They stay on the device while another account is signed in. If the same user signs in to that server again as a new account in 1.1, that account gets the data folder and its ID back, and with them these entries.
 - Until 1.1 has opened once after the return, `today.json` can still name that account. A widget tap is then saved for it, and so is a share when no destinations are published.
 - If the record of sign-outs is damaged, nothing moves. It remembers the last 32 sign-outs.
+- 1.0 doesn't know `withheld-accounts.json` or `encryptionReported`. It leaves the file as it is and drops the field when it writes the account list, as it does once the server accepts the token again. What that means for an account that was reported as encrypted:
+  - **Usually 1.0 can't show it.** Once 1.1 has opened the account's database, 1.0 refuses that database (`newerSchema`) and leaves `today.json` as 1.1 left it.
+  - **Unless the report came first.** If 1.1 heard of the encryption before it ever opened the database, 1.0 can still read it. It shows Today again and writes the titles to `today.json`.
+  - **Back on 1.1** the file alone keeps the account's list, names and late writes out, until the server's next explicit answer. When the app starts, before any server answers, it takes out what 1.0 wrote for that account and asks the widget once to read the folder again (`SharedContainer.withholdRecorded(_:)`). While the file can't be read, nothing is shown and nothing is removed.
+  - **What the widget has already drawn** stays until the system draws it again. The app can only ask for that. A tap on such a row is refused.
+  - **Signed out and in again on 1.0,** the account has a new local ID. The file is about the old one, and 1.1 doesn't guess that both are the same account. It shows the plain text that this device holds under the new ID until the server's first answer withholds it again. This says nothing about what a server sends 1.0 for an encrypted account, or whether 1.0 can read it.
 - 1.0 drops `encryptionEnabled` whenever it writes the account list. `AccountManager.hasLostEncryption(_:)` recognises that by the account's own database key. The gate then asks for a complete sign-in (`SignInAgainReason.encryptionUnconfirmed`). This reason is never stored and says nothing about the token.
 
 ## Notifications

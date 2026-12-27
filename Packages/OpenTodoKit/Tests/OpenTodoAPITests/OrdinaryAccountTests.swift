@@ -1,5 +1,6 @@
 import Foundation
 import OpenTodoModel
+import Synchronization
 import Testing
 @testable import OpenTodoAPI
 
@@ -125,6 +126,51 @@ struct OrdinaryAccountTests {
             _ = try await client.send(search)
             #expect(check.confirmed?.userID == "a")
         }
+    }
+
+    @Test("Encryption is told apart from every other refusal, once, whichever request asked (issue #128)")
+    func reportsEncryption() async throws {
+        let answers: [(String, Bool)] = [
+            (encrypted, true), (#"{"encryption":{"enabled":true}}"#, true),
+            // Another user's, and what does not say it.
+            (#"{"user":{"id":"b"},"encryption":{"enabled":true}}"#, false),
+            (#"{"user":{"id":"b"},"encryption":{"enabled":false}}"#, false), (ordinary, false),
+            (#"{"user":{"id":"a"}}"#, false), (#"{"user":{"id":"a"},"encryption":null}"#, false),
+            (#"{"user":{"id":"a"},"encryption":{"enabled":1}}"#, false),
+            (#"{"user":{"id":"a"},"encryption":{"enabled":"true"}}"#, false),
+        ]
+        for (answer, isReport) in answers {
+            let wire = StubTransport([Reply.json(200, answer), Reply.json(200, "{}")])
+            let check = OrdinaryAccountCheck()
+            let calls = Mutex(0)
+            check.onEncryptionReport { [weak check] reported in
+                #expect(reported === check)
+                calls.withLock { $0 += 1 }
+            }
+            let client = makeClient(wire).requiringOrdinaryAccount(userID: "a", reportingTo: check)
+            _ = await caught { _ = try await client.send(search) }
+            #expect(calls.withLock { $0 } == (isReport ? 1 : 0), "\(answer)")
+            #expect(check.takeReportedEncryption() == isReport, "\(answer)")
+            #expect(!check.takeReportedEncryption(), "Only once")
+        }
+    }
+
+    @Test("A report from before a new sign-in says nothing about it")
+    func staleReport() throws {
+        let check = OrdinaryAccountCheck()
+        let calls = Mutex(0)
+        check.onEncryptionReport { _ in calls.withLock { $0 += 1 } }
+        let before = check.signIn
+        #expect(throws: AppError.expired) { try check.authorize(before, matches: false, reportsEncryption: true) }
+        check.reset()
+        #expect(!check.takeReportedEncryption())
+        // Its answer arrives only now.
+        #expect(throws: CancellationError.self) {
+            try check.authorize(before, matches: false, reportsEncryption: true)
+        }
+        #expect(!check.takeReportedEncryption())
+        #expect(calls.withLock { $0 } == 1)
+        try check.authorize(check.signIn, matches: true)
     }
 
     @Test("Even without a profile observer a refused client cannot send a queued title on retry")

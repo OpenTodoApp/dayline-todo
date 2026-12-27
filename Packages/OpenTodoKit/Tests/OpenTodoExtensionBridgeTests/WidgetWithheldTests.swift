@@ -159,7 +159,7 @@ struct WidgetWithheldTests {
 
 private let dayEnd = referenceNow.addingTimeInterval(3_600)
 
-private func counting(_ count: Int, account: String = "account-1", until end: Date = dayEnd) -> SharedTodayState {
+func counting(_ count: Int, account: String = "account-1", until end: Date = dayEnd) -> SharedTodayState {
     .withholding(SharedWithheldAccount(id: account, today: .init(openCount: count, validUntil: end)))
 }
 

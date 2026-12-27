@@ -330,6 +330,14 @@ public final class AccountSession {
     private var credentialsProblem: CredentialStoreError?
     /// Whether this launch still has to ask the server about a stored "token rejected".
     @ObservationIgnored private var recheckIsDue = false
+    /// The accounts whose server explicitly said in this launch that they are not encrypted, to a
+    /// sign-in or to their own client. The stored list alone does not let an account's names back into
+    /// the shared folder: it can be older than what the folder has on record
+    /// (``SharedContainer/isWithheldUntilSignIn(_:)``).
+    @ObservationIgnored private(set) var confirmedUnencrypted: Set<AccountID> = []
+    /// A list left the shared folder and the widgets were not asked to read it again yet
+    /// (``takeWidgetReload()``).
+    @ObservationIgnored var needsWidgetReload = false
     /// The check that runs now; a second caller waits for it instead of asking twice.
     @ObservationIgnored private var recheck: Task<Void, Never>?
 
@@ -421,6 +429,7 @@ public final class AccountSession {
             return false
         }
         gate.hasUnconfirmedIdentity = { result in manager.hasUnconfirmedIdentity(result) }
+        gate.onEncryptionReport = { [weak self] result in self?.encryptionReported(to: result) }
         gate.onRetryStorage = { [weak self] in await self?.retryStorage() }
         gate.onRetryDatabase = { [weak self] in
             self?.retryDatabase()
@@ -702,6 +711,9 @@ public final class AccountSession {
 
     private func finishRecheck(of id: AccountID) async {
         let result = await manager.recheckRejectedToken(id)
+        // The server may have said that the account is encrypted now, whichever is open meanwhile, also
+        // when the Keychain can't say yet what that means for the entry.
+        if result == .rejected || result == .undecided { refreshEnrolledAccounts() }
         // Another account is open: what is due now is its own check.
         guard account?.id == id else { return }
         // Signed in again while the check ran.
@@ -815,9 +827,11 @@ public final class AccountSession {
             return
         }
         serverChangeFailure = nil
+        takeWaitingReport()
         // When the Keychain refuses, the account still works for this launch; the next
         // launch asks again.
         let (stored, problem) = manager.store(result)
+        noteAnswer(of: result, for: stored)
         adopt(stored, problem: problem)
     }
 
@@ -966,16 +980,89 @@ public final class AccountSession {
     }
 
     /// Records once that the open account is not encrypted, when it was stored without
-    /// saying (1.0) and the server has just said so to its own client. The repository, sync
-    /// and drafts go on as they are.
+    /// saying (1.0), or its new sign-in left a report open (``StoredAccount/encryptionReported``),
+    /// and the server has just said so to its own client. The repository, sync and drafts go on
+    /// as they are.
     private func recordUnencryptedAccount() {
-        guard let account, account.account.encryptionEnabled == nil, running?.owner == account.id,
-            let profile = opened?.ordinaryCheck?.confirmed,
-            let stored = manager.confirmUnencrypted(profile, of: account.id)
-        else { return }
+        guard let account, running?.owner == account.id, let profile = opened?.ordinaryCheck?.confirmed else { return }
+        guard account.account.encryptionEnabled == nil || account.encryptionReported == true else {
+            // Once per launch: the folder may still withhold an account that is on the list as it was
+            // before a report, because the app ended while the list could not be written.
+            if account.account.encryptionEnabled == false, account.account.userID == profile.userID,
+                confirmedUnencrypted.insert(account.id).inserted, let extensionContainer
+            {
+                withholdEncryptedAccounts(in: extensionContainer)
+            }
+            return
+        }
+        guard let stored = manager.confirmUnencrypted(profile, of: account.id) else { return }
+        confirmedUnencrypted.insert(account.id)
         self.account = stored
         refreshEnrolledAccounts()
         onAccountConfirmedUnencrypted?()
+    }
+
+    /// Keeps that the server said that the account is not encrypted, when it told `result` so.
+    private func noteAnswer(of result: SignInResult, for stored: StoredAccount) {
+        if result.account.encryptionEnabled == false, !stored.isWithheldFromExtensions {
+            confirmedUnencrypted.insert(stored.id)
+        }
+    }
+
+    /// Hears from the own client of `id`, open or not, when its server says that the account is
+    /// encrypted now, whichever request asked.
+    private func followEncryptionReports(of id: AccountID, by check: OrdinaryAccountCheck?) {
+        check?.onEncryptionReport { [weak self] check in
+            Task { @MainActor [weak self] in
+                // Nothing to take once a new sign-in, or the sync's own error, was quicker.
+                if check.takeReportedEncryption() { self?.encryptionReported(of: id) }
+            }
+        }
+    }
+
+    /// Before a sign-in is stored: a report that the open account's client has just heard still waits
+    /// for its turn on the main actor (``followEncryptionReports(of:by:)``), and the sign-in would drop
+    /// it. It is newer than the answer that the sign-in was told.
+    private func takeWaitingReport() {
+        guard let account, opened?.ordinaryCheck?.takeReportedEncryption() == true else { return }
+        manager.recordReportedEncryption(of: account.id)
+        refreshEnrolledAccounts()
+    }
+
+    /// The encryption of `id` was turned on elsewhere (issue #128). Its lists and names leave the
+    /// shared folder in this step, and it needs a new sign-in. That one opens it sealed, or is told
+    /// that it is not encrypted any more. Until then its repository, drafts, outbox and queued
+    /// saves stay, and nothing is sent.
+    private func encryptionReported(of id: AccountID) {
+        guard manager.recordReportedEncryption(of: id) else { return }
+        if id == account?.id {
+            needsSignIn(id, because: .expired)
+            // Also when an ended Access session has paused it already: that login is not enough now.
+            account?.status = .tokenRejected
+            gate.markNeedsSignIn(.tokenRejected)
+        } else if let store = reminderStores[id] {
+            retire(store)
+        }
+        refreshEnrolledAccounts()
+    }
+
+    /// The same, told to a sign-in that is not finished and may never be. It counts for the stored
+    /// account it renews, and for no other user of that server. An entry that lost its encryption
+    /// has words of its own for that sign-in (``AccountManager/hasLostEncryption(_:)``). While the
+    /// Keychain can't say whether it did, only the account's lists go.
+    private func encryptionReported(to result: SignInResult) {
+        guard case let .renewal(id) = manager.enrolment(of: result),
+            let stored = manager.accounts.first(where: { $0.id == id })
+        else { return }
+        switch manager.hasLostEncryption(stored) {
+        case true?: break
+        case false?: encryptionReported(of: id)
+        case nil:
+            guard manager.recordReportedEncryption(of: id, keepingStatus: true) else { return }
+            // Still signed in, so a "not encrypted" that its own client heard before must not settle it.
+            if id == account?.id, account?.status == .active { opened?.ordinaryCheck?.reset() }
+            refreshEnrolledAccounts()
+        }
     }
 
     // MARK: - Several servers
@@ -1039,6 +1126,7 @@ public final class AccountSession {
             // Nothing closes for the open account's own new token.
             await waitForTransition()
             guard self.account?.id == account.id else { throw .busy }
+            takeWaitingReport()
         } else {
             // Before anything of the open account is touched.
             if let conflict = manager.conflict(of: result) { throw ServerChangeError(conflict) }
@@ -1052,6 +1140,7 @@ public final class AccountSession {
             throw ServerChangeError(error)
         }
         serverChangeFailure = nil
+        noteAnswer(of: result, for: stored)
         if stored.id == account?.id {
             gate.show(stored.account)
             adopt(stored, problem: nil)
@@ -1074,6 +1163,7 @@ public final class AccountSession {
     ) -> SignInModel {
         serverChangeFailure = nil
         let model = SignInModel(service: signInService)
+        model.onEncryptionReport = { [weak self] in self?.encryptionReported(to: $0) }
         let source = account?.id
         let generation = signOutCount
         model.onFinish = { [weak self] result in
@@ -1245,6 +1335,7 @@ public final class AccountSession {
         retriesFailedWhenOpened = false
         do {
             let opened = try result.get()
+            followEncryptionReports(of: account.id, by: opened.ordinaryCheck)
             let session = AccountSyncSession(
                 owner: account.id, opened: opened, channels: channels)
             running = session
@@ -1361,6 +1452,8 @@ public final class AccountSession {
     private func needsSignIn(_ id: AccountID, because error: AppError) {
         guard id == account?.id, channels.transport.pauseReason == nil, let status = AccountStatus(signInError: error)
         else { return }
+        // The error of a sync that was told of the encryption is the one of an expired token.
+        if opened?.ordinaryCheck?.takeReportedEncryption() == true { manager.recordReportedEncryption(of: id) }
         manager.markNeedsSignIn(id, because: error)
         // Nothing learned with the credential that stopped working counts later.
         opened?.ordinaryCheck?.reset(signedIn: false)
@@ -1757,11 +1850,14 @@ extension AccountSession {
             guard let client = manager.client(for: server, transport: channel),
                 let url = closedDataFolder(of: server.id)?.database
             else { return nil }
-            store = ConnectedReminderStore(owner: server, connection: channel) { [opener] in
-                switch opener {
-                case let .atOnce(open): return try open(server, client, url)
-                case let .inBackground(open): return try await open(server, client, url)
-                }
+            store = ConnectedReminderStore(owner: server, connection: channel) { [weak self, opener] in
+                let opened =
+                    switch opener {
+                    case let .atOnce(open): try open(server, client, url)
+                    case let .inBackground(open): try await open(server, client, url)
+                    }
+                self?.followEncryptionReports(of: server.id, by: opened.ordinaryCheck)
+                return opened
             }
             reminderStores[server.id] = store
         }

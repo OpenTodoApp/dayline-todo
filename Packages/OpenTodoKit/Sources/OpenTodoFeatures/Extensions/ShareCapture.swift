@@ -95,7 +95,8 @@ public final class ShareCapture {
     public func refresh() {
         // First, and never behind a publication that waits for a database. The session does the same
         // when it learns of the encryption; this covers a launch and a write that failed.
-        if session.withholdEncryptedAccounts(in: container) { reloadWidgets() }
+        session.withholdEncryptedAccounts(in: container)
+        if session.takeWidgetReload() { reloadWidgets() }
         followWorkspaces()
         Task { await publish() }
     }
