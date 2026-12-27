@@ -85,9 +85,10 @@ and time.
 - **Retry and Undo** ask again. Undo of a time that was not sent yet is the exception: it is dropped on
   the device.
 
-Tasks that aren't shared are scheduled without this question. Move to Tomorrow in a
-[notification](reminder-actions-1.1.md) has a review too, but it names the reminder and doesn't get this
-approval: it is still refused for shared projects of an encrypted account.
+Tasks that aren't shared are scheduled without this question. For shared projects in an encrypted
+account, [notifications](reminder-actions-1.1.md#before-and-after-the-unlock) omit Move to Tomorrow.
+A request from an older notification identifies the reminder. It cannot use the approval for a time
+picked in Plan Today.
 
 ### After a server restore
 

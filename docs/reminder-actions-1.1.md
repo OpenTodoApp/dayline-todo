@@ -186,11 +186,11 @@ Before the unlock:
 
 After the unlock, a button is offered only if it can finish what it says:
 
-- A task in a shared project, or below one, has no **Complete**. Dayline asks in a window before unencrypted text goes to its members, and a button in the background can't.
+- A task in a shared project, or below one, offers only the snoozes and **Open**. Neither **Complete** nor **Move to Tomorrow** appears. To set a time on a shared task, use [Plan Today](plan-today.md#in-an-encrypted-account) and confirm the change in the app.
 - A repeating task has no **Complete** while the encrypted sync can't complete an occurrence.
 - **Move to Tomorrow** is missing while the encrypted sync can't send a changed reminder.
 
-The last two read what the sync supports at that moment, so they appear with it. The rules are checked again when the button is used. A subtask in a shared project stays open when its parent is completed.
+For personal tasks, the available buttons depend on what the sync supports at that moment. The rules are checked again when the button is used. A subtask in a shared project stays open when its parent is completed.
 
 ### Location reminders
 
