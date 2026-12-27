@@ -19,12 +19,9 @@
 	<!-- The App Group shared with the widget extension (WP-51; Config/Base.xcconfig). -->
 	<key>OpenTodoAppGroup</key>
 	<string>$(OPENTODO_APP_GROUP)</string>
-	<!-- Export compliance: "no non-exempt encryption" is the owner's decision of 2026-12-11
-	     (issue #356). The app uses system TLS (URLSession, WebKit), the system's Keychain and
-	     data protection, and one piece of its own: a NaCl box that only opens the one-time
-	     Cloudflare Access sign-in handover (authentication, no user data). Inventory, reasoning
-	     and what the owner confirms: docs/release.md, "Export compliance". A new use of
-	     encryption changes that record, and if needed this answer, first. -->
+	<!-- Export compliance: the owner decided this value for 1.0 on 2026-12-11.
+	     Version 1.1 adds content encryption and SQLCipher. Review the inventory
+	     in docs/release.md and record the 1.1 decision before distribution. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- iPhone background sync (issues #156 and #377): a sync run, then the reminder
