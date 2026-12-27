@@ -323,7 +323,9 @@ extension Command {
 final class InterruptedRepository: Repository {
     private let base: FixtureRepository
     private let replaced: Set<ProjectID>
-    private let marks: [TaskID: String]
+    /// Tells the tasks that have the ID of an earlier one since a restore from that one. A test hands an
+    /// ID over in the middle of a read.
+    let marks: Mutex<[TaskID: String]>
     private let change: @MainActor () -> Void
     /// What a server restore has kept aside by now.
     let mark = Mutex(RestoreMark())
@@ -337,7 +339,7 @@ final class InterruptedRepository: Repository {
     ) {
         self.base = base
         self.replaced = replaced
-        self.marks = marks
+        self.marks = Mutex(marks)
         self.change = change
     }
 
@@ -355,7 +357,8 @@ final class InterruptedRepository: Repository {
     func restoreMark() async throws -> RestoreMark { mark.withLock { $0 } }
 
     func namesakes() -> AsyncStream<[TaskID: TaskNamesake]> {
-        AsyncStream { [base, marks] continuation in
+        let marks = marks.withLock { $0 }
+        return AsyncStream { [base] continuation in
             Task {
                 var namesakes: [TaskID: TaskNamesake] = [:]
                 for (id, mark) in marks {
@@ -368,7 +371,9 @@ final class InterruptedRepository: Repository {
         }
     }
 
-    func isAnother(_ shown: ShownTask) async throws -> Bool { marks[shown.id] != shown.namesake }
+    func isAnother(_ shown: ShownTask) async throws -> Bool {
+        marks.withLock { $0[shown.id] } != shown.namesake
+    }
 
     /// Refuses a change that was made on another task with the ID, as the account's own repository does.
     func perform(

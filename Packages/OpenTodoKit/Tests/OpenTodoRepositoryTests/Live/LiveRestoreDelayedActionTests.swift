@@ -414,6 +414,53 @@ struct LiveRestoreDelayedActionTests {
         }
     }
 
+    @Test(
+        "In an account that is reported as encrypted, a shortcut completes neither owner's task",
+        .timeLimit(.minutes(5)), arguments: StoreKind.allCases)
+    func shortcutWhileReported(kind: StoreKind) async throws {
+        let h = try await makeAccount(kind)
+        try await restoreUnderAnother(h)
+        let picked = try await made(Action(way: .shortcut), on: h)
+        let theirs = ShownTask(picked.task, namesake: picked.namesake)
+        #expect(theirs.namesake != nil)
+        let before = try await everything(h)
+
+        let expectations: [(ShownTask, CompleteTaskOutcome)] = [(ShownTask("paint"), .notFound), (theirs, .refused)]
+        for (shown, expected) in expectations {
+            let outcome = await CompleteTaskAction.complete(shown, in: h.repository, mayWrite: Self.whileReported)
+            #expect(outcome == expected)
+        }
+        #expect(try await everything(h) == before)
+        try await expectForeignUntouched(h)
+
+        // Once that is settled, the task that was picked is completed with its subtask.
+        let outcome = await CompleteTaskAction.complete(theirs, in: h.repository)
+        #expect(CompletionReceipt(outcome)?.title == "Paint")
+        #expect(CompletionReceipt(outcome)?.commands.count == 2)
+        #expect(try await h.task("paint")?.isCompleted == true)
+    }
+
+    @Test(
+        "A report and a restore while Complete Task reads put nothing of the other owner's into the answer",
+        .timeLimit(.minutes(5)), arguments: Turn.allCases, StoreKind.allCases)
+    func shortcutReportedMeanwhile(turn: Turn, kind: StoreKind) async throws {
+        try await expectNoForeignText(turn, kind) { repository in
+            let outcome = await CompleteTaskAction.complete(
+                ShownTask("paint"), in: repository, mayWrite: Self.whileReported)
+            return switch outcome {
+            case let .alreadyCompleted(title): [title]
+            case .notFound, .refused: []
+            case let other: ["\(other)"]
+            }
+        }
+    }
+
+    /// What the intent asks right before it writes, once the account was reported as encrypted.
+    @MainActor
+    private static func whileReported() -> Bool {
+        !IntegrationPrivacy.reported(account).isReported(.account(owner))
+    }
+
     /// Lets the restore come before and after each thing that `ask` reads, in turn.
     ///
     /// - Parameter ask: gives the texts that Shortcuts gets.
