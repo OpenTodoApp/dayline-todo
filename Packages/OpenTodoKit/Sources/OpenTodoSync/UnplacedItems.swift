@@ -206,6 +206,22 @@ struct UnplacedItems: Codable, Hashable, Sendable {
 
     // MARK: - Where an item belongs
 
+    /// Whether the server said that `item` is outside `projects`: with another project, or with `null`. A
+    /// missing `project_id` doesn't say so. A pull leaves out what this device once wrote, so another owner's
+    /// task that it put into the project looks like one in the Inbox. Any other value says nothing either:
+    /// it is stored as it came. What the server never sent is outside: it is not in the store, or only this
+    /// device has it.
+    static func isKnownOutside(
+        _ projects: Set<String>, _ item: EntityRef, in tx: any LocalStoreTransaction
+    ) throws -> Bool {
+        guard try isStored(item, in: tx) else { return true }
+        switch try place(of: item, open: [], needsNull: true, in: tx) {
+        case .inbox?: return true
+        case .project(let project)?: return !projects.contains(project)
+        case nil: return false
+        }
+    }
+
     private enum Home {
         case inbox
         case project(String)
@@ -213,8 +229,9 @@ struct UnplacedItems: Codable, Hashable, Sendable {
 
     /// Where an item belongs as far as the server said, `nil` for unknown. Its project decides,
     /// then what it is on or part of: that can be missing here, or be one of `open` itself.
+    /// - Parameter needsNull: only an explicit `null` puts an item into the Inbox.
     private static func place(
-        of entity: EntityRef, open: Set<EntityRef>, in tx: any LocalStoreTransaction
+        of entity: EntityRef, open: Set<EntityRef>, needsNull: Bool = false, in tx: any LocalStoreTransaction
     ) throws -> Home? {
         var next: EntityRef? = entity
         var seen: Set<EntityRef> = []
@@ -223,19 +240,26 @@ struct UnplacedItems: Codable, Hashable, Sendable {
             guard !registers.isEmpty else { return nil }
             let values = Dictionary(registers.map { ($0.field, $0.value) }, uniquingKeysWith: { first, _ in first })
             if let project = id(values[projectField]) { return .project(project) }
+            if needsNull, let value = values[projectField], !isNull(value) { return nil }
             next = nil
             for link in parents[current.kind] ?? [] where next == nil {
                 next = id(values[link.field]).map { EntityRef(kind: link.kind, id: $0) }
             }
             // `null` says that it is in no project. So does a missing field, but only of an item
             // that came whole.
-            if next == nil { return values[projectField] != nil || !open.contains(current) ? .inbox : nil }
+            if next == nil {
+                return values[projectField] != nil || !needsNull && !open.contains(current) ? .inbox : nil
+            }
         }
         return nil
     }
 
     private static func id(_ value: Data?) -> String? {
         value.flatMap(RestoreAccessGuard.string).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    private static func isNull(_ value: Data) -> Bool {
+        (try? JSONDecoder().decode(JSONValue.self, from: value)) == .null
     }
 
     private static func isStored(_ entity: EntityRef, in tx: any LocalStoreTransaction) throws -> Bool {

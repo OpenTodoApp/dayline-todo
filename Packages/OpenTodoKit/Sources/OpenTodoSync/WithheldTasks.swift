@@ -1,6 +1,7 @@
 import Foundation
 import OpenTodoModel
 import OpenTodoPersistence
+import Synchronization
 
 /// Which tasks are kept aside with a project of the account's own that a server restore left
 /// without a confirmed owner (issue #81, ``WithheldProjects``), or because nobody knows where they
@@ -23,7 +24,8 @@ package enum WithheldTasks {
     /// that owner (``isOwner(_:)``). It stays for good, and changes only with the owner.
     ///
     /// - Throws: ``LocalStoreError/corruptValue(_:)`` when a part that may hold the task cannot be
-    ///   read: that is not "none".
+    ///   read: that is not "none". One that is missing may hold any task. One that is damaged may hold
+    ///   those it still names, and every task here that can be somebody else's.
     package static func keys(of task: TaskID, in tx: any LocalStoreTransaction) throws -> Set<String> {
         var keys = try parts(of: task, in: tx)
         if try UnplacedItems.read(tx).hidden(in: tx).contains(.task(task)) { keys.insert(UnplacedItems.key) }
@@ -50,8 +52,21 @@ package enum WithheldTasks {
         let quoted = try JSONEncoder().encode(task.rawValue)
         return try parts.filter { key in
             let data = try data(of: key, in: tx)
-            return try data.range(of: quoted) != nil && part(key, from: data).tasks.contains(task)
+            if data.range(of: quoted) != nil { return try part(key, from: data).tasks.contains(task) }
+            // Damaged data can have lost the ID. That must not pass for "not in it" where the task can be
+            // the next owner's. What is clearly the account's own stays in reach.
+            if try canBeSomebodyElses(task, in: tx) { try checkReadable(key, data) }
+            return false
         }
+    }
+
+    /// Whether the store has the task in a project of somebody else, or cannot tell where it is.
+    private static func canBeSomebodyElses(_ task: TaskID, in tx: any LocalStoreTransaction) throws -> Bool {
+        guard var projects = try SyncMetadata.read(tx).sharedProjects else { return true }
+        let directory = try TeamDirectory.read(tx)
+        projects.formUnion(directory.map(\.projectID.rawValue))
+        projects.subtract(directory.filter { $0.role == .owner }.map(\.projectID.rawValue))
+        return try !UnplacedItems.isKnownOutside(projects, .task(task), in: tx)
     }
 
     // MARK: - Another task with the same ID
@@ -141,6 +156,20 @@ package enum WithheldTasks {
             throw LocalStoreError.corruptValue("sync_meta.\(key)")
         }
         return part
+    }
+
+    /// The parts that this process could read, each with a hash of all its bytes. A large one takes long to
+    /// decode, and a task with many subtasks asks for each of them. Nothing changes a part that is kept,
+    /// but it can get damaged at any time.
+    private static let readable = Mutex<[String: Int]>([:])
+
+    private static func checkReadable(_ key: String, _ data: Data) throws {
+        var hasher = Hasher()
+        data.withUnsafeBytes { hasher.combine(bytes: $0) }
+        let hash = hasher.finalize()
+        guard readable.withLock({ $0[key] }) != hash else { return }
+        _ = try part(key, from: data)
+        readable.withLock { $0[key] = hash }
     }
 
     /// As much of a part as names its tasks. A waiting change alone does not count: it can be about
