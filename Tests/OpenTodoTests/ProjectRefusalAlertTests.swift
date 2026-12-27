@@ -205,7 +205,8 @@ private final class ProjectPage {
     private var rows: UICollectionView? {
         window.rootViewController.flatMap { Self.views(UICollectionView.self, in: $0.view).first { !$0.isHidden } }
     }
-    private var showsRows: Bool { rows != nil }
+    /// The section's heading comes with the rows. Before, the list can be there without them.
+    private var showsRows: Bool { button(of: .heading) != nil }
 
     enum Menu {
         /// The "…" in the bar.
@@ -236,11 +237,11 @@ private final class ProjectPage {
         switch menu {
         case .more: button.performPrimaryAction()
         case .heading:
-            // A tap folds the section. UIKit has no public call for the long press.
-            let present = NSSelectorFromString("_presentMenuAtLocation:")
-            guard interaction.responds(to: present) else { return }
-            typealias Present = @convention(c) (UIContextMenuInteraction, Selector, CGPoint) -> Void
-            unsafeBitCast(interaction.method(for: present), to: Present.self)(interaction, present, .zero)
+            // A tap folds the section and a long press opens the menu, which a test can't do. For a moment
+            // the tap opens the same menu.
+            button.showsMenuAsPrimaryAction = true
+            button.performPrimaryAction()
+            button.showsMenuAsPrimaryAction = false
         }
     }
 
@@ -296,15 +297,17 @@ private final class ProjectPage {
         field.sendActions(for: .editingChanged)
     }
 
-    /// As UIKit does it after a tap: the alert goes, then the button's action runs.
+    /// Presses a button of the alert or question as VoiceOver does.
     func press(_ key: String) async throws {
         let title = text(key)
         try await wait("Nothing open has \(title)") { self.alert?.actions.contains { $0.title == title } == true }
-        let alert = try #require(alert)
-        let action = try #require(alert.actions.first { $0.title == title })
-        typealias Handler = @convention(block) (UIAlertAction) -> Void
-        let handler = action.value(forKey: "handler").map { unsafeBitCast($0 as AnyObject, to: Handler.self) }
-        alert.presentingViewController?.dismiss(animated: true) { handler?(action) }
+        let view = try #require(alert?.view)
+        let isPressed = Self.views(UILabel.self, in: view).filter { $0.text == title }.contains { label in
+            // The button is one of the views around its title.
+            sequence(first: label as UIView, next: \.superview).prefix { $0 !== view }
+                .contains { $0.accessibilityActivate() }
+        }
+        try #require(isPressed, "\(title) can't be pressed")
     }
 
     /// The alert that names the reason, with OK. Then it goes and nothing is left over the page.
