@@ -6,10 +6,11 @@
 If uploads pause, copy edits before discarding them locally. No review offered? Stay signed in and report it without private data. Signing out deletes unsent edits and waiting shares.
 If a shared-project move or its Undo stops halfway, check both projects and Trash before retrying. Comments, reminders and places stay with the original.
 Back up before a server restore. If ownership isn’t confirmed, signing out deletes the project’s local copy.
+After a restore, a project menu may list someone else’s project of the same name. Its members can read what you add.
 Back on 1.0, don’t sign in, sign out or edit, even in widgets. You could lose work. Reinstall 1.1 without deleting the app.
 Team and place alerts cover only the open account. Background sync can lag.
-Encrypted accounts refresh only when open. Unlock them each session, for Watch on a nearby iPhone. Widgets show only today’s count. Notifications omit task content. No place alerts or Spotlight.
+Encrypted accounts refresh only when open. Unlock them each session, for Watch on a nearby iPhone. Widgets show only today’s count, notifications no task text. No place alerts or Spotlight.
 Complete or skip repeats online only. If encrypted: OpenTodo 1.25.1+, Dayline for shared ones, web app for personal ones with extras like a place.
-Watch shows Today, Inbox, Next 7 Days and up to 3 favorites. Its largest text splits long words.
-Check Ramble’s suggestions before adding. Not every device or language can record.
-Use HTTP only on your own network (localhost, .local, private IPs).
+Watch has Today, Inbox, Next 7 Days and up to 3 favorites. Largest text splits words.
+Check Ramble’s suggestions. Recording depends on device and language.
+Use HTTP only on your own network.
