@@ -91,7 +91,7 @@ struct DayStartListsTests {
     // MARK: - Completed
 
     @Test("Completed list at 02:00: last evening's and tonight's completions are under Today")
-    func completed() async {
+    func completed() async throws {
         let tasks = [
             task("evening", completedAt: date(11, 22)),
             task("night", completedAt: date(12, 1)),
@@ -103,12 +103,13 @@ struct DayStartListsTests {
         let model = lists.completedModel()
         let observe = Task { await model.run() }
         defer { observe.cancel() }
-        #expect(await eventually { model.hasLoaded })
+        try #require(await eventually { model.hasLoaded })
         #expect(model.today == day(11))
-        #expect(model.days.map(\.day) == [day(11), day(10)])
-        #expect(model.days.map { $0.tasks.map(\.id) } == [["night", "evening"], ["before-start", "tuesday"]])
-        #expect(CompletedSchedule.title(for: model.days[0].day, today: model.today) == .today)
-        #expect(CompletedSchedule.title(for: model.days[1].day, today: model.today) == .yesterday)
+        let days = model.days
+        try #require(days.map(\.day) == [day(11), day(10)])
+        #expect(days.map { $0.tasks.map(\.id) } == [["night", "evening"], ["before-start", "tuesday"]])
+        #expect(CompletedSchedule.title(for: days[0].day, today: model.today) == .today)
+        #expect(CompletedSchedule.title(for: days[1].day, today: model.today) == .yesterday)
     }
 
     // MARK: - Task detail

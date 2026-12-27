@@ -448,7 +448,7 @@ struct QuickAddConfirmedProjectTests {
         }
         // The project beside them takes the text.
         var window = Window(showing: "ws-personal")
-        #expect(await try type(window).save())
+        #expect(try await type(window).save())
         #expect(await window.tasks.map(\.projectID) == ["hobby"])
         #expect(await window.tasks.map(\.title) == ["Call Sam #Plans"])
 

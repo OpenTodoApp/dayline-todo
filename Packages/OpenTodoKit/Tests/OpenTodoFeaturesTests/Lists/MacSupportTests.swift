@@ -358,7 +358,8 @@ struct MacSupportTests {
     }
 
     @Test("Detail edits are reported too, so Edit › Undo names them")
-    func detailEditsAreReported() async {
+    func detailEditsAreReported() async throws {
+        await rushIsOver()
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
@@ -367,13 +368,14 @@ struct MacSupportTests {
         let detail = lists.detailModel(T.buyMilk.en)
         let detailRun = Task { await detail.run() }
         defer { detailRun.cancel() }
-        #expect(await eventually { detail.phase == .loaded })
+        try #require(await eventually { detail.phase == .loaded })
 
         detail.titleDraft = "Buy oat milk"
         await detail.commitTitle()
         #expect(performed.map(\.action) == [.retitled])
 
-        await lists.undo.revert(performed[0].id, action: .retitled)
+        let edit = try #require(performed.first)
+        await lists.undo.revert(edit.id, action: .retitled)
         #expect(await eventually { detail.task?.title == "Buy milk" })
         #expect(detail.titleDraft == "Buy milk")
     }
