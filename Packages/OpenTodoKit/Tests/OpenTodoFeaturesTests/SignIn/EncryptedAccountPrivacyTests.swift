@@ -47,15 +47,8 @@ struct EncryptedAccountPrivacyTests {
     var root: URL { fixture.directory }
 
     init() {
-        let ordinaryHost = Self.ordinaryServer.url.host()
         fixture.transport.on("/api/v1/health", Answer.health())
-        fixture.transport.on(
-            "/api/v1/me",
-            { request in
-                let encryption =
-                    request.url.host() == ordinaryHost ? #"{"enabled":false}"# : #"{"enabled":true,"keyVersion":2}"#
-                return try Answer.json(200, #"{"user":{"id":"u"},"encryption":\#(encryption)}"#)(request)
-            })
+        answer(isEncrypted: true)
         fixture.transport.on(
             "/api/v1/encryption/keys",
             Answer.json(
@@ -71,6 +64,18 @@ struct EncryptedAccountPrivacyTests {
                 let count = Self.operations(in: request).count
                 return try Answer.json(
                     200, #"{"applied":\#(count),"cursor":5,"serverTime":100,"ops":[],"memberships":[]}"#)(request)
+            })
+    }
+
+    /// What the first server says about its account from now on. No other server's is ever encrypted.
+    func answer(isEncrypted: Bool) {
+        fixture.transport.on(
+            "/api/v1/me",
+            { request in
+                let encryption =
+                    isEncrypted && request.url.host() == liveHost
+                    ? #"{"enabled":true,"keyVersion":2}"# : #"{"enabled":false}"#
+                return try Answer.json(200, #"{"user":{"id":"u"},"encryption":\#(encryption)}"#)(request)
             })
     }
 

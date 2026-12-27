@@ -34,7 +34,15 @@ struct EarlierSavesSessionTests {
         return result
     }
 
-    /// Two ordinary accounts, the first one open, with what its extensions saved.
+    /// The encryption was turned on in the web app, and the user signs in to the first server again.
+    private func signInEncrypted(_ session: AccountSession) async throws {
+        harness.answer(isEncrypted: true)
+        try await session.addServer(signIn(encrypted: true))
+        await session.waitUntilOpened()
+    }
+
+    /// Two ordinary accounts, the first one open, with what its extensions saved. Its sync runs from the
+    /// launch on, so its server must not speak of encryption yet: nothing is saved for it after that.
     private func ordinary() async throws -> (
         session: AccountSession, first: AccountID, second: AccountID, share: ExtensionCommand,
         completion: ExtensionCommand
@@ -42,6 +50,7 @@ struct EarlierSavesSessionTests {
         var other = signInResult(
             token: "ot_token-b", access: nil, userID: "u", server: EncryptedAccountPrivacyTests.ordinaryServer)
         other.account.encryptionEnabled = false
+        harness.answer(isEncrypted: false)
         let accounts = harness.manager()
         let second = try accounts.add(other).account.id
         let first = try accounts.add(signIn(encrypted: false)).account.id
@@ -83,15 +92,29 @@ struct EarlierSavesSessionTests {
             sealedShares: sealedShares)
     }
 
-    @Test("Another account can be opened and added at once; on return and after a restart the user decides")
-    func recovery() async throws {
+    /// - Parameter isReportedFirst: the open account's own sync hears of the encryption before the new sign-in.
+    @Test(
+        "Another account can be opened and added at once; on return and after a restart the user decides",
+        arguments: [false, true])
+    func recovery(isReportedFirst: Bool) async throws {
         defer { harness.cleanUp() }
         let (session, first, second, share, completion) = try await ordinary()
         let ids: Set<CommandID> = [share.id, completion.id]
         await #expect(throws: ServerChangeError.extensionSavesWaiting) { try await session.switchServer(to: second) }
 
-        try await session.addServer(signIn(encrypted: true))
-        await session.waitUntilOpened()
+        if isReportedFirst {
+            harness.answer(isEncrypted: true)
+            await session.sync.refresh()
+            try #require(await eventually { session.accountsWithheldFromExtensions == [first.rawValue] })
+            let late = SharedTodayState(account: SharedAccount(id: first.rawValue), today: .none)
+            #expect(throws: SharedContainerError.contentWithheld) { try container.writeState(late) }
+            #expect(container.queuedCommandIDs(for: first.rawValue) == ids)
+            await #expect(throws: ServerChangeError.extensionSavesWaiting) {
+                try await session.switchServer(to: second)
+            }
+        }
+
+        try await signInEncrypted(session)
         try #require(session.account?.id == first)
         try #require(session.contentExposure == .restricted && session.repository != nil)
         #expect(session.sealedShareReader() == nil, "Locked: nothing could list the entries")
@@ -158,8 +181,7 @@ struct EarlierSavesSessionTests {
             issuedAt: Date(), source: .share, destination: .init(workspaceID: "ws-work"), due: due)
         try container.enqueue(said)
 
-        try await session.addServer(signIn(encrypted: true))
-        await session.waitUntilOpened()
+        try await signInEncrypted(session)
         try #require(session.account?.id == first)
         try await unlock(session)
         let intake = try intake(session)
@@ -188,8 +210,7 @@ struct EarlierSavesSessionTests {
     func locked() async throws {
         defer { harness.cleanUp() }
         let (session, first, second, share, completion) = try await ordinary()
-        try await session.addServer(signIn(encrypted: true))
-        await session.waitUntilOpened()
+        try await signInEncrypted(session)
         try await unlock(session)
         let intake = try intake(session)
         await intake.takeIn()
@@ -212,8 +233,7 @@ struct EarlierSavesSessionTests {
         try FileManager.default.removeItem(at: folder)
         try Data().write(to: folder)
         await #expect(throws: ServerChangeError.extensionSavesWaiting) { try await session.switchServer(to: second) }
-        try await session.addServer(signIn(encrypted: true))
-        await session.waitUntilOpened()
+        try await signInEncrypted(session)
         try await harness.open(second, in: session)
         #expect(container.queuedCommandIDs(for: first.rawValue) == nil, "Still unknown, and sign-out says so")
         #expect(container.queuedCommands() == [share])
