@@ -34,7 +34,9 @@ struct ProjectScreen: View {
     @State private var editor: StructureEditorRoute?
     @State private var deletion: StructureDeletion?
     @State private var failure: StructureFailure?
-    @State private var editsSections = false
+    /// Sections… of this project, as it was chosen: the sheet and a name typed into it stay while a server
+    /// restore takes the project from the page and gives it back (issue #81).
+    @State private var sectionsProject: Project?
     @State private var newSectionName = ""
     @State private var addsSection = false
     @State private var renaming: ProjectSection?
@@ -59,7 +61,9 @@ struct ProjectScreen: View {
         _showsCompleted = AppStorage(wrappedValue: false, key)
     }
 
-    var body: some View {
+    /// The rows, "No open tasks" or "Project not available". Which one it is can change with every sync, and
+    /// what is attached here then starts over.
+    private var page: some View {
         Group {
             if model.isMissing {
                 // Deleted from this window (issue #393): say so and where it can be
@@ -116,13 +120,27 @@ struct ProjectScreen: View {
             }
         }
         .phoneTaskSelection(lists: lists, rows: model.isMissing ? [] : openRows + shownCompleted)
+        .onAppear { lists.undo.feedback.project = model }
+        .task { await model.run() }
+        .onDisappear { quickAdd?.leaveInlineEditor(in: model.projectID) }
+        .task(id: showsCompleted) {
+            // Observed only while shown.
+            if showsCompleted { await completed.run() }
+        }
+    }
+
+    var body: some View {
+        // The stack stays the same view whatever `page` shows. Attached to `page`, an open question or alert
+        // was replaced during a server restore by one that looked the same and whose buttons did nothing:
+        // the user wasn't told that what they had begun before was not saved (issue #81).
+        ZStack {
+            page
+        }
         .sheet(item: $editor) { route in
             StructureEditorSheet(route: route, structure: lists.structure)
         }
-        .sheet(isPresented: $editsSections) {
-            if let project = model.project {
-                SectionsEditorSheet(project: project, lists: lists)
-            }
+        .sheet(item: $sectionsProject) { project in
+            SectionsEditorSheet(project: project, lists: lists)
         }
         .alert(Text("New Section", tableName: "Structure"), isPresented: $addsSection) {
             TextField(text: $newSectionName) {
@@ -175,15 +193,8 @@ struct ProjectScreen: View {
         .structureFailureAlert($failure)
         // The iPad's menu bar commands are dimmed under the editors (audit E-1).
         .coversWindow(
-            while: editor != nil || editsSections || addsSection || renaming != nil || deletion != nil
+            while: editor != nil || sectionsProject != nil || addsSection || renaming != nil || deletion != nil
                 || failure != nil || encryptedRename != nil)
-        .onAppear { lists.undo.feedback.project = model }
-        .task { await model.run() }
-        .onDisappear { quickAdd?.leaveInlineEditor(in: model.projectID) }
-        .task(id: showsCompleted) {
-            // Observed only while shown.
-            if showsCompleted { await completed.run() }
-        }
     }
 
     // MARK: - Drag and drop (issue #336)
@@ -468,6 +479,8 @@ struct ProjectScreen: View {
             }
             if rights.canEditSections {
                 Button {
+                    // A name that was typed for an earlier project is never offered for this one.
+                    newSectionName = ""
                     namingIn = lists.structure.shown(model.projectID)
                     addsSection = true
                 } label: {
@@ -479,7 +492,7 @@ struct ProjectScreen: View {
                 }
                 .accessibilityIdentifier("project-new-section")
                 Button {
-                    editsSections = true
+                    sectionsProject = project
                 } label: {
                     Label {
                         Text("Sections…", tableName: "Structure")

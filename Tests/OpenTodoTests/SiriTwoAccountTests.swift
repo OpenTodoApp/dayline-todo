@@ -379,6 +379,17 @@ final class InterruptedRepository: Repository {
         return true
     }
 
+    func perform(_ command: StructureCommand) async throws -> CommandID { try await base.perform(command) }
+
+    /// Refuses what the user began for a replaced project before the restore, as the account's own
+    /// repository does.
+    func perform(
+        _ command: StructureCommand, enteredFor project: ProjectID, at mark: RestoreMark
+    ) async throws -> CommandID? {
+        if replaced.contains(project), mark == RestoreMark() { return nil }
+        return try await base.perform(command)
+    }
+
     func currentTask(_ id: TaskID) async throws -> TaskItem? {
         await change()
         return try await base.currentTask(id)
