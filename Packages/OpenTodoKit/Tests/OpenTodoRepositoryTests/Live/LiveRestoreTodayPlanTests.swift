@@ -398,7 +398,10 @@ struct LiveRestoreTodayPlanTests {
     private static func encryptedSession(
         _ h: Harness, _ presenter: any SharedDisclosureConfirming, store: (any LocalStore)? = nil
     ) async throws -> LiveRepository {
-        try await h.store.write { try $0.setSyncMetadata(Data([1]), for: AccountBoundDatabase.encryptionMarker) }
+        try await h.store.write { tx in
+            try tx.setSyncMetadata(Data([1]), for: AccountBoundDatabase.encryptionMarker)
+            try tx.setSyncMetadata(Data("u-me".utf8), for: AccountIdentity.key)
+        }
         let session = UUID()
         return LiveRepository(
             store: store ?? h.store, transport: h.client, clock: h.clock.clock, calendar: Fixtures.referenceCalendar,
@@ -528,7 +531,11 @@ struct LiveRestoreTodayPlanTests {
         let window = await Window(try await Self.encryptedSession(h, asked, store: store))
         let command = try #require(await window.model.command(for: try await window.ask()))
         await store.hold.arm()
-        let writing = Task { await window.model.schedule(command) }
+        let writing = Task {
+            let isSet = await window.model.schedule(command)
+            await store.hold.skip()
+            return isSet
+        }
         // The question was answered, and the write waits for the database.
         try await store.hold.reached()
         #expect(await asked.requests.count == 1)

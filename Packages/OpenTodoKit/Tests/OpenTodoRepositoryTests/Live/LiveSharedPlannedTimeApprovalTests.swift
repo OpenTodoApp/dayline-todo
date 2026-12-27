@@ -177,21 +177,31 @@ extension LiveSharedEditApprovalTests {
 
         #expect(await confirmer.requests.map { $0.contentRevision.map(\.field) } == [["due"]])
         let ops = try await h.outbox()
-        #expect(ops.contains { $0.entity == .reminder("ring") })
+        #expect(ops.contains { $0.entity == .reminder("ring") && $0.field == "fire_at" })
         let shared = ops.filter { $0.entity == .task("theirs") }
         #expect(shared.map(\.field) == ["due"])
         #expect(try await intents(h).map(\.opID) == shared.map(\.id.rawValue))
         #expect(try await sent(h).count == ops.count)
     }
 
-    /// The user's reminder of `theirs`, a quarter of an hour before.
+    /// The user's reminder of `theirs`, a quarter of an hour before, as another device synced it.
     @discardableResult
     private func remind(_ h: Harness) async throws -> Reminder {
-        let reminder = Reminder(
-            id: "ring", taskID: "theirs", kind: .relative, offsetMinutes: -15, fireAt: Fixtures.referenceDate,
-            createdAt: Fixtures.referenceDate)
-        try await h.store.write { tx in try tx.upsertReminder(reminder) }
-        return reminder
+        try await h.store.write { tx in
+            let fields: [(String, JSONValue)] = [
+                ("task_id", .string("theirs")), ("kind", .string("relative")), ("offset_minutes", .number(-15)),
+                ("fire_at", .null), ("created_at", .number(1_773_200_000_000)),
+            ]
+            for (field, value) in fields {
+                try tx.recordFieldRegister(
+                    FieldRegister(
+                        entity: .reminder("ring"), field: field, value: JSONCoding.encode(value), ts: 1,
+                        device: "other-device"))
+            }
+            let reminder = try #require(try WriteSafety.currentReminder("ring", in: tx))
+            try tx.upsertReminder(reminder)
+            return reminder
+        }
     }
 
     @Test("Two taps at once are one question and one change")

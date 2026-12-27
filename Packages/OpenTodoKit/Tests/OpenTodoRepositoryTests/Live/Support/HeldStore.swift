@@ -41,6 +41,12 @@ actor Hold {
         try Task.checkCancellation()
     }
 
+    /// Ends ``reached()`` without an arrival, when what was to arrive has ended before it.
+    func skip() {
+        isArmed = false
+        arrival.continuation.finish()
+    }
+
     /// Lets the waiting arrival go on, or fail with `failure`.
     func release(failing failure: (any Error)? = nil) {
         held?.resume(returning: failure)
