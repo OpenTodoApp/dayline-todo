@@ -192,6 +192,7 @@ struct ServerNavigationSignInTests {
         #expect(session.account?.id == home)
         #expect(navigation.pending == nil)
         #expect(!navigation.isOpeningServer)
+        #expect(!navigation.hasChosenAnotherServer)
         expectNobodySignedOut()
     }
 
@@ -272,6 +273,7 @@ struct ServerNavigationSignInTests {
         #expect(session.account?.id == home)
         #expect(session.account?.status == .active)
         #expect(!navigation.failed)
+        #expect(!navigation.hasChosenAnotherServer)
         expectNobodySignedOut()
     }
 
@@ -282,6 +284,7 @@ struct ServerNavigationSignInTests {
         #expect(navigation.openingAccount == work)
         #expect(await eventually { navigation.pending?.owner == .account(work) })
         #expect(navigation.openingAccount == nil)
+        #expect(navigation.hasChosenAnotherServer, "It stays after the switch")
         expectNobodySignedOut()
     }
 

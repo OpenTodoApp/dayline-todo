@@ -587,19 +587,30 @@ struct MacSidebarTests {
         let accounts: AppAccounts
         let defaults: UserDefaults
         let language: String
+        var stage = Stage()
         let opened: (ServerNavigation?) -> Void
         @State private var sidebar = ""
         @State private var inspector = true
         @State private var hidden = false
 
         var body: some View {
-            AccountShell(sidebar: $sidebar, inspector: $inspector, hidden: $hidden, opened: opened)
-                .modifier(AccountWindow(accounts: accounts, scenePhase: .inactive))
-                .environment(\.locale, Locale(identifier: language))
-                .defaultAppStorage(defaults)
-                // The header's symbol is found by its color, whatever this Mac's accent is.
-                .tint(.blue)
+            Group {
+                if !stage.isEmpty {
+                    AccountShell(sidebar: $sidebar, inspector: $inspector, hidden: $hidden, opened: opened)
+                }
+            }
+            .modifier(AccountWindow(accounts: accounts, scenePhase: .inactive))
+            .environment(\.locale, Locale(identifier: language))
+            .defaultAppStorage(defaults)
+            // The header's symbol is found by its color, whatever this Mac's accent is.
+            .tint(.blue)
         }
+    }
+
+    /// Takes the content out of a window whose ``AccountWindow`` stays.
+    @Observable
+    final class Stage {
+        var isEmpty = false
     }
 
     /// A window in which servers are switched.
@@ -727,6 +738,154 @@ struct MacSidebarTests {
         else { return false }
         let point = CGPoint(x: element.midX, y: window.frame.height - element.midY)
         return frame.hitTest(point)?.isDescendant(of: sidebar) == true
+    }
+
+    // MARK: The hint and a switch
+
+    /// Another server chosen in the header's menu, and how long it takes to open.
+    struct Choice: Sendable, CustomTestStringConvertible {
+        let language: String
+        /// One of the server's workspaces, and not the server itself.
+        let isWorkspace: Bool
+        /// Over before a header sees it. Otherwise the header says that it is switching.
+        let isQuick: Bool
+        var testDescription: String {
+            "\(language), \(isWorkspace ? "workspace" : "server"), \(isQuick ? "quick" : "slow")"
+        }
+
+        static let all = [
+            Self(language: "en", isWorkspace: false, isQuick: true),
+            Self(language: "de", isWorkspace: true, isQuick: true),
+            Self(language: "de", isWorkspace: false, isQuick: false),
+            Self(language: "en", isWorkspace: true, isQuick: false),
+        ]
+
+        /// What the menu's row does.
+        @MainActor
+        func choose(_ server: AccountID, in navigation: ServerNavigation, _ accounts: AppAccounts) {
+            if isWorkspace {
+                navigation.open(.init(workspace: "garden", owner: .account(server)), accounts: accounts)
+            } else {
+                navigation.switchServer(to: server, accounts: accounts)
+            }
+        }
+    }
+
+    /// A main window in the app's own ``AccountWindow``, once its sidebar is there.
+    private struct MainWindow {
+        let reader: MacAccessibilityReader
+        let stage: Stage
+        let navigation: ServerNavigation
+        let layout: Layout
+
+        @MainActor var header: String? { reader.element("server-switcher")?.value }
+        @MainActor var showsHint: Bool { reader.element("sidebar-server-hint") != nil }
+    }
+
+    /// Runs `body` with two servers as at the first launch with them: nothing is stored about the
+    /// hint. `open` opens one more window.
+    private func withMainWindows(
+        _ language: String,
+        _ body: (_ accounts: AppAccounts, _ defaults: UserDefaults, _ open: () async throws -> MainWindow)
+            async throws -> Void
+    ) async throws {
+        let suite = "sidebar-tests"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let accounts = try await accounts(
+            2,
+            workspaces: [
+                Workspace(id: "everyday", name: "Everyday", isDefault: true), Workspace(id: "garden", name: "Garden"),
+            ])
+        var readers: [MacAccessibilityReader] = []
+        defer { for reader in readers { reader.close() } }
+        try #require(defaults.object(forKey: MacServerHint.seenKey) == nil)
+        try await body(accounts, defaults) {
+            var navigation: ServerNavigation?
+            let stage = Stage()
+            let reader = MacAccessibilityReader(
+                size: CGSize(width: 1_100, height: 700), hasToolbar: true,
+                AccountContent(accounts: accounts, defaults: defaults, language: language, stage: stage) {
+                    navigation = $0
+                })
+            readers.append(reader)
+            let first = try await layout(of: reader) {
+                navigation != nil && reader.element("sidebar-inbox") != nil
+            }
+            return MainWindow(reader: reader, stage: stage, navigation: try #require(navigation), layout: first)
+        }
+    }
+
+    /// A quick switch is often over before the header is updated, and the next account has a header
+    /// of its own. Neither of them saw it then, so the hint stayed (issue #56). Whether the update
+    /// comes first is up to the system, so here the header is away for as long as a quick switch takes.
+    @Test("Choosing another server or its workspace takes the hint away, however fast it opens", arguments: Choice.all)
+    func hintAfterSwitch(_ choice: Choice) async throws {
+        try await withMainWindows(choice.language) { accounts, defaults, open in
+            let work = AccountID(rawValue: "Work")
+            let window = try await open()
+            #expect(window.showsHint)
+
+            if choice.isQuick {
+                window.stage.isEmpty = true
+                let isAway = try await eventually { window.header == nil && !window.showsHint }
+                try #require(isAway && defaults.object(forKey: MacServerHint.seenKey) == nil)
+                choice.choose(work, in: window.navigation, accounts)
+                let isOver = try await eventually {
+                    accounts.session?.account?.id == work && !window.navigation.isOpeningServer
+                }
+                try #require(isOver)
+                window.stage.isEmpty = false
+            } else {
+                let (stream, gate) = AsyncStream.makeStream(of: Void.self)
+                accounts.session?.prepareForServerChange = {
+                    for await _ in stream { break }
+                    return true
+                }
+                choice.choose(work, in: window.navigation, accounts)
+                let saysSo = try await eventually { window.header == ServerText.switching(to: "Work") }
+                #expect(saysSo && !window.showsHint, "\(String(describing: window.header))")
+                #expect(accounts.session?.account?.id != work)
+                gate.yield()
+            }
+
+            // Its header is where the last account's was, and a new window has no hint either.
+            let now = try await layout(of: window.reader) {
+                splitViews(in: window.reader.window.contentView).count == 1
+                    && window.header == (choice.isWorkspace ? "Work, Garden" : "Work, Everyday")
+            }
+            #expect(!window.showsHint && defaults.bool(forKey: MacServerHint.seenKey))
+            #expect(now.header == window.layout.header && now.titleBar == window.layout.titleBar, "\(now)")
+            let next = try await open()
+            #expect(!next.showsHint && next.layout.header == now.header)
+        }
+    }
+
+    @Test("Without a switch the hint stays in every window, and closing it closes it in all", arguments: ["en", "de"])
+    func hintWithoutSwitch(language: String) async throws {
+        try await withMainWindows(language) { accounts, defaults, open in
+            let home = AccountID(rawValue: "Home")
+            let first = try await open()
+            #expect(first.showsHint)
+            // The open server, and its other workspace.
+            first.navigation.switchServer(to: home, accounts: accounts)
+            first.navigation.open(.init(workspace: "garden", owner: .account(home)), accounts: accounts)
+            let showsWorkspace = try await eventually { first.header == "Home, Garden" }
+            #expect(showsWorkspace, "\(String(describing: first.header))")
+            let second = try await open()
+            #expect(first.showsHint && second.showsHint)
+            first.reader.close()
+            let third = try await open()
+            #expect(second.showsHint && third.showsHint)
+            #expect(defaults.object(forKey: MacServerHint.seenKey) == nil)
+
+            #expect(third.reader.press("sidebar-server-hint-close"))
+            let isClosed = try await eventually { !second.showsHint && !third.showsHint }
+            #expect(isClosed && defaults.bool(forKey: MacServerHint.seenKey))
+            third.navigation.switchServer(to: AccountID(rawValue: "Work"), accounts: accounts)
+            let isOpen = try await eventually { second.header == "Work, Everyday" && third.header == "Work, Everyday" }
+            #expect(isOpen && !second.showsHint && !third.showsHint)
+        }
     }
 
     // MARK: Pixels

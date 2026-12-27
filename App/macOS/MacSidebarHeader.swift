@@ -115,8 +115,10 @@ struct MacSidebarHeader: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .onChange(of: navigation?.openingAccount) { _, opening in
-                if opening != nil { hintWasSeen = true }
+            // Not `openingAccount`: a quick switch sets and clears it between two updates, and the
+            // next account has a header of its own, which starts after that (issue #56).
+            .onChange(of: navigation?.hasChosenAnotherServer, initial: true) { _, hasChosen in
+                if hasChosen == true { hintWasSeen = true }
             }
         }
     }

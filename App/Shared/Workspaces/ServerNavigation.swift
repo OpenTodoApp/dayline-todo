@@ -97,8 +97,12 @@ final class ServerNavigation {
     @ObservationIgnored private var lookup: UUID?
     /// Also covers the interval between a menu selection and the session starting the switch.
     var isOpeningServer: Bool { opening != nil }
-    /// The server that is being opened, for "Switching to …".
+    /// The server that is being opened, for "Switching to …". A quick switch is over before a view
+    /// has seen it.
     private(set) var openingAccount: StoredAccount.ID?
+    /// Another server than the open one was chosen in this window. Stays, so that the views of the
+    /// next account can still ask for it (issue #56).
+    private(set) var hasChosenAnotherServer = false
     /// What to open once the open server is signed in to.
     @ObservationIgnored private var resuming: Request?
     /// Waits for that sign-in to end, one way or the other.
@@ -116,6 +120,12 @@ final class ServerNavigation {
         resuming = nil
         signIn?.cancel()
         signIn = nil
+    }
+
+    private func startOpening(_ id: StoredAccount.ID, attempt: UUID, in session: AccountSession) {
+        opening = attempt
+        openingAccount = id
+        if id != session.account?.id { hasChosenAnotherServer = true }
     }
 
     private func stopOpening() {
@@ -140,8 +150,7 @@ final class ServerNavigation {
             pending = request
             return
         }
-        opening = request.id
-        openingAccount = target.id
+        startOpening(target.id, attempt: request.id, in: session)
         Task {
             guard opening == request.id else { return }
             do throws(ServerChangeError) {
@@ -213,8 +222,7 @@ final class ServerNavigation {
         }
         guard id != session.account?.id else { return }
         let attempt = UUID()
-        opening = attempt
-        openingAccount = id
+        startOpening(id, attempt: attempt, in: session)
         Task {
             guard opening == attempt else { return }
             do throws(ServerChangeError) {
@@ -244,8 +252,7 @@ final class ServerNavigation {
         guard !session.isInTransition, !session.isChangingServer, !gate.isRenewingSignIn, !gate.isSigningInAgain
         else { return fail(ServerSwitchProblem.busy.message) }
         let attempt = UUID()
-        opening = attempt
-        openingAccount = id
+        startOpening(id, attempt: attempt, in: session)
         Task {
             guard opening == attempt else { return }
             do throws(ServerChangeError) {
