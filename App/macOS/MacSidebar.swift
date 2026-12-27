@@ -209,6 +209,11 @@ struct MacSidebar: View {
                 helpButton
             }
         }
+        // The split view asks how low the column can be without giving it a width. The bars' texts
+        // then wrapped after every letter, and with the hint below the header the window's content
+        // was taller than the window: the header and Help were outside of it (issue #56). As for
+        // the list's column, the window's minimum covers this one.
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
     }
 
     @ViewBuilder private var hiddenListNotice: some View {

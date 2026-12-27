@@ -376,6 +376,188 @@ struct MacSidebarTests {
         NSHostingView(rootView: view.environment(\.locale, locale)).fittingSize
     }
 
+    // MARK: In the whole window
+
+    /// The sidebar where the app has it: in the split view of a window with a list and an inspector.
+    private struct Shell: View {
+        let accounts: AppAccounts
+        let owner: RouteOwner
+        let defaults: UserDefaults
+        let language: String
+        @State private var navigation = ServerNavigation()
+        @State private var sidebar = ""
+        @State private var inspector = true
+        @State private var hidden = false
+
+        var body: some View {
+            MacShell(
+                repository: accounts.repository, owner: owner, storedSidebar: $sidebar, showsInspector: $inspector,
+                hidesSidebar: $hidden
+            )
+            .environment(\.repository, accounts.repository)
+            .environment(\.routeOwner, owner)
+            .environment(\.serverAccounts, accounts)
+            .environment(\.serverNavigation, navigation)
+            .environment(\.locale, Locale(identifier: language))
+            .defaultAppStorage(defaults)
+        }
+    }
+
+    struct Place: Sendable, CustomTestStringConvertible {
+        let language: String
+        let sidebar: CGFloat
+        let height: CGFloat
+        var testDescription: String { "\(language), sidebar \(Int(sidebar)) pt, window \(Int(height)) pt high" }
+
+        /// The narrowest and the usual sidebar, in the usual window and in the lowest one.
+        static let all = ["en", "de"].flatMap { language in
+            [180, 248].flatMap { sidebar in
+                [700, 360].map { Place(language: language, sidebar: sidebar, height: $0) }
+            }
+        }
+    }
+
+    /// Runs `body` with a whole window whose sidebar is as wide as a user has dragged it.
+    private func withWindow(
+        _ place: Place, servers: Int = 2, showsHint: Bool,
+        _ body: (_ reader: MacAccessibilityReader, _ defaults: UserDefaults) async throws -> Void
+    ) async throws {
+        let suite = "sidebar-tests"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(!showsHint, forKey: MacServerHint.seenKey)
+        let accounts = try await accounts(servers)
+        let owner = try RouteOwner.account(#require(accounts.session?.account?.id))
+        let reader = MacAccessibilityReader(
+            size: CGSize(width: 1_100, height: place.height),
+            Shell(accounts: accounts, owner: owner, defaults: defaults, language: place.language))
+        defer { reader.close() }
+        let isThere = try await eventually {
+            reader.element("sidebar-help") != nil && reader.element("sidebar-project:blog") != nil
+        }
+        try #require(isThere, "\(reader.elements.map(\.identifier))")
+        let columns = try #require(columns(in: reader.window.contentView))
+        columns.setPosition(place.sidebar, ofDividerAt: 0)
+        // The column slides in once while the window is new. It has to stay in its place for half a second.
+        var looks = 0
+        let isLaidOut = try await eventually {
+            let help = reader.element("sidebar-help")?.frame ?? .zero
+            let isInPlace = abs(help.minX - 16) < 1 && abs(help.width - (place.sidebar - 32)) < 1
+            looks = isInPlace ? looks + 1 : 0
+            return looks == 10
+        }
+        try #require(isLaidOut, "\(String(describing: reader.element("sidebar-help")?.frame))")
+        try await body(reader, defaults)
+    }
+
+    private func columns(in view: NSView?) -> NSSplitView? {
+        guard let view else { return nil }
+        return view as? NSSplitView ?? view.subviews.lazy.compactMap { columns(in: $0) }.first
+    }
+
+    /// Whether a click in the middle of an element reaches the window's content.
+    private func isReachable(_ element: MacAccessibilityReader.Element, in window: NSWindow) -> Bool {
+        guard let content = window.contentView else { return false }
+        let point = CGPoint(x: element.frame.midX, y: content.bounds.height - element.frame.midY)
+        return content.hitTest(content.superview?.convert(point, from: nil) ?? point) != nil
+    }
+
+    /// The hint's text, broken for a column without a width, made the window's content taller than
+    /// the window. The header, the hint's button and Help were then above and below it (issue #56).
+    @Test(
+        "The header, its hint and Help are in the window, with the hint and without it",
+        arguments: Place.all, [true, false])
+    func window(_ place: Place, showsHint: Bool) async throws {
+        try await withWindow(place, showsHint: showsHint) { reader, _ in
+            let window = CGRect(x: 0, y: 0, width: 1_100, height: place.height)
+            let columns = try #require(columns(in: reader.window.contentView))
+            #expect(columns.convert(columns.bounds, to: nil).height == window.height)
+
+            let header = try #require(reader.element("server-switcher"))
+            let help = try #require(reader.element("sidebar-help"))
+            let inbox = try #require(reader.element("sidebar-inbox")?.row)
+            for element in [header, help] {
+                #expect(window.contains(element.frame) && element.isEnabled, "\(element)")
+                #expect(isReachable(element, in: reader.window), "\(element)")
+            }
+
+            guard showsHint else {
+                #expect(reader.element("sidebar-server-hint") == nil)
+                #expect(header.frame.maxY <= inbox.minY && inbox.maxY <= help.frame.minY, "\(inbox)")
+                return
+            }
+            let hint = try #require(reader.element("sidebar-server-hint")).frame
+            let close = try #require(reader.element("sidebar-server-hint-close"))
+            #expect(window.contains(hint) && hint.contains(close.frame), "\(hint), \(close.frame)")
+            #expect(isReachable(close, in: reader.window), "\(close)")
+            #expect(header.frame.maxY <= hint.minY && hint.maxY <= inbox.minY, "\(header.frame), \(hint), \(inbox)")
+            #expect(hint.maxY <= help.frame.minY, "\(hint), \(help.frame)")
+            // All of its text, on as many lines as this width needs.
+            let whole = size(
+                of: MacServerHint(close: {}).frame(width: hint.width), in: Locale(identifier: place.language))
+            #expect(hint.height >= whole.height - 0.5, "\(hint), \(whole)")
+        }
+    }
+
+    @Test("Closing the hint keeps it closed and moves only the lists, up to the header", arguments: ["en", "de"])
+    func closingTheHint(language: String) async throws {
+        let place = Place(language: language, sidebar: 180, height: 700)
+        let known = ["server-switcher", "sidebar-inbox", "sidebar-today", "sidebar-project:blog", "sidebar-help"]
+        func frames(_ reader: MacAccessibilityReader) -> [CGRect?] {
+            known.map { id in reader.element(id).map { $0.row ?? $0.frame } }
+        }
+        var without: [CGRect?] = []
+        try await withWindow(place, showsHint: false) { reader, _ in without = frames(reader) }
+        try #require(without.allSatisfy { $0 != nil })
+        try await withWindow(place, showsHint: true) { reader, defaults in
+            #expect(frames(reader).first == without.first)
+            #expect(frames(reader) != without)
+            #expect(!defaults.bool(forKey: MacServerHint.seenKey))
+            #expect(reader.press("sidebar-server-hint-close"))
+            let isClosed = try await eventually {
+                reader.element("sidebar-server-hint") == nil && frames(reader) == without
+            }
+            #expect(isClosed, "\(frames(reader)), \(without)")
+            #expect(defaults.bool(forKey: MacServerHint.seenKey))
+        }
+    }
+
+    /// The other bar of the sidebar that wraps a text: above Help, for a moment.
+    @Test("The message about a hidden list leaves the header and Help in the window", arguments: Place.all)
+    func hiddenMessageInTheWindow(_ place: Place) async throws {
+        let preferences = SidebarPreferences.shared
+        defer { preferences.reset() }
+        try await withWindow(place, showsHint: true) { reader, _ in
+            let header = try #require(reader.element("server-switcher")).frame
+            let title = ServerText.hide(SidebarStandardRow.reporting.name)
+            try #require(
+                try await eventually { reader.chooseFromContextMenu(of: "sidebar-reporting", title) })
+            try #require(try await eventually { reader.element("sidebar-hidden-undo") != nil })
+            let window = CGRect(x: 0, y: 0, width: 1_100, height: place.height)
+            let shown = [
+                "server-switcher", "sidebar-server-hint", "sidebar-hidden-message", "sidebar-hidden-undo",
+                "sidebar-help",
+            ].map { ($0, reader.element($0)?.frame ?? .null) }
+            for (id, frame) in shown { #expect(window.contains(frame), "\(id): \(frame)") }
+            #expect(shown[0].1 == header)
+        }
+    }
+
+    @Test("With one server the lists start at the top of the window, without a header or a hint")
+    func windowWithOneServer() async throws {
+        for place in [
+            Place(language: "de", sidebar: 180, height: 360), Place(language: "en", sidebar: 248, height: 700),
+        ] {
+            try await withWindow(place, servers: 1, showsHint: true) { reader, _ in
+                #expect(reader.element("server-switcher") == nil && reader.element("sidebar-server-hint") == nil)
+                let inbox = try #require(reader.element("sidebar-inbox")?.row)
+                let help = try #require(reader.element("sidebar-help"))
+                #expect(inbox.minY >= 0 && inbox.minY < 20, "\(inbox)")
+                #expect(help.frame.maxY <= place.height && isReachable(help, in: reader.window), "\(help)")
+            }
+        }
+    }
+
     // MARK: Pixels
 
     /// How many of the bitmap's pixels in `frame` have the hue of `color`.
