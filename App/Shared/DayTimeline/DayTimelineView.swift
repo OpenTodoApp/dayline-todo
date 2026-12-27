@@ -115,7 +115,7 @@ struct DayTimelineView<Banners: View, TaskMenu: View>: View {
                         DayTimelineHours(day: day, now: now, model: model, actions: actions, edit: edit)
                             .padding(.horizontal, Spacing.l)
                             #if os(iOS)
-                        .onGeometryChange(for: DayTimelineHourPlace?.self) { hours in
+                        .onGeometryChange(for: DayTimelineHourPlace?.self) { [calendar] hours in
                             DayTimelineHourPlace(in: day, at: now, calendar: calendar, height: hours.size.height)
                         } action: {
                             opening.hour = $0
