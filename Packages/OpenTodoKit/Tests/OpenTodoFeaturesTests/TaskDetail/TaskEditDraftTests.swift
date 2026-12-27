@@ -20,6 +20,8 @@ struct TaskEditDraftTests {
         .appendingPathComponent("task-edits-\(UUID().uuidString)", isDirectory: true)
         .appendingPathComponent("TaskEdits/drafts.json")
 
+    init() async { await rushIsOver() }
+
     private func cleanUp() {
         try? FileManager.default.removeItem(at: file.deletingLastPathComponent().deletingLastPathComponent())
     }
