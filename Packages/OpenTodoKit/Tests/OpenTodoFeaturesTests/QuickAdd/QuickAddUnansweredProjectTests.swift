@@ -591,6 +591,97 @@ struct QuickAddUnansweredProjectTests {
         }
     }
 
+    /// What comes between "#Garage" and its deletion.
+    enum Between: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case atOnce = "Add at once"
+        case pauses = "typing pauses"
+        case offline = "the device goes offline"
+        case relaunched = "the app ends"
+        case unnoted = "the app ends, and the draft doesn't say what was there before"
+        var testDescription: String { rawValue }
+    }
+
+    /// The names begin alike, so the change of the line alone doesn't tell whose letters are new.
+    private nonisolated static let besideWaiting = ["#Attic #Garage #Garden", "#Garage #Attic #Garden"]
+
+    private func opensAgain(_ add: inout QuickAddModel, isNoted: Bool = true) throws {
+        var draft = try JSONDecoder().decode(QuickAddDraft.self, from: JSONEncoder().encode(add.draft))
+        if !isNoted { draft.typedBeforeWait = nil }
+        let project = add.projectID
+        add.invalidate()
+        add = quickAdd(relaunching: draft, limit: Limit())
+        #expect(add.projectID == project)
+    }
+
+    /// The line is the same as before then. Until December 2026 Garden took the text, and nobody had typed it again.
+    @Test(
+        "Nor does it once a project typed beside those words is deleted again", arguments: besideWaiting,
+        Between.allCases)
+    func behindWaitingAgain(words: String, _ between: Between) async throws {
+        let line = "Call Ann #Attic #Garden"
+        server.knows("#Attic", as: "attic")
+        var add = quickAdd(limit: Limit())
+        add.title = line
+        await expectKept(add)
+        // Attic is gone there. The server names the first project that it has.
+        server.knows("#Attic", as: nil)
+        for time in 1...2 {
+            let note: Comment = "time \(time)"
+            server.knows("#Garden", as: nil)
+            server.knows("#Garage", as: "garage")
+            add.title = "Call Ann " + words
+            await add.parseNow()
+            #expect(add.projectID == "garage" && add.savedTitle == line, note)
+            if between == .relaunched || between == .unnoted {
+                try opensAgain(&add, isNoted: between == .relaunched)
+            }
+            server.knows("#Garage", as: nil)
+            server.knows("#Garden", as: "garden")
+            server.set(offline: between == .offline)
+            add.title = line
+            if between == .pauses { await add.parseNow() }
+            for _ in 1...2 { await expectKept(add, note) }
+            server.set(offline: false)
+            await add.parseNow()
+            await expectKept(add, "read once more, \(note)")
+        }
+        add.title = "Call Ann #Attic"
+        add.title = line
+        await add.parseNow()
+        await expectSaved(add, "Call Ann #Attic", in: "garden")
+    }
+
+    @Test(
+        "A project named since the others wait takes the text, also once the one beside it is deleted",
+        arguments: besideWaiting, [false, true])
+    func namedSinceWaiting(words: String, isOpenedAgain: Bool) async throws {
+        for start in ["Call Ann #Attic", "Call Ann #Attic #Garden"] {
+            let note: Comment = "\(start)"
+            server.knows("#Attic", as: "attic")
+            server.knows("#Garden", as: nil)
+            var add = quickAdd(limit: Limit())
+            add.title = start
+            await expectKept(add, note)
+            server.knows("#Attic", as: nil)
+            server.knows("#Garage", as: "garage")
+            add.title = "Call Ann #Attic"
+            add.title = "Call Ann " + words
+            await add.parseNow()
+            #expect(add.projectID == "garage", note)
+            if isOpenedAgain { try opensAgain(&add) }
+
+            server.knows("#Garage", as: nil)
+            server.knows("#Garden", as: "garden")
+            add.title = "Call Ann #Attic #Garden"
+            await add.parseNow()
+            #expect(add.projectID == "garden" && add.isRecognised(.project), note)
+            #expect(await add.save(), note)
+            #expect(add.lastSaved?.task.title == "Call Ann #Attic", note)
+            #expect(add.lastSaved?.task.projectID == "garden", note)
+            #expect(await add.undoLastSave())
+        }
+    }
+
     enum WayOut: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case inbox = "the Inbox"
         case project = "a project"

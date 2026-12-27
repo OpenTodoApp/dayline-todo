@@ -126,6 +126,14 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// beside that one, and hold the task back again once it is deleted, also after a relaunch. Not once they were
     /// typed again, or the user chose a project or the Inbox by hand.
     var waitingBeside: [QuickAddToken] = []
+    /// Where ``title`` has what was in it already when ``waitingBeside`` began to wait: a project named there doesn't
+    /// take the text once the other one is deleted. `nil` without such words, and in drafts stored before this existed.
+    var typedBeforeWait: [Range<Int>]?
+    /// Whether another project has the text of ``waitingBeside``, also one picked before the line was read with it.
+    var isWaitingBeside: Bool {
+        let untold = QuickAddModel.untoldProject
+        return projectID != untold && (!waitingBeside.isEmpty || tokens.contains { $0.value == .project(untold) })
+    }
     /// The options that recognised words set, as opposed to the context or the user.
     public var optionsFromWords: Set<QuickAddOption>
     /// The draft as its last save sent it, stored with the draft before the task is written;
@@ -202,7 +210,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
     /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong``, ``isProjectProven``,
-    /// ``heldProject``, ``waitingBeside``, ``sent`` and ``found`` existed, too.
+    /// ``heldProject``, ``waitingBeside``, ``typedBeforeWait``, ``sent`` and ``found`` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         context = try container.decode(QuickAddContext.self, forKey: .context)
@@ -231,6 +239,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         tokens = try container.decodeIfPresent([QuickAddToken].self, forKey: .tokens) ?? []
         keptAsText = try container.decodeIfPresent([QuickAddToken].self, forKey: .keptAsText) ?? []
         waitingBeside = try container.decodeIfPresent([QuickAddToken].self, forKey: .waitingBeside) ?? []
+        typedBeforeWait = try container.decodeIfPresent([Range<Int>].self, forKey: .typedBeforeWait)
         optionsFromWords = try container.decodeIfPresent(Set<QuickAddOption>.self, forKey: .optionsFromWords) ?? []
         sentCopy = try container.decodeIfPresent([QuickAddDraft].self, forKey: .sentCopy)
         foundCopy = try container.decodeIfPresent([QuickAddDraft].self, forKey: .foundCopy)

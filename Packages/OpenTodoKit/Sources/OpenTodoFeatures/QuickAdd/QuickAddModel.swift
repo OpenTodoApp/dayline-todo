@@ -408,7 +408,7 @@ public final class QuickAddModel {
         if stored != nil { untouched = opened.found ?? opened }
         typing = QuickAddTyping(
             stored: draft.title, among: typedAmong, typedAt: draft.typedMark, fingerprint: draft.typedAmong)
-        typing.setWaiting(draft.projectID == Self.untoldProject)
+        typing.resumeWaiting(in: draft)
         windows.join(self, storing: stored != nil)
         bindDraft(in: nil)
         followWorkspaces()
@@ -876,7 +876,7 @@ public final class QuickAddModel {
         beginning = nil
         typing = QuickAddTyping(
             stored: stored.title, among: typedAmong, typedAt: stored.typedMark, fingerprint: stored.typedAmong)
-        typing.setWaiting(stored.projectID == Self.untoldProject)
+        typing.resumeWaiting(in: stored)
         bindStoredDraft(in: workspaceScope)
         settleStoredDraft()
     }
@@ -2244,7 +2244,8 @@ public final class QuickAddModel {
         }
         let held = heldWords(in: line, gone: gone)
         // Behind words that wait, a project that was there before they did is no choice, whatever the server says now.
-        if earlier == nil, draft.projectID == Self.untoldProject,
+        // Nor is it once the one beside them, which had the text meanwhile, is deleted.
+        if earlier == nil, draft.projectID == Self.untoldProject || draft.isWaitingBeside,
             let named = writable.last(where: { $0.option == .project }), typing.isFromBeforeWait(named.range),
             held.contains(where: { $0.range.upperBound <= named.range.lowerBound })
         {
@@ -2322,10 +2323,9 @@ public final class QuickAddModel {
             draft.waitingBeside = held.filter { word in !placed.contains { $0.range.overlaps(word.range) } }
         }
         self.typing.wasRead()
-        // Beside words that go on to wait, what was typed since is still new.
-        if draft.projectID != Self.untoldProject || held.isEmpty {
-            self.typing.setWaiting(draft.projectID == Self.untoldProject)
-        }
+        // Beside words that go on to wait, what was typed since is still new, also while another project has the text.
+        let isWaiting = draft.projectID == Self.untoldProject
+        if isWaiting ? held.isEmpty : !draft.isWaitingBeside { self.typing.setWaiting(isWaiting) }
     }
 
     // MARK: - Saving
@@ -2623,6 +2623,7 @@ public final class QuickAddModel {
         if draft.isEdited {
             draft.typedMark = typing.oldestMark
             draft.typedAmong = typing.oldestFingerprint
+            draft.typedBeforeWait = draft.isWaitingBeside ? typing.rangesFromBeforeWait : nil
             store.save(draft)
             windows.stored(self)
         } else if windows.writer === self {

@@ -85,6 +85,14 @@ struct LiveEarlierDraftTests {
         /// As after the app was started again.
         @MainActor var store: FileQuickAddDraftStore { FileQuickAddDraftStore(url: url) }
         @MainActor var draft: QuickAddDraft? { store.load() }
+        /// Takes `fields` out of the draft, as a version stored it that didn't have them.
+        func drop(_ fields: [String]) throws {
+            var file = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            var draft = try #require(file["draft"] as? [String: Any])
+            for field in fields { draft[field] = nil }
+            file["draft"] = draft
+            try JSONSerialization.data(withJSONObject: file).write(to: url)
+        }
         /// Whether the file has the project that this version took out of the draft.
         var keepsProject: Bool {
             get throws { String(decoding: try Data(contentsOf: url), as: UTF8.self).contains("\"heldProject\"") }
@@ -1020,13 +1028,102 @@ struct LiveEarlierDraftTests {
         try await expectSaved(h, add, disk, into: "reno")
     }
 
+    /// What becomes of "#Garden", or comes before its deletion.
+    enum Between: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case kept = "it stays"
+        case atOnce = "deleted, Add at once"
+        case read = "deleted, typing pauses"
+        case offline = "deleted offline, Add at once"
+        case picked = "picked from the suggestions, deleted before the line is read"
+        case reopened = "deleted after a relaunch"
+        case reopenedOffline = "deleted after a relaunch, offline"
+        case unnoted = "deleted after a relaunch, and the draft doesn't say what was there before"
+        case earlierVersion = "deleted after the update from 1.0"
+        var testDescription: String { rawValue }
+
+        /// The fields that the stored draft doesn't have; `nil` without a relaunch.
+        var missing: [String]? {
+            switch self {
+            case .reopened, .reopenedOffline: []
+            case .unnoted: ["typedBeforeWait"]
+            case .earlierVersion: LiveEarlierDraftTests.laterFields
+            default: nil
+            }
+        }
+        var isOffline: Bool { self == .offline || self == .reopenedOffline }
+    }
+
+    /// The same with "#Garden" typed beside "#Attic" and deleted again. It has the text while it stands there. Then the
+    /// line is the one from before, and nobody typed or chose the shared "#Reno" since.
+    @Test(
+        "A shared project that stood behind it doesn't take the text once another one beside it is deleted",
+        arguments: ["#Attic #Garden #Reno", "#Garden #Attic #Reno"], Between.allCases)
+    func besideBetween(_ words: String, _ between: Between) async throws {
+        let line = Self.title + " #Attic #Reno"
+        let h = try await Lists.makeAccount(.sqlite, owner: "u-first")
+        let window = try await Window(Lists.session(h))
+        defer { window.close() }
+        let disk = try Disk(File.plain.data)
+        var add = try await quickAdd(h, window, disk, readBy: .server)
+        Self.answer(h, "#Attic", Self.new, unmatched: ["#Reno"])
+        Keys.type(" #Attic #Reno", in: add)
+        await add.parseNow()
+        let before = try await Written(h)
+        try await expectWaiting(h, since: before, add, disk)
+
+        for time in 1...2 {
+            let note: Comment = "time \(time)"
+            Self.answer(
+                h, "#Garden", "garden", after: words.hasPrefix("#Garden") ? 1 : 1 + "#Attic ".count,
+                unmatched: ["#Attic", "#Reno"])
+            if between == .picked {
+                add.title = Self.title + " " + words.replacingOccurrences(of: "#Garden", with: "#Gar")
+                let caret = Self.title.count + (words.hasPrefix("#Garden") ? " #Gar" : " #Attic #Gar").count
+                let suggestions = try #require(add.completion(caret: caret))
+                _ = add.accept(try #require(suggestions.items.first { $0.name == "Garden" }), of: suggestions)
+                #expect(add.title == Self.title + " " + words, note)
+            } else {
+                add.title = Self.title + " " + words
+                await add.parseNow()
+                #expect(add.projectID == "garden" && add.savedTitle == line, note)
+            }
+            if between == .kept { return try await expectSaved(h, add, disk, into: "garden", titled: line, note) }
+            if let missing = between.missing {
+                add.invalidate()
+                try disk.drop(missing)
+                add = Self.open(h, window, disk.store, readBy: .server)
+                await add.waitUntilReady()
+                try await forms.hears(add, h)
+                #expect(add.projectID == (between == .earlierVersion ? QuickAddModel.untoldProject : "garden"), note)
+            }
+            // The server lost the project of "#Attic" meanwhile.
+            Self.answer(h, "#Reno", "reno", after: 1 + "#Attic ".count, unmatched: ["#Attic"])
+            h.server.update { $0.network = between.isOffline ? .offline : .up }
+            add.title = line
+            if between == .read { await add.parseNow() }
+            try await expectWaiting(h, since: before, add, disk, note)
+            h.server.update { $0.network = .up }
+            await add.parseNow()
+            try await expectWaiting(h, since: before, add, disk, "Read once more, \(note)")
+        }
+
+        add.title = Self.title + " #Attic"
+        add.title = line
+        await add.parseNow()
+        try await expectSaved(h, add, disk, into: "reno", titled: Self.title + " #Attic")
+    }
+
+    /// What the draft of 1.0.0 doesn't have.
+    private nonisolated static let laterFields = [
+        "isProjectProven", "typedAmong", "typedMark", "projectMark", "initialProjectMark", "waitingBeside",
+        "typedBeforeWait",
+    ]
+
     /// The file of `draft` as 1.0.0 would have it: without what came later.
     private static func stored(_ draft: QuickAddDraft) throws -> Data {
         var fields = try #require(
             try JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any])
-        for key in ["isProjectProven", "typedAmong", "typedMark", "projectMark", "initialProjectMark"] {
-            fields[key] = nil
-        }
+        for key in laterFields { fields[key] = nil }
         return try JSONSerialization.data(withJSONObject: ["version": 1, "draft": fields])
     }
 

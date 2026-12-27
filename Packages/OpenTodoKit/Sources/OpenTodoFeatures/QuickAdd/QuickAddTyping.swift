@@ -40,7 +40,8 @@ struct QuickAddTyping {
         var moment: Moment
         /// The line was read with this character in it.
         var isRead = false
-        /// It was in the line when words of it began to wait for their project, and they still do.
+        /// It was in the line when words of it began to wait for their project, and they still do, or will again once
+        /// the project beside them is deleted (``QuickAddDraft/waitingBeside``).
         var isFromBeforeWait = false
     }
 
@@ -79,7 +80,17 @@ struct QuickAddTyping {
         let start = zip(line, new).prefix { $0 == $1 }.count
         let end = zip(line.reversed(), new.reversed()).prefix(min(line.count, new.count) - start)
             .prefix { $0 == $1 }.count
-        let (replaced, typed) = (start..<line.count - end, start..<new.count - end)
+        var (replaced, typed) = (start..<line.count - end, start..<new.count - end)
+        if replaced.isEmpty != typed.isEmpty {
+            // "#Garage " typed or deleted in front of "#Garden" is not the "age #Gar" that looks the same.
+            let (text, part) = replaced.isEmpty ? (new, typed) : (line, replaced)
+            let same = zip(text[..<part.lowerBound].reversed(), text[..<part.upperBound].reversed())
+                .prefix { $0 == $1 }
+            if text[part.lowerBound] != "#", let hash = same.firstIndex(where: { $0.0 == "#" }) {
+                let word = start - hash - 1
+                (replaced, typed) = (word..<word + replaced.count, word..<word + typed.count)
+            }
+        }
         var keys = keys
         keys.replaceSubrange(replaced, with: repeatElement(Key(moment: latest), count: typed.count))
         // One change can replace the whole line (dictation, a paste). A `#word` that is still in it was not
@@ -138,6 +149,22 @@ struct QuickAddTyping {
     /// Words of the line as it is wait for their project from now on, or none do any more.
     mutating func setWaiting(_ isWaiting: Bool) {
         for index in keys.indices { keys[index].isFromBeforeWait = isWaiting }
+    }
+
+    /// Where the line has what was in it already when words of it began to wait, for ``QuickAddDraft/typedBeforeWait``.
+    var rangesFromBeforeWait: [Range<Int>] {
+        Array(keys.indices(where: \.isFromBeforeWait).ranges)
+    }
+
+    /// ``setWaiting(_:)`` for the line of a stored draft. If another project has its text and it doesn't say what was
+    /// there before, that is everything but the name of this project.
+    mutating func resumeWaiting(in draft: QuickAddDraft) {
+        guard draft.isWaitingBeside else { return setWaiting(draft.projectID == QuickAddModel.untoldProject) }
+        let named = draft.tokens(for: .project).map(\.range)
+        for index in keys.indices {
+            func isIn(_ ranges: [Range<Int>]) -> Bool { ranges.contains { $0.contains(index) } }
+            keys[index].isFromBeforeWait = draft.typedBeforeWait.map(isIn) ?? !isIn(named)
+        }
     }
 
     /// Whether the name at `range` was in the line already when words of it began to wait. The `#` doesn't count.
