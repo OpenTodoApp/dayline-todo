@@ -218,7 +218,7 @@ struct LiveEarlierDraftTests {
     /// The projects of the server's tasks with the text; `.null` for the Inbox.
     private static func sent(_ h: Harness) -> [JSONValue] {
         h.server.taskIDs.compactMap { h.server.entity("task", $0) }.filter {
-            if case let .string(title)? = $0["title"] { title.hasPrefix(Self.title) } else { false }
+            if case let .string(title)? = $0["title"] { title.contains(Self.title) } else { false }
         }.map { $0["project_id"] ?? .null }
     }
 
@@ -277,6 +277,38 @@ struct LiveEarlierDraftTests {
             add.invalidate()
             add = try await quickAdd(h, window, disk, words: file.words, readBy: reader)
             try await expectSaved(h, add, disk, into: Self.new, note)
+        }
+    }
+
+    /// The server doesn't have the project any more, so its answer names none.
+    /// - Parameter new: Words that the user typed in front, which nothing but the answer holds back.
+    @Test(
+        "An answer that was missing at Add doesn't make text of an Inbox task of it", arguments: File.serverOnlyNames,
+        ["", "#nowhere "])
+    func answeredLate(_ file: File, inFront new: String) async throws {
+        for isRead in [false, true] {
+            let note: Comment = "read before Add: \(isRead)"
+            let h = try await Lists.makeAccount(.sqlite)
+            let window = try await Window(Lists.session(h))
+            defer { window.close() }
+            let disk = try Disk(file.data)
+            var add = try await quickAdd(h, window, disk, words: file.words, readBy: .server)
+            Self.answer(h, file.words, nil, unmatched: [file.words])
+            add.title = new + add.title
+            let before = try await Written(h)
+            h.server.update { $0.network = .offline }
+            try await expectWaiting(h, since: before, add, disk, "Offline; \(note)")
+            h.server.update { $0.network = .up }
+            if isRead { await add.parseNow() }
+            try await expectWaiting(h, since: before, add, disk, "Online; \(note)")
+            add.invalidate()
+
+            add = try await quickAdd(h, window, disk, words: file.words, readBy: .server)
+            Self.answer(h, file.words, nil, unmatched: [file.words])
+            if isRead { await add.parseNow() }
+            try await expectWaiting(h, since: before, add, disk, "Opened again; \(note)")
+            add.shownProject = nil
+            try await expectSaved(h, add, disk, into: nil, titled: add.savedTitle, note)
         }
     }
 

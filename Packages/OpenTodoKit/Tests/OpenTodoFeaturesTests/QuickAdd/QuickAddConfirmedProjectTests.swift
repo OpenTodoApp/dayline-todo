@@ -2,6 +2,7 @@ import Foundation
 import OpenTodoFixtures
 import OpenTodoModel
 import OpenTodoRepository
+import Synchronization
 import Testing
 @testable import OpenTodoFeatures
 
@@ -126,9 +127,21 @@ struct QuickAddConfirmedProjectTests {
 
     // MARK: - Several workspaces
 
+    /// The way to the server. While it is silent, a question ends only when it is given up, and the time that a save
+    /// waits is over at once. Otherwise that time never ends. So nothing depends on how busy the Mac is.
+    private final class Connection: Sendable {
+        private let silent = Mutex(false)
+
+        var isSilent: Bool { silent.withLock { $0 } }
+        func set(silent isSilent: Bool) { silent.withLock { $0 = isSilent } }
+        func answer() async throws { if isSilent { try await Task.sleep(for: .seconds(3_600)) } }
+        func limit() async throws { if !isSilent { try await Task.sleep(for: .seconds(3_600)) } }
+    }
+
     /// The device's reading, and then the server's: it knows `names` as well, of every workspace.
     private struct Server: QuickAddStagedParsing {
         var device: LocalQuickAddParser
+        var connection: Connection
         var names: [String: ProjectID] = [:]
         var asksServer: Bool { true }
 
@@ -136,6 +149,7 @@ struct QuickAddConfirmedProjectTests {
         func parse(_ line: String) async throws -> QuickAddParseResult? { try await device.parse(line) }
 
         func refined(_ line: String, preview: QuickAddParseResult?) async throws -> QuickAddParseResult? {
+            try await connection.answer()
             guard let (words, id) = names.first(where: { line.contains($0.key) }), let found = line.range(of: words)
             else { return preview }
             let start = line.distance(from: line.startIndex, to: found.lowerBound)
@@ -155,6 +169,7 @@ struct QuickAddConfirmedProjectTests {
             calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate }, workspaces: [personal, work])
         let repository: WorkspaceScopedRepository
         let projects: ProjectsModel
+        let connection = Connection()
         private let run: Task<Void, Never>
 
         init(showing workspace: WorkspaceID = "ws-work") {
@@ -174,9 +189,10 @@ struct QuickAddConfirmedProjectTests {
                 repository: repository, calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
             let add = QuickAddModel(
                 repository: repository, projects: projects, store: InMemoryQuickAddDraftStore(draft: draft),
-                parsing: Server(device: device, names: names),
+                parsing: Server(device: device, connection: connection, names: names),
                 // Typing never pauses long enough: a line is read by `parseNow()` or a save.
-                parseDelay: .seconds(3_600), serverInterval: .zero, calendar: Fixtures.referenceCalendar,
+                parseDelay: .seconds(3_600), serverInterval: .zero,
+                sleep: { [connection] _ in try await connection.limit() }, calendar: Fixtures.referenceCalendar,
                 now: { Fixtures.referenceDate })
             add.present(in: .inbox)
             try #require(await eventually { add.draftWorkspace != nil && projects.hasLoaded })
@@ -265,19 +281,39 @@ struct QuickAddConfirmedProjectTests {
         #expect(await window.tasks.map(\.projectID) == ["attic"])
     }
 
-    @Test("A draft of an earlier version waits in the workspace that is shown, not in the one of its project")
-    func earlierVersion() async throws {
+    /// Why the "#Plans" of a stored draft waits, whatever the server says at Add.
+    enum Held: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case earlierVersion = "read by an earlier version"
+        case serverOnly = "a project that only the server had"
+        case gone = "a project that is gone"
+        var testDescription: String { rawValue }
+    }
+
+    private static func draft(_ held: Held) throws -> QuickAddDraft {
+        let project: ProjectID =
+            switch held {
+            case .earlierVersion: "plans"
+            case .serverOnly: QuickAddModel.untoldProject
+            case .gone: "gone"
+            }
+        let words = QuickAddToken(value: .project(project), range: 9..<15, text: "#Plans")
+        let draft = QuickAddDraft(
+            context: .inbox, title: "Call Sam #Plans", projectID: project, tokens: [words],
+            optionsFromWords: [.project])
+        return held == .earlierVersion ? try stored(draft, without: "isProjectProven") : try stored(draft)
+    }
+
+    @Test(
+        "A draft of an earlier version waits in the workspace that is shown, not in the one of its project",
+        arguments: [false, true])
+    func earlierVersion(isAnsweredLate: Bool) async throws {
         let window = Window(showing: "ws-personal")
-        let words = QuickAddToken(value: .project("plans"), range: 9..<15, text: "#Plans")
-        let draft = try Self.stored(
-            QuickAddDraft(
-                context: .inbox, title: "Call Sam #Plans", projectID: "plans", tokens: [words],
-                optionsFromWords: [.project]),
-            without: "isProjectProven")
-        let add = try await window.quickAdd(draft: draft)
+        let add = try await window.quickAdd(draft: try Self.draft(.earlierVersion))
         try #require(await eventually { add.draft.workspace != nil })
         #expect(add.draftWorkspace == personal)
+        window.connection.set(silent: isAnsweredLate)
         await expectWaiting(window, add)
+        window.connection.set(silent: false)
         await add.parseNow()
         await expectWaiting(window, add)
 
@@ -288,6 +324,56 @@ struct QuickAddConfirmedProjectTests {
         #expect(add.failure == nil && add.draftWorkspace == work)
         #expect(await add.save())
         #expect(await window.tasks.map(\.projectID) == ["plans"])
+    }
+
+    /// What the user does with the text at last.
+    enum Choice: String, CaseIterable, Sendable, CustomTestStringConvertible {
+        case project = "another project"
+        case inbox = "the Inbox"
+        case typedAgain = "the word typed again"
+        var testDescription: String { rawValue }
+    }
+
+    /// The server knows none of the words. Only those that wait for nothing but its answer are text by that. Typed in
+    /// front of the others they don't change what the others wait for, and neither does "#Hobby", which is here.
+    @Test(
+        "An answer that was missing at Add doesn't settle words that waited before", arguments: Held.allCases,
+        ["#Plans", "#nowhere #Plans", "#Plans #Hobby", "#nowhere #Plans #Hobby"])
+    func answeredLate(_ held: Held, words: String) async throws {
+        for choice in Choice.allCases {
+            for pauses in [false, true] {
+                let note: Comment = "then \(choice), read before Add: \(pauses)"
+                let window = Window(showing: "ws-personal")
+                let add = try await window.quickAdd(draft: try Self.draft(held))
+                try #require(await eventually { add.draft.workspace != nil })
+
+                // The time is over twice, each time for a line that was not read yet.
+                window.connection.set(silent: true)
+                for title in ["Call Sam \(words) soon", "Call Sam \(words)"] {
+                    add.title = title
+                    await expectWaiting(window, add, note)
+                }
+                add.title = add.title.replacingOccurrences(of: " #Hobby", with: "")
+                window.connection.set(silent: false)
+                if pauses { await add.parseNow() }
+                for _ in 1...2 { await expectWaiting(window, add, note) }
+                add.title = "Call Sam #Plans"
+                if pauses { await add.parseNow() }
+                await expectWaiting(window, add, note)
+
+                switch choice {
+                case .project: add.shownProject = try #require(add.projectOptions.first { $0.id == "hobby" }).shown
+                case .inbox: add.shownProject = nil
+                case .typedAgain:
+                    add.title = "Call Sam"
+                    add.title = "Call Sam #Plans"
+                }
+                #expect(await add.save(), note)
+                let tasks = await window.tasks
+                #expect(tasks.map(\.title) == ["Call Sam #Plans"], note)
+                #expect(tasks.map(\.projectID) == [choice == .project ? "hobby" : nil], note)
+            }
+        }
     }
 
     @Test("A project of the draft's workspace that is typed while another one is shown takes the text there")

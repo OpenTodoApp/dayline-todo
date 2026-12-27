@@ -528,6 +528,31 @@ struct QuickAddUnansweredProjectTests {
         #expect(add.lastSaved?.task.projectID == "garden" && add.lastSaved?.task.title == "Call Bob")
     }
 
+    /// ``QuickAddConfirmedProjectTests`` has the words that waited for something else before.
+    @Test(
+        "However often the answer was missing, new words are text once it names no project",
+        arguments: Silence.allCases,
+        [["Call Ann #errands", "Call Ann #errands"], ["Call Ann #errands", "#later Call Ann #errands soon"]])
+    func answeredAfterSeveral(_ silence: Silence, lines: [String]) async {
+        for pauses in [false, true] {
+            if silence == .offline { server.set(offline: true) } else { gate.shut() }
+            let limit = Limit()
+            let add = quickAdd(limit: limit)
+            for line in lines {
+                add.title = line
+                if silence == .late { limit.end() }
+                await expectKept(add, "after a pause: \(pauses)")
+            }
+            server.set(offline: false)
+            gate.open()
+            if pauses { await add.parseNow() }
+            #expect(await add.save(), "after a pause: \(pauses)")
+            #expect(add.lastSaved?.task.title == lines.last && add.lastSaved?.task.projectID == nil)
+            #expect(await saved.count == 1)
+            #expect(await add.undoLastSave())
+        }
+    }
+
     enum WayOut: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case inbox = "the Inbox"
         case project = "a project"

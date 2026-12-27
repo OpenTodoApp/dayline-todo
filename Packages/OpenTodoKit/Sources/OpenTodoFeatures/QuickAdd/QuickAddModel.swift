@@ -1905,7 +1905,10 @@ public final class QuickAddModel {
                     isRead
                     ? QuickAddParseResult(tokens: draft.tokens, hints: hints) : keepingServerWords(preview, in: line)
             }
-            let unanswered = answer == nil ? unansweredProject(open, in: reading, of: line) : nil
+            var unanswered = answer == nil ? unansweredProject(open, in: reading, of: line) : nil
+            // Words that waited before, or had a project that isn't read any more, are not up to the missing answer.
+            let waiting = unanswered == nil ? nil : waitingWords(in: line, beside: reading)
+            if let waiting { unanswered = (waiting, draft.projectMark) }
             if let unanswered {
                 reading?.hints.removeAll { $0.range == unanswered.words.range }
                 reading?.tokens.append(unanswered.words)
@@ -1928,9 +1931,27 @@ public final class QuickAddModel {
             } else if !isRead || earlier != nil {
                 apply(keepingChoicesByHand(reading, since: edits, in: line), to: line, earlier: earlier)
             }
-            if let unanswered { unansweredWords.insert(ProjectMatcher.folded(unanswered.words.text)) }
+            if let unanswered, waiting == nil {
+                unansweredWords.insert(ProjectMatcher.folded(unanswered.words.text))
+            }
         }
         if !recognitionEnabled() { clearRecognisedOptions() }
+    }
+
+    /// ``untoldProject`` for the words that held the draft back before the save, or gave it a project that `reading`
+    /// doesn't find any more; `nil` when there are none, or when they only wait for an answer (``unansweredWords``).
+    ///
+    /// The server's next answer settles only words that wait for nothing else. Taken for some of those, a `#project`
+    /// that an earlier version stored would become text of an Inbox task once the server says that it has none.
+    private func waitingWords(in line: String, beside reading: QuickAddParseResult?) -> QuickAddToken? {
+        let read = reading?.tokens ?? []
+        guard var words = lostProject(in: line, found: read.filter { $0.option != .project }, gone: nil),
+            case let .project(id) = words.value, !unansweredWords.contains(ProjectMatcher.folded(words.text)),
+            // One of this device gives way to another one that the line names.
+            !isListed(id) || !read.contains(where: { $0.option == .project })
+        else { return nil }
+        words.value = .project(Self.untoldProject)
+        return words
     }
 
     /// ``untoldProject`` for the first of the `open` words that the server, which didn't answer, could take for a project
