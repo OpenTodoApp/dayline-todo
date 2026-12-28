@@ -1341,6 +1341,369 @@ struct LiveLostNameTests {
         #expect(device.questions == 0, "Nobody by the default setting")
     }
 
+    // MARK: - The form stays open, and this device alone reads the line
+
+    /// Plans goes, so the second name of the line or the first one. This device takes neither of two names, so it
+    /// doesn't matter which. The server takes the first.
+    nonisolated static let orders = ["#Hobby #Plans", "#Plans #Hobby"]
+
+    /// How the form got both names. It shows the Inbox or Plans then, never Hobby.
+    enum Beside: String, CaseIterable, Sendable {
+        case read = "both read, as neither"
+        case unread = "nothing read"
+        case plansShown = "#Plans read, #Hobby typed beside it"
+
+        @MainActor
+        func type(_ line: String, on device: Device) async throws {
+            switch self {
+            case .read, .unread:
+                device.type(LiveLostNameTests.title + " " + line)
+                if self == .read { try await device.pause() }
+            case .plansShown:
+                device.type(LiveLostNameTests.title + " #Plans")
+                try await device.pause()
+                if line.hasPrefix("#Plans") {
+                    device.type(" #Hobby")
+                } else {
+                    LiveRestoreTypedProjectTests.type("#Hobby ", in: device.add, at: LiveLostNameTests.title.count + 1)
+                }
+            }
+            try #require(device.add.projectID == (self == .plansShown ? "plans" : nil))
+            try #require(device.add.title == LiveLostNameTests.title + " " + line)
+        }
+    }
+
+    /// What the user does after Plans went. An ordinary word says nothing of where the text belongs.
+    enum TypedOn: String, CaseIterable, Sendable {
+        case atOnce = "typed on, Add at once"
+        case read = "typed on, read"
+        case readTwice = "typed on, read, typed on, read"
+        case refusedAndRead = "typed on, Add, read"
+        case refusedAndTypedOn = "typed on, Add, typed on, read"
+        case readAgain = "read without another word"
+        case offline = "typed on, read offline"
+        case relaunched = "typed on, read, relaunched"
+        case relaunchedAndRead = "typed on, read, relaunched, typed on, read"
+        case refusedAndRelaunched = "typed on, Add, relaunched, read"
+
+        @MainActor
+        func perform(on device: Device) async throws {
+            if self == .offline { device.set(offline: true) }
+            if self != .readAgain { device.type(" please") }
+            if [.refusedAndRead, .refusedAndTypedOn, .refusedAndRelaunched].contains(self) {
+                #expect(try await device.press() == false)
+                #expect(try await device.places() == .nowhere)
+            } else if self != .atOnce {
+                try await device.pause()
+            }
+            switch self {
+            case .atOnce, .read, .readAgain, .offline: break
+            case .refusedAndRead: try await device.pause()
+            case .readTwice, .refusedAndTypedOn:
+                device.type(" soon")
+                try await device.pause()
+            case .relaunched: try await device.relaunch()
+            case .relaunchedAndRead:
+                try await device.relaunch()
+                device.type(" soon")
+                try await device.pause()
+            case .refusedAndRelaunched:
+                try await device.relaunch()
+                try await device.pause()
+            }
+        }
+    }
+
+    /// The gap of 28 December 2026: "#Hobby #Plans" waited with Add at once, and went to Hobby after a pause.
+    @Test(
+        "In a form that stays open, neither order leaves the text to the shared project, at once or after a pause",
+        arguments: orders, TypedOn.allCases)
+    func openForm(_ line: String, _ typedOn: TypedOn) async throws {
+        // This device can't tell the three losses apart.
+        let losses = typedOn == .atOnce || typedOn == .read ? Loss.allCases : [.revoked]
+        for beside in Beside.allCases {
+            for loss in losses {
+                let note: Comment = "\(beside.rawValue), \(loss.rawValue)"
+                let device = try await Self.device(loss)
+                defer { device.close() }
+                try await beside.type(line, on: device)
+                try await device.lose(loss)
+                try await typedOn.perform(on: device)
+                #expect(device.add.projectID != "hobby", note)
+                try await names.expectWaiting(device, note)
+                device.set(offline: false)
+                #expect(try await device.places() == .nowhere, "Nor later. \(note)")
+                #expect(device.questions == 0, "The device alone reads the line. \(note)")
+                try device.choose("hobby")
+                try await names.expectSaved(device, in: "hobby", titled: device.add.title, note)
+            }
+        }
+    }
+
+    @Test(
+        "Nor does it once Plans is archived or has another name", arguments: orders, [Change.archived, .renamed])
+    func openFormChanged(_ line: String, _ change: Change) async throws {
+        for beside in Beside.allCases {
+            for typedOn in [TypedOn.atOnce, .read, .relaunched, .refusedAndRelaunched] {
+                let note: Comment = "\(beside.rawValue), \(typedOn.rawValue)"
+                let device = try await Self.device()
+                defer { device.close() }
+                try await beside.type(line, on: device)
+                try await device.change(change)
+                // The words gave the form this very project, whatever it is called by now.
+                let isKept = change == .renamed && beside == .plansShown
+                if isKept, typedOn == .refusedAndRelaunched { continue }
+                try await typedOn.perform(on: device)
+                #expect(device.add.projectID != "hobby", note)
+                if isKept {
+                    try await names.expectSaved(device, in: "plans", titled: Self.title + " #Hobby please", note)
+                } else {
+                    try await names.expectWaiting(device, note)
+                }
+            }
+        }
+    }
+
+    /// The title of the task once the user has decided, with the ordinary word that was typed on.
+    private static func title(_ named: Named, of line: String) -> String {
+        switch named {
+        case .typed, .picked: title + " #Plans please"
+        case .chosen, .inbox: title + " \(line) please"
+        case .plansDeleted: title + " please"
+        case .plansQuoted: title + " \"#Plans\" please"
+        }
+    }
+
+    @Test(
+        "What the user names or chooses in it counts, whenever it is read", arguments: Named.allCases, orders)
+    func openFormDecided(_ named: Named, _ line: String) async throws {
+        for beside in Beside.allCases {
+            for waits in [false, true] {
+                for reads in [false, true] {
+                    let note: Comment = "\(beside.rawValue), read before: \(waits), after: \(reads)"
+                    let device = try await Self.device()
+                    defer { device.close() }
+                    try await beside.type(line, on: device)
+                    try await device.lose(.revoked)
+                    device.type(" please")
+                    if waits {
+                        try await device.pause()
+                        try await names.expectWaiting(device, note)
+                    }
+                    try named.perform(on: device)
+                    if reads {
+                        try await device.pause()
+                        #expect(device.add.projectID == named.project, note)
+                    }
+                    #expect(try await device.places() == .nowhere, "The choice alone saves nothing")
+                    try await names.expectSaved(device, in: named.project, titled: Self.title(named, of: line), note)
+                }
+            }
+        }
+    }
+
+    @Test("Once an ordinary word takes the place of #Plans, Hobby is the one name of the line", arguments: orders)
+    func openFormReplaced(_ line: String) async throws {
+        for reads in [false, true] {
+            for word in ["#4711", "#Nowhere", "please"] {
+                let device = try await Self.device()
+                defer { device.close() }
+                try await Beside.read.type(line, on: device)
+                try await device.lose(.revoked)
+                device.type(" soon")
+                try await device.pause()
+                try await names.expectWaiting(device, "\(word)")
+                device.add.title = device.add.title.replacingOccurrences(of: "#Plans", with: word)
+                if reads { try await device.pause() }
+                try await names.expectSaved(
+                    device, in: "hobby", titled: Self.title + " \(word) soon", "\(word), read: \(reads)")
+            }
+        }
+    }
+
+    /// A line in which nothing went that could have had the text. It went to Hobby before, and does now.
+    enum Clear: String, CaseIterable, Sendable {
+        case shown = "the form shows Hobby, and #Plans is typed behind it"
+        case picked = "Hobby is picked, #Plans is typed behind it, and nothing is read"
+        case chosen = "Hobby is chosen in the menu"
+        case number = "#Hobby #4711"
+        case unknown = "#Hobby #Nowhere"
+        case quoted = "#Hobby \"#Plans\""
+        case unknownInFront = "#Nowhere #Hobby"
+        case typedLater = "#Hobby is typed once Plans is gone"
+
+        /// - Returns: What is left in the title.
+        @MainActor
+        func type(on device: Device) async throws -> String {
+            switch self {
+            case .shown:
+                device.type(LiveLostNameTests.title + " #Hobby")
+                try await device.pause()
+                device.type(" #Plans")
+                try await device.lose(.revoked)
+                return " #Plans"
+            case .picked:
+                device.type(LiveLostNameTests.title + " #Hobby")
+                try Named.picked.perform(on: device)
+                device.type("#Plans")
+                try await device.lose(.revoked)
+                return " #Plans"
+            case .chosen:
+                device.type(LiveLostNameTests.title + " #Hobby #Plans")
+                try device.choose("hobby")
+                try await device.lose(.revoked)
+                return " #Hobby #Plans"
+            case .number, .unknown, .quoted, .unknownInFront:
+                device.type(LiveLostNameTests.title + " " + rawValue)
+                try await device.pause()
+                try await device.lose(.revoked)
+                return rawValue.replacingOccurrences(of: "#Hobby", with: " ").split(separator: " ").map { " " + $0 }
+                    .joined()
+            case .typedLater:
+                device.type(LiveLostNameTests.title + " #Plans")
+                try await device.pause()
+                try await device.lose(.revoked)
+                LiveRestoreTypedProjectTests.type("#Hobby ", in: device.add, at: LiveLostNameTests.title.count + 1)
+                return " #Plans"
+            }
+        }
+    }
+
+    @Test("Lines that mean Hobby still go there without a question", arguments: Clear.allCases, [false, true])
+    func openFormClear(_ clear: Clear, reads: Bool) async throws {
+        let device = try await Self.device()
+        defer { device.close() }
+        let rest = try await clear.type(on: device)
+        device.type(" please")
+        if reads {
+            try await device.pause()
+            #expect(device.add.projectID == "hobby")
+            device.type(" soon")
+            try await device.pause()
+        }
+        try await names.expectSaved(
+            device, in: "hobby", titled: Self.title + rest + " please" + (reads ? " soon" : ""))
+        #expect(device.questions == 0)
+    }
+
+    /// Until typing pauses, the form shows Hobby, and Add means what it shows.
+    @Test("#Plans typed in front of the Hobby that the form shows holds the text back once the line is read")
+    func openFormInFront() async throws {
+        for reads in [false, true] {
+            let device = try await Self.device()
+            defer { device.close() }
+            device.type(Self.title + " #Hobby")
+            try await device.pause()
+            LiveRestoreTypedProjectTests.type("#Plans ", in: device.add, at: Self.title.count + 1)
+            try #require(device.add.projectID == "hobby")
+            try await device.lose(.revoked)
+            device.type(" please")
+            if reads {
+                try await device.pause()
+                try await names.expectWaiting(device)
+            } else {
+                try await names.expectSaved(device, in: "hobby", titled: Self.title + " #Plans please")
+            }
+        }
+    }
+
+    /// As with Add at once (``pickedBefore(isRead:)``).
+    @Test("A suggestion picked before the loss counts, unless the form took neither name since", arguments: orders)
+    func openFormPicked(_ line: String) async throws {
+        for isRead in [false, true] {
+            for reads in [false, true] {
+                let note: Comment = "read before: \(isRead), after: \(reads)"
+                let device = try await Self.device()
+                defer { device.close() }
+                device.type(Self.title + " " + line)
+                try Named.picked.perform(on: device)
+                if isRead { try await device.pause() }
+                try #require(device.add.projectID == (isRead ? nil : "hobby"))
+                try await device.lose(.revoked)
+                device.type(" please")
+                if reads { try await device.pause() }
+                if isRead {
+                    try await names.expectWaiting(device, note)
+                    try Named.picked.perform(on: device)
+                }
+                try await names.expectSaved(device, in: "hobby", titled: Self.title + " #Plans please", note)
+            }
+        }
+    }
+
+    @Test(
+        "Of three names, the last one that is left doesn't get the text either",
+        arguments: ["#Hobby #Plans #Garden", "#Plans #Hobby #Garden", "#Plans #Garden #Hobby"])
+    func openFormThree(_ line: String) async throws {
+        for reads in [false, true] {
+            let device = try await Self.device()
+            defer { device.close() }
+            device.type(Self.title + " " + line)
+            try await device.pause()
+            try await device.lose(.revoked)
+            device.type(" please")
+            try await device.pause()
+            #expect(device.add.projectID == nil, "This device goes on to read two names, and takes neither")
+            try await device.revoke("garden", named: "Garden")
+            device.type(" soon")
+            if reads { try await device.pause() }
+            try await names.expectWaiting(device, "read: \(reads)")
+        }
+    }
+
+    /// The server takes the first name, whatever stands behind it.
+    @Test("With server recognition the first name still counts when the one behind it goes", arguments: [false, true])
+    func openFormByServer(isRead: Bool) async throws {
+        for (reads, isOffline) in [(false, false), (true, false), (false, true), (true, true)] {
+            let note: Comment = "read: \(reads), first offline: \(isOffline)"
+            let device = try await Self.device(readBy: .server)
+            defer { device.close() }
+            device.type(Self.title + " #Hobby #Plans")
+            if isRead {
+                try await device.pause()
+                #expect(device.add.projectID == "hobby", note)
+            }
+            try await device.lose(.revoked)
+            device.type(" please")
+            if isOffline {
+                device.set(offline: true)
+                try await device.pause()
+                device.set(offline: false)
+            }
+            if reads { try await device.pause() }
+            try await names.expectSaved(device, in: "hobby", titled: Self.title + " #Plans please", note)
+        }
+    }
+
+    /// This device finds "Budget 2027" by "#2027", and so takes neither name, like for "#Plans". The server doesn't.
+    @Test("A project found by a word inside its name holds the text back only for this device alone, once it is gone")
+    func openFormInnerWord() async throws {
+        for line in ["#Hobby #2027", "#2027 #Hobby"] {
+            for (reader, isGone) in [(Reader.device, false), (.device, true), (.server, false)] {
+                for reads in [false, true] {
+                    let note: Comment = "\(line), \(reader), gone: \(isGone), read: \(reads)"
+                    let device = try await Device(
+                        ["Hobby": "hobby", "Budget 2027": "budget"], shared: ["hobby", "budget"], readBy: reader)
+                    defer { device.close() }
+                    device.type(Self.title + " " + line)
+                    try await device.pause()
+                    #expect(device.add.projectID == (reader == .device ? nil : "hobby"), note)
+                    if isGone { try await device.revoke("budget", named: "Budget 2027") }
+                    device.type(" please")
+                    if reads { try await device.pause() }
+                    if isGone {
+                        try await names.expectWaiting(device, note)
+                        try device.retype("#Hobby")
+                    }
+                    let isInbox = reader == .device && !isGone
+                    try await names.expectSaved(
+                        device, in: isInbox ? nil : "hobby",
+                        titled: Self.title + (isInbox ? " \(line) please" : " #2027 please"), note)
+                }
+            }
+        }
+    }
+
     // MARK: - What it costs
 
     /// The same as without the rule: a line that names one project, or none that is gone, asks nobody more often.

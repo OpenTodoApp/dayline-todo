@@ -1464,7 +1464,8 @@ public final class QuickAddModel {
         let stillGone = await goneProject(notIn: refined)
         // Names that are open since the line was stored: without a server it is the device that takes none of them.
         let isOnDevice = !staged.asksServer && !typing.openRanges.isEmpty
-        let stillEarlier = await standIn(for: refined, in: line, isOnDevice: isOnDevice)
+        let stillEarlier = await standIn(
+            for: refined, in: line, isOnDevice: isOnDevice, asksServer: staged.asksServer)
         guard isCurrent() else { return }
         // A late answer never overrides what the user chose by hand in the meantime.
         if question.asked.duration(to: .now) > serverBudget, handEdits != editsAtStart { return }
@@ -1898,18 +1899,24 @@ public final class QuickAddModel {
 
     /// What the words that `reading` takes for a project stand for instead; `nil` when `reading` stands. Words that
     /// wait already (``untoldProject``) go on to wait: a project of this device never takes their place here.
-    /// - Parameter isOnDevice: Whether this device read the line.
+    /// - Parameters:
+    ///   - isOnDevice: Whether this device read the line.
+    ///   - asksServer: Whether a server says which of several names counts. If none does, what stands behind the name
+    ///     that is left holds the text back, too, as it did when this device read the line.
     private func standIn(
-        for reading: QuickAddParseResult?, in line: String, isOnDevice: Bool = true
+        for reading: QuickAddParseResult?, in line: String, isOnDevice: Bool = true, asksServer: Bool = true
     ) async -> EarlierProject? {
         let named = reading?.tokens.last { $0.option == .project }
         guard let named, named.value != .project(Self.untoldProject) else { return nil }
         let own = await ownStandIn(for: named, of: reading, in: line, isOnDevice: isOnDevice)
         guard own?.words.value != .project(Self.untoldProject) else { return own }
-        return await lostProject(beside: own?.words ?? named, in: line, isOnDevice: isOnDevice) ?? own
+        let words = own?.words ?? named
+        if let lost = await lostProject(beside: words, in: line, isOnDevice: isOnDevice) { return lost }
+        guard !isOnDevice, !asksServer else { return own }
+        return await lostProject(beside: words, in: line, isOnDevice: true) ?? own
     }
 
-    /// ``standIn(for:in:isOnDevice:)`` for what `reading` names, whatever stands beside it.
+    /// ``standIn(for:in:isOnDevice:asksServer:)`` for what `reading` names, whatever stands beside it.
     private func ownStandIn(
         for named: QuickAddToken, of reading: QuickAddParseResult?, in line: String, isOnDevice: Bool
     ) async -> EarlierProject? {
@@ -2127,7 +2134,7 @@ public final class QuickAddModel {
     /// that a task saved at once is the same as one saved after a pause (issue #4). A line
     /// that was read is left alone: what its chips show, the server's reading included, is
     /// what is saved. Only a project that a restore put in question since is not: the last
-    /// check is about what the draft has by then (``standIn(for:in:isOnDevice:)``, issue #81).
+    /// check is about what the draft has by then (``standIn(for:in:isOnDevice:asksServer:)``, issue #81).
     ///
     /// The server is asked, or its answer waited for, only when it reads lines for this account
     /// and has not said yet what a `#word` names that the device can't settle
@@ -2335,7 +2342,7 @@ public final class QuickAddModel {
     /// parse"). So the words before the first have no project there, and nothing is known of the ones after it.
     /// - Parameters:
     ///   - preview: The device's reading of the line.
-    ///   - words: What stands for them instead (``standIn(for:in:isOnDevice:)``).
+    ///   - words: What stands for them instead (``standIn(for:in:isOnDevice:asksServer:)``).
     private func noteServerWords(
         in answer: QuickAddParseResult?, beside preview: QuickAddParseResult?, of line: String,
         standingFor words: QuickAddToken?
