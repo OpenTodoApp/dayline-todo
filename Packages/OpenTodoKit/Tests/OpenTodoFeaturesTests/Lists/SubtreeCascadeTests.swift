@@ -283,6 +283,7 @@ struct SubtreeCascadeTests {
 
     @Test("The detail's checkmark and its checklist cascade too")
     func detailCompletion() async throws {
+        await rushIsOver()
         let repository = makeTreeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
@@ -505,6 +506,7 @@ struct SubtreeCascadeTests {
 
     @Test("A subtask parked in Someday without a project opens in the detail")
     func parkedSubtaskOpens() async throws {
+        await rushIsOver()
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
