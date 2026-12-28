@@ -518,6 +518,271 @@ struct LiveLostNameTests {
         try await names.expectWaiting(device)
     }
 
+    // MARK: - The server's first answer, before this device has synced
+
+    /// Why the server passes over "#Plans", although this device has the project.
+    enum Unheard: String, CaseIterable, Sendable {
+        case revoked = "the access to it has ended"
+        case purged = "its owner has deleted it"
+        case deleted = "another device has deleted it"
+        case unsent = "it was made here and isn't sent yet"
+
+        var loss: Loss? {
+            switch self {
+            case .revoked: .revoked
+            case .purged: .purged
+            case .deleted: .deleted
+            case .unsent: nil
+            }
+        }
+
+        /// The server reads the lines, and has never taken Plans in this form.
+        @MainActor
+        func device(openedIn project: ProjectID? = nil) async throws -> Device {
+            let device: Device
+            if let loss {
+                device = try await LiveLostNameTests.device(loss, readBy: .server)
+                device.loseUnheard(loss)
+            } else {
+                device = try await Device(["Hobby": "hobby", "Garden": "garden"], shared: ["hobby", "garden"])
+                try await device.make("plans", named: "Plans")
+            }
+            if let project { device.add.present(in: .project(project)) }
+            return device
+        }
+    }
+
+    /// What the user does with "#Plans #Hobby". Nothing of it names Hobby again.
+    enum Course: String, CaseIterable, Sendable {
+        case added = "Add at once"
+        case read = "read"
+        case readTwice = "read twice"
+        case typedOn = "read, typed on"
+        case typedOnAndRead = "read, typed on, read again"
+        case refusedAndTypedOn = "Add, typed on"
+        case relaunched = "relaunched"
+        case readAndRelaunched = "read, relaunched, read"
+        case refusedAndRelaunched = "Add, relaunched, typed on"
+        case firstOffline = "Add offline, then online"
+        case letter = "read, the last letter typed again"
+        case plansTyped = "read, #Plans typed again"
+        case inFront = "#Plans typed in front of the Hobby that the form shows"
+        case inFrontAndRead = "#Plans typed in front of it, read"
+
+        /// The stored line doesn't say which projects there were, so "#Plans" is typed again once the server has it.
+        var isRelaunched: Bool { [.relaunched, .readAndRelaunched, .refusedAndRelaunched].contains(self) }
+
+        @MainActor
+        func perform(on device: Device) async throws {
+            if self == .inFront || self == .inFrontAndRead {
+                device.type(LiveLostNameTests.title + " #Hobby")
+                try await device.pause()
+                try #require(device.add.projectID == "hobby")
+                LiveRestoreTypedProjectTests.type("#Plans ", in: device.add, at: LiveLostNameTests.title.count + 1)
+                if self == .inFrontAndRead { try await device.pause() }
+                return
+            }
+            device.type(LiveLostNameTests.title + " #Plans #Hobby")
+            switch self {
+            case .added, .inFront, .inFrontAndRead: break
+            case .read: try await device.pause()
+            case .readTwice:
+                try await device.pause()
+                try await device.pause()
+            case .typedOn, .typedOnAndRead:
+                try await device.pause()
+                device.type(" today")
+                if self == .typedOnAndRead { try await device.pause() }
+            case .refusedAndTypedOn:
+                #expect(try await device.press() == false)
+                device.type(" today")
+            case .relaunched: try await device.relaunch()
+            case .readAndRelaunched:
+                try await device.pause()
+                try await device.relaunch()
+                try await device.pause()
+            case .refusedAndRelaunched:
+                #expect(try await device.press() == false)
+                try await device.relaunch()
+                device.type(" today")
+            case .firstOffline:
+                device.set(offline: true)
+                #expect(try await device.press() == false)
+                device.set(offline: false)
+            case .letter:
+                try await device.pause()
+                LiveRestoreTypedProjectTests.delete(1, in: device.add)
+                device.type("y")
+            case .plansTyped:
+                try await device.pause()
+                try device.retype("#Plans")
+            }
+        }
+    }
+
+    /// The device has both projects, and the server names only the shared one.
+    @Test(
+        "The server's first answer doesn't give the text to the other project of the line", arguments: Unheard.allCases,
+        Course.allCases)
+    func firstAnswer(_ unheard: Unheard, _ course: Course) async throws {
+        let device = try await unheard.device()
+        defer { device.close() }
+        try await course.perform(on: device)
+        #expect(device.add.projectID != "hobby" || course == .inFront, "The form doesn't show it either")
+        try await device.expectUnheard()
+        try await names.expectWaiting(device)
+        #expect(device.add.projectID != "hobby")
+
+        if let loss = unheard.loss {
+            try await device.lose(loss)
+            try await names.expectWaiting(device, "This device has heard of it")
+            device.type(" 9am")
+            try await names.expectWaiting(device, "Typed on")
+            try device.retype("#Hobby")
+            return try await names.expectSaved(device, in: "hobby", titled: Self.title + " #Plans")
+        }
+        // It is sent by now, and the server takes the first name once it is asked again.
+        device.named["Plans"] = "plans"
+        try await names.expectWaiting(device, "The server has said that it has no Plans")
+        device.type(" 9am")
+        try await device.pause()
+        if course.isRelaunched {
+            try await names.expectWaiting(device, "The stored line doesn't say that Plans was here")
+            try device.retype("#Plans")
+        }
+        try await names.expectSaved(device, in: "plans", titled: Self.title + " #Hobby")
+    }
+
+    @Test(
+        "Nor to the shared project that the form was opened in", arguments: Unheard.allCases,
+        ["garden", "hobby"] as [ProjectID])
+    func firstAnswerElsewhere(_ unheard: Unheard, _ opened: ProjectID) async throws {
+        for course in [Course.added, .read, .typedOn] {
+            let note: Comment = "\(course.rawValue)"
+            let device = try await unheard.device(openedIn: opened)
+            defer { device.close() }
+            try await course.perform(on: device)
+            try await device.expectUnheard()
+            try await names.expectWaiting(device, note)
+        }
+    }
+
+    /// "#Plans" was read alone, by this device: the server said that it has none. Of both names it takes neither.
+    @Test(
+        "A project that the form shows keeps the text beside the name that the server takes, until it is read",
+        arguments: Unheard.allCases, [false, true])
+    func firstAnswerBesideShown(_ unheard: Unheard, pauses: Bool) async throws {
+        let device = try await unheard.device()
+        defer { device.close() }
+        device.type(Self.title + " #Plans")
+        try await device.pause()
+        try #require(device.add.projectName == "Plans")
+        device.type(" #Hobby")
+        if pauses {
+            try await device.pause()
+            try await device.expectUnheard()
+            return try await names.expectWaiting(device)
+        }
+        #expect(device.add.projectName == "Plans")
+        try await device.expectUnheard()
+        #expect(try await device.press())
+        // The server refuses it if the access has ended, as it does for "#Plans" alone.
+        let places = try await device.places()
+        #expect(places.queued == ["plans"])
+        #expect(!(places.stored + places.sent).contains { $0 != "plans" })
+    }
+
+    /// When the user decides.
+    enum Decided: String, CaseIterable, Sendable {
+        case first = "before anything was read"
+        case read = "after the answer"
+        case refused = "after Add was refused"
+        case relaunched = "after Add was refused and a relaunch"
+    }
+
+    @Test(
+        "What the user names or chooses then counts before this device has synced", arguments: Named.allCases,
+        Unheard.allCases)
+    func namedUnheard(_ named: Named, _ unheard: Unheard) async throws {
+        for decided in Decided.allCases where named != .typed || decided != .first {
+            for typesOn in [false, true] {
+                let note: Comment = "\(decided.rawValue), typed on: \(typesOn)"
+                let device = try await unheard.device()
+                defer { device.close() }
+                device.type(Self.title + " #Plans #Hobby")
+                if decided == .read { try await device.pause() }
+                if decided == .refused || decided == .relaunched {
+                    #expect(try await device.press() == false, note)
+                    #expect(device.add.failure == .projectUnavailable, note)
+                }
+                if decided == .relaunched { try await device.relaunch() }
+                try named.perform(on: device)
+                if typesOn {
+                    try await device.pause()
+                    device.type(" today")
+                    try await device.pause()
+                    #expect(device.add.projectID == named.project, note)
+                }
+                try await device.expectUnheard()
+                try await names.expectSaved(device, in: named.project, titled: named.title, note)
+            }
+        }
+    }
+
+    /// A line of a device whose server has everything but what was just made here.
+    struct Ordinary: Sendable, CustomTestStringConvertible {
+        var words: String
+        var project: ProjectID
+        var title: String
+        var testDescription: String { words }
+
+        static let all = [
+            // Made here and not sent yet: alone, beside a word that nobody has, and behind the one that counts.
+            Ordinary(words: "#Plans", project: "plans", title: ""),
+            Ordinary(words: "#Plans #Nowhere", project: "plans", title: " #Nowhere"),
+            Ordinary(words: "#Nowhere #Plans", project: "plans", title: " #Nowhere"),
+            Ordinary(words: "#Hobby #Plans", project: "hobby", title: " #Plans"),
+            // A word that no project has, and one in quotes.
+            Ordinary(words: "#Nowhere #Hobby", project: "hobby", title: " #Nowhere"),
+            Ordinary(words: "#4711 #Hobby", project: "hobby", title: " #4711"),
+            Ordinary(words: "\"#Plans\" #Hobby", project: "hobby", title: " \"#Plans\""),
+            // This device finds "Budget 2027" and "Old Garage" by these words, and the server only by "#Budget" and
+            // "#Old" (docs/server-contract.md, "Quick-add parse"). That it passes over them says nothing.
+            Ordinary(words: "#2027 #Hobby", project: "hobby", title: " #2027"),
+            Ordinary(words: "#garage #Hobby", project: "hobby", title: " #garage"),
+        ]
+    }
+
+    @Test("Other lines go where they went before", arguments: Ordinary.all, [false, true])
+    func ordinary(_ line: Ordinary, pauses: Bool) async throws {
+        let device = try await Device(
+            ["Hobby": "hobby", "Budget 2027": "budget", "Old Garage": "garage"], shared: ["hobby"])
+        defer { device.close() }
+        try await device.make("plans", named: "Plans")
+        device.type(Self.title + " " + line.words)
+        if pauses {
+            try await device.pause()
+            #expect(device.add.projectID == line.project)
+        }
+        try await names.expectSaved(device, in: line.project, titled: Self.title + line.title)
+    }
+
+    @Test("The server is asked once about a line whose first name it passes over")
+    func questionsUnheard() async throws {
+        let device = try await Unheard.revoked.device()
+        defer { device.close() }
+        device.type(Self.title + " #Plans #Hobby")
+        for _ in 1...3 { #expect(try await device.press() == false) }
+        #expect(device.questions == 1)
+        device.type(" today")
+        for _ in 1...2 { #expect(try await device.press() == false) }
+        #expect(device.questions == 1, "It has said what it takes there")
+        LiveRestoreTypedProjectTests.delete(" today".count + 1, in: device.add)
+        device.type("y")
+        for _ in 1...2 { #expect(try await device.press() == false) }
+        #expect(device.questions == 2, "A corrected name can be another one")
+    }
+
     // MARK: - What it costs
 
     /// The same as without the rule: a line that names one project, or none that is gone, asks nobody more often.
@@ -553,6 +818,34 @@ extension LiveTwoNamesTests.Device {
             $0.memberships?.removeAll { $0 == Self.membership(project) }
             $0.refuse = { $0.value == .string(project.rawValue) ? "forbidden" : nil }
         }
+    }
+
+    /// The same for another way to lose "Plans". Only the server knows.
+    fileprivate func loseUnheard(_ loss: LiveTwoNamesTests.Loss) {
+        guard loss == .deleted else {
+            endAccess(to: "plans", named: "Plans")
+            if loss == .purged { h.server.purge("project", "plans") }
+            return
+        }
+        named["Plans"] = nil
+        h.server.write("project", "plans", "deleted_at", .number(1_773_223_100_000), ts: 3)
+    }
+
+    /// The user makes `project` on this device. It waits to be sent.
+    fileprivate func make(_ project: ProjectID, named name: String) async throws {
+        _ = try await h.repository.perform(
+            StructureCommand(.createProject(project, name: name, color: "#22c55e", parentID: nil, workspaceID: nil)))
+        try await hears()
+        try #require(lists.projects.project(project) != nil && named[name] == nil)
+        try #require(try await h.outbox().contains { $0.entity.id == project.rawValue })
+    }
+
+    /// This device still has "Plans", and nothing of the task is anywhere.
+    fileprivate func expectUnheard(sourceLocation: SourceLocation = #_sourceLocation) async throws {
+        try #require(
+            try await h.repository.currentProjects().contains { $0.id == "plans" }, sourceLocation: sourceLocation)
+        try #require(lists.projects.project("plans") != nil, sourceLocation: sourceLocation)
+        #expect(try await !h.outbox().contains { $0.entity.kind == .task }, sourceLocation: sourceLocation)
     }
 
     /// The same, and the window hears of it.
