@@ -597,6 +597,10 @@ struct MacSidebarTests {
             Group {
                 if !stage.isEmpty {
                     AccountShell(sidebar: $sidebar, inspector: $inspector, hidden: $hidden, opened: opened)
+                } else {
+                    // Fills the window: around nothing at all SwiftUI shrinks it, and the shell
+                    // then comes back in a window too narrow for its sidebar.
+                    Color.clear
                 }
             }
             .modifier(AccountWindow(accounts: accounts, scenePhase: .inactive))
