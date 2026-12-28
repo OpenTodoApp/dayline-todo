@@ -43,6 +43,16 @@ public enum QuickAddContext: Hashable, Sendable, Codable {
     }
 }
 
+/// What a stored draft can't tell from its line about the `#words` in it (issue #81). Only where they are.
+struct QuickAddTypedNames: Hashable, Sendable, Codable {
+    /// The name that gave the draft its project, and each project of this device that was typed in front of it since.
+    /// If none gave it one, every project of a line that names several. Nobody has said which one counts. So in a form
+    /// that is opened again they hold the task back until somebody does, or the user names a project again.
+    var open: [Range<Int>] = []
+    /// The names that the user picked from the suggestions. They count beside another one, also if they are open.
+    var picked: [Range<Int>] = []
+}
+
 /// The task being captured, as Quick Add keeps it while the user types and as it is
 /// stored so it survives the app being terminated.
 ///
@@ -106,6 +116,10 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// opened can have come since. `nil` without any `#word`, when it is not known, and in drafts stored before
     /// this existed.
     var typedAmong: UInt64?
+    /// Which `#words` of ``title`` nobody has read together, and which ones the user picked. `nil` without any `#word`,
+    /// and in drafts stored before this existed. Every other word in front of the one that such a draft shows can have
+    /// been typed since, so it counts as open (``QuickAddModel/resumeTyping()``).
+    var typedNames: QuickAddTypedNames?
     /// Whether every project that words gave the draft was one this device had when they were typed (issue #81).
     /// `false` only in a draft from the store that doesn't say so: earlier versions also took one that only the
     /// server knew, and noted nothing of it. Opening the draft settles it (``holdUnprovenProject()``).
@@ -209,7 +223,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     }
 
     /// Reads drafts stored before recognised words, `evening`, `start`, `recurrence`,
-    /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong``, ``isProjectProven``,
+    /// `labelIDs`, `workspace`, ``projectMark``, ``typedMark``, ``typedAmong``, ``typedNames``, ``isProjectProven``,
     /// ``heldProject``, ``waitingBeside``, ``typedBeforeWait``, ``sent`` and ``found`` existed, too.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -230,6 +244,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         initialProjectMark = try container.decodeIfPresent(RestoreMark.self, forKey: .initialProjectMark)
         typedMark = try container.decodeIfPresent(RestoreMark.self, forKey: .typedMark)
         typedAmong = try container.decodeIfPresent(UInt64.self, forKey: .typedAmong)
+        typedNames = try container.decodeIfPresent(QuickAddTypedNames.self, forKey: .typedNames)
         // The first versions with the hash didn't say it, but went by it.
         isProjectProven =
             try container.decodeIfPresent(Bool.self, forKey: .isProjectProven) ?? (typedAmong != nil)

@@ -25,11 +25,14 @@ struct QuickAddTyping {
         let fingerprint: UInt64?
         /// Later moments of a line have higher numbers. 0 is a line from the store.
         let number: Int
+        /// The user picked the project from the suggestions.
+        let isPicked: Bool
 
-        init(mark: RestoreMark?, listed: ListedProjects?, number: Int = 0) {
+        init(mark: RestoreMark?, listed: ListedProjects?, number: Int = 0, isPicked: Bool = false) {
             self.mark = mark
             self.listed = listed
             self.number = number
+            self.isPicked = isPicked
             window = listed
             fingerprint = listed?.fingerprint
         }
@@ -39,6 +42,7 @@ struct QuickAddTyping {
             self.mark = mark
             listed = ListedProjects(projects: projects, mark: mark)
             (window, fingerprint, number) = (latest.window, latest.fingerprint, latest.number)
+            isPicked = true
         }
     }
 
@@ -49,6 +53,8 @@ struct QuickAddTyping {
         /// It was in the line when words of it began to wait for their project, and they still do, or will again once
         /// the project beside them is deleted (``QuickAddDraft/waitingBeside``).
         var isFromBeforeWait = false
+        /// It is part of a name that was open when the line was stored (``QuickAddTypedNames/open``), and still is.
+        var isOpen = false
     }
 
     /// What was known of a restore when the line from the store was typed (``QuickAddDraft/typedMark``).
@@ -57,6 +63,10 @@ struct QuickAddTyping {
     let storedFingerprint: UInt64?
     private var line: [Character]
     private var keys: [Key]
+    /// Whether the line had given the draft a project, or was held back, when it was stored.
+    private(set) var wasDecided = false
+    /// The names that are open since then, as they were stored.
+    private var openWords: Set<String> = []
     /// Every `#word` of the line.
     private var words: [Range<Int>]
     /// The last one, for the next key.
@@ -174,6 +184,43 @@ struct QuickAddTyping {
             keys[index].isFromBeforeWait = draft.typedBeforeWait.map(isIn) ?? !isIn(named)
         }
     }
+
+    /// What the stored draft says of the names in the line.
+    /// - Parameter wasDecided: Whether one of them gave the draft its project, or they waited for one.
+    mutating func resume(_ names: QuickAddTypedNames, wasDecided: Bool) {
+        self.wasDecided = wasDecided
+        openWords = Set(names.open.map { String(line[$0.clamped(to: line.indices)]) })
+        let picked = Moment(mark: nil, listed: latest.listed, isPicked: true)
+        for index in keys.indices {
+            keys[index].isOpen = names.open.contains { $0.contains(index) }
+            if names.picked.contains(where: { $0.contains(index) }) { keys[index].moment = picked }
+        }
+    }
+
+    /// Whether a part of the name at `range` is open since the line was stored, and was not typed again. The `#`
+    /// doesn't count. One that the user picked can be, and counts until a letter of it is typed again.
+    func isOpen(_ range: Range<Int>) -> Bool {
+        keys[line[range].first == "#" ? range.dropFirst() : range].contains(where: \.isOpen)
+    }
+
+    /// The same for a name that is only gone from the line and back, typed again. That says nothing of the name behind
+    /// it.
+    func wasOpen(_ range: Range<Int>) -> Bool { isOpen(range) || openWords.contains(String(line[range])) }
+
+    /// Somebody has said which name counts.
+    mutating func settle() {
+        openWords = []
+        for index in keys.indices { keys[index].isOpen = false }
+    }
+
+    /// Where the names are that are open since the line was stored.
+    var openRanges: [Range<Int>] { Array(keys.indices(where: \.isOpen).ranges) }
+
+    /// Where the names are that the user picked from the suggestions.
+    var pickedRanges: [Range<Int>] { Array(keys.indices(where: \.moment.isPicked).ranges) }
+
+    /// Whether the user picked the name at `range`, all of it. The `#` doesn't count.
+    func isPicked(_ range: Range<Int>) -> Bool { moments(of: range).allSatisfy(\.isPicked) }
 
     /// Whether the name at `range` was in the line already when words of it began to wait. The `#` doesn't count.
     func isFromBeforeWait(_ range: Range<Int>) -> Bool {

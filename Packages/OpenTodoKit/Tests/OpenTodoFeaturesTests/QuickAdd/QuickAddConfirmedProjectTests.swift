@@ -72,6 +72,26 @@ struct QuickAddConfirmedProjectTests {
         #expect(earlier.typedAmong == nil && earlier.title == draft.title)
     }
 
+    /// Written as fields, so this also says what a version does that doesn't know them.
+    @Test("The stored draft says where the open and the picked names are, and an earlier draft is read without")
+    func codingNames() throws {
+        let draft = QuickAddDraft(context: .inbox, title: "Call #Plans #Hobby")
+        var fields = try #require(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any])
+        #expect(fields["typedNames"] == nil)
+        #expect(try Self.stored(draft, without: "typedNames") == draft)
+
+        let places = ["open": [[5, 11], [12, 18]], "picked": [[12, 18]]]
+        fields["typedNames"] = places
+        let read = try JSONDecoder().decode(
+            QuickAddDraft.self, from: try JSONSerialization.data(withJSONObject: fields))
+        let again = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(read)) as? [String: Any])
+        #expect(again["typedNames"] as? [String: [[Int]]] == places)
+        #expect(again.count == fields.count, "Nothing else in the file")
+        #expect(read.title == draft.title && read.taskID == draft.taskID && read.commandID == draft.commandID)
+        #expect(try Self.stored(read, without: "typedNames") == draft)
+    }
+
     /// `draft` without the fields named `keys`, as a version stored it that didn't have them.
     private static func stored(_ draft: QuickAddDraft, without keys: String...) throws -> QuickAddDraft {
         var fields = try #require(

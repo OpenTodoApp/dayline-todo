@@ -1116,7 +1116,7 @@ struct LiveEarlierDraftTests {
     /// What the draft of 1.0.0 doesn't have.
     private nonisolated static let laterFields = [
         "isProjectProven", "typedAmong", "typedMark", "projectMark", "initialProjectMark", "waitingBeside",
-        "typedBeforeWait",
+        "typedBeforeWait", "typedNames",
     ]
 
     /// The file of `draft` as 1.0.0 would have it: without what came later.

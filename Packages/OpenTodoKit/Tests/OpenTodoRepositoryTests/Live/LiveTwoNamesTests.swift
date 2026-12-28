@@ -107,7 +107,7 @@ struct LiveTwoNamesTests {
         /// The projects that the server finds by name.
         var named: [String: ProjectID]
         private let reader: Reader
-        private let folder: URL
+        let folder: URL
         private var run: Task<Void, Never>
 
         /// - Parameter shared: Those of the projects that belong to Alex, who sees everything in them.
@@ -240,19 +240,40 @@ struct LiveTwoNamesTests {
         /// The app ends.
         func quit() { add.invalidate() }
 
+        /// The stored draft has `value` in `field`, or nothing, as a version wrote it that didn't have it.
+        func store(_ value: Any?, in field: String) throws {
+            let url = folder.appendingPathComponent("draft.json")
+            var file = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            var draft = try #require(file["draft"] as? [String: Any])
+            draft[field] = value
+            file["draft"] = draft
+            try JSONSerialization.data(withJSONObject: file).write(to: url)
+        }
+
+        /// What the stored draft has in `field`.
+        func stored(_ field: String) throws -> Any? {
+            let data = try Data(contentsOf: folder.appendingPathComponent("draft.json"))
+            let file = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+            return try #require(file["draft"] as? [String: Any])[field]
+        }
+
         /// The app is started again, and the form opens with the draft of the file. The new window lists the projects
         /// that are stored then.
-        func relaunch() async throws {
+        /// - Parameter isListed: Whether it does before the form opens.
+        func relaunch(isListed: Bool = true) async throws {
             quit()
             run.cancel()
             await run.value
             session = LiveRestoreListMoveTests.session(h)
             let lists = Self.window(session)
             self.lists = lists
-            run = Task { await lists.run() }
-            try await listed()
+            if isListed {
+                run = Task { await lists.run() }
+                try await listed()
+            }
             add = Self.open(h, lists, folder, reader, answers, recognition)
             try #require(add.presentRestoredDraft())
+            if !isListed { run = Task { await lists.run() } }
             await add.waitUntilReady()
             try await hears()
         }
