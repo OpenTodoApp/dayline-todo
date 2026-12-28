@@ -192,6 +192,7 @@ final class QuickAddTests: XCTestCase {
         let app = launch(defaults: ["OpenTodoFixtureScenario": "offline", "OpenTodoResetSettings": "YES"])
         selectTab("Inbox", in: app)
         let sheet = openSheet(in: app)
+        let keyboardTopBeforeTyping = sheet.keyboard.frame.minY
         let line = "Read “today” morgen p3"
         app.typeText(line)
         waitForValue(line, of: sheet.title)
@@ -205,6 +206,9 @@ final class QuickAddTests: XCTestCase {
                         && date.label.contains("morgen") && sheet.priority.label == "Priority 3"
                 })
         else { return }
+        // The chips can appear while the software keyboard is still returning after typeText.
+        waitUntilSettled(
+            sheet, keyboardTop: keyboardTopBeforeTyping, "The sheet settles before clearing the priority", in: app)
         priority.tap()
         XCTAssertTrue(priority.waitForNonExistence(timeout: 5))
         XCTAssertTrue(date.isHittable)
