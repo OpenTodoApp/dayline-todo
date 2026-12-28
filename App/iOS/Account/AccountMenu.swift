@@ -116,40 +116,13 @@ struct AccountToolbarItem: ToolbarContent {
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
-            // A title and an image, not a custom view: where iPhone Duo shows the bars
-            // vertically, the system only draws an item's icon there when it is an image
-            // (a custom view stays tappable but invisible), and an overflow menu shows
-            // both (issue #187).
-            Group {
-                if place.offersMenu, let workspaces {
-                    Menu {
-                        AccountMenuItems(
-                            place: place, workspaces: workspaces, textSize: textSize, onShowSettings: action
-                        )
-                        .equatable()
-                    } label: {
-                        label
-                    }
-                    .menuIndicator(.hidden)
-                } else {
-                    Button(action: action) {
-                        label
-                    }
-                }
-            }
-            .accessibilityLabel(place.controlLabel)
-            .accessibilityValue(place.controlValue(hasSyncProblem: hasSyncProblem))
-            .accessibilityIdentifier("account-button")
+            AccountBarButton(
+                avatar: avatarImage, hasSyncProblem: hasSyncProblem, place: place, workspaces: workspaces,
+                textSize: textSize, action: action
+            )
+            .redrawnWhenChanged()
         }
         .sharedBackgroundVisibility(.hidden)
-    }
-
-    private var label: some View {
-        Label {
-            place.name.map { Text(verbatim: $0) } ?? Text("Account and Settings", tableName: "Settings")
-        } icon: {
-            avatarImage
-        }
     }
 
     /// ``AccountAvatar`` drawn into a bitmap in the current environment, kept in its own
@@ -172,6 +145,61 @@ struct AccountToolbarItem: ToolbarContent {
         }
         guard let image else { return Image(systemName: "person.crop.circle.fill") }
         return Image(decorative: image, scale: environment.displayScale).renderingMode(.original)
+    }
+}
+
+/// The button of ``AccountToolbarItem``.
+///
+/// The bar is updated with every new count, and a button made again starts its open menu over,
+/// whatever ``AccountMenuItems`` compares. `equatable()` comes too late for this just after a
+/// launch (`redrawnWhenChanged()`).
+private struct AccountBarButton: View, Equatable {
+    /// Equal while it is the same bitmap (``AvatarImageCache``).
+    let avatar: Image
+    let hasSyncProblem: Bool
+    let place: AccountPlace
+    let workspaces: WorkspaceSwitcherModel?
+    let textSize: DynamicTypeSize
+    /// Can't be compared; it does the same for as long as the window is open.
+    let action: () -> Void
+
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.avatar == rhs.avatar && lhs.hasSyncProblem == rhs.hasSyncProblem && lhs.place == rhs.place
+            && lhs.workspaces === rhs.workspaces && lhs.textSize == rhs.textSize
+    }
+
+    var body: some View {
+        Group {
+            if place.offersMenu, let workspaces {
+                Menu {
+                    AccountMenuItems(
+                        place: place, workspaces: workspaces, textSize: textSize, onShowSettings: action
+                    )
+                    .equatable()
+                } label: {
+                    label
+                }
+                .menuIndicator(.hidden)
+            } else {
+                Button(action: action) {
+                    label
+                }
+            }
+        }
+        .accessibilityLabel(place.controlLabel)
+        .accessibilityValue(place.controlValue(hasSyncProblem: hasSyncProblem))
+        .accessibilityIdentifier("account-button")
+    }
+
+    /// A title and an image, not a custom view: where iPhone Duo shows the bars vertically, the
+    /// system only draws an item's icon there when it is an image (a custom view stays tappable
+    /// but invisible), and an overflow menu shows both (issue #187).
+    private var label: some View {
+        Label {
+            place.name.map { Text(verbatim: $0) } ?? Text("Account and Settings", tableName: "Settings")
+        } icon: {
+            avatar
+        }
     }
 }
 
