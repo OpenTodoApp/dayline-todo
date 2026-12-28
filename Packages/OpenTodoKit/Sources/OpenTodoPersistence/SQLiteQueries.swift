@@ -794,11 +794,12 @@ enum SQLiteQueries {
     /// `true` only for a task (`t` is the tasks alias) that ``decodeTask(_:)`` reads as a list row. For anything
     /// unusual it is not, also when the value can be read: an early year, an escape in the label list.
     /// The label list has labels here, so it is JSON (the triggers of `task_label_membership`).
+    /// SQLite can preserve hour 24 in `strftime`, but `WallTime` only accepts 00 through 23.
     private static let surelyDecodable = """
         t.label_ids GLOB '[[]"*"]' AND t.label_ids NOT GLOB '*,[^"]*' AND t.label_ids NOT GLOB '*\\*'
             AND json_valid(t.label_ids)
             AND (t.due_date IS NULL OR (\(isDay("t.due_date"))
-                AND (t.due_time IS NULL OR strftime('%H:%M', t.due_time) IS t.due_time)))
+                AND (t.due_time IS NULL OR (t.due_time < '24:00' AND strftime('%H:%M', t.due_time) IS t.due_time))))
             AND (t.deadline IS NULL OR (\(isDay("t.deadline"))))
             AND (t.start IS NULL OR t.start = 'someday' OR (\(isDay("t.start"))))
             AND (t.day_part IS NULL OR t.day_part IN ('morning', 'afternoon'))
