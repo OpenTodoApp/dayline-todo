@@ -65,7 +65,10 @@ final class PadAppLinkUITests: XCTestCase {
         let control = remember.switches.firstMatch
         guard ready(control, "The switch can be tapped", in: app, file: file, line: line)
         else { return }
-        control.tap()
+        // `tap()` lifts the finger after 67 ms. If the app's main thread stands still longer than
+        // that on a busy Mac, it handles both ends of the touch at once and the switch ignores
+        // it. This is still one touch, held long enough for its ends to arrive apart.
+        control.press(forDuration: 1)
         waitForScreen("The choice is on before cancelling", in: app, file: file, line: line) { screen in
             screen["app-link-stop-asking"]?.value as? String == "1"
         }
