@@ -1,5 +1,6 @@
 import Foundation
 import GRDB
+import Observation
 @testable import OpenTodoFeatures
 import OpenTodoFixtures
 import OpenTodoModel
