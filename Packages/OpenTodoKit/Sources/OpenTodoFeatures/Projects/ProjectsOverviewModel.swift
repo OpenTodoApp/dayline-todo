@@ -123,9 +123,13 @@ public final class ProjectSectionsModel {
     public let counts: OpenCountsModel
     @ObservationIgnored private let repository: any Repository
     @ObservationIgnored private let calendars: CalendarProvider
-    /// Counts the changes of the user's calendar and time zone while ``run()`` observes them, so
-    /// that a screen in the order by date follows them.
+    /// Counts the changes of the user's calendar and time zone, so that a screen in the order by
+    /// date follows them: every one while ``run()`` observes them, and once when it starts again
+    /// in another time zone.
     private var calendarChanges = 0
+    /// The time zones the order by date was read in since ``calendarChanges`` last counted: a
+    /// screen may still show any of them.
+    @ObservationIgnored private var shownTimeZones: Set<String> = []
 
     /// - Parameter calendars: The user's calendar: the order by date places a due time with a
     ///   time zone on a day in the user's zone, again when that changes.
@@ -260,7 +264,9 @@ public final class ProjectSectionsModel {
         let calendar = calendars.current
         if sort == .date {
             _ = calendarChanges
-            key.timeZone = calendar.timeZone.identifier
+            let timeZone = calendar.timeZone.identifier
+            shownTimeZones.insert(timeZone)
+            key.timeZone = timeZone
         }
         if let storedLayout, storedLayout.key == key { return storedLayout }
         let layout = Layout(key: key, sections: ProjectSectionLayout.items(groups, sort: sort, calendar: calendar))
@@ -287,8 +293,20 @@ public final class ProjectSectionsModel {
         }
     }
 
+    /// On iPhone a task opened from the project covers its screen, which observes nothing until the
+    /// user goes back. The repository then sends the same tasks, and an equal value tells no one:
+    /// a time zone that changed meanwhile is counted here.
     private func observeCalendar() async {
-        for await _ in calendars.changes() { calendarChanges &+= 1 }
+        // Before the time zone is read, so that no change falls between the two.
+        let changes = calendars.changes()
+        let timeZone = calendars.current.timeZone.identifier
+        if shownTimeZones.contains(where: { $0 != timeZone }) { countCalendarChange() }
+        for await _ in changes { countCalendarChange() }
+    }
+
+    private func countCalendarChange() {
+        shownTimeZones.removeAll()
+        calendarChanges &+= 1
     }
 
     private func observeGroups() async {
