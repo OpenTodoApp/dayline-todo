@@ -67,7 +67,8 @@ final class QuickAddRevokedProjectUITests: XCTestCase {
                 { serverMenu.exists == hasOtherServer }),
             waitUntil(
                 "The title has the keyboard focus", in: app,
-                { (title.value(forKey: "hasKeyboardFocus") as? Bool) == true })
+                { (title.value(forKey: "hasKeyboardFocus") as? Bool) == true }),
+            let keyboardWasUp = waitForRestingKeyboard(in: app)
         else { return }
         app.typeText(line)
         waitForValue(line, of: title)
@@ -78,7 +79,7 @@ final class QuickAddRevokedProjectUITests: XCTestCase {
         XCTAssertEqual(target.label, "Add to: Launch", "The lost target is not replaced")
 
         // Add refuses.
-        guard tapAdd(in: app) else { return }
+        guard waitForKeyboard(up: keyboardWasUp, in: app), tapAdd(in: app) else { return }
         let isRefused = waitUntil("Add says that Launch is unavailable and picks nothing else", in: app) {
             refusal.exists && refusal.label.contains("This project is unavailable")
                 && target.exists && target.label == "Add to: Launch"
@@ -158,6 +159,46 @@ final class QuickAddRevokedProjectUITests: XCTestCase {
     private func tappableButton(labelled label: String, in app: XCUIApplication) -> XCUIElement? {
         app.buttons.matching(NSPredicate(format: "label == %@", label)).allElementsBoundByIndex
             .first { $0.isHittable }
+    }
+
+    /// Waits, before typing, until the keyboard and the sheet rest.
+    /// - Returns: Whether the keyboard is on screen, for ``waitForKeyboard(up:in:)``, or `nil`
+    ///   after a failure. Some simulators keep it away all the time.
+    @MainActor
+    private func waitForRestingKeyboard(in app: XCUIApplication) -> Bool? {
+        let add = app.buttons["quick-add-save"].firstMatch
+        var isUp = false
+        var previous: CGRect?
+        let rests = waitUntil("The keyboard and Quick Add rest before typing", in: app) {
+            let wasUp = isUp
+            isUp = isKeyboardUp(in: app)
+            let frame = add.frame
+            defer { previous = frame }
+            return !frame.isEmpty && frame == previous && isUp == wasUp
+        }
+        return rests ? isUp : nil
+    }
+
+    /// Waits, before the first tap after typing, until the keyboard is where it was before.
+    ///
+    /// XCUITest types on a virtual hardware keyboard. iOS can put the keyboard on screen away
+    /// for it and bring it back a moment after the last letter, and the sheet moves down and up
+    /// with it. A tap just then is lost. Add alone can't tell: it also rests while the keyboard
+    /// is away. The same as in `RevokedTaskDefaultUITests` and `QuickAddRecoveryUITests`.
+    @MainActor
+    private func waitForKeyboard(up wasUp: Bool, in app: XCUIApplication) -> Bool {
+        waitUntil("The keyboard is \(wasUp ? "back" : "still away") after typing", in: app) {
+            isKeyboardUp(in: app) == wasUp
+        }
+    }
+
+    /// XCUITest can list a strip of the keyboard, or one below the screen, while it is away.
+    @MainActor
+    private func isKeyboardUp(in app: XCUIApplication) -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return false }
+        let frame = keyboard.frame
+        return frame.height > 100 && frame.maxY <= app.frame.maxY
     }
 
     @MainActor
