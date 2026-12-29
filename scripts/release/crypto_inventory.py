@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Which shipped source files use cryptography, for the export-compliance record.
 
-`ITSAppUsesNonExemptEncryption` is `NO` on the basis written down in docs/release.md,
-"Export compliance" (issue #356, owner decision 2026-12-11). That record lists every use of
+The 1.1 archives leave export compliance questions to App Store Connect.
+The "Export compliance" section in docs/release.md records the uses of
 cryptography in the app, the extensions and the Watch app. This script finds those uses in
 the sources so that a new one cannot ship unnoticed: `test_crypto_inventory.py` compares what
 `scan()` finds with `RECORDED` below and fails on any difference.

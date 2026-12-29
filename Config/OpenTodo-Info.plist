@@ -19,11 +19,7 @@
 	<!-- The App Group shared with the widget extension (WP-51; Config/Base.xcconfig). -->
 	<key>OpenTodoAppGroup</key>
 	<string>$(OPENTODO_APP_GROUP)</string>
-	<!-- Export compliance: the owner decided this value for 1.0 on 2026-12-11.
-	     Version 1.1 adds content encryption and SQLCipher. Review the inventory
-	     in docs/release.md and record the 1.1 decision before distribution. -->
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
+	<!-- Answer the encryption questions per build in App Store Connect. See docs/release.md. -->
 	<!-- iPhone background sync (issues #156 and #377): a sync run, then the reminder
 	     notifications, the widgets and the Watch. ".refresh" is the BGAppRefreshTask, ".sync"
 	     the BGProcessingTask that needs a network. Must match

@@ -90,7 +90,7 @@ if "archive" in args:
         "CFBundleDisplayName": "Dayline",
         "CFBundleExecutable": "Dayline",
         "CFBundleIdentifier": archived_id, "CFBundleShortVersionString": "0.1.0",
-        "CFBundleVersion": build, "ITSAppUsesNonExemptEncryption": False, "OpenTodoAppGroup": group,
+        "CFBundleVersion": build, "OpenTodoAppGroup": group,
     })
     extensions = {
         "OpenTodoWidgets.appex": {

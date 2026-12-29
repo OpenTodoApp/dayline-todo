@@ -66,7 +66,6 @@ def app_info(**overrides) -> dict:
         "CFBundleIdentifier": BUNDLE_ID,
         "CFBundleShortVersionString": "0.1.0",
         "CFBundleVersion": BUILD,
-        "ITSAppUsesNonExemptEncryption": False,
         "OpenTodoDefaultServerURL": "",
         "OpenTodoKeychainAccessGroup": "",
         "NSLocalNetworkUsageDescription": "Sync tasks with your local server.",
@@ -633,37 +632,37 @@ class VerifyArchiveTests(unittest.TestCase):
 
     # Export compliance and privacy
 
-    def test_encryption_key_missing_fails(self) -> None:
-        info = mac_info()
-        del info["ITSAppUsesNonExemptEncryption"]
-        self.make_mac(info)
-        failures, output = self.run_verify("macos")
-        self.assertEqual(failures, 1)
-        self.assertIn("FAIL  macos: ITSAppUsesNonExemptEncryption is NO: ", output)
-        self.assertIn('docs/release.md, "Export compliance"', output)
+    def test_rejects_embedded_encryption_answers(self) -> None:
+        self.make_mac()
+        for value in (False, True, "NO"):
+            with self.subTest(value=value):
+                write_plist(self.app / "Contents" / "Info.plist", mac_info(ITSAppUsesNonExemptEncryption=value))
+                failures, output = self.run_verify("macos")
+                self.assertEqual(failures, 1, output)
+                self.assertIn("FAIL  macos: app leaves export compliance to App Store Connect", output)
+                self.assertIn('docs/release.md, "Export compliance"', output)
 
-    # Only a Boolean false is the recorded answer: YES would need Apple's documentation code,
-    # and a string "NO" is not what App Store Connect reads.
+    def test_rejects_unreviewed_encryption_code(self) -> None:
+        self.make_ios(app_info(ITSEncryptionExportComplianceCode="stale-code"))
+        failures, output = self.run_verify("ios")
+        self.assertEqual(failures, 1, output)
+        self.assertIn("FAIL  ios: app leaves export compliance to App Store Connect", output)
 
-    def encryption_answer_fails(self, value: object) -> None:
-        info = mac_info()
-        info["ITSAppUsesNonExemptEncryption"] = value
-        self.make_mac(info)
-        failures, output = self.run_verify("macos")
-        self.assertEqual(failures, 1)
-        self.assertIn("FAIL  macos: ITSAppUsesNonExemptEncryption is NO", output)
-
-    def test_encryption_answer_yes_fails(self) -> None:
-        self.encryption_answer_fails(True)
-
-    def test_encryption_answer_as_text_fails(self) -> None:
-        self.encryption_answer_fails("NO")
+    def test_rejects_encryption_answers_in_embedded_targets(self) -> None:
+        watch = watch_info()
+        watch["ITSAppUsesNonExemptEncryption"] = False
+        widgets = widgets_info(app_info())
+        widgets["ITSEncryptionExportComplianceCode"] = "stale-code"
+        self.make_ios(watch=watch, widgets=widgets)
+        failures, output = self.run_verify("ios")
+        self.assertEqual(failures, 2, output)
+        self.assertIn("FAIL  ios: Watch app leaves export compliance", output)
 
     def test_encryption_message_claims_no_system_only_basis(self) -> None:
         self.make_mac()
         failures, output = self.run_verify("macos")
         self.assertEqual(failures, 0)
-        self.assertIn("ok    macos: ITSAppUsesNonExemptEncryption is NO", output)
+        self.assertIn("ok    macos: app leaves export compliance to App Store Connect", output)
         source = Path(verify_archive.__file__).read_text(encoding="utf-8").lower()
         for claim in ("os-only", "only https", "no encryption of its own (", "no cryptographic code"):
             self.assertNotIn(claim, source)

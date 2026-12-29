@@ -71,9 +71,9 @@ The source is [roadmap.md](roadmap.md). Run `python3 scripts/release/roadmap.py 
 
 ## Export compliance
 
-`ITSAppUsesNonExemptEncryption` is `NO` in [`Config/OpenTodo-Info.plist`](../Config/OpenTodo-Info.plist), so App Store Connect asks no encryption question per build. Only the app's Info.plist carries the key; the Watch app and the extensions ship inside the app's upload and declare nothing of their own.
+For 1.1, the app and embedded targets omit both `ITSAppUsesNonExemptEncryption` and `ITSEncryptionExportComplianceCode`. The archive verifier rejects either key. This leaves [Apple's questions](https://developer.apple.com/help/app-store-connect/test-a-beta-version/provide-export-compliance-information-for-beta-builds/) open for each uploaded build. Check both platforms in TestFlight. Hold TestFlight testing and distribution while compliance is unresolved.
 
-**Owner decision, 2026-12-11 (issue #356): the answer stays "No".** The basis is not that all of the app's cryptography is the operating system's: one piece is the app's own, listed below. The basis is that everything that protects the user's data is the operating system's, and that the one bundled piece serves sign-in only. This section is the record of that decision: what ships, why the answer follows, and what rests on the owner's judgement. It is a developer's reading of the rules, not legal advice.
+**Historical decision for 1.0 only (2026-12-11, issue #356).** The owner recorded `NO` for 1.0 based on system protection for user data and bundled code for authentication. The detailed 1.0 analysis below is historical.
 
 ### 1.1 development update (2026-12-21)
 
@@ -98,7 +98,7 @@ The decision above covers the 1.0 release. The 1.1 source tree adds encryption o
 
 The [SQLCipher.swift manifest](https://github.com/sqlcipher/SQLCipher.swift/blob/356aa093b6b29a66b015f6adb11cf08663504a48/Package.swift) pins the binary archive by checksum. The iOS arm64 and macOS arm64 and x86_64 framework binaries contain the strings `4.22.0`, `commoncrypto` and `aes-256-cbc`. They import CommonCrypto functions for encryption, HMAC and key derivation. The framework's own short bundle version is `1.0`. Use the package pin and compare each archived architecture with the pinned binary. During the signed database check, confirm the SQLCipher version, provider and active cipher on a test database without logging credentials or data. The strings and imports alone cannot establish the active settings.
 
-The 1.0 decision covers OS data protection and bundled authentication code. SQLCipher introduces third-party encryption of user data. The owner needs to complete an export review before distributing any 1.1 build. This inventory is not legal advice. The App Store Connect answers and `ITSAppUsesNonExemptEncryption` remain unchanged pending that review.
+The 1.0 decision covers OS data protection and bundled authentication code. SQLCipher introduces third-party encryption of user data. The owner needs to complete an export review before distributing any 1.1 build. This inventory is not legal advice. For each upload, verify the processing and export status in App Store Connect before adding any testers.
 
 Before distributing 1.1, review the actual archive and the complete inventory against [Apple's encryption documentation table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/) and [export compliance overview](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/). Confirm the answers for every distribution territory, including France, and record the owner's decision here. The inventory tests check the source changes. They cannot establish an exemption. The existing declaration remains unchanged pending that review.
 
@@ -130,7 +130,7 @@ Not present: CryptoKit, CommonCrypto or any third-party cryptographic library; c
 
 Regulation text read from the eCFR as in force on 2026-11-01; Apple's pages on 2026-12-11.
 
-### What rests on judgement, and what the owner confirms
+### Judgement calls for 1.0
 
 The decision is the owner's, and so is the liability: Apple states that "you're responsible for all liabilities associated with misinterpretation of export regulations or claiming exemption inaccurately" (overview, above). These points are not settled by the sources and are confirmed by the owner before the first build goes to external testers or to the App Store:
 
@@ -142,4 +142,4 @@ The decision is the owner's, and so is the liability: Apple states that "you're 
 
 ### Keeping the record true
 
-Any new use of encryption changes this section first, and the answer if needed. [`scripts/release/test_crypto_inventory.py`](../scripts/release/test_crypto_inventory.py) (run with the release tests and by the Linux CI job) fails when a shipped source file starts or stops using cryptography, when the NaCl folder gains a file, when anything but the Access handover uses the box, when `seal` becomes callable from the app, when a cryptographic library or a certificate check appears, when a file gains or loses an Apple cryptography API or a SQLCipher marker (`import SQLCipher`, `usePassphrase`, `PRAGMA key` and the like), or when a dependency appears, disappears or changes its version pin or `#if` condition in `Packages/OpenTodoKit/Package.swift` or in a package it vendors by `path:` (today `Vendor/GRDB.swift/Package.swift`), or when the `Vendor` folder gains a package. The vendored GRDB sources themselves are not scanned per file; the pinned SQLCipher dependency stands for them. It reads source text, so it shows where to look; it cannot prove what a Release binary links. `verify_archive.py` checks only that the archive carries the recorded answer.
+Any new use of encryption changes this section first, and the answer if needed. [`scripts/release/test_crypto_inventory.py`](../scripts/release/test_crypto_inventory.py) (run with the release tests and by the Linux CI job) fails when a shipped source file starts or stops using cryptography, when the NaCl folder gains a file, when anything but the Access handover uses the box, when `seal` becomes callable from the app, when a cryptographic library or a certificate check appears, when a file gains or loses an Apple cryptography API or a SQLCipher marker (`import SQLCipher`, `usePassphrase`, `PRAGMA key` and the like), or when a dependency appears, disappears or changes its version pin or `#if` condition in `Packages/OpenTodoKit/Package.swift` or in a package it vendors by `path:` (today `Vendor/GRDB.swift/Package.swift`), or when the `Vendor` folder gains a package. The vendored GRDB sources themselves are not scanned per file; the pinned SQLCipher dependency stands for them. It reads source text, so it shows where to look; it cannot prove what a Release binary links. `verify_archive.py` checks that no unreviewed answer or code ships in 1.1.

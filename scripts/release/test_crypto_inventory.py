@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Tests that the export-compliance record still matches the sources (issue #356).
 
-docs/release.md, "Export compliance", lists every use of cryptography in what ships and gives
-the reason why `ITSAppUsesNonExemptEncryption` is `NO`. These tests fail when the sources gain
+docs/release.md records which encryption ships and why the 1.1 builds leave the answer
+to App Store Connect. These tests fail when the sources gain
 or lose a use, so the record (and, if needed, the answer) is updated in the same change. What
 to do then: the module docstring of crypto_inventory.py.
 
@@ -83,20 +83,16 @@ class RepositoryMatchesTheRecord(unittest.TestCase):
         text = (ROOT / "docs/release.md").read_text(encoding="utf-8")
         update = text[text.index("### 1.1 development update"):text.index("### What ships in 1.0")]
         for fact in ("SQLCipher 4.22.0", "GRDB 7.12.1", "usePassphrase", "HKDF", "export review",
-                     "not legal advice", "unchanged"):
+                     "not legal advice", "App Store Connect"):
             self.assertIn(fact, update)
 
-    def test_only_the_app_declares_the_answer_and_it_is_no(self) -> None:
-        declaring = sorted(
-            path.relative_to(ROOT).as_posix()
-            for folder in ("Config", "App", "Watch", "Extensions")
-            for path in (ROOT / folder).rglob("*.plist")
-            if b"ITSAppUsesNonExemptEncryption" in path.read_bytes())
-        self.assertEqual(declaring, ["Config/OpenTodo-Info.plist"])
-        raw = (ROOT / "Config/OpenTodo-Info.plist").read_text(encoding="utf-8")
-        self.assertIs(plistlib.loads(raw.encode())["ITSAppUsesNonExemptEncryption"], False)
-        self.assertNotIn("no encryption of its own", raw)
-        self.assertIn("docs/release.md", raw)
+    def test_no_target_preanswers_export_compliance(self) -> None:
+        for folder in ("Config", "App", "Watch", "Extensions"):
+            for path in (ROOT / folder).rglob("*.plist"):
+                with self.subTest(path=path):
+                    info = plistlib.loads(path.read_bytes())
+                    self.assertNotIn("ITSAppUsesNonExemptEncryption", info)
+                    self.assertNotIn("ITSEncryptionExportComplianceCode", info)
 
 
 class Scan(unittest.TestCase):

@@ -41,8 +41,8 @@ Called by scripts/release/archive.sh after each `xcodebuild archive`, and again 
   `group.`;
 - the bundle ID is still the placeholder prefix `com.example`, or, given `--expect-bundle-id
   <id>`, the app's bundle ID is not `<id>` or the Watch app's is not `<id>.watchkitapp`;
-- `ITSAppUsesNonExemptEncryption` is not false (the answer and its basis: docs/release.md,
-  "Export compliance"; the sources behind it are checked by test_crypto_inventory.py);
+- an app or extension embeds an export compliance answer or code instead of leaving the
+  encryption questions to App Store Connect (see docs/release.md, "Export compliance");
 - the app's ATS settings differ from the local networking policy, the app lacks its local network
   purpose, or the Watch app declares either setting;
 - a privacy manifest (`PrivacyInfo.xcprivacy`) is missing or declares tracking;
@@ -105,11 +105,6 @@ WIDGETKIT_EXTENSION_POINT = "com.apple.widgetkit-extension"
 SHARE_EXTENSION_POINT = "com.apple.share-services"
 APP_GROUPS = "com.apple.security.application-groups"
 PLACEHOLDER_PREFIX = "com.example"
-# Shown when the export-compliance key is not `NO`. The answer is not "the app has no
-# encryption of its own": it is the owner's decision on the recorded inventory (issue #356).
-EXPORT_COMPLIANCE_HINT = (
-    'the declared answer is "no non-exempt encryption", decided by the owner on the inventory in '
-    'docs/release.md, "Export compliance"; change the key only together with that record')
 # The name people see for the app and everything it installs. OpenTodo names the server only.
 DISPLAY_NAME = "Dayline"
 # App Store Connect refuses an App Intent text with this word, in any letter case and language.
@@ -348,6 +343,13 @@ def check_intent_texts(report: Report, app: Path, platform: str) -> None:
         "; ".join(hits) + " (App Store Connect refuses the build, ITMS-90626)")
 
 
+def check_export_compliance(report: Report, info: dict, label: str) -> None:
+    report.check(
+        "ITSAppUsesNonExemptEncryption" not in info and "ITSEncryptionExportComplianceCode" not in info,
+        f"{label} leaves export compliance to App Store Connect",
+        'remove embedded encryption answers and codes until reviewed per docs/release.md, "Export compliance"')
+
+
 def check_display_name(report: Report, info: dict, label: str) -> None:
     name = info.get("CFBundleDisplayName")
     report.check(name == DISPLAY_NAME, f"{label} is named {DISPLAY_NAME}", f"CFBundleDisplayName is {name!r}")
@@ -566,6 +568,7 @@ def check_extension(
     if report.check(info is not None, f"{platform}: {label} Info.plist readable"):
         if platform == "ios" and container_label == "app":
             check_universal_ios(report, info, label)
+        check_export_compliance(report, info, f"{platform}: {label}")
         check_display_name(report, info, f"{platform}: {label}")
         point = (info.get("NSExtension") or {}).get("NSExtensionPointIdentifier")
         report.check(
@@ -703,10 +706,7 @@ def verify(
     report.check(
         info.get("CFBundleVersion") == build_number,
         f"{platform}: build number matches the requested number")
-    report.check(
-        info.get("ITSAppUsesNonExemptEncryption") is False,
-        f"{platform}: ITSAppUsesNonExemptEncryption is NO",
-        EXPORT_COMPLIANCE_HINT)
+    check_export_compliance(report, info, f"{platform}: app")
     check_privacy_manifest(
         report, resources / "PrivacyInfo.xcprivacy", f"{platform}: app", uses_defaults=True, checks_database_file=True)
 
@@ -736,6 +736,7 @@ def verify(
         if report.check(watch.is_dir(), f"ios: {WATCH_APP_NAME} embedded in the app"):
             watch_info = load_plist(watch / "Info.plist")
             if report.check(watch_info is not None, "ios: Watch app Info.plist readable"):
+                check_export_compliance(report, watch_info, "ios: Watch app")
                 check_display_name(report, watch_info, "ios: Watch app")
                 report.check("NSAppTransportSecurity" not in watch_info, "ios: Watch app uses default ATS")
                 report.check("NSLocalNetworkUsageDescription" not in watch_info, "ios: Watch app has no local network purpose")
