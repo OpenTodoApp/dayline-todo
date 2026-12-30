@@ -41,6 +41,8 @@ public final class SQLiteLocalStore: LocalStore {
     private let completedCounter: CompletedTaskCounter
     private let subtaskRows: SubtaskRowsCache
     private let reminderObservation: AnyDatabaseCancellable
+    private let sectionSignal: CommitSignal
+    private let sectionObservation: AnyDatabaseCancellable
     private let outboxSignal: CommitSignal
     private let outboxObservation: AnyDatabaseCancellable
     private let readFaultInjector: ReadFaultInjector?
@@ -61,6 +63,7 @@ public final class SQLiteLocalStore: LocalStore {
     /// the old repository, no reader may hold its WAL open across replacement.
     package func closeForUpgrade() throws {
         reminderObservation.cancel()
+        sectionObservation.cancel()
         outboxObservation.cancel()
         // A commit queues reads for connections of the pool (``QueryTracking/fixed(_:)``), and
         // one still queued when the pool closes would open the file again. So no commit may
@@ -131,6 +134,10 @@ public final class SQLiteLocalStore: LocalStore {
         reminderObservation = DatabaseRegionObservation(tracking: [
             Table("reminders"), Table("tasks"), Table("projects"), Table("places"),
         ]).start(in: writer, onError: { _ in }, onChange: { _ in cache.invalidate() })
+        let sections = CommitSignal()
+        sectionSignal = sections
+        sectionObservation = DatabaseRegionObservation(tracking: Table("sections"))
+            .start(in: writer, onError: { _ in }, onChange: { _ in sections.send() })
         let signal = CommitSignal()
         outboxSignal = signal
         // Every column of an op but `attempts`: handing an op to the network changes no value.
@@ -348,6 +355,12 @@ public final class SQLiteLocalStore: LocalStore {
     public var reminderRevision: UInt64 { reminderCache.revision }
 
     public func reminderChanges() -> AsyncStream<Void> { reminderCache.changes() }
+
+    public func sectionChanges() -> AsyncStream<Void> {
+        // As for ``outboxChanges()``: the listener reads.
+        hasObserved.store(true, ordering: .sequentiallyConsistent)
+        return sectionSignal.stream()
+    }
 
     public func reminderSnapshot() async throws -> ReminderSnapshot {
         let (cache, health, healthID) = (reminderCache, health, reminderHealthID)

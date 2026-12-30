@@ -128,6 +128,11 @@ public protocol Repository: Sendable {
     /// The local store's committed revision, independent of sync activity.
     var reminderRevision: UInt64 { get }
     func reminderChanges() -> AsyncStream<Void>
+    /// Signals every later change of a section of any project (created, renamed, moved, deleted),
+    /// for who shows several projects in the order of their sections: ``reminderChanges()``
+    /// leaves these out. Sends nothing at first. The default implementation ends at once;
+    /// ``FixtureRepository`` signals its sections with ``reminderChanges()``.
+    func sectionChanges() -> AsyncStream<Void>
     /// Every comment of a task, deleted ones included (a thread shows a placeholder in
     /// their place), by creation time and ID (issue #159; upstream docs/sync.md v1.15.0,
     /// "Comments"). Order them into threads with ``CommentThreads/order(_:)``. Empty for an
@@ -673,6 +678,7 @@ extension Repository {
     public func reminderSnapshot() async throws -> ReminderSnapshot { ReminderSnapshot() }
     public var reminderRevision: UInt64 { 0 }
     public func reminderChanges() -> AsyncStream<Void> { AsyncStream { $0.finish() } }
+    public func sectionChanges() -> AsyncStream<Void> { AsyncStream { $0.finish() } }
 
     public func trash() -> AsyncStream<[TrashItem]> {
         AsyncStream { continuation in

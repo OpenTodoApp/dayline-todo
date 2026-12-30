@@ -218,6 +218,8 @@ public final class WorkspaceScopedRepository: Repository {
 
     public func reminderChanges() -> AsyncStream<Void> { base.reminderChanges() }
 
+    public func sectionChanges() -> AsyncStream<Void> { base.sectionChanges() }
+
     public func reminderSnapshot() async throws -> ReminderSnapshot { try await base.reminderSnapshot() }
 
     public func reminders(of taskID: TaskID) -> AsyncStream<[Reminder]> { base.reminders(of: taskID) }

@@ -41,6 +41,7 @@ public actor InMemoryLocalStore: LocalStore {
     }
 
     private nonisolated let reminderCache = ReminderSnapshotCache()
+    private nonisolated let sectionSignal = CommitSignal()
     private var state: InMemoryState
     private var observers: [UUID: Observer] = [:]
     private let faultInjector: FaultInjector?
@@ -100,8 +101,10 @@ public actor InMemoryLocalStore: LocalStore {
             state.reminders != next.reminders || state.tasks != next.tasks
             || state.projects != next.projects || state.projectTombstones != next.projectTombstones
             || state.places != next.places
+        let sectionsChanged = state.sections != next.sections
         state = next
         if reminderRowsChanged { reminderCache.invalidate() }
+        if sectionsChanged { sectionSignal.send() }
         notify()
         return result
     }
@@ -180,6 +183,8 @@ public actor InMemoryLocalStore: LocalStore {
     public nonisolated var reminderRevision: UInt64 { reminderCache.revision }
 
     public nonisolated func reminderChanges() -> AsyncStream<Void> { reminderCache.changes() }
+
+    public nonisolated func sectionChanges() -> AsyncStream<Void> { sectionSignal.stream() }
 
     public func reminderSnapshot() -> ReminderSnapshot {
         reminderCache.snapshot {

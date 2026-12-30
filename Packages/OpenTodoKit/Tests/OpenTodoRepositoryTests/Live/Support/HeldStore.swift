@@ -119,6 +119,7 @@ final class HeldStore: LocalStore {
     func reminderSnapshot() async throws -> ReminderSnapshot { try await base.reminderSnapshot() }
     var reminderRevision: UInt64 { base.reminderRevision }
     func reminderChanges() -> AsyncStream<Void> { base.reminderChanges() }
+    func sectionChanges() -> AsyncStream<Void> { base.sectionChanges() }
     func commentsSnapshot(of taskID: TaskID) async throws -> [TaskComment] {
         try await base.commentsSnapshot(of: taskID)
     }

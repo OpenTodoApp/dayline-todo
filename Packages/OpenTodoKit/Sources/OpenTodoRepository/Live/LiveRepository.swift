@@ -572,6 +572,8 @@ public actor LiveRepository: Repository {
 
     public nonisolated func reminderChanges() -> AsyncStream<Void> { store.reminderChanges() }
 
+    public nonisolated func sectionChanges() -> AsyncStream<Void> { store.sectionChanges() }
+
     public nonisolated func reminderSnapshot() async throws -> ReminderSnapshot {
         // Read before the tasks: after a restore in between, a button is refused at worst. The same
         // when they can't be read; the reminders themselves are shown all the same.
