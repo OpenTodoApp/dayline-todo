@@ -239,8 +239,8 @@ struct InboxScreen: View {
             CaptureEmptyState(kind: .inbox, context: .inbox)
         } rows: {
             Section {
-                let outline = lists.tree.rows(model.tasks)
-                ForEach(outline) { entry in
+                let outline = model.outline(in: lists.tree)
+                ForEach(outline.rows) { entry in
                     let task = entry.task
                     TaskOutlineRow(entry: entry, tree: lists.tree) {
                         // Inbox tasks have no project.
@@ -256,10 +256,12 @@ struct InboxScreen: View {
                     }
                 }
                 .taskInsertDestination(lists: lists) { task, index in
-                    _ = await lists.drop(task, at: outline.insertionIndex(index, in: model.tasks), in: model.tasks, heading: .inbox)
+                    let destination = outline.rows.insertionIndex(index, in: model.tasks)
+                    _ = await lists.drop(task, at: destination, in: model.tasks, heading: .inbox)
                 }
-                .taskMove(outline.map(\.task)) { task, index in
-                    _ = await lists.drop(task, at: outline.insertionIndex(index, in: model.tasks), in: model.tasks, heading: .inbox)
+                .taskMove(outline.tasks) { task, index in
+                    let destination = outline.rows.insertionIndex(index, in: model.tasks)
+                    _ = await lists.drop(task, at: destination, in: model.tasks, heading: .inbox)
                 }
             }
             // A list without a heading has no hairline above its first row (design review L-6).

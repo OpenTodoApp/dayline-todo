@@ -271,7 +271,7 @@ struct MacTaskListColumn: View {
         scaffold(phase: lists.inbox.phase) {
             EmptyState(.inbox, onAddTask: actions.newTask)
         } rows: {
-            rows(lists.inbox.tasks, context: .standard, drops: .inbox)
+            rows(lists.inbox.outline(in: lists.tree).rows, of: lists.inbox.tasks, context: .standard, drops: .inbox)
         }
     }
 
@@ -862,7 +862,7 @@ struct MacTaskListColumn: View {
         case .project:
             return project?.outline(in: lists.tree).rows ?? []
         case .inbox:
-            return lists.tree.rows(lists.inbox.tasks)
+            return lists.inbox.outline(in: lists.tree).rows
         default:
             return []
         }
@@ -1011,9 +1011,9 @@ struct MacTaskListColumn: View {
         }
     }
 
-    /// The rows of `tasks`, in the list's outline of them (``outlineRows(_:)``).
-    private func rows(_ tasks: [TaskItem], context: TaskRowContext, drops: MacRowDrops = .keepsOrder) -> some View {
-        rows(outlineRows(tasks), of: tasks, context: context, drops: drops)
+    /// Flat lists, including search results even when searching from the Inbox.
+    private func rows(_ tasks: [TaskItem], context: TaskRowContext) -> some View {
+        rows(lists.tree.flatRows(tasks), of: tasks, context: context)
     }
 
     /// `outline`, the rows of `tasks` as the list shows them: Today's, Upcoming's and a project's
@@ -1031,18 +1031,6 @@ struct MacTaskListColumn: View {
                 .tasksInsertDestination(lists: lists) { dropped, index in
                     await drop(dropped, at: outline.insertionIndex(index, in: tasks), in: tasks, drops)
                 }
-        }
-    }
-
-    /// The outline of `tasks` in the Inbox; flat in search results and the other lists. Today,
-    /// Upcoming and a project take their rows from the window's outline
-    /// (``TaskLists/todayOutline``, ``TaskLists/upcomingOutline(showingWaiting:)``,
-    /// ``ProjectSectionsModel/outline(in:)``).
-    private func outlineRows(_ tasks: [TaskItem]) -> [TaskTree.Row] {
-        if isSearching { return lists.tree.flatRows(tasks) }
-        switch item {
-        case .inbox: return lists.tree.rows(tasks)
-        default: return lists.tree.flatRows(tasks)
         }
     }
 
