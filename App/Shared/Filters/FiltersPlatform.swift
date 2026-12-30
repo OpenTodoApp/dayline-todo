@@ -59,13 +59,7 @@ struct FiltersWindowList {
     /// the request alive until AppKit has moved the keyboard or the user has gone elsewhere.
     @MainActor
     func listAppeared() {
-        shown.listHandover.ask(shown.filtersRequest) {
-            true
-        } focusList: {
-            focus.wrappedValue = .list
-        } unfocusList: {
-            if focus.wrappedValue == .list { focus.wrappedValue = nil }
-        }
+        shown.listHandover.ask(shown.filtersRequest, focus: focus)
     }
 
     /// Leave a newer request from the window alone when this page disappears.

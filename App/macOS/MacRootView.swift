@@ -1324,13 +1324,7 @@ struct MacShell: View {
     }
 
     private func askForList(_ request: MacListHandover.Request?) {
-        listHandover.ask(request) {
-            !isListLoading
-        } focusList: {
-            focus = .list
-        } unfocusList: {
-            if focus == .list { focus = nil }
-        }
+        listHandover.ask(request, focus: $focus) { !isListLoading }
     }
 
     /// The keyboard is in the list or on its way there.

@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+import SwiftUI
 
 /// The keyboard's way to the list a window shows next, as after View › Projects: one per window.
 ///
@@ -57,6 +58,11 @@ final class MacListHandover {
     private var asking: Task<Void, Never>?
     /// Takes back the ask SwiftUI hasn't acted on yet.
     private var withdraw: (() -> Void)?
+    /// A field clicked while SwiftUI was applying a list request. Only the same event
+    /// may restore it, and only if that pending request actually moved focus to a list.
+    private weak var clickedField: NSTextField?
+    private var clickEvent: TimeInterval?
+    private var clickedAt = ContinuousClock.now
     private weak var watched: NSWindow?
     private var watch: NSKeyValueObservation?
 
@@ -80,6 +86,8 @@ final class MacListHandover {
 
     /// The window wants the keyboard in its list, in place of anything it wanted before.
     func begin() {
+        clickedField = nil
+        withdraw = nil
         asking?.cancel()
         count += 1
         stage = .waiting
@@ -103,13 +111,29 @@ final class MacListHandover {
         if cover == .closed { cover = .none }
     }
 
+    /// SwiftUI can still report the outgoing list as focused when its table has gone.
+    /// Writing .list then does nothing. Withdrawing that no-op would clear a later click.
+    func ask(
+        _ request: Request?, focus: FocusState<MacFocus?>.Binding, isLoaded: @escaping () -> Bool = { true }
+    ) {
+        ask(request, isLoaded: isLoaded) {
+            guard focus.wrappedValue != .list else { return false }
+            focus.wrappedValue = .list
+            return true
+        } unfocusList: {
+            // The pending write may not yet be readable through the binding. Supersede
+            // it even in that interval, unless another destination already has focus.
+            if focus.wrappedValue == nil || focus.wrappedValue == .list { focus.wrappedValue = nil }
+        }
+    }
+
     /// Asks for the list with `focusList` until it has the keyboard, for as long as `request` is
     /// open; nothing without one. `unfocusList` takes that back.
     ///
     /// - Parameter isLoaded: The list has its rows. While it hasn't, or while something is in
     ///   front of it (``setCovered(_:byPointer:)``), the request waits for the next call.
     func ask(
-        _ request: Request?, isLoaded: @escaping () -> Bool, focusList: @escaping () -> Void,
+        _ request: Request?, isLoaded: @escaping () -> Bool, focusList: @escaping () -> Bool,
         unfocusList: @escaping () -> Void
     ) {
         guard let request, request == self.request else { return }
@@ -119,8 +143,7 @@ final class MacListHandover {
             await Task.yield()
             var pause = Duration.milliseconds(50)
             while !Task.isCancelled, let self, self.asks(request, isLoaded: isLoaded()) {
-                self.withdraw = unfocusList
-                focusList()
+                if focusList() { self.withdraw = unfocusList }
                 try? await Task.sleep(for: pause)
                 pause = min(pause * 2, .milliseconds(400))
             }
@@ -165,6 +188,10 @@ final class MacListHandover {
     /// list again at once: the closed one has let go only now.
     func focusChanged(to place: MacFocus?) -> Request? {
         guard let place else { return stage == .waiting ? nil : request }
+        if let field = clickedField {
+            clickedField = nil
+            if place == .list { restoreClickIfOvertaken(field) }
+        }
         withdraw = nil
         // The user went to the sidebar or the inspector.
         if place != .list { end() }
@@ -177,7 +204,26 @@ final class MacListHandover {
         guard stage != .idle, cover == .none, let view = responder() as? NSView, view !== origin,
             !(view is NSTableView)
         else { return }
+        if withdraw != nil, let field = view as? NSTextField, field.isEditable {
+            clickedField = field
+            clickEvent = NSApp.currentEvent?.timestamp
+            clickedAt = .now
+        }
         end()
+    }
+
+    private func restoreClickIfOvertaken(_ field: NSTextField) {
+        guard let table = responder() as? NSTableView else { return }
+        Task { [weak self, weak table, weak field, count] in
+            guard let self, self.count == count, self.cover == .none, self.stage == .idle,
+                self.clickEvent == NSApp.currentEvent?.timestamp,
+                self.clickedAt.duration(to: .now) < .milliseconds(300),
+                let field, let window = field.window, window.isKeyWindow, window.attachedSheet == nil,
+                let table, window.firstResponder === table, table.window === window,
+                field.isEnabled, !field.isHiddenOrHasHiddenAncestor
+            else { return }
+            window.makeFirstResponder(field)
+        }
     }
 
     private func watchWindow() {

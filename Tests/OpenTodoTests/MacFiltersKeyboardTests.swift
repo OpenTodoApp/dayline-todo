@@ -37,22 +37,10 @@ struct MacFiltersKeyboardTests {
             .background { HostWindowReader(host: entry.host) }
             .task {
                 entry.begin()
-                entry.ask(entry.request) {
-                    true
-                } focusList: {
-                    focus = .list
-                } unfocusList: {
-                    if focus == .list { focus = nil }
-                }
+                entry.ask(entry.request, focus: $focus)
             }
             .onChange(of: focus) { _, place in
-                entry.ask(entry.focusChanged(to: place)) {
-                    true
-                } focusList: {
-                    focus = .list
-                } unfocusList: {
-                    if focus == .list { focus = nil }
-                }
+                entry.ask(entry.focusChanged(to: place), focus: $focus)
             }
             .onDisappear { entry.end() }
             .task { await lists.run() }

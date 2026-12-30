@@ -41,6 +41,7 @@ struct MacListHandoverTests {
             } focusList: {
                 self.asked += 1
                 if self.asked >= self.answered { self.responder = self.next }
+                return true
             } unfocusList: {
                 self.withdrawn += 1
             }
@@ -117,6 +118,61 @@ struct MacListHandoverTests {
         let asked = keyboard.asked
         try await keyboard.settle()
         #expect(keyboard.asked == asked)
+    }
+
+    @Test("An unchanged focus value leaves no request to withdraw from a field")
+    func unchangedFocus() async throws {
+        let keyboard = Keyboard()
+        let handover = keyboard.handover
+        handover.begin()
+        handover.ask(handover.request) {
+            true
+        } focusList: {
+            keyboard.asked += 1
+            return false
+        } unfocusList: {
+            keyboard.withdrawn += 1
+        }
+        #expect(try await keyboard.eventually { keyboard.asked > 0 })
+        keyboard.responder = NSSearchField()
+        handover.responderChanged()
+        #expect(handover.request == nil)
+        #expect(keyboard.withdrawn == 0)
+    }
+
+    @Test(
+        "A delayed list request cannot undo a field click or override a newer command",
+        arguments: [false, true])
+    func pendingListAfterClick(newCommand: Bool) async throws {
+        let keyboard = Keyboard()
+        let page = Page()
+        let window = hosted(page)
+        defer { close(window) }
+        let table = try await nextList(in: window, after: nil)
+        _ = page.handover.focusChanged(to: .list)
+        page.handover.end()
+        let field = try #require(textField(in: window.contentView))
+        keyboard.requestList()
+        #expect(try await keyboard.eventually { keyboard.asked > 0 })
+        try #require(window.makeFirstResponder(field))
+        try #require(MacListHandover.responder(in: window) === field)
+        try #require(!field.isHiddenOrHasHiddenAncestor)
+        keyboard.responder = field
+        keyboard.handover.responderChanged()
+        #expect(keyboard.handover.request == nil)
+
+        // SwiftUI applies the old request after the field has already accepted the click.
+        keyboard.responder = table
+        try #require(window.makeFirstResponder(table))
+        try #require(window.firstResponder === table)
+        _ = keyboard.handover.focusChanged(to: .list)
+        if newCommand {
+            keyboard.handover.begin()
+            try await keyboard.settle()
+            #expect(window.firstResponder === table)
+        } else {
+            #expect(try await keyboard.eventually { MacListHandover.responder(in: window) === field })
+        }
     }
 
     @Test("A click in a field right after an ask SwiftUI hasn't acted on takes the ask back")
@@ -320,6 +376,7 @@ struct MacListHandoverTests {
                     .focused($focus, equals: .list)
             }
             .background { HostWindowReader(host: page.handover.host) }
+            .onDisappear { page.handover.end() }
             .onChange(of: page.number) { ask(page.handover.request) }
             .onChange(of: focus) { _, place in ask(page.handover.focusChanged(to: place)) }
             .onAppear {
@@ -334,13 +391,7 @@ struct MacListHandoverTests {
 
         private func ask(_ request: MacListHandover.Request?) {
             guard request != nil else { return }
-            page.handover.ask(request) {
-                true
-            } focusList: {
-                focus = .list
-            } unfocusList: {
-                if focus == .list { focus = nil }
-            }
+            page.handover.ask(request, focus: $focus)
         }
     }
 
