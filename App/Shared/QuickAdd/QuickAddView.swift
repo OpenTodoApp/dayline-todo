@@ -1210,7 +1210,8 @@ struct QuickAddView: View {
             .accessibilityHint(
                 model.recognisedWords(for: .deadline) == nil
                     ? Text("Opens the deadline picker", tableName: "TaskDetail")
-                    : recognisedHint(.deadline))
+                    : recognisedHint(.deadline)
+            )
             .accessibilityActions { clearActionButton(.deadline) }
             .accessibilityIdentifier("quick-add-deadline")
             #if os(iOS)

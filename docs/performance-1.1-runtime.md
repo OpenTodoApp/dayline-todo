@@ -56,14 +56,14 @@ The SE visual audits reported 10 possible issues on Quick Add, 8 on task detail 
 
 Priority and Deadline both used an outline flag in Quick Add when priority was unset. Saved deadlines used a checkered flag. Quick Add now uses the saved-row symbol and exposes the same VoiceOver clear action as on the other chips. Keep Liquid Glass on the sheet, bars and primary actions. The task content and chips need predictable contrast.
 
-The regular-width footer was 8 pt out of alignment in existing screenshots. The Watch remove-date glyph measured 14 pt at the default size. A glyph cannot establish the hit rectangle. Check the actual target and scroll behavior on a small watch before changing it.
+The regular-width footer was 8 pt out of alignment in existing screenshots. The Watch remove-date glyph measured 14 pt at the default size. A glyph cannot establish the hit rectangle. The second pass below measures the interactive area and checks scrolling on a small watch.
 
 ### Changes checked on Apple platforms
 
 - Six functional tests passed with the integrated interface changes on the iPhone SE simulator. A screenshot with the keyboard open showed an outline flag for priority and a checkered flag for the deadline. The separate Inbox scroll test averaged 2.583 s across five samples (relative SD 0.42%) after a first interrupted run that stalled waiting for idle. Today and Inbox are different screens. No frame-rate change can be inferred from these gestures.
 - The Mac View menu now lists all nine fixed destinations, up from four, with Assigned to Me present when relevant. Projects has the same ⌘5 shortcut as iPad. In an offscreen Mac window, ⌘F, “milk”, Return, ↓, Space used to type a space in the field. It now completes the highlighted task, also with a slow store. Without matches the user can keep typing. The command tests passed in 15 cases. The three new UI tests were type-checked only. Real menu interaction needs a Mac UI run. Down Arrow still does not select a row in Filters & Labels, Reporting or Trash.
-- On iPhone 17 simulator references (iOS 27.0), comment placeholder contrast went from 1.78 to 21 in light mode and 2.30 to 21 in dark mode. The server address went from 1.76 to 21 and 2.56 to 17. The shared-project header symbol went from 1.74 to 6.45 and 2.24 to 10.63. All ratios are relative to 1. The affected 19 screen tests passed in English and German, along with 385 design-system tests. The new references include minor system rendering differences in the toolbar at AX5. Check the place and repeat editors separately.
-- The design review found no measured reason to add more glass to content. Follow Apple's [materials](https://developer.apple.com/design/human-interface-guidelines/materials) and [typography](https://developer.apple.com/design/human-interface-guidelines/typography) guidance. The iPad footer, Watch target, editable deadline flow and remaining Mac commands are follow-ups. No overall UX multiplier was measured.
+- On iPhone 17 simulator references (iOS 27.0), comment placeholder contrast went from 1.78 to 21 in light mode and 2.30 to 21 in dark mode. The server address went from 1.76 to 21 and 2.56 to 17. The shared-project header symbol went from 1.74 to 6.45 and 2.24 to 10.63. All ratios are relative to 1. The affected 19 screen tests passed in English and German, along with 385 design-system tests. The new references include minor system rendering differences in the toolbar at AX5. See the second pass for the location and repeat editors.
+- The design review found no measured reason to add more glass to content. Follow Apple's [materials](https://developer.apple.com/design/human-interface-guidelines/materials) and [typography](https://developer.apple.com/design/human-interface-guidelines/typography) guidance. The next pass investigated the iPad footer, Watch target and deadline editor. Timeline, Plan Today, Show tasks assigned to others, Move All to Today and Reschedule All still lack dedicated Mac menu commands. No overall UX multiplier was measured.
 
 ## Background work
 
@@ -81,3 +81,70 @@ At startup the publisher read twice (782 statements, 370 for one publish). There
 - Quick Add vocabulary loading landed in `489c9d9a4`. Inbox reuse spans `bb9f4dbe5` and `0912f7149`. Mac heading order is in `c9318a510`, Spotlight in `19b3c0f01` and connection recovery in `be1abf63e` with Linux imports in `886a5fb8f`.
 - Mac navigation landed in `8ad5ca8db`, prompt and symbol contrast in `ac522c6f5` and the distinct deadline chip in `e3fff38f4`.
 - After integrating [iPhone push](push-relay.md), 498 package tests passed across 69 suites selected by `Reminder|BackgroundRefresh|DroppedConnection|HelpGuide`. The Mac target passed a type check of 272 source files. Three final iPhone SE simulator UI tests passed for the deadline and priority chips, initial notification settings and the explanation before location permission.
+
+## Second pass on fd18713cb
+
+### Day timeline and row text
+
+The optimized timeline probe ran both planners in the same process. It measured median CPU time. The planner converts a task's time once and sorts indices instead of copying whole blocks during the sort. It agreed with the original on 20,000 random days in nine time zones, including clock changes and skipped days.
+
+| Input | Before | After |
+| --- | ---: | ---: |
+| 20 timed tasks | 0.20 ms | 0.06 ms |
+| 100 tasks, one third timed | 0.51 ms | 0.13 ms |
+| 100 timed tasks | 1.38 ms | 0.28 ms |
+| 100 timed tasks, other time zone | 1.54 ms | 0.44 ms |
+| 10,000 timed tasks | 174 ms | 35 ms |
+| 10,000 tasks at the same time | 192 ms | 92 ms |
+
+The row presentation now derives both Voice Control names from one split. The completion circle looks up the tint directly. Previously it also formatted two unused strings for a priority. With roughly 45 ASCII characters, the fastest of 11 rounds of 1,000 titles per build took 15.2 to 6.0 µs per plain row and 47.5 to 21.4 µs for priority 1. A German plain row went from 19.4 to 7.2 µs and a Japanese one from 9.3 to 3.8 µs. A second timing pass was incomplete. These are isolated CPU costs. The fastest round is a lower bound under load.
+
+The Voice Control names agreed on 600,000 randomized titles. In a separate set deliberately seeded with loose combining marks, 10,063 of 600,000 short names changed. When a mark follows a line break, the short name now follows the word boundaries of the original title. The full spoken title was unchanged.
+
+### Editing a deadline
+
+On the third-generation SE simulator running iOS 27.2, tapping the recognised deadline in “Report by jan 21” used to leave the editor as it was. The new test failed at the missing Tomorrow button. The same tap now opens the task detail date picker. Choosing Tomorrow keeps the plan on Today and leaves “Report” in the title field, with the keyboard back. Tapping the × still keeps the original words. The change only applies to an existing deadline. See `QuickAddTests.testChangeDeadlineWithoutLeavingQuickAdd` and `QuickAddRecognitionTests`.
+
+The light-mode SE capture with the keyboard up showed approximate ratios of 13.0, 11.2, 11.7 and 12.4 to 1 for the text of Today, Priority, Repeat and Ramble. This compares the tenth darkest sRGB pixel with the median background in each text area, excluding the icon. It does not settle the earlier audit warnings for other backgrounds, symbols, transition frames or larger type.
+
+### Inbox actions
+
+The outline cache above saves repeated tree walks. A different cost remained in computing whether VoiceOver should offer Move Up and Move Down. A SwiftUI list of simplified text rows ran 76 full move plans per layout pass, including after a single edit. The Inbox now prepares its manual order once on the first read after a change. Like the Mac project list, it consults current permissions on each row and computes the full plan when actually moving a task.
+
+| Median CPU time for one edit in a Mac SwiftUI harness | 1,000 tasks | 10,000 tasks |
+| --- | ---: | ---: |
+| Phone call site, before | 41 ms | 260 ms |
+| Phone call site, after | 14 ms | 30 ms |
+| Mac call site, before | 46 ms | 249 ms |
+| Mac call site, after | 14 ms | 32 ms |
+
+For 40 rows at 10,000 tasks, the eligibility checks alone went from 191–266 ms to 0.03–0.05 ms plus 4.7 ms to prepare a changed order. At 1,000 tasks, preparation cost 0.56 ms. The quick answers agreed with the original plans in 80,028 randomized comparisons. Both call sites were timed on the Mac, with simplified dependencies. The figures cannot predict device scrolling. Do not add these savings to the earlier outline timing.
+
+### Mac toolbar
+
+Offscreen MacShell captures of Today without a shared project showed one 117 pt glass group. The system spacer now separates Timeline and Plan Today (78 pt together) from the inspector (36 pt) by 8 pt. The same separation was visible at 600 pt. At 480 pt these controls still go into the overflow menu. The shared-project case was already separated. The capture forced an active window and loaded the sidebar and bell symbols from the app SVGs on both versions.
+
+### Legibility and Watch taps
+
+Two more empty fields, location search and custom repeat, now use the same readable prompt style as the rest of the app. In paired light-mode captures on the SE simulator, the prompt text in each field went from approximately 1.72:1 to 21:1 using the pixel method above. These estimates concern the glyphs inside the selected text areas only.
+
+The Watch date removal button keeps its visible glyph, with a larger interactive frame. In a German 40 mm Simulator harness using the production capture view, the default frame grew from 14.5 to 44 pt on each side. Tapping around it found a usable area of roughly 21 × 21 pt before and 49 × 51 pt after. At AX3 the frame grew from 20 to 44 pt without a layout change. At the default size the Add button moved down 6 pt. Taps along its upper edge still activated Add on both sizes tested (40 and 46 mm). At AX3 the full German Add label was readable after scrolling. The harness counted actions and did not verify the resulting task. No physical Watch or VoiceOver session was involved.
+
+### Cross-checks
+
+The broader Debug run on `6b8c3996d` with `DAYLINE_LARGE_ACCOUNT=1` passed 720 tests across nine test bundles. Two opt-in timing tests were skipped and then passed separately. The Dutch Quick Add probe took 15.51 ms on first use and 0.117 ms on subsequent reads (median), with no Dutch baseline in this run.
+
+The package's Spotlight probe compared both queries on the same fixtures, alternating order across 21 rounds. Times are median process CPU in milliseconds. This is a separate dataset from the SQLCipher comparison above. The last column also reads the Swift values and has no before measurement.
+
+| Tasks | Open | All-task scan | Open index | Open index with decoding |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 40% | 0.54 | 0.50 | 0.96 |
+| 1,000 | 95% | 0.94 | 1.11 | 2.44 |
+| 12,000 | 33% | 6.24 | 5.06 | 9.10 |
+| 12,000 | 90% | 11.81 | 14.15 | 28.76 |
+| 50,000 | 20% | 72.27 | 18.29 | 28.82 |
+| 30,000 | 2% | 31.55 | 1.18 | 1.81 |
+
+The open index consistently helps with a long history. Both comparisons also show a cost for sorting when almost all tasks are open. At 12,000 tasks and 90% open, the extra CPU in this run was 2.34 ms. No account-size heuristic was added.
+
+On the SE simulator the deadline flow passed along with separate tests for the two flag symbols, largest text, a German project hint at largest text size, German accessibility labels and the compact sheet with the keyboard open. Three further tests passed for the Inbox menu, undo, and dragging. The Mac app type check covered 272 files.
