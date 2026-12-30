@@ -24,6 +24,13 @@ struct LocalDuePhraseTests {
     }
 
     @Test(
+        "A time attached to a deadline alone never schedules a task for today",
+        arguments: ["Call by Friday at 5pm", "Anrufen bis Freitag um 17 Uhr"])
+    func deadlineTime(_ line: String) {
+        #expect(phrase(line) == nil)
+    }
+
+    @Test(
         "Dates in English and German",
         arguments: [
             ("today", 2026, 12, 10), ("heute", 2026, 12, 10),

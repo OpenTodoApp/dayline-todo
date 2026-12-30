@@ -124,8 +124,7 @@ package struct LocalQuickAddGrammar {
         var deadlines: [Phrase<CalendarDay>] = []
         var taken = reserved
         for match in matches(Self.dates, excluding: reserved) {
-            let lead = line[..<match.range.lowerBound]
-            if lead.last?.isWhitespace == true, let word = lead.split(whereSeparator: \.isWhitespace).last,
+            if let word = precedingWord(at: match.range.lowerBound),
                 ["by", "deadline", "bis", "frist"].contains(word.lowercased()),
                 !reserved.contains(where: { $0.overlaps(word.startIndex..<match.range.lowerBound) })
             {
@@ -138,8 +137,15 @@ package struct LocalQuickAddGrammar {
                 dates.append((value.day, value.time, match.range))
             }
         }
-        var times = matches(Self.times, excluding: taken).compactMap { match in
-            Self.time(match).map { TimeWords(value: $0.value, part: $0.part, range: match.range) }
+        // A deadline is date-only. Leave a clock time right after it in the title,
+        // rather than scheduling an unrelated reminder today or on another named day.
+        var deadlineEnds = Set(deadlines.map { $0.range.upperBound })
+        var times = matches(Self.times, excluding: taken).compactMap { match -> TimeWords? in
+            if !deadlineEnds.isEmpty, deadlineEnds.contains(beforeSpaces(at: match.range.lowerBound)) {
+                deadlineEnds.insert(match.range.upperBound)
+                return nil
+            }
+            return Self.time(match).map { TimeWords(value: $0.value, part: $0.part, range: match.range) }
         }
         // "tom night", "morgen früh", "Freitag Abend": a part of the day right after a day.
         if dates.count == 1, dates[0].time == nil,
@@ -299,11 +305,19 @@ package struct LocalQuickAddGrammar {
         CalendarDay(year: year, month: month, day: CalendarDay.length(ofMonth: month, year: year))
     }
 
-    /// The word right before `index`, in lower case; `nil` when no space ends it.
-    private func precedingWord(at index: String.Index) -> String? {
-        let lead = line[..<index]
-        guard let last = lead.last, last.isWhitespace else { return nil }
-        return lead.split(whereSeparator: \.isWhitespace).last?.lowercased()
+    private func beforeSpaces(at index: String.Index) -> String.Index {
+        var end = index
+        while end > line.startIndex, line[line.index(before: end)].isWhitespace { line.formIndex(before: &end) }
+        return end
+    }
+
+    /// The word right before `index`, if separated by whitespace.
+    private func precedingWord(at index: String.Index) -> Substring? {
+        let end = beforeSpaces(at: index)
+        guard end < index, end > line.startIndex else { return nil }
+        var start = end
+        while start > line.startIndex, !line[line.index(before: start)].isWhitespace { line.formIndex(before: &start) }
+        return line[start..<end]
     }
 
     // MARK: - Times
@@ -367,7 +381,7 @@ package struct LocalQuickAddGrammar {
             start = day.lowerBound
         }
         guard let before = precedingWord(at: start) else { return false }
-        return Self.conjunctions.contains(before)
+        return Self.conjunctions.contains(before.lowercased())
     }
 
     private static let conjunctions: Set<String> = ["and", "or", "und", "oder", "&"]

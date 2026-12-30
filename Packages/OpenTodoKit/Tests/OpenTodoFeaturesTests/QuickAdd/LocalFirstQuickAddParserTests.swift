@@ -55,6 +55,24 @@ struct LocalFirstQuickAddParserTests {
         #expect(QuickAddLine.title(line, removing: final.tokens) == answer.title)
     }
 
+    @Test(
+        "The time after a deadline stays in the title",
+        arguments: ["Call by Friday at 5pm", "Anrufen bis Freitag um 17 Uhr"])
+    func clockAfterDeadline(_ line: String) async throws {
+        let result = try #require(try await Self.local.parse(line))
+        #expect(result.tokens.map(\.value) == [.deadline(CalendarDay(year: 2026, month: 12, day: 11))])
+        let title = QuickAddLine.title(line, removing: result.tokens)
+        #expect(title == (line.hasPrefix("Call") ? "Call at 5pm" : "Anrufen um 17 Uhr"))
+    }
+
+    @Test("A separate schedule keeps its own time before the deadline")
+    func scheduleAndDeadlineTimes() async throws {
+        let line = "Report tomorrow at 9 by Friday   at 5pm"
+        let result = try #require(try await Self.local.parse(line))
+        #expect(result.tokens.map(\.text) == ["tomorrow", "at 9", "by Friday"])
+        #expect(QuickAddLine.title(line, removing: result.tokens) == "Report at 5pm")
+    }
+
     @Test("Observed line 2 online: the server reads the time and the priority, the device adds `tom` and `#sap`")
     func observedLineOnline() async throws {
         let line = "parser test tom at 09:00 p1 #sap 30m"
@@ -104,7 +122,13 @@ struct LocalFirstQuickAddParserTests {
         let deadline = "Report deadline friday at 5pm"
         let chips = [Self.chip("deadline", "deadline friday", in: deadline)]
         let unmapped = try await merged(deadline, QuickAddParseAnswer(title: "Report at 5pm", chips: chips))
-        #expect(unmapped.tokens.map(\.text) == ["at 5pm"])
+        #expect(unmapped.tokens.isEmpty, "A clock after a deadline stays in the title")
+        let separate = "Report at 5pm deadline friday"
+        let partial = try await merged(
+            separate,
+            QuickAddParseAnswer(
+                title: "Report at 5pm", chips: [Self.chip("deadline", "deadline friday", in: separate)]))
+        #expect(partial.tokens.map(\.text) == ["at 5pm"])
 
         // A project the server matched stays, and the device's hint about that word goes.
         let project = "Call #nowhere"
