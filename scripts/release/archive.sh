@@ -5,7 +5,7 @@
 #
 # Usage (on a Mac with Xcode, from anywhere):
 #   scripts/release/archive.sh [--build-number <n>] [--platform ios|macos|all]
-#                              [--expect-bundle-id <id>] [--no-upload | --upload-only | --local-archives-only [--update-profiles]]
+#                              [--expect-bundle-id <id>] [--push] [--no-upload | --upload-only | --local-archives-only [--update-profiles]]
 #
 #   --build-number      CFBundleVersion of this build, for iPhone, iPad, Watch and Mac alike.
 #                       Default: the UTC time, <yyyymmdd>.<hhmm without leading zeros>, which
@@ -15,6 +15,10 @@
 #                       variable OPENTODO_EXPECT_BUNDLE_ID). The iOS and Mac apps must have
 #                       <id>, the Watch app <id>.watchkitapp: checked before archiving and
 #                       in the archives. A mismatch stops the script before any upload.
+#   --push              Make the iPhone and iPad app with push on (Config/DaylinePush.xcconfig;
+#                       docs/release.md, "Push builds"). Without it, a build with push on is
+#                       refused. The Mac app never has push. Before an upload, the iOS package
+#                       is exported once more into the output folder and its signature checked.
 #   --local-archives-only  Sign and check archives with installed profiles. No provisioning
 #                          updates, export or upload. No App Store Connect key is read.
 #   --update-profiles   Allow Xcode provisioning for local archives after successful Release CI.
@@ -51,6 +55,7 @@ upload=1
 upload_only=0
 local_only=0
 update_profiles=0
+push=0
 expected_bundle_id="${OPENTODO_EXPECT_BUNDLE_ID:-}"
 
 usage() { awk 'NR == 1 { next } /^# Signing:/ { exit } { sub(/^# ?/, ""); print }' "$0"; }
@@ -78,6 +83,7 @@ while [[ $# -gt 0 ]]; do
         --expect-bundle-id) [[ $# -ge 2 ]] || fail "--expect-bundle-id needs a value"; expected_bundle_id="$2"; shift 2 ;;
         --local-archives-only) local_only=1; upload=0; shift ;;
         --update-profiles) update_profiles=1; shift ;;
+        --push) push=1; shift ;;
         --no-upload) upload=0; shift ;;
         --upload-only) upload_only=1; shift ;;
         -h | --help) usage; exit 0 ;;
@@ -93,6 +99,7 @@ case "$platform" in
 esac
 has_ios=0
 [[ "$platform" == macos ]] || has_ios=1
+[[ $push -eq 0 || $has_ios -eq 1 ]] || fail "--push is for the iPhone and iPad app: use --platform ios or all"
 if [[ $update_profiles -eq 1 ]]; then
     [[ $local_only -eq 1 ]] || fail "--update-profiles requires --local-archives-only"
     [[ -n "$expected_bundle_id" ]] || fail "--update-profiles requires an expected bundle ID"
@@ -194,6 +201,9 @@ if [[ $upload_only -eq 1 ]]; then
 fi
 derived_data="build/release/DerivedData"
 project=(-project OpenTodo.xcodeproj -scheme OpenTodo)
+if [[ $push -eq 1 ]]; then
+    project+=(-xcconfig Config/DaylinePush.xcconfig)
+fi
 
 # The build settings of one configuration, kept in memory.
 settings() { # <configuration> [platform]
@@ -243,6 +253,26 @@ if [[ $upload_only -eq 0 ]]; then
     else
         echo "No expected bundle ID given (--expect-bundle-id or OPENTODO_EXPECT_BUNDLE_ID); comparison skipped."
     fi
+    # Relay, APNs environment and entitlements file are on together or off together. The archive
+    # is checked again (verify_archive.py); this saves archiving for nothing.
+    if [[ $has_ios -eq 1 ]]; then
+        push_relay="$(value "$release_settings" DAYLINE_PUSH_RELAY_URL)"
+        push_environment="$(value "$release_settings" DAYLINE_PUSH_ENVIRONMENT)"
+        app_entitlements_file="$(value "$release_settings" OPENTODO_APP_ENTITLEMENTS_FILE)"
+        if [[ $push -eq 1 ]]; then
+            [[ "$push_relay" == "https://push.dayline-todo.app" ]] \
+                || fail "DAYLINE_PUSH_RELAY_URL is not Dayline's relay (Config/DaylinePush.xcconfig). Nothing was archived."
+            [[ "$push_environment" == production ]] \
+                || fail "DAYLINE_PUSH_ENVIRONMENT must be production in Release (Config/DaylinePush.xcconfig). Nothing was archived."
+            [[ "$app_entitlements_file" == App/OpenTodo-iOS-Push.entitlements ]] \
+                || fail "The app would not be signed with App/OpenTodo-iOS-Push.entitlements; does Config/Local.xcconfig set OPENTODO_APP_ENTITLEMENTS? Nothing was archived."
+            echo "  Push is on for the iPhone and iPad app."
+        else
+            [[ -z "$push_relay$push_environment" && "$app_entitlements_file" != App/OpenTodo-iOS-Push.entitlements ]] \
+                || fail "Push is on in the build settings, for example in Config/Local.xcconfig. Give --push or turn it off. Nothing was archived."
+        fi
+        unset push_relay push_environment app_entitlements_file
+    fi
     if [[ $update_profiles -eq 1 ]]; then
         for p in "${platforms[@]}"; do
             resolved="$release_settings"
@@ -277,10 +307,14 @@ export OPENTODO_RELEASE_FORBIDDEN_TEXT
 mkdir -m 700 -p "$work"
 
 export_options="scripts/release/ExportOptions.plist"
+# The same options, but into a folder instead of App Store Connect.
+local_export_options="$work/ExportOptions.plist"
+if [[ $upload -eq 0 || $push -eq 1 ]]; then
+    cp scripts/release/ExportOptions.plist "$local_export_options"
+    plutil -replace destination -string export "$local_export_options"
+fi
 if [[ $upload -eq 0 ]]; then
-    export_options="$work/ExportOptions.plist"
-    cp scripts/release/ExportOptions.plist "$export_options"
-    plutil -replace destination -string export "$export_options"
+    export_options="$local_export_options"
 fi
 # The method of the export options actually used. verify_archive.py needs it: an App Store
 # Connect export signs the app again with a distribution profile, so a Mac archive signed for
@@ -305,6 +339,32 @@ run_logged() { # <log> <xcodebuild arguments...>
 entitlements() { # <bundle> <output plist>
     codesign -d --entitlements - --xml "$1" >"$2" 2>/dev/null \
         || fail "could not read the entitlements of $1"
+}
+
+# Checks the app in an exported iOS package made with push on: signature, profile, relay and
+# environment must all be the production ones. Only the export decides that, not the archive.
+check_push_export() { # <export folder>
+    local ipa="" file app checks="$work/ios-push"
+    for file in "$1"/*.ipa; do
+        [[ -f "$file" ]] || continue
+        [[ -z "$ipa" ]] || fail "[ios] more than one package in $1"
+        ipa="$file"
+    done
+    [[ -n "$ipa" ]] || fail "[ios] no package in $1"
+    mkdir -m 700 "$checks"
+    unzip -q "$ipa" -d "$checks/package" || fail "[ios] could not unpack the exported package"
+    app="$checks/package/Payload/Dayline.app"
+    [[ -d "$app" ]] || fail "[ios] no Dayline.app in the exported package"
+    entitlements "$app" "$checks/entitlements.plist"
+    security cms -D -i "$app/embedded.mobileprovision" >"$checks/profile.plist" 2>/dev/null \
+        || fail "[ios] could not read the provisioning profile of the exported app"
+    local args=(--signed-ios-app "$app" --app-entitlements "$checks/entitlements.plist"
+        --profile "$checks/profile.plist" --push-environment production)
+    if [[ -n "$expected_bundle_id" ]]; then
+        args+=(--expect-bundle-id "$expected_bundle_id")
+    fi
+    python3 scripts/release/verify_archive.py "${args[@]}" | tee "$work/ios-push-checks.txt" \
+        || fail "[ios] the exported app failed its push checks; nothing was uploaded"
 }
 
 # Every platform is archived and checked before anything is exported or uploaded, so a
@@ -339,6 +399,9 @@ for p in "${platforms[@]}"; do
     entitlements "$app" "$work/$p-app.entitlements.plist"
     verify_args+=(--app-entitlements "$work/$p-app.entitlements.plist")
     if [[ "$p" == ios ]]; then
+        if [[ $push -eq 1 ]]; then
+            verify_args+=(--push)
+        fi
         entitlements "$app/Watch/OpenTodoWatch.app" "$work/$p-watch.entitlements.plist"
         verify_args+=(--watch-entitlements "$work/$p-watch.entitlements.plist")
         plugins="$app/PlugIns"
@@ -379,6 +442,16 @@ if [[ $local_only -eq 1 ]]; then
     exit 0
 fi
 
+# An upload leaves no package to look at. So the iOS package is first exported from the same archive
+# with the same options into a folder and checked, before any platform is uploaded.
+if [[ $push -eq 1 && $upload -eq 1 ]]; then
+    echo "[ios] Exporting once without upload to check push signing..."
+    run_logged "$work/ios-push-export.log" -exportArchive -archivePath "$out/OpenTodo-ios.xcarchive" \
+        -exportOptionsPlist "$local_export_options" -exportPath "$work/push-check-ios" \
+        ${auth[@]+"${auth[@]}"} || fail "[ios] the export for the push check failed; nothing was uploaded"
+    check_push_export "$work/push-check-ios"
+fi
+
 declare -a results=()
 for p in "${platforms[@]}"; do
     archive="$out/OpenTodo-$p.xcarchive"
@@ -398,11 +471,17 @@ for p in "${platforms[@]}"; do
             echo "Set OPENTODO_EXPECT_BUNDLE_ID to the expected bundle ID before retrying." >&2
             retry_check=' --expect-bundle-id "$OPENTODO_EXPECT_BUNDLE_ID"'
         fi
+        if [[ $push -eq 1 && "$p" == ios ]]; then
+            retry_check="$retry_check --push"
+        fi
         fail "[$p] export failed. To try again without archiving: scripts/release/archive.sh --upload-only --build-number $build_number --platform $p$retry_check"
     fi
     if [[ $upload -eq 1 ]]; then
         results+=("$p: build $build_number uploaded; it appears in App Store Connect › TestFlight after processing.")
     else
+        if [[ $push -eq 1 && "$p" == ios ]]; then
+            check_push_export "$work/export-ios"
+        fi
         results+=("$p: build $build_number exported to $work/export-$p (not uploaded).")
     fi
 done

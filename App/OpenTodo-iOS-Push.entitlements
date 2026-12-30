@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	The iPhone and iPad app with push on (Config/DaylinePush.xcconfig; docs/release.md, "Push
+	builds"): App/OpenTodo-iOS.entitlements plus the APNs environment. The App ID needs the Push
+	Notifications capability.
+	"development" also for Release: automatic signing archives with a development profile, and
+	the App Store Connect export signs again with "production". archive.sh with its push option
+	checks the exported app.
+-->
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>development</string>
+	<key>com.apple.developer.usernotifications.time-sensitive</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(OPENTODO_APP_GROUP)</string>
+	</array>
+</dict>
+</plist>

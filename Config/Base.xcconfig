@@ -13,6 +13,20 @@ OPENTODO_KEYCHAIN_ACCESS_GROUP =
 // to App/OpenTodo-KeychainSharing.entitlements together with OPENTODO_KEYCHAIN_ACCESS_GROUP.
 OPENTODO_APP_ENTITLEMENTS =
 
+// The app's entitlements file (project.yml): the one Local.xcconfig names, else the App Group
+// only. Every file lists the App Group.
+OPENTODO_APP_ENTITLEMENTS_FILE = $(OPENTODO_APP_ENTITLEMENTS:default=App/OpenTodo.entitlements)
+// The iPhone and iPad app adds Time Sensitive Notifications (issue #44). The Mac has them in
+// Release only: a Debug build signed without a team would not launch with that entitlement.
+OPENTODO_APP_ENTITLEMENTS_FILE[sdk=iphone*] = $(OPENTODO_APP_ENTITLEMENTS:default=App/OpenTodo-iOS.entitlements)
+
+// Push for the iPhone and iPad app (1.1) is off: no relay, no APNs environment (Info.plist keys
+// DaylinePushRelayURL and DaylinePushEnvironment) and no push entitlement.
+// Config/DaylinePush.xcconfig turns it on (docs/release.md, "Push builds"). These lines and the
+// entitlements lines above come before the include, so that Local.xcconfig can include that file.
+DAYLINE_PUSH_RELAY_URL =
+DAYLINE_PUSH_ENVIRONMENT =
+
 #include? "Local.xcconfig"
 // Xcode Cloud archives only: the bundle ID prefix and team of the App Store Connect app, written
 // by ci_scripts/ci_pre_xcodebuild.sh from Xcode Cloud's variables. Never exists anywhere else and
@@ -42,12 +56,6 @@ OPENTODO_APP_GROUP[sdk=macosx*] = $(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX)
 // the iPhone's folder, which is on another device. The Watch app and the complication read it
 // from their Info.plist (OpenTodoAppGroup).
 OPENTODO_WATCH_APP_GROUP = group.$(BUNDLE_ID_PREFIX).watch
-// The app's entitlements file (project.yml): the one Local.xcconfig names, else the App Group
-// only. Every file lists the App Group.
-OPENTODO_APP_ENTITLEMENTS_FILE = $(OPENTODO_APP_ENTITLEMENTS:default=App/OpenTodo.entitlements)
-// The iPhone and iPad app adds Time Sensitive Notifications (issue #44). The Mac has them in
-// Release only: a Debug build signed without a team would not launch with that entitlement.
-OPENTODO_APP_ENTITLEMENTS_FILE[sdk=iphone*] = $(OPENTODO_APP_ENTITLEMENTS:default=App/OpenTodo-iOS.entitlements)
 // Mac Release builds also list the app's own Keychain access group
 // (App/OpenTodo-Mac.entitlements): without it the data protection keychain of TestFlight
 // build 20261213.904 refused with -34018.

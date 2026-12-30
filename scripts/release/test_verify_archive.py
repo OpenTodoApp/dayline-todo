@@ -688,6 +688,156 @@ class VerifyArchiveTests(unittest.TestCase):
                 "app", {"aps-environment": "production", GROUPS: [IOS_GROUP], **TIME_SENSITIVE}))
         self.assertEqual(failures, 1)
 
+    # Push (Config/DaylinePush.xcconfig)
+
+    PUSH_INFO = {
+        "DaylinePushRelayURL": "https://push.dayline-todo.app", "DaylinePushEnvironment": "production",
+        "UIBackgroundModes": ["fetch", "processing", "remote-notification"],
+    }
+
+    def push_archive(self, aps: str | None = "development", export_method: str = "app-store-connect",
+                     push: bool = True, **info) -> tuple[int, str]:
+        self.make_ios(app_info(**{**self.PUSH_INFO, **info}))
+        signed = {GROUPS: [IOS_GROUP], **TIME_SENSITIVE}
+        if aps is not None:
+            signed["aps-environment"] = aps
+        return self.run_verify(
+            "ios", app_entitlements=self.entitlements("app", signed), export_method=export_method, push=push)
+
+    def test_push_archive_leaves_development_signing_to_the_export(self) -> None:
+        failures, output = self.push_archive()
+        self.assertEqual(failures, 0, output)
+        self.assertIn("ok    ios: app uses Dayline's push relay", output)
+        self.assertIn("skip  ios: app is signed for production pushes", output)
+        failures, output = self.push_archive("production", "")
+        self.assertEqual(failures, 0, output)
+        self.assertIn("ok    ios: app is signed for production pushes", output)
+        # No other export replaces the signature.
+        failures, output = self.push_archive("development", "")
+        self.assertEqual(failures, 1, output)
+        self.assertIn("FAIL  ios: app is signed for production pushes", output)
+
+    def test_push_archive_needs_a_known_push_entitlement(self) -> None:
+        for aps in (None, "", "sandbox"):
+            with self.subTest(aps=aps):
+                failures, output = self.push_archive(aps)
+                self.assertEqual(failures, 1, output)
+                self.assertIn("FAIL  ios: app has a push entitlement", output)
+        self.make_ios(app_info(**self.PUSH_INFO))
+        failures, output = self.run_verify("ios", push=True)
+        self.assertEqual(failures, 1, output)
+        self.assertIn("push needs the signed entitlements", output)
+
+    def test_push_archive_accepts_only_the_exact_relay(self) -> None:
+        for relay in (
+            "", "https://push.dayline-todo.app/", "http://push.dayline-todo.app", "https://Push.Dayline-Todo.app",
+            "https://push.dayline-todo.app:443", "https://push.dayline-todo.app.example.com",
+            "https://user@push.dayline-todo.app", " https://push.dayline-todo.app", "https:/$()/push.dayline-todo.app",
+        ):
+            with self.subTest(relay=relay):
+                failures, output = self.push_archive(DaylinePushRelayURL=relay)
+                self.assertEqual(failures, 1, output)
+                self.assertIn("FAIL  ios: app uses Dayline's push relay", output)
+
+    def test_push_archive_must_ask_for_production_and_the_background_mode(self) -> None:
+        for environment in ("", "development", "Production"):
+            failures, output = self.push_archive(DaylinePushEnvironment=environment)
+            self.assertEqual(failures, 1, output)
+            self.assertIn("FAIL  ios: app asks the relay for production pushes", output)
+        failures, output = self.push_archive(UIBackgroundModes=["fetch", "processing"])
+        self.assertEqual(failures, 1, output)
+        self.assertIn("FAIL  ios: app has the background mode remote-notification", output)
+
+    def test_push_that_was_not_asked_for_fails(self) -> None:
+        failures, output = self.push_archive(push=False)
+        self.assertEqual(failures, 3, output)
+        for key in ("DaylinePushRelayURL", "DaylinePushEnvironment"):
+            self.assertIn(f"FAIL  ios: app has push off ({key})", output)
+        self.assertIn("FAIL  ios: app has no push entitlement", output)
+        # The background mode alone does nothing, so builds with push off may keep it.
+        failures, output = self.push_archive(None, push=False, DaylinePushRelayURL="", DaylinePushEnvironment="")
+        self.assertEqual(failures, 0, output)
+
+    def test_the_mac_app_never_has_push(self) -> None:
+        self.make_mac(mac_info(**self.PUSH_INFO))
+        for push in (False, True):
+            failures, output = self.run_verify("macos", push=push)
+            self.assertEqual(failures, 2, output)
+
+    def test_push_does_not_let_the_watch_or_an_extension_have_it(self) -> None:
+        self.make_ios(app_info(**self.PUSH_INFO))
+        aps = {"aps-environment": "production"}
+        failures, output = self.run_verify(
+            "ios", push=True,
+            app_entitlements=self.entitlements("app", {GROUPS: [IOS_GROUP], **TIME_SENSITIVE, **aps}),
+            watch_entitlements=self.entitlements("watch", {GROUPS: [WATCH_GROUP], **aps}),
+            widgets_entitlements=self.entitlements("widgets", {GROUPS: [IOS_GROUP], **aps}),
+            share_entitlements=self.entitlements("share", {GROUPS: [IOS_GROUP], **aps}),
+            complication_entitlements=self.entitlements("complication", {GROUPS: [WATCH_GROUP], **aps}))
+        self.assertEqual(failures, 4, output)
+        for label in ("Watch app", "widget extension", "Share extension", "Watch complication"):
+            self.assertIn(f"FAIL  ios: {label} has no push entitlement", output)
+
+    def signed_app(self, environment: str = "production", info: dict | None = None, signed: dict | None = None,
+                   allowed: dict | None = None, profile: dict | None = None) -> tuple[int, str]:
+        """Checks an app signed for `environment`, with the given differences."""
+        app = self.root / "Payload" / "Dayline.app"
+        write_plist(app / "Info.plist", app_info(
+            **{**self.PUSH_INFO, "DaylinePushEnvironment": environment, **(info or {})}))
+        both = {"application-identifier": f"ABCDE12345.{BUNDLE_ID}", "aps-environment": environment,
+                "get-task-allow": environment == "development"}
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            failures = verify_archive.verify_signed_ios_app(
+                app, self.entitlements("signed", {**both, **(signed or {})}),
+                self.entitlements("profile", {"Entitlements": {**both, **(allowed or {})}, **(profile or {})}),
+                environment, BUNDLE_ID)
+        self.assertNotIn(BUNDLE_ID, output.getvalue())
+        return failures, output.getvalue()
+
+    def test_a_signed_app_of_one_environment_passes(self) -> None:
+        for environment, profile in (("production", {}), ("development", {"ProvisionedDevices": ["x"]})):
+            failures, output = self.signed_app(environment, profile=profile)
+            self.assertEqual(failures, 0, output)
+
+    def test_a_signed_app_that_mixes_environments_or_profiles_fails(self) -> None:
+        wildcard = {"application-identifier": "ABCDE12345.*"}
+        for line, changes in (
+            ("asks the relay for production", {"info": {"DaylinePushEnvironment": "development"}}),
+            ("uses Dayline's push relay", {"info": {"DaylinePushRelayURL": ""}}),
+            ("is signed for production", {"signed": {"aps-environment": "development"}}),
+            ("profile allows production", {"allowed": {"aps-environment": "development"}}),
+            ("profile belongs to this app", {"allowed": wildcard}),
+            ("profile belongs to this app", {"signed": {"application-identifier": "ABCDE12345.x"},
+                                             "allowed": {"application-identifier": "ABCDE12345.x"}}),
+            ("is not debuggable", {"allowed": {"get-task-allow": True}}),
+            # Ad hoc and enterprise profiles use production pushes too, but are not TestFlight's.
+            ("has an App Store profile", {"profile": {"ProvisionedDevices": ["x"]}}),
+            ("has an App Store profile", {"profile": {"ProvisionsAllDevices": True}}),
+        ):
+            with self.subTest(changes=changes):
+                failures, output = self.signed_app(**changes)
+                self.assertEqual(failures, 1, output)
+                self.assertRegex(output, f"FAIL  ios: signed app.*{line}")
+
+    def test_push_arguments(self) -> None:
+        plist = str(self.entitlements("any", {}))
+        for arguments in (
+            ["--archive", "x", "--platform", "macos", "--build-number", BUILD, "--push"],
+            ["--signed-ios-app", "x", "--app-entitlements", plist, "--profile", plist],
+            ["--signed-ios-app", "x", "--app-entitlements", plist, "--profile", plist,
+             "--push-environment", "production", "--push"],
+            ["--archive", "x", "--platform", "ios", "--build-number", BUILD, "--push-environment", "production"],
+        ):
+            with self.subTest(arguments=arguments), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    verify_archive.main(arguments)
+        # Nothing readable at the path is a failed check, not a pass.
+        arguments = ["--signed-ios-app", str(self.root / "missing"), "--app-entitlements", plist,
+                     "--profile", plist, "--push-environment", "production"]
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(verify_archive.main(arguments), 1)
+
     def test_mac_without_sandbox_or_network_fails(self) -> None:
         self.make_mac()
         failures, _ = self.run_verify(

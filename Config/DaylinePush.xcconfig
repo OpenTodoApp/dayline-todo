@@ -1,0 +1,22 @@
+// Turns push on for the iPhone and iPad app (1.1): the relay, the APNs environment and the push
+// entitlement, always together. Never for the Mac app, the Watch app or an extension.
+// Only for a team whose App ID has the Push Notifications capability (docs/release.md, "Push
+// builds"). Without this file every build has push off (Config/Base.xcconfig).
+//
+//   Release:       scripts/release/archive.sh --push
+//   Command line:  xcodebuild -xcconfig Config/DaylinePush.xcconfig ...
+//   Xcode:         #include "DaylinePush.xcconfig" as the last line of Config/Local.xcconfig
+
+// The only relay the release checks accept, in lower case and without a trailing slash.
+// "//" starts a comment, hence the $().
+DAYLINE_PUSH_RELAY_URL[sdk=iphone*] = https:/$()/push.dayline-todo.app
+
+// The APNs environment the app reports to the relay. It must be the one of the signature the
+// device sees: Debug builds are signed for development, archives are exported for distribution.
+// The export doesn't change Info.plist, so Release says production from the start.
+DAYLINE_PUSH_ENVIRONMENT[sdk=iphone*] = development
+DAYLINE_PUSH_ENVIRONMENT[sdk=iphone*][config=Release] = production
+
+// App/OpenTodo-iOS.entitlements plus push. An OPENTODO_APP_ENTITLEMENTS in Local.xcconfig still
+// replaces it; archive.sh --push refuses that.
+OPENTODO_APP_ENTITLEMENTS_FILE[sdk=iphone*] = $(OPENTODO_APP_ENTITLEMENTS:default=App/OpenTodo-iOS-Push.entitlements)

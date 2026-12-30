@@ -30,12 +30,22 @@
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).sync</string>
 	</array>
 	<!-- "fetch" is the background mode BGAppRefreshTask needs, "processing" the one
-	     BGProcessingTask needs; the Mac ignores this key. -->
+	     BGProcessingTask needs, "remote-notification" the one a silent push needs. The last
+	     does nothing without the push entitlement (Config/DaylinePush.xcconfig). The Mac
+	     ignores this key. -->
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
 		<string>processing</string>
+		<string>remote-notification</string>
 	</array>
+	<!-- Push on iPhone and iPad (1.1): the relay and the APNs environment, "development" or
+	     "production". Both are empty unless Config/DaylinePush.xcconfig is used, and always on
+	     the Mac. scripts/release/verify_archive.py checks them against the signature. -->
+	<key>DaylinePushRelayURL</key>
+	<string>$(DAYLINE_PUSH_RELAY_URL)</string>
+	<key>DaylinePushEnvironment</key>
+	<string>$(DAYLINE_PUSH_ENVIRONMENT)</string>
 	<!-- A task dragged within the app (issue #336, TaskDragItem in App/Shared/Ordering): the
 	     app's own type, so other apps take nothing from a drag and the lists take nothing
 	     but tasks. Its identifier must stay "<bundle id>.task", as UTType.openTodoTask reads it. -->

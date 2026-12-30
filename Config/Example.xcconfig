@@ -27,3 +27,7 @@ OPENTODO_SERVER_URL =
 //   OPENTODO_APP_ENTITLEMENTS = App/OpenTodo-KeychainSharing.entitlements
 OPENTODO_KEYCHAIN_ACCESS_GROUP =
 OPENTODO_APP_ENTITLEMENTS =
+
+// Push for the iPhone and iPad app. Off without this line; it must be the last one. Only for a team
+// whose App ID has the Push Notifications capability (docs/release.md, "Push builds").
+// #include "DaylinePush.xcconfig"

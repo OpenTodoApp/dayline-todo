@@ -32,6 +32,36 @@ Confirm the selected team and existing signing identity in Xcode first.
 Automatic provisioning can change capabilities and signing profiles.
 The separate `--no-upload` mode allows provisioning updates and exports signed packages.
 
+## Push builds
+
+Push for the iPhone and iPad app is off by default. A default build names no relay, has no push entitlement and needs no push capability on the App ID. The Mac app, the Watch app and the extensions never have push.
+
+`Config/DaylinePush.xcconfig` turns it on. It always sets these together:
+
+| | Debug | Release |
+| --- | --- | --- |
+| `DaylinePushRelayURL` in Info.plist | `https://push.dayline-todo.app` | `https://push.dayline-todo.app` |
+| `DaylinePushEnvironment` in Info.plist | `development` | `production` |
+| Entitlements file | `App/OpenTodo-iOS-Push.entitlements` | `App/OpenTodo-iOS-Push.entitlements` |
+
+With push off, both keys are empty strings. `UIBackgroundModes` lists `remote-notification` in every build. The mode does nothing without the entitlement.
+
+For a release, add `--push` to `scripts/release/archive.sh`, and repeat it with `--upload-only`. To check an archive without an upload, run:
+
+```sh
+scripts/release/archive.sh --push --platform ios --local-archives-only
+```
+
+For a build from Xcode, make `#include "DaylinePush.xcconfig"` the last line of `Config/Local.xcconfig`. Remove it before a release without push, because `archive.sh` refuses push settings without `--push`. For other command line builds, pass `-xcconfig Config/DaylinePush.xcconfig` to `xcodebuild`.
+
+The App ID needs the Push Notifications capability. Modes that allow provisioning updates let Xcode add it to the developer account. These are the default upload, `--no-upload`, `--upload-only` and `--update-profiles`. Get the maintainer's approval first.
+
+The entitlements file says `development` for Release too. Automatic signing archives with a development profile, and the App Store Connect export signs the app again for `production`. The archive check therefore accepts `development` and leaves the final value to the export. Before any upload, `--push` exports the iOS package into the output folder and checks that its relay, environment, signature and App Store profile all fit production. The upload is a second export of the same archive with the same options.
+
+A Release build started from Xcode, for example in Instruments, is signed for development but reports `production`. Its push token doesn't work there. Pass `DAYLINE_PUSH_ENVIRONMENT=development` to `xcodebuild` for such a build. To check a signed device build, run `python3 scripts/release/verify_archive.py --signed-ios-app` with the options from its `--help`.
+
+If `Config/Local.xcconfig` sets `OPENTODO_APP_ENTITLEMENTS`, that file replaces the push entitlements and `--push` stops before archiving. Xcode Cloud archives have push off, and its archive check refuses push.
+
 ## TestFlight approval
 
 Prepare two archives for the same revision. The universal iOS app, widgets and Share extension must each declare both iPhone and iPad. The iOS archive also carries the companion Watch app and complication. Build macOS separately. Before distribution, open the same TestFlight build on iPhone and iPad and verify the Watch install from a paired iPhone.

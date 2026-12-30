@@ -43,6 +43,18 @@ def app_entitlements_file(xcconfig: str, sdk: str, configuration: str, local: st
     return result
 
 
+def setting(xcconfig: str, name: str, sdk: str, configuration: str) -> str:
+    """The last value assigned to `name` whose conditions hold, with the empty `$()` taken out."""
+    result = ""
+    for line in xcconfig.splitlines():
+        match = ASSIGNMENT.fullmatch(line.split("//", 1)[0].strip())
+        if match and match[1] == name:
+            conditions = re.findall(r"\[(\w+)=([^\]]+)\]", match[2])
+            if all(fnmatchcase({"sdk": sdk, "config": configuration}[key], value) for key, value in conditions):
+                result = match[3].replace("$()", "")
+    return result
+
+
 def signed_with(project: str) -> dict[tuple[str, str], str]:
     """CODE_SIGN_ENTITLEMENTS of every target that has one, by (bundle ID setting, configuration)."""
     found = {}
@@ -102,6 +114,62 @@ class EntitlementSettingsTests(unittest.TestCase):
         for file in extensions.values():
             with self.subTest(file=file):
                 self.assertIsNone(self.time_sensitive(file))
+
+    # Push (Config/DaylinePush.xcconfig)
+
+    PUSH_FILE = "App/OpenTodo-iOS-Push.entitlements"
+
+    def push_settings(self, xcconfig: str, sdk: str, configuration: str) -> tuple[str, str, str]:
+        return (
+            setting(xcconfig, "DAYLINE_PUSH_RELAY_URL", sdk, configuration),
+            setting(xcconfig, "DAYLINE_PUSH_ENVIRONMENT", sdk, configuration),
+            app_entitlements_file(xcconfig, sdk, configuration))
+
+    def test_push_is_off_by_default(self) -> None:
+        for sdk in ("iphoneos26.2", "iphonesimulator26.2", "macosx26.2", "watchos26.2"):
+            for configuration in ("Debug", "Release"):
+                relay, environment, file = self.push_settings(self.xcconfig, sdk, configuration)
+                self.assertEqual((relay, environment), ("", ""))
+                self.assertNotEqual(file, self.PUSH_FILE)
+
+    def test_the_push_file_turns_everything_on_for_ios_only(self) -> None:
+        push = (ROOT / "Config/DaylinePush.xcconfig").read_text(encoding="utf-8")
+        include = '#include? "Local.xcconfig"'
+        self.assertEqual(self.xcconfig.count(include), 1)
+        # Given to xcodebuild it overrides everything; Local.xcconfig may include it as well.
+        for used in (f"{self.xcconfig}\n{push}", self.xcconfig.replace(include, push)):
+            for sdk in ("iphoneos26.2", "iphonesimulator26.2"):
+                for configuration, environment in (("Debug", "development"), ("Release", "production")):
+                    self.assertEqual(
+                        self.push_settings(used, sdk, configuration),
+                        (verify_archive.PUSH_RELAY, environment, self.PUSH_FILE))
+            for sdk in ("macosx26.2", "watchos26.2"):
+                for configuration in ("Debug", "Release"):
+                    self.assertEqual(
+                        self.push_settings(used, sdk, configuration),
+                        self.push_settings(self.xcconfig, sdk, configuration))
+
+    def test_only_the_push_file_has_a_push_entitlement(self) -> None:
+        plain = verify_archive.load_plist(ROOT / "App/OpenTodo-iOS.entitlements")
+        # Automatic signing archives with a development profile; the export makes it production.
+        self.assertEqual(
+            verify_archive.load_plist(ROOT / self.PUSH_FILE), {**plain, "aps-environment": "development"})
+        files = [path for folder in ("App", "Config", "Extensions", "Watch")
+                 for path in (ROOT / folder).rglob("*.entitlements")]
+        self.assertGreater(len(files), 6)
+        for path in files:
+            if path != ROOT / self.PUSH_FILE:
+                entitlements = verify_archive.load_plist(path)
+                self.assertFalse(set(verify_archive.PUSH_ENTITLEMENTS) & set(entitlements), path.name)
+
+    def test_only_the_app_plist_has_the_push_keys(self) -> None:
+        keys = {"DaylinePushRelayURL": "$(DAYLINE_PUSH_RELAY_URL)",
+                "DaylinePushEnvironment": "$(DAYLINE_PUSH_ENVIRONMENT)"}
+        for path in (ROOT / "Config").glob("*-Info.plist"):
+            info = verify_archive.load_plist(path)
+            expected = keys if path.name == "OpenTodo-Info.plist" else {}
+            self.assertEqual({key: info[key] for key in keys if key in info}, expected, path.name)
+            self.assertEqual("remote-notification" in info.get("UIBackgroundModes", []), bool(expected), path.name)
 
 
 if __name__ == "__main__":

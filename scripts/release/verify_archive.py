@@ -46,7 +46,19 @@ Called by scripts/release/archive.sh after each `xcodebuild archive`, and again 
 - the app's ATS settings differ from the local networking policy, the app lacks its local network
   purpose, or the Watch app declares either setting;
 - a privacy manifest (`PrivacyInfo.xcprivacy`) is missing or declares tracking;
-- given the signed entitlements: a push entitlement is present (not used yet), the Mac app is
+- push (docs/release.md, "Push builds") is not what the caller asked for. Without `--push` the
+  app's Info.plist must name no relay and no APNs environment (`DaylinePushRelayURL`,
+  `DaylinePushEnvironment`), and its signed entitlements hold no push entitlement. With `--push`
+  (iOS only) the relay must be exactly the one in `PUSH_RELAY`, the environment `production`,
+  `UIBackgroundModes` must list `remote-notification`, and the signature must have
+  `aps-environment`. An App Store Connect export signs the app again, so an archive signed for
+  `development` is left to the check of the exported app. The Mac app, the Watch app and the
+  extensions never have a push entitlement;
+- given `--signed-ios-app <app>` instead of an archive, with its signed entitlements, its decoded
+  provisioning profile and `--push-environment`: relay, Info.plist, signature and profile don't
+  all belong to that environment. For `production` the profile must also be an App Store one, as
+  TestFlight uses. archive.sh runs this on the exported app before it uploads;
+- given the signed entitlements: a push entitlement is present without `--push`, the Mac app is
   not sandboxed or cannot make outgoing connections, a configured Keychain access group is
   missing from `keychain-access-groups`, or the App Group is missing from
   `com.apple.security.application-groups`;
@@ -136,7 +148,14 @@ USER_DEFAULTS_REASON = "CA92.1"
 FILE_TIMESTAMP_API = "NSPrivacyAccessedAPICategoryFileTimestamp"
 FILE_TIMESTAMP_REASON = "C617.1"
 FORBIDDEN_TEXT_ENV = "OPENTODO_RELEASE_FORBIDDEN_TEXT"
-PUSH_ENTITLEMENTS = ("aps-environment", "com.apple.developer.aps-environment")
+APS_ENVIRONMENT = "aps-environment"  # The iOS key; the other one is the Mac's.
+PUSH_ENTITLEMENTS = (APS_ENVIRONMENT, "com.apple.developer.aps-environment")
+# Push in the iPhone and iPad app, only with Config/DaylinePush.xcconfig.
+PUSH_RELAY_KEY = "DaylinePushRelayURL"
+PUSH_ENVIRONMENT_KEY = "DaylinePushEnvironment"
+PUSH_RELAY = "https://push.dayline-todo.app"
+PUSH_ENVIRONMENTS = ("development", "production")
+PUSH_BACKGROUND_MODE = "remote-notification"
 # Lets a reminder break through a Focus (issue #44). The app has it in every Release build
 # (App/OpenTodo-iOS.entitlements, App/OpenTodo-Mac.entitlements and, when Local.xcconfig names it,
 # App/OpenTodo-KeychainSharing.entitlements); no extension may have it.
@@ -378,10 +397,101 @@ def check_privacy_manifest(
         report.check(reason in reasons, f"{label} privacy manifest declares {name} ({reason})")
 
 
+def check_push_info(report: Report, info: dict, label: str, environment: str) -> None:
+    """The push keys of the app's Info.plist for `environment`; empty means push is off."""
+    if not environment:
+        for key in (PUSH_RELAY_KEY, PUSH_ENVIRONMENT_KEY):
+            report.check(
+                info.get(key, "") == "", f"{label} has push off ({key})",
+                "not empty; Config/DaylinePush.xcconfig is in use, but push was not asked for (--push)")
+        return
+    report.check(
+        info.get(PUSH_RELAY_KEY) == PUSH_RELAY, f"{label} uses Dayline's push relay",
+        f"{PUSH_RELAY_KEY} must be exactly {PUSH_RELAY} (Config/DaylinePush.xcconfig)")
+    report.check(
+        info.get(PUSH_ENVIRONMENT_KEY) == environment, f"{label} asks the relay for {environment} pushes",
+        f"{PUSH_ENVIRONMENT_KEY} must be {environment} (Config/DaylinePush.xcconfig)")
+    modes = info.get("UIBackgroundModes")
+    report.check(
+        isinstance(modes, list) and PUSH_BACKGROUND_MODE in modes,
+        f"{label} has the background mode {PUSH_BACKGROUND_MODE}", "UIBackgroundModes in Config/OpenTodo-Info.plist")
+
+
+def check_archived_push_entitlement(
+    report: Report, entitlements: dict, label: str, export_method: str,
+) -> None:
+    """The push entitlement of an iOS archive made with push on.
+
+    Automatic signing archives with a development profile, so the archive says `development`.
+    Only an App Store Connect export replaces that; for any other method the archive must say
+    `production` itself.
+    """
+    value = entitlements.get(APS_ENVIRONMENT)
+    if not report.check(
+            value in PUSH_ENVIRONMENTS, f"{label} has a push entitlement",
+            f"{APS_ENVIRONMENT} missing or unknown: sign with App/OpenTodo-iOS-Push.entitlements"):
+        return
+    name = f"{label} is signed for production pushes"
+    if value == "development" and export_method == APP_STORE_CONNECT_METHOD:
+        report.skip(name, "the archive is signed for development; the App Store Connect export signs it again")
+    else:
+        report.check(value == "production", name, f"{APS_ENVIRONMENT} is {value}")
+
+
+def verify_signed_ios_app(
+    app: Path, entitlements_path: Path, profile_path: Path, environment: str, expected_bundle_id: str = "",
+) -> int:
+    """Checks that an iOS app signed with push on belongs to one APNs environment throughout;
+    returns the number of failures.
+
+    `entitlements_path` holds the app's signed entitlements, `profile_path` its embedded
+    provisioning profile as a plist (`security cms -D -i`).
+    """
+    report = Report()
+    label = "ios: signed app"
+    info = load_plist(app / "Info.plist")
+    entitlements = load_plist(entitlements_path)
+    profile = load_plist(profile_path)
+    readable = [
+        report.check(value is not None, f"{label} {name} readable")
+        for value, name in ((info, "Info.plist"), (entitlements, "entitlements"), (profile, "provisioning profile"))]
+    if not all(readable):
+        return report.failures
+
+    check_push_info(report, info, label, environment)
+    bundle_id = info.get("CFBundleIdentifier")
+    if expected_bundle_id:
+        report.check(bundle_id == expected_bundle_id, f"{label} bundle ID matches the expected ID")
+    report.check(
+        entitlements.get(APS_ENVIRONMENT) == environment, f"{label} is signed for {environment} pushes",
+        f"{APS_ENVIRONMENT} is {entitlements.get(APS_ENVIRONMENT)!r}")
+
+    allowed = profile.get("Entitlements")
+    allowed = allowed if isinstance(allowed, dict) else {}
+    report.check(
+        allowed.get(APS_ENVIRONMENT) == environment, f"{label}'s profile allows {environment} pushes",
+        f"{APS_ENVIRONMENT} in the profile is {allowed.get(APS_ENVIRONMENT)!r}; the App ID needs Push Notifications")
+    # A wildcard profile can't have push, and another app's profile is the wrong one.
+    identifier = entitlements.get("application-identifier")
+    report.check(
+        isinstance(identifier, str) and isinstance(bundle_id, str) and bool(bundle_id)
+        and identifier.partition(".")[2] == bundle_id and allowed.get("application-identifier") == identifier,
+        f"{label}'s profile belongs to this app", "its application-identifier is another one or a wildcard")
+    if environment == "production":
+        debuggable = [
+            name for name, values in (("signature", entitlements), ("profile", allowed))
+            if values.get("get-task-allow", False) is not False]
+        report.check(not debuggable, f"{label} is not debuggable", "get-task-allow in the " + " and ".join(debuggable))
+        report.check(
+            "ProvisionedDevices" not in profile and not profile.get("ProvisionsAllDevices"),
+            f"{label} has an App Store profile", "the profile is for registered devices or enterprise distribution")
+    return report.failures
+
+
 def check_entitlements(
     report: Report, path: Path | None, label: str, *, is_mac: bool, keychain_group: str, app_group: str = "",
     requires_app_identifier: bool | None = None, requires_keychain_group: bool = False,
-    requires_time_sensitive: bool = False,
+    requires_time_sensitive: bool = False, push: bool = False, export_method: str = "",
 ) -> None:
     """Checks a bundle's signed entitlements.
 
@@ -393,8 +503,12 @@ def check_entitlements(
     export adds one, so it is checked on every archive.
     `requires_time_sensitive` is for the iPhone and the Mac app, not the Watch app
     (`check_time_sensitive`).
+    `push` is for the iPhone and iPad app of an archive made with push on; every other bundle
+    fails with a push entitlement.
     """
     if path is None:
+        if push:
+            report.check(False, f"{label} has a push entitlement", "push needs the signed entitlements")
         return
     entitlements = load_plist(path)
     if not report.check(entitlements is not None, f"{label} entitlements readable"):
@@ -404,8 +518,11 @@ def check_entitlements(
             app_group in (entitlements.get(APP_GROUPS) or []),
             f"{label} entitlements contain the App Group",
             "register the App Group (docs/release.md, \"App Group\")")
-    present = [key for key in PUSH_ENTITLEMENTS if key in entitlements]
-    report.check(not present, f"{label} has no push entitlement", ", ".join(present))
+    if push:
+        check_archived_push_entitlement(report, entitlements, label, export_method)
+    else:
+        present = [key for key in PUSH_ENTITLEMENTS if key in entitlements]
+        report.check(not present, f"{label} has no push entitlement", ", ".join(present))
     if requires_time_sensitive:
         check_time_sensitive(report, entitlements, label)
     if is_mac:
@@ -645,13 +762,15 @@ def verify(
     share_entitlements: Path | None = None,
     complication_entitlements: Path | None = None,
     export_method: str = "",
+    push: bool = False,
 ) -> int:
     """Runs all checks; returns the number of failures.
 
     `expected_bundle_id` is the app's bundle ID as registered in App Store Connect; empty
     skips that comparison (the placeholder check still runs). `export_method` is the `method`
     of the export options the archive will be exported with; it decides whether the Mac app
-    must already hold an application identifier (`mac_signature_ships`).
+    must already hold an application identifier (`mac_signature_ships`). `push` says that the
+    iOS archive was made with push on; without it, push must be off everywhere.
     """
     report = Report()
     app = archive / "Products" / "Applications" / APP_NAME
@@ -676,6 +795,9 @@ def verify(
     check_intent_texts(report, app, platform)
     check_local_networking(report, info, platform)
     check_microphone_purpose(report, info, platform)
+    push = push and not is_mac
+    # An archive is always meant for TestFlight or the App Store.
+    check_push_info(report, info, f"{platform}: app", "production" if push else "")
 
     server = info.get("OpenTodoDefaultServerURL", "")
     report.check(
@@ -717,7 +839,7 @@ def verify(
         report, app_entitlements, f"{platform}: app", is_mac=is_mac, keychain_group=keychain_group,
         app_group=app_group,
         requires_app_identifier=mac_signature_ships(contents, export_method) if is_mac else None,
-        requires_keychain_group=is_mac, requires_time_sensitive=True)
+        requires_keychain_group=is_mac, requires_time_sensitive=True, push=push, export_method=export_method)
     # The extensions embedded in the app (WP-51): they share the app's App Group and hold no
     # credentials.
     for name, label, kind, point, suffix, extension_entitlements in (
@@ -808,7 +930,32 @@ def main(argv: list[str] | None = None) -> int:
         help="the method of the export options used for this archive (ExportOptions.plist); the Mac "
              "app needs no application identifier yet when it is app-store-connect and the archive "
              "has no provisioning profile")
+    parser.add_argument(
+        "--push", action="store_true",
+        help="the iOS archive was made with Config/DaylinePush.xcconfig; without this, push must be off")
+    parser.add_argument(
+        "--signed-ios-app", type=Path,
+        help="a signed Dayline.app for iOS with push on, for example from an exported package; checks only its "
+             "push setup, without an archive. Needs --app-entitlements, --profile and --push-environment")
+    parser.add_argument("--profile", type=Path, help="the app's provisioning profile, decoded (plist)")
+    parser.add_argument("--push-environment", choices=PUSH_ENVIRONMENTS)
     args = parser.parse_args(argv)
+    if args.expect_bundle_id:
+        problem = expected_bundle_id_problem(args.expect_bundle_id)
+        if problem:
+            parser.error(f"--expect-bundle-id: {problem}")
+    if args.signed_ios_app:
+        if args.archive or args.platform or args.build_number or args.push or args.signed_app_entitlements:
+            parser.error("--signed-ios-app runs alone, without an archive, --push and --signed-app-entitlements")
+        if not (args.app_entitlements and args.profile and args.push_environment):
+            parser.error("--signed-ios-app needs --app-entitlements, --profile and --push-environment")
+        if verify_signed_ios_app(
+                args.signed_ios_app, args.app_entitlements, args.profile, args.push_environment, args.expect_bundle_id):
+            print("ios: the signed app failed its push checks.", file=sys.stderr)
+            return 1
+        return 0
+    if args.profile or args.push_environment:
+        parser.error("--profile and --push-environment belong to --signed-ios-app")
     if args.signed_app_entitlements:
         if args.archive or args.platform or args.build_number:
             parser.error("--signed-app-entitlements runs alone, without --archive, --platform and --build-number")
@@ -818,10 +965,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if not (args.archive and args.platform and args.build_number):
         parser.error("--archive, --platform and --build-number are required")
-    if args.expect_bundle_id:
-        problem = expected_bundle_id_problem(args.expect_bundle_id)
-        if problem:
-            parser.error(f"--expect-bundle-id: {problem}")
+    if args.push and args.platform != "ios":
+        parser.error("--push is for the iPhone and iPad app: use it with --platform ios")
     failures = verify(
         args.archive,
         args.platform,
@@ -834,6 +979,7 @@ def main(argv: list[str] | None = None) -> int:
         forbidden_text=os.environ.get(FORBIDDEN_TEXT_ENV, ""),
         expected_bundle_id=args.expect_bundle_id,
         export_method=args.export_method,
+        push=args.push,
     )
     if failures:
         print(f"{args.platform}: {failures} check(s) failed.", file=sys.stderr)

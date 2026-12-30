@@ -5,7 +5,8 @@ before archiving, --upload-only, the order of checks and uploads, and the API ke
 
 The stand-in xcodebuild resolves the bundle IDs from FAKE_BUNDLE_ID, writes archives whose
 apps carry FAKE_ARCHIVE_BUNDLE_ID (default: the same) and logs every call to FAKE_CALLS.
-Exports of the platforms listed in FAKE_EXPORT_FAILS fail.
+Exports of the platforms listed in FAKE_EXPORT_FAILS fail. Push is on when the call names
+Config/DaylinePush.xcconfig, or with FAKE_LOCAL_PUSH, as if Local.xcconfig included it.
 
 Run: python3 -m unittest discover -s scripts/release -p 'test_*.py'
 """
@@ -41,9 +42,14 @@ def option(name):
     return args[args.index(name) + 1]
 
 bundle_id = os.environ["FAKE_BUNDLE_ID"]
+push = "-xcconfig" in args and option("-xcconfig") == "Config/DaylinePush.xcconfig" or "FAKE_LOCAL_PUSH" in os.environ
+relay = os.environ.get("FAKE_PUSH_RELAY", "https://push.dayline-todo.app")
+environment = os.environ.get("FAKE_PUSH_ENVIRONMENT", "production")
 if "-showBuildSettings" in args:
     print("Build settings for action build and target OpenTodo:")
     mac = option("-destination") == "generic/platform=macOS"
+    ios_push = push and not mac
+    signed_with = "App/OpenTodo-iOS-Push.entitlements" if ios_push else "App/OpenTodo-iOS.entitlements"
     for key, value in (
         ("BUNDLE_ID_PREFIX", bundle_id),
         ("DEVELOPMENT_TEAM", os.environ["FAKE_TEAM_ID"]),
@@ -54,6 +60,9 @@ if "-showBuildSettings" in args:
         ("PRODUCT_BUNDLE_IDENTIFIER_APP", bundle_id),
         ("PRODUCT_BUNDLE_IDENTIFIER_WATCH", os.environ.get("FAKE_WATCH_ID", bundle_id + ".watchkitapp")),
         ("OPENTODO_SERVER_URL", ""),
+        ("DAYLINE_PUSH_RELAY_URL", relay if ios_push else ""),
+        ("DAYLINE_PUSH_ENVIRONMENT", environment if ios_push else ""),
+        ("OPENTODO_APP_ENTITLEMENTS_FILE", os.environ.get("FAKE_ENTITLEMENTS_FILE", signed_with)),
     ):
         print(f"    {key} = {value}")
     sys.exit(0)
@@ -86,6 +95,8 @@ if "archive" in args:
     info = plistlib.loads(Path("Config/OpenTodo-Info.plist").read_bytes())
     info.update({
         "OpenTodoDefaultServerURL": "", "OpenTodoKeychainAccessGroup": "",
+        "DaylinePushRelayURL": relay if push and not mac else "",
+        "DaylinePushEnvironment": environment if push and not mac else "",
         "CFBundleName": "Dayline",
         "CFBundleDisplayName": "Dayline",
         "CFBundleExecutable": "Dayline",
@@ -145,7 +156,17 @@ if "-exportArchive" in args:
     platform = "macos" if option("-archivePath").endswith("macos.xcarchive") else "ios"
     if platform in os.environ.get("FAKE_EXPORT_FAILS", "").split():
         build_failure()
-    Path(option("-exportPath")).mkdir(parents=True)
+    folder = Path(option("-exportPath"))
+    folder.mkdir(parents=True)
+    options = plistlib.loads(Path(option("-exportOptionsPlist")).read_bytes())
+    if platform == "ios" and options["destination"] == "export":
+        import zipfile
+        app = Path(option("-archivePath")) / "Products" / "Applications" / "Dayline.app"
+        with zipfile.ZipFile(folder / "Dayline.ipa", "w") as package:
+            for path in sorted(app.rglob("*")):
+                if path.is_file():
+                    package.write(path, Path("Payload/Dayline.app") / path.relative_to(app))
+            package.writestr("Payload/Dayline.app/embedded.mobileprovision", "stand-in")
     sys.exit(0)
 
 sys.exit(64)
@@ -165,6 +186,14 @@ if "OpenTodoAppGroup" in info:
 # extensions don't. FAKE_TIME_SENSITIVE names the bundles that get them instead.
 if bundle.name in os.environ.get("FAKE_TIME_SENSITIVE", "Dayline.app").split():
     entitlements["com.apple.developer.usernotifications.time-sensitive"] = True
+if not is_mac and bundle.name == "Dayline.app" and info.get("DaylinePushRelayURL"):
+    # The archive is signed for development, the exported app for production.
+    exported = "Payload" in bundle.parts
+    value = os.environ.get("FAKE_EXPORTED_APS", "production") if exported else os.environ.get("FAKE_APS", "development")
+    if value:
+        entitlements["aps-environment"] = value
+    if exported:
+        entitlements["application-identifier"] = "ABCDE12345." + info["CFBundleIdentifier"]
 if is_mac:
     entitlements["com.apple.security.app-sandbox"] = True
     # The microphone (issue #11): only the app has it. FAKE_AUDIO_INPUT names the bundles that get it
@@ -181,6 +210,19 @@ if is_mac:
         if os.environ.get("FAKE_NO_KEYCHAIN_GROUP") != "1":
             entitlements["keychain-access-groups"] = ["ABCDE12345." + info["CFBundleIdentifier"]]
 sys.stdout.buffer.write(plistlib.dumps(entitlements))
+'''
+
+# `security cms -D -i <profile>`: the App Store profile of the exported app beside it.
+FAKE_SECURITY = r'''
+import os, plistlib, sys
+from pathlib import Path
+
+assert sys.argv[1:4] == ["cms", "-D", "-i"], sys.argv
+info = plistlib.loads((Path(sys.argv[4]).parent / "Info.plist").read_bytes())
+sys.stdout.buffer.write(plistlib.dumps({"Entitlements": {
+    "application-identifier": "ABCDE12345." + info["CFBundleIdentifier"], "get-task-allow": False,
+    "aps-environment": os.environ.get("FAKE_PROFILE_APS", "production"),
+}}))
 '''
 
 FAKE_PLUTIL = r'''
@@ -218,7 +260,8 @@ class ArchiveScriptTests(unittest.TestCase):
         self.bin = base / "bin"
         self.bin.mkdir()
         shutil.copy2(RELEASE / "sqlcipher_fixture.py", self.bin)
-        for name, body in (("xcodebuild", FAKE_XCODEBUILD), ("codesign", FAKE_CODESIGN), ("plutil", FAKE_PLUTIL)):
+        for name, body in (("xcodebuild", FAKE_XCODEBUILD), ("codesign", FAKE_CODESIGN), ("plutil", FAKE_PLUTIL),
+                           ("security", FAKE_SECURITY)):
             self.write_tool(name, f"#!{sys.executable}\n{body}")
         self.write_tool("uname", "#!/bin/sh\necho Darwin\n")
         self.write_tool("lipo", '#!/bin/sh\nif [ "$1" = -archs ]; then echo "arm64 x86_64"; fi\n')
@@ -494,6 +537,96 @@ fi
         self.assertIn("FAIL  ios: app bundle ID matches the expected ID", result.stdout)
         self.assertIn("nothing was uploaded", result.stderr)
         self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+
+    # Push (Config/DaylinePush.xcconfig)
+
+    def test_push_is_off_without_the_option(self) -> None:
+        result = self.run_script("--build-number", BUILD)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.xcodebuild_calls("-xcconfig"), [])
+        for platform in ("ios", "macos"):
+            self.assertIn(f"ok    {platform}: app has push off (DaylinePushRelayURL)", result.stdout)
+            self.assertIn(f"ok    {platform}: app has no push entitlement", result.stdout)
+
+    def test_push_checks_the_exported_app_before_the_first_upload(self) -> None:
+        result = self.run_script("--push", "--build-number", BUILD, "--expect-bundle-id", BUNDLE_ID)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assert_signing_values_hidden(result)
+        for call in self.xcodebuild_calls("-showBuildSettings") + self.xcodebuild_calls("archive"):
+            self.assertIn("-xcconfig Config/DaylinePush.xcconfig", call)
+        self.assertIn("skip  ios: app is signed for production pushes", result.stdout)
+        self.assertIn("ok    macos: app has no push entitlement", result.stdout)
+        self.assertIn("ok    ios: signed app is signed for production pushes", result.stdout)
+        self.assertLess(result.stdout.index("ios: signed app is signed for"), result.stdout.index("Uploading"))
+        exports = self.xcodebuild_calls("-exportArchive")
+        self.assertEqual(len(exports), 3)
+        self.assertIn("push-check-ios", exports[0])
+        self.assertFalse([call for call in exports if "-xcconfig" in call])
+
+    def test_push_without_upload_checks_the_one_export(self) -> None:
+        result = self.run_script("--push", "--no-upload", "--platform", "ios", "--build-number", BUILD)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len(self.xcodebuild_calls("-exportArchive")), 1)
+        self.assertIn("ok    ios: signed app has an App Store profile", result.stdout)
+
+    def test_push_archives_stay_local_with_local_archives_only(self) -> None:
+        result = self.run_script("--push", "--local-archives-only", "--build-number", BUILD)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+        self.assertIn("Distribution signing remains unverified", result.stdout)
+
+    def test_a_wrong_push_signature_in_the_export_uploads_nothing(self) -> None:
+        for build, env in ((BUILD, {"FAKE_EXPORTED_APS": "development"}), ("43", {"FAKE_EXPORTED_APS": ""}),
+                           ("44", {"FAKE_PROFILE_APS": "development"})):
+            with self.subTest(env=env):
+                if self.calls.exists():
+                    self.calls.unlink()
+                result = self.run_script("--push", "--build-number", build, **env)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("nothing was uploaded", result.stderr)
+                self.assertNotIn("Uploading", result.stdout)
+                self.assertEqual(len(self.xcodebuild_calls("-exportArchive")), 1)
+
+    def test_an_archive_without_the_push_entitlement_exports_nothing(self) -> None:
+        result = self.run_script("--push", "--platform", "ios", "--build-number", BUILD, FAKE_APS="")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("FAIL  ios: app has a push entitlement", result.stdout)
+        self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+
+    def test_push_settings_that_do_not_fit_stop_before_archiving(self) -> None:
+        for arguments, env, message in (
+            ((), {"FAKE_LOCAL_PUSH": "1"}, "Give --push or turn it off"),
+            (("--push",), {"FAKE_PUSH_RELAY": "https://push.example.com"}, "is not Dayline's relay"),
+            (("--push",), {"FAKE_PUSH_ENVIRONMENT": "development"}, "must be production in Release"),
+            (("--push",), {"FAKE_ENTITLEMENTS_FILE": "App/OpenTodo-KeychainSharing.entitlements"},
+             "OPENTODO_APP_ENTITLEMENTS"),
+        ):
+            with self.subTest(env=env):
+                result = self.run_script(*arguments, "--build-number", BUILD, **env)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(self.xcodebuild_calls("archive"), [])
+
+    def test_push_needs_the_ios_app(self) -> None:
+        result = self.run_script("--push", "--platform", "macos", "--build-number", BUILD)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--push is for the iPhone and iPad app", result.stderr)
+        self.assertFalse(self.calls.exists())
+
+    def test_upload_only_must_repeat_the_push_option(self) -> None:
+        self.assertEqual(self.run_script(
+            "--push", "--platform", "ios", "--local-archives-only", "--build-number", BUILD).returncode, 0)
+        upload = ("--upload-only", "--platform", "ios", "--build-number", BUILD)
+        result = self.run_script(*upload)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("FAIL  ios: app has push off", result.stdout)
+        self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+        # The folder of an attempt is named after the second it started in.
+        for attempt in self.out().glob("upload-*"):
+            shutil.rmtree(attempt)
+        result = self.run_script(*upload, "--push")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len(self.xcodebuild_calls("-exportArchive")), 2)
 
     # Upload only
 
