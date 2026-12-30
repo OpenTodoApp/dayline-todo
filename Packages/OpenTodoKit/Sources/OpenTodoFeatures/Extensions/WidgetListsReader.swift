@@ -7,8 +7,9 @@ import OpenTodoWatchBridge
 /// The open account's lists as a widget can show them (issue #128, ``SharedWidgetLists``), read with
 /// the queries of the app's own lists:
 /// - the Inbox of every workspace, by ``WorkspaceScope`` as the windows filter it;
-/// - every project that is not archived, in the order of its screen (its sections one after the other).
-///   One whose place can't be told for certain is left out (``ServerFavorites``' rule);
+/// - every project that is not archived, in the order of its screen (its sections one after the other),
+///   all of them read at once where the repository can. One whose place can't be told for certain is left
+///   out (``ServerFavorites``' rule);
 /// - without the tasks the lists hide because they are assigned to someone else
 ///   (``OthersTasksFilter``).
 ///
@@ -124,21 +125,42 @@ enum WidgetListsReader {
 
         private func projects() async -> [Rows]? {
             let byID = Dictionary(grouping: listed.projects, by: \.id)
-            var rows: [Rows] = []
+            var shown: [(project: Project, workspace: WorkspaceID?)] = []
             for project in ProjectsModel.hierarchy(of: listed.projects.active).map(\.project) {
-                guard rows.count < SharedWidgetLists.maximumListCount,
+                guard shown.count < SharedWidgetLists.maximumListCount,
                     let destination = ServerFavorites.destination(project.id, projects: byID, workspaces: all),
                     !destination.archived
                 else { continue }
-                guard let groups = await first(of: repository.groupedProjectRows(project.id)) else { return nil }
-                rows.append(
-                    Rows(
-                        place: .project(project.id, namesake: listed.mark.namesake(of: project.id)),
-                        name: project.name, parentName: project.parentID.flatMap { byID[$0]?.first?.name },
-                        workspace: isPartitioned ? destination.workspace : nil,
-                        tasks: filter.visible(groups.flatMap(\.tasks))))
+                shown.append((project, destination.workspace))
             }
-            return rows
+            guard let groups = await groups(of: shown.map(\.project.id)) else { return nil }
+            return shown.map { project, workspace in
+                Rows(
+                    place: .project(project.id, namesake: listed.mark.namesake(of: project.id)),
+                    name: project.name, parentName: project.parentID.flatMap { byID[$0]?.first?.name },
+                    workspace: isPartitioned ? workspace : nil,
+                    tasks: filter.visible((groups[project.id] ?? []).flatMap(\.tasks)))
+            }
+        }
+
+        /// The rows of each of `projects` as its screen has them.
+        ///
+        /// The live repository on SQLite reads them all together (`LiveRepository.groupedRowsSnapshot`),
+        /// with the same few queries however many projects there are. Where the repository cannot do that,
+        /// and when that read failed, each is read on its own: the lists' own streams wait until the
+        /// database can be read again.
+        private func groups(of projects: [ProjectID]) async -> [ProjectID: [SectionGroup]]? {
+            guard !projects.isEmpty else { return [:] }
+            if let together = (repository.unscoped as? LiveRepository)?.groupedRowsSnapshot {
+                if let groups = await first(of: together(Set(projects))) { return groups }
+                guard !Task.isCancelled else { return nil }
+            }
+            var groups: [ProjectID: [SectionGroup]] = [:]
+            for project in projects {
+                guard let rows = await first(of: repository.groupedProjectRows(project)) else { return nil }
+                groups[project] = rows
+            }
+            return groups
         }
     }
 }

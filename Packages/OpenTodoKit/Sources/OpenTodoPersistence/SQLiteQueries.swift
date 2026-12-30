@@ -756,15 +756,14 @@ enum SQLiteQueries {
 
     // MARK: Sections and labels
 
-    /// Visible sections of a project: not deleted, and the project not deleted.
+    /// A section its project's screen shows (`s` is the sections alias): not deleted, and the project not
+    /// deleted.
+    private static let visibleSection = "s.deleted_at IS NULL AND \(isVisibleProject(of: "s"))"
+
+    /// Visible sections of a project.
     static func sections(_ db: Database, projectID: ProjectID) throws -> [ProjectSection] {
         try Row.fetchAll(
-            db,
-            sql: """
-                SELECT * FROM sections s
-                WHERE s.project_id = ? AND s.deleted_at IS NULL
-                    AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.id = s.project_id AND p.deleted_at IS NOT NULL)
-                """,
+            db, sql: "SELECT * FROM sections s WHERE s.project_id = ? AND \(visibleSection)",
             arguments: [projectID.rawValue]
         ).map(decodeSection).sortedForList()
     }
@@ -777,6 +776,33 @@ enum SQLiteQueries {
             of: projectID,
             tasks: try projectTasks(db, id: projectID, includeDetails: includeDetails, unreadable: unreadable),
             sections: try sections(db, projectID: projectID))
+    }
+
+    /// ``groupedProject(_:projectID:includeDetails:unreadable:)`` of each of `ids`: one query for all their
+    /// tasks, one for the tasks' sync states and one for all their sections, however many projects there
+    /// are. Each project seeks its own open tasks, so neither those of the others nor the completed
+    /// history are read.
+    static func groupedProjects(
+        _ db: Database, ids: Set<ProjectID>, includeDetails: Bool = true, unreadable: UnreadableTasks? = nil
+    ) throws -> [ProjectID: [SectionGroup]] {
+        guard !ids.isEmpty else { return [:] }
+        let json = String(decoding: try JSONEncoder().encode(ids.map(\.rawValue)), as: UTF8.self)
+        let tasks = Dictionary(
+            grouping: try tasks(
+                db, from: "json_each(?) ids CROSS JOIN tasks t ON t.project_id = ids.value", where: openProjectTask,
+                arguments: [json], includeDetails: includeDetails, unreadable: unreadable),
+            by: \.projectID)
+        let sections = Dictionary(
+            grouping: try Row.fetchAll(
+                db, sql: """
+                    SELECT s.* FROM json_each(?) ids CROSS JOIN sections s ON s.project_id = ids.value
+                    WHERE \(visibleSection)
+                    """, arguments: [json]
+            ).map(decodeSection),
+            by: \.projectID)
+        return Dictionary(uniqueKeysWithValues: ids.map { id in
+            (id, SectionGrouping.groups(of: id, tasks: tasks[id] ?? [], sections: sections[id] ?? []))
+        })
     }
 
     static func visibleLabels(_ db: Database) throws -> [TaskLabel] {

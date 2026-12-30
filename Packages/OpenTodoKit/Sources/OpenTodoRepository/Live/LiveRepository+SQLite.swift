@@ -15,6 +15,16 @@ extension LiveRepository {
         return { ids in store.visibleAncestorsSnapshot(from: ids) }
     }
 
+    /// The first value of ``groupedProjectRows(_:)`` of any number of projects, read together without
+    /// subscribing to future commits (``SQLiteLocalStore/groupedProjectRowsSnapshot(of:)``). It ends
+    /// without a value when that read fails. `nil` when the store can only read each project on its own.
+    package nonisolated var groupedRowsSnapshot:
+        (@Sendable (Set<ProjectID>) -> AsyncStream<[ProjectID: [SectionGroup]]>)?
+    {
+        guard let store = store as? SQLiteLocalStore else { return nil }
+        return { ids in store.groupedProjectRowsSnapshot(of: ids) }
+    }
+
     /// Observes any number of tasks with all their ancestors at once
     /// (``SQLiteLocalStore/observeVisibleAncestors(from:)``). `nil` when the store can only
     /// observe each task on its own (``task(_:)``).

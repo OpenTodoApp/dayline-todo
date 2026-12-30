@@ -599,12 +599,27 @@ public final class SQLiteLocalStore: LocalStore {
     /// does not register a transient observer or change the list's health count.
     /// A cancelled consumer can leave even when the writer is still queued.
     package func visibleAncestorsSnapshot(from ids: Set<TaskID>) -> AsyncStream<[TaskID: TaskItem?]> {
+        snapshot { db in try SQLiteQueries.visibleAncestors(db, from: ids, unreadable: UnreadableTasks()) }
+    }
+
+    /// The first value of ``observeGroupedProjectRows(_:)`` of each of `ids`, all as of one moment and
+    /// read with the same few queries however many there are. Like ``visibleAncestorsSnapshot(from:)`` it
+    /// observes nothing and ends without a value when the read fails. A task that cannot be decoded is
+    /// left out, as in the lists, which count it in the store's health.
+    package func groupedProjectRowsSnapshot(of ids: Set<ProjectID>) -> AsyncStream<[ProjectID: [SectionGroup]]> {
+        snapshot { db in
+            try SQLiteQueries.groupedProjects(db, ids: ids, includeDetails: false, unreadable: UnreadableTasks())
+        }
+    }
+
+    /// The result of `fetch` once; nothing when it fails.
+    private func snapshot<Value: Sendable>(
+        _ fetch: @escaping @Sendable (Database) throws -> Value
+    ) -> AsyncStream<Value> {
         AsyncStream { continuation in
             let read = Task { [writer] in
                 defer { continuation.finish() }
-                let result = try? await writer.read { db in
-                    try SQLiteQueries.visibleAncestors(db, from: ids, unreadable: UnreadableTasks())
-                }
+                let result = try? await writer.read(fetch)
                 if let result, !Task.isCancelled { continuation.yield(result) }
             }
             continuation.onTermination = { _ in read.cancel() }
