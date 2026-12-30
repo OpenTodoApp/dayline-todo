@@ -168,6 +168,8 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
     @ViewBuilder let completeButton: (WidgetTodayContent.Row, AnyView) -> CompleteButton
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.redactionReasons) private var redaction
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Group {
@@ -192,7 +194,7 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
                         header(isAlone: true)
                         age
                     }
-                    header(isAlone: true)
+                    headingFallback
                 }
             case .ready:
                 // Today has the same heading at every row count. Measure it just once.
@@ -219,12 +221,35 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
                             header(isAlone: true)
                             age
                         }
-                        header(isAlone: true)
+                        headingFallback
                     }
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// Keep a stale count from looking current when the full timestamp wraps below the widget.
+    @ViewBuilder private var headingFallback: some View {
+        if size != .small, content.freshness == .earlierDay, let updated = content.updatedAt {
+            let format = Date.FormatStyle(
+                locale: locale, calendar: calendar, timeZone: calendar.timeZone
+            ).day().month(.twoDigits)
+            let day = updated.formatted(format)
+            let stamp = Text("As of \(day)", tableName: "Widgets", bundle: bundle)
+                .font(.caption2)
+                .fixedSize(horizontal: false, vertical: true)
+            ViewThatFits(in: .vertical) {
+                VStack(alignment: .leading, spacing: 0) {
+                    header(isAlone: true)
+                    stamp
+                }
+                stamp
+                header(isAlone: true)
+            }
+        } else {
+            header(isAlone: true)
+        }
     }
 
     /// - Parameter isAlone: No task is below it.
@@ -250,7 +275,9 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
                     showsPriority: form.showsPriority, style: style, bundle: bundle, calendar: calendar,
                     completeButton: completeButton)
             }
-            if form.showsMore && more > 0 {
+            // At accessibility sizes the privacy bars can extend into the footer.
+            // The total is already in the heading.
+            if form.showsMore && more > 0 && !(typeSize.isAccessibilitySize && redaction.contains(.privacy)) {
                 TodayWidgetWords(String(localized: "\(more) more", table: "Widgets", bundle: bundle))
                     .font(style.moreFont)
                     .foregroundStyle(.secondaryText)
@@ -281,7 +308,33 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
                 Spacer(minLength: 0)
             }
             if keepsHeader {
-                header()
+                if size == .small, content.status == .withheld, let count = content.shownCount {
+                    let lockedCount = Label {
+                        Text(count, format: .number).monospacedDigit()
+                    } icon: {
+                        Image(systemName: "lock.fill")
+                    }
+                    .labelStyle(.titleAndIcon)
+                    .font(style.headerFont)
+                    .fixedSize()
+                    .accessibilityLabel(Text(verbatim: text))
+                    .accessibilityValue(Text(count, format: .number))
+                    .privacySensitive()
+                    ViewThatFits {
+                        VStack(alignment: .leading, spacing: 0) {
+                            TodayWidgetName(source: content.source, bundle: bundle)
+                                .font(style.headerFont)
+                                .foregroundStyle(.tint)
+                                .widgetAccentable()
+                                .fixedSize()
+                            lockedCount
+                        }
+                        lockedCount
+                        header()
+                    }
+                } else {
+                    header()
+                }
             } else {
                 words.fixedSize(horizontal: false, vertical: true)
                 words

@@ -257,7 +257,7 @@ A separate iPhone 17 simulator probe used 24 tasks and counted drawn rows. It me
 
 The full-colour widget uses Iris even if the app uses another accent. Screen and layout tests do not establish the appearance of a tinted Home Screen, privacy redaction or behaviour on physical hardware.
 
-On the iPhone 17 simulator the final English and German widget suites each passed all 15 tests, including 17 image comparisons per language. The nine text size and row spacing cases together took 367 seconds in English and 380 seconds in German. The local run did not use the CI timeout flags. The large text Lock Screen check uses a fixed frame. It verifies the measured height, with a separate rendered comparison for the date.
+Before the accessibility follow-up, the iPhone 17 simulator’s English and German widget suites each passed all 15 tests, including 17 image comparisons per language. The nine text size and row spacing cases together took 367 seconds in English and 380 seconds in German. The local run did not use the CI timeout flags. The large text Lock Screen check uses a fixed frame. It verifies the measured height, with a separate rendered comparison for the date.
 
 ### Mac integration
 
@@ -275,6 +275,8 @@ Both focus suites passed twice with the final code, covering 25 tests. The new r
 
 The final Mac app run on the sources of `4018dc803` passed 506 tests in 90 suites with zero skips. The log still contains 114 SwiftUI diagnostics about multiple ReceiverData updates per frame and 36 AppKit constraint warnings involving the toolbar title. The earlier run on `617b5911f` logged 120 and 36 respectively. The tests did not establish a visible failure from these warnings. The repository lint finished with zero rule findings and 2,443 advisory line-layout findings.
 
-### Remaining checks
+### Accessibility follow-up
 
-Verify the tinted and redacted widgets on a physical Home Screen. In the development renders, very large type could leave only the heading and count for an encrypted account in a small widget, omit the update date in a medium widget, or overlap the additional-task count with privacy placeholders in a large widget. The small widget still prioritizes its header when no row fits. The CI time limit for the longest grouped layout test and the Apple device matrix were not verified in this local pass.
+At the largest text size, an encrypted small widget can fall back to a lock and the count. A medium widget can show a shorter localized date when the full timestamp would disappear. Large widgets omit the additional-task footer when privacy bars and accessibility text would overlap. The new English and German simulator checks compare renders with two different dates and verify that changing hidden counts or the undisplayed completion state does not change a redacted image.
+
+Verify the tinted and redacted widgets on a physical Home Screen. The simulator checks do not establish device behaviour or CI timing.
