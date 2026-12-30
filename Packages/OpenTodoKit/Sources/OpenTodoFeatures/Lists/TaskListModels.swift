@@ -290,6 +290,11 @@ public final class InboxModel {
     public let undo: UndoCoordinator
     public let status: StatusModel
     @ObservationIgnored private let repository: any Repository
+    /// The latest outline, with the window's subtasks it was worked out for (``outline(in:)``).
+    /// One value: a new state replaces it, and new ``tasks`` drop it at once.
+    @ObservationIgnored private var storedOutline: (tree: TaskTree, branches: Int, outline: Outline)?
+    /// For tests: how often ``outline(in:)`` was worked out.
+    @ObservationIgnored private(set) var outlineBuilds = 0
 
     public init(repository: any Repository, undo: UndoCoordinator, status: StatusModel) {
         self.repository = repository
@@ -301,10 +306,41 @@ public final class InboxModel {
         ListPhase(hasLoaded: hasLoaded, isEmpty: tasks.isEmpty, status: status.status)
     }
 
+    /// The Inbox as one window shows it, the open subtasks under their tasks.
+    public struct Outline {
+        /// The rows in display order.
+        public let rows: [TaskTree.Row]
+        /// The task of each of ``rows``.
+        public let tasks: [TaskItem]
+
+        fileprivate init(rows: [TaskTree.Row]) {
+            self.rows = rows
+            tasks = rows.map(\.task)
+        }
+    }
+
+    /// The rows of ``tasks`` with the subtasks the window of `tree` has open
+    /// (``TaskTree/rows(_:reserving:team:expandingAll:)``). The same value until ``tasks``, or the
+    /// window's subtasks or open branches change: a screen pass asks for it several times.
+    public func outline(in tree: TaskTree) -> Outline {
+        // Read also when the value is there, so that whoever asks follows what it shows.
+        let tasks = tasks
+        let branches = tree.revision
+        if let storedOutline, storedOutline.tree === tree, storedOutline.branches == branches {
+            return storedOutline.outline
+        }
+        let outline = Outline(rows: tree.rows(tasks))
+        storedOutline = (tree, branches, outline)
+        outlineBuilds += 1
+        return outline
+    }
+
     /// Observes the Inbox until the calling task is cancelled.
     public func run() async {
         for await tasks in repository.inboxRows() {
             self.tasks = tasks
+            // After the tasks, and before anything else tells a reader of them.
+            storedOutline = nil
             hasLoaded = true
         }
     }

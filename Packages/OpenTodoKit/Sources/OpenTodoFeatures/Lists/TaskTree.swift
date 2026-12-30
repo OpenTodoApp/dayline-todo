@@ -117,7 +117,8 @@ extension TaskLists {
         return groups.flatMap { dayRows($0, among: all).map(\.task) }
     }
 
-    public var inboxRows: [TaskItem] { tree.rows(inbox.tasks).map(\.task) }
+    /// The Inbox's rows as this window shows them (``InboxModel/outline(in:)``).
+    public var inboxRows: [TaskItem] { inbox.outline(in: tree).tasks }
 }
 
 extension Array where Element == TaskTree.Row {
