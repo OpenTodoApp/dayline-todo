@@ -703,6 +703,23 @@ public final class QuickAddModel {
         }
     }
 
+    /// Replacing a recognised deadline consumes its old words, just as saving would.
+    /// Removing the deadline keeps them as plain text, like the chip’s clear action.
+    public func setDeadline(_ day: CalendarDay?) {
+        guard day != draft.deadline else { return }
+        guard let day else {
+            clear(.deadline)
+            return
+        }
+        let line = QuickAddLine.title(title, removing: draft.tokens(for: .deadline))
+        choseByHand(.deadline)
+        edit {
+            $0.keepWordsAsText(for: .deadline)
+            $0.deadline = day
+        }
+        title = line
+    }
+
     /// Sets an all-day due date on `day`, or removes the due date (`nil`).
     public func setDueDay(_ day: CalendarDay?) {
         due = day.map { .allDay($0) }

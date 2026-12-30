@@ -169,6 +169,42 @@ final class QuickAddTests: XCTestCase {
         add(flags)
     }
 
+    @MainActor
+    func testChangeDeadlineWithoutLeavingQuickAdd() {
+        _ = addQuickAddDraftCleanup()
+        let app = launch(defaults: ["OpenTodoFixtureScenario": "offline", "OpenTodoResetSettings": "YES"])
+        let sheet = openSheet(in: app)
+        let keyboardTop = sheet.keyboard.frame.minY
+        // Choose a different day even when tomorrow is January 21.
+        let calendar = Calendar(identifier: .gregorian)
+        let line = calendar.component(.day, from: Date()) == 20 ? "Report by jan 22" : "Report by jan 21"
+        app.typeText(line)
+        waitForValue(line, of: sheet.title)
+        let deadline = element("quick-add-deadline", in: app)
+        XCTAssertTrue(deadline.waitForExistence(timeout: 5))
+        waitUntilSettled(sheet, keyboardTop: keyboardTop, "The deadline is ready", in: app)
+        let due = sheet.date.label
+        deadline.tap()
+        let tomorrow = element("deadline-choice-tomorrow", in: app)
+        let opened = tomorrow.waitForExistence(timeout: 5)
+        let picker = XCTAttachment(screenshot: app.screenshot())
+        picker.name = "Quick Add after tapping Deadline"
+        picker.lifetime = .keepAlways
+        add(picker)
+        XCTAssertTrue(opened)
+        guard opened else { return }
+        tomorrow.tap()
+        waitUntil("A new deadline leaves the plan alone", in: app) {
+            deadline.exists && deadline.label.contains("Tomorrow") && sheet.date.label == due
+        }
+        waitForValue("Report", of: sheet.title)
+        waitUntilSettled(sheet, keyboardTop: keyboardTop, "The keyboard is ready for more text", in: app)
+        let changed = XCTAttachment(screenshot: app.screenshot())
+        changed.name = "Quick Add after choosing tomorrow"
+        changed.lifetime = .keepAlways
+        add(changed)
+    }
+
     /// Offline, the device reads a date and a time in English and in German (issue #350).
     @MainActor
     func testRecognisesDateAndTimeOffline() {

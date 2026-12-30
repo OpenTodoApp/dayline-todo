@@ -59,6 +59,7 @@ struct QuickAddView: View {
     /// Whether focus may still be asked for again (``QuickAddTitleFocus``, issue #191).
     @State private var titleFocus = QuickAddTitleFocus()
     @State private var isPickingDate = false
+    @State private var isPickingDeadline = false
     /// The Repeat chip's Custom… editor (issue #312).
     @State private var isEditingCustomRepeat = false
     /// "Discard the earlier draft?" (issue #39).
@@ -113,8 +114,8 @@ struct QuickAddView: View {
                     guard !Task.isCancelled else { return }
                     let retries = titleFocus.shouldRetry(
                         isFocused: isTitleFocused,
-                        isShowingOtherUI: model.isConfirmingDiscard || isPickingDate || isEditingCustomRepeat
-                            || isConfirmingEarlierDiscard)
+                        isShowingOtherUI: model.isConfirmingDiscard || isPickingDate || isPickingDeadline
+                            || isEditingCustomRepeat || isConfirmingEarlierDiscard)
                     if titleFocus.isSettled { return }
                     if retries { isTitleFocused = true }
                 }
@@ -1197,15 +1198,38 @@ struct QuickAddView: View {
     private func deadlineChip(_ day: CalendarDay) -> some View {
         let date = DuePresentation(due: .allDay(day), now: model.dayNow, calendar: calendar, locale: locale).text
         return chip(clearing: .deadline, tint: accent.dynamicColor) {
-            chipLabel(
-                Text("Deadline \(date)", tableName: "Timeline"),
-                symbol: DeadlinePresentation.symbolName, symbolStyle: .accentText
-            )
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(recognisedHint(.deadline))
+            Button {
+                isPickingDeadline = true
+            } label: {
+                chipLabel(
+                    Text("Deadline \(date)", tableName: "Timeline"),
+                    symbol: DeadlinePresentation.symbolName, symbolStyle: .accentText)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Deadline \(date)", tableName: "Timeline"))
+            .accessibilityHint(
+                model.recognisedWords(for: .deadline) == nil
+                    ? Text("Opens the deadline picker", tableName: "TaskDetail")
+                    : recognisedHint(.deadline))
             .accessibilityActions { clearActionButton(.deadline) }
             .accessibilityIdentifier("quick-add-deadline")
+            #if os(iOS)
+            .sheet(isPresented: $isPickingDeadline, onDismiss: { isTitleFocused = true }) {
+                TaskDetailDeadlineSheet(deadline: day, onPick: pickDeadline) {
+                    isPickingDeadline = false
+                }
+            }
+            #else
+            .popover(isPresented: $isPickingDeadline, arrowEdge: .bottom) {
+                DeadlinePopover(deadline: day, onPick: pickDeadline)
+            }
+            #endif
         }
+    }
+
+    private func pickDeadline(_ day: CalendarDay?) {
+        isPickingDeadline = false
+        model.setDeadline(day)
     }
 
     private var priorityChip: some View {

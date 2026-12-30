@@ -102,6 +102,48 @@ struct QuickAddRecognitionTests {
         #expect(task.deadline == CalendarDay(year: 2027, month: 1, day: 21))
     }
 
+    @Test("Picking a new deadline replaces its words and keeps the separate schedule and priority")
+    func replaceDeadline() async throws {
+        let parser = LocalQuickAddParser(calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
+        let (model, run) = makeModel(parsing: parser)
+        defer { run.cancel() }
+        model.present(in: .inbox)
+        model.title = "📦 Report tomorrow by jan 21 p1"
+        await model.parseNow()
+        let old = try #require(model.draft.deadline)
+        model.setDeadline(old)
+        #expect(model.title == "📦 Report tomorrow by jan 21 p1")
+        let chosen = today.adding(days: 3)
+        model.setDeadline(chosen)
+        #expect(model.title == "📦 Report tomorrow p1")
+        model.title += " please"
+        await model.parseNow()
+        try #require(await model.save())
+        let added = try #require(model.lastSaved)
+        let task = try #require(await repository.task(added.task.id))
+        #expect(task.title == "📦 Report please")
+        #expect(task.due == .allDay(today.adding(days: 1)))
+        #expect(task.deadline == chosen)
+        #expect(task.priority == 1)
+    }
+
+    @Test("A deadline-only title remains usable after a manual choice")
+    func onlyDeadline() async throws {
+        let parser = LocalQuickAddParser(calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
+        let (model, run) = makeModel(parsing: parser)
+        defer { run.cancel() }
+        model.present(in: .inbox)
+        model.title = "by jan 21"
+        await model.parseNow()
+        model.setDeadline(today)
+        await model.parseNow()
+        #expect(model.savedTitle == "by jan 21")
+        #expect(model.draft.deadline == today)
+        model.setDeadline(nil)
+        #expect(model.draft.deadline == nil)
+        #expect(model.savedTitle == "by jan 21")
+    }
+
     @Test("Removing a deadline keeps its words and the separate due date")
     func keepDeadlineWords() async throws {
         let parser = LocalQuickAddParser(calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })

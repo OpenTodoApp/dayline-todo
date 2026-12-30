@@ -771,7 +771,7 @@ extension View {
 #if os(macOS)
 /// The Mac's Deadline popover (issue #318): Today, Tomorrow and Next Week, a calendar, and
 /// No Deadline when the task has one. A choice applies at once and closes it.
-private struct DeadlinePopover: View {
+struct DeadlinePopover: View {
     let deadline: CalendarDay?
     let onPick: (CalendarDay?) -> Void
 
