@@ -245,9 +245,12 @@ struct WideSidebarLayout: View {
         }
         .safeAreaBar(edge: .bottom) {
             Group {
-                if isShort || typeSize.isAccessibilitySize { footerIcons } else { footer }
+                if isShort || typeSize.isAccessibilitySize {
+                    footerIcons.padding(.horizontal, Spacing.m)
+                } else {
+                    footer.padding(.horizontal, Spacing.l)
+                }
             }
-            .padding(.horizontal, 12)
             .padding(.vertical, isShort ? 0 : 6)
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -453,7 +456,8 @@ struct WideSidebarLayout: View {
     }
 
     /// Completed, Trash and Help stay in reach under the rows. They are outside the list's
-    /// selection, so they are buttons that look like its rows.
+    /// selection, so they are buttons that look like its rows: the selection starts 16 pt from
+    /// the sidebar's edge and the icon another 16 pt in, as in the list.
     private var footer: some View {
         VStack(spacing: 2) {
             if preferences.shows(.completed, for: enrolled) {
@@ -469,7 +473,7 @@ struct WideSidebarLayout: View {
     private func footerRow(_ item: WideSidebarItem?, _ id: String, _ title: Text, _ icon: SidebarIcon) -> some View {
         footerButton(item, id) {
             line(title, 0) { SidebarGlyph(icon: icon, style: sidebarStyle) }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, Spacing.l)
                 .frame(minHeight: 44)
         }
     }
