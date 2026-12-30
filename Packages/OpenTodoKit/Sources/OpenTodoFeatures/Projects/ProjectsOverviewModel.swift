@@ -213,8 +213,13 @@ public final class ProjectSectionsModel {
         // Read also when the value is there, so that whoever asks follows the rows.
         let layout = layout
         if storedHeadingOrders.layout != layoutBuilds {
-            let unchanged = storedHeadingOrders.orders.filter { section, orders in
-                layout.sections.contains { $0.section?.id == section && $0.tasks == orders.all.rows }
+            // Look up each cached order once, even when the project has hundreds of sections.
+            var unchanged: [SectionID?: HeadingOrders] = [:]
+            for item in layout.sections {
+                let id = item.section?.id
+                if let orders = storedHeadingOrders.orders[id], item.tasks == orders.all.rows {
+                    unchanged[id] = orders
+                }
             }
             storedHeadingOrders = (layoutBuilds, unchanged)
         }
