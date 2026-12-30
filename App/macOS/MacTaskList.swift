@@ -306,7 +306,9 @@ struct MacTaskListColumn: View {
         scaffold(phase: lists.inbox.phase) {
             EmptyState(.inbox, onAddTask: actions.newTask)
         } rows: {
-            rows(lists.inbox.outline(in: lists.tree).rows, of: lists.inbox.tasks, context: .standard, drops: .inbox)
+            rows(
+                lists.inbox.outline(in: lists.tree).rows, of: lists.inbox.tasks, context: .standard,
+                drops: .inbox(lists.inbox.headingOrder))
         }
     }
 
@@ -1100,7 +1102,7 @@ struct MacTaskListColumn: View {
                 }
                 .macOrdering(
                     task, lists: lists, dayOrder: drops.dayOrder,
-                    list: orderList(tasks, drops), heading: heading, targets: moveTargets(drops),
+                    heading: heading, targets: moveTargets(drops),
                     dragged: { lists.dragged(with: task, selection: selection, in: visibleRows) })
             }
             .tag(task.id)
@@ -1113,8 +1115,8 @@ struct MacTaskListColumn: View {
     enum MacRowDrops {
         /// Nothing: the list keeps its own order (Today, search, time sectors).
         case keepsOrder
-        /// The Inbox's manual order.
-        case inbox
+        /// The Inbox's manual order (``InboxModel/headingOrder``).
+        case inbox(HeadingOrder)
         /// One project heading, including the unsectioned group, with its tasks by the
         /// heading a row moves in (``ProjectSectionsModel/headingOrders(of:)``).
         case project(ProjectID, SectionID?, HeadingOrders)
@@ -1133,10 +1135,14 @@ struct MacTaskListColumn: View {
             }
         }
 
-        /// The rows Move Up and Move Down move `task` among in a project: its own heading's.
+        /// The rows Move Up and Move Down move `task` among: the Inbox's, or its own heading's
+        /// in a project; none where the list keeps its own order.
         func heading(of task: TaskItem) -> HeadingOrder? {
-            guard case let .project(_, _, orders) = self else { return nil }
-            return orders.order(of: task)
+            switch self {
+            case let .inbox(order): order
+            case let .project(_, _, orders): orders.order(of: task)
+            case .keepsOrder, .day, .dayOrder: nil
+            }
         }
     }
 
@@ -1147,15 +1153,6 @@ struct MacTaskListColumn: View {
         case let .project(id, section, _): _ = await lists.drop(dropped, at: index, in: tasks, heading: .section(id, section))
         case let .day(day): _ = await lists.dropInUpcoming(dropped, at: index, in: tasks, day: day)
         case .dayOrder: _ = await lists.dropInDay(dropped, at: index, in: tasks)
-        }
-    }
-
-    /// The rows Move Up and Move Down move a task among in the Inbox; none where the list
-    /// keeps its own order, nor in a project (``MacRowDrops/heading(of:)``).
-    private func orderList(_ tasks: [TaskItem], _ drops: MacRowDrops) -> [TaskItem]? {
-        switch drops {
-        case .inbox: tasks
-        case .keepsOrder, .project, .day, .dayOrder: nil
         }
     }
 
@@ -1228,7 +1225,7 @@ extension TaskReorderActions {
         case .today:
             return .day(task, lists: lists)
         case .inbox:
-            return .list(task, in: lists.inbox.tasks, lists: lists)
+            return .list(task, in: lists.inbox.headingOrder, lists: lists)
         case .project:
             return .list(task, in: TaskLists.headingRows(of: task, in: projectRows), lists: lists)
         case .upcoming:

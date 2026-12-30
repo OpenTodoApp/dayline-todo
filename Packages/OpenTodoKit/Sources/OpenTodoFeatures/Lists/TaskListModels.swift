@@ -295,6 +295,10 @@ public final class InboxModel {
     @ObservationIgnored private var storedOutline: (tree: TaskTree, branches: Int, outline: Outline)?
     /// For tests: how often ``outline(in:)`` was worked out.
     @ObservationIgnored private(set) var outlineBuilds = 0
+    /// ``headingOrder`` of these ``tasks``, once a row has asked; new ``tasks`` drop it at once.
+    @ObservationIgnored private var storedHeadingOrder: HeadingOrder?
+    /// For tests: how often ``headingOrder`` was worked out.
+    @ObservationIgnored private(set) var headingOrderBuilds = 0
 
     public init(repository: any Repository, undo: UndoCoordinator, status: StatusModel) {
         self.repository = repository
@@ -335,12 +339,26 @@ public final class InboxModel {
         return outline
     }
 
+    /// ``tasks`` as Move Up and Move Down order them: every row on screen asks, each time it is
+    /// built. The same value until ``tasks`` change. The Inbox is one heading, also for a task
+    /// that still names a section.
+    public var headingOrder: HeadingOrder {
+        // Read also when the value is there, so that whoever asks follows the rows.
+        let tasks = tasks
+        if let storedHeadingOrder { return storedHeadingOrder }
+        let order = HeadingOrder(tasks)
+        storedHeadingOrder = order
+        headingOrderBuilds += 1
+        return order
+    }
+
     /// Observes the Inbox until the calling task is cancelled.
     public func run() async {
         for await tasks in repository.inboxRows() {
             self.tasks = tasks
             // After the tasks, and before anything else tells a reader of them.
             storedOutline = nil
+            storedHeadingOrder = nil
             hasLoaded = true
         }
     }

@@ -252,7 +252,7 @@ struct InboxScreen: View {
                             onRetrySync: { await lists.status.retryFailedChanges() }
                         )
                         // Drag to reorder, or Move Up and Move Down (issues #336, #390).
-                        .taskOrdering(task, lists: lists, list: model.tasks)
+                        .taskOrdering(task, lists: lists, heading: model.headingOrder)
                     }
                 }
                 .taskInsertDestination(lists: lists) { task, index in

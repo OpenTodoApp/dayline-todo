@@ -191,6 +191,12 @@ extension View {
         modifier(TaskOrdering(task: task, lists: lists, list: list, targets: targets, dayOrder: dayOrder))
     }
 
+    /// The same in manual order among the rows of `heading`, which knows its first and last
+    /// task: a row does not plan its moves among all of them.
+    func taskOrdering(_ task: TaskItem, lists: TaskLists, heading: HeadingOrder) -> some View {
+        modifier(TaskOrdering(task: task, lists: lists, list: heading.rows, heading: heading, targets: []))
+    }
+
     /// Makes a row of Today's day order draggable and gives VoiceOver and the row's
     /// context menu **Move Up** and **Move Down** (issue #390). The order is the user's
     /// own, so a task of a project they may only view moves too. A row of Overdue gets
@@ -205,13 +211,14 @@ extension View {
     /// A row of the Mac's task list: ``dayOrdering(_:lists:)`` in Today's day order, else
     /// ``taskOrdering(_:lists:list:targets:dayOrder:)`` (with the day order in a day of
     /// Upcoming).
-    /// - Parameter heading: The rows of the task's heading in a project, instead of `list`.
+    /// - Parameter heading: The rows Move Up and Move Down move the task among in manual order:
+    ///   the Inbox's, or its heading's in a project; `nil` where the list keeps its own order.
     /// - Parameter dragged: What a drag of the row takes along: the whole selection when the
     ///   row is part of it (``TaskLists/dragged(with:selection:in:)``). Read when a drag
     ///   starts.
     @ViewBuilder
     func macOrdering(
-        _ task: TaskItem, lists: TaskLists, dayOrder: DayOrderPage?, list: [TaskItem]?, heading: HeadingOrder?,
+        _ task: TaskItem, lists: TaskLists, dayOrder: DayOrderPage?, heading: HeadingOrder?,
         targets: [TaskMoveTarget], dragged: @escaping () -> [TaskItem]
     ) -> some View {
         if dayOrder == .today {
@@ -219,7 +226,7 @@ extension View {
         } else {
             modifier(
                 TaskOrdering(
-                    task: task, lists: lists, list: heading?.rows ?? list, heading: heading, targets: targets,
+                    task: task, lists: lists, list: heading?.rows, heading: heading, targets: targets,
                     dayOrder: dayOrder, dragged: dragged))
         }
     }
@@ -295,8 +302,8 @@ private struct TaskOrdering: ViewModifier {
     let task: TaskItem
     let lists: TaskLists
     let list: [TaskItem]?
-    /// ``list`` as the Mac's project list has it, worked out once for all rows; `nil`
-    /// elsewhere.
+    /// ``list`` as the Inbox and the Mac's project list have it, worked out once for all
+    /// rows; `nil` elsewhere.
     var heading: HeadingOrder?
     let targets: [TaskMoveTarget]
     /// The page whose day order moves the row (Upcoming), or `nil`.

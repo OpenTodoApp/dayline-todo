@@ -1,7 +1,8 @@
 import OpenTodoModel
 
-/// The rows of one heading (``TaskLists/headingRows(of:in:)``) with what Move Up and Move
-/// Down ask of all of them, worked out once for the whole heading instead of for each row.
+/// The rows of one heading (``TaskLists/headingRows(of:in:)``), or of the Inbox
+/// (``InboxModel/headingOrder``), with what Move Up and Move Down ask of all of them, worked
+/// out once for the whole heading instead of for each row.
 ///
 /// It says nothing about the user's rights: they can change while the rows stay the same, so
 /// ``TaskLists/canReorder(_:in:_:)`` asks for them each time.
@@ -13,11 +14,12 @@ public struct HeadingOrder: Sendable {
     /// (``ManualOrder/sorted(_:)``).
     let first: TaskID?
     let last: TaskID?
-    /// Whether no row is completed or deleted. The rows are of one project, so the user may
-    /// then write all of them or none.
+    /// Whether no row is completed or deleted. The rows are of one project, or of none in the
+    /// Inbox, so the user may then write all of them or none.
     let isOpen: Bool
 
-    fileprivate init(_ rows: [TaskItem]) {
+    /// - Parameter rows: All rows of one heading, or the Inbox's, whatever their section.
+    init(_ rows: [TaskItem]) {
         self.rows = rows
         ids = Set(rows.lazy.map(\.id))
         isOpen = rows.allSatisfy { !$0.isCompleted && !$0.isDeleted }
@@ -76,7 +78,7 @@ public struct HeadingOrders: Sendable {
 
 extension TaskLists {
     /// ``canReorder(_:in:_:)`` among the rows of `heading`, which is `task`'s
-    /// (``HeadingOrders/order(of:)``): the same answer without a plan of the move.
+    /// (``HeadingOrders/order(of:)``) or the Inbox: the same answer without a plan of the move.
     ///
     /// Up and down in a heading of open tasks the user may write need none. Only the first row
     /// cannot go up and only the last one cannot go down, because ``ManualOrder`` can renumber
