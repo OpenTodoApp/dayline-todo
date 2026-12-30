@@ -177,7 +177,7 @@ package struct EncryptedExchange: Sendable {
         case ("task_id", _): return identifier(value)
         case ("kind", .string(let v)): return ["relative", "absolute", "deadline", "arrive", "leave"].contains(v)
         case ("radius_m", .number(let n)): return integer(n, in: 100...5000)
-        case ("offset_minutes", .number(let n)): return integer(n, in: -525600...525600)
+        case ("offset_minutes", .number(let n)): return integer(n, in: Reminder.offsetRange)
         case ("repeat_minutes", .number(let n)): return integer(n, in: 15...1440)
         case ("created_at", .number), ("deleted_at", .number), ("fire_at", .number),
             ("dismissed_at", .number), ("delivered_at", .number):

@@ -277,38 +277,13 @@ enum WriteSafety {
     static func reminderOps(
         forDueOf taskID: TaskID, due: Due?, calendar: Calendar, in tx: any LocalStoreTransaction
     ) throws -> [LocalOp] {
-        var ops: [LocalOp] = []
-        for (entity, value) in try liveReminders(of: taskID, in: tx) {
-            let offset = value("offset_minutes")
-            switch value("kind") {
-            case .string("relative")?:
-                break
-            case .string("absolute")?, .string("deadline")?, .string("arrive")?, .string("leave")?:
-                continue
-            case nil, .null?:
-                // No kind: "An *absolute* reminder keeps the moment the user picked"; only
-                // a relative one stores an offset. With an offset the kind is unclear.
-                if offset == nil || offset == .null { continue }
-                throw CommandError.unsupported(taskID, .reminderNotRecomputable)
-            default:
+        try reminderOps(for: taskID, moving: .relative, in: tx) {
+            guard let due else { return nil }
+            guard let anchor = due.reminderAnchor(in: calendar) else {
                 throw CommandError.unsupported(taskID, .reminderNotRecomputable)
             }
-            guard case let .number(minutes)? = offset, minutes == minutes.rounded() else {
-                throw CommandError.unsupported(taskID, .reminderNotRecomputable)
-            }
-            var fireAt: Int64?
-            if let due {
-                guard let anchor = due.reminderAnchor(in: calendar) else {
-                    throw CommandError.unsupported(taskID, .reminderNotRecomputable)
-                }
-                let fire = JSONCoding.milliseconds(anchor) + Int64(minutes) * 60_000
-                // "`fire_at`: positive number (Unix ms, the resolved firing instant) or null".
-                guard fire > 0 else { throw CommandError.unsupported(taskID, .reminderNotRecomputable) }
-                fireAt = fire
-            }
-            ops += firingOps(entity, fireAt: fireAt, previous: value("fire_at"))
+            return anchor
         }
-        return ops
     }
 
     /// The reminder ops that go with a change of `taskID`'s deadline to `deadline`, in the
@@ -332,33 +307,44 @@ enum WriteSafety {
     static func reminderOps(
         forDeadlineOf taskID: TaskID, deadline: CalendarDay?, calendar: Calendar, in tx: any LocalStoreTransaction
     ) throws -> [LocalOp] {
+        try reminderOps(for: taskID, moving: .deadline, in: tx) {
+            guard let deadline else { return nil }
+            guard let anchor = deadline.deadlineReminderAnchor(in: calendar) else {
+                throw CommandError.unsupported(taskID, .deadlineReminder)
+            }
+            return anchor
+        }
+    }
+
+    /// Resolve the date only for a reminder that follows this change. Clearing the
+    /// date clears its firing time. An unreadable date must refuse the whole write.
+    private static func reminderOps(
+        for taskID: TaskID, moving kind: ReminderKind, in tx: any LocalStoreTransaction,
+        anchor: () throws -> Date?
+    ) throws -> [LocalOp] {
+        let refusal = CommandError.unsupported(taskID, kind == .relative ? .reminderNotRecomputable : .deadlineReminder)
         var ops: [LocalOp] = []
         for (entity, value) in try liveReminders(of: taskID, in: tx) {
             let offset = value("offset_minutes")
             switch value("kind") {
-            case .string("deadline")?:
-                break
-            case .string("relative")?, .string("absolute")?, .string("arrive")?, .string("leave")?:
-                continue
+            case let .string(raw)?:
+                let stored = ReminderKind(rawValue: raw)
+                if case .other = stored { throw refusal }
+                guard stored == kind else { continue }
             case nil, .null?:
-                // No kind and no offset reads as an absolute reminder (as for due changes);
-                // with an offset the kind is unclear.
-                if offset == nil || offset == .null { continue }
-                throw CommandError.unsupported(taskID, .deadlineReminder)
+                // Old absolute reminders have neither kind nor offset.
+                guard offset == nil || offset == .null else { throw refusal }
+                continue
             default:
-                throw CommandError.unsupported(taskID, .deadlineReminder)
+                throw refusal
             }
-            guard case let .number(minutes)? = offset, minutes == minutes.rounded() else {
-                throw CommandError.unsupported(taskID, .deadlineReminder)
-            }
-            var fireAt: Int64?
-            if let deadline {
-                guard let anchor = deadline.deadlineReminderAnchor(in: calendar) else {
-                    throw CommandError.unsupported(taskID, .deadlineReminder)
-                }
-                let fire = JSONCoding.milliseconds(anchor) + Int64(minutes) * 60_000
-                guard fire > 0 else { throw CommandError.unsupported(taskID, .deadlineReminder) }
-                fireAt = fire
+            guard case let .number(raw)? = offset, let minutes = Int(exactly: raw),
+                Reminder.offsetRange.contains(minutes)
+            else { throw refusal }
+            let fireAt = try anchor().map { date in
+                let fire = JSONCoding.milliseconds(date) + Int64(minutes) * 60_000
+                guard fire > 0 else { throw refusal }
+                return fire
             }
             ops += firingOps(entity, fireAt: fireAt, previous: value("fire_at"))
         }

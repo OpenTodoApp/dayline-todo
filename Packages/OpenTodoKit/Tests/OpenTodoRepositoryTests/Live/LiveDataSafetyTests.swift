@@ -430,6 +430,41 @@ struct LiveDataSafetyTests {
         #expect(h.server.task("zoned")?["due"] == .object(["date": .string("2026-03-11")]))
     }
 
+    @Test("Both offset limits remain schedulable in the same edit", arguments: StoreKind.allCases)
+    func offsetLimits(kind: StoreKind) async throws {
+        let h = try await pulled(kind, [task("t")]) { server in
+            reminder(server, "a", task: "t", kind: .string("relative"), offset: .number(525_600))
+            reminder(server, "b", task: "t", kind: .string("deadline"), offset: .number(-525_600))
+        }
+        let stored = try #require(try await h.task("t"))
+        var moved = stored
+        moved.due = .allDay(Self.day)
+        moved.deadline = Self.day
+        try await h.repository.perform(try #require(Command.update(stored, to: moved)))
+        let rows = try await h.store.remindersSnapshot(of: "t")
+        let anchor = try #require(Self.day.deadlineReminderAnchor(in: Fixtures.referenceCalendar))
+        #expect(rows.first { $0.id == "a" }?.fireAt == anchor.addingTimeInterval(365 * 86_400))
+        #expect(rows.first { $0.id == "b" }?.fireAt == anchor.addingTimeInterval(-365 * 86_400))
+    }
+
+    @Test(
+        "An invalid reminder offset cannot move a task or its deadline",
+        arguments: StoreKind.allCases, [525_601.0, 0.5, 1e15, 1e20])
+    func invalidOffset(kind: StoreKind, minutes: Double) async throws {
+        let h = try await pulled(kind, [task("due"), task("limit")]) { server in
+            reminder(server, "a", task: "due", kind: .string("relative"), offset: .number(minutes))
+            reminder(server, "b", task: "limit", kind: .string("deadline"), offset: .number(-minutes))
+        }
+        let due = try #require(try await h.task("due"))
+        var moved = due
+        moved.due = .allDay(Self.day)
+        try await expectRefused(try #require(Command.update(due, to: moved)), .reminderNotRecomputable, in: h)
+        let limit = try #require(try await h.task("limit"))
+        try await expectRefused(try #require(Command.setDeadline(limit, to: Self.day)), .deadlineReminder, in: h)
+        #expect(try await h.task("due") == due)
+        #expect(try await h.task("limit") == limit)
+    }
+
     // MARK: - Token scope
 
     @Test("A token that may not sync is insufficientScope, not unauthorized", arguments: ["insufficient_scope", "token_restricted"])

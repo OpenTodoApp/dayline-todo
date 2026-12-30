@@ -112,6 +112,9 @@ public struct Reminder: Identifiable, Hashable, Sendable, Codable {
     /// `deleted_at`: deletes are tombstones.
     public var deletedAt: Date?
 
+    /// Whole minutes from the due date or deadline, as accepted by OpenTodo.
+    package static let offsetRange = -525_600...525_600
+
     /// The radii a location reminder may have: "`radius_m` 100–5000" (docs/api.md:
     /// "a missing or out-of-range `radius_m` (100 to 5000) on a location kind" is refused).
     public static let radiusRange = 100...5_000

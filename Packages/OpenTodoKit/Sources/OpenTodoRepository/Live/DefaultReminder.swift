@@ -73,7 +73,7 @@ struct DefaultReminder {
         guard let raw = try SyncedUserPreference.value(of: field, in: tx) else { return nil }
         let digits = raw.dropFirst(raw.hasPrefix("-") ? 1 : 0).utf8
         guard (1...7).contains(digits.count), digits.allSatisfy({ (48...57).contains($0) }),
-            let minutes = Int(raw), (-525_600...525_600).contains(minutes)
+            let minutes = Int(raw), Reminder.offsetRange.contains(minutes)
         else { return nil }
         return minutes
     }
