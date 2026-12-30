@@ -50,12 +50,20 @@ extension SharedContainer {
         // Encoded before the lock is taken: it is held for the shortest time.
         let data = try ExtensionCoder.encode(lists)
         return try withQueueLock {
-            guard !isRetired(lists.account.id) else { throw SharedContainerError.accountSignedOut }
-            let state = storedState()
-            if state?.isWithheld == true || isWithheldUntilSignIn(lists.account.id) {
+            // Check the owner and both records under the queue lock, exactly as for a timeline.
+            // On a read error Today may already be in place and never trigger another write.
+            switch stateReadForTimeline() {
+            case .unavailable:
+                throw CocoaError(.fileReadUnknown)
+            case let .state(state) where state.account == lists.account && !state.isWithheld:
+                break
+            case let .state(state) where state.isWithheld:
                 throw SharedContainerError.contentWithheld
+            default:
+                // A withheld account can still be on record while another account owns Today.
+                if isWithheldUntilSignIn(lists.account.id) { throw SharedContainerError.contentWithheld }
+                throw SharedContainerError.accountSignedOut
             }
-            guard state?.account == lists.account else { throw SharedContainerError.accountSignedOut }
             let stored = (try? Data(contentsOf: widgetListsFile)).flatMap(Self.widgetLists)
             if let stored, stored.hasSameContent(as: lists) { return [] }
             try write(data, to: widgetListsFile)

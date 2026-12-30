@@ -45,6 +45,7 @@ public actor WidgetListsPublisher {
 
     private var pending: Task<Void, Never>?
     private var running: Task<Void, Never>?
+    private var retryingWrite = false
     private var isStopped = false
     /// The folder does not show this account's Today yet.
     private var waitsForToday = false
@@ -151,11 +152,12 @@ public actor WidgetListsPublisher {
         await task.value
     }
 
-    private func changed() {
+    private func changed(afterRepeatedFailure: Bool = false) {
         guard !isStopped, pending == nil else { return }
         let (timing, shown) = (self.timing, self.shown)
         pending = Task {
-            let isShown = await shown()?.contains { $0.account == self.account.id } ?? true
+            let isShown =
+                afterRepeatedFailure ? false : await shown()?.contains { $0.account == self.account.id } ?? true
             do {
                 try await timing.sleep(isShown ? timing.interval : timing.idleInterval)
             } catch {
@@ -177,13 +179,18 @@ public actor WidgetListsPublisher {
         guard let lists else { return changed() }
         do {
             let changes = try container.writeWidgetLists(lists)
+            retryingWrite = false
             waitsForToday = false
             if shown.map({ !changes.isDisjoint(with: $0) }) ?? !changes.isEmpty { onChange() }
         } catch SharedContainerError.accountSignedOut, SharedContainerError.contentWithheld {
             // A signed-out or encrypted account's publisher is stopped by then.
+            retryingWrite = false
             waitsForToday = true
         } catch {
-            changed()
+            // Retry a brief interruption promptly. A locked or full folder should not
+            // make us read every project every two seconds for the rest of the session.
+            changed(afterRepeatedFailure: retryingWrite)
+            retryingWrite = true
         }
     }
 }
