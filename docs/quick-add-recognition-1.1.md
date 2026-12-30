@@ -86,7 +86,7 @@ Nothing is lost in these cases: the words stay in the title. The date can be set
 
 Other behaviour to know:
 
-- `on`, `am` and `bis` before a date, and commas around it, stay in the title: `Call Anna on Friday` is saved as "Call Anna on".
+- `on` and `am` before a date, and commas around it, stay in the title. `Call Anna on Friday` is saved as "Call Anna on". The German `bis` introduces a deadline or ends a repeat rule.
 - `früh` is read only right after a day: `morgen um 8 Uhr früh` is tomorrow at 08:00, with "früh" in the title.
 - Short weekdays are dates, as in Todoist: `Buy sun cream` is due on Sunday. × puts the word back.
 - Suggestions end at a space inside a name. The whole name is still read when typed out.
