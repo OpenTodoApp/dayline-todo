@@ -146,7 +146,7 @@ public struct TaskRowPresentation: Hashable, Sendable {
     public var accessibilityLabel: String
     /// What Voice Control users say to tap the row (audit H-3), never the whole
     /// ``accessibilityLabel`` with its metadata: the title, and for a longer title also
-    /// its first words (``shortTitle(_:)``). An encrypted title is its placeholder.
+    /// its first words (``inputLabels(for:)``). An encrypted title is its placeholder.
     public var inputLabels: [String]
     /// The name of the retry action, when a failed change can be retried.
     public var retryActionName: String?
@@ -268,27 +268,31 @@ public struct TaskRowPresentation: Hashable, Sendable {
             syncStatus?.accessibilityLabel,
         ]
         accessibilityLabel = parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
-        let spoken = title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        inputLabels = [spoken, Self.shortTitle(spoken)].compactMap { $0 }.filter { !$0.isEmpty }
+        inputLabels = Self.inputLabels(for: title)
     }
 
     /// The most words of a title's short form for Voice Control.
     static let maximumShortTitleWords = 3
 
-    /// The first words of `title` for Voice Control: up to ``maximumShortTitleWords``, and
-    /// only up to the end of the first clause ("Renew passport" for "Renew passport: book
-    /// an appointment"); `nil` when that is the whole title.
-    static func shortTitle(_ title: String) -> String? {
-        let clauseMarks: Set<Character> = [":", ";", ",", ".", "!", "?", "–", "—", "(", ")"]
-        var words: [Substring] = []
-        for word in title.split(whereSeparator: \.isWhitespace) {
-            words.append(word)
-            if words.count == maximumShortTitleWords || word.last.map(clauseMarks.contains) == true { break }
+    /// The marks that end a title's first clause.
+    private static let clauseMarks: Set<Character> = [":", ";", ",", ".", "!", "?", "–", "—", "(", ")"]
+    private static let clauseMarksAndSpaces = CharacterSet(charactersIn: String(clauseMarks)).union(.whitespaces)
+
+    /// What Voice Control calls a row with `title`: the title with single spaces, then its
+    /// first words, up to ``maximumShortTitleWords`` and only up to the end of the first
+    /// clause ("Renew passport" for "Renew passport: book an appointment"), unless they are
+    /// the whole title. A row asks for this each time its `body` runs, and finding the words
+    /// is most of the work of a plain row: the title is split only once.
+    static func inputLabels(for title: String) -> [String] {
+        let words = title.split(whereSeparator: \.isWhitespace)
+        guard !words.isEmpty else { return [] }
+        let whole = words.joined(separator: " ")
+        var firstWords = words.prefix(maximumShortTitleWords)
+        if let clauseEnd = firstWords.firstIndex(where: { $0.last.map(clauseMarks.contains) == true }) {
+            firstWords = firstWords[...clauseEnd]
         }
-        let short = words.joined(separator: " ").trimmingCharacters(
-            in: CharacterSet(charactersIn: String(clauseMarks)).union(.whitespaces))
-        let whole = title.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        return short.isEmpty || short == whole ? nil : short
+        let short = firstWords.joined(separator: " ").trimmingCharacters(in: clauseMarksAndSpaces)
+        return short.isEmpty || short == whole ? [whole] : [whole, short]
     }
 
     /// Whether the row has a metadata line at all.

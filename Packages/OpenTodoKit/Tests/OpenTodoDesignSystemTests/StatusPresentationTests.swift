@@ -245,6 +245,36 @@ struct TaskRowPresentationTests {
         #expect(Self.row(encrypted, project: nil, locale: Self.german).inputLabels == ["Verschlüsselter Titel"])
     }
 
+    @Test(
+        "Voice Control's names for a title: single spaces, then its first words",
+        arguments: [
+            ("", []),
+            (" \n\t ", []),
+            ("Milk", ["Milk"]),
+            ("Buy oat milk", ["Buy oat milk"]),
+            ("Buy oat milk today", ["Buy oat milk today", "Buy oat milk"]),
+            // Any white space parts words, a no-break and an ideographic space too.
+            ("Buy\u{A0}oat\r\nmilk\u{3000}today", ["Buy oat milk today", "Buy oat milk"]),
+            // The clause ends the short form, and its marks are taken off.
+            ("Call: Anna", ["Call: Anna", "Call"]),
+            ("(Maybe) call Anna", ["(Maybe) call Anna", "Maybe"]),
+            ("Pay rent – before Friday", ["Pay rent – before Friday", "Pay rent"]),
+            ("Done!", ["Done!", "Done"]),
+            ("v1.2 release notes today", ["v1.2 release notes today", "v1.2 release notes"]),
+            // Only marks: no short form.
+            ("— ?", ["— ?"]),
+            ("... call Anna", ["... call Anna"]),
+            // Accents (composed or not), emoji sequences, and scripts without spaces.
+            ("Überweisung für Müller prüfen", ["Überweisung für Müller prüfen", "Überweisung für Müller"]),
+            ("U\u{308}ber cafe\u{301}, dann heim", ["U\u{308}ber cafe\u{301}, dann heim", "U\u{308}ber cafe\u{301}"]),
+            ("👩‍👩‍👧‍👦 Foto 🇩🇪 ✈️ drucken", ["👩‍👩‍👧‍👦 Foto 🇩🇪 ✈️ drucken", "👩‍👩‍👧‍👦 Foto 🇩🇪"]),
+            ("明日までに報告書を提出する、部長に確認", ["明日までに報告書を提出する、部長に確認"]),
+            ("اتصل بالطبيب غدا صباحا", ["اتصل بالطبيب غدا صباحا", "اتصل بالطبيب غدا"]),
+        ] as [(String, [String])])
+    func inputLabelWords(_ title: String, _ expected: [String]) {
+        #expect(TaskRowPresentation.inputLabels(for: title) == expected)
+    }
+
     @Test("Inbox task: title only; synced status is quiet unless asked")
     func minimal() {
         let task = Self.task(.buyMilk)
