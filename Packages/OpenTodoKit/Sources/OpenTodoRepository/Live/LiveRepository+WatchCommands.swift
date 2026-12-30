@@ -79,7 +79,8 @@ extension LiveRepository {
                 throw CommandError.taskNotFound(command.taskID)
             }
             let resolved = command.resolved(current: current)
-            let plan = try Self.plan(resolved, now: now, calendar: calendar, carry: .derive, in: tx)
+            let plan = try Self.plan(
+                resolved, now: now, calendar: calendar, carry: .derive, user: self.userID, in: tx)
             // Nobody can be asked here, so nothing is approved for a shared project.
             try EncryptedWriteGuard.check(resolved, ops: plan.ops, in: tx)
             let ops = try tx.applyLocalChange(

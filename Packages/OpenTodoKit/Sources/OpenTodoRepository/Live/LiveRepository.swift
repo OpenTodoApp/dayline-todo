@@ -1420,7 +1420,8 @@ public actor LiveRepository: Repository {
             } else {
                 resolved = command.resolved(current: current)
             }
-            let plan = try Self.plan(resolved, now: now, calendar: calendar, carry: .derive, in: tx)
+            let plan = try Self.plan(
+                resolved, now: now, calendar: calendar, carry: .derive, user: self.userID, in: tx)
             #if canImport(CryptoKit)
             if approval != nil { try SharedTextApproval.refuseCarried(plan.carried, of: resolved) }
             let change = SharedTextApproval.Change(
@@ -1694,7 +1695,7 @@ public actor LiveRepository: Repository {
                 }
                 #endif
                 let plan = try Self.plan(
-                    inverse, now: now, calendar: calendar, carry: .restore(entry.carried), in: tx)
+                    inverse, now: now, calendar: calendar, carry: .restore(entry.carried), user: self.userID, in: tx)
                 // Record updates that went with the command are taken back by their own ops.
                 #if canImport(CryptoKit)
                 // The deletion of an attempted shared creation is always a new, recorded op.
@@ -1844,7 +1845,8 @@ public actor LiveRepository: Repository {
     /// comment is the stored row (the rows follow the registers and this device's
     /// unconfirmed ops), and ``Command/applyToComment(_:at:)`` refuses what does not fit.
     static func plan(
-        _ command: Command, now: Date, calendar: Calendar, carry: CarryPlan, in tx: any LocalStoreTransaction
+        _ command: Command, now: Date, calendar: Calendar, carry: CarryPlan,
+        user: UserID? = nil, in tx: any LocalStoreTransaction
     ) throws -> (
         updated: TaskItem, reminders: [Reminder], comments: [TaskComment], ops: [LocalOp], records: [TaskItem],
         carried: [Command]
@@ -1894,7 +1896,18 @@ public actor LiveRepository: Repository {
                 forDeadlineOf: updated.id, deadline: updated.deadline, calendar: calendar, in: tx)
         }
         if ops.contains(where: { $0.field == TaskField.due.rawValue }) {
-            ops += try WriteSafety.reminderOps(forDueOf: updated.id, due: updated.due, calendar: calendar, in: tx)
+            var followUps = try WriteSafety.reminderOps(
+                forDueOf: updated.id, due: updated.due, calendar: calendar, in: tx)
+            if let user, command.kind == .create || command.kind == .update,
+                let plan = try DefaultReminder.plan(
+                    user: user, previous: command.kind == .create ? nil : previous, updated: updated,
+                    now: now, calendar: calendar, in: tx)
+            {
+                // A switch between timed and all-day also supplied the new firing time.
+                followUps.removeAll { $0.entity == .reminder(plan.reminder.id) }
+                followUps += CommandOps.reminderOps(plan)
+            }
+            ops += followUps
         }
         let updates: [Command]
         switch carry {

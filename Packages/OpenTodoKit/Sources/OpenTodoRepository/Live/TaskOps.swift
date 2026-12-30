@@ -139,6 +139,14 @@ enum CommandOps {
         return values.map { field, value in LocalOp(entity: .comment(updated.id), field: field, value: value) }
     }
 
+    static func reminderOps(_ plan: DefaultReminder) -> [LocalOp] {
+        plan.fields.map { field in
+            LocalOp(
+                entity: .reminder(plan.reminder.id), field: field.rawValue,
+                value: reminderValue(field, of: plan.reminder))
+        }
+    }
+
     /// The wire value of a reminder field: strings, integers, Unix milliseconds or null.
     private static func reminderValue(_ field: ReminderField, of reminder: Reminder) -> Data {
         func ms(_ date: Date?) -> Data { JSONCoding.encode(date.map(JSONCoding.milliseconds)) }

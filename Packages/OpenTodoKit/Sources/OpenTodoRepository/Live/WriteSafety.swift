@@ -120,7 +120,10 @@ enum WriteSafety {
             let current = try tx.reminder(id)
             let winners = RowMaterializer.winners(
                 registers: try tx.fieldRegisters(of: entity), pending: try tx.pendingOps(.entity(entity), limit: nil))
-            if let row = RowMaterializer.reminder(id, current: current, winners: winners).row, row != current {
+            if winners.isEmpty, ops.contains(where: { $0.entity == entity && $0.field == "task_id" }) {
+                // Undo cancelled the only ops that created this device's default.
+                try tx.removeReminder(id)
+            } else if let row = RowMaterializer.reminder(id, current: current, winners: winners).row, row != current {
                 try tx.upsertReminder(row)
             }
         }
@@ -368,14 +371,17 @@ enum WriteSafety {
         -> [(EntityRef, (String) -> JSONValue?)]
     {
         var result: [(EntityRef, (String) -> JSONValue?)] = []
-        for link in try tx.fieldRegisters(kind: reminder, field: "task_id")
-        where string(link.value) == taskID.rawValue {
-            let entity = link.entity
+        // An offline default has a row and pending ops, but no server registers yet.
+        let links = try tx.fieldRegisters(kind: reminder, field: "task_id")
+        var entities = Set(links.filter { string($0.value) == taskID.rawValue }.map(\.entity))
+        for row in try tx.reminders(ofTask: taskID) { entities.insert(.reminder(row.id)) }
+        for entity in entities.sorted() {
             let winners = RowMaterializer.winners(
                 registers: try tx.fieldRegisters(of: entity), pending: try tx.pendingOps(.entity(entity), limit: nil))
             let value: (String) -> JSONValue? = { field in
                 winners[field].flatMap { try? JSONDecoder().decode(JSONValue.self, from: $0.value) }
             }
+            guard value("task_id") == .string(taskID.rawValue) else { continue }
             if let deletedAt = value("deleted_at"), deletedAt != .null { continue }
             result.append((entity, value))
         }
