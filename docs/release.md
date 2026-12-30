@@ -111,6 +111,8 @@ The decision above covers the 1.0 release. The 1.1 source tree adds encryption o
 
 | Purpose | Source | Implementation |
 | --- | --- | --- |
+| Opt into reminder delivery on iPhone | `RelayEnrollment.swift`, `RelayEnrollmentStorage.swift` | Apple CryptoKit generates a random 256-bit registration credential and computes a local HMAC-SHA256 to detect changes of APNs device token. The device-only Keychain holds the web session and revocation material. |
+| Sign in for push, register and report local scheduling | `RelaySignInWebView.swift`, `RelayClientTransport.swift` | System TLS in a nonpersistent WKWebView and an ephemeral URLSession. No custom certificate handling or bundled encryption for these requests. |
 | Read and write protected fields | `EncryptedContent.swift`, called by `EncryptedExchange.swift` | Apple CryptoKit AES-256-GCM with authenticated register context |
 | Unlock an existing account | `UnlockEncryption.swift` | Apple CommonCrypto PBKDF2-HMAC-SHA256 for a passphrase, CryptoKit SHA-256 and HKDF-SHA256 for recovery, CryptoKit AES Key Wrap for unwrapping |
 | Load the device key for sync | `EncryptedAccountTransport.swift`, `KeychainCredentialStore.swift` | CryptoKit SymmetricKey and the system Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` |

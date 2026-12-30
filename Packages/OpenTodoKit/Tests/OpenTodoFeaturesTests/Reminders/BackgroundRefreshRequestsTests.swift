@@ -117,6 +117,6 @@ struct BackgroundRefreshRequestsTests {
         #expect(Set(permitted).count == permitted.count)
         // BGAppRefreshTask needs the "fetch" background mode, BGProcessingTask "processing".
         let modes = try #require(plist["UIBackgroundModes"] as? [String])
-        #expect(Set(modes) == ["fetch", "processing"])
+        #expect(Set(modes) == ["fetch", "processing", "remote-notification"])
     }
 }

@@ -100,6 +100,8 @@ struct RelayClientTests {
         await #expect(throws: RelayClientError.relayUnsupported) { try await register(client()) }
         await wire.add(401, "")
         await #expect(throws: RelayClientError.sessionRequired) { try await register(client()) }
+        await wire.refuse(403, "insufficient_scope")
+        await #expect(throws: RelayClientError.sessionRequired) { try await register(client()) }
         await wire.refuse(403, "session_required")
         await #expect(throws: RelayClientError.sessionRequired) { try await register(client()) }
         await wire.add(302, "")
@@ -107,6 +109,17 @@ struct RelayClientTests {
         await wire.add(200, "<html>Sign in</html>")
         await #expect(throws: RelayClientError.invalidResponse) { try await register(client()) }
         #expect(await wire.requests.allSatisfy { $0.httpMethod == "GET" && $0.httpBody == nil })
+    }
+
+    @Test("An abandoned web login ends only that session at the original server")
+    func endSession() async throws {
+        await wire.add(204, "")
+        try await client().endSession()
+        let sent = try #require(await wire.requests.first)
+        #expect(sent.url?.absoluteString == Self.server + "/api/v1/auth/logout")
+        #expect(sent.httpMethod == "POST")
+        #expect(sent.value(forHTTPHeaderField: "Cookie") == "opentodo_session=session")
+        #expect(sent.value(forHTTPHeaderField: "Authorization") == nil)
     }
 
     @Test("One trailing slash on either side is the same relay")

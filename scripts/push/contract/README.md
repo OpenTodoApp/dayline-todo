@@ -50,9 +50,9 @@ Five registrations an hour for each user, refused ones included. Then 429 with `
 {"aps":{"alert":{"title-loc-key":"PUSH_DUE_TITLE","loc-key":"PUSH_DUE_BODY"},"mutable-content":1,"sound":"default","category":"opentodo.reminder"},"v":1}
 ```
 
-The first asks for a sync and a new report. The app needs both localized strings for the second. The extension then reads `GET /api/v1/push/apple/due` with `Authorization: Bearer <dueToken>`: `{"reminders":[{"id","taskId","fireAt"}]}`, open tasks from five minutes ago to one minute ahead, 30 reads an hour. The due token opens nothing else. A local notification for the same reminder may already have fired, so compare `id` and `fireAt`.
+The first asks for a sync and a new report. The app needs both localized strings for the second. Dayline 1.1 uses only the generic alert. An optional service extension could also read `GET /api/v1/push/apple/due` with `Authorization: Bearer <dueToken>`: `{"reminders":[{"id","taskId","fireAt"}]}`, open tasks from five minutes ago to one minute ahead, 30 reads an hour. The due token opens nothing else. A local notification for the same reminder may already have fired, so compare `id` and `fireAt`.
 
-**Opt out** with `DELETE /api/v1/push/apple/due` and the due token (204). It works without the cookie and while the owner's switch is off. 401 means that this token no longer has a live registration, which is as good. Do it before the account or the token is dropped (`test_10`).
+**Opt out** with `DELETE /api/v1/push/apple/due` and the due token (204). It works without the cookie and while the owner's switch is off. An OpenTodo 401 with code `unauthorized` means the token is no longer accepted. This cannot prove a registration was deleted if the user was deactivated. Do it before the account or the token is dropped (`test_10`).
 
 ## Limits no client can lift
 

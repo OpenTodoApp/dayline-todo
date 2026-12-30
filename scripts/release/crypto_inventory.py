@@ -81,6 +81,8 @@ KINDS: dict[str, re.Pattern[str]] = {
 # Apple APIs used by the 1.1 development tree. A new match inside an existing file also
 # needs review, especially a new import or a trust override.
 SYSTEM_CRYPTO = {
+    "App/iOS/Push/RelayEnrollment.swift": {"import CryptoKit", "SymmetricKey"},
+    "App/iOS/Push/RelayEnrollmentStorage.swift": {"import CryptoKit", "SymmetricKey", "HMAC"},
     "Packages/OpenTodoKit/Sources/OpenTodoAPI/EncryptedContent.swift": {
         "import CryptoKit", "SymmetricKey", "AES.GCM"},
     "Packages/OpenTodoKit/Sources/OpenTodoAPI/UnlockEncryption.swift": {
@@ -124,6 +126,9 @@ RECORDED: dict[str, frozenset[str]] = {
             "crypto-library", "database-encryption"},
         "App/Shared/SignIn/AccessLoginWebView.swift": {"system-tls"},
         "App/Shared/SignIn/WebAuthenticationBrowser.swift": {"system-tls"},
+        "App/iOS/Push/RelayClientTransport.swift": {"system-tls"},
+        "App/iOS/Push/RelayEnrollmentStorage.swift": {"crypto-library", "keychain"},
+        "App/iOS/Push/RelaySignInWebView.swift": {"system-tls"},
         "App/iOS/WatchLink/PhoneWatchLink.swift": {"watch-link"},
         "Watch/Connectivity/WatchConnectivityLink.swift": {"watch-link"},
         "Packages/OpenTodoKit/Sources/OpenTodoAPI/HTTPTransport.swift": {"system-tls"},

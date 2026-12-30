@@ -70,7 +70,7 @@ Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or late
 ## Next
 
 - A Focus timer and time tracking, using the time entries of your OpenTodo server. <!-- OpenTodo v0.6.0; gap analysis: "Advanced project and planning tools" -->
-- Push notifications from your server while the app is closed. This needs the OpenTodo server’s Apple push relay to accept Dayline. <!-- OpenTodo v1.12.0; gap analysis: "End-to-end encryption, assistant, closed-app push" and "Per-device push categories and repeat/habit reminders" (v1.17.0) -->
+- Optional iPhone reminders while Dayline is closed. The Dayline relay needs a server owner to opt in and still needs verification on a phone. <!-- OpenTodo v1.12.0; gap analysis: "End-to-end encryption, assistant, closed-app push" and "Per-device push categories and repeat/habit reminders" (v1.17.0) -->
 - More options for repeating tasks, such as changing a single occurrence while offline. <!-- OpenTodo v0.19.0; gap analysis: "Repeating tasks and occurrence exceptions" -->
 - A place to manage your saved places. <!-- OpenTodo v0.10.0; gap analysis: "Locations, saved places and arrival/departure"; also "Home Assistant zones as saved places" (v1.17.0) -->
 

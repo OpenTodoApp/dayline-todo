@@ -56,6 +56,7 @@ struct ReminderSettingsSection: View {
         // The count on the app icon (issue #308).
         AppBadgeSettingsSection(model: AppReminders.shared.badge)
         #if os(iOS)
+        RelaySettingsSection(settings: settings)
         // Location reminders fire only on a phone (WP-46); the Mac has no such section.
         LocationReminderSettingsSection(model: AppReminders.shared.location.settings)
         #endif
@@ -65,6 +66,9 @@ struct ReminderSettingsSection: View {
         Binding {
             settings.preferences.isEnabled
         } set: { isOn in
+            #if os(iOS)
+            if !isOn { PhoneRelay.shared.disable() }
+            #endif
             Task { await settings.setRemindersEnabled(isOn) }
         }
     }

@@ -260,6 +260,9 @@ final class AppReminders {
                 nil, holdingSnoozesOf: holders, heldIn: HeldSnoozeFiles(session: session), keepingContentFreeOf: kept)
         }
         coordinator.connectedAccountsChanged()
+        #if os(iOS)
+        PhoneRelay.shared.reconcile()
+        #endif
     }
 
     /// The account's repository changed. The notifications of an account that is not connected
@@ -292,6 +295,9 @@ final class AppReminders {
             holdingSnoozesOf: ReminderCoordinator.snoozeHolders(
                 in: session, disclosesOpenAccount: granted == .full),
             heldIn: HeldSnoozeFiles(session: session), keepingContentFreeOf: kept)
+        #if os(iOS)
+        if let session { PhoneRelay.shared.follow(session, reminders: coordinator) }
+        #endif
         followResponses(session)
         // Before the team notifications, which write into it. Its file goes with the
         // account's data folder at sign-out. In the app only, so not withheld.
@@ -418,6 +424,7 @@ final class AppReminders {
             let badge = badge
             Task { await badge.refreshPermission() }
             #if os(iOS)
+            PhoneRelay.shared.becameActive()
             location.appBecameActive()
             #endif
         default: break
@@ -474,6 +481,13 @@ final class ReminderNotificationDelegate: NSObject, @MainActor UNUserNotificatio
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
+        #if os(iOS)
+        if notification.request.trigger is UNPushNotificationTrigger {
+            let due = RelayWake(notification.request.content.userInfo) == .due
+            completionHandler(due && PhoneRelay.showsAlert.withLock { $0 } ? [.banner, .list, .sound] : [])
+            return
+        }
+        #endif
         completionHandler(Self.presentation(of: notification.request.identifier))
     }
 
@@ -490,6 +504,10 @@ final class ReminderNotificationDelegate: NSObject, @MainActor UNUserNotificatio
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         let request = response.notification.request
+        #if os(iOS)
+        // Remote alerts never carry a trusted task identity or a local action.
+        if request.trigger is UNPushNotificationTrigger { return }
+        #endif
         let userInfo = request.content.userInfo
         // Read in the bell too, once the open account is known (after a cold start).
         let opened = NotificationInbox.Opened(identifier: request.identifier, userInfo: userInfo)

@@ -181,6 +181,11 @@ struct RelayClient: Sendable {
         }
     }
 
+    /// Only for the new, isolated web session created by the opt-in sheet.
+    func endSession() async {
+        _ = try? await endpoint.send("POST", "auth/logout", as: session, body: Data("{}".utf8))
+    }
+
     /// Sends one request with the session and decodes its answer.
     /// - Parameters:
     ///   - invalid: the error for the server's own 400 `invalid_input`.
@@ -193,7 +198,8 @@ struct RelayClient: Sendable {
         guard reply.status == status else {
             switch (reply.status, reply.errorCode) {
             case (400, "invalid_input"): throw invalid ?? reply.refusal
-            case (401, _), (403, "session_required"): throw RelayClientError.sessionRequired
+            case (401, _), (403, "session_required"), (403, "insufficient_scope"):
+                throw RelayClientError.sessionRequired
             case (404, _): throw missing ?? reply.refusal
             default: throw reply.refusal
             }
