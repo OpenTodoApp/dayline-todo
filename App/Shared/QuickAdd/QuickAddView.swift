@@ -121,7 +121,7 @@ struct QuickAddView: View {
             }
             // For Instruments and the performance tests: typed text arrives from here on.
             .onChange(of: isTitleFocused) { _, isFocused in
-                if isFocused { QuickAddSignpost.finished() }
+                if isFocused { QuickAddSignpost.shared.finished(.focused) }
             }
             .onChange(of: recognitionMode) { _, _ in model.recognitionPreferenceChanged() }
             .onChange(of: recognitionEnabled, initial: true) { _, _ in model.recognitionPreferenceChanged() }
