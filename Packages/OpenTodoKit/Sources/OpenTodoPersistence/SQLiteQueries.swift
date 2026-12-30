@@ -178,13 +178,17 @@ enum SQLiteQueries {
     /// One account-wide projection of the Inbox, Today, Upcoming and visible projects.
     /// A task of an unknown project qualifies only through Today or Upcoming, exactly
     /// as when the catalog followed the list of known projects.
+    ///
+    /// Runs again after every change of a task, so it names the index of the open tasks and
+    /// sorts. Left to itself, SQLite walks every task by ID, the whole completed history
+    /// included, to save the sort.
     static func spotlightTasks(
         _ db: Database, now: Date, calendar: Calendar, unreadable: UnreadableTasks? = nil
     ) throws -> [TaskSummary] {
         let rows = try Row.fetchCursor(db, sql: """
             SELECT t.id, t.title, p.name, t.project_id, t.due_date, t.due_time, t.due_tz, t.deadline, t.start,
                 p.id IS NOT NULL OR (\(inboxPlacement)) AS listed, t.assignee_id
-            FROM tasks t LEFT JOIN projects p ON p.id = t.project_id
+            FROM tasks t INDEXED BY tasks_open_by_project LEFT JOIN projects p ON p.id = t.project_id
             WHERE \(openTask) AND p.deleted_at IS NULL
               AND COALESCE(p.archived, 0) = 0
               AND (listed OR t.due_date IS NOT NULL OR t.deadline IS NOT NULL OR t.start IS NOT NULL)
