@@ -44,7 +44,7 @@ struct SectionsEditorSheet: View {
                     ForEach(model.sections) { section in
                         row(section)
                             #if os(iOS)
-                            .listRowInsets(.vertical, dynamicTypeSize.isAccessibilitySize ? nil : 4)
+                        .listRowInsets(.vertical, dynamicTypeSize.isAccessibilitySize ? nil : 4)
                             #endif
                     }
                     .onMove(perform: move)
@@ -56,7 +56,10 @@ struct SectionsEditorSheet: View {
 
                 Section {
                     HStack {
-                        TextField(text: newName, prompt: Text("New Section", tableName: "Structure").foregroundColor(.readablePrompt)) {
+                        TextField(
+                            text: newName,
+                            prompt: Text("New Section", tableName: "Structure").foregroundColor(.readablePrompt)
+                        ) {
                             Text("New Section", tableName: "Structure")
                         }
                         .focused($isNewNameFocused)
@@ -70,7 +73,8 @@ struct SectionsEditorSheet: View {
                             }
                             .labelStyle(.iconOnly)
                             .frame(
-                                minWidth: CompletionButton.minimumHitSize, minHeight: CompletionButton.minimumHitSize)
+                                minWidth: CompletionButton.minimumHitSize, minHeight: CompletionButton.minimumHitSize
+                            )
                             .contentShape(.rect)
                         }
                         .buttonStyle(.borderless)
