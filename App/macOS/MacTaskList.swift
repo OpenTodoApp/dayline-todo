@@ -61,6 +61,9 @@ struct MacSearchHandover {
         pending = nil
         return true
     }
+
+    /// The user asked for the field again (⌘F): the keyboard stays there.
+    mutating func end() { pending = nil }
 }
 
 /// What rows and empty states can do, supplied by the window.

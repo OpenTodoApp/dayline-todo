@@ -144,8 +144,8 @@ struct MacShell: View {
     @State private var searchText = ""
     /// Return in the search field waits for the results, then the keyboard goes to them.
     @State private var searchHandover = MacSearchHandover()
-    /// The keyboard goes to the list once it has loaded (``focusList()``).
-    @State private var focusesLoadedList = false
+    /// The keyboard's way to the list, until that list has it (``focusList()``).
+    @State private var listHandover = MacListHandover()
     /// The Trash is open and has read its rows.
     @State private var isTrashLoaded = false
     @Environment(\.serverAccounts) private var serverAccounts
@@ -294,6 +294,11 @@ struct MacShell: View {
         .onSubmit(of: .search, submitSearch)
         .searchFocused($searchFocused)
         .onChange(of: searchProgress) { _, progress in handOverSearch(progress) }
+        .onChange(of: searchFocused) { _, isFocused in
+            if isFocused { listHandover.searchFieldFocused() }
+        }
+        .onChange(of: focus) { _, place in askForList(listHandover.focusChanged(to: place)) }
+        .background { HostWindowReader(host: listHandover.host).accessibilityHidden(true) }
         .frame(minWidth: 480, minHeight: 360)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
@@ -338,7 +343,12 @@ struct MacShell: View {
         // The account's own profile picture, for Assigned to me (issue #397).
         .ownAvatar(from: lists.team)
         .onChange(of: isListLoading) { _, isLoading in
-            if !isLoading { focusLoadedList() }
+            if !isLoading { askForList(listHandover.request) }
+        }
+        .onChange(of: isCovered) { _, isCovered in
+            let click = NSApp.currentEvent?.type
+            listHandover.setCovered(isCovered, byPointer: click == .leftMouseDown || click == .leftMouseUp)
+            if !isCovered { askForList(listHandover.request) }
         }
         .task(id: sidebarSelection) { await observeProject() }
         .task(id: sidebarSelection) { await observeCompleted() }
@@ -393,6 +403,7 @@ struct MacShell: View {
         .onDisappear {
             commands.detach()
             taskOpening.cancel()
+            listHandover.end()
         }
         // Outermost, so everything above that takes a request asks it.
         .leavesRequestsWhileStandingIn()
@@ -630,6 +641,8 @@ struct MacShell: View {
     /// Searches for what the field says; starting or ending a search clears the selection.
     private func search(_ text: String) {
         guard lists.search.query != text else { return }
+        // Someone who types has the keyboard where it belongs.
+        listHandover.end()
         let wasSearching = isSearching
         lists.search.query = text
         if wasSearching != isSearching { selection = [] }
@@ -670,7 +683,7 @@ struct MacShell: View {
 
     private func select(_ item: SidebarItem?) {
         pendingProject = nil
-        focusesLoadedList = false
+        listHandover.end()
         taskOpening.cancel()
         sidebarSelection = item
         selection = []
@@ -950,7 +963,7 @@ struct MacShell: View {
     }
 
     private func customizeSidebar() {
-        focusBeforeEditor = focus
+        focusBeforeEditor = listHasKeyboard ? .list : focus
         showsSidebarEditor = true
     }
 
@@ -991,7 +1004,13 @@ struct MacShell: View {
         case .customizeSidebar:
             MacSelectionKeys.perform(customizeSidebar)
         case .focusSearch:
-            MacSelectionKeys.perform { searchFocused = true }
+            MacSelectionKeys.perform {
+                // No list on its way takes the keyboard from there.
+                listHandover.end()
+                shownTasks.filtersListTakesKeyboard = false
+                searchHandover.end()
+                searchFocused = true
+            }
         case .commandPalette:
             MacSelectionKeys.perform(openPalette)
         case let .show(item):
@@ -1168,7 +1187,7 @@ struct MacShell: View {
     // MARK: - Command palette
 
     private func openPalette() {
-        paletteReturnsToList = focus == .list
+        paletteReturnsToList = listHasKeyboard
         palette = MacCommandPaletteRequest(taskIDs: Set(shownSelection.tasks.map(\.id)))
     }
 
@@ -1295,17 +1314,26 @@ struct MacShell: View {
         if !searchFocused, !isCovered { focusList() }
     }
 
-    /// Puts the keyboard in the task list, once the current update is done. Completed, a project
-    /// and the Trash read their rows when they open: asked before that, the keyboard would go
-    /// nowhere, so it waits for their list.
+    /// Puts the keyboard in the task list, once the current update is done, the list has loaded
+    /// and nothing is in front of it. Completed, a project and the Trash read their rows when they
+    /// open: asked before that, the keyboard would go nowhere. It would too while SwiftUI still
+    /// counts the list that closes as focused, so the request stays open until that one has let go
+    /// (``MacListHandover``). The user going anywhere else ends it.
     private func focusList() {
-        focusesLoadedList = isListLoading
-        guard !focusesLoadedList else { return }
-        Task {
-            await Task.yield()
+        listHandover.begin()
+        askForList(listHandover.request)
+    }
+
+    private func askForList(_ request: MacListHandover.Request?) {
+        listHandover.ask(request) {
+            !isListLoading
+        } focusList: {
             focus = .list
         }
     }
+
+    /// The keyboard is in the list or on its way there.
+    private var listHasKeyboard: Bool { focus == .list || listHandover.request != nil }
 
     /// The selected list reads its rows when it opens, and hasn't yet.
     private var isListLoading: Bool {
@@ -1318,28 +1346,15 @@ struct MacShell: View {
         }
     }
 
-    /// The list ``focusList()`` waits for is there. Not out of a text field the user went to
-    /// meanwhile, or from under a sheet.
-    private func focusLoadedList() {
-        guard focusesLoadedList else { return }
-        focusesLoadedList = false
-        if !isEditingKnownTextField, !isCovered { focusList() }
-    }
-
     /// The inspector closed (⌥⌘I, the toolbar, or a narrow window): the selected row is
     /// scrolled into view, and the keyboard goes to the list when it was in the inspector,
     /// which is gone (issue #411). It stays in the sidebar and in the search field.
     private func returnToListAfterInspector() {
         revealRequest += 1
         guard focus != .sidebar, focus != .list, !searchFocused, !isCovered else { return }
-        Task {
-            await Task.yield()
-            focus = .list
-            // The field that had the insertion point goes away with the inspector's
-            // animation and can take the focus with it: ask once more after that.
-            try? await Task.sleep(for: .milliseconds(350))
-            if focus == nil, !searchFocused, !isCovered { focus = .list }
-        }
+        // The field that had the insertion point goes away with the inspector's animation and can
+        // take the focus with it: the list is asked for again then.
+        focusList()
     }
 
     /// Deletes several selected tasks, each with its subtree, as one undo step (issue
@@ -1422,11 +1437,14 @@ struct MacShell: View {
         let wasShown = inspectorColumn
         showInspector()
         inspectorAutoHide.columnShown()
+        // The list can be another one now (``handle(_:)``).
+        if field == .list { listHandover.begin() } else if field != nil { listHandover.end() }
+        let request = listHandover.request
         Task {
             // Let the inspector (or the new task's detail) appear first.
             if !wasShown { try? await Task.sleep(for: .milliseconds(200)) }
             await Task.yield()
-            if let field { focus = field }
+            if field == .list { askForList(request) } else if let field { focus = field }
             if pickingWhen { whenRequest += 1 }
         }
     }
