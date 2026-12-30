@@ -180,7 +180,8 @@ public struct ExtensionCommand: Hashable, Sendable, Codable, Identifiable {
         case complete(TaskID)
         /// Reopen a task completed in the widget, also when the app took that completion in
         /// already (audit G-3): only the task, as unchecking it in a list does, and only
-        /// while it was completed no later than ``ExtensionCommand/issuedAt``.
+        /// while it was completed by ``ExtensionCommand/issuedAt`` or still bears the completion
+        /// time named in ``ExtensionCommand/follows`` after a clock correction.
         case reopen(TaskID)
         /// Create a task in the Inbox. The task ID is generated in the extension, so a
         /// repeated intake finds the task it already created.

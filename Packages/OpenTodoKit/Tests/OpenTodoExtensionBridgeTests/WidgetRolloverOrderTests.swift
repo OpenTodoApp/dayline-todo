@@ -73,6 +73,17 @@ struct WidgetRolloverOrderTests {
         #expect(rows.widget == rows.app)
     }
 
+    @Test("An evening task with a missed deadline leaves Overdue for This Evening on its due day")
+    func eveningAfterDeadline() throws {
+        let rows = try onSunday([
+            task("film", due: .allDay(sunday), deadline: saturday.adding(days: -1), evening: true),
+            task("lunch", due: .floating(sunday, hour: 12)),
+        ])
+        #expect(rows.widget.map(\.id) == ["lunch", "film"])
+        #expect(rows.widget.map(\.isEvening) == [false, true])
+        #expect(rows.widget == rows.app)
+    }
+
     @Test("What became overdue is sorted by its day and time, a passed deadline by its own day")
     func overdue() throws {
         let rows = try onSunday([
