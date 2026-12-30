@@ -13,7 +13,7 @@ Quand vous êtes prêt pour vos propres tâches, ouvrez **Réglages** et choisis
 ## Vos cinq premières minutes
 
 1. Ajoutez une tâche. Sur l’iPhone, touchez **Ajouter une tâche** en bas. Sur le Mac, appuyez sur `⌘N`.
-2. Tapez `Call the plumber tomorrow at 9` et appuyez sur Retour. Dayline repère la date et l’heure. L’ajout rapide comprend l’anglais et l’allemand : tapez donc les dates comme `tomorrow at 9` en anglais.
+2. Tapez `Appeler le plombier demain à 9h` et appuyez sur Retour. Dayline repère la date et l’heure.
 3. Ouvrez **À venir** pour voir la tâche à sa date.
 4. Ouvrez la tâche et ajoutez une note ou une sous-tâche.
 5. Sélectionnez le cercle à côté de la tâche pour la terminer. **Annuler** reste proposé quelques secondes.

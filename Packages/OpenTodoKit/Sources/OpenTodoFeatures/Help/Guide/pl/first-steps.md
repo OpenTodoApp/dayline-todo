@@ -13,7 +13,7 @@ Gdy zechcesz pracować na własnych zadaniach, otwórz **Ustawienia** i wybierz 
 ## Pierwsze pięć minut
 
 1. Dodaj zadanie. Na iPhonie stuknij **Dodaj zadanie** na dole. Na Macu naciśnij `⌘N`.
-2. Wpisz `Call the plumber tomorrow at 9` i naciśnij Return. Dayline rozpozna datę i godzinę. Szybkie dodawanie rozumie angielski i niemiecki, więc daty takie jak `tomorrow at 9` wpisuj po angielsku.
+2. Wpisz `Zadzwonić do hydraulika jutro o 9:00` i naciśnij Return. Dayline rozpozna datę i godzinę.
 3. Otwórz **Nadchodzące**, aby zobaczyć zadanie w jego dniu.
 4. Otwórz zadanie i dodaj notatkę lub podzadanie.
 5. Zaznacz kółko obok zadania, aby je ukończyć. Przez kilka sekund dostępny jest przycisk **Cofnij**.

@@ -70,6 +70,53 @@ struct LocalFirstQuickAddParserTests {
         #expect(title == expected)
     }
 
+    @Test(
+        "A deadline with punctuation or a modifier never schedules today",
+        arguments: [
+            "Report by Friday, 5pm", "Bericht bis Freitag spätestens 17 Uhr",
+            "Report by Friday (5pm)", "Bericht bis Freitag - 17 Uhr", "Call by Friday, morning at 9",
+            "Report by Friday, please finish before 5pm",
+        ])
+    func trailingClock(_ line: String) async throws {
+        let result = try #require(try await Self.local.parse(line))
+        #expect(result.tokens.map(\.value) == [.deadline(CalendarDay(year: 2026, month: 12, day: 11))])
+        let combined = try await merged(line, QuickAddParseAnswer(title: line))
+        #expect(combined.tokens == result.tokens)
+    }
+
+    @Test(
+        "English and German deadline introductions belong to the deadline",
+        arguments: [
+            "bis zum 21. Januar", "bis spätestens Freitag", "by the 21st", "by the end of January",
+            "Deadline: Friday", "Frist: Freitag", "(bis Freitag)",
+        ])
+    func deadlineIntroductions(_ words: String) async throws {
+        let line = "Report " + words
+        let result = try #require(try await Self.local.parse(line))
+        #expect(result.tokens.map(\.option) == [.deadline])
+        #expect(QuickAddLine.title(line, removing: result.tokens) == "Report")
+    }
+
+    @Test(
+        "Ranges, alternatives and ambiguous series ends stay text",
+        arguments: [
+            "Urlaub vom 3.2. bis 5.2.", "Urlaub von Montag bis Freitag",
+            "Bericht bis Montag oder Dienstag", "Report by Monday or Tuesday", "Report by Monday by Tuesday",
+            "Training jeden Montag um 18 Uhr bis 31. März",
+        ])
+    func ambiguousDeadline(_ line: String) async throws {
+        let result = try await Self.local.parse(line)
+        #expect(result?.tokens.isEmpty != false)
+    }
+
+    @Test(
+        "A relative clock and the verb stop by still schedule the task",
+        arguments: ["Fertig bis in 2 Stunden", "Stop by tomorrow at 3pm"])
+    func ordinarySchedules(_ line: String) async throws {
+        let result = try #require(try await Self.local.parse(line))
+        #expect(Set(result.tokens.map(\.option)) == [.due])
+    }
+
     @Test("A separate schedule keeps its own time before the deadline")
     func scheduleAndDeadlineTimes() async throws {
         let line = "Report tomorrow at 9 by Friday   at 5pm"

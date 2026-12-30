@@ -143,6 +143,7 @@ struct QuickAddView: View {
                 AccessibilityNotification.Announcement(announcement).post()
             }
             .sensoryFeedback(.selection, trigger: model.due) { _, _ in haptics }
+            .sensoryFeedback(.selection, trigger: model.draft.deadline) { _, _ in haptics }
             .sensoryFeedback(.selection, trigger: model.priority) { _, _ in haptics }
             .sensoryFeedback(.selection, trigger: model.projectID) { _, _ in haptics }
             .sensoryFeedback(.selection, trigger: model.recurrence) { _, _ in haptics }

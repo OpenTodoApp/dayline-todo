@@ -6,9 +6,11 @@ Dayline affiche les rappels de vos tâches sous forme de notifications. Sur l’
 
 ## Rappels à une heure
 
-1. Créez le rappel dans l’app web OpenTodo. Dayline l’affiche, mais ne peut pas ajouter ni modifier les rappels à une heure.
+1. Dans l’app web OpenTodo, ajoutez un rappel à la tâche ou définissez vos rappels par défaut. Dans Dayline, vous ne pouvez pas ajouter ni modifier à la main les rappels à une heure.
 2. Dans Dayline, ouvrez **Réglages** › **Notifications** et activez **Rappels**.
 3. Autorisez les notifications quand le système le demande.
+
+Une fois vos rappels par défaut synchronisés, Dayline ajoute celui qui convient quand vous créez une tâche avec une date ou donnez pour la première fois une date à une tâche. Il y en a un pour les dates avec heure et un pour les dates sans heure. Les rappels que vous avez déjà créés ne changent pas.
 
 Dayline programme les rappels des sept prochains jours à chaque synchronisation. Depuis une notification, vous pouvez terminer la tâche ou demander un nouveau rappel plus tard.
 

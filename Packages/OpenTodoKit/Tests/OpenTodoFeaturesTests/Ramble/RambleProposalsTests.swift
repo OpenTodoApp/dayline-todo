@@ -88,6 +88,10 @@ struct RambleProposalsTests {
                     Expected(title: "Anna anrufen", due: .allDay(friday)),
                 ]
             ),
+            (
+                "Buy milk by Friday and call Anna by Monday",
+                [Expected(title: "Buy milk by Friday", due: nil), Expected(title: "call Anna by Monday", due: nil)]
+            ),
             ("Buy milk and bread tomorrow", [Expected(title: "Buy milk and bread", due: .allDay(thursday))]),
             ("Morgen Milch und Brot kaufen", [Expected(title: "Milch und Brot kaufen", due: .allDay(thursday))]),
         ])

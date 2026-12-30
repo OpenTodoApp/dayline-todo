@@ -6,9 +6,11 @@ Dayline toont de herinneringen van je taken als meldingen. Op de iPhone kan het 
 
 ## Herinneringen op een tijdstip
 
-1. Maak de herinnering aan in de OpenTodo-webapp. Dayline toont haar, maar kan herinneringen die op een tijdstip zijn ingesteld niet toevoegen of wijzigen.
+1. Voeg in de OpenTodo-webapp een herinnering toe aan de taak of stel daar je standaardherinneringen in. In Dayline kun je herinneringen op een tijdstip niet met de hand toevoegen of wijzigen.
 2. Open in Dayline **Instellingen** › **Meldingen** en schakel **Herinneringen** in.
 3. Sta meldingen toe wanneer het systeem erom vraagt.
+
+Zodra je standaardherinneringen zijn gesynchroniseerd, voegt Dayline de passende toe wanneer je een taak met een datum aanmaakt of een taak voor het eerst een datum geeft. Er is één standaard voor datums met een tijd en één voor datums zonder tijd. Herinneringen die je al hebt ingesteld, blijven ongewijzigd.
 
 Dayline plant bij elke synchronisatie de herinneringen van de komende zeven dagen. Vanuit een melding kun je de taak voltooien of je later opnieuw laten herinneren.
 

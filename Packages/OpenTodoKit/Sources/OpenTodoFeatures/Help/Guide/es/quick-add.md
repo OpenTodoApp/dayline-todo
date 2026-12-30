@@ -2,7 +2,7 @@
 
 # Añade tareas con el Añadido rápido
 
-Escribe una tarea como la dirías. Dayline encuentra la fecha, la hora, la prioridad, la repetición y el proyecto, y te los muestra antes de guardar.
+Escribe una tarea como la dirías. Dayline encuentra la fecha, la hora, la fecha límite, la prioridad, la repetición y el proyecto, y te los muestra antes de guardar.
 
 ## Empieza una tarea
 
@@ -18,14 +18,15 @@ Si has añadido varios servidores y tu cuenta actual no está cifrada, un menú 
 
 | Lo que quieres | Lo que escribes |
 | --- | --- |
-| Un día | `tomorrow` |
-| Un día y una hora | `friday at 3pm` |
+| Un día | `mañana` |
+| Un día y una hora | `viernes a las 15:00` |
+| Una fecha límite | `para el viernes` |
 | Una prioridad de 1 a 3 | `p1` |
 | Un proyecto | `#Casa` |
 | Un subproyecto | `#Casa/Jardín` |
-| Una repetición | `every monday` |
+| Una repetición | `cada lunes` |
 
-Un ejemplo completo es `Regar las plantas every monday p3 #Jardín`. Escribe las fechas y repeticiones en inglés; también funcionan expresiones en alemán como `morgen um 9`, sea cual sea el idioma de la app.
+Un ejemplo completo es `Regar las plantas every monday p3 #Jardín`. Las expresiones en inglés y las alemanas como `morgen um 9` funcionan siempre, sea cual sea el idioma de la app. En este dispositivo, Dayline también reconoce en el idioma de la app días, horas y fechas límite habituales y repeticiones sencillas. Escribe los patrones más complejos en inglés o en alemán.
 
 Puedes añadir una parte del día a la hora si las dos encajan. `tomorrow morning at 8` significa mañana a las 8:00. Dayline no reconoce `tomorrow evening at 8` y deja las palabras en el título, porque `at 8` son las 8 de la mañana. Escribe en su lugar `tomorrow evening at 8pm`. Funciona en inglés y en alemán.
 
@@ -59,7 +60,7 @@ Cada tarea de la lista muestra las palabras de las que procede. Selecciónalas p
 ## Lo que Ramble no puede hacer
 
 - Apple Intelligence puede pasar por alto una tarea o juntar dos. Compara la lista con la nota antes de añadir las tareas.
-- Las fechas y las horas solo se reconocen en inglés y en alemán. En otros idiomas, fíjalas en la lista.
+- En idiomas distintos del inglés y el alemán, Ramble puede pasar por alto fechas y horas. Fija las que falten en la lista.
 - Las etiquetas, las prioridades, las fechas límite, las repeticiones y las entradas como `#Jardín` no se reconocen. Se quedan en el título.
 - Una grabación dura como máximo 5 minutos. Una nota admite hasta 20 000 caracteres y la lista muestra hasta 30 tareas.
 - La nota se pierde al cerrar Ramble. No se guarda ningún borrador.

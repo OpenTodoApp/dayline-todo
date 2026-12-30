@@ -6,9 +6,11 @@ O Dayline mostra os lembretes das suas tarefas como notificações. No iPhone, e
 
 ## Lembretes em um horário
 
-1. Crie o lembrete no app web do OpenTodo. O Dayline o mostra, mas não consegue adicionar nem alterar lembretes definidos para um horário.
+1. No app web do OpenTodo, adicione um lembrete à tarefa ou defina seus lembretes padrão. No Dayline, não é possível adicionar nem alterar manualmente lembretes definidos para um horário.
 2. No Dayline, abra **Ajustes** › **Notificações** e ative **Lembretes**.
 3. Permita as notificações quando o sistema perguntar.
+
+Depois que seus lembretes padrão são sincronizados, o Dayline adiciona o lembrete correspondente quando você cria uma tarefa com data ou define uma data para uma tarefa pela primeira vez. Há um padrão para datas com horário e outro para datas sem horário. Os lembretes que você já criou não mudam.
 
 O Dayline agenda os lembretes dos próximos sete dias toda vez que sincroniza. A partir de uma notificação, você pode concluir a tarefa ou ser lembrado de novo mais tarde.
 

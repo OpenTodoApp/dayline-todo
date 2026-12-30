@@ -13,7 +13,7 @@ Quando estiver pronto para as suas próprias tarefas, abra **Ajustes** e escolha
 ## Os seus primeiros cinco minutos
 
 1. Adicione uma tarefa. No iPhone, toque em **Adicionar Tarefa** na parte inferior. No Mac, pressione `⌘N`.
-2. Digite `Call the plumber tomorrow at 9` e pressione Return. O Dayline identifica a data e a hora. A Adição Rápida entende inglês e alemão, então escreva datas como `tomorrow at 9` em inglês.
+2. Digite `Ligar para o encanador amanhã às 9h` e pressione Return. O Dayline identifica a data e a hora.
 3. Abra **Próximas** para ver a tarefa no dia dela.
 4. Abra a tarefa e adicione uma nota ou uma subtarefa.
 5. Selecione o círculo ao lado da tarefa para concluí-la. **Desfazer** fica disponível por alguns segundos.

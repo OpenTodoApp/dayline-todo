@@ -2,7 +2,7 @@
 
 # Taken toevoegen met Snel toevoegen
 
-Typ een taak zoals je haar zou zeggen. Dayline vindt de datum, tijd, prioriteit, herhaling en het project en toont ze voordat je bewaart.
+Typ een taak zoals je haar zou zeggen. Dayline vindt de datum, tijd, deadline, prioriteit, herhaling en het project en toont ze voordat je bewaart.
 
 ## Begin een taak
 
@@ -18,14 +18,15 @@ Heb je meerdere servers toegevoegd en is je huidige account niet versleuteld, da
 
 | Wat je wilt | Wat je typt |
 | --- | --- |
-| Een dag | `tomorrow` |
-| Een dag en tijd | `friday at 3pm` |
+| Een dag | `morgen` |
+| Een dag en tijd | `vrijdag om 15 uur` |
+| Een deadline | `uiterlijk vrijdag` |
 | Een prioriteit van 1 tot 3 | `p1` |
 | Een project | `#Thuis` |
 | Een subproject | `#Thuis/Tuin` |
-| Een herhaling | `every monday` |
+| Een herhaling | `elke maandag` |
 
-Een volledig voorbeeld is `Planten water geven every monday p3 #Tuin`. Typ datums en herhalingen in het Engels; Duitse zinnen zoals `morgen um 9` werken ook, in welke taal de app ook staat.
+Een volledig voorbeeld is `Planten water geven every monday p3 #Tuin`. Engelse uitdrukkingen en Duitse zoals `morgen um 9` werken altijd, in welke taal de app ook staat. Op dit apparaat herkent Dayline ook veelgebruikte dagen, tijden en deadlines en eenvoudige herhalingen in de taal van de app. Typ complexere patronen in het Engels of Duits.
 
 Je kunt een dagdeel bij de tijd zetten als de twee bij elkaar passen. `tomorrow morning at 8` betekent morgen om 8:00 uur. Dayline herkent `tomorrow evening at 8` niet en laat de woorden in de titel staan, want `at 8` is 8 uur ’s ochtends. Typ in plaats daarvan `tomorrow evening at 8pm`. Dit werkt in het Engels en het Duits.
 
@@ -59,7 +60,7 @@ Elke taak in de lijst toont de woorden waar ze uit komt. Selecteer die om ze in 
 ## Wat Ramble niet kan
 
 - Apple Intelligence kan een taak missen of er twee samenvoegen. Vergelijk de lijst met de notitie voordat je de taken toevoegt.
-- Datums en tijden worden alleen in het Engels en Duits herkend. In andere talen stel je ze in de lijst in.
+- In andere talen dan Engels en Duits kan Ramble datums en tijden missen. Stel in de lijst in wat ontbreekt.
 - Labels, prioriteiten, deadlines, herhalingen en aanduidingen zoals `#Tuin` worden niet herkend. Ze blijven in de titel staan.
 - Een opname duurt maximaal 5 minuten. Een notitie mag maximaal 20.000 tekens hebben en de lijst toont maximaal 30 taken.
 - De notitie gaat verloren wanneer je Ramble sluit. Er wordt geen concept bewaard.

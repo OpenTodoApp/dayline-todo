@@ -298,8 +298,14 @@ struct RambleReading: Sendable {
 
     private func namesActionAndDay(_ words: Substring) -> Bool {
         let line = Self.trimmed(words)
-        guard let phrase = read(line), phrase.title != line else { return false }
-        return phrase.title.split(separator: " ").count >= 2
+        if let phrase = read(line), phrase.title != line {
+            return phrase.title.split(separator: " ").count >= 2
+        }
+        // A deadline also separates actions, but stays literal on this due-only surface.
+        let today = dayStart.day(of: now, in: calendar)
+        let phrases = LocalQuickAddGrammar(line: line, today: today, now: now, calendar: calendar).phrases()
+        guard let limit = phrases.deadline, !phrases.hasDueConflict, !phrases.hasRepeatWords else { return false }
+        return line.replacingCharacters(in: limit.range, with: " ").split(separator: " ").count >= 2
     }
 
     // MARK: Projects

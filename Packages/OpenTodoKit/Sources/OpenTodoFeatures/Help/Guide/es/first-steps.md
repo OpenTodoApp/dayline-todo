@@ -13,7 +13,7 @@ Cuando quieras usar tus propias tareas, abre **Ajustes** y elige **Conectar un s
 ## Tus primeros cinco minutos
 
 1. Añade una tarea. En el iPhone, toca **Añadir tarea** abajo. En el Mac, pulsa `⌘N`.
-2. Escribe `Call the plumber tomorrow at 9` y pulsa Retorno. Dayline reconoce la fecha y la hora. El Añadido rápido entiende expresiones en inglés y alemán, así que escribe fechas como `tomorrow at 9` en inglés.
+2. Escribe `Llamar al fontanero mañana a las 9` y pulsa Retorno. Dayline reconoce la fecha y la hora.
 3. Abre **Próximo** para ver la tarea en su día.
 4. Abre la tarea y añade una nota o una subtarea.
 5. Selecciona el círculo junto a la tarea para completarla. Durante unos segundos se ofrece **Deshacer**.

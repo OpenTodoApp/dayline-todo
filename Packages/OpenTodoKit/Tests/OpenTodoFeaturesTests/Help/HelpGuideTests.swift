@@ -132,11 +132,12 @@ struct HelpGuideTests {
             Project(id: "home", name: names[0]), Project(id: "garden", name: names[1], parentID: "home"),
             Project(id: "other", name: names[2]),
         ]
-        let parser = LocalQuickAddParser(projects: { projects })
+        let parser = LocalQuickAddParser(
+            language: Locale.Language(identifier: language.rawValue), projects: { projects })
         let article = try #require(try HelpLibrary.bundled(language).article("quick-add"))
         let table = try #require(
             article.blocks.lazy.compactMap { if case let .shortcuts(rows) = $0 { rows } else { nil } }.first)
-        let kinds = ["due", "time", "priority", "project", "project", "recurrence"]
+        let kinds = ["due", "time", "deadline", "priority", "project", "project", "recurrence"]
         #expect(table.count == kinds.count)
         for (row, kind) in zip(table, kinds) {
             let typed = row.keys.trimmingCharacters(in: ["`"])
@@ -177,8 +178,7 @@ struct HelpGuideTests {
 
     @Test("The other examples of phrases to type are recognised")
     func otherExamples() async throws {
-        let parser = LocalQuickAddParser()
-        // Quick Add reads English and German only, so the other languages show English phrases.
+        // Each help article mixes local examples with the English and German grammar.
         let examples: [(HelpLanguage, String, [String])] = [
             (HelpLanguage.english, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
             (.german, "repeating-tasks", ["jeden Werktag", "alle 2 Wochen am Montag"]),
@@ -187,50 +187,51 @@ struct HelpGuideTests {
             (.english, "quick-add", ["morgen um 9", "Water the plants every monday p3 #Garden"]),
             (.german, "quick-add", ["tomorrow at 9", "Blumen gießen jeden Montag p3 #Balkon"]),
             (.simplifiedChinese, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.simplifiedChinese, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.simplifiedChinese, "first-steps", ["明天上午9点给水管工打电话"]),
             (.simplifiedChinese, "quick-add", ["morgen um 9", "浇花 every monday p3 #花园"]),
             (.spanish, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.spanish, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.spanish, "first-steps", ["Llamar al fontanero mañana a las 9"]),
             (.spanish, "quick-add", ["morgen um 9", "Regar las plantas every monday p3 #Jardín"]),
             (.french, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.french, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.french, "first-steps", ["Appeler le plombier demain à 9h"]),
             (.french, "quick-add", ["morgen um 9", "Arroser les plantes every monday p3 #Jardin"]),
             (.italian, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.italian, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.italian, "first-steps", ["Chiamare l’idraulico domani alle 9"]),
             (.italian, "quick-add", ["morgen um 9", "Annaffiare le piante every monday p3 #Giardino"]),
             (.brazilianPortuguese, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.brazilianPortuguese, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.brazilianPortuguese, "first-steps", ["Ligar para o encanador amanhã às 9h"]),
             (.brazilianPortuguese, "quick-add", ["morgen um 9", "Regar as plantas every monday p3 #Jardim"]),
             (.japanese, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.japanese, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.japanese, "first-steps", ["明日9時に水道業者に電話"]),
             (.japanese, "quick-add", ["morgen um 9", "植物に水をやる every monday p3 #庭"]),
             (.korean, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.korean, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.korean, "first-steps", ["내일 오전 9시에 배관공에게 전화하기"]),
             (.korean, "quick-add", ["morgen um 9", "화분에 물 주기 every monday p3 #정원"]),
             (.traditionalChinese, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.traditionalChinese, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.traditionalChinese, "first-steps", ["明天上午9點打電話給水電師傅"]),
             (.traditionalChinese, "quick-add", ["morgen um 9", "澆花 every monday p3 #花園"]),
             (.arabic, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.arabic, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.arabic, "first-steps", ["الاتصال بالسباك غدًا الساعة 9 صباحًا"]),
             (.arabic, "quick-add", ["morgen um 9", "سقي النباتات every monday p3 #الحديقة"]),
             (.hindi, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.hindi, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.hindi, "first-steps", ["कल सुबह 9 बजे प्लंबर को फ़ोन करना"]),
             (.hindi, "quick-add", ["morgen um 9", "पौधों को पानी देना every monday p3 #बगीचा"]),
             (.russian, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.russian, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.russian, "first-steps", ["Позвонить сантехнику завтра в 9:00"]),
             (.russian, "quick-add", ["morgen um 9", "Полить цветы every monday p3 #Сад"]),
             (.turkish, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.turkish, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.turkish, "first-steps", ["Yarın saat 9:00 tesisatçıyı ara"]),
             (.turkish, "quick-add", ["morgen um 9", "Bitkileri sula every monday p3 #Bahçe"]),
             (.dutch, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.dutch, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.dutch, "first-steps", ["Morgen om 9 uur de loodgieter bellen"]),
             (.dutch, "quick-add", ["morgen um 9", "Planten water geven every monday p3 #Tuin"]),
             (.polish, "repeating-tasks", ["every weekday", "every 2 weeks on monday"]),
-            (.polish, "first-steps", ["Call the plumber tomorrow at 9", "tomorrow at 9"]),
+            (.polish, "first-steps", ["Zadzwonić do hydraulika jutro o 9:00"]),
             (.polish, "quick-add", ["morgen um 9", "Podlać kwiaty every monday p3 #Ogród"]),
         ]
         #expect(Set(examples.map(\.0)) == Set(HelpLanguage.allCases))
         for (language, id, examples) in examples {
+            let parser = LocalQuickAddParser(language: Locale.Language(identifier: language.rawValue))
             let article = try #require(try HelpLibrary.bundled(language).article(id))
             let texts = article.blocks.flatMap(\.texts).joined(separator: "\n")
             for example in examples {

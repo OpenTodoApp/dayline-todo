@@ -6,9 +6,11 @@ Dayline görevlerinizin hatırlatıcılarını bildirim olarak gösterir. iPhone
 
 ## Belirli bir saatte hatırlatıcılar
 
-1. Hatırlatıcıyı OpenTodo web uygulamasında oluşturun. Dayline bunu gösterir ama bir saate ayarlanmış hatırlatıcıları ekleyemez ya da değiştiremez.
+1. OpenTodo web uygulamasında göreve bir hatırlatıcı ekleyin ya da varsayılan hatırlatıcılarınızı ayarlayın. Dayline’da bir saate ayarlanmış hatırlatıcıları elle ekleyemez ya da değiştiremezsiniz.
 2. Dayline’da **Ayarlar** › **Bildirimler**’i açın ve **Hatırlatıcılar**’ı açın.
 3. Sistem sorduğunda bildirimlere izin verin.
+
+Varsayılan hatırlatıcılarınız eşzamanlandıktan sonra, tarihli bir görev oluşturduğunuzda ya da bir göreve ilk kez tarih verdiğinizde Dayline uygun olanı ekler. Saatli tarihler için bir, saatsiz tarihler için ayrı bir varsayılan vardır. Daha önce oluşturduğunuz hatırlatıcılar değişmez.
 
 Dayline her eşzamanlamada önümüzdeki yedi günün hatırlatıcılarını planlar. Bir bildirimden görevi tamamlayabilir ya da daha sonra yeniden hatırlatılmayı seçebilirsiniz.
 

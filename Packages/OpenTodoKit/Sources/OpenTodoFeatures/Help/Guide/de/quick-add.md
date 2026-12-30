@@ -2,7 +2,7 @@
 
 # Aufgaben mit der Schnelleingabe hinzufügen
 
-Schreibe eine Aufgabe so, wie du sie sagen würdest. Dayline erkennt Datum, Uhrzeit, Priorität, Wiederholung und Projekt und zeigt sie dir vor dem Sichern.
+Schreibe eine Aufgabe so, wie du sie sagen würdest. Dayline erkennt Datum, Uhrzeit, Deadline, Priorität, Wiederholung und Projekt und zeigt sie dir vor dem Sichern.
 
 ## Eine Aufgabe beginnen
 
@@ -20,12 +20,13 @@ Hast du mehrere Server hinzugefügt und ist dein aktuelles Konto nicht verschlü
 | --- | --- |
 | Einen Tag | `morgen` |
 | Tag und Uhrzeit | `freitag um 15 Uhr` |
+| Eine Deadline | `bis Freitag` |
 | Eine Priorität von 1 bis 3 | `p1` |
 | Ein Projekt | `#Zuhause` |
 | Ein Unterprojekt | `#Zuhause/Garten` |
 | Eine Wiederholung | `jeden Montag` |
 
-Ein vollständiges Beispiel ist `Blumen gießen jeden Montag p3 #Balkon`. Englische Ausdrücke wie `tomorrow at 9` funktionieren auch, egal in welcher Sprache die App läuft.
+Ein vollständiges Beispiel ist `Blumen gießen jeden Montag p3 #Balkon`. Deutsche Ausdrücke und englische wie `tomorrow at 9` funktionieren immer, egal in welcher Sprache die App läuft. Läuft sie in einer anderen Sprache, erkennt Dayline auf diesem Gerät auch häufige Tagesangaben, Uhrzeiten, Deadlines und einfache Wiederholungen in dieser Sprache. Komplexere Muster schreibst du weiterhin auf Deutsch oder Englisch.
 
 Du kannst eine Tageszeit neben die Uhrzeit schreiben, wenn beide zusammenpassen. `morgen früh um 8` bedeutet morgen um 8:00 Uhr. `heute Abend um 8` erkennt Dayline nicht und lässt die Wörter im Titel, denn `um 8` ist 8 Uhr morgens. Schreibe stattdessen `heute Abend um 20 Uhr`. Das funktioniert auf Deutsch und Englisch.
 
@@ -59,7 +60,7 @@ Jede Aufgabe in der Liste zeigt die Wörter, aus denen sie stammt. Wähle sie au
 ## Was Ramble nicht kann
 
 - Apple Intelligence kann eine Aufgabe übersehen oder zwei zusammenfassen. Vergleiche die Liste mit der Notiz, bevor du die Aufgaben hinzufügst.
-- Datum und Uhrzeit werden nur auf Deutsch und Englisch erkannt. In anderen Sprachen legst du sie in der Liste fest.
+- In anderen Sprachen als Deutsch und Englisch kann Ramble Datum und Uhrzeit übersehen. Lege Fehlendes in der Liste fest.
 - Labels, Prioritäten, Deadlines, Wiederholungen und Angaben wie `#Balkon` werden nicht erkannt. Sie bleiben im Titel.
 - Eine Aufnahme dauert höchstens 5 Minuten. Eine Notiz hat höchstens 20.000 Zeichen, und die Liste zeigt bis zu 30 Aufgaben.
 - Die Notiz geht verloren, wenn du Ramble schließt. Es gibt keinen Entwurf.

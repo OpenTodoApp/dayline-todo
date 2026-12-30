@@ -6,9 +6,11 @@ Dayline zeigt die Erinnerungen deiner Aufgaben als Mitteilungen. Auf dem iPhone 
 
 ## Zu einer Uhrzeit
 
-1. Lege die Erinnerung in der OpenTodo-Web-App an. Dayline zeigt sie, kann Erinnerungen mit Uhrzeit aber nicht anlegen oder ändern.
+1. Füge der Aufgabe in der OpenTodo-Web-App eine Erinnerung hinzu oder lege dort deine Standarderinnerungen fest. In Dayline kannst du Erinnerungen mit Uhrzeit nicht von Hand anlegen oder ändern.
 2. Öffne in Dayline **Einstellungen** › **Mitteilungen** und schalte **Erinnerungen** ein.
 3. Erlaube Mitteilungen, wenn das System danach fragt.
+
+Sind deine Standarderinnerungen synchronisiert, fügt Dayline die passende hinzu, wenn du eine Aufgabe mit Datum anlegst oder einer Aufgabe zum ersten Mal ein Datum gibst. Es gibt je einen Standard für Daten mit und ohne Uhrzeit. Erinnerungen, die du schon eingerichtet hast, bleiben unverändert.
 
 Dayline plant bei jeder Synchronisierung die Erinnerungen der nächsten sieben Tage. In einer Mitteilung kannst du die Aufgabe erledigen oder dich später noch einmal erinnern lassen.
 

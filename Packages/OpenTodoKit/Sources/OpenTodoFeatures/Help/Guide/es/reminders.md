@@ -6,9 +6,11 @@ Dayline muestra los recordatorios de tus tareas como notificaciones. En el iPhon
 
 ## Recordatorios a una hora
 
-1. Crea el recordatorio en la app web de OpenTodo. Dayline lo muestra, pero no puede añadir ni cambiar recordatorios con hora.
+1. En la app web de OpenTodo, añade un recordatorio a la tarea o define tus recordatorios predeterminados. En Dayline no puedes añadir ni cambiar a mano los recordatorios con hora.
 2. En Dayline, abre **Ajustes** › **Notificaciones** y activa **Recordatorios**.
 3. Permite las notificaciones cuando el sistema lo pida.
+
+Cuando tus recordatorios predeterminados se han sincronizado, Dayline añade el que corresponde al crear una tarea con fecha o al poner por primera vez una fecha a una tarea. Hay uno para las fechas con hora y otro para las fechas sin hora. Los recordatorios que ya has creado no cambian.
 
 Dayline programa los recordatorios de los siete días siguientes cada vez que sincroniza. Desde una notificación puedes completar la tarea o pedir que te lo recuerde más tarde.
 

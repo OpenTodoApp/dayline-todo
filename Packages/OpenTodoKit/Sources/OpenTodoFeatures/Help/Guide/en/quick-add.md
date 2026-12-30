@@ -2,7 +2,7 @@
 
 # Add tasks with Quick Add
 
-Type a task the way you'd say it. Dayline finds the date, time, priority, repetition and project and shows them before you save.
+Type a task the way you'd say it. Dayline finds the date, time, deadline, priority, repetition and project and shows them before you save.
 
 ## Start a task
 
@@ -20,12 +20,13 @@ If you've added several servers and your current account isn't encrypted, a menu
 | --- | --- |
 | A day | `tomorrow` |
 | A day and time | `friday at 3pm` |
+| A deadline | `by Friday` |
 | A priority from 1 to 3 | `p1` |
 | A project | `#Home` |
 | A sub-project | `#Home/Garden` |
 | A repetition | `every monday` |
 
-A full example is `Water the plants every monday p3 #Garden`. German phrases such as `morgen um 9` work too, whatever language the app is in.
+A full example is `Water the plants every monday p3 #Garden`. English phrases and German ones such as `morgen um 9` always work, whatever language the app is in. If the app is in another language, Dayline on this device also recognises common days, times, deadlines and simple repetitions in that language. More complex patterns still need English or German.
 
 You can put a part of the day beside a time if the two agree. `tomorrow morning at 8` means 8:00 tomorrow. Dayline doesn't read `tomorrow evening at 8` and leaves the words in the title, because `at 8` is 8 in the morning. Type `tomorrow evening at 8pm` instead. This works in English and German.
 
@@ -59,7 +60,7 @@ Each task in the list shows the words it comes from. Select them to mark them in
 ## What Ramble can't do
 
 - Apple Intelligence can miss a task or join two. Compare the list with the note before you add the tasks.
-- Dates and times are read in English and German only. In other languages, set them in the list.
+- In languages other than English and German, Ramble can miss dates and times. Set any missing ones in the list.
 - Labels, priorities, deadlines, repetitions and entries such as `#Garden` aren't read. They stay in the title.
 - A recording can last up to 5 minutes. A note can have up to 20,000 characters, and the list shows up to 30 tasks.
 - The note is lost when you close Ramble. No draft is kept.

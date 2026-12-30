@@ -13,7 +13,7 @@ Kendi görevlerinize hazır olduğunuzda **Ayarlar**’ı açın ve **Sunucu Ba�
 ## İlk beş dakikanız
 
 1. Bir görev ekleyin. iPhone’da alttaki **Görev Ekle**’ye dokunun. Mac’te `⌘N` tuşlarına basın.
-2. `Call the plumber tomorrow at 9` yazın ve Return’e basın. Dayline tarihi ve saati algılar. Hızlı Ekle İngilizce ve Almanca anlar; bu yüzden `tomorrow at 9` gibi tarihleri İngilizce yazın.
+2. `Yarın saat 9:00 tesisatçıyı ara` yazın ve Return’e basın. Dayline tarihi ve saati algılar.
 3. Görevi kendi gününde görmek için **Yaklaşan**’ı açın.
 4. Görevi açın ve bir not ya da alt görev ekleyin.
 5. Görevi tamamlamak için yanındaki daireyi seçin. Birkaç saniye boyunca **Geri Al** sunulur.

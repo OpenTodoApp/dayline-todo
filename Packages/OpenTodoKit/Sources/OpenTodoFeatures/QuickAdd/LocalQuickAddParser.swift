@@ -2,9 +2,10 @@ import Foundation
 import OpenTodoModel
 import OpenTodoRepository
 
-/// Reads English and German Quick Add phrases using the device's clock and local projects.
+/// Reads Quick Add phrases using the device's clock and local projects.
 public struct LocalQuickAddParser: QuickAddDeviceReading {
-    /// The account's day (``DayContext``): the same source as the server's parser.
+    private let language: Locale.Language
+    /// The account day used for both the local preview and the server request.
     private let dayContexts: DayContextSource
     private let projects: @Sendable () async -> [Project]
     private let labels: @Sendable () async -> [TaskLabel]
@@ -26,20 +27,23 @@ public struct LocalQuickAddParser: QuickAddDeviceReading {
         calendar: Calendar = .autoupdatingCurrent,
         now: @escaping @Sendable () -> Date = { Date() },
         dayStartMinutes: @escaping @Sendable () -> Int = { 0 },
+        language: Locale.Language = Locale.current.language,
         projects: @escaping @Sendable () async -> [Project] = { [] },
         labels: @escaping @Sendable () async -> [TaskLabel] = { [] }
     ) {
         self.init(
             dayContexts: DayContextSource(calendars: .fixed(calendar), now: now, dayStartMinutes: dayStartMinutes),
-            projects: projects, labels: labels)
+            language: language, projects: projects, labels: labels)
     }
 
     /// Reads the account's day from `dayContexts`, the projects from `projects` and the
     /// labels from `labels`.
     public init(
-        dayContexts: DayContextSource, projects: @escaping @Sendable () async -> [Project] = { [] },
+        dayContexts: DayContextSource, language: Locale.Language = Locale.current.language,
+        projects: @escaping @Sendable () async -> [Project] = { [] },
         labels: @escaping @Sendable () async -> [TaskLabel] = { [] }
     ) {
+        self.language = language
         self.dayContexts = dayContexts
         self.projects = projects
         self.labels = labels
@@ -55,7 +59,7 @@ public struct LocalQuickAddParser: QuickAddDeviceReading {
         // dates use Gregorian components in the device's zone, whatever calendar it displays.
         let moment = dayContexts.quickAddMoment()
         let (calendar, now, dayStart, today) = (moment.calendar, moment.now, moment.dayStart, moment.today)
-        let grammar = LocalQuickAddGrammar(line: line, today: today, now: now, calendar: calendar)
+        let grammar = LocalQuickAddGrammar(line: line, today: today, now: now, calendar: calendar, language: language)
         var phrases = grammar.phrases()
 
         var tokens: [QuickAddToken] = []

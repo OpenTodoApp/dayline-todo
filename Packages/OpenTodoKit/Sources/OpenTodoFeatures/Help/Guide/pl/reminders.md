@@ -6,9 +6,11 @@ Dayline pokazuje przypomnienia Twoich zadań jako powiadomienia. Na iPhonie moż
 
 ## Przypomnienia o określonej godzinie
 
-1. Utwórz przypomnienie w aplikacji internetowej OpenTodo. Dayline je pokazuje, ale nie może dodawać ani zmieniać przypomnień ustawionych na godzinę.
+1. W aplikacji internetowej OpenTodo dodaj przypomnienie do zadania lub ustaw przypomnienia domyślne. W Dayline nie można ręcznie dodawać ani zmieniać przypomnień ustawionych na godzinę.
 2. W Dayline otwórz **Ustawienia** › **Powiadomienia** i włącz **Przypomnienia**.
 3. Zezwól na powiadomienia, gdy system o to zapyta.
+
+Po zsynchronizowaniu przypomnień domyślnych Dayline dodaje odpowiednie z nich, gdy tworzysz zadanie z datą lub po raz pierwszy nadajesz zadaniu datę. Jedno dotyczy dat z godziną, a drugie dat bez godziny. Przypomnienia, które już masz, pozostają bez zmian.
 
 Przy każdej synchronizacji Dayline planuje przypomnienia na najbliższe siedem dni. Z poziomu powiadomienia możesz ukończyć zadanie lub poprosić o ponowne przypomnienie później.
 

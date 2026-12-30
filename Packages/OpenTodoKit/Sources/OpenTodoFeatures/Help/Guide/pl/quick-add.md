@@ -2,7 +2,7 @@
 
 # Dodawaj zadania za pomocą szybkiego dodawania
 
-Wpisz zadanie tak, jak mówisz o nim na głos. Dayline znajduje datę, godzinę, priorytet, powtarzanie i projekt i pokazuje je przed zachowaniem.
+Wpisz zadanie tak, jak mówisz o nim na głos. Dayline znajduje datę, godzinę, ostateczny termin, priorytet, powtarzanie i projekt i pokazuje je przed zachowaniem.
 
 ## Zacznij zadanie
 
@@ -18,14 +18,15 @@ Jeśli masz kilka serwerów, a Twoje bieżące konto nie jest zaszyfrowane, menu
 
 | Czego chcesz | Co wpisać |
 | --- | --- |
-| Dzień | `tomorrow` |
-| Dzień i godzina | `friday at 3pm` |
+| Dzień | `jutro` |
+| Dzień i godzina | `piątek o 15:00` |
+| Ostateczny termin | `do piątku` |
 | Priorytet od 1 do 3 | `p1` |
 | Projekt | `#Dom` |
 | Podprojekt | `#Dom/Ogród` |
-| Powtarzanie | `every monday` |
+| Powtarzanie | `co poniedziałek` |
 
-Pełny przykład to `Podlać kwiaty every monday p3 #Ogród`. Daty i powtórzenia wpisuj po angielsku; niemieckie wyrażenia, takie jak `morgen um 9`, też działają, niezależnie od języka aplikacji.
+Pełny przykład to `Podlać kwiaty every monday p3 #Ogród`. Wyrażenia angielskie oraz niemieckie, takie jak `morgen um 9`, działają zawsze, niezależnie od języka aplikacji. Na tym urządzeniu Dayline rozpoznaje też w języku aplikacji typowe dni, godziny i ostateczne terminy oraz proste powtórzenia. Bardziej złożone wzorce wpisuj po angielsku lub niemiecku.
 
 Obok godziny możesz podać porę dnia, jeśli obie do siebie pasują. `tomorrow morning at 8` oznacza jutro o 8:00. Dayline nie rozpoznaje `tomorrow evening at 8` i zostawia te słowa w tytule, bo `at 8` to ósma rano. Wpisz zamiast tego `tomorrow evening at 8pm`. Działa to po angielsku i po niemiecku.
 
@@ -59,7 +60,7 @@ Każde zadanie na liście pokazuje słowa, z których pochodzi. Wybierz je, aby 
 ## Czego Ramble nie potrafi
 
 - Apple Intelligence może pominąć zadanie albo połączyć dwa. Porównaj listę z notatką, zanim dodasz zadania.
-- Daty i godziny są rozpoznawane tylko po angielsku i niemiecku. W innych językach ustaw je na liście.
+- W językach innych niż angielski i niemiecki Ramble może pominąć daty i godziny. Brakujące ustaw na liście.
 - Etykiety, priorytety, ostateczne terminy, powtórzenia i wpisy takie jak `#Ogród` nie są rozpoznawane. Zostają w tytule.
 - Nagranie może trwać do 5 minut. Notatka może mieć do 20 000 znaków, a lista pokazuje do 30 zadań.
 - Po zamknięciu Ramble notatka przepada. Szkic nie jest przechowywany.

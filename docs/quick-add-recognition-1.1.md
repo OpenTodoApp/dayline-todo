@@ -1,6 +1,6 @@
 # Quick Add recognition in 1.1
 
-Refs [#42](https://github.com/OpenTodoApp/dayline-todo/issues/42). This covers what the device reads in Quick Add's line, in English and German, and the parts of keyboard use that package tests can check. How the parsers work together is in [architecture.md](architecture.md#quick-add-recognition-and-settings).
+Refs [#42](https://github.com/OpenTodoApp/dayline-todo/issues/42). This covers what the device reads in Quick Add's line, in the app's 16 languages, and the parts of keyboard use that package tests can check. How the parsers work together is in [architecture.md](architecture.md#quick-add-recognition-and-settings).
 
 Server recognition and Siri are not part of this pass. The Mac's Quick Entry panel uses the same model, so it reads lines the same way; its window was not tested. Task detail's date suggestion and the Watch's dictation share the rules for dates and times, so those changes reach them too.
 
@@ -19,6 +19,12 @@ Server recognition and Siri are not part of this pass. The Mac's Quick Entry pan
 Quick Add reads a deadline separately from the scheduled date. In `Send report tomorrow by Friday`, tomorrow schedules the task and Friday is its deadline. Removing the deadline chip keeps `by Friday` in the title. The server can confirm or supply the deadline when server recognition is on.
 
 Deadlines have no time field. The device keeps the time immediately after a deadline as title text, including a part of the day such as `morning at 9` or `früh um 9`. In `Report tomorrow at 9 by Friday at 5pm`, the schedule stays at 09:00 tomorrow and `at 5pm` stays in the title. An explicit schedule from the server still takes precedence. A repeat rule still takes its own end date.
+
+## Other app languages
+
+The device also reads common expressions in the selected app language. This includes Arabic, French, Hindi, Italian, Japanese, Korean, Dutch, Polish, Brazilian Portuguese, Russian, Spanish, Turkish, Simplified Chinese and Traditional Chinese. Each Quick Add help table shows examples in that language. English and German remain available for more complex rules. The vocabulary covers today, tomorrow, the day after tomorrow, named weekdays, dates with month names, offsets in days, clock times, date-only deadlines and simple daily, weekly, monthly or weekday rules. It does not try to translate arbitrary text or detect the language of each line.
+
+Quoted words, web addresses, projects and labels keep their original spelling. The tests check the title left after removing the recognised words, including Japanese and Chinese lines without spaces. A deadline alone stays in the text on surfaces that suggest only a scheduled date, including Watch dictation, task details and Ramble. Ramble can still use the deadline to distinguish two actions. An explicit server interpretation of the same words takes precedence when server recognition is enabled.
 
 ## Fixed in this pass
 

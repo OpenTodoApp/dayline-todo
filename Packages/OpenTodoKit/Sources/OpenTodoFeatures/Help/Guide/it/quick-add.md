@@ -2,7 +2,7 @@
 
 # Aggiungi attività con l’aggiunta rapida
 
-Scrivi un’attività come la diresti. Dayline trova data, ora, priorità, ripetizione e progetto e te li mostra prima di salvare.
+Scrivi un’attività come la diresti. Dayline trova data, ora, scadenza, priorità, ripetizione e progetto e te li mostra prima di salvare.
 
 ## Inizia un’attività
 
@@ -18,14 +18,15 @@ Se hai aggiunto più server e il tuo account attuale non è crittografato, un me
 
 | Cosa vuoi | Cosa scrivi |
 | --- | --- |
-| Un giorno | `tomorrow` |
-| Un giorno e un’ora | `friday at 3pm` |
+| Un giorno | `domani` |
+| Un giorno e un’ora | `venerdì alle 15` |
+| Una scadenza | `entro venerdì` |
 | Una priorità da 1 a 3 | `p1` |
 | Un progetto | `#Casa` |
 | Un sottoprogetto | `#Casa/Giardino` |
-| Una ripetizione | `every monday` |
+| Una ripetizione | `ogni lunedì` |
 
-Un esempio completo è `Annaffiare le piante every monday p3 #Giardino`. Scrivi date e ripetizioni in inglese; funzionano anche espressioni tedesche come `morgen um 9`, qualunque sia la lingua dell’app.
+Un esempio completo è `Annaffiare le piante every monday p3 #Giardino`. Le espressioni inglesi e quelle tedesche come `morgen um 9` funzionano sempre, qualunque sia la lingua dell’app. Su questo dispositivo Dayline riconosce anche, nella lingua dell’app, giorni, orari e scadenze comuni e ripetizioni semplici. Scrivi le formule più complesse in inglese o in tedesco.
 
 Puoi aggiungere una parte del giorno all’ora, se le due concordano. `tomorrow morning at 8` significa domani alle 8:00. Dayline non riconosce `tomorrow evening at 8` e lascia le parole nel titolo, perché `at 8` sono le 8 di mattina. Scrivi invece `tomorrow evening at 8pm`. Funziona in inglese e in tedesco.
 
@@ -59,7 +60,7 @@ Ogni attività dell’elenco mostra le parole da cui proviene. Selezionale per e
 ## Cosa non può fare Ramble
 
 - Apple Intelligence può tralasciare un’attività o unirne due. Confronta l’elenco con la nota prima di aggiungere le attività.
-- Date e ore vengono riconosciute solo in inglese e in tedesco. Nelle altre lingue impostale nell’elenco.
+- Nelle lingue diverse dall’inglese e dal tedesco, Ramble può tralasciare date e ore. Imposta nell’elenco quelle mancanti.
 - Etichette, priorità, scadenze, ripetizioni e indicazioni come `#Giardino` non vengono riconosciute. Restano nel titolo.
 - Una registrazione dura al massimo 5 minuti. Una nota può avere fino a 20.000 caratteri e l’elenco mostra fino a 30 attività.
 - La nota va persa quando chiudi Ramble. Non viene conservata alcuna bozza.

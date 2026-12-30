@@ -6,9 +6,11 @@ Dayline shows the reminders of your tasks as notifications. On iPhone it can als
 
 ## Reminders at a time
 
-1. Create the reminder in the OpenTodo web app. Dayline shows it, but can't add or change reminders that are set to a time.
+1. In the OpenTodo web app, add a reminder to the task or set your default reminders. In Dayline you can't add or change timed reminders by hand.
 2. In Dayline, open **Settings** › **Notifications** and turn on **Reminders**.
 3. Allow notifications when the system asks.
+
+Once your default reminders have synced, Dayline adds the matching one when you create a task with a date or give a task its first date. There is one default for dates with a time and one for dates without. Reminders you've already set stay as they are.
 
 Dayline schedules the reminders of the next seven days each time it syncs. From a notification you can complete the task or be reminded again later.
 

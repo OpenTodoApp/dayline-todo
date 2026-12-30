@@ -13,7 +13,7 @@ Quando vuoi usare le tue attività, apri **Impostazioni** e scegli **Connetti un
 ## I tuoi primi cinque minuti
 
 1. Aggiungi un’attività. Su iPhone, tocca **Aggiungi attività** in basso. Su Mac, premi `⌘N`.
-2. Digita `Call the plumber tomorrow at 9` e premi A capo. Dayline riconosce la data e l’ora. L’aggiunta rapida capisce l’inglese e il tedesco, quindi scrivi le date come `tomorrow at 9` in inglese.
+2. Digita `Chiamare l’idraulico domani alle 9` e premi A capo. Dayline riconosce la data e l’ora.
 3. Apri **In programma** per vedere l’attività nel suo giorno.
 4. Apri l’attività e aggiungi una nota o una sottoattività.
 5. Seleziona il cerchio accanto all’attività per completarla. Per alcuni secondi viene proposto **Annulla**.

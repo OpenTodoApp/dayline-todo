@@ -71,12 +71,17 @@ package struct LocalQuickAddGrammar {
     package let today: CalendarDay
     private let now: Date?
     private let calendar: Calendar?
+    private let language: Locale.Language
 
     /// - Parameters:
     ///   - now: The current time, for offsets in hours and minutes ("in 2 hours"). Without
     ///     it (or `calendar`) those are not read.
     ///   - calendar: A Gregorian calendar in the device's time zone.
-    package init(line: String, today: CalendarDay, now: Date? = nil, calendar: Calendar? = nil) {
+    package init(
+        line: String, today: CalendarDay, now: Date? = nil, calendar: Calendar? = nil,
+        language: Locale.Language = Locale.current.language
+    ) {
+        self.language = language
         self.line = line
         self.today = today
         self.now = now
@@ -116,40 +121,50 @@ package struct LocalQuickAddGrammar {
         }
         let literal = protected + references.map(\.range)
         let repeats = repeatPhrases(excluding: literal)
-        let repetition = repeats.blocked.isEmpty && repeats.found.count == 1 ? repeats.found.first : nil
+        let repeatRanges = literal + repeats.blocked + repeats.found.map(\.range)
+        let local = QuickAddVocabulary.read(self, language: language, excluding: repeatRanges)
+        let rules = repeats.found + local.rules
+        var repetition = repeats.blocked.isEmpty && rules.count == 1 ? rules.first : nil
         // Repeat words that make no single rule are not read as anything else either.
-        let reserved = literal + repeats.blocked + repeats.found.map(\.range)
+        let reserved = repeatRanges + local.ranges
 
         var dates: [(day: CalendarDay, time: WallTime?, range: Range<String.Index>)] = []
-        var deadlines: [Phrase<CalendarDay>] = []
-        var taken = reserved
-        for match in matches(Self.dates, excluding: reserved) {
-            if let word = precedingWord(at: match.range.lowerBound),
-                ["by", "deadline", "bis", "frist"].contains(word.lowercased()),
-                !reserved.contains(where: { $0.overlaps(word.startIndex..<match.range.lowerBound) })
+        let prefixes = matches(Self.deadlinePrefix, excluding: repeatRanges)
+        var deadlines = local.deadlines
+        func readDate(_ day: CalendarDay, time: WallTime?, range: Range<String.Index>) {
+            guard time == nil, let lead = prefixes.first(where: { $0.range.upperBound == range.lowerBound }) else {
+                dates.append((day, time, range))
+                return
+            }
+            var words = lead.range.lowerBound..<range.upperBound
+            if words.lowerBound > line.startIndex, line[line.index(before: words.lowerBound)] == "(",
+                words.upperBound < line.endIndex, line[words.upperBound] == ")"
             {
-                let range = word.startIndex..<match.range.upperBound
-                taken.append(range)
-                if let value = date(match), value.time == nil {
-                    deadlines.append(Phrase(value: value.day, range: range))
-                }
-            } else if let value = date(match) {
-                dates.append((value.day, value.time, match.range))
+                words = line.index(before: words.lowerBound)..<line.index(after: words.upperBound)
             }
+            deadlines.append(Phrase(value: day, range: words))
         }
-        // A deadline is date-only. Keep "morning at 9" after "by Friday" in the
-        // title so the clock cannot schedule a reminder on an unrelated day.
-        let parts = dates.count == 1 || !deadlines.isEmpty ? matches(Self.partAfterDate, excluding: taken) : []
-        var deadlineEnds = Set(deadlines.map { $0.range.upperBound })
-        for part in parts where deadlineEnds.contains(part.range.lowerBound) {
-            deadlineEnds.insert(part.range.upperBound)
+        for day in local.days { readDate(day.value, time: nil, range: day.range) }
+        for match in matches(Self.dates, excluding: reserved) {
+            if let value = date(match) { readDate(value.day, time: value.time, range: match.range) }
         }
+        let taken = reserved + deadlines.map(\.range)
+        let parts = dates.count == 1 ? matches(Self.partAfterDate, excluding: taken) : []
         var times = matches(Self.times, excluding: taken).compactMap { match -> TimeWords? in
-            if !deadlineEnds.isEmpty, deadlineEnds.contains(beforeSpaces(at: match.range.lowerBound)) {
-                deadlineEnds.insert(match.range.upperBound)
-                return nil
+            Self.time(match).map { TimeWords(value: $0.value, part: $0.part, range: match.range) }
+        }
+        times += local.times.map { TimeWords(value: $0.value, part: nil, range: $0.range) }
+        // A trailing clock belongs to the date-only deadline unless a different
+        // date intervenes. Never turn "by Friday, 5pm" into a reminder for today.
+        if !deadlines.isEmpty {
+            times.removeAll { time in
+                deadlines.contains { limit in
+                    guard limit.range.upperBound <= time.range.lowerBound else { return false }
+                    return !dates.contains {
+                        $0.range.lowerBound >= limit.range.upperBound && $0.range.upperBound <= time.range.lowerBound
+                    }
+                }
             }
-            return Self.time(match).map { TimeWords(value: $0.value, part: $0.part, range: match.range) }
         }
         // "tom night", "morgen früh", "Freitag Abend": a part of the day right after a day.
         if dates.count == 1, dates[0].time == nil,
@@ -163,11 +178,25 @@ package struct LocalQuickAddGrammar {
             Int(match[1]).map { Phrase(value: $0, range: match.range) }
         }
 
-        let named = oneTime(of: times, day: dates.first?.range, onNamedDay: !dates.isEmpty || !repeats.found.isEmpty)
+        let named = oneTime(of: times, day: dates.first?.range, onNamedDay: !dates.isEmpty || !rules.isEmpty)
 
         var date = dates.first.map { Phrase(value: $0.day, range: $0.range) }
         var time = named?.time
-        var conflict = dates.count > 1 || (named == nil && !times.isEmpty)
+        // An intervening clock can separate "jeden Montag" from "bis …".
+        // Never start an unbounded series when its end wasn't understood.
+        let unclearEnd =
+            repetition.map { rule in
+                deadlines.contains {
+                    $0.range.lowerBound > rule.range.upperBound && line[$0.range].lowercased().hasPrefix("bis ")
+                }
+            } ?? false
+        let ambiguous =
+            unclearEnd
+            || (deadlines.first.map { limit in
+                dates.contains { isRangeOrAlternative($0.range, limit.range) }
+            } ?? false)
+        if unclearEnd { repetition = nil }
+        var conflict = ambiguous || dates.count > 1 || (named == nil && !times.isEmpty)
         if let found = dates.first, let moment = found.time {
             // "in 2 hours" names the time itself; another time contradicts it.
             if times.isEmpty { time = Phrase(value: moment, range: found.range) } else { conflict = true }
@@ -179,10 +208,21 @@ package struct LocalQuickAddGrammar {
             time = nil
         }
         return Phrases(
-            date: date, deadline: deadlines.count == 1 ? deadlines.first : nil,
+            date: date, deadline: !ambiguous && deadlines.count == 1 ? deadlines.first : nil,
             time: time, partsBesideTime: conflict ? [] : named?.parts ?? [], repetition: repetition,
             priority: priorities.count == 1 ? priorities.first : nil, projects: projects, labels: labels,
-            hasDueConflict: conflict, hasRepeatWords: !repeats.found.isEmpty || !repeats.blocked.isEmpty)
+            hasDueConflict: conflict, hasRepeatWords: !rules.isEmpty || !repeats.blocked.isEmpty)
+    }
+
+    private static let deadlinePrefix = pattern(
+        #"\#(wordStart)(?:(?<!\bstop\h)by(?:\h+the)?\h+|bis(?:\h+(?:zum|spätestens))?\h+|(?:deadline|frist)(?:\h*:\h*|\h+))"#)
+
+    private func isRangeOrAlternative(_ date: Range<String.Index>, _ deadline: Range<String.Index>) -> Bool {
+        let (first, last) = date.lowerBound < deadline.lowerBound ? (date, deadline) : (deadline, date)
+        let between = line[first.upperBound..<last.lowerBound].trimmingCharacters(in: .whitespaces).lowercased()
+        if ["or", "oder", "and", "und"].contains(between) { return true }
+        guard first == date, let lead = precedingWord(at: first.lowerBound) else { return false }
+        return ["von", "vom", "from"].contains(lead.lowercased())
     }
 
     // MARK: - Dates
@@ -284,7 +324,7 @@ package struct LocalQuickAddGrammar {
         }
     }
 
-    private func explicitDate(month: Int, day: Int, year: Int?) -> CalendarDay? {
+    func explicitDate(month: Int, day: Int, year: Int?) -> CalendarDay? {
         if let year {
             let date = CalendarDay(year: year, month: month, day: day)
             return year > 0 && date.isValid ? date : nil
@@ -447,7 +487,11 @@ package struct LocalQuickAddGrammar {
             let boundary = reserved.lazy.map(\.lowerBound).filter { $0 > lower }.min() ?? line.endIndex
             switch repeatPhrase(from: start, upTo: boundary) {
             case let .rule(phrase): found.append(phrase)
-            case .unfinished: blocked.append(lower..<boundary)
+            case .unfinished:
+                // In Italian "alle 15" is a complete time. A complete German
+                // rule such as "alle 2 Wochen" already won in the branch above.
+                if language.languageCode?.identifier == "it", start[0].lowercased() == "alle" { continue }
+                blocked.append(lower..<boundary)
             case .none: break
             }
         }
@@ -707,7 +751,7 @@ package struct LocalQuickAddGrammar {
                 // One that is still open covers the rest of the line.
                 #""[^"]*(?:"|$)"#, #"[“„][^“”„"]*(?:[“”"]|$)"#,
                 // «…», »…« and single quotes only as a pair: » is an arrow, too, and ' an apostrophe.
-                #"«[^«»]*»|»[^«»]*«"#,
+                #"«[^«»]*»|»[^«»]*«|「[^」]*(?:」|$)|『[^』]*(?:』|$)"#,
                 #"\#(wordStart)['‘‚](?:[^'‘’‚]|['’](?=\#(word)))+['‘’](?!\#(word))"#,
                 // Links, also without their scheme when a path follows.
                 #"[a-z][a-z0-9+.-]*://\S+|\#(wordStart)www\.\S+"#,
@@ -806,7 +850,7 @@ package struct LocalQuickAddGrammar {
         pattern("\(wordStart)(?:\(source))(?!\(word))")
     }
 
-    private static func pattern(_ source: String) -> NSRegularExpression {
+    static func pattern(_ source: String) -> NSRegularExpression {
         do {
             return try NSRegularExpression(pattern: source, options: .caseInsensitive)
         } catch {

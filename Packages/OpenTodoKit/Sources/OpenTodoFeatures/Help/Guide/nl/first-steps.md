@@ -13,7 +13,7 @@ Ben je klaar voor je eigen taken, open dan **Instellingen** en kies **Maak verbi
 ## Je eerste vijf minuten
 
 1. Voeg een taak toe. Tik op de iPhone onderaan op **Voeg taak toe**. Druk op de Mac op `⌘N`.
-2. Typ `Call the plumber tomorrow at 9` en druk op Return. Dayline herkent de datum en tijd. Snel toevoegen begrijpt Engels en Duits, dus typ datums zoals `tomorrow at 9` in het Engels.
+2. Typ `Morgen om 9 uur de loodgieter bellen` en druk op Return. Dayline herkent de datum en tijd.
 3. Open **Binnenkort** om de taak op haar dag te zien.
 4. Open de taak en voeg een notitie of een subtaak toe.
 5. Selecteer het rondje naast de taak om haar te voltooien. Een paar seconden lang wordt **Herstel** aangeboden.

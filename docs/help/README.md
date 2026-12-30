@@ -68,7 +68,7 @@ The Markdown files in [`Help/Guide`](../../Packages/OpenTodoKit/Sources/OpenTodo
 
 - Change the file in every language together. Each needs the headings, lists, tables, links and key combinations of the English one, in the same order.
 - To add or move an article, edit `contents.json` and the table above.
-- To add a language, translate every article into a folder named like its identifier (`zh-Hans`), add its section titles to `contents.json`, add it to `HelpLanguage` and the names of the keys to `HelpKeys`, and name the projects of its Quick Add examples in `HelpGuideTests`. Quick Add reads English and German only, so examples to type stay in one of them. Bold labels use the language's String Catalog texts.
+- To add a language, translate every article into a folder named like its identifier (`zh-Hans`), add its section titles to `contents.json`, add it to `HelpLanguage` and the names of the keys to `HelpKeys`, and name the projects of its Quick Add examples in `HelpGuideTests`. Check examples with the parser set to the article language. English and German examples also work across languages. Bold labels use the language's String Catalog texts.
 - Start with a title and one paragraph that says what the article is for. An optional `<!-- keywords: … -->` line adds search words.
 - Use `##` headings, paragraphs, flat lists, two-column tables and `> [!TIP]`, `> [!NOTE]` or `> [!IMPORTANT]`. Anything else fails the checks, because the app couldn't show it.
 - Write labels from Dayline in **bold**, exactly as the app shows them. Write labels from other apps in *italics*, and keys or typed text as `code`.

@@ -6,9 +6,11 @@ Dayline mostra i promemoria delle tue attività come notifiche. Su iPhone può a
 
 ## Promemoria a un orario
 
-1. Crea il promemoria nell’app web di OpenTodo. Dayline lo mostra, ma non può aggiungere né modificare promemoria a un orario.
+1. Nell’app web di OpenTodo, aggiungi un promemoria all’attività o imposta i tuoi promemoria predefiniti. In Dayline non puoi aggiungere né modificare a mano i promemoria a un orario.
 2. In Dayline, apri **Impostazioni** › **Notifiche** e attiva **Promemoria**.
 3. Consenti le notifiche quando il sistema lo chiede.
+
+Dopo la sincronizzazione dei promemoria predefiniti, Dayline aggiunge quello adatto quando crei un’attività con una data o assegni per la prima volta una data a un’attività. Ce n’è uno per le date con un orario e uno per le date senza. I promemoria che hai già creato restano invariati.
 
 Dayline programma i promemoria dei prossimi sette giorni a ogni sincronizzazione. Da una notifica puoi completare l’attività o fartela ricordare più tardi.
 

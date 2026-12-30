@@ -2,7 +2,7 @@
 
 # Hızlı Ekle ile görev ekleyin
 
-Bir görevi söyleyeceğiniz gibi yazın. Dayline tarihi, saati, önceliği, yinelemeyi ve projeyi bulur ve kaydetmeden önce gösterir.
+Bir görevi söyleyeceğiniz gibi yazın. Dayline tarihi, saati, son tarihi, önceliği, yinelemeyi ve projeyi bulur ve kaydetmeden önce gösterir.
 
 ## Bir görev başlatın
 
@@ -18,14 +18,15 @@ Birden fazla sunucu eklediyseniz ve geçerli hesabınız şifreli değilse Hızl
 
 | Ne istiyorsunuz | Ne yazmalısınız |
 | --- | --- |
-| Bir gün | `tomorrow` |
-| Bir gün ve saat | `friday at 3pm` |
+| Bir gün | `yarın` |
+| Bir gün ve saat | `cuma saat 15:00` |
+| Bir son tarih | `cumaya kadar` |
 | 1’den 3’e bir öncelik | `p1` |
 | Bir proje | `#Ev` |
 | Bir alt proje | `#Ev/Bahçe` |
-| Bir yineleme | `every monday` |
+| Bir yineleme | `her pazartesi` |
 
-Tam bir örnek: `Bitkileri sula every monday p3 #Bahçe`. Tarihleri ve yinelemeleri İngilizce yazın; uygulama hangi dilde olursa olsun `morgen um 9` gibi Almanca ifadeler de çalışır.
+Tam bir örnek: `Bitkileri sula every monday p3 #Bahçe`. İngilizce ifadeler ve `morgen um 9` gibi Almanca ifadeler, uygulama hangi dilde olursa olsun her zaman çalışır. Dayline bu aygıtta uygulamanın dilindeki yaygın günleri, saatleri, son tarihleri ve basit yinelemeleri de tanır. Daha karmaşık kalıpları İngilizce ya da Almanca yazın.
 
 Birbirine uyuyorlarsa saatin yanına günün bir bölümünü de yazabilirsiniz. `tomorrow morning at 8` yarın 8:00 anlamına gelir. Dayline `tomorrow evening at 8` ifadesini tanımaz ve sözcükleri başlıkta bırakır, çünkü `at 8` sabah 8 demektir. Bunun yerine `tomorrow evening at 8pm` yazın. Bu, İngilizce ve Almanca çalışır.
 
@@ -59,7 +60,7 @@ Listedeki her görev, alındığı sözcükleri gösterir. Bunları notta işare
 ## Ramble’ın yapamadıkları
 
 - Apple Intelligence bir görevi atlayabilir veya iki görevi birleştirebilir. Görevleri eklemeden önce listeyi notla karşılaştırın.
-- Tarihler ve saatler yalnızca İngilizce ve Almanca tanınır. Diğer dillerde bunları listede ayarlayın.
+- İngilizce ve Almanca dışındaki dillerde Ramble tarihleri ve saatleri atlayabilir. Eksik olanları listede ayarlayın.
 - Etiketler, öncelikler, son tarihler, yinelemeler ve `#Bahçe` gibi yazımlar tanınmaz. Başlıkta kalırlar.
 - Bir kayıt en fazla 5 dakika sürer. Bir not en fazla 20.000 karakter olabilir ve liste en fazla 30 görev gösterir.
 - Ramble’ı kapattığınızda not kaybolur. Taslak saklanmaz.
