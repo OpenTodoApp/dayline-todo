@@ -23,6 +23,7 @@ struct MacFiltersKeyboardTests {
     private struct Page: View {
         let lists: TaskLists
         let shown = MacShownTasks()
+        let entry = MacListHandover()
         @State private var selection: Set<TaskID> = []
         @FocusState private var focus: MacFocus?
 
@@ -31,7 +32,20 @@ struct MacFiltersKeyboardTests {
                 lists: lists, window: FiltersWindowList(selection: $selection, focus: $focus, shown: shown),
                 onOpen: { _ in }
             )
-            .task { focus = .list }
+            // Enter through the same asynchronous focus request as View > Filters & Labels.
+            // End it before testing Return and Back so only the page can pass focus on.
+            .background { HostWindowReader(host: entry.host) }
+            .task {
+                entry.begin()
+                entry.ask(entry.request) {
+                    true
+                } focusList: {
+                    focus = .list
+                } unfocusList: {
+                    if focus == .list { focus = nil }
+                }
+            }
+            .onDisappear { entry.end() }
             .task { await lists.run() }
         }
     }
@@ -39,8 +53,10 @@ struct MacFiltersKeyboardTests {
     @MainActor
     private final class Keyboard {
         let window: KeyWindow
+        let entry: MacListHandover
 
-        init(_ view: some View) {
+        init(_ view: Page) {
+            entry = view.entry
             window = KeyWindow(
                 contentRect: CGRect(x: 0, y: 0, width: 700, height: 600), styleMask: [.titled], backing: .buffered,
                 defer: false)
@@ -76,13 +92,23 @@ struct MacFiltersKeyboardTests {
         func back() throws { try press("[", 33, .command) }
 
         /// Another list than `old` has the keyboard.
-        func nextList(after old: NSTableView?) async throws -> NSTableView {
+        func nextList(
+            after old: NSTableView?, sourceLocation: SourceLocation = #_sourceLocation
+        ) async throws -> NSTableView {
             let deadline = ContinuousClock.now + .seconds(10)
             while ContinuousClock.now < deadline {
-                if let list, list !== old, list.window === window, list.numberOfRows > 0 { return list }
+                if let list, list !== old, list.window === window, list.numberOfRows > 0 {
+                    if old == nil {
+                        _ = entry.focusChanged(to: .list)
+                        entry.end()
+                    }
+                    return list
+                }
                 try await Task.sleep(for: .milliseconds(10))
             }
-            return try #require(nil, "The keyboard is in \(String(describing: window.firstResponder)), not in a list")
+            return try #require(
+                nil, "The keyboard is in \(String(describing: window.firstResponder)), not in a list",
+                sourceLocation: sourceLocation)
         }
     }
 

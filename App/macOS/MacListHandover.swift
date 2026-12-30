@@ -9,8 +9,9 @@ import AppKit
 /// word. Either way the keyboard ends up nowhere. So the window's request stays open until a list
 /// really has the keyboard, and asks again until then.
 ///
-/// The user going anywhere else ends the request, also between two turns of the main actor: the
-/// keyboard is never taken from where the user put it.
+/// The user going anywhere else ends the request at once: the keyboard is never taken from where
+/// the user put it. SwiftUI moves the focus only with its next update, so an ask it hasn't acted on
+/// yet is taken back.
 @MainActor
 final class MacListHandover {
     /// How long the lists may take to change places once the next one can be asked for. Later,
@@ -54,6 +55,10 @@ final class MacListHandover {
     /// What had the keyboard when the list was requested.
     private weak var origin: NSResponder?
     private var asking: Task<Void, Never>?
+    /// Takes back the ask SwiftUI hasn't acted on yet.
+    private var withdraw: (() -> Void)?
+    private weak var watched: NSWindow?
+    private var watch: NSKeyValueObservation?
 
     /// - Parameter responder: What has the keyboard; by default, in the window of ``host``.
     init(responder: (@MainActor () -> NSResponder?)? = nil) {
@@ -71,23 +76,34 @@ final class MacListHandover {
         count += 1
         stage = .waiting
         origin = responder()
+        watchWindow()
     }
 
     /// The user went on, such as to the search field, or the window shows something else.
     func end() {
+        let withdraw = withdraw
+        close()
+        withdraw?()
+    }
+
+    private func close() {
         asking?.cancel()
         asking = nil
+        withdraw = nil
         stage = .idle
         origin = nil
         if cover == .closed { cover = .none }
     }
 
     /// Asks for the list with `focusList` until it has the keyboard, for as long as `request` is
-    /// open; nothing without one.
+    /// open; nothing without one. `unfocusList` takes that back.
     ///
     /// - Parameter isLoaded: The list has its rows. While it hasn't, or while something is in
     ///   front of it (``setCovered(_:byPointer:)``), the request waits for the next call.
-    func ask(_ request: Request?, isLoaded: @escaping () -> Bool, focusList: @escaping () -> Void) {
+    func ask(
+        _ request: Request?, isLoaded: @escaping () -> Bool, focusList: @escaping () -> Void,
+        unfocusList: @escaping () -> Void
+    ) {
         guard let request, request == self.request else { return }
         asking?.cancel()
         asking = Task { [weak self] in
@@ -95,6 +111,7 @@ final class MacListHandover {
             await Task.yield()
             var pause = Duration.milliseconds(50)
             while !Task.isCancelled, let self, self.asks(request, isLoaded: isLoaded()) {
+                self.withdraw = unfocusList
                 focusList()
                 try? await Task.sleep(for: pause)
                 pause = min(pause * 2, .milliseconds(400))
@@ -107,7 +124,7 @@ final class MacListHandover {
     func asks(_ request: Request, isLoaded: Bool, at now: ContinuousClock.Instant = .now) -> Bool {
         guard request == self.request else { return false }
         if case let .asking(deadline) = stage, now >= deadline {
-            end()
+            close()
             return false
         }
         guard cover != .inFront else {
@@ -140,9 +157,27 @@ final class MacListHandover {
     /// list again at once: the closed one has let go only now.
     func focusChanged(to place: MacFocus?) -> Request? {
         guard let place else { return stage == .waiting ? nil : request }
+        withdraw = nil
         // The user went to the sidebar or the inspector.
         if place != .list { end() }
         return nil
+    }
+
+    /// The keyboard went to another view, before SwiftUI tells. In a text field or on a button, the
+    /// user went there; which list has it, only SwiftUI knows.
+    func responderChanged() {
+        guard stage != .idle, cover == .none, let view = responder() as? NSView, view !== origin,
+            !(view is NSTableView)
+        else { return }
+        end()
+    }
+
+    private func watchWindow() {
+        guard let window = host.window, window !== watched else { return }
+        watched = window
+        watch = window.observe(\.firstResponder) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.responderChanged() }
+        }
     }
 
     /// The search field got the keyboard: the user went there, unless a sheet or popover that

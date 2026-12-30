@@ -1329,6 +1329,8 @@ struct MacShell: View {
             !isListLoading
         } focusList: {
             focus = .list
+        } unfocusList: {
+            if focus == .list { focus = nil }
         }
     }
 

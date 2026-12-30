@@ -18,6 +18,7 @@ struct MacListHandoverTests {
         let window = NSWindow()
         var responder: NSResponder?
         var asked = 0
+        var withdrawn = 0
         /// The ask that reaches the next list; the ones before it are forgotten.
         var answered = Int.max
         var isLoaded = true
@@ -40,6 +41,8 @@ struct MacListHandoverTests {
             } focusList: {
                 self.asked += 1
                 if self.asked >= self.answered { self.responder = self.next }
+            } unfocusList: {
+                self.withdrawn += 1
             }
         }
 
@@ -101,6 +104,27 @@ struct MacListHandoverTests {
         let asked = keyboard.asked
         try await keyboard.settle()
         #expect(keyboard.asked == asked)
+    }
+
+    @Test("A click in a field right after an ask SwiftUI hasn't acted on takes the ask back")
+    func clickBeforeSwiftUIActs() async throws {
+        let keyboard = Keyboard()
+        keyboard.requestList()
+        #expect(try await keyboard.eventually { keyboard.asked > 0 })
+        keyboard.responder = keyboard.window
+        keyboard.handover.responderChanged()
+        #expect(keyboard.handover.request != nil, "The closed list let go")
+        keyboard.responder = NSSearchField()
+        keyboard.handover.responderChanged()
+        #expect(keyboard.handover.request == nil)
+        #expect(keyboard.withdrawn == 1)
+        // Once SwiftUI has acted on the ask, there is nothing to take back.
+        keyboard.requestList()
+        let asked = keyboard.asked
+        #expect(try await keyboard.eventually { keyboard.asked > asked })
+        #expect(keyboard.handover.focusChanged(to: .list) == nil)
+        keyboard.handover.end()
+        #expect(keyboard.withdrawn == 1)
     }
 
     @Test("The user went to the sidebar or the inspector", arguments: [MacFocus.sidebar, .title, .notes, .subtask])
@@ -283,12 +307,11 @@ struct MacListHandoverTests {
                     .focused($focus, equals: .list)
             }
             .background { HostWindowReader(host: page.handover.host) }
-            .onChange(of: page.number, initial: true) {
-                if page.handover.request == nil { page.handover.begin() }
-                ask(page.handover.request)
-            }
+            .onChange(of: page.number) { ask(page.handover.request) }
             .onChange(of: focus) { _, place in ask(page.handover.focusChanged(to: place)) }
             .onAppear {
+                page.handover.begin()
+                ask(page.handover.request)
                 page.focusField = {
                     page.handover.end()
                     fieldFocused = true
@@ -302,6 +325,8 @@ struct MacListHandoverTests {
                 true
             } focusList: {
                 focus = .list
+            } unfocusList: {
+                if focus == .list { focus = nil }
             }
         }
     }
@@ -346,6 +371,31 @@ struct MacListHandoverTests {
         page.focusField()
         try await Task.sleep(for: .milliseconds(1_000))
         #expect(MacListHandover.responder(in: window) is NSTextField)
+    }
+
+    /// The click comes between the ask and SwiftUI's next update, where it used to be lost.
+    @Test("A click in a field keeps the keyboard at every moment of the change")
+    func clickWhileListsChange() async throws {
+        let page = Page()
+        let window = hosted(page)
+        defer { close(window) }
+        var list = try await nextList(in: window, after: nil)
+        for turns in 0..<8 {
+            page.showNext()
+            for _ in 0..<turns { await Task.yield() }
+            let field = try #require(textField(in: window.contentView))
+            window.makeFirstResponder(field)
+            try await Task.sleep(for: .milliseconds(400))
+            #expect(MacListHandover.responder(in: window) === field, "After \(turns) turns")
+            page.showNext()
+            list = try await nextList(in: window, after: list)
+        }
+    }
+
+    private func textField(in view: NSView?) -> NSTextField? {
+        guard let view else { return nil }
+        if let field = view as? NSTextField, field.isEditable { return field }
+        return view.subviews.lazy.compactMap { textField(in: $0) }.first
     }
 
     @Test("Each window hands over its own keyboard")
