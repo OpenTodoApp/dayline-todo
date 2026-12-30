@@ -321,7 +321,9 @@ public struct CommentComposer: View {
                     .accessibilityHidden(true)
             }
             TextField(
-                text: $text, prompt: Text(verbatim: wrapsPlaceholder ? "" : placeholder), axis: .vertical
+                text: $text,
+                prompt: Text(verbatim: wrapsPlaceholder ? "" : placeholder).foregroundColor(.readablePrompt),
+                axis: .vertical
             ) {
                 Text(verbatim: placeholder)
             }

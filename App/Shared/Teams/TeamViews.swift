@@ -82,7 +82,9 @@ struct SharedProjectSymbol: View {
     var body: some View {
         Image(systemName: "person.2.fill")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            // Not the hierarchical `.secondary`: in the project header it is relative to the
+            // header's own secondary style and falls below 3:1 (as for the name, issue #291).
+            .foregroundStyle(.secondaryText)
             .accessibilityLabel(TeamText.sharedProject)
             .accessibilityIdentifier("shared-project-symbol")
     }

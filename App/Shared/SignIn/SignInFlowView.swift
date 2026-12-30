@@ -151,7 +151,10 @@ struct SignInServerStep: View {
 
     var body: some View {
         Section {
-            TextField(text: $model.serverText, prompt: Text(verbatim: "opentodo.example.com")) {
+            TextField(
+                text: $model.serverText,
+                prompt: Text(verbatim: "opentodo.example.com").foregroundColor(.readablePrompt)
+            ) {
                 Text("Server address", tableName: "SignIn")
             }
             .autocorrectionDisabled()
@@ -488,7 +491,10 @@ struct SignInServiceTokenStep: View {
 
     var body: some View {
         Section {
-            TextField(text: $model.serviceTokenClientID, prompt: Text("Client ID", tableName: "SignIn")) {
+            TextField(
+                text: $model.serviceTokenClientID,
+                prompt: Text("Client ID", tableName: "SignIn").foregroundColor(.readablePrompt)
+            ) {
                 Text("Client ID", tableName: "SignIn")
             }
             .autocorrectionDisabled()
@@ -500,7 +506,10 @@ struct SignInServiceTokenStep: View {
             .onSubmit { focus.wrappedValue = .serviceTokenClientSecret }
             .disabled(model.isWorking)
             .accessibilityIdentifier("signIn.clientID")
-            SecureField(text: $model.serviceTokenClientSecret, prompt: Text("Client Secret", tableName: "SignIn")) {
+            SecureField(
+                text: $model.serviceTokenClientSecret,
+                prompt: Text("Client Secret", tableName: "SignIn").foregroundColor(.readablePrompt)
+            ) {
                 Text("Client Secret", tableName: "SignIn")
             }
             .submitLabel(.continue)
@@ -543,7 +552,10 @@ struct SignInAPITokenStep: View {
 
     var body: some View {
         Section {
-            SecureField(text: $model.apiToken, prompt: Text("Paste your token", tableName: "SignIn")) {
+            SecureField(
+                text: $model.apiToken,
+                prompt: Text("Paste your token", tableName: "SignIn").foregroundColor(.readablePrompt)
+            ) {
                 Text("API token", tableName: "SignIn")
             }
             .submitLabel(.done)
