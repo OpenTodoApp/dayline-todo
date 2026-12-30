@@ -47,7 +47,8 @@ struct QuickAddDeadlineChoiceTests {
         }
     }
 
-    private nonisolated static let friday = CalendarDay(Fixtures.referenceDate, in: Fixtures.referenceCalendar).adding(days: 4)
+    private nonisolated static let friday = CalendarDay(Fixtures.referenceDate, in: Fixtures.referenceCalendar)
+        .adding(days: 4)
 
     /// The Deadline sheet marks the recognised day as the current one, and tapping it is a
     /// choice like any other. The answer comes within the budget, where only the options that

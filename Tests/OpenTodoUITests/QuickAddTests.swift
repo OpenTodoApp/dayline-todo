@@ -203,6 +203,21 @@ final class QuickAddTests: XCTestCase {
         changed.name = "Quick Add after choosing tomorrow"
         changed.lifetime = .keepAlways
         add(changed)
+
+        deadline.tap()
+        let remove = element("deadline-choice-none", in: app)
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        remove.tap()
+        waitUntil("Removing the deadline dismisses its picker and keeps the plan", in: app) {
+            !remove.exists && !deadline.exists && sheet.date.label == due
+        }
+        waitUntilSettled(sheet, keyboardTop: keyboardTop, "Removing a deadline returns to typing", in: app)
+        app.typeText(" by Friday")
+        waitUntil("The next deadline does not reopen the picker", in: app) {
+            deadline.exists && !remove.exists && sheet.keyboard.exists
+        }
+        waitUntilSettled(sheet, keyboardTop: keyboardTop, "The new deadline stays in Quick Add", in: app)
+        XCTAssertFalse(remove.exists)
     }
 
     /// Offline, the device reads a date and a time in English and in German (issue #350).

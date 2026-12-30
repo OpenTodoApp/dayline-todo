@@ -1088,11 +1088,13 @@ struct QuickAddView: View {
         // does a server answer that reads the words otherwise.
         #if os(iOS)
         // On all chips, so the picker stays open then and gives the keyboard back.
-        .sheet(isPresented: $isPickingDeadline, onDismiss: { isTitleFocused = true }) {
-            TaskDetailDeadlineSheet(deadline: model.draft.deadline, onPick: pickDeadline) {
-                isPickingDeadline = false
-            }
-        }
+        .sheet(
+            isPresented: $isPickingDeadline, onDismiss: { isTitleFocused = true },
+            content: {
+                TaskDetailDeadlineSheet(deadline: model.draft.deadline, onPick: pickDeadline) {
+                    isPickingDeadline = false
+                }
+            })
         #else
         // The popover goes with its chip. It must not open by itself with the next deadline.
         .onChange(of: model.draft.deadline == nil) { _, isGone in

@@ -708,7 +708,9 @@ public final class QuickAddModel {
     /// its way could change or remove the day the user just chose.
     /// Removing the deadline keeps them as plain text, like the chip’s clear action.
     public func setDeadline(_ day: CalendarDay?) {
-        guard day != draft.deadline || isRecognised(.deadline) else { return }
+        // A late picker callback cannot change the task already being written. Leave the line
+        // alone so only actual typing can start the next draft.
+        guard !isSaving, day != draft.deadline || isRecognised(.deadline) else { return }
         guard let day else {
             clear(.deadline)
             return
@@ -2731,7 +2733,7 @@ public final class QuickAddModel {
             lastUndone = nil
             undoFailure = nil
             // What was typed while the task was written is not part of it (audit D-9).
-            reset(keeping: Self.typedWhileSaving(saving, line: draft.title))
+            reset(keeping: Self.typedWhileSaving(saving.title, line: draft.title))
             isPresented = false
             arrival?.show(task.id)
             onSave?(saved)
@@ -2754,7 +2756,7 @@ public final class QuickAddModel {
     /// - Returns: `true`, for ``save()``; `false` when the model has ended meanwhile.
     private func endStoredSave(of saving: QuickAddDraft) -> Bool {
         guard !invalidated else { return false }
-        reset(keeping: Self.typedWhileSaving(saving, line: draft.title))
+        reset(keeping: Self.typedWhileSaving(saving.title, line: draft.title))
         isPresented = false
         return true
     }
@@ -3044,12 +3046,10 @@ public final class QuickAddModel {
     /// What was typed into `line` while `saved` was being written: what follows the saved
     /// line, the next task typed on after Return; or the whole line when the saved text was
     /// changed. Empty when nothing was typed.
-    private static func typedWhileSaving(_ saved: QuickAddDraft, line: String) -> String {
-        // A deadline picked meanwhile only took its words out of the saved line (``setDeadline(_:)``).
-        let shortened = QuickAddLine.title(saved.title, removing: saved.tokens(for: .deadline))
-        guard line != saved.title, line != shortened else { return "" }
-        guard line.hasPrefix(saved.title) else { return line }
-        return String(line.dropFirst(saved.title.count)).trimmingCharacters(in: .whitespacesAndNewlines)
+    private static func typedWhileSaving(_ saved: String, line: String) -> String {
+        guard line != saved else { return "" }
+        guard line.hasPrefix(saved) else { return line }
+        return String(line.dropFirst(saved.count)).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func failure(for error: any Error) -> Failure {

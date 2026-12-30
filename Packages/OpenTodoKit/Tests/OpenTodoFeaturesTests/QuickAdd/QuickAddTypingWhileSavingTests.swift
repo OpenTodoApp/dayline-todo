@@ -60,8 +60,8 @@ struct QuickAddTypingWhileSavingTests {
         #expect(store.draft?.title == "Buy oat milk")
     }
 
-    @Test("A deadline picked while the task is saved leaves no second draft of it")
-    func pickedDeadline() async throws {
+    @Test("Only typing, not a late deadline pick, leaves another draft", arguments: [false, true])
+    func pickedDeadline(typed: Bool) async throws {
         let gate = WriteGate()
         let store = InMemoryQuickAddDraftStore()
         let parser = LocalQuickAddParser(calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
@@ -73,14 +73,15 @@ struct QuickAddTypingWhileSavingTests {
         try #require(model.draft.deadline != nil)
         let saving = Task { await model.save() }
         await gate.reached()
-        // The choice takes "by jan 21" out of the line. Nobody typed "Report" as the next task.
+        // A user can also type exactly the title without its date while the save is running.
         model.setDeadline(model.tomorrow)
-        #expect(model.title == "Report")
+        #expect(model.title == "Report by jan 21")
+        if typed { model.title = "Report" }
         await gate.open()
         #expect(await saving.value)
         #expect(await repository.allTasks().contains { $0.title == "Report" })
-        #expect(model.title.isEmpty)
-        #expect(store.draft == nil)
+        #expect(model.title == (typed ? "Report" : ""))
+        #expect(store.draft?.title == (typed ? "Report" : nil))
     }
 
     @Test("Nothing typed meanwhile: an empty draft, as before")
