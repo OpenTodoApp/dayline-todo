@@ -388,7 +388,11 @@ final class AppExtensionLink {
     func scenePhaseChanged(isActive: Bool) {
         quickAddRequests.sceneChanged(isActive: isActive)
         guard isActive else {
-            if let listsPublisher { Task { await listsPublisher.publishPending() } }
+            // Write Today first. The folder accepts lists only for the owner it shows.
+            Task { [publisher, listsPublisher] in
+                await publisher?.publishPending()
+                await listsPublisher?.publishPending()
+            }
             return
         }
         retryWidgetState()

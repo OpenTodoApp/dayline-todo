@@ -285,6 +285,30 @@ struct SharedTodayCleanupTests {
 
 @Suite("The widgets' Today state: a failed write is tried again (audit 6)")
 struct SharedTodayPublisherRetryTests {
+    @Test("Leaving the foreground flushes the latest Today change once and never revives a stopped publisher")
+    func leavingForeground() async {
+        let folder = Folder()
+        defer { folder.cleanUp() }
+        let reloads = Counter()
+        let clock = ManualSleeper()
+        let publisher = SharedTodayPublisher(
+            container: folder.container, account: SharedAccount(id: "A"), calendar: calendar,
+            timing: .init(sleep: { try await clock.clock.sleep(.seconds($0)) }),
+            now: { now }, onChange: { reloads.increment() })
+        await publisher.todayChanged(TodayAhead(tasks: []))
+        await publisher.todayChanged(ahead(of: "A"))
+        #expect(folder.drawnTitles().isEmpty)
+        await publisher.publishPending()
+        #expect(folder.drawnTitles() == ["\(marker) A dentist"])
+        await publisher.publishPending()
+        await publisher.todayChanged(TodayAhead(tasks: []))
+        await publisher.stop()
+        await publisher.publishPending()
+        clock.fire()
+        #expect(folder.drawnTitles() == ["\(marker) A dentist"])
+        #expect(reloads.value == 1)
+    }
+
     @Test("A failed write is not taken for unchanged: a try again writes it and reloads once; a third does nothing")
     func retriesAFailedWrite() async throws {
         let folder = Folder()
