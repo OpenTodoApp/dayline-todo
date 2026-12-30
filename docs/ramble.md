@@ -31,7 +31,7 @@ Only one window can record at a time. Starting in another window stops the first
 
 **Try Again** keeps the listed tasks, with their edits and IDs, until the model has others. If it is stopped or fails again, they stay.
 
-**The model** gets the note and the names of projects that share a word with it. It returns a title, a project name and the words of the note it used. The prompt follows the `inline-span` variant of `Spikes/RambleFM`: names inline, source words copied, no tools, no example words. Dayline accepts a proposed project only when the source words for that task contain its full name and no other project has the same name. A mention in a different task is insufficient.
+**The model** gets the note and the names of projects that share a word with it. It returns a title, a project name and the words of the note it used. The prompt follows the `inline-span` variant of `Spikes/RambleFM`: names inline, source words copied, no tools, no example words. Dayline accepts a proposed project only when its full name identifies one project and appears in the task’s own words or in a heading for that list. For example, “Projekt Garten: Samen kaufen, Rasen mähen” lets the model propose Garten for both tasks. A sentence boundary, a new line or another project ends the heading's scope. A mention in a different task is insufficient.
 
 **Without a model** the note is split by `SubtaskSteps`, as in [Suggest Subtasks](subtask-suggestions.md), but into every sentence. "And"/"und" splits a sentence only when both parts name an action and a day of their own. A project is set only next to the word "project" or "Projekt". The same note always gives the same list.
 

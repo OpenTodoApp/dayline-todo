@@ -96,9 +96,16 @@ public enum RambleProposals {
                 leftOut += 1
                 continue
             }
-            next = range.upperBound
             let source = SourcePhrase(range, in: text)
             if let last = list.last, let lastSource = last.source, reading.isOnlyADate(source.text) {
+                // A model can repeat a date it already quoted. Do not consume the
+                // same word from the next task or extend this one's highlight.
+                if last.due != nil,
+                    SubtaskSteps.range(of: source.text, in: lastSource.text, from: lastSource.text.startIndex) != nil
+                {
+                    continue
+                }
+                next = range.upperBound
                 let whole = min(lastSource.range.lowerBound, range.lowerBound)..<max(
                     lastSource.range.upperBound, range.upperBound)
                 list[list.count - 1] = RambleProposal(
@@ -106,6 +113,7 @@ public enum RambleProposals {
                     due: reading.phrase(in: source.text)?.due ?? last.due)
                 continue
             }
+            next = range.upperBound
             let title = SubtaskSteps.normalizedTitle(task.title)
             guard !SubtaskSteps.key(title).isEmpty else {
                 leftOut += 1
@@ -115,7 +123,7 @@ public enum RambleProposals {
             list.append(
                 RambleProposal(
                     title: reading.title(title, withoutWordsFor: due), source: source,
-                    projectID: reading.project(named: task.project, in: source.text), due: due))
+                    projectID: reading.project(named: task.project, source: source, in: text), due: due))
         }
         return (distinct(list), leftOut)
     }
@@ -296,12 +304,39 @@ struct RambleReading: Sendable {
 
     // MARK: Projects
 
-    /// The project a model named: one of ``projects`` whose whole name is in this task's
-    /// own source. A name from another task or one two projects share is no choice.
-    func project(named name: String, in text: String) -> ProjectID? {
+    /// Require the unique name in this task's words or in a heading for this list.
+    /// A mention in a neighbouring task never suffices.
+    func project(named name: String, source: SourcePhrase, in text: String) -> ProjectID? {
         let words = ProjectMatcher.words(name)
-        guard !words.isEmpty, Self.contains(words, in: ProjectMatcher.words(text)) else { return nil }
-        return only(projects.filter { ProjectMatcher.words($0.name) == words })
+        guard !words.isEmpty, let id = only(projects.filter { ProjectMatcher.words($0.name) == words }) else {
+            return nil
+        }
+        if Self.contains(words, in: ProjectMatcher.words(source.text)) { return id }
+
+        // A heading ends at a colon. Stop at a new sentence, line or explicit project.
+        let before = text[..<source.range.lowerBound]
+        let start = before.lastIndex { $0.isNewline || ".!?;".contains($0) }.map { text.index(after: $0) }
+        let line = before[(start ?? text.startIndex)...]
+        // A time like 14:30 in the first item does not start a new list.
+        guard
+            let colon = line.indices.last(where: { i in
+                line[i] == ":"
+                    && !(line[..<i].last?.isNumber == true && line[line.index(after: i)...].first?.isNumber == true)
+            })
+        else { return nil }
+        let rest = text[line.index(after: colon)..<source.range.upperBound]
+        guard !ProjectMatcher.words(String(rest)).contains(where: { $0 == "project" || $0 == "projekt" })
+        else { return nil }
+
+        let heading = ProjectMatcher.words(String(line[..<colon]))
+        let introductions = [[], ["project"], ["projekt"], ["fur", "das", "projekt"], ["furs", "projekt"]]
+        if introductions.contains(where: { heading == $0 + words }) { return id }
+        let subject = ["for", "the"] + words + ["project"]
+        if heading == subject { return id }
+        guard heading.count == subject.count + 2, ["tasks", "things"].contains(heading[1]),
+            heading.dropFirst(2).elementsEqual(subject)
+        else { return nil }
+        return id
     }
 
     /// The project `line` names next to the word "project" or "Projekt": "Projekt Garten",
