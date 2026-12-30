@@ -56,6 +56,19 @@ struct MacListHandoverTests {
         func settle() async throws { try await Task.sleep(for: .milliseconds(400)) }
     }
 
+    @Test("Return in a list can precede SwiftUI focus, but the sidebar and search keep their keyboard")
+    func earlyReturn() {
+        let keyboard = Keyboard()
+        #expect(keyboard.handover.isInList(nil))
+        #expect(!keyboard.handover.isInList(.sidebar))
+        keyboard.responder = NSSearchField()
+        #expect(!keyboard.handover.isInList(.list))
+        #expect(!keyboard.handover.isInList(nil))
+        keyboard.responder = keyboard.window
+        #expect(!keyboard.handover.isInList(nil))
+        #expect(keyboard.handover.isInList(.list))
+    }
+
     @Test("The list is asked for until it has the keyboard, and then no more")
     func asksUntilTheListHasIt() async throws {
         let keyboard = Keyboard()

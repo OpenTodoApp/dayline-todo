@@ -70,6 +70,14 @@ final class MacListHandover {
     /// The request under way.
     var request: Request? { stage == .idle ? nil : Request(id: count) }
 
+    /// Return can arrive in a table before SwiftUI reports its focus. A named destination
+    /// elsewhere (including the sidebar, also a table) or a field editor takes precedence.
+    func isInList(_ focus: MacFocus?) -> Bool {
+        guard focus == nil || focus == .list else { return false }
+        if let view = responder() as? NSView { return view is NSTableView }
+        return focus == .list
+    }
+
     /// The window wants the keyboard in its list, in place of anything it wanted before.
     func begin() {
         asking?.cancel()

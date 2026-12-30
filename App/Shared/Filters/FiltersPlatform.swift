@@ -47,48 +47,35 @@ struct FiltersWindowList {
     /// such as in the sidebar or a search field.
     @MainActor
     func keepsKeyboardInNextList() {
-        shown.filtersListTakesKeyboard = focus.wrappedValue == .list
-    }
-
-    /// A list of the page appeared: a label's comes after its tasks have been read. While
-    /// SwiftUI still counts the closed list as focused, asking for the keyboard would do nothing
-    /// and AppKit would then give it to the search field: ``focusChanged(to:)`` asks instead.
-    @MainActor
-    func listAppeared() {
-        Task {
-            await Task.yield()
-            takeKeyboard()
-        }
-    }
-
-    /// The keyboard went somewhere else while a list of the page is there: at a change of the
-    /// page, the closed list has let go of it only now.
-    @MainActor
-    func focusChanged(to place: MacFocus?) {
-        guard shown.filtersListTakesKeyboard else { return }
-        guard place == nil else {
-            // The user went on, to the sidebar or the inspector.
-            if place != .list { shown.filtersListTakesKeyboard = false }
+        guard shown.listHandover.isInList(focus.wrappedValue) else {
+            closed()
             return
         }
-        Task {
-            // Not in the update that takes the focus away: that one would win.
-            await Task.yield()
-            takeKeyboard()
+        shown.listHandover.begin()
+        shown.filtersRequest = shown.listHandover.request
+    }
+
+    /// The new list may appear while SwiftUI still considers its predecessor focused. Keep
+    /// the request alive until AppKit has moved the keyboard or the user has gone elsewhere.
+    @MainActor
+    func listAppeared() {
+        shown.listHandover.ask(shown.filtersRequest) {
+            true
+        } focusList: {
+            focus.wrappedValue = .list
+        } unfocusList: {
+            if focus.wrappedValue == .list { focus.wrappedValue = nil }
         }
     }
 
-    /// Once per change of the page, and only a keyboard that is nowhere else.
+    /// Leave a newer request from the window alone when this page disappears.
     @MainActor
-    private func takeKeyboard() {
-        guard shown.filtersListTakesKeyboard, focus.wrappedValue == nil else { return }
-        shown.filtersListTakesKeyboard = false
-        focus.wrappedValue = .list
+    func closed() {
+        if let request = shown.filtersRequest, request == shown.listHandover.request {
+            shown.listHandover.end()
+        }
+        shown.filtersRequest = nil
     }
-
-    /// Filters & Labels closed: no later list takes the keyboard for it.
-    @MainActor
-    func closed() { shown.filtersListTakesKeyboard = false }
 }
 #else
 /// The iPhone and the iPad select a filter's tasks as every list's (``SelectableTaskList``).
@@ -168,7 +155,6 @@ struct FiltersScaffold<Rows: View>: View {
         if let window {
             list.focused(window.focus, equals: .list)
                 .onAppear { window.listAppeared() }
-                .onChange(of: window.focus.wrappedValue) { _, place in window.focusChanged(to: place) }
         } else {
             list
         }
@@ -182,7 +168,6 @@ struct FiltersScaffold<Rows: View>: View {
             rowList(selection: window.selection)
                 .focused(window.focus, equals: .list)
                 .onAppear { window.listAppeared() }
-                .onChange(of: window.focus.wrappedValue) { _, place in window.focusChanged(to: place) }
         } else {
             rowList(selection: selection)
         }

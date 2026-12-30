@@ -145,7 +145,7 @@ struct MacShell: View {
     /// Return in the search field waits for the results, then the keyboard goes to them.
     @State private var searchHandover = MacSearchHandover()
     /// The keyboard's way to the list, until that list has it (``focusList()``).
-    @State private var listHandover = MacListHandover()
+    private var listHandover: MacListHandover { shownTasks.listHandover }
     /// The Trash is open and has read its rows.
     @State private var isTrashLoaded = false
     @Environment(\.serverAccounts) private var serverAccounts
@@ -1007,7 +1007,6 @@ struct MacShell: View {
             MacSelectionKeys.perform {
                 // No list on its way takes the keyboard from there.
                 listHandover.end()
-                shownTasks.filtersListTakesKeyboard = false
                 searchHandover.end()
                 searchFocused = true
             }

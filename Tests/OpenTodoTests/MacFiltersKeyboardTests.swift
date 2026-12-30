@@ -23,7 +23,7 @@ struct MacFiltersKeyboardTests {
     private struct Page: View {
         let lists: TaskLists
         let shown = MacShownTasks()
-        let entry = MacListHandover()
+        var entry: MacListHandover { shown.listHandover }
         @State private var selection: Set<TaskID> = []
         @FocusState private var focus: MacFocus?
 
@@ -38,6 +38,15 @@ struct MacFiltersKeyboardTests {
             .task {
                 entry.begin()
                 entry.ask(entry.request) {
+                    true
+                } focusList: {
+                    focus = .list
+                } unfocusList: {
+                    if focus == .list { focus = nil }
+                }
+            }
+            .onChange(of: focus) { _, place in
+                entry.ask(entry.focusChanged(to: place)) {
                     true
                 } focusList: {
                     focus = .list
