@@ -521,7 +521,8 @@ struct MacTaskListColumn: View {
                             if project.isExpanded(group) {
                                 rows(project.outline(in: lists.tree).rows(of: group.section?.id), of: group.tasks,
                                      context: .project(project.projectID),
-                                     drops: .project(project.projectID, group.section?.id))
+                                     drops: .project(project.projectID, group.section?.id,
+                                                     project.headingOrders(of: group)))
                                 SectionCapture(model: project, item: group, lists: lists)
                                     .selectionDisabled()
                                     .listRowSeparator(.hidden)
@@ -1039,6 +1040,7 @@ struct MacTaskListColumn: View {
     ) -> some DynamicViewContent {
         ForEach(outline) { entry in
             let task = entry.task
+            let heading = drops.heading(of: task)
             // Keep one list row per task. The ordering modifiers branch on the task's
             // permissions. Exposing those branches to List makes it build offscreen rows
             // to count them when opening a large day in Upcoming.
@@ -1063,7 +1065,7 @@ struct MacTaskListColumn: View {
                 }
                 .macOrdering(
                     task, lists: lists, dayOrder: drops.dayOrder,
-                    list: orderList(of: task, in: tasks, drops), targets: moveTargets(drops),
+                    list: orderList(tasks, drops), heading: heading, targets: moveTargets(drops),
                     dragged: { lists.dragged(with: task, selection: selection, in: visibleRows) })
             }
             .tag(task.id)
@@ -1078,8 +1080,9 @@ struct MacTaskListColumn: View {
         case keepsOrder
         /// The Inbox's manual order.
         case inbox
-        /// One project heading, including the unsectioned group.
-        case project(ProjectID, SectionID?)
+        /// One project heading, including the unsectioned group, with its tasks by the
+        /// heading a row moves in (``ProjectSectionsModel/headingOrders(of:)``).
+        case project(ProjectID, SectionID?, HeadingOrders)
         /// A day of Upcoming: the task takes its place in the day order and, from another
         /// day, moves to it (issue #390).
         case day(CalendarDay)
@@ -1094,25 +1097,30 @@ struct MacTaskListColumn: View {
             case .keepsOrder, .inbox, .project: nil
             }
         }
+
+        /// The rows Move Up and Move Down move `task` among in a project: its own heading's.
+        func heading(of task: TaskItem) -> HeadingOrder? {
+            guard case let .project(_, _, orders) = self else { return nil }
+            return orders.order(of: task)
+        }
     }
 
     private func drop(_ dropped: [TaskItem], at index: Int, in tasks: [TaskItem], _ drops: MacRowDrops) async {
         switch drops {
         case .keepsOrder: break
         case .inbox: _ = await lists.drop(dropped, at: index, in: tasks, heading: .inbox)
-        case let .project(id, section): _ = await lists.drop(dropped, at: index, in: tasks, heading: .section(id, section))
+        case let .project(id, section, _): _ = await lists.drop(dropped, at: index, in: tasks, heading: .section(id, section))
         case let .day(day): _ = await lists.dropInUpcoming(dropped, at: index, in: tasks, day: day)
         case .dayOrder: _ = await lists.dropInDay(dropped, at: index, in: tasks)
         }
     }
 
-    /// The rows Move Up and Move Down move `task` among: the Inbox, or the task's own
-    /// heading of the project; none where the list keeps its own order.
-    private func orderList(of task: TaskItem, in tasks: [TaskItem], _ drops: MacRowDrops) -> [TaskItem]? {
+    /// The rows Move Up and Move Down move a task among in the Inbox; none where the list
+    /// keeps its own order, nor in a project (``MacRowDrops/heading(of:)``).
+    private func orderList(_ tasks: [TaskItem], _ drops: MacRowDrops) -> [TaskItem]? {
         switch drops {
         case .inbox: tasks
-        case .project: TaskLists.headingRows(of: task, in: tasks)
-        case .keepsOrder, .day, .dayOrder: nil
+        case .keepsOrder, .project, .day, .dayOrder: nil
         }
     }
 

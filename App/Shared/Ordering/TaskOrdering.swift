@@ -61,6 +61,19 @@ struct TaskReorderActions: Equatable, Sendable {
     @MainActor
     static func list(_ task: TaskItem, in list: [TaskItem], lists: TaskLists) -> TaskReorderActions? {
         guard lists.canMove(task), list.contains(where: { $0.id == task.id }) else { return nil }
+        return listed(task, in: list, lists: lists)
+    }
+
+    /// The same among the rows of `heading`, which knows its tasks: a row far down a long
+    /// project does not go through all rows above it.
+    @MainActor
+    static func list(_ task: TaskItem, in heading: HeadingOrder, lists: TaskLists) -> TaskReorderActions? {
+        guard lists.canMove(task), heading.contains(task.id) else { return nil }
+        return listed(task, in: heading.rows, lists: lists)
+    }
+
+    /// What ``list(_:in:lists:)`` offers `task`, a row of `list` that can move.
+    private static func listed(_ task: TaskItem, in list: [TaskItem], lists: TaskLists) -> TaskReorderActions? {
         let (up, down) = (list.first?.id != task.id, list.last?.id != task.id)
         guard up || down else { return nil }
         return TaskReorderActions(canMoveUp: up, canMoveDown: down, target: .list(task, list, lists))
@@ -192,20 +205,22 @@ extension View {
     /// A row of the Mac's task list: ``dayOrdering(_:lists:)`` in Today's day order, else
     /// ``taskOrdering(_:lists:list:targets:dayOrder:)`` (with the day order in a day of
     /// Upcoming).
+    /// - Parameter heading: The rows of the task's heading in a project, instead of `list`.
     /// - Parameter dragged: What a drag of the row takes along: the whole selection when the
     ///   row is part of it (``TaskLists/dragged(with:selection:in:)``). Read when a drag
     ///   starts.
     @ViewBuilder
     func macOrdering(
-        _ task: TaskItem, lists: TaskLists, dayOrder: DayOrderPage?, list: [TaskItem]?, targets: [TaskMoveTarget],
-        dragged: @escaping () -> [TaskItem]
+        _ task: TaskItem, lists: TaskLists, dayOrder: DayOrderPage?, list: [TaskItem]?, heading: HeadingOrder?,
+        targets: [TaskMoveTarget], dragged: @escaping () -> [TaskItem]
     ) -> some View {
         if dayOrder == .today {
             modifier(DayOrdering(task: task, lists: lists, dragged: dragged))
         } else {
             modifier(
                 TaskOrdering(
-                    task: task, lists: lists, list: list, targets: targets, dayOrder: dayOrder, dragged: dragged))
+                    task: task, lists: lists, list: heading?.rows ?? list, heading: heading, targets: targets,
+                    dayOrder: dayOrder, dragged: dragged))
         }
     }
 }
@@ -280,6 +295,9 @@ private struct TaskOrdering: ViewModifier {
     let task: TaskItem
     let lists: TaskLists
     let list: [TaskItem]?
+    /// ``list`` as the Mac's project list has it, worked out once for all rows; `nil`
+    /// elsewhere.
+    var heading: HeadingOrder?
     let targets: [TaskMoveTarget]
     /// The page whose day order moves the row (Upcoming), or `nil`.
     var dayOrder: DayOrderPage?
@@ -302,7 +320,13 @@ private struct TaskOrdering: ViewModifier {
     /// in a day of Upcoming, else the list's in manual order only.
     private var reorderActions: TaskReorderActions? {
         if let dayOrder { return TaskReorderActions.day(task, lists: lists, page: dayOrder) }
+        if let heading { return TaskReorderActions.list(task, in: heading, lists: lists) }
         return list.flatMap { TaskReorderActions.list(task, in: $0, lists: lists) }
+    }
+
+    private func canReorder(in list: [TaskItem], _ step: ManualOrder.Step) -> Bool {
+        if let heading { return lists.canReorder(task, in: heading, step) }
+        return lists.canReorder(task, in: list, step)
     }
 
     /// The day order is the user's own: an open task they may only view still moves
@@ -328,14 +352,14 @@ private struct TaskOrdering: ViewModifier {
                     if dayOrder != nil, let actions {
                         TaskReorderMenuItems(actions: actions)
                     }
-                    if let list, lists.canReorder(task, in: list, .up) {
+                    if let list, canReorder(in: list, .up) {
                         Button {
                             Task { await lists.reorder(task, in: list, .up) }
                         } label: {
                             Text("Move Up", tableName: "Ordering")
                         }
                     }
-                    if let list, lists.canReorder(task, in: list, .down) {
+                    if let list, canReorder(in: list, .down) {
                         Button {
                             Task { await lists.reorder(task, in: list, .down) }
                         } label: {
