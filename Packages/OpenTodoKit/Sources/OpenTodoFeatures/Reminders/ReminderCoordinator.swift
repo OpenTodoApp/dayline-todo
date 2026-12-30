@@ -17,6 +17,9 @@ import OpenTodoModel
 ///
 /// **After a server restore (issue #81)** every plan also takes away the delivered notifications
 /// about tasks that went out of sight with it (``removeHiddenByRestore(generation:)``).
+///
+/// **For the server's push** it can say after every plan what is really pending
+/// (``reportCoverage(of:to:)``). Off unless asked for.
 @MainActor
 public final class ReminderCoordinator {
     /// Work in turn with the coordinator's own (``serialized(_:)``). It gets the coordinator, or
@@ -76,6 +79,11 @@ public final class ReminderCoordinator {
     private var heldSnoozes = HeldSnoozes()
     /// The accounts whose snoozes may be held, as of the last ``follow``.
     private var snoozeHolders: Set<AccountID> = []
+    /// The accounts whose ``ReminderCoverage`` somebody wants to know; none by default.
+    private var coverageAccounts: Set<AccountID> = []
+    private var coverageReport: (@MainActor @Sendable (ReminderCoverage) -> Void)?
+    /// What was reported last, by account.
+    private var coverage: [AccountID: ReminderCoverage] = [:]
     /// How many reminders may be pending next to the snoozes.
     private var reminderBudget: Int { max(0, scheduler.limit - snoozeCount) }
     /// An encrypted account is open (issue #81, ``NotificationPrivacy``). Titles, project names
@@ -105,6 +113,25 @@ public final class ReminderCoordinator {
     /// first ``follow``, which also starts it.
     public func connect(_ accounts: ConnectedReminderAccounts) {
         connected = accounts
+    }
+
+    /// Calls `report` with what is pending for each of `accounts`: after every plan, and before
+    /// notifications of the account are removed outside one. Replaces the earlier call; no account
+    /// or no `report` ends it, and nothing is read or called for it then.
+    ///
+    /// `report` gets each account's reports in order, and none twice in a row. It is called between
+    /// two steps of a plan, so it must only take the value and return.
+    ///
+    /// A sync run that moves the cursor without changing a task or reminder plans nothing by
+    /// itself. Ask for a plan after it (``reschedule()``), or the last report stays behind.
+    public func reportCoverage(
+        of accounts: Set<AccountID>, to report: (@MainActor @Sendable (ReminderCoverage) -> Void)?
+    ) {
+        coverage = [:]
+        coverageAccounts = report == nil ? [] : accounts
+        coverageReport = accounts.isEmpty ? nil : report
+        // The instant makes a plan that is already running go round once more.
+        if !coverageAccounts.isEmpty, isFollowing { requestReplan(reconcileSince: .now) }
     }
 
     /// An account signed in or out, was locked or unlocked, or can or cannot be read any more,
@@ -203,7 +230,9 @@ public final class ReminderCoordinator {
     /// `holders` among them are held.
     private func remove(keeping retention: ReminderRetention, holdingSnoozesOf holders: Set<AccountID>) async {
         await holdPendingSnoozes(of: holders, unlessKeptBy: retention)
-        await scheduler.removeAll(keeping: settings.preferences.isEnabled ? retention : .nothing)
+        let staying = settings.preferences.isEnabled ? retention : .nothing
+        for owner in coverageAccounts where !staying.keepsAll(of: owner) { withdrawCoverage(of: owner) }
+        await scheduler.removeAll(keeping: staying)
         lastRetention = retention
         lastRetention?.opening = nil
     }
@@ -418,6 +447,7 @@ public final class ReminderCoordinator {
             stopInactive()
             enqueue { coordinator in
                 coordinator.heldSnoozes.dropAll()
+                for owner in coordinator.coverageAccounts { coordinator.withdrawCoverage(of: owner) }
                 await coordinator.scheduler.removeAll()
             }
             // This cut the running plan short, and with it ``removeHiddenByRestore(generation:)``.
@@ -459,6 +489,8 @@ public final class ReminderCoordinator {
                 // After the plan: what was pending for such a task is gone and cannot follow.
                 await coordinator.removeHiddenByRestore(generation: current)
                 guard current == coordinator.generation else { return }
+                await coordinator.reportPending(generation: current)
+                guard current == coordinator.generation else { return }
                 coordinator.checkedRevision = revision
                 if let pending = coordinator.reconcileSince, let last = coordinator.lastReconcile, last >= pending {
                     coordinator.reconcileSince = nil
@@ -471,6 +503,47 @@ public final class ReminderCoordinator {
         }
         replan = task
         return task
+    }
+
+    // MARK: - Coverage
+
+    /// Reports for ``coverageAccounts`` what the notification centre holds now. It is read back,
+    /// because the system refuses single notifications and drops those over its limit without a
+    /// word. What an account's data says is read again too, and never the plan: whatever the plan
+    /// left out, for whichever reason, must not be reported as covered.
+    private func reportPending(generation current: Int) async {
+        guard !coverageAccounts.isEmpty, isFollowing else { return }
+        guard settings.schedulesReminders else {
+            for owner in coverageAccounts { withdrawCoverage(of: owner, .notPermitted) }
+            return
+        }
+        let retention = self.retention(keepingContentFreeOf: kept)
+        let pending = await scheduler.center.pendingReminders().compactMap(\.request)
+        for owner in coverageAccounts.sorted(by: { $0.rawValue < $1.rawValue }) {
+            // Whose data a plan reads (``readings()``).
+            let source =
+                owner == account ? source : retention.plans(owner, besides: account) ? inactive[owner] : nil
+            let basis = try? await source?.reminderCoverageBasis()
+            // The plan starts over then, or another one follows, and reports.
+            guard current == generation, checkedConnectionVersion == connectionVersion else { return }
+            guard coverageAccounts.contains(owner) else { continue }
+            guard let basis else {
+                withdrawCoverage(of: owner)
+                continue
+            }
+            tell(ReminderCoverage(owner, basis, pending: pending, now: scheduler.now(), window: scheduler.window))
+        }
+    }
+
+    /// Nothing pending of `owner` can be relied on. That reminders are off explains it best.
+    private func withdrawCoverage(of owner: AccountID, _ state: ReminderCoverage.State = .unavailable) {
+        tell(ReminderCoverage(account: owner, state: settings.preferences.isEnabled ? state : .remindersOff))
+    }
+
+    private func tell(_ report: ReminderCoverage) {
+        guard coverageAccounts.contains(report.account), coverage[report.account] != report else { return }
+        coverage[report.account] = report
+        coverageReport?(report)
     }
 
     /// Removes the delivered notifications about tasks that a server restore took out of sight

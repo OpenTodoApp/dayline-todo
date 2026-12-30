@@ -781,6 +781,8 @@ final class SQLiteTransaction: LocalStoreTransaction, SendableOutboxPaging {
         try SQLiteQueries.reminders(db, taskID: taskID)
     }
 
+    func liveReminders() throws -> [Reminder] { try SQLiteQueries.liveReminders(db) }
+
     func comment(_ id: CommentID) throws -> TaskComment? {
         try Row.fetchOne(db, sql: "SELECT * FROM comments WHERE id = ?", arguments: [id.rawValue])
             .map(SQLiteQueries.decodeComment)

@@ -50,6 +50,8 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
         /// centre, removing reminders leaves them alone.
         var deliveredOthers: Set<String> = []
         var calls: [String] = []
+        /// The system adds no notification of these reminders, and says nothing about it.
+        var refused: Set<ReminderID> = []
         var authorization: ReminderAuthorization = .authorized
         var answer = true
         var requests = 0
@@ -196,7 +198,9 @@ final class FakeNotificationCenter: ReminderNotificationCenter {
     func add(_ requests: [ReminderNotificationRequest]) async {
         state.withLock { state in
             state.calls.append("add \(requests.count)")
-            for request in requests { state.pending[request.identifier] = PendingReminderNotification(request) }
+            for request in requests where !state.refused.contains(request.reminderID) {
+                state.pending[request.identifier] = PendingReminderNotification(request)
+            }
         }
     }
 

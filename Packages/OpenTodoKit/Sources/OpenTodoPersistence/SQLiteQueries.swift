@@ -69,10 +69,8 @@ enum SQLiteQueries {
     /// The reminders of an unreadable task are left out; the others still fire. Those of a task
     /// that no list shows wait (``KeptSubtasks``).
     static func reminderSnapshot(_ db: Database, unreadable: UnreadableTasks? = nil) throws -> ReminderSnapshot {
-        let reminders = try Row.fetchAll(db, sql: "SELECT * FROM reminders WHERE deleted_at IS NULL")
-            .map(decodeReminder)
         return try ReminderSnapshot.collect(
-            reminders,
+            liveReminders(db),
             task: { id in
                 guard let row = try Row.fetchOne(
                     db.cachedStatement(sql: "SELECT \(taskColumns()) FROM tasks t WHERE t.id = ? AND \(openTask)"),
@@ -940,6 +938,11 @@ enum SQLiteQueries {
         try Row.fetchAll(
             db, sql: "SELECT * FROM reminders WHERE task_id = ? AND deleted_at IS NULL", arguments: [taskID.rawValue]
         ).map(decodeReminder).sortedForList()
+    }
+
+    /// Every reminder that is not deleted.
+    static func liveReminders(_ db: Database) throws -> [Reminder] {
+        try Row.fetchAll(db, sql: "SELECT * FROM reminders WHERE deleted_at IS NULL").map(decodeReminder)
     }
 
     static func decodeReminder(_ row: Row) -> Reminder {

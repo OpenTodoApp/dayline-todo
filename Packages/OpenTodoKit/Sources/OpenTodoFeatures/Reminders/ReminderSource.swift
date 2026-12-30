@@ -18,6 +18,10 @@ public protocol ReminderSource: Sendable {
     /// other task is left out, whatever else became of it, and all are when the account's data
     /// cannot be read.
     func tasksHiddenByRestore(among tasks: Set<TaskID>) async -> Set<TaskID>
+    /// What the server may ring for in this account, to compare with what is pending
+    /// (``ReminderCoverage``); `nil` when that cannot be said. Asked only for an account that
+    /// ``ReminderCoordinator/reportCoverage(of:to:)`` names.
+    func reminderCoverageBasis() async throws -> ReminderCoverageBasis?
 }
 
 extension ReminderSource {
@@ -27,6 +31,7 @@ extension ReminderSource {
     public func reminderMovePolicy() async -> ReminderMovePolicy? { nil }
     public func protectedReminders() async -> ProtectedReminders { .readOnly }
     public func tasksHiddenByRestore(among tasks: Set<TaskID>) async -> Set<TaskID> { [] }
+    public func reminderCoverageBasis() async throws -> ReminderCoverageBasis? { nil }
 }
 
 /// Reads the reminders from a ``Repository``'s store query.
@@ -63,6 +68,11 @@ public struct RepositoryReminderSource: ReminderSource {
     /// Only an account on a server can be restored.
     public func tasksHiddenByRestore(among tasks: Set<TaskID>) async -> Set<TaskID> {
         await (repository as? LiveRepository)?.tasksHiddenByRestore(among: tasks) ?? []
+    }
+
+    /// Not filtered: the server also rings for a task that ``OthersTasksFilter`` hides here.
+    public func reminderCoverageBasis() async throws -> ReminderCoverageBasis? {
+        try await (repository as? LiveRepository)?.reminderCoverageBasis()
     }
 
     public func isTaskOpenForSnooze(_ id: TaskID) async -> Bool? {

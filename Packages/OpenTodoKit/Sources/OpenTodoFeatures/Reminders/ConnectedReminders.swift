@@ -57,6 +57,11 @@ struct ReminderRetention: Hashable, Sendable {
         return owner != opening && accounts?.contains(owner) ?? true
     }
 
+    /// Whether nothing of `owner` goes, whatever it says.
+    func keepsAll(of owner: AccountID) -> Bool {
+        owner != opening && !contentFree.contains(owner) && accounts?.contains(owner) ?? true
+    }
+
     /// Whether `owner` is a connected account that is not open and not encrypted: its reminders
     /// are planned from its data, and Show Task Titles alone decides about its titles. `false`
     /// as long as that is not known.

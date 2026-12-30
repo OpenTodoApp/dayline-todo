@@ -796,6 +796,7 @@ final class InMemoryTransaction: LocalStoreTransaction {
     func allPlaces() throws -> [Place] { Array(state.places.values) }
     func reminder(_ id: ReminderID) throws -> Reminder? { state.reminders[id] }
     func reminders(ofTask taskID: TaskID) throws -> [Reminder] { state.reminders(ofTask: taskID) }
+    func liveReminders() throws -> [Reminder] { state.reminders.values.filter { !$0.isDeleted } }
     func comment(_ id: CommentID) throws -> TaskComment? { state.comments[id] }
     func comments(ofTask taskID: TaskID) throws -> [TaskComment] {
         state.comments(ofTask: taskID)

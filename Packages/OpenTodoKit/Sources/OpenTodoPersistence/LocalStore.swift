@@ -278,6 +278,9 @@ public protocol LocalStoreTransaction {
     /// Every stored reminder of a task, deleted ones included, ordered by creation time
     /// and ID.
     func reminders(ofTask taskID: TaskID) throws -> [Reminder]
+    /// Every stored reminder that is not deleted, of every kind and also of a task that is not
+    /// here, in no particular order.
+    func liveReminders() throws -> [Reminder]
     /// The comment with `id`, deleted or not (issue #159).
     func comment(_ id: CommentID) throws -> TaskComment?
     /// Stored comments, including local drafts without confirmed registers.
