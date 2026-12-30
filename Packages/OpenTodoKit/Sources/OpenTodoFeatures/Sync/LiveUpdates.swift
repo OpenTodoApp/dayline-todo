@@ -31,11 +31,12 @@ package struct LiveUpdatesSource: Sendable {
 /// - **Events:** the first event of a connection (a `: ping` or an `ops`) marks it
 ///   connected: the scheduler's poll relaxes to 5 min and one exchange runs, because
 ///   wake-ups sent while the stream was down are lost. An `ops` event with a cursor newer
-///   than the newest this stream reported sends ``SyncScheduler/liveWakeUp(cursor:)``
+///   than the newest this connection reported sends ``SyncScheduler/liveWakeUp(cursor:)``
 ///   (the engine also skips a cursor it already has); an older or repeated cursor sends
-///   nothing. Pings only keep the connection.
-/// - **Failures:** a connection that ends, fails or never delivers an event is tried
-///   again after 1 s, doubling to 30 s (``retryDelay(afterFailures:)``). A connection that
+///   nothing. Each connection starts anew, because a server restored from a backup goes on
+///   from a lower cursor. Pings only keep the connection.
+/// - **Failures:** a connection that ends, fails, is cancelled by the system or never
+///   delivers an event is tried again after 1 s, doubling to 30 s (``retryDelay(afterFailures:)``). A connection that
 ///   stayed up for ``stableConnection`` after its first event resets that; one that
 ///   connects and is cut again sooner does not, so a stream that a proxy or a restarting server keeps cutting
 ///   is not opened, with an exchange each time, every second for as long as the app runs
@@ -97,7 +98,7 @@ public final class LiveUpdates {
     @ObservationIgnored private var failures = 0
     /// When the open connection delivered its first event; `nil` while none has.
     @ObservationIgnored private var connectedAt: Date?
-    /// The newest cursor the account's stream reported.
+    /// The newest cursor the open connection reported.
     @ObservationIgnored private var lastCursor: Int64?
 
     /// - Parameters:
@@ -202,7 +203,8 @@ public final class LiveUpdates {
                 receive(event)
             }
         } catch is CancellationError {
-            return nil
+            // This run's own end is seen below. Otherwise the system cancelled the request
+            // (`URLError.cancelled`), and the stream is still wanted: a failure like any other.
         } catch let busy as SyncEventsBusy {
             serverDelay = busy.retryAfter.map(Self.serverDelay)
         } catch let error as AppError {
@@ -236,7 +238,9 @@ public final class LiveUpdates {
             // Upstream runs an exchange on every (re)connection of the live channel: what
             // happened while it was down sent no wake-up.
             scheduler.liveWakeUp(cursor: nil)
-            if case let .ops(cursor?) = event { lastCursor = max(lastCursor ?? cursor, cursor) }
+            // Nothing of an earlier connection counts: a server restored from a backup goes on
+            // from a lower cursor. The engine skips a cursor it has.
+            lastCursor = if case let .ops(cursor) = event { cursor } else { nil }
             return
         }
         guard case let .ops(cursor) = event else { return }
@@ -255,6 +259,8 @@ public final class LiveUpdates {
 
     /// A server's `Retry-After`, at most ``longRetryDelay``.
     private static func serverDelay(_ seconds: TimeInterval) -> Duration {
-        min(.milliseconds(Int64(max(0, seconds) * 1_000)), longRetryDelay)
+        // Capped first: a longer one may not fit into an `Int64`.
+        let capped = min(max(0, seconds), TimeInterval(longRetryDelay.components.seconds))
+        return .milliseconds(Int64(capped * 1_000))
     }
 }

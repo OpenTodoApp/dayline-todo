@@ -71,6 +71,11 @@ final class ScriptedLiveServer: Sendable {
     func end() {
         state.withLock { $0.current?.continuation }?.finish()
     }
+
+    /// The open connection fails with `error`.
+    func fail(with error: any Error) {
+        state.withLock { $0.current?.continuation }?.finish(throwing: error)
+    }
 }
 
 extension ScriptedLiveServer.Answer {
