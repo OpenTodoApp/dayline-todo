@@ -115,6 +115,16 @@ struct DayTimelinePlannerTests {
         #expect(day.gaps == [try Self.at(8)..<Self.at(9), try Self.at(11, 30)..<day.window.upperBound])
     }
 
+    @Test("At the same start the longer one comes first, and equals keep Today's order")
+    func sameStart() throws {
+        let tasks = [
+            Self.timed("later", 10), Self.timed("b", 9), Self.timed("long", 9, lasting: 60), Self.timed("a", 9),
+            Self.timed("c", 9, lasting: 30),
+        ]
+        let day = try #require(try Self.planner(at: Self.at(8)).timeline(tasks: tasks))
+        #expect(Self.lanes(day) == ["long 0/4", "b 1/4", "a 2/4", "c 3/4", "later 0/1"])
+    }
+
     @Test("A short task is drawn long enough to read, but only its own time is taken")
     func shortTask() throws {
         let tasks = [Self.timed("short", 12, lasting: 5), Self.timed("next", 12, 10)]

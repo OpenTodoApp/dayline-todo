@@ -138,12 +138,16 @@ public struct DayTimelinePlanner: Sendable {
     public func timeline(
         tasks: [TaskItem], events: [CalendarEventOccurrence] = [], filter: DayTimelineFilter = .all
     ) -> DayTimeline? {
-        guard let window = window(for: tasks) else { return nil }
+        // Each task's time is read from the calendar once: the hours shown, the blocks and the
+        // free time all need it.
+        let today = today
+        let times = tasks.map { time(of: $0, on: today) }
+        guard let window = window(of: today, for: times) else { return nil }
         var blocks: [DayTimeline.Block] = []
         var untimed: [TaskItem] = []
         var hiddenUntimedCount = 0
-        for task in tasks {
-            if let time = time(of: task) {
+        for (task, time) in zip(tasks, times) {
+            if let time {
                 blocks.append(
                     DayTimeline.Block(
                         id: .task(task.id), content: filter.includes(task) ? .task(task) : .hiddenTask, time: time,
@@ -169,7 +173,7 @@ public struct DayTimelinePlanner: Sendable {
                     id: .event(occurrence.id), content: .event(occurrence), time: time, shown: shown(time, in: window),
                     hasLength: true))
         }
-        let busy = tasks.compactMap(time) + TodayPlanBusyTime(events).timed
+        let busy = times.compactMap(\.self) + TodayPlanBusyTime(events).timed
         return DayTimeline(
             day: today, window: window, blocks: Self.inLanes(blocks), gaps: gaps(in: window, busy: busy),
             untimed: untimed, allDayEvents: allDayEvents, hiddenUntimedCount: hiddenUntimedCount,
@@ -180,12 +184,16 @@ public struct DayTimelinePlanner: Sendable {
     /// When a task due today at a time takes place; `nil` for every other task. The end is
     /// the estimate or ``assumedMinutes`` after the start, in elapsed time.
     public func time(of task: TaskItem) -> Range<Date>? {
-        guard let start = start(of: task) else { return nil }
+        time(of: task, on: today)
+    }
+
+    private func time(of task: TaskItem, on today: CalendarDay) -> Range<Date>? {
+        guard let start = start(of: task, on: today) else { return nil }
         let minutes = TaskItem.validEstimate(task.estimateMinutes) ?? Self.assumedMinutes
         return start..<start.addingTimeInterval(TimeInterval(minutes * 60))
     }
 
-    private func start(of task: TaskItem) -> Date? {
+    private func start(of task: TaskItem, on today: CalendarDay) -> Date? {
         guard let due = task.due else { return nil }
         let local = due.local(in: calendar)
         guard local.date == today, let time = local.time else { return nil }
@@ -195,11 +203,11 @@ public struct DayTimelinePlanner: Sendable {
     /// From the day start to midnight. A task can only be due today at a time of today's
     /// date, so with a day start of 04:00 the hours after midnight are not part of the day;
     /// a task due today before the day start opens the hours from 00:00 on.
-    private func window(for tasks: [TaskItem]) -> Range<Date>? {
+    private func window(of today: CalendarDay, for times: [Range<Date>?]) -> Range<Date>? {
         guard let midnight = today.start(in: calendar), let end = today.adding(days: 1).start(in: calendar),
             let begins = dayStart.start(of: today, in: calendar)
         else { return nil }
-        let isEarlier = tasks.contains { start(of: $0).map { $0 < begins } ?? false }
+        let isEarlier = times.contains { $0.map { $0.lowerBound < begins } ?? false }
         let start = isEarlier ? midnight : begins
         return start < end ? start..<end : nil
     }
@@ -215,12 +223,14 @@ public struct DayTimelinePlanner: Sendable {
 
     /// Puts blocks that overlap as drawn side by side, by start, the longer one first.
     private static func inLanes(_ blocks: [DayTimeline.Block]) -> [DayTimeline.Block] {
-        var result = blocks.enumerated().sorted { lhs, rhs in
-            let (left, right) = (lhs.element.shown, rhs.element.shown)
+        // Sorted by index: a block holds a whole task, which is slow to move around.
+        let spans = blocks.map(\.shown)
+        var result = blocks.indices.sorted { lhs, rhs in
+            let (left, right) = (spans[lhs], spans[rhs])
             if left.lowerBound != right.lowerBound { return left.lowerBound < right.lowerBound }
             if left.upperBound != right.upperBound { return left.upperBound > right.upperBound }
-            return lhs.offset < rhs.offset
-        }.map(\.element)
+            return lhs < rhs
+        }.map { blocks[$0] }
         var clusterStart = 0
         var laneEnds: [Date] = []
         func closeCluster(before end: Int) {
