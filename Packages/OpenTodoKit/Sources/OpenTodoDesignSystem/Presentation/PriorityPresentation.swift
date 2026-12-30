@@ -21,6 +21,16 @@ public struct PriorityPresentation: Hashable, Sendable {
         case red
         /// Priority 2: #B34700 in light mode, system orange in dark (``PriorityPalette``).
         case orange
+
+        /// `nil` for a neutral circle: priority 3, 4 and values outside 1...4. Without the
+        /// texts of a whole ``PriorityPresentation``, whose formatting costs far more.
+        init?(priority: Int) {
+            switch priority {
+            case 1: self = .red
+            case 2: self = .orange
+            default: return nil
+            }
+        }
     }
 
     /// 1 (highest) to 3.
@@ -37,11 +47,7 @@ public struct PriorityPresentation: Hashable, Sendable {
         guard (1..<TaskItem.defaultPriority).contains(priority) else { return nil }
         let text = Localizer(locale: locale)
         level = priority
-        tint = switch priority {
-        case 1: .red
-        case 2: .orange
-        default: nil
-        }
+        tint = Tint(priority: priority)
         shortText = text(.priorityShort, priority)
         accessibilityLabel = text(.priorityAccessibility, priority)
     }

@@ -43,7 +43,7 @@ public struct CompletionPresentation: Hashable, Sendable {
             statusText = isCompleted ? text(.completed) : nil
             symbolName = isCompleted ? "checkmark.circle.fill" : "circle"
         }
-        tint = isCompleted ? nil : PriorityPresentation(priority: priority, locale: locale)?.tint
+        tint = isCompleted ? nil : PriorityPresentation.Tint(priority: priority)
     }
 
     /// The control of `task`: open, done or skipped.

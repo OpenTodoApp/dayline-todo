@@ -275,6 +275,14 @@ struct TaskRowPresentationTests {
         #expect(TaskRowPresentation.inputLabels(for: title) == expected)
     }
 
+    @Test("The circle's tint is the priority's, for every priority and outside 1...4", arguments: -1...6)
+    func completionTint(priority: Int) {
+        let tint = PriorityPresentation(priority: priority, locale: Self.english)?.tint
+        #expect(CompletionPresentation(isCompleted: false, priority: priority, locale: Self.english).tint == tint)
+        #expect(CompletionPresentation(isCompleted: true, priority: priority, locale: Self.english).tint == nil)
+        #expect(tint == [1: .red, 2: .orange][priority])
+    }
+
     @Test("Inbox task: title only; synced status is quiet unless asked")
     func minimal() {
         let task = Self.task(.buyMilk)
