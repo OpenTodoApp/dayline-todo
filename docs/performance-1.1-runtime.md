@@ -69,7 +69,24 @@ The regular-width footer was 8 pt out of alignment in existing screenshots. The 
 
 With 30 projects and 1,000 open tasks the widget publisher ran 366 SQL statements for one invisible edit, and no WidgetKit reload. At 150 projects and 5,000 open tasks the cost was about 1,560 statements and 61–71 ms CPU. The 10 s idle sample with widget, Watch and Spotlight observers open ran zero statements. These are publisher costs with synthetic sinks. No device energy measurement was taken.
 
-At startup the publisher read twice (782 statements, 370 for one publish). There is a correctness trap here. The first read finishes before observers subscribe. Discarding every observer's first value could lose a change between those two points. Reproduce that race before changing publication. The 60 s delay already coalesces updates without a list widget.
+At startup the publisher used to read twice. It now subscribes before the first read and consumes the initial values of the project, workspace and filter streams before reading the lists. Changes during that read stay buffered. The task, section and day signals have no initial value. Moving a section alone must update the widget even if no task or project changed.
+
+The startup change alone reduced SQL statements in the first seven seconds without edits from 792 to 420 at 30 projects and from 3,189 to 1,626 at 150. A separate simulated exit before the 60 s idle delay saved a read of 370 and 1,567 statements respectively. These are single samples with the original project reader. With a real pending change, leaving the foreground still flushes the lists and now also flushes Today.
+
+### Reading the projects together
+
+The SQLite reader now gets the selected projects' tasks, sync states and sections in one read transaction. The per-project reader remains the fallback. In alternating, optimized runs on synthetic accounts, the two readers produced the following medians over 20 reads each. The figures include the other queries for the lists, exclude file publication and do not measure WidgetKit.
+
+| Projects | Open tasks | SQL statements before → after | CPU before → after |
+|---:|---:|---:|---:|
+| 30 | 1,000 | 362 → 68 | 11.8 → 5.0 ms |
+| 150 | 5,000 | 1,562 → 68 | 45.8 → 17.9 ms |
+| 400 | 2,000 | 4,011 → 68 | 105.7 → 15.6 ms |
+| 500 | 20,000 | 5,057 → 68 | 195.8 → 63.1 ms |
+
+This removes per-project query overhead. Decoding still scales with open tasks, including those outside the widget preview. The launch and read experiments overlap and their savings cannot be added.
+
+With both changes together, one seven-second startup probe per account counted 126, 127 and 130 statements for 30, 150 and 400 projects. An immediate exit with no edits ran zero statements in all three cases. After a note edit outside the row preview, exiting still flushed the pending work. This check used the integrated Debug modules at `617b5911f`, so compare statement counts only.
 
 ## Additional checks
 
@@ -180,3 +197,84 @@ The project scroll test on the same SE simulator averaged 2.570 s before the pro
 The integrated SE test build passed all seven selected tests. They covered moving and undoing in Inbox, Upcoming and a project, the available actions after undo on the first row, opening the section menu, switching to priority order, section counts and the scroll measurement. The project move test also passed before the optimization. Its purpose is to protect behavior during the change.
 
 After the project order changes, 188 focused package tests passed across 21 suites with `DAYLINE_LARGE_ACCOUNT=1`. This selection overlaps the earlier run and should not be added to it. The Mac app type check passed for 272 files. The final lint reported no rule findings and 2,444 advisory line-layout findings across the repository. The seven SE tests predate the separate iPad footer integration. No full Apple matrix or physical-device performance run was made in this pass.
+
+## Third pass on b597646e5
+
+The launch and batch measurements above cover two parts of the list widget refresh. The following comparisons use synthetic tasks and accounts. They exercise the app and widget code on the Mac. They do not measure WidgetKit scheduling, energy use or a physical phone.
+
+| Scenario | Before | With the change |
+|---|---|---|
+| Moving a section locally or by sync, with no task or project change | All four combinations of source and store still showed the old order after 5 s | All four showed the new order |
+| Check, undo and check again across equal timestamps or clock corrections, including controls | 18 of 32 sequences ended in the wrong state | 0 of 32 |
+| An evening task overdue only by its deadline reaches its planned day | 9 differences across the Watch, complication and widget probes | 0 differences |
+| Terminate during a write, then sign out | 17 temporary files with titles remained | All 15 temporary files in the second run were removed |
+
+A widget timeline now orders each group by date and time after the account day turns. In 76,000 comparisons over 11 time zones, remaining differences from a fresh snapshot were ties. The file does not carry the app's position for breaking ties. A snapshot from an older app may also lack the evening flag of an overdue task. When Today's content stays the same across the day boundary, the next publication still refreshes the date.
+
+A stream cancelled by the system while live updates were active previously stayed marked connected without reconnecting. The synthetic cancellation now returns to the 30-second poll and reconnects after one second. Reconnecting clears the stream cursor so a restored server can resume from lower values. An extreme Retry-After value that used to crash the process is capped at five minutes for this stream.
+
+### When the widget folder cannot be read
+
+In three separate probes a directory temporarily replaced the Today file, the record of withheld accounts or the record of retired accounts. Before the change the publisher waited indefinitely for a new Today write, even when the file had become readable again. In all three cases it now keeps the lists private while the read fails and publishes once the file is restored. The probe flushed the pending request directly. For a visible list the first two requested delays were 2 and 2 seconds in the initial fix, then 2 and 60 seconds with the slower retry for persistent errors. An unreadable retirement record also leaves queued commands alone.
+
+### Task entry and navigation
+
+Confirming the day Quick Add recognized now makes that day a manual choice. A late server answer cannot replace it. A picker callback during a save leaves the draft alone, while typing can still start a new draft. On the iPhone 17 simulator the test picked Tomorrow, removed the deadline, typed a new one and checked that the keyboard stayed available without reopening the picker.
+
+The Mac Filters & Labels page now supports selecting a row with the arrow keys, opening it with Return and going back to the same selection. An offscreen MacShell probe using fixture data kept keyboard focus during 120 of 120 transitions between the page and its task list. Entering a page from the View menu is a separate focus transition.
+
+With a single deferred focus change, the window could ask for a new list before it existed, or take the keyboard back from a search field. The first retry prototype passed 36 list changes but still lost two of four immediate Find commands. The integrated version checks the window's first responder and cancels outstanding requests when the user moves to a field. In a separate offscreen MacShell probe using fixture data, the results were as follows.
+
+| Keyboard destination | Previous | With per-window handover |
+|---|---:|---:|
+| List after a View command | 11 of 12 | 20 of 20 |
+| Search with immediate ⌘F | 5 of 15 | 15 of 15 |
+| Direct click in Search after a View command | Unmeasured | 60 of 60 |
+| Search after closing the inspector | 1 of 8 | 4 of 4 |
+| List after opening Quick Add and pressing Escape | 6 of 8 | 6 of 6 |
+
+The samples are small and the Mac was busy. The probe did not exercise a notification opening a task, the notification bell or returning from Customize Sidebar. A click on empty sidebar space or the already-selected row may leave no focus change to observe.
+
+### Controls and legibility
+
+In the German light appearance at default text size, removing the duplicate labels in the location reminder form made all five distances visible without scrolling. The location reminder menu and the section editor actions now reserve at least 44 by 44 pt on iOS. The first version grew each section row to 74 pt. Reducing the vertical insets at standard text sizes brought the row back to 52 pt. Both versions opened Rename at x = 289 and the Delete confirmation at x = 297 in a temporary 402 pt wide iPhone 17 simulator test. The accessibility-size layout keeps the original insets.
+
+The iPhone 17 simulator on iOS 27.0 passed 74 screen comparisons per language in German and English. The final density change passed all six section variants separately, including the unchanged largest text cases. The seven UI flows included the temporary tap probe, project sections, a location reminder, sign-in after sign-out, the Completed footer and two deadline flows. The probe and the section count test also passed with the compact spacing. A separate 37 app tests passed in ten suites.
+
+The full Debug package run on `830c2bf57` covered 11 bundles, 889 suites and 7,685 tests including 18 skips. The skipped tests require separately enabled timings, upstream vectors, disposable servers or a real keychain. This run preceded the final widget queue, publication, deadline and evening changes.
+
+After those changes the three affected package targets ran again against the integrated sources. Watch Bridge, Extension Bridge and Features reported 4,298 tests in 499 suites, with 4,295 passing and three server tests skipped. This count overlaps the earlier run. The Mac app type check covered 272 source files.
+
+The full Mac app test target passed 484 tests on `617b5911f`, including the five cases that failed in the smaller test harness on both revisions.
+
+### Widget typography and layout costs
+
+A medium widget at accessibility text sizes could show just the heading and count. The first open task now fits on the large-text test screen. In a small widget, a second line for a title must never displace another task. An expired list no longer reports zero tasks when the count is unknown. A separate 160 × 60 pt Lock Screen probe at accessibility size 2 measured 113 pt for the old content and 28.7 pt for the compact date fallback. The fallback keeps the data age visible when a task and heading cannot fit. These are measurements of the views with test data, outside the system's widget host.
+
+Extra layout candidates cost CPU. In a standalone small-widget scene the first design iteration took 16.0 ms instead of 6.0 ms at default size and 43.9 ms instead of 12.7 ms at the largest accessibility size. After that measurement, the current Today header was moved out of the repeated layouts and the small widget stopped trying two-line titles above accessibility size 2.
+
+A separate iPhone 17 simulator probe used 24 tasks and counted drawn rows. It measured median process CPU over 15 draws after three warm-ups. In German, the first iteration took 23.2 ms at the standard size and 40.9 ms at the largest size. With the changes the corresponding samples ranged from 16.7 to 18.4 ms and from 12.5 to 25.1 ms. The small widget kept three rows at the standard size and only the header at the largest. Load varied. These two experiments use different scenes, so there is no final speedup claim against the original small widget.
+
+The full-colour widget uses Iris even if the app uses another accent. Screen and layout tests do not establish the appearance of a tinted Home Screen, privacy redaction or behaviour on physical hardware.
+
+On the iPhone 17 simulator the final English and German widget suites each passed all 15 tests, including 17 image comparisons per language. The nine text size and row spacing cases together took 367 seconds in English and 380 seconds in German. The local run did not use the CI timeout flags. The large text Lock Screen check uses a fixed frame. It verifies the measured height, with a separate rendered comparison for the date.
+
+### Mac integration
+
+A first full run with the new list handover passed 500 of 501 tests. One filter test timed out waiting for a table. Its helper did not identify which table, and the standalone page still assigned focus once at startup. The test now uses the app's window handover at entry and ends it when it sees the first focused table, before pressing any keys. Return and Back then issue their own requests. Failure reports now include the calling line. The final implementation also withdraws an outstanding request when AppKit reports a move to a text field before SwiftUI acts.
+
+The next full run passed all 503 tests. Repeating the three filter tests eight times then exposed one lost keyboard on Return. Sharing the window's retry logic alone still missed four changes in the following run. In a separate trace, AppKit already had the keyboard in the table while SwiftUI reported no focus on 2 of 136 changes. Both failed. The other 134 succeeded.
+
+Filters now check the window's actual table when SwiftUI has no focus value and keep the window's bounded handover through a page change. A named sidebar destination and an active text editor take precedence. A new test covers these cases. With tracing removed, the three keyboard tests passed 8 and then 24 iterations, including 544 page changes in total. The tests used real SwiftUI views in offscreen windows with synthetic data.
+
+Another full run passed 503 of 504 tests. Clicking a field during a list change sometimes left the window itself with the keyboard. In a separate set of 64 simulated clicks, three missed. In a trace, a redundant request could clear focus despite the field having accepted the click. A pending SwiftUI write could also reach the list after the field took the keyboard.
+
+The window now withdraws only requests that actually changed the focus binding. If a pending request still reaches the list, the field can regain focus only within 300 ms, in the same key window, with the same event timestamp, table and request generation, and without an intervening sheet. This check is triggered by a focus change and does not poll. In two runs of the offscreen window test, all 64 and then all 128 simulated clicks kept the field focused. This is a timing sample, and the test uses AppKit first-responder changes while the window stays offscreen.
+
+Both focus suites passed twice with the final code, covering 25 tests. The new regression test uses a hosted SwiftUI list. The original empty AppKit table in the test did not accept first-responder status, so the test now verifies that the field and the table actually receive the keyboard before checking recovery. A second case verifies that a newer request wins.
+
+The final Mac app run on the sources of `4018dc803` passed 506 tests in 90 suites with zero skips. The log still contains 114 SwiftUI diagnostics about multiple ReceiverData updates per frame and 36 AppKit constraint warnings involving the toolbar title. The earlier run on `617b5911f` logged 120 and 36 respectively. The tests did not establish a visible failure from these warnings. The repository lint finished with zero rule findings and 2,443 advisory line-layout findings.
+
+### Remaining checks
+
+Verify the tinted and redacted widgets on a physical Home Screen. In the development renders, very large type could leave only the heading and count for an encrypted account in a small widget, omit the update date in a medium widget, or overlap the additional-task count with privacy placeholders in a large widget. The small widget still prioritizes its header when no row fits. The CI time limit for the longest grouped layout test and the Apple device matrix were not verified in this local pass.
