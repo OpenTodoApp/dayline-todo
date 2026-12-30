@@ -1076,7 +1076,7 @@ Read from upstream at tag `v1.15.0`, citation form as above.
 
 Dayline reads the signed-in account's synced `user_prefs` (`me`) when a task first gets a due date. `reminder_default_timed` applies to a clock time and `reminder_default_dated` to a date without a time. They hold signed minutes as strings. Zero means at the due time. An absent, empty or invalid setting adds nothing. Date-only reminders use the same local 09:00 anchor as later changes.
 
-The task and the relative reminder share one local transaction and outbox command. The reminder ID uses the same user and task as OpenTodo web 1.28.0 (`web/src/lib/defaultReminder.ts`). Switching between dates and times adjusts an untouched default, or adds one if only the new kind has a default. Other relative reminders and user deletions take precedence. Receiving tasks through sync does not create reminders. Settings are still edited in OpenTodo.
+The task and the relative reminder share one local transaction and outbox command. The reminder ID uses the same user and task as OpenTodo web 1.28.0 (`web/src/lib/defaultReminder.ts`). Switching between dates and times adjusts an untouched default, or adds one if only the new kind has a default. Other relative reminders and user deletions take precedence. When Undo on the web deletes the default and explicitly clears its offset, the next first date can recreate it. A missing offset or one retained by a deletion keeps the reminder deleted. Receiving tasks through sync does not create reminders. Settings are still edited in OpenTodo.
 
 ### Editing a location reminder
 

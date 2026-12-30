@@ -114,7 +114,37 @@ struct LiveDefaultReminderTests {
         #expect(try await !h.outbox().contains { $0.entity == .reminder(reminderID) })
     }
 
-    @Test("Quick Add syncs the deadline separately and uses only the due time for the reminder", arguments: [false, true])
+    @Test(
+        "Scheduling after web Undo restores a default only for an explicitly cleared offset",
+        arguments: StoreKind.allCases)
+    func afterWebUndo(_ kind: StoreKind) async throws {
+        for cleared in [false, true] {
+            let h = try await configured(kind, timed: "-15")
+            try await h.create("Tea", id: "tea")
+            await h.repository.flush()
+            let id = reminderID.rawValue
+            h.server.write("reminder", id, "task_id", .string("tea"), ts: 1)
+            h.server.write("reminder", id, "kind", .string("relative"), ts: 1)
+            h.server.write("reminder", id, "deleted_at", .number(1_773_223_100_000), ts: 1)
+            if cleared { h.server.write("reminder", id, "offset_minutes", .null, ts: 1) }
+            await h.repository.refresh()
+            let due = Due.floating(day, hour: 10)
+            try await schedule(due, in: h)
+            await h.repository.flush()
+            let active = try await h.store.remindersSnapshot(of: "tea").filter { !$0.isDeleted }
+            #expect(active.map(\.id) == (cleared ? [reminderID] : []))
+            if cleared {
+                #expect(
+                    active.first?.fireAt == due.reminderAnchor(in: Fixtures.referenceCalendar)?.addingTimeInterval(-900)
+                )
+                #expect(h.server.register("reminder", id, "offset_minutes")?.value == .number(-15))
+                #expect(h.server.register("reminder", id, "deleted_at")?.value == .null)
+            }
+        }
+    }
+
+    @Test(
+        "Quick Add syncs the deadline separately and uses only the due time for the reminder", arguments: [false, true])
     @MainActor
     func quickAdd(timed: Bool) async throws {
         let h = try await configured(.sqlite, dated: "-30")

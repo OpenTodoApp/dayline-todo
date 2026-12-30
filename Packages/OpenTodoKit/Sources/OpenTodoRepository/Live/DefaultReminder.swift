@@ -27,20 +27,36 @@ struct DefaultReminder {
         let existing = try WriteSafety.currentReminder(id, in: tx)
         let oldOffset = try old.flatMap { try Self.offset(for: $0, in: tx) }
         let fields: [ReminderField]
-        if let existing {
+        let createdAt: Date
+        if let existing, !existing.isDeleted {
             // A change from day to time or back may move only an untouched default.
-            guard existing.taskID == updated.id, !existing.isDeleted, existing.kind == .relative,
+            guard existing.taskID == updated.id, existing.kind == .relative,
                 let oldOffset, existing.offsetMinutes == oldOffset, oldOffset != offset
             else { return nil }
+            createdAt = existing.createdAt ?? now
             fields = [.offsetMinutes, .fireAt, .deliveredAt, .dismissedAt]
         } else {
             // Also covers choosing a date and then a time when only timed tasks have a default.
             guard oldOffset == nil,
-                try tx.fieldRegisters(of: .reminder(id)).isEmpty,
                 try !tx.reminders(ofTask: updated.id).contains(where: {
                     !$0.isDeleted && ($0.kind == .relative || $0.kind == nil)
                 })
             else { return nil }
+            let registers = try tx.fieldRegisters(of: .reminder(id))
+            if let existing {
+                // Web Undo clears the offset explicitly. A deletion keeps its offset.
+                // A missing or unreadable field is not evidence of Undo.
+                guard old == nil, existing.taskID == updated.id, existing.kind == .relative,
+                    existing.offsetMinutes == nil,
+                    try tx.pendingOps(.entity(.reminder(id)), limit: nil).isEmpty,
+                    registers.contains(where: {
+                        $0.field == ReminderField.offsetMinutes.rawValue && $0.value == JSONCoding.encode(Int?.none)
+                    })
+                else { return nil }
+            } else if !registers.isEmpty {
+                return nil
+            }
+            createdAt = now
             fields = [.taskID, .kind, .offsetMinutes, .fireAt, .deliveredAt, .dismissedAt, .createdAt, .deletedAt]
         }
         let fire = anchor.addingTimeInterval(TimeInterval(offset * 60))
@@ -48,7 +64,7 @@ struct DefaultReminder {
         return DefaultReminder(
             reminder: Reminder(
                 id: id, taskID: updated.id, kind: .relative, offsetMinutes: offset,
-                fireAt: fire, createdAt: existing?.createdAt ?? now),
+                fireAt: fire, createdAt: createdAt),
             fields: fields)
     }
 
