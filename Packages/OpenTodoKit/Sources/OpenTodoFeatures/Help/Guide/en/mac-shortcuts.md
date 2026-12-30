@@ -26,6 +26,7 @@ Every command is in the menu bar, and you can do nearly everything without the m
 | **Today** | `⌘2` |
 | **Upcoming** | `⌘3` |
 | **Completed** | `⌘4` |
+| **Projects** | `⌘5` |
 | **Show Completed** in a project | `⇧⌘H` |
 | **Show Inspector** | `⌥⌘I` |
 | Show or hide the sidebar | `⌃⌘S` |

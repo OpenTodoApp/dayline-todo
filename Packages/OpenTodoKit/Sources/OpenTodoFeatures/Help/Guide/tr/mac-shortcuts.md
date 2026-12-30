@@ -26,6 +26,7 @@ Her komut menü çubuğundadır ve neredeyse her şeyi fare olmadan yapabilirsin
 | **Bugün** | `⌘2` |
 | **Yaklaşan** | `⌘3` |
 | **Tamamlananlar** | `⌘4` |
+| **Projeler** | `⌘5` |
 | Bir projede **Tamamlananları Göster** | `⇧⌘H` |
 | **Denetçiyi Göster** | `⌥⌘I` |
 | Kenar çubuğunu göster ya da gizle | `⌃⌘S` |

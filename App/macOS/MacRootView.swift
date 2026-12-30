@@ -142,6 +142,12 @@ struct MacShell: View {
     @FocusState private var searchFocused: Bool
     /// The search field's text, kept in step with the lists' search query.
     @State private var searchText = ""
+    /// Return in the search field waits for the results, then the keyboard goes to them.
+    @State private var searchHandover = MacSearchHandover()
+    /// The keyboard goes to the list once it has loaded (``focusList()``).
+    @State private var focusesLoadedList = false
+    /// The Trash is open and has read its rows.
+    @State private var isTrashLoaded = false
     @Environment(\.serverAccounts) private var serverAccounts
     @Environment(\.serverNavigation) private var serverNavigation
     @Environment(\.openSettings) private var openSettings
@@ -209,11 +215,12 @@ struct MacShell: View {
                 projectOverview: ProjectOverviewScreen(
                     lists: lists, editor: $structureEditor, deletion: $structureDeletion,
                     sectionsProject: $sectionsProject, failure: $structureFailure,
-                    onOpen: { select(.project($0)) }),
+                    onOpen: { openProject($0) }, focus: $focus),
                 isSearching: isSearching,
                 selection: $selection,
                 menuTasks: menuSelection ?? [],
                 focus: $focus,
+                onTrashLoadedChange: { isTrashLoaded = $0 },
                 shownTasks: shownTasks,
                 actions: listActions,
                 revealRequest: revealRequest
@@ -282,9 +289,11 @@ struct MacShell: View {
         .onChange(of: lists.search.query) { _, query in
             if searchText != query { searchText = query }
         }
-        // The store is searched once typing pauses; Return doesn't wait (#251).
-        .onSubmit(of: .search) { lists.search.submit() }
+        // The store is searched once typing pauses; Return doesn't wait (#251), and takes the
+        // keyboard to the results.
+        .onSubmit(of: .search, submitSearch)
         .searchFocused($searchFocused)
+        .onChange(of: searchProgress) { _, progress in handOverSearch(progress) }
         .frame(minWidth: 480, minHeight: 360)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
@@ -328,6 +337,9 @@ struct MacShell: View {
         .environment(\.teamModel, lists.team)
         // The account's own profile picture, for Assigned to me (issue #397).
         .ownAvatar(from: lists.team)
+        .onChange(of: isListLoading) { _, isLoading in
+            if !isLoading { focusLoadedList() }
+        }
         .task(id: sidebarSelection) { await observeProject() }
         .task(id: sidebarSelection) { await observeCompleted() }
         .task(id: shownCompletedProject) { await observeProjectCompleted() }
@@ -615,8 +627,42 @@ struct MacShell: View {
         if wasSearching != isSearching { selection = [] }
     }
 
+    /// What ends or completes the wait of ``searchHandover``.
+    private struct SearchProgress: Equatable {
+        let query: String
+        let phase: SearchModel.Phase
+        let isFieldFocused: Bool
+    }
+
+    private var searchProgress: SearchProgress {
+        SearchProgress(
+            query: lists.search.trimmedQuery, phase: lists.search.phase, isFieldFocused: searchFocused)
+    }
+
+    /// Return in the search field. No row is selected: ↓ does that, as after a search from the
+    /// command palette.
+    private func submitSearch() {
+        // Return right after the last letter can come before the text's change.
+        search(searchText)
+        lists.search.submit()
+        if searchHandover.submit(lists.search.trimmedQuery, phase: lists.search.phase) { focusList() }
+    }
+
+    private func handOverSearch(_ progress: SearchProgress) {
+        let isReady = searchHandover.update(
+            progress.query, phase: progress.phase, isFieldFocused: progress.isFieldFocused && !isCovered)
+        if isReady { focusList() }
+    }
+
+    /// A project chosen in the project overview: its list, with the keyboard in it.
+    private func openProject(_ id: ProjectID) {
+        select(.project(id))
+        focusList()
+    }
+
     private func select(_ item: SidebarItem?) {
         pendingProject = nil
+        focusesLoadedList = false
         taskOpening.cancel()
         sidebarSelection = item
         selection = []
@@ -862,6 +908,7 @@ struct MacShell: View {
             offersRamble: newTaskWithRambleAction != nil,
             offersAddServer: serverAccounts?.session?.canAddServer == true,
             offersSidebarEditor: SidebarPreferences.isOffered(for: enrolled),
+            offersAssignedToMe: lists.team.offersAssignedToMe,
             isCovered: isCovered,
             showsCompleted: selectedProjectID.map { completedVisibility.showsCompleted(in: $0) },
             isInspectorShown: inspectorColumn,
@@ -940,8 +987,7 @@ struct MacShell: View {
         case .commandPalette:
             MacSelectionKeys.perform(openPalette)
         case let .show(item):
-            // View › Inbox / Today / Upcoming / Completed: show the list and put the
-            // keyboard in it.
+            // View › Inbox to Trash: show the list and put the keyboard in it.
             MacSelectionKeys.perform {
                 select(item)
                 focusList()
@@ -1241,12 +1287,35 @@ struct MacShell: View {
         if !searchFocused, !isCovered { focusList() }
     }
 
-    /// Puts the keyboard in the task list, once the current update is done.
+    /// Puts the keyboard in the task list, once the current update is done. Completed, a project
+    /// and the Trash read their rows when they open: asked before that, the keyboard would go
+    /// nowhere, so it waits for their list.
     private func focusList() {
+        focusesLoadedList = isListLoading
+        guard !focusesLoadedList else { return }
         Task {
             await Task.yield()
             focus = .list
         }
+    }
+
+    /// The selected list reads its rows when it opens, and hasn't yet.
+    private var isListLoading: Bool {
+        guard !isSearching else { return false }
+        switch sidebarSelection {
+        case .completed: return completed?.hasLoaded != true
+        case let .project(id): return project?.projectID != id || project?.hasLoaded != true
+        case .trash: return !isTrashLoaded
+        default: return false
+        }
+    }
+
+    /// The list ``focusList()`` waits for is there. Not out of a text field the user went to
+    /// meanwhile, or from under a sheet.
+    private func focusLoadedList() {
+        guard focusesLoadedList else { return }
+        focusesLoadedList = false
+        if !isEditingKnownTextField, !isCovered { focusList() }
     }
 
     /// The inspector closed (⌥⌘I, the toolbar, or a narrow window): the selected row is

@@ -80,12 +80,22 @@ struct FiltersScaffold<Rows: View>: View {
             VStack(spacing: 0) {
                 banners
                 if isNavigation {
-                    List { rows() }
-                        .accessibilityIdentifier(FiltersIdentifiers.overview)
+                    overview
                 } else {
                     taskList
                 }
             }
+        }
+    }
+
+    /// The filters and labels: the window's list too, for View › Filters & Labels and Tab.
+    @ViewBuilder
+    private var overview: some View {
+        let list = List { rows() }.accessibilityIdentifier(FiltersIdentifiers.overview)
+        if let window {
+            list.focused(window.focus, equals: .list)
+        } else {
+            list
         }
     }
 

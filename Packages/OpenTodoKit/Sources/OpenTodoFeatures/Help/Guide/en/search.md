@@ -7,7 +7,7 @@ Search looks through the titles and notes of your tasks and the names of your pr
 ## Search in Dayline
 
 - On iPhone, open **Search**.
-- On the Mac, press `⌘F`.
+- On the Mac, press `⌘F`. Press `↩` to move from the search field to the results.
 
 Select a result to open it. On iPhone, the last row turns your search into a new task.
 

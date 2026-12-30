@@ -83,10 +83,12 @@ struct MacWindowCommandsTests {
         var covered = Self.shell
         covered.isCovered = true
         covered.showsCompleted = false
+        covered.offersAssignedToMe = true
         commands.update(covered) { ran.commands.append($0) }
         let guarded: [MacWindowCommand] = [
             .newTask, .newProject, .manageLabels, .focusSearch, .commandPalette, .show(.inbox), .show(.today),
-            .show(.upcoming), .show(.completed), .toggleShowsCompleted, .toggleInspector,
+            .show(.upcoming), .show(.completed), .show(.projects), .show(.assigned), .show(.filters),
+            .show(.reporting), .show(.trash), .toggleShowsCompleted, .toggleInspector,
         ]
         for command in guarded {
             #expect(!commands.menu.allows(command), "\(command)")
@@ -100,6 +102,27 @@ struct MacWindowCommandsTests {
         for command in guarded {
             #expect(commands.menu.allows(command), "\(command)")
         }
+    }
+
+    /// With the sidebar hidden, View is the only way to its lists. Assigned to me is there only
+    /// while the sidebar has it.
+    @Test("Every list of the sidebar can be shown, Assigned to me only with a shared project")
+    func everyList() {
+        let commands = Self.commands()
+        let ran = Ran()
+        let always: [SidebarItem] = [
+            .inbox, .today, .upcoming, .completed, .projects, .filters, .reporting, .trash,
+        ]
+        commands.update(Self.shell) { ran.commands.append($0) }
+        for item in always + [.assigned] { commands.run(.show(item)) }
+        #expect(ran.commands == always.map { .show($0) })
+        #expect(!commands.menu.allows(.show(.assigned)))
+
+        var shared = Self.shell
+        shared.offersAssignedToMe = true
+        commands.update(shared) { ran.commands.append($0) }
+        commands.run(.show(.assigned))
+        #expect(ran.commands.last == .show(.assigned))
     }
 
     /// Neither needs a second server, and neither depends on the sidebar being on screen.

@@ -104,7 +104,7 @@ private struct FiltersAndLabelsContent: View {
         case nil:
             FiltersOverview(
                 model: model, query: overviewQuery, anchor: $overviewAnchor, editor: $editor, deletion: $deletion,
-                open: open, move: move)
+                window: window, open: open, move: move)
         case let .filter(filter):
             FilterTaskList(
                 model: model, tasks: model.tasks(in: filter), phase: model.phase(of: filter), query: taskQuery,
@@ -246,6 +246,7 @@ private struct FiltersOverview: View {
     @Binding var anchor: String?
     @Binding var editor: StructureEditorRoute?
     @Binding var deletion: StructureDeletion?
+    let window: FiltersWindowList?
     let open: (FiltersDestination) -> Void
     let move: (TaskLabel, ManualOrder.Step) -> Void
 
@@ -264,7 +265,7 @@ private struct FiltersOverview: View {
         let labels = self.labels
         FiltersScaffold(
             lists: model.lists, phase: model.phase, rowIDs: labels.map(\.id.rawValue), anchor: $anchor,
-            isNavigation: true
+            isNavigation: true, window: window
         ) {
             if isSearching, filters.isEmpty, labels.isEmpty {
                 NothingMatches(query: query)

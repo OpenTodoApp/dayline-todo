@@ -23,6 +23,8 @@ struct ProjectOverviewScreen: View {
     #if os(macOS)
     /// Selects the project in the sidebar.
     let onOpen: (ProjectID) -> Void
+    /// The window's keyboard focus: the projects are its list, for View › Projects (⌘5) and Tab.
+    var focus: FocusState<MacFocus?>.Binding?
     /// The row the arrow keys are on; Return opens it.
     @State private var highlighted: ProjectID?
     #endif
@@ -111,7 +113,16 @@ struct ProjectOverviewScreen: View {
         .padding()
     }
 
+    @ViewBuilder
     private func list(_ items: [ProjectListItem]) -> some View {
+        if let focus {
+            projectList(items).focused(focus, equals: .list)
+        } else {
+            projectList(items)
+        }
+    }
+
+    private func projectList(_ items: [ProjectListItem]) -> some View {
         List(selection: $highlighted) {
             rows(items)
         }

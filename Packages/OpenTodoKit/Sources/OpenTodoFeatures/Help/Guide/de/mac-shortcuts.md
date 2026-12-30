@@ -26,6 +26,7 @@ Jeder Befehl steht in der Menüleiste, und fast alles geht ohne Maus. Diese Tast
 | **Heute** | `⌘2` |
 | **Demnächst** | `⌘3` |
 | **Erledigt** | `⌘4` |
+| **Projekte** | `⌘5` |
 | **Erledigte anzeigen** in einem Projekt | `⇧⌘H` |
 | **Inspektor einblenden** | `⌥⌘I` |
 | Seitenleiste ein- oder ausblenden | `⌃⌘S` |

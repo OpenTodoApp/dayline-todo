@@ -7,7 +7,7 @@ Die Suche durchsucht Titel und Notizen deiner Aufgaben und die Namen deiner Proj
 ## In Dayline suchen
 
 - Öffne auf dem iPhone **Suchen**.
-- Drücke auf dem Mac `⌘F`.
+- Drücke auf dem Mac `⌘F`. Mit `↩` springst du vom Suchfeld zu den Ergebnissen.
 
 Wähle ein Ergebnis, um es zu öffnen. Auf dem iPhone macht die letzte Zeile aus deiner Suche eine neue Aufgabe.
 

@@ -6,6 +6,10 @@ import SwiftUI
 struct TrashScreen: View {
     static var title: Text { Text("Trash", tableName: "Trash") }
     let lists: TaskLists
+    #if os(macOS)
+    /// Whether the rows have been read; `false` again when the Trash closes.
+    var onLoadedChange: (Bool) -> Void = { _ in }
+    #endif
     @State private var items: [TrashItem]?
     @State private var unavailable = false
     @State private var restoring: Set<TrashItem.ID> = []
@@ -24,6 +28,10 @@ struct TrashScreen: View {
             for await rows in lists.repository.trash() { items = rows }
             if !Task.isCancelled, items == nil { unavailable = true }
         }
+        #if os(macOS)
+        .onChange(of: items != nil, initial: true) { _, isLoaded in onLoadedChange(isLoaded) }
+        .onDisappear { onLoadedChange(false) }
+        #endif
         .alert(
             Text("Couldn’t restore item", tableName: "Trash"),
             isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })

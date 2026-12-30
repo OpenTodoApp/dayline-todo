@@ -7,7 +7,7 @@ La ricerca esamina i titoli e le note delle tue attività e i nomi dei tuoi prog
 ## Cerca in Dayline
 
 - Su iPhone, apri **Cerca**.
-- Su Mac, premi `⌘F`.
+- Su Mac, premi `⌘F`. Premi `↩` per passare dal campo di ricerca ai risultati.
 
 Seleziona un risultato per aprirlo. Su iPhone, l’ultima riga trasforma la tua ricerca in una nuova attività.
 

@@ -68,7 +68,10 @@ def selectors(platform, suites):
     if platform == "Mac":
         chosen = {MAC.get(s, "MacShellUITests/testKeyboardSelectCompleteUndoRedo") for s in suites}
         if "SearchTests" in suites:
-            chosen.add("MacShellUITests/testSearchWithCommandF")
+            chosen.update({
+                "MacShellUITests/testSearchWithCommandF", "MacShellUITests/testReturnInSearchGoesToTheResults",
+                "MacShellUITests/testReturnInSearchWithoutAMatchStaysInTheField",
+            })
     elif platform == "iPhone":
         chosen = set(suites) | {"LaunchTests/testLaunchShowsToday"}
         if "PhoneShellUITests" not in chosen:
@@ -263,6 +266,7 @@ REQUIRED_FLOWS = {
         "testEscapeClosesThePaletteThenClearsTheSelection", "testPaletteMovesSeveralTasksWithTheSidebarHidden",
         "testViewMenuOpensTheOtherServersFavoriteWithTheSidebarHidden",
         "testKeyboardOpensTheOtherServersFavoriteWithTheSidebarHidden",
+        "testViewMenuReachesEveryListWithTheSidebarHidden",
         "testMoveSheetReturnAndEscapeLeaveTheTaskInItsProject",
     ),
 }

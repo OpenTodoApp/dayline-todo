@@ -26,6 +26,7 @@ Chaque commande se trouve dans la barre des menus, et vous pouvez presque tout f
 | **Aujourd’hui** | `⌘2` |
 | **À venir** | `⌘3` |
 | **Terminées** | `⌘4` |
+| **Projets** | `⌘5` |
 | **Afficher les tâches terminées** dans un projet | `⇧⌘H` |
 | **Afficher l’inspecteur** | `⌥⌘I` |
 | Afficher ou masquer la barre latérale | `⌃⌘S` |

@@ -26,6 +26,7 @@ Todos los comandos están en la barra de menús, y puedes hacer casi todo sin ra
 | **Hoy** | `⌘2` |
 | **Próximo** | `⌘3` |
 | **Completadas** | `⌘4` |
+| **Proyectos** | `⌘5` |
 | **Mostrar completadas** en un proyecto | `⇧⌘H` |
 | **Mostrar inspector** | `⌥⌘I` |
 | Mostrar u ocultar la barra lateral | `⌃⌘S` |

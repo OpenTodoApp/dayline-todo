@@ -219,6 +219,34 @@ final class MacKeyboardUITests: XCTestCase {
         waitUntil("⌃⌘S shows the sidebar again", in: app) { sidebarRow.exists && sidebarRow.isHittable }
     }
 
+    /// With the sidebar hidden, ⌘5, ↓ and Return open a project, with the keyboard in its tasks,
+    /// and View has the sidebar's other lists.
+    @MainActor
+    func testViewMenuReachesEveryListWithTheSidebarHidden() {
+        let app = XCUIApplication.launchMac()
+        hideSidebar(in: app)
+        let window = app.windows.firstMatch
+
+        app.pressKey("5", modifierFlags: .command)  // View › Projects
+        XCTAssertTrue(element("project-overview-list", in: app).waitForExistence(timeout: 10))
+        app.pressKey(.downArrow, modifierFlags: [])
+        app.pressKey(.return, modifierFlags: [])
+        waitUntil("Return opens the first project", in: app) { window.title.hasPrefix("Home") }
+        app.pressKey(.downArrow, modifierFlags: [])
+        XCTAssertTrue(
+            element("task-title-field", in: app).waitForExistence(timeout: 5), "The keyboard is in its tasks")
+
+        for title in ["Filters & Labels", "Reporting", "Trash"] {
+            app.menuBars.menuBarItems["View"].click()
+            let item = app.menuItems[title].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5), "View has \(title)")
+            item.click()
+            waitUntil("View › \(title) opens it", in: app) { window.title.hasPrefix(title) }
+        }
+        let sidebarRow = element("sidebar-inbox", in: app)
+        XCTAssertFalse(sidebarRow.exists && sidebarRow.isHittable, "The sidebar is still hidden")
+    }
+
     // MARK: - Move to Project…
 
     /// ⇧⌘M and Return on an empty filter leave a task in its project, also after typing and

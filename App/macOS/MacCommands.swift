@@ -85,7 +85,8 @@ enum MacWindowCommand: Hashable {
     case focusSearch
     /// Edit › Command Palette….
     case commandPalette
-    /// View › Inbox, Today, Upcoming and Completed.
+    /// View › Inbox, Today, Upcoming, Completed, Projects, Assigned to me, Filters & Labels,
+    /// Reporting and Trash.
     case show(SidebarItem)
     /// View › Show Completed of the selected project (#168).
     case toggleShowsCompleted
@@ -146,6 +147,8 @@ struct MacWindowMenu: Equatable {
     var offersAddServer = false
     /// View › Customize Sidebar…: an account is signed in.
     var offersSidebarEditor = false
+    /// View › Assigned to me: a project is shared, as for its row in the sidebar.
+    var offersAssignedToMe = false
     /// Quick Add or one of the window's sheets is in front of the list: the commands on the
     /// window's content are dimmed (audit F-12).
     var isCovered = false
@@ -176,6 +179,7 @@ struct MacWindowMenu: Equatable {
         case .newTaskWithRamble: offersRamble && !isCovered
         case .addServer: offersAddServer && !isCovered
         case .customizeSidebar: offersSidebarEditor && !isCovered
+        case .show(.assigned): offersAssignedToMe && !isCovered
         case .newProject, .manageLabels, .focusSearch, .commandPalette, .show: !isCovered
         case .toggleShowsCompleted: showsCompleted != nil && !isCovered
         case .toggleInspector: offersInspector && !isCovered
@@ -469,11 +473,13 @@ extension FocusedValues {
 ///   or Help, they undo typing (``MacUndoMenuItems``). Find… ⌘F focuses the toolbar's
 ///   search field, and Command Palette… ⌘K opens ``MacCommandPalette``. The system's
 ///   Copy ⌘C and Delete act on the selected tasks while the list has the keyboard.
-/// - View: Inbox ⌘1, Today ⌘2, Upcoming ⌘3, Completed ⌘4, with several servers Switch
-///   Server, Combined Lists and Favorites (``MacServerMenuItems``), with several workspaces on
-///   the only server Workspaces (``MacWorkspaceMenuItems``), Show Completed ⇧⌘H (the
-///   selected project's completed tasks, #168; dimmed without a project), Show/Hide
-///   Inspector ⌥⌘I, the system's sidebar toggle and Customize Sidebar… (``SidebarEditor``).
+/// - View: every list of the sidebar, also while it is hidden: Inbox ⌘1, Today ⌘2, Upcoming ⌘3,
+///   Completed ⌘4 and Projects ⌘5, as on the iPad, then Assigned to me (only while a project is
+///   shared), Filters & Labels, Reporting and Trash. With several servers Switch Server,
+///   Combined Lists and Favorites (``MacServerMenuItems``), with several workspaces on the only
+///   server Workspaces (``MacWorkspaceMenuItems``), Show Completed ⇧⌘H (the selected project's
+///   completed tasks, #168; dimmed without a project), Show/Hide Inspector ⌥⌘I, the system's
+///   sidebar toggle and Customize Sidebar… (``SidebarEditor``).
 /// - Task: Complete ⌘↩ (or Mark as Not Done), Skip (a repeating task's current
 ///   occurrence, issue #221; also in the context menu), When… ⌘S (the When popover, WP-37b),
 ///   Schedule, Move to Project… ⇧⌘M (a sheet that works with the keyboard only),
@@ -623,6 +629,17 @@ struct MacCommands: Commands {
             showButton(.today, key: "2") { Text("Today", tableName: "Mac") }
             showButton(.upcoming, key: "3") { Text("Upcoming", tableName: "Mac") }
             showButton(.completed, key: "4") { Text("Completed", tableName: "Mac") }
+            showButton(.projects, key: "5") { Text("Projects", tableName: "Mac") }
+
+            Divider()
+
+            // The sidebar's other lists, in its order and with its names. No shortcuts.
+            if window?.menu.offersAssignedToMe == true {
+                showButton(.assigned) { TeamText.assignedToMe }
+            }
+            showButton(.filters) { FiltersText.title }
+            showButton(.reporting) { ReportingText.title }
+            showButton(.trash) { Text("Trash", tableName: "Trash") }
 
             Divider()
 
@@ -785,14 +802,14 @@ struct MacCommands: Commands {
         window?.menu.allows(command) ?? false
     }
 
-    /// View › Inbox, Today, Upcoming and Completed (⌘1–⌘4): the list, with the keyboard in it.
-    private func showButton(_ item: SidebarItem, key: KeyEquivalent, label: () -> Text) -> some View {
+    /// View › Inbox to Trash (⌘1–⌘5 for the first five): the list, with the keyboard in it.
+    private func showButton(_ item: SidebarItem, key: KeyEquivalent? = nil, label: () -> Text) -> some View {
         Button {
             window?.run(.show(item))
         } label: {
             label()
         }
-        .keyboardShortcut(key)
+        .keyboardShortcut(key.map { KeyboardShortcut($0) })
         .disabled(!allows(.show(item)))
     }
 

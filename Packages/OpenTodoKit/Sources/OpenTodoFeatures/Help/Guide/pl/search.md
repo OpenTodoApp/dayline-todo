@@ -7,7 +7,7 @@ Wyszukiwanie przegląda tytuły i notatki Twoich zadań oraz nazwy projektów. D
 ## Szukaj w Dayline
 
 - Na iPhonie otwórz **Szukaj**.
-- Na Macu naciśnij `⌘F`.
+- Na Macu naciśnij `⌘F`. Naciśnij `↩`, aby przejść z pola wyszukiwania do wyników.
 
 Zaznacz wynik, aby go otworzyć. Na iPhonie ostatni wiersz zamienia wyszukiwaną frazę w nowe zadanie.
 

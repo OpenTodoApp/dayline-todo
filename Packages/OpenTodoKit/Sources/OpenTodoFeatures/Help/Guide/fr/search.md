@@ -7,7 +7,7 @@ La recherche parcourt les titres et les notes de vos tâches et les noms de vos 
 ## Rechercher dans Dayline
 
 - Sur l’iPhone, ouvrez **Rechercher**.
-- Sur le Mac, appuyez sur `⌘F`.
+- Sur le Mac, appuyez sur `⌘F`. Appuyez sur `↩` pour passer du champ de recherche aux résultats.
 
 Sélectionnez un résultat pour l’ouvrir. Sur l’iPhone, la dernière ligne transforme votre recherche en nouvelle tâche.
 

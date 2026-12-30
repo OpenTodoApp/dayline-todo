@@ -122,6 +122,48 @@ final class MacShellUITests: XCTestCase {
         XCTAssertFalse(element("task-row-fixture-en-call-plumber", in: app).exists, "Only matches are listed")
     }
 
+    /// ⌘F, Return, ↓ and Space find and complete a task without the pointer.
+    @MainActor
+    func testReturnInSearchGoesToTheResults() {
+        let app = launch()
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 10))
+
+        app.pressKey("f", modifierFlags: .command)
+        app.typeText("milk")
+        app.pressKey(.return, modifierFlags: [])
+        let milk = element("task-row-fixture-en-buy-milk", in: app)
+        XCTAssertTrue(milk.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            element("task-row-fixture-en-call-plumber", in: app).waitForNonExistence(timeout: 5),
+            "Only matches are listed")
+        app.pressKey(.downArrow, modifierFlags: [])
+        XCTAssertTrue(
+            wait(for: element("task-title-field", in: app), value: "Buy milk"), "The keyboard is in the results")
+        app.pressKey(.space, modifierFlags: [])
+        XCTAssertTrue(
+            element("undo-status-message", in: app).waitForExistence(timeout: 5), "Space completes the result")
+        XCTAssertEqual(app.searchFields.firstMatch.value as? String, "milk", "Space is not typed")
+    }
+
+    /// Without a match there is no list to go to: typing goes on in the field.
+    @MainActor
+    func testReturnInSearchWithoutAMatchStaysInTheField() {
+        let app = launch()
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 10))
+
+        app.pressKey("f", modifierFlags: .command)
+        app.typeText("milkzz")
+        app.pressKey(.return, modifierFlags: [])
+        XCTAssertTrue(
+            element("task-row-fixture-en-call-plumber", in: app).waitForNonExistence(timeout: 5), "Nothing matches")
+        app.pressKey(.rightArrow, modifierFlags: .command)
+        app.pressKey(.delete, modifierFlags: [])
+        app.pressKey(.delete, modifierFlags: [])
+        XCTAssertTrue(
+            element("task-row-fixture-en-buy-milk", in: app).waitForExistence(timeout: 5),
+            "The insertion point is still in the field")
+    }
+
     @MainActor
     func testReturnEditsTitleAndUndoRestoresIt() {
         let app = launch()

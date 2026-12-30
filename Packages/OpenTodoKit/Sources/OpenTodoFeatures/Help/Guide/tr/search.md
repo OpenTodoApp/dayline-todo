@@ -7,7 +7,7 @@ Arama, görevlerinizin başlıklarına ve notlarına ve projelerinizin adlarına
 ## Dayline’da arayın
 
 - iPhone’da **Ara**’yı açın.
-- Mac’te `⌘F` tuşlarına basın.
+- Mac’te `⌘F` tuşlarına basın. Arama alanından sonuçlara geçmek için `↩` tuşuna basın.
 
 Açmak için bir sonuç seçin. iPhone’da son satır, aramanızı yeni bir göreve dönüştürür.
 

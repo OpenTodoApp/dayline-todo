@@ -7,7 +7,7 @@ La búsqueda revisa los títulos y las notas de tus tareas y los nombres de tus 
 ## Busca en Dayline
 
 - En el iPhone, abre **Buscar**.
-- En el Mac, pulsa `⌘F`.
+- En el Mac, pulsa `⌘F`. Pulsa `↩` para pasar del campo de búsqueda a los resultados.
 
 Selecciona un resultado para abrirlo. En el iPhone, la última fila convierte tu búsqueda en una tarea nueva.
 

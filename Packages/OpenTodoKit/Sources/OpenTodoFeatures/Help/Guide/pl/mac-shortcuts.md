@@ -26,6 +26,7 @@ Każde polecenie jest na pasku menu, a niemal wszystko możesz zrobić bez myszy
 | **Dzisiaj** | `⌘2` |
 | **Nadchodzące** | `⌘3` |
 | **Ukończone** | `⌘4` |
+| **Projekty** | `⌘5` |
 | **Pokazuj ukończone** w projekcie | `⇧⌘H` |
 | **Pokaż inspektora** | `⌥⌘I` |
 | Pokaż lub ukryj pasek boczny | `⌃⌘S` |

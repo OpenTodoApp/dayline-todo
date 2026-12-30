@@ -7,7 +7,7 @@ Zoeken doorzoekt de titels en notities van je taken en de namen van je projecten
 ## Zoek in Dayline
 
 - Open op de iPhone **Zoek**.
-- Druk op de Mac op `⌘F`.
+- Druk op de Mac op `⌘F`. Druk op `↩` om van het zoekveld naar de resultaten te gaan.
 
 Selecteer een resultaat om het te openen. Op de iPhone maakt de laatste rij van je zoekopdracht een nieuwe taak.
 

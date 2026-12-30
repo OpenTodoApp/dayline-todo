@@ -22,7 +22,7 @@ extension SidebarPreferences {
 /// Every choice applies at once and can be reached with the keyboard and with VoiceOver. Reset
 /// asks first. It takes back what this sheet chose, never a favorite or a group.
 ///
-/// The Mac keeps the order of its lists: ⌘1 to ⌘4 and the help follow it.
+/// The Mac keeps the order of its lists: ⌘1 to ⌘5 and the help follow it.
 struct SidebarEditor: View {
     private let accounts: [StoredAccount]
     private let preferences: SidebarPreferences

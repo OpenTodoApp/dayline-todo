@@ -26,6 +26,7 @@ Elk commando staat in de menubalk, en je kunt bijna alles zonder muis doen. Dit 
 | **Vandaag** | `⌘2` |
 | **Binnenkort** | `⌘3` |
 | **Voltooid** | `⌘4` |
+| **Projecten** | `⌘5` |
 | **Toon voltooide** in een project | `⇧⌘H` |
 | **Toon infovenster** | `⌥⌘I` |
 | De navigatiekolom tonen of verbergen | `⌃⌘S` |

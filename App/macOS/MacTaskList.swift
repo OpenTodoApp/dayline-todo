@@ -34,6 +34,35 @@ struct MacRowReveal {
     }
 }
 
+/// Return in the toolbar's search field: the keyboard goes to the results, so ⌘F, Return, ↓
+/// and Space find and complete a task. The results' list isn't on screen while the search
+/// runs, and never without a match, so the keyboard waits in the field until they are there
+/// and stays in it when nothing was found.
+struct MacSearchHandover {
+    /// The submitted query whose results are awaited.
+    private(set) var pending: String?
+
+    /// Return was pressed on `query`. Returns whether the keyboard goes to the results now.
+    mutating func submit(_ query: String, phase: SearchModel.Phase) -> Bool {
+        pending = query
+        return update(query, phase: phase, isFieldFocused: true)
+    }
+
+    /// The query, its search or the keyboard changed. Returns whether the keyboard goes to
+    /// the results now, once per Return. Typing on, or leaving the field, ends the wait: the
+    /// keyboard is never taken from where the user put it.
+    mutating func update(_ query: String, phase: SearchModel.Phase, isFieldFocused: Bool) -> Bool {
+        guard let submitted = pending else { return false }
+        guard query == submitted, isFieldFocused, phase == .searching || phase == .results else {
+            pending = nil
+            return false
+        }
+        guard phase == .results else { return false }
+        pending = nil
+        return true
+    }
+}
+
 /// What rows and empty states can do, supplied by the window.
 struct MacListActions {
     let toggleCompletion: (TaskItem) -> Void
@@ -80,6 +109,8 @@ struct MacTaskListColumn: View {
     /// in front of the list (``BulkSelection/menuTasks(in:isCovered:)``).
     let menuTasks: [TaskItem]
     var focus: FocusState<MacFocus?>.Binding
+    /// The Trash read its rows, or closed.
+    let onTrashLoadedChange: (Bool) -> Void
     /// The rows of Filters & Labels and the inspected task, for the Task menu (audit F-1).
     let shownTasks: MacShownTasks
     let actions: MacListActions
@@ -154,7 +185,9 @@ struct MacTaskListColumn: View {
                     FiltersAndLabelsView(
                         lists: lists, window: FiltersWindowList(selection: $selection, focus: focus, shown: shownTasks),
                         onOpen: onOpenTask)
-                case .reporting: ReportingView(lists: lists, onOpen: onOpenTask).id(lists.owner)
+                case .reporting:
+                    ReportingView(lists: lists, onOpen: onOpenTask).id(lists.owner)
+                        .focused(focus, equals: .list)
                 case .projects: projectOverview
                 case .project:
                     projectList
@@ -163,7 +196,9 @@ struct MacTaskListColumn: View {
                             if let project { quickAdd?.leaveInlineEditor(in: project.projectID) }
                         }
                 case .completed: completedList
-                case .trash: TrashScreen(lists: lists)
+                case .trash:
+                    TrashScreen(lists: lists, onLoadedChange: onTrashLoadedChange)
+                        .focused(focus, equals: .list)
                 case nil:
                     ContentUnavailableView {
                         Text("Choose a list in the sidebar", tableName: "Mac")

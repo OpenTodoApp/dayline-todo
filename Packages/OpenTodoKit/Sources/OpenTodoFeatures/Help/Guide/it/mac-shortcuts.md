@@ -26,6 +26,7 @@ Ogni comando si trova nella barra dei menu, e puoi fare quasi tutto senza mouse.
 | **Oggi** | `⌘2` |
 | **In programma** | `⌘3` |
 | **Completate** | `⌘4` |
+| **Progetti** | `⌘5` |
 | **Mostra completate** in un progetto | `⇧⌘H` |
 | **Mostra Inspector** | `⌥⌘I` |
 | Mostrare o nascondere la barra laterale | `⌃⌘S` |
