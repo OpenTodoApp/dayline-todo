@@ -34,24 +34,15 @@ def ci_file(path):
                         b"scripts/ci/xcode-cloud-usage.test.mjs"))
 
 
-def bounded_focus(paths, stats):
-    """Only approved existing files, up to three suites and 100 changed lines."""
-    paths = [path for path in paths if not companion_doc(path)]
-    if not 1 <= len(paths) <= 6:
-        return ""
-    rows = [row.split(b"\t", 2) for row in stats.split(b"\0") if row]
-    rows = [row for row in rows if not companion_doc(row[2])]
-    if [row[2] for row in rows] != paths or not all(a.isdigit() and d.isdigit() for a, d, _ in rows):
-        return ""
-    if sum(int(a) + int(d) for a, d, _ in rows) > 100:
-        return ""
+def approved_paths():
+    """Repository paths eligible for a focused PR run, with their UI suites."""
     groups = {
-        "SearchTests": ["Search/SearchResults", "Lists/SearchModel"],
+        "SearchTests": ["Search/SearchResults"],
         "ProjectsTests": ["Projects/ProjectOutline", "Projects/ProjectSections"],
-        "QuickAddTests": ["QuickAdd/QuickAddRecognition", "QuickAdd/QuickAddEditor", "QuickAdd/FallbackQuickAddParser"],
+        "QuickAddTests": ["QuickAdd/QuickAddRecognition", "QuickAdd/QuickAddEditor"],
         "RepeatingTaskTests": ["Repeat/RepeatChoices"],
         "TaskDetailTests": ["TaskDetail/TaskDetailChips", "TaskDetail/TaskDetailRows", "TaskDetail/TitleWhenSuggestion"],
-        "WhenPickerTests": ["When/WhenPlanner", "When/WhenChoice"],
+        "WhenPickerTests": ["When/WhenPlanner"],
         "SettingsTests": ["Settings/FeedbackLinks"],
         "RowActionsTests": ["RowActions/TaskRowActions"],
     }
@@ -64,6 +55,24 @@ def bounded_focus(paths, stats):
                    for stem in stems for root, suffix in (("Sources/OpenTodoFeatures", ""),
                                                         ("Tests/OpenTodoFeaturesTests", "Tests"))}
         by_path.update(dict.fromkeys(allowed, suite))
+    # These two sources have no matching file named <stem>Tests.swift.
+    by_path[b"Packages/OpenTodoKit/Sources/OpenTodoFeatures/Lists/SearchModel.swift"] = "SearchTests"
+    by_path[b"Packages/OpenTodoKit/Sources/OpenTodoFeatures/When/WhenChoice.swift"] = "WhenPickerTests"
+    return by_path
+
+
+def bounded_focus(paths, stats):
+    """Only approved existing files, up to three suites and 100 changed lines."""
+    paths = [path for path in paths if not companion_doc(path)]
+    if not 1 <= len(paths) <= 6:
+        return ""
+    rows = [row.split(b"\t", 2) for row in stats.split(b"\0") if row]
+    rows = [row for row in rows if not companion_doc(row[2])]
+    if [row[2] for row in rows] != paths or not all(a.isdigit() and d.isdigit() for a, d, _ in rows):
+        return ""
+    if sum(int(a) + int(d) for a, d, _ in rows) > 100:
+        return ""
+    by_path = approved_paths()
     if not all(path in by_path for path in paths):
         return ""
     suites = sorted({by_path[path] for path in paths})
