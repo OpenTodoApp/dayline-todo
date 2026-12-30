@@ -40,7 +40,7 @@ struct MacSupportTests {
     }
 
     @Test("Rows get their label names in list order, each once; unknown labels are hidden")
-    func labelNames() async {
+    func labelNames() async throws {
         let data = Fixtures.sample(.english)
         let repository = FixtureRepository(
             projects: data.projects, tasks: data.tasks, labels: data.labels,
@@ -48,12 +48,12 @@ struct MacSupportTests {
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         #expect(await eventually { lists.labels.hasLoaded && lists.inbox.phase == .content })
-        let milk = lists.inbox.tasks.first { $0.id == T.buyMilk.en }!
+        let milk = try #require(lists.inbox.tasks.first { $0.id == T.buyMilk.en })
         #expect(lists.labels.names(for: milk) == ["Errands"])
 
         var labelled = milk
         let known = lists.labels.labels.map(\.id)
-        labelled.labelIDs = Array(known.reversed()) + [LabelID("unknown-label"), known[0]]
+        labelled.labelIDs = Array(known.reversed()) + [LabelID("unknown-label"), try #require(known.first)]
         #expect(lists.labels.names(for: labelled) == lists.labels.labels.map(\.name), "List order, each once")
 
         let model = LabelsModel(repository: repository)
@@ -146,7 +146,7 @@ struct MacSupportTests {
     }
 
     @Test("Projects become a tree for the sidebar outline; leaves have no children")
-    func projectTree() {
+    func projectTree() throws {
         let projects = [
             Project(id: "a", name: "A", position: 1),
             Project(id: "a1", name: "A1", position: 1, parentID: "a"),
@@ -155,8 +155,8 @@ struct MacSupportTests {
             Project(id: "b", name: "B", position: 2),
         ]
         let tree = ProjectsModel.tree(of: ProjectsModel.hierarchy(of: projects))
-        #expect(tree.map(\.id) == ["a", "b"])
-        #expect(tree[0].children?.map(\.id) == ["a1", "a2"])
+        try #require(tree.map(\.id) == ["a", "b"])
+        try #require(tree[0].children?.map(\.id) == ["a1", "a2"])
         #expect(tree[0].children?[0].children?.map(\.id) == ["a1x"])
         #expect(tree[0].children?[1].children == nil)
         #expect(tree[1].children == nil)
@@ -181,7 +181,7 @@ struct MacSupportTests {
     }
 
     @Test("Scheduling keeps a due time, is undoable and moves the task between lists")
-    func scheduleFromMenu() async {
+    func scheduleFromMenu() async throws {
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
@@ -190,7 +190,7 @@ struct MacSupportTests {
         #expect(await eventually { lists.today.phase == .content && lists.inbox.phase == .content })
 
         // Floating due today 18:00 → tomorrow 18:00: leaves Today.
-        let long = lists.today.tasks.first { $0.id == T.longTitle.en }!
+        let long = try #require(lists.today.tasks.first { $0.id == T.longTitle.en })
         #expect(await lists.schedule(long, .tomorrow, calendar: Fixtures.referenceCalendar))
         let moved = await repository.task(long.id)?.due
         #expect(moved?.date == CalendarDay(year: 2026, month: 3, day: 12))
@@ -199,12 +199,13 @@ struct MacSupportTests {
         #expect(performed.last?.action == .dueChanged)
 
         // Inbox task → today: all-day, leaves the Inbox, joins Today.
-        let milk = lists.inbox.tasks.first { $0.id == T.buyMilk.en }!
+        let milk = try #require(lists.inbox.tasks.first { $0.id == T.buyMilk.en })
         #expect(await lists.schedule(milk, .today, calendar: Fixtures.referenceCalendar))
         #expect(await repository.task(milk.id)?.due == .allDay(CalendarDay(year: 2026, month: 3, day: 11)))
         #expect(await eventually { lists.today.tasks.contains { $0.id == milk.id } })
 
-        await lists.undo.revert(performed.last!.id, action: .dueChanged)
+        let edit = try #require(performed.last)
+        await lists.undo.revert(edit.id, action: .dueChanged)
         #expect(await repository.task(milk.id)?.due == nil)
 
         // Nothing to change: no command.
@@ -214,7 +215,7 @@ struct MacSupportTests {
     }
 
     @Test("Scheduling a task in Someday brings it back; undo parks it again (#101)")
-    func scheduleFromSomeday() async {
+    func scheduleFromSomeday() async throws {
         // "Giving it a due date or a start date brings it back" (upstream
         // docs/deadlines-and-start-dates.md v1.15.0).
         let repository = makeRepository()
@@ -223,7 +224,7 @@ struct MacSupportTests {
         var performed: [UndoToast] = []
         lists.undo.onPerform = { performed.append($0) }
         #expect(await eventually { lists.today.phase == .content })
-        let pottery = await repository.task(T.potteryCourse.en)!
+        let pottery = try #require(await repository.task(T.potteryCourse.en))
         #expect(pottery.isSomeday)
 
         #expect(await lists.schedule(pottery, .today, calendar: Fixtures.referenceCalendar))
@@ -232,28 +233,30 @@ struct MacSupportTests {
         #expect(back?.due == .allDay(CalendarDay(year: 2026, month: 3, day: 11)))
         #expect(await eventually { lists.today.tasks.contains { $0.id == pottery.id } })
 
-        await lists.undo.revert(performed.last!.id, action: .dueChanged)
+        let edit = try #require(performed.last)
+        await lists.undo.revert(edit.id, action: .dueChanged)
         let parked = await repository.task(pottery.id)
         #expect(parked?.start == .someday && parked?.due == nil)
         #expect(await eventually { !lists.today.tasks.contains { $0.id == pottery.id } })
     }
 
     @Test("Moving to a project from a menu names the project and is undoable")
-    func moveFromMenu() async {
+    func moveFromMenu() async throws {
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         var performed: [UndoToast] = []
         lists.undo.onPerform = { performed.append($0) }
         #expect(await eventually { lists.inbox.phase == .content && lists.projects.hasLoaded })
-        let milk = lists.inbox.tasks.first { $0.id == T.buyMilk.en }!
+        let milk = try #require(lists.inbox.tasks.first { $0.id == T.buyMilk.en })
 
         #expect(await lists.move(milk, toProject: P.home.en))
         #expect(performed.last?.action == .moved(projectName: "Home"))
         #expect(await repository.task(milk.id)?.projectID == P.home.en)
         #expect(await eventually { !lists.inbox.tasks.contains { $0.id == milk.id } })
 
-        await lists.undo.revert(performed.last!.id, action: performed.last!.action)
+        let edit = try #require(performed.last)
+        await lists.undo.revert(edit.id, action: edit.action)
         #expect(await repository.task(milk.id)?.projectID == nil)
         #expect(await lists.move(milk, toProject: nil), "Already in no project: nothing to do")
     }
@@ -261,64 +264,65 @@ struct MacSupportTests {
     // MARK: - Undo and redo by command ID
 
     @Test("Each stored command is reported once, with what it did; undo is not")
-    func onPerform() async {
+    func onPerform() async throws {
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         var performed: [UndoToast] = []
         lists.undo.onPerform = { performed.append($0) }
         #expect(await eventually { lists.inbox.phase == .content })
-        let milk = lists.inbox.tasks.first { $0.id == T.buyMilk.en }!
+        let milk = try #require(lists.inbox.tasks.first { $0.id == T.buyMilk.en })
 
         await lists.inbox.toggleCompletion(of: milk)
         #expect(performed.map(\.action) == [.completed(title: milk.title)])
 
-        await lists.undo.revert(performed[0].id, action: performed[0].action)
+        let edit = try #require(performed.first)
+        await lists.undo.revert(edit.id, action: edit.action)
         #expect(performed.count == 1)
     }
 
     @Test("Revert undoes, reverting its result redoes, and so on")
-    func undoRedoUndo() async {
+    func undoRedoUndo() async throws {
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         var performed: [UndoToast] = []
         lists.undo.onPerform = { performed.append($0) }
         #expect(await eventually { lists.inbox.phase == .content })
-        let milk = lists.inbox.tasks.first { $0.id == T.buyMilk.en }!
+        let milk = try #require(lists.inbox.tasks.first { $0.id == T.buyMilk.en })
         await lists.inbox.toggleCompletion(of: milk)
         let action = UndoAction.completed(title: milk.title)
 
-        let undone = await lists.undo.revert(performed[0].id, action: action)
-        #expect(undone != nil)
+        let edit = try #require(performed.first)
+        let undone = try #require(await lists.undo.revert(edit.id, action: action))
         #expect(lists.undo.toast == nil, "Undoing the toast's command hides the toast")
         #expect(await repository.task(milk.id)?.isCompleted == false)
 
-        let redone = await lists.undo.revert(undone!, action: action, isRedo: true)
-        #expect(redone != nil)
+        let redone = try #require(await lists.undo.revert(undone, action: action, isRedo: true))
         #expect(await repository.task(milk.id)?.isCompleted == true)
         #expect(await eventually { !lists.inbox.tasks.contains { $0.id == milk.id } })
 
-        let undoneAgain = await lists.undo.revert(redone!, action: action)
+        let undoneAgain = await lists.undo.revert(redone, action: action)
         #expect(undoneAgain != nil)
         #expect(await repository.task(milk.id)?.isCompleted == false)
 
-        #expect(await lists.undo.revert(performed[0].id, action: action) == nil, "Already undone")
+        #expect(await lists.undo.revert(edit.id, action: action) == nil, "Already undone")
         #expect(lists.undo.failure == nil)
     }
 
     @Test("A failed redo is kept as a redo and can be retried")
-    func failedRedo() async {
+    func failedRedo() async throws {
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         var performed: [UndoToast] = []
         lists.undo.onPerform = { performed.append($0) }
         #expect(await eventually { lists.inbox.phase == .content })
-        let milk = lists.inbox.tasks.first { $0.id == T.buyMilk.en }!
+        let milk = try #require(lists.inbox.tasks.first { $0.id == T.buyMilk.en })
         await lists.inbox.toggleCompletion(of: milk)
         let action = UndoAction.completed(title: milk.title)
-        let undone = await lists.undo.revert(performed[0].id, action: action)!
+        let edit = try #require(performed.first)
+        let undone = try #require(await lists.undo.revert(edit.id, action: action))
 
         await repository.setFailure(.throwingOnce(.timeout()))
         #expect(await lists.undo.revert(undone, action: action, isRedo: true) == nil)
@@ -333,32 +337,33 @@ struct MacSupportTests {
     }
 
     @Test("A failed undo by ID is kept as an undo")
-    func failedRevert() async {
+    func failedRevert() async throws {
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         var performed: [UndoToast] = []
         lists.undo.onPerform = { performed.append($0) }
         #expect(await eventually { lists.inbox.phase == .content })
-        let milk = lists.inbox.tasks.first { $0.id == T.buyMilk.en }!
+        let milk = try #require(lists.inbox.tasks.first { $0.id == T.buyMilk.en })
         await lists.inbox.toggleCompletion(of: milk)
 
         await repository.setFailure(.throwingOnce(.offline))
-        #expect(await lists.undo.revert(performed[0].id, action: performed[0].action) == nil)
+        let edit = try #require(performed.first)
+        #expect(await lists.undo.revert(edit.id, action: edit.action) == nil)
         #expect(lists.undo.failure?.isUndo == true)
         #expect(lists.undo.failure?.isRedo == false)
         #expect(await repository.task(milk.id)?.isCompleted == true)
     }
 
     @Test("A retried write is reported when it is finally stored")
-    func retriedWriteIsReported() async {
+    func retriedWriteIsReported() async throws {
         let repository = makeRepository()
         let (lists, run) = makeLists(repository)
         defer { run.cancel() }
         var performed: [UndoToast] = []
         lists.undo.onPerform = { performed.append($0) }
         #expect(await eventually { lists.today.phase == .content })
-        let plumber = lists.today.tasks.first { $0.id == T.callPlumber.en }!
+        let plumber = try #require(lists.today.tasks.first { $0.id == T.callPlumber.en })
 
         await repository.setFailure(.throwing(.offline))
         await lists.today.toggleCompletion(of: plumber)
