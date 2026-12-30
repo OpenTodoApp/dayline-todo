@@ -376,6 +376,41 @@ struct WidgetListsPublisherTests {
         }
     }
 
+    @Test("A restore during the first write is observed even when only another account has a widget")
+    @MainActor
+    func restoreDuringFirstWrite() async throws {
+        let setup = try Setup()
+        defer { setup.cleanUp() }
+        let listings = Listings(try await setup.repository.currentProjects())
+        var repository = FailingWritesRepository(base: setup.repository) { _ in false }
+        repository.projectListings = { listings.stream() }
+        let mark = try restoreMark(keepingAside: "garden")
+        let foreign = Self.list(Self.garden.place, of: SharedAccount(id: "account-2"))
+        let clock = ManualSleeper()
+        let calls = Box(0)
+        let publisher = WidgetListsPublisher(
+            container: setup.container, account: account, repository: repository, calendar: calendar,
+            timing: .init(sleep: { try await clock.clock.sleep(.seconds($0)) }), now: { now },
+            shown: {
+                calls.change { $0 += 1 }
+                return calls.value == 1 ? [Self.garden] : [foreign]
+            },
+            onChange: {
+                // A restore after the reader's last check must reach an existing observer.
+                #expect(listings.isObserved)
+                listings.restore(mark)
+            })
+        let run = Task { await publisher.run() }
+        defer { run.cancel() }
+        try #require(await eventually { !clock.pending.isEmpty })
+        #expect(clock.pending == [.seconds(60)])
+        await publisher.publishPending()
+        let namesake = try #require(mark.namesake(of: "garden"))
+        #expect(setup.container.shownWidgetLists()?.list(.project("garden", namesake: namesake)) != nil)
+        #expect(calls.value == 3)
+        await publisher.stop()
+    }
+
     // Issue #81: the app stops the publisher only after the report, so one write can still come. The
     // session's side of the report is in `ReportedEncryptionTests`.
     @Test(
@@ -394,12 +429,11 @@ struct WidgetListsPublisherTests {
         let restored = Self.list(.project("garden", namesake: namesake))
         // No waiting time ends by itself: a write that was set off is made by `publishPending()`, which
         // does nothing without one and returns once it is over.
-        let (atStart, afterMark) = (ManualSleeper(), ManualSleeper())
-        let turn = Box(atStart)
+        let afterMark = ManualSleeper()
         let (attempts, reloads, reportsWhileReading) = (Box(0), Box(0), Box(false))
         let publisher = WidgetListsPublisher(
             container: container, account: account, repository: repository, calendar: calendar,
-            timing: .init(interval: 0, idleInterval: 0, sleep: { try await turn.value.clock.sleep(.seconds($0)) }),
+            timing: .init(interval: 0, idleInterval: 0, sleep: { try await afterMark.clock.sleep(.seconds($0)) }),
             now: {
                 // Asked for once per attempt, when it has read the projects with their mark.
                 attempts.change { $0 += 1 }
@@ -410,10 +444,10 @@ struct WidgetListsPublisherTests {
         let run = Task { await publisher.run() }
         defer { run.cancel() }
 
-        // The lists are there, and what the streams say at the start is dealt with.
-        try #require(await eventually { listings.isObserved && !atStart.pending.isEmpty }, "Initial write scheduled")
-        turn.change { $0 = afterMark }
+        try #require(await eventually { listings.isObserved && reloads.value == 1 })
+        #expect(afterMark.pending.isEmpty)
         await publisher.publishPending()
+        #expect(attempts.value == 1, "The initial stream values do not schedule another write")
         try #require(WidgetListChoice.known(Self.garden, in: container)?.title == .project("Garden"))
         try #require(try Self.namingFiles(in: container) == ["widget-lists.json"])
         let (earlierAttempts, earlierReloads) = (attempts.value, reloads.value)

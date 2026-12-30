@@ -76,19 +76,36 @@ public actor WidgetListsPublisher {
 
     /// Writes the lists now and after every change of what they are made of, until cancelled.
     public func run() async {
+        guard !isStopped, !Task.isCancelled else { return }
+        // Subscribe before reading. Only the value streams replay their current state. Consume
+        // it before the read so a change during the read stays buffered on that same stream.
+        let tasks = repository.reminderChanges()
+        let days = repository.dayChanges()
+        let projects = repository.listedProjects()
+        let workspaces = repository.workspaces()
+        let filter = OthersTasksFilter.updates(of: repository)
+        await Self.consumeInitial(projects)
+        await Self.consumeInitial(workspaces)
+        await Self.consumeInitial(filter)
+        guard !isStopped, !Task.isCancelled else { return }
         await publishNow()
         await withTaskGroup(of: Void.self) { group in
-            // Tasks, projects and their order; then what else decides about a list.
-            follow(repository.reminderChanges(), in: &group)
+            follow(tasks, in: &group)
+            follow(days, in: &group)
             // A restore can change only the owner mark, leaving all project and task rows identical.
-            follow(repository.listedProjects(), in: &group)
-            follow(repository.workspaces(), in: &group)
-            follow(OthersTasksFilter.updates(of: repository), in: &group)
+            follow(projects, in: &group)
+            follow(workspaces, in: &group)
+            follow(filter, in: &group)
             follow(repository.dayChanges(), in: &group)
             await group.waitForAll()
         }
         pending?.cancel()
         pending = nil
+    }
+
+    private static func consumeInitial<Value: Sendable>(_ values: AsyncStream<Value>) async {
+        var iterator = values.makeAsyncIterator()
+        _ = await iterator.next()
     }
 
     private func follow<Value: Sendable>(_ changes: AsyncStream<Value>, in group: inout TaskGroup<Void>) {
@@ -137,7 +154,7 @@ public actor WidgetListsPublisher {
         guard !isStopped, pending == nil else { return }
         let (timing, shown) = (self.timing, self.shown)
         pending = Task {
-            let isShown = await shown().map { !$0.isEmpty } ?? true
+            let isShown = await shown()?.contains { $0.account == self.account.id } ?? true
             do {
                 try await timing.sleep(isShown ? timing.interval : timing.idleInterval)
             } catch {
