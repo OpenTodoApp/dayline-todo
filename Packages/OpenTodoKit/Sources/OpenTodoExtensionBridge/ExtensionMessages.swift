@@ -217,6 +217,11 @@ public struct ExtensionCommand: Hashable, Sendable, Codable, Identifiable {
     /// `nil` for almost every task, and in every file written before there was a mark: the app then
     /// never changes a task that has the ID of an earlier one.
     public var namesake: String?
+    /// For a completion or reopening: the change of the same row it was made after, when its time does
+    /// not say so because the clock was set back or both have the same time (``inOrder(_:)``).
+    /// `nil` for almost every one, and in every file written before there was a reference: these go by
+    /// their time alone. An earlier build ignores it.
+    public var follows: Reference?
 
     public init(
         id: CommandID = .generate(), accountID: String, action: Action, issuedAt: Date, source: Source,

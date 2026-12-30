@@ -358,6 +358,9 @@ public struct SharedContainer: Hashable, Sendable {
 
     /// Persist the undo before withdrawing any completion. A failed write must leave
     /// the original action intact. An old widget may have read it before a layout move.
+    ///
+    /// What is withdrawn was read from the queue at the tap, so it was made before it, whatever the
+    /// clock said then: the times are not compared.
     public func enqueueReopening(_ reopening: WidgetCompletion.Reopening) throws {
         let command = reopening.command
         try enqueue(command)
@@ -366,7 +369,7 @@ public struct SharedContainer: Hashable, Sendable {
             for file in files(of: id) {
                 guard case let .found(original) = Self.completion(in: file, peeking: true),
                     original.accountID == command.accountID, original.source == .widget,
-                    original.action == .complete(task), original.issuedAt <= command.issuedAt
+                    original.action == .complete(task)
                 else { continue }
                 removeCommand(ifMatching: original)
             }
@@ -407,7 +410,8 @@ public struct SharedContainer: Hashable, Sendable {
     }
 
     /// The queued commands of this schema version, from every folder, oldest first (by
-    /// ``ExtensionCommand/issuedAt``, then ID): what the app takes in. Files that can never be
+    /// ``ExtensionCommand/issuedAt``, then ID; a widget's change after the one it
+    /// ``ExtensionCommand/follows``): what the app takes in. Files that can never be
     /// applied (damaged, or named after another ID) are removed on the way; files of another
     /// schema version are left for the app that understands them. A command found in two
     /// folders (a move that stopped half way) is listed once.
@@ -430,7 +434,7 @@ public struct SharedContainer: Hashable, Sendable {
                 if seen.insert(command.id).inserted { commands.append(command) }
             }
         }
-        return commands.sorted { ($0.issuedAt, $0.id) < ($1.issuedAt, $1.id) }
+        return ExtensionCommand.inOrder(commands)
     }
 
     /// What reading the widget's completions found (``queuedCompletions()``, audit R7).
@@ -480,7 +484,7 @@ public struct SharedContainer: Hashable, Sendable {
                 }
             }
         }
-        return .read(commands.sorted { ($0.issuedAt, $0.id) < ($1.issuedAt, $1.id) })
+        return .read(ExtensionCommand.inOrder(commands))
     }
 
     /// Moves the completions and reopens an earlier build queued in `queue/` to `completions/`,
@@ -716,7 +720,7 @@ public struct SharedContainer: Hashable, Sendable {
                 found[command.id] = command
             }
         }
-        return found.values.sorted { ($0.issuedAt, $0.id) < ($1.issuedAt, $1.id) }
+        return ExtensionCommand.inOrder(Array(found.values))
     }
 
     /// Whether `original` still waits exactly as it was read, for an account that has not signed

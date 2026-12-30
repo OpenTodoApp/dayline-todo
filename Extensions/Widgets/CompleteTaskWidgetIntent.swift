@@ -61,7 +61,7 @@ struct CompleteTaskWidgetIntent: AppIntent {
 /// of an older timeline entry, and the app can be taking the completion in at this very
 /// moment. The app reopens the task once, and only if it was completed no later than the
 /// tap (`ExtensionCommandIntake`). Like the completion, only for the account the row was
-/// drawn for (``WidgetCompletion/reopen(taskID:namesake:drawnFor:state:queued:at:id:)``).
+/// drawn for (``WidgetCompletion/reopen(taskID:namesake:completion:drawnFor:state:queued:at:id:)``).
 struct ReopenTaskWidgetIntent: AppIntent {
     static let title = LocalizedStringResource("Mark Task as Not Done", table: "Widgets")
     static let isDiscoverable = false
@@ -78,12 +78,29 @@ struct ReopenTaskWidgetIntent: AppIntent {
     @Parameter(title: LocalizedStringResource("Task", table: "Widgets"))
     var namesake: String?
 
+    /// The completion that checked the row (``WidgetTodayContent/Row/completion``), which the app may
+    /// have taken in since. None in a row drawn by an earlier build: the reopen then goes by its time.
+    @Parameter(title: LocalizedStringResource("Task", table: "Widgets"))
+    var completionID: String?
+
+    /// When that completion was made (`timeIntervalSinceReferenceDate`, so no fraction is lost).
+    @Parameter(title: LocalizedStringResource("Task", table: "Widgets"))
+    var completedAt: Double?
+
     init() {}
 
     init(row: WidgetTodayContent.Row, account: SharedAccount?) {
         taskID = row.id.rawValue
         accountID = account?.id
         namesake = row.namesake
+        completionID = row.completion?.id.rawValue
+        completedAt = row.completion?.issuedAt.timeIntervalSinceReferenceDate
+    }
+
+    private var completion: ExtensionCommand.Reference? {
+        guard let completionID, let completedAt else { return nil }
+        return ExtensionCommand.Reference(
+            id: CommandID(completionID), issuedAt: Date(timeIntervalSinceReferenceDate: completedAt))
     }
 
     func perform() async throws -> some IntentResult {
@@ -91,8 +108,8 @@ struct ReopenTaskWidgetIntent: AppIntent {
         // readable now, nothing is withdrawn: the reopen queued after them still undoes them.
         guard let container = AppGroup.container,
             case let .success(reopening) = WidgetCompletion.reopen(
-                taskID: taskID, namesake: namesake, drawnFor: accountID, state: container.readState(),
-                queued: container.queuedCompletions().commands ?? [], at: Date())
+                taskID: taskID, namesake: namesake, completion: completion, drawnFor: accountID,
+                state: container.readState(), queued: container.queuedCompletions().commands ?? [], at: Date())
         else { return .result() }
         try container.enqueueReopening(reopening)
         AppGroup.notifyApp()

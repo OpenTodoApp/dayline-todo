@@ -684,7 +684,8 @@ public actor ExtensionCommandIntake {
         case .complete:
             return await complete(command.shown, commandID: command.id, at: command.issuedAt)
         case .reopen:
-            return await reopen(command.shown, commandID: command.id, tappedAt: command.issuedAt)
+            return await reopen(
+                command.shown, commandID: command.id, tappedAt: command.issuedAt, after: command.follows)
         case let .create(taskID, title, notes):
             let trimmedNotes = notes?.trimmingCharacters(in: .whitespacesAndNewlines)
             let draft = TaskDraft(
@@ -981,10 +982,13 @@ public actor ExtensionCommandIntake {
     ///
     /// Nothing to do when the task is open (the completion was withdrawn before the app took
     /// it in, or the task was reopened elsewhere), and when it was completed again after the
-    /// tap (`tappedAt`): that later completion is not the one the user took back. A repeated
+    /// tap (`tappedAt`): that later completion is not the one the user took back. The very one that the
+    /// reopen names (`completion`) is, also when the clock was set back before the tap. A repeated
     /// delivery is recognised by the ledger, or else by the task being open already. Refused for
     /// another task than the widget's row showed, as in ``complete(_:commandID:at:)``.
-    private func reopen(_ shown: ShownTask, commandID: CommandID, tappedAt: Date) async -> Outcome {
+    private func reopen(
+        _ shown: ShownTask, commandID: CommandID, tappedAt: Date, after completion: ExtensionCommand.Reference?
+    ) async -> Outcome {
         let stored: TaskItem?
         do {
             stored = try await repository.currentTask(shown.id)
@@ -995,7 +999,8 @@ public actor ExtensionCommandIntake {
         guard let task = stored, !task.isDeleted else { return .refused }
         // The widget completes no series, so it reopens none either.
         guard !task.isRecurring else { return .refused }
-        guard let completedAt = task.completedAt, completedAt <= tappedAt,
+        guard let completedAt = task.completedAt,
+            completedAt <= tappedAt || completion?.completed(at: completedAt) == true,
             let command = Command.uncomplete(task, id: commandID)
         else { return .nothingToDo }
         switch await write(command, for: shown) {

@@ -38,7 +38,7 @@ extension WidgetTodayContent {
         let dayStart = DayStart(minutes: lists.dayStartMinutes ?? 0)
         let context = DayContext(at: now, calendar: calendar, dayStart: dayStart)
         let accountNow = context.accountTime(now)
-        let completed = WidgetCompletion.checked(by: queued, of: account.id)
+        let completed = WidgetCompletion.checks(by: queued, of: account.id)
         let completedEarlier = WidgetCompletion.checked(by: queued, of: account.id, before: context)
         let blocked = Set(list.notCompletableTaskIDs)
         var dropped = 0
@@ -51,8 +51,8 @@ extension WidgetTodayContent {
             return Row(
                 id: item.id, title: item.title, due: item.due, deadline: item.deadline,
                 isOverdue: item.bucket(now: accountNow, calendar: calendar) == .overdue, isEvening: false,
-                priority: item.priorityLevel, isCompleted: completed.contains(shown),
-                canComplete: !blocked.contains(item.id), namesake: item.namesake)
+                priority: item.priorityLevel, isCompleted: completed[shown] != nil,
+                canComplete: !blocked.contains(item.id), namesake: item.namesake, completion: completed[shown])
         }
         let done = rows.count(where: \.isCompleted)
         return WidgetTodayContent(
