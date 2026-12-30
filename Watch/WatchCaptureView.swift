@@ -346,6 +346,9 @@ struct WatchCaptureDueRow: View {
     var dayStartMinutes = 0
     let remove: (() -> Void)?
 
+    /// The side of the ×'s tap area, the size of a standard watchOS control.
+    private static let tapTarget: CGFloat = 44
+
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
     @Environment(\.watchReferenceTime) private var referenceTime
@@ -386,6 +389,8 @@ struct WatchCaptureDueRow: View {
                     Spacer(minLength: 0)
                     removeButton
                 }
+                // With the page's spacing, keeps the ×'s tap area off the button below.
+                .frame(minHeight: 24)
             }
         }
         .font(.subheadline)
@@ -416,17 +421,29 @@ struct WatchCaptureDueRow: View {
         .accessibilityLabel(Text(verbatim: presentation.accessibilityLabel))
     }
 
+    /// Draws the × at its own size, so the date keeps its width, and takes taps on 44 × 44 pt
+    /// around it. The area grows towards the date: past the × there is only the screen's edge.
     @ViewBuilder
     private var removeButton: some View {
         if let remove {
-            Button(action: remove) {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(.secondary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Remove date"))
-            .accessibilityHint(Text("Its words stay in the title"))
+            removeSymbol
+                .hidden()
+                .overlay(alignment: .trailing) {
+                    Button(action: remove) {
+                        removeSymbol
+                            .frame(minWidth: Self.tapTarget, minHeight: Self.tapTarget, alignment: .trailing)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Remove date"))
+                    .accessibilityHint(Text("Its words stay in the title"))
+                }
         }
+    }
+
+    private var removeSymbol: some View {
+        Image(systemName: "xmark.circle.fill")
+            .foregroundStyle(.secondary)
     }
 }
 
