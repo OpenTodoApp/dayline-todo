@@ -156,7 +156,12 @@ public struct LocationNotificationRequest: Hashable, Sendable {
     /// when its identifier is damaged or names another account, so no action or tap may do
     /// anything (issue #60).
     public static func owner(of identifier: String, userInfo: [AnyHashable: Any]) -> AccountID? {
-        AccountNotificationIdentifier.owner(owner(in: userInfo), of: identifier, prefix: identifierPrefix)
+        guard let account = owner(in: userInfo),
+            let local = AccountNotificationIdentifier.local(identifier, prefix: identifierPrefix, of: account),
+            NotificationIdentifier.matchesReminder(
+                userInfo[UserInfoKey.reminderID], local: local, prefix: identifierPrefix)
+        else { return nil }
+        return account
     }
 
     /// The reminder and task a delivered notification names, for its actions.

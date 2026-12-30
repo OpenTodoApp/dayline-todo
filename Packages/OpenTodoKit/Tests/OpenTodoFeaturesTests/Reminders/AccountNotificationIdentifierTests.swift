@@ -42,6 +42,15 @@ private func location(of account: AccountID? = accountA) -> LocationNotification
 
 @Suite("Accounts in notification identifiers (issue #60)")
 struct AccountNotificationIdentifierTests {
+    @Test("An unrelated location reminder cannot act on this task")
+    func locationMismatch() {
+        let request = location()
+        var payload = request.userInfo
+        #expect(LocationNotificationRequest.owner(of: request.identifier, userInfo: payload) == accountA)
+        payload["opentodo.reminderID"] = "other"
+        #expect(LocationNotificationRequest.owner(of: request.identifier, userInfo: payload) == nil)
+    }
+
     /// One notification of each kind, all about reminder "r" and task "t".
     private func identifiers(of account: AccountID?) -> [String] {
         [

@@ -951,6 +951,7 @@ public final class ReminderResponseHandler {
     ) async -> (task: TaskItem, due: Due, command: Command)? {
         let team = await repository.currentTeam()
         guard let reminder = await storedReminder(of: request, in: repository),
+            !reminder.isDismissedForCurrentFiring,
             // The last value read, so nothing older than this is judged.
             let task = try? await repository.currentTask(request.taskID),
             // A restore can have given the ID to another task since (issue #81).
@@ -967,14 +968,13 @@ public final class ReminderResponseHandler {
     }
 
     /// The reminder `request` was made from, while it is stored and fires at the notification's
-    /// time, unless that firing was dismissed, deleted or moved.
+    /// time. A dismissal blocks snoozing and moving, but does not advance the occurrence.
     private func storedReminder(
         of request: ReminderNotificationRequest, in repository: any Repository
     ) async -> Reminder? {
         let reminders = await Self.first(repository.reminders(of: request.taskID)) ?? []
         return reminders.first { reminder in
-            guard reminder.id == request.reminderID, !reminder.isDeleted, let fireAt = reminder.fireAt,
-                reminder.dismissedAt.map({ $0 < fireAt }) ?? true
+            guard reminder.id == request.reminderID, !reminder.isDeleted, let fireAt = reminder.fireAt
             else { return false }
             return Int64((fireAt.timeIntervalSince1970 * 1_000).rounded()) == request.fireAtMilliseconds
         }
@@ -1053,7 +1053,9 @@ public final class ReminderResponseHandler {
             return .refused(.ignored(.taskGone))
         }
         guard !task.isCompleted else { return .refused(.alreadyCompleted(request.taskID)) }
-        guard await storedReminder(of: request, in: repository) != nil else {
+        guard let reminder = await storedReminder(of: request, in: repository),
+            !reminder.isDismissedForCurrentFiring
+        else {
             return .refused(.ignored(.reminderChanged))
         }
         return .current

@@ -44,13 +44,17 @@ private let reminderToday = CalendarDay(reminderNow, in: .current)
 
 /// "series", due today and repeating daily, with the relative reminder "r" at `fireAt`.
 @MainActor
-private func seriesRepository(reminderAt fireAt: Date) async -> FixtureRepository {
+private func seriesRepository(reminderAt fireAt: Date, dismissed: Bool = false) async -> FixtureRepository {
     var series = reminderTask("series")
     series.serverFacts.recurrence = "every day"
     series.due = .allDay(reminderToday)
     let repository = FixtureRepository(
         tasks: [series],
-        reminders: [timeReminder("r", task: "series", kind: .relative, fireAt: fireAt, offset: 0)],
+        reminders: [
+            timeReminder(
+                "r", task: "series", kind: .relative, fireAt: fireAt, offset: 0,
+                dismissedAt: dismissed ? fireAt : nil)
+        ],
         now: { reminderNow })
     await repository.setOccurrenceDates([reminderToday.adding(days: 1)], of: "series")
     return repository
@@ -364,10 +368,10 @@ struct ReminderResponseHandlerTests {
         #expect(steps.all.isEmpty)
     }
 
-    @Test("A repeating task's occurrence is completed through the server while its reminder still fires (issue #221)")
-    func repeatingOccurrence() async throws {
+    @Test("Dismissing the reminder does not advance the occurrence", arguments: [false, true])
+    func repeatingOccurrence(dismissed: Bool) async throws {
         let request = notification(task: "series")
-        let repository = await seriesRepository(reminderAt: request.fireAt)
+        let repository = await seriesRepository(reminderAt: request.fireAt, dismissed: dismissed)
         let steps = Steps()
         let handler = makeHandler(repository, steps: steps)
 

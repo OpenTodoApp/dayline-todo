@@ -72,7 +72,11 @@ public enum WatchReminderResponse: Hashable, Sendable {
             let local = NotificationIdentifier.local(
                 identifier, prefix: prefix, of: Self.accountKey(fromUserInfo: userInfo)),
             let taskID = userInfo[Self.taskIDKey] as? String, !taskID.isEmpty,
-            prefix != Self.followUpIdentifierPrefix || local == prefix + taskID
+            prefix == Self.followUpIdentifierPrefix
+                ? local == prefix + taskID
+                : NotificationIdentifier.matchesReminder(
+                    userInfo["opentodo.reminderID"], local: local, prefix: prefix,
+                    snoozed: prefix == Self.snoozeIdentifierPrefix)
         else { return nil }
         if isDefaultAction || actionIdentifier == Self.openAction {
             self = .open(TaskID(taskID))

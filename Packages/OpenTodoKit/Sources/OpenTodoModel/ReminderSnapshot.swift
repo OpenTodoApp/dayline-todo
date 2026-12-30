@@ -79,8 +79,7 @@ extension Reminder {
         guard !isDeleted, let kind else { return false }
         switch kind {
         case .relative, .absolute, .deadline:
-            guard let fireAt else { return false }
-            return dismissedAt.map { $0 < fireAt } ?? true
+            return fireAt != nil && !isDismissedForCurrentFiring
         case .arrive, .leave:
             return !isDismissed && isValidLocationReminder
         case .other:

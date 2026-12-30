@@ -203,9 +203,9 @@ public enum ReminderSelection {
     /// `delivered_at` is not read: the server writes it when it *pushed* the reminder to
     /// other devices, and upstream's rule for showing a reminder does not name it.
     public static func fires(_ reminder: Reminder, task: TaskItem?, projects: [ProjectID: Project]) -> Bool {
-        guard let kind = reminder.kind, isTimeKind(kind), let fireAt = reminder.fireAt, !reminder.isDeleted
+        guard let kind = reminder.kind, isTimeKind(kind), reminder.fireAt != nil, !reminder.isDeleted,
+            !reminder.isDismissedForCurrentFiring
         else { return false }
-        if let dismissedAt = reminder.dismissedAt, dismissedAt >= fireAt { return false }
         guard let task, task.id == reminder.taskID, !task.isCompleted, !task.isDeleted else { return false }
         return isProjectChainShown(task.projectID, projects: projects)
     }

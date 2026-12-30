@@ -31,6 +31,22 @@ struct WatchReminderResponseTests {
         }
     }
 
+    @Test(
+        "A mirrored reminder with a conflicting ID never opens or completes a task",
+        arguments: [
+            "opentodo.reminder.r.1.123", "opentodo.snooze.r.1", "opentodo.location.r.1.123",
+        ])
+    func reminderMismatch(identifier: String) {
+        func response(_ reminder: String, tap: Bool) -> WatchReminderResponse? {
+            WatchReminderResponse(
+                identifier: identifier, actionIdentifier: WatchReminderResponse.completeAction,
+                isDefaultAction: tap, userInfo: ["opentodo.taskID": "t1", "opentodo.reminderID": reminder])
+        }
+        #expect(response("r.1", tap: true) == .open("t1"))
+        #expect(response("r", tap: true) == nil)
+        #expect(response("r", tap: false) == nil)
+    }
+
     private let info: [AnyHashable: Any] = ["opentodo.taskID": "t1", "opentodo.reminderID": "r"]
 
     @Test("A tap or Open shows the task; Complete completes it; anything else is ignored")

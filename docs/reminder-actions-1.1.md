@@ -43,7 +43,7 @@ One rule covers pending snoozes and those remembered for a closed account. Befor
 | Time Sensitive turned on or off | Written again, at the same time |
 | Task can't be read on this device | Kept as it is. Its state is unknown, so the user's choice counts |
 
-The snooze buttons follow the same rule. If the reminder was moved, dismissed or deleted since its notification appeared, no snooze is scheduled.
+The snooze buttons follow the same rule. If the reminder was moved, dismissed or deleted since its notification appeared, no snooze is scheduled. Dismissing a reminder leaves the occurrence open. Complete still works from a delivered notification if the repeating task and the firing time still match.
 
 The time counts from the button, not from the moment the app has read the task. Snoozing at 23:59 with Tomorrow Morning means the next morning, even if the account opens or the task is read after midnight. If that takes longer than the snooze itself, the notification shows at once.
 
@@ -52,6 +52,8 @@ There is one snooze per reminder. If the system delivers a button again, also af
 A snooze whose time has come is not written again, because the system would show it twice.
 
 ## Notification identifiers across accounts
+
+When a mirrored notification or a location alert includes a reminder ID in its payload, it must match the one in its identifier. A time or location identifier ends with the firing time. The preceding ID can itself contain dots. A snooze identifier ends with the reminder ID.
 
 Two servers can issue the same task and reminder IDs. For system notifications
 the app adds `a1/<account>.` after the prefix for the notification kind.

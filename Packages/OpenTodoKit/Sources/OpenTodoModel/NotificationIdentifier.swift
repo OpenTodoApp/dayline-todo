@@ -34,6 +34,20 @@ package enum NotificationIdentifier {
         return "\(prefix)\(identifier.dropFirst(start.count))"
     }
 
+    /// Snoozes name just the reminder. Time and location notifications append the
+    /// firing time. Split at the last dot because the reminder ID can itself contain dots.
+    package static func matchesReminder(
+        _ value: Any?, local: String, prefix: String, snoozed: Bool = false
+    ) -> Bool {
+        guard let value else { return true }  // Older payloads may only identify the task.
+        guard let reminder = value as? String, !reminder.isEmpty else { return false }
+        if snoozed { return local == prefix + reminder }
+        guard let dot = local.lastIndex(of: "."), Int64(local[local.index(after: dot)...]) != nil else {
+            return false
+        }
+        return local[..<dot] == prefix + reminder
+    }
+
     /// Base64 has no dot, so the first one ends the account.
     private static func start(prefix: String, account: String?) -> String? {
         guard let account, !account.isEmpty else { return nil }

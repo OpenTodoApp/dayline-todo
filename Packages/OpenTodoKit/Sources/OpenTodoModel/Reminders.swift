@@ -142,6 +142,12 @@ public struct Reminder: Identifiable, Hashable, Sendable, Codable {
     public var isDeleted: Bool { deletedAt != nil }
     public var isDismissed: Bool { dismissedAt != nil }
 
+    /// A dismissal applies to this firing only. A later firing of the same reminder is active again.
+    package var isDismissedForCurrentFiring: Bool {
+        guard let dismissedAt, let fireAt else { return false }
+        return dismissedAt >= fireAt
+    }
+
     /// An `arrive` or `leave` reminder.
     public var isLocationReminder: Bool { kind?.isLocation == true }
 
