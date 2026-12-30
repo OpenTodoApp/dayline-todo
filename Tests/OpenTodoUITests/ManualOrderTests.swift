@@ -226,6 +226,36 @@ final class ManualOrderTests: XCTestCase {
     }
 
     @MainActor
+    func testProjectMoveUpdatesFirstRowActionsAndUndoRestoresOrder() {
+        let app = launch()
+        tab("Projects", in: app).tap()
+        let work = element("project-row-fixture-en-project-work", in: app)
+        XCTAssertTrue(work.waitForPresence(timeout: 10))
+        work.tap()
+
+        let report = element("task-row-fixture-en-expense-report", in: app)
+        let slides = element("task-row-fixture-en-prepare-slides", in: app)
+        XCTAssertTrue(report.waitForExistence(timeout: 5))
+        XCTAssertTrue(slides.waitForPresence(timeout: 5))
+        XCTAssertLessThan(report.frame.minY, slides.frame.minY)
+
+        slides.press(forDuration: 1.2)
+        let up = button("row-action-move-up", label: "Move Up", in: app)
+        XCTAssertTrue(up.waitForPresence(timeout: 5))
+        up.tap()
+        let undo = app.buttons["undo-button"]
+        checkTransientUI(undo, "The project move can be undone") {
+            XCTAssertTrue(wait { slides.frame.minY < report.frame.minY })
+        }
+        undo.tap()
+        XCTAssertTrue(wait { report.frame.minY < slides.frame.minY })
+
+        report.press(forDuration: 1.2)
+        XCTAssertTrue(button("row-action-move-down", label: "Move Down", in: app).waitForPresence(timeout: 5))
+        XCTAssertFalse(up.exists, "The restored first row can only move down")
+    }
+
+    @MainActor
     func testSectionHeadingOpensItsMenuOnLongPress() {
         let app = launch()
         tab("Projects", in: app).tap()
