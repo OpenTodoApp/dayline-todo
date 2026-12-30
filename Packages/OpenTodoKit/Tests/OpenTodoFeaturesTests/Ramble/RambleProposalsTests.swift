@@ -168,6 +168,29 @@ struct RambleProposalsTests {
         #expect(list.map(\.projectID) == [nil])
     }
 
+    @Test("A project mentioned only by a different task cannot take this one")
+    func separateProjects() {
+        let note = "Buy seeds for the Garden project. Call the doctor tomorrow."
+        let result = RambleProposals.proposals(
+            from: [
+                RambleProposedTask(title: "Buy seeds", source: "Buy seeds for the Garden project", project: "Garden"),
+                RambleProposedTask(title: "Call the doctor", source: "Call the doctor tomorrow", project: "Garden"),
+            ], in: note, reading: reading)
+        #expect(result.list.map(\.projectID) == ["garden", nil])
+        #expect(result.leftOut == 0)
+    }
+
+    @Test("Repeated words point at successive occurrences, even with different casing")
+    func repeatedSource() {
+        let note = "Call Anna, call Anna"
+        let result = RambleProposals.proposals(
+            from: [
+                RambleProposedTask(title: "Ask Anna about rent", source: "Call Anna"),
+                RambleProposedTask(title: "Ask Anna about keys", source: "Call Anna"),
+            ], in: note, reading: reading)
+        #expect(result.list.map(\.source?.text) == ["Call Anna", "call Anna"])
+    }
+
     @Test("A day the model made a task of its own goes to the task before it")
     func onlyADate() {
         let note = "Anna anrufen, nein, erst am Samstag um 11 Uhr"

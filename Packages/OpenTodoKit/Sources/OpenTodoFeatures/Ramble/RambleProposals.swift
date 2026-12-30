@@ -96,7 +96,7 @@ public enum RambleProposals {
                 leftOut += 1
                 continue
             }
-            next = range.lowerBound
+            next = range.upperBound
             let source = SourcePhrase(range, in: text)
             if let last = list.last, let lastSource = last.source, reading.isOnlyADate(source.text) {
                 let whole = min(lastSource.range.lowerBound, range.lowerBound)..<max(
@@ -115,7 +115,7 @@ public enum RambleProposals {
             list.append(
                 RambleProposal(
                     title: reading.title(title, withoutWordsFor: due), source: source,
-                    projectID: reading.project(named: task.project, in: text), due: due))
+                    projectID: reading.project(named: task.project, in: source.text), due: due))
         }
         return (distinct(list), leftOut)
     }
@@ -296,8 +296,8 @@ struct RambleReading: Sendable {
 
     // MARK: Projects
 
-    /// The project a model named: one of ``projects`` whose whole name is also in `text`. A
-    /// name the note doesn't say, and one two projects share, is no choice.
+    /// The project a model named: one of ``projects`` whose whole name is in this task's
+    /// own source. A name from another task or one two projects share is no choice.
     func project(named name: String, in text: String) -> ProjectID? {
         let words = ProjectMatcher.words(name)
         guard !words.isEmpty, Self.contains(words, in: ProjectMatcher.words(text)) else { return nil }
