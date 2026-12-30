@@ -157,7 +157,7 @@ struct UpcomingScreen: View {
                         // day order Upcoming shares with Today (issue #390), or Move to… a day
                         // of the week strip (issue #336).
                         .taskOrdering(
-                            task, lists: lists, list: nil, targets: dayTargets(except: section.day), dayOrder: .upcoming)
+                            task, lists: lists, heading: nil, targets: dayTargets(except: section.day), dayOrder: .upcoming)
                     }
                 }
                 // A drop among a day's rows places the task there in the day order; from

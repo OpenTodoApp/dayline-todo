@@ -17,8 +17,8 @@ private func task(
 }
 
 /// The rows of a project's list by their heading, worked out once for all rows
-/// (``HeadingOrders``): the Mac used to filter all rows, and to plan a move up and a move down
-/// among them, for each row it built. What Move Up and Move Down offer must stay the same.
+/// (``HeadingOrders``): the Mac used to filter all rows, and every device to plan a move up and
+/// a move down among them, for each row it built. What Move Up and Move Down offer must stay the same.
 @Suite("Heading order")
 @MainActor
 struct HeadingOrderTests {
@@ -42,13 +42,22 @@ struct HeadingOrderTests {
         return (lists, run)
     }
 
-    /// Every row gets the rows it had and the same answers as from a plan of each move.
+    /// Every row gets the rows it had and the same answers as from a plan of each move, among its
+    /// own heading and, as on iPhone and iPad, among all rows of the project.
     private func expectSame(
         _ rows: [TaskItem], asking others: [TaskItem] = [], _ lists: TaskLists,
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
         let orders = HeadingOrders(rows)
+        #expect(orders.all.rows == rows, sourceLocation: sourceLocation)
+        let ofOneProject = Set(rows.map(\.projectID)).count <= 1
         for task in rows + others {
+            for step in steps where ofOneProject {
+                let (new, planned) = (
+                    lists.canReorder(task, in: orders.all, step), lists.canReorder(task, in: rows, step)
+                )
+                #expect(new == planned, "\(task.id) \(step) among all", sourceLocation: sourceLocation)
+            }
             let (heading, list) = (orders.order(of: task), TaskLists.headingRows(of: task, in: rows))
             #expect(heading.rows == list, "\(task.id)", sourceLocation: sourceLocation)
             #expect(heading.contains(task.id) == list.contains { $0.id == task.id }, sourceLocation: sourceLocation)
@@ -85,6 +94,11 @@ struct HeadingOrderTests {
         let orders = HeadingOrders(rows)
         #expect(orders.order(of: rows[0]).rows.map(\.id) == ["a", "b", "c"])
         #expect(orders.order(of: rows[1]).rows.map(\.id) == ["lost-1", "lost-2"])
+        // iPhone and iPad: "lost-1" goes above "a", the row before it, as a drag takes it there.
+        #expect(!lists.canReorder(rows[1], in: orders.order(of: rows[1]), .up))
+        #expect(lists.canReorder(rows[1], in: orders.all, .up))
+        #expect(rows.map { lists.canReorder($0, in: orders.all, .up) } == [false, true, true, true, true])
+        #expect(rows.map { lists.canReorder($0, in: orders.all, .down) } == [true, true, true, true, false])
         // A subtask under a parent of another section, and a task of another project.
         let elsewhere = Self.tasks.filter { $0.sectionID == "s" || $0.projectID == "q" }
         #expect(elsewhere.allSatisfy { orders.order(of: $0).rows.isEmpty })
@@ -140,13 +154,14 @@ struct HeadingOrderTests {
         #expect(await eventually { lists.team.isReadOnly("p") })
         for step in steps { #expect(!lists.canReorder(rows[1], in: heading, step)) }
         expectSame(Self.tasks, lists)
+        expectSame(rows, lists)
 
         await repository.setTeam(Team(me: nil, memberships: [ProjectMembership(projectID: "p", role: .editor)]))
         #expect(await eventually { !lists.team.isReadOnly("p") })
         #expect(lists.canReorder(rows[1], in: heading, .up) && lists.canReorder(rows[1], in: heading, .down))
     }
 
-    @Test("A project works its headings out once per state, for any number of rows and passes")
+    @Test("A project works a heading out once until its tasks change, for any number of rows and passes")
     func oncePerState() async throws {
         let (lists, run) = try await window()
         defer { run.cancel() }
@@ -155,10 +170,11 @@ struct HeadingOrderTests {
         defer { observe.cancel() }
         #expect(await eventually { model.hasLoaded && model.sections.count == 2 })
 
-        /// A pass of the Mac's list: each row under each heading asks.
+        /// A pass of a project's list: each row under each heading asks.
         func pass(sourceLocation: SourceLocation = #_sourceLocation) {
             for item in model.sections {
                 let orders = model.headingOrders(of: item)
+                #expect(orders.all.rows == item.tasks, sourceLocation: sourceLocation)
                 for task in item.tasks {
                     #expect(
                         orders.order(of: task).rows == TaskLists.headingRows(of: task, in: item.tasks),
@@ -167,14 +183,16 @@ struct HeadingOrderTests {
             }
         }
         #expect(model.sections[0].tasks.map(\.id) == ["a", "lost-1", "b", "lost-2", "c"])
-        #expect(model.headingOrderBuilds == 0, "Nobody has asked: iPhone and iPad never do")
+        #expect(model.headingOrderBuilds == 0, "Nobody has asked: iPhone and iPad do in manual order only")
         for _ in 0..<5 { pass() }
         #expect(model.headingOrderBuilds == 2, "One for each heading")
         model.toggle(model.sections[1])
         pass()
         #expect(model.headingOrderBuilds == 2, "Folding changes no order")
 
-        // The headings of the new order, not the kept ones.
+        // The heading of the new order, not the kept one. The other one stays the same object:
+        // its rows are not compared task by task and not built again.
+        let kept = model.sections.map { model.headingOrders(of: $0).all }
         let a = try #require(await repository.task("a"))
         let list = model.headingOrders(of: model.sections[0]).order(of: a).rows
         #expect(await lists.reorder(a, in: list, .down))
@@ -182,9 +200,23 @@ struct HeadingOrderTests {
         pass()
         let moved = try #require(model.sections[0].tasks.first { $0.id == "a" })
         #expect(model.headingOrders(of: model.sections[0]).order(of: moved).rows.map(\.id) == ["b", "a", "c"])
-        #expect(model.headingOrderBuilds == 4)
+        #expect(model.headingOrders(of: model.sections[0]).all !== kept[0])
+        #expect(model.headingOrders(of: model.sections[1]).all === kept[1])
+        #expect(model.headingOrderBuilds == 3)
+
+        // Another order of the same tasks counts as a change, the same order doesn't.
         model.sort = .priority
         pass()
-        #expect(model.headingOrderBuilds == 6)
+        #expect(model.headingOrderBuilds == 3, "All have the same priority")
+        var urgent = try #require(await repository.task("s2"))
+        urgent.priority = 1
+        await repository.receiveRevision(urgent)
+        #expect(await eventually { model.sections[1].tasks.first?.id == "s2" })
+        pass()
+        #expect(model.headingOrderBuilds == 4)
+        model.sort = .manual
+        pass()
+        #expect(model.sections[1].tasks.map(\.id) == ["s1", "sub", "s2"])
+        #expect(model.headingOrderBuilds == 5)
     }
 }

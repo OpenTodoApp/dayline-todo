@@ -207,11 +207,17 @@ public final class ProjectSectionsModel {
     }
 
     /// The tasks of `item`, one of ``sections``, by the heading Move Up and Move Down keep them
-    /// in: the Mac asks for every row it builds. The same value until ``sections`` change.
+    /// in, for all rows on screen. The same value until these tasks change: a change under one
+    /// heading leaves the rows of the others as they are.
     public func headingOrders(of item: ProjectSectionItem) -> HeadingOrders {
         // Read also when the value is there, so that whoever asks follows the rows.
         let layout = layout
-        if storedHeadingOrders.layout != layoutBuilds { storedHeadingOrders = (layoutBuilds, [:]) }
+        if storedHeadingOrders.layout != layoutBuilds {
+            let unchanged = storedHeadingOrders.orders.filter { section, orders in
+                layout.sections.contains { $0.section?.id == section && $0.tasks == orders.all.rows }
+            }
+            storedHeadingOrders = (layoutBuilds, unchanged)
+        }
         let section = item.section?.id
         if let orders = storedHeadingOrders.orders[section] { return orders }
         let orders = HeadingOrders(layout.sections.first { $0.section?.id == section }?.tasks ?? [])

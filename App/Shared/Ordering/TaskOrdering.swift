@@ -33,6 +33,9 @@ struct TaskReorderActions: Equatable, Sendable {
     private enum Target: Equatable, Sendable {
         /// Among `list`, the heading's rows in manual order.
         case list(TaskItem, [TaskItem], TaskLists)
+        /// The same for a row on screen, which SwiftUI compares with every update: by the
+        /// order's identity, not task by task.
+        case heading(TaskItem, HeadingOrder, TaskLists)
         /// In the day order of the page.
         case day(TaskItem, DayOrderPage, TaskLists)
         #if os(macOS)
@@ -44,6 +47,8 @@ struct TaskReorderActions: Equatable, Sendable {
             switch (lhs, rhs) {
             case let (.list(task, list, lists), .list(otherTask, otherList, otherLists)):
                 lists === otherLists && task == otherTask && list == otherList
+            case let (.heading(task, heading, lists), .heading(otherTask, otherHeading, otherLists)):
+                lists === otherLists && task == otherTask && heading === otherHeading
             case let (.day(task, page, lists), .day(otherTask, otherPage, otherLists)):
                 lists === otherLists && task == otherTask && page == otherPage
             #if os(macOS)
@@ -61,7 +66,7 @@ struct TaskReorderActions: Equatable, Sendable {
     @MainActor
     static func list(_ task: TaskItem, in list: [TaskItem], lists: TaskLists) -> TaskReorderActions? {
         guard lists.canMove(task), list.contains(where: { $0.id == task.id }) else { return nil }
-        return listed(task, in: list, lists: lists)
+        return listed(task, in: list, target: .list(task, list, lists))
     }
 
     /// The same among the rows of `heading`, which knows its tasks: a row far down a long
@@ -69,14 +74,14 @@ struct TaskReorderActions: Equatable, Sendable {
     @MainActor
     static func list(_ task: TaskItem, in heading: HeadingOrder, lists: TaskLists) -> TaskReorderActions? {
         guard lists.canMove(task), heading.contains(task.id) else { return nil }
-        return listed(task, in: heading.rows, lists: lists)
+        return listed(task, in: heading.rows, target: .heading(task, heading, lists))
     }
 
     /// What ``list(_:in:lists:)`` offers `task`, a row of `list` that can move.
-    private static func listed(_ task: TaskItem, in list: [TaskItem], lists: TaskLists) -> TaskReorderActions? {
+    private static func listed(_ task: TaskItem, in list: [TaskItem], target: Target) -> TaskReorderActions? {
         let (up, down) = (list.first?.id != task.id, list.last?.id != task.id)
         guard up || down else { return nil }
-        return TaskReorderActions(canMoveUp: up, canMoveDown: down, target: .list(task, list, lists))
+        return TaskReorderActions(canMoveUp: up, canMoveDown: down, target: target)
     }
 
     /// The moves of `task` in the day order of `page`: among its group in Today, or its
@@ -124,6 +129,8 @@ struct TaskReorderActions: Equatable, Sendable {
         switch target {
         case let .list(task, list, lists):
             Task { await lists.reorder(task, in: list, step) }
+        case let .heading(task, heading, lists):
+            Task { await lists.reorder(task, in: heading.rows, step) }
         case let .day(task, page, lists):
             Task { await lists.reorderInDay(task, step, page: page) }
         #if os(macOS)
@@ -174,27 +181,22 @@ struct TaskReorderMenuItems: View {
 
 extension View {
     /// Makes the row of `task` draggable and gives VoiceOver and the row's context menu
-    /// the same moves (issues #336, #390): **Move Up** and **Move Down** in `list`, the
-    /// heading's rows in manual order (`nil` where the list keeps its own sort: Upcoming,
-    /// or a project sorted by date or priority), and VoiceOver's **Move to…** with
-    /// `targets`. A task that cannot move (completed, or a viewer's task of a shared
-    /// project) gets none of them.
+    /// the same moves (issues #336, #390): **Move Up** and **Move Down** among the rows of
+    /// `heading` in manual order (`nil` where the list keeps its own sort: Upcoming, or a
+    /// project sorted by date or priority), and VoiceOver's **Move to…** with `targets`. A
+    /// task that cannot move (completed, or a viewer's task of a shared project) gets none
+    /// of them. The heading knows its first and last task: a row does not plan its moves
+    /// among all of them.
     ///
     /// With `dayOrder` (a row of a day of Upcoming, issue #390) Move Up and Move Down are
     /// the day order's, within the row's day; the order is the user's own, so a viewer's
     /// task keeps those two and can be moved within its day, and only the drag to another
     /// place and Move to… need the right to edit it.
     func taskOrdering(
-        _ task: TaskItem, lists: TaskLists, list: [TaskItem]?, targets: [TaskMoveTarget] = [],
+        _ task: TaskItem, lists: TaskLists, heading: HeadingOrder?, targets: [TaskMoveTarget] = [],
         dayOrder: DayOrderPage? = nil
     ) -> some View {
-        modifier(TaskOrdering(task: task, lists: lists, list: list, targets: targets, dayOrder: dayOrder))
-    }
-
-    /// The same in manual order among the rows of `heading`, which knows its first and last
-    /// task: a row does not plan its moves among all of them.
-    func taskOrdering(_ task: TaskItem, lists: TaskLists, heading: HeadingOrder) -> some View {
-        modifier(TaskOrdering(task: task, lists: lists, list: heading.rows, heading: heading, targets: []))
+        modifier(TaskOrdering(task: task, lists: lists, heading: heading, targets: targets, dayOrder: dayOrder))
     }
 
     /// Makes a row of Today's day order draggable and gives VoiceOver and the row's
@@ -209,7 +211,7 @@ extension View {
 #if os(macOS)
 extension View {
     /// A row of the Mac's task list: ``dayOrdering(_:lists:)`` in Today's day order, else
-    /// ``taskOrdering(_:lists:list:targets:dayOrder:)`` (with the day order in a day of
+    /// ``taskOrdering(_:lists:heading:targets:dayOrder:)`` (with the day order in a day of
     /// Upcoming).
     /// - Parameter heading: The rows Move Up and Move Down move the task among in manual order:
     ///   the Inbox's, or its heading's in a project; `nil` where the list keeps its own order.
@@ -226,8 +228,8 @@ extension View {
         } else {
             modifier(
                 TaskOrdering(
-                    task: task, lists: lists, list: heading?.rows, heading: heading, targets: targets,
-                    dayOrder: dayOrder, dragged: dragged))
+                    task: task, lists: lists, heading: heading, targets: targets, dayOrder: dayOrder,
+                    dragged: dragged))
         }
     }
 }
@@ -301,10 +303,8 @@ private struct DayOrdering: ViewModifier {
 private struct TaskOrdering: ViewModifier {
     let task: TaskItem
     let lists: TaskLists
-    let list: [TaskItem]?
-    /// ``list`` as the Inbox and the Mac's project list have it, worked out once for all
-    /// rows; `nil` elsewhere.
-    var heading: HeadingOrder?
+    /// The rows Move Up and Move Down move the task among in manual order, or `nil`.
+    let heading: HeadingOrder?
     let targets: [TaskMoveTarget]
     /// The page whose day order moves the row (Upcoming), or `nil`.
     var dayOrder: DayOrderPage?
@@ -324,16 +324,10 @@ private struct TaskOrdering: ViewModifier {
     }
 
     /// Move Up and Move Down for the row's context menu and VoiceOver: the day order's
-    /// in a day of Upcoming, else the list's in manual order only.
+    /// in a day of Upcoming, else the heading's in manual order only.
     private var reorderActions: TaskReorderActions? {
         if let dayOrder { return TaskReorderActions.day(task, lists: lists, page: dayOrder) }
-        if let heading { return TaskReorderActions.list(task, in: heading, lists: lists) }
-        return list.flatMap { TaskReorderActions.list(task, in: $0, lists: lists) }
-    }
-
-    private func canReorder(in list: [TaskItem], _ step: ManualOrder.Step) -> Bool {
-        if let heading { return lists.canReorder(task, in: heading, step) }
-        return lists.canReorder(task, in: list, step)
+        return heading.flatMap { TaskReorderActions.list(task, in: $0, lists: lists) }
     }
 
     /// The day order is the user's own: an open task they may only view still moves
@@ -353,22 +347,22 @@ private struct TaskOrdering: ViewModifier {
                 .draggable(TaskDragItem(dragged?() ?? [task], from: lists))
                 // The list's own reorder (``taskMove(_:isEnabled:_:)``) only in manual
                 // order and in the day order.
-                .moveDisabled(list == nil && dayOrder == nil)
+                .moveDisabled(heading == nil && dayOrder == nil)
                 .environment(\.taskReorderActions, actions)
                 .accessibilityActions {
                     if dayOrder != nil, let actions {
                         TaskReorderMenuItems(actions: actions)
                     }
-                    if let list, canReorder(in: list, .up) {
+                    if let heading, lists.canReorder(task, in: heading, .up) {
                         Button {
-                            Task { await lists.reorder(task, in: list, .up) }
+                            Task { await lists.reorder(task, in: heading.rows, .up) }
                         } label: {
                             Text("Move Up", tableName: "Ordering")
                         }
                     }
-                    if let list, canReorder(in: list, .down) {
+                    if let heading, lists.canReorder(task, in: heading, .down) {
                         Button {
-                            Task { await lists.reorder(task, in: list, .down) }
+                            Task { await lists.reorder(task, in: heading.rows, .down) }
                         } label: {
                             Text("Move Down", tableName: "Ordering")
                         }

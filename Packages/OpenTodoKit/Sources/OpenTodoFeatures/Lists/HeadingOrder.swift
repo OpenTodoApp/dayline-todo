@@ -6,7 +6,13 @@ import OpenTodoModel
 ///
 /// It says nothing about the user's rights: they can change while the rows stay the same, so
 /// ``TaskLists/canReorder(_:in:_:)`` asks for them each time.
-public struct HeadingOrder: Sendable {
+///
+/// A class, so that a row can hold it: SwiftUI compares what a row had with what it gets, and
+/// for an array it goes through the tasks up to the first that differs, for every row.
+public final class HeadingOrder: Sendable {
+    /// The order of no rows.
+    static let empty = HeadingOrder([])
+
     /// The heading's rows, in the order of the list they come from.
     public let rows: [TaskItem]
     private let ids: Set<TaskID>
@@ -41,8 +47,8 @@ public struct HeadingOrder: Sendable {
 }
 
 /// The rows of a list by their heading (project and section): ``TaskLists/headingRows(of:in:)``
-/// for every row at once. The Mac's project list asks for each row it builds, and going through
-/// all rows each time took longer the more tasks the project has.
+/// for every row at once. A project's list asks for each row it builds, and going through all rows
+/// each time took longer the more tasks the project has.
 ///
 /// "No section" can hold several headings: a task whose section is deleted, or has not arrived
 /// yet, is listed there and moves only among the tasks of that section.
@@ -58,12 +64,15 @@ public struct HeadingOrders: Sendable {
     }
 
     private let orders: [Heading: HeadingOrder]
+    /// All rows as one heading, whatever section they name. A project on iPhone and iPad moves a
+    /// task among everything it lists under "No section", by drag and by Move Up and Move Down.
+    public let all: HeadingOrder
 
     public init(_ rows: [TaskItem]) {
+        all = HeadingOrder(rows)
         if let heading = rows.first.map(Heading.init), rows.allSatisfy({ Heading($0) == heading }) {
-            // The usual case. The rows stay the same array, which costs no copy and which
-            // SwiftUI sees at once to be equal.
-            orders = [heading: HeadingOrder(rows)]
+            // The usual case. The rows stay the same array, which costs no copy.
+            orders = [heading: all]
         } else {
             orders = Dictionary(grouping: rows, by: Heading.init).mapValues(HeadingOrder.init)
         }
@@ -72,7 +81,7 @@ public struct HeadingOrders: Sendable {
     /// The rows under the same heading as `task`; without any when the list has none, as for
     /// a subtask shown under a parent in another section.
     public func order(of task: TaskItem) -> HeadingOrder {
-        orders[Heading(task)] ?? HeadingOrder([])
+        orders[Heading(task)] ?? .empty
     }
 }
 

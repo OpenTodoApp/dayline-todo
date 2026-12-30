@@ -301,6 +301,8 @@ struct ProjectScreen: View {
             Section {
                 if model.isExpanded(item) {
                     let outline = openOutline.rows(of: item.section?.id)
+                    // For all rows at once: a row does not plan its moves to know which it has.
+                    let order = model.sort == .manual ? model.headingOrders(of: item).all : nil
                     ForEach(outline) { entry in
                         let task = entry.task
                         TaskOutlineRow(entry: entry, tree: lists.tree) {
@@ -318,9 +320,7 @@ struct ProjectScreen: View {
                             )
                             // Drag, Move Up and Move Down in manual order, and Move to… another
                             // heading (issue #336).
-                            .taskOrdering(
-                                task, lists: lists, list: model.sort == .manual ? item.tasks : nil,
-                                targets: moveTargets(for: task))
+                            .taskOrdering(task, lists: lists, heading: order, targets: moveTargets(for: task))
                         }
                     }
                     .taskInsertDestination(lists: lists) { task, index in

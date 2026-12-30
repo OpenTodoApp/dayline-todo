@@ -39,6 +39,18 @@ struct TaskReorderActionsTests {
         #expect(TaskReorderActions.list(Self.tasks[1], in: Self.tasks, lists: other) != first)
     }
 
+    @Test("A row on screen has the moves of its heading's order, and compares by that order")
+    func headingOrder() throws {
+        let lists = TaskLists(repository: FixtureRepository(tasks: Self.tasks))
+        let order = HeadingOrders(Self.tasks).all
+        let moves = Self.tasks.map { TaskReorderActions.list($0, in: order, lists: lists) }
+        #expect(moves.map { $0?.canMoveUp } == [false, true, true])
+        #expect(moves.map { $0?.canMoveDown } == [true, true, false])
+        #expect(TaskReorderActions.list(Self.tasks[1], in: order, lists: lists) == moves[1])
+        let next = HeadingOrders(Self.tasks.reversed()).all
+        #expect(TaskReorderActions.list(Self.tasks[1], in: next, lists: lists) != moves[1])
+    }
+
     @Test("Move Down moves the task one place in its list")
     func moveDown() async throws {
         let lists = TaskLists(repository: FixtureRepository(tasks: Self.tasks))
@@ -53,6 +65,12 @@ struct TaskReorderActionsTests {
 
         let moved = await eventually { lists.inbox.tasks.map(\.id) == ["task-2", "task-1", "task-3"] }
         #expect(moved, "\(lists.inbox.tasks.map(\.id))")
+
+        // And back, as a row on screen does it.
+        let task = try #require(lists.inbox.tasks.dropFirst().first)
+        try #require(TaskReorderActions.list(task, in: lists.inbox.headingOrder, lists: lists)).move(.up)
+        let back = await eventually { lists.inbox.tasks.map(\.id) == ["task-1", "task-2", "task-3"] }
+        #expect(back, "\(lists.inbox.tasks.map(\.id))")
     }
 
     private func eventually(_ predicate: () -> Bool) async -> Bool {
