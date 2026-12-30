@@ -152,6 +152,9 @@ struct TodayWidgetView: View {
                 }
             }
         }
+        // The extension has no accent colour of its own, so the tint was the system's blue. The one
+        // chosen in the app's settings stays in the app: the widget has the default, Iris.
+        .tint(AccentColorChoice.default.textDynamicColor)
         .widgetURL(entry.content.link.url)
         .containerBackground(.background, for: .widget)
     }
@@ -196,7 +199,7 @@ private struct TodayAccessoryView: View {
                     .lineLimit(content.source == .today ? nil : 1)
                     // A list's own name hides with private content, "Today" never does.
                     .privacySensitive(content.source != .today)
-                if let count = content.shownCount {
+                if let count = content.headingCount {
                     Text(count, format: .number)
                         .layoutPriority(1)
                         .privacySensitive(content.status == .withheld)
@@ -218,8 +221,14 @@ private struct TodayAccessoryView: View {
                 TodayWidgetAge(content: content, date: date)
             // Withheld too (issue #81): an account is signed in, but its tasks stay in the app.
             case .signedOut, .withheld, .notReady, .otherAccount, .gone:
-                Text(verbatim: content.message() ?? "")
-                    .lineLimit(2)
+                // Whole, in smaller text styles where it takes them: the end says what to do.
+                let message = TodayWidgetWords(content.message() ?? "").fixedSize(horizontal: false, vertical: true)
+                ViewThatFits(in: .vertical) {
+                    message
+                    message.font(.footnote)
+                    message.font(.caption2)
+                    Text(verbatim: content.message() ?? "").font(.caption2).lineLimit(3)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

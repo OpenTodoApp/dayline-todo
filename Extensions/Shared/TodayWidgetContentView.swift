@@ -71,6 +71,53 @@ struct TodayWidgetStyle: Hashable, Sendable {
     }
 }
 
+/// How much of a list the widget draws (``TodayWidgetContentView``): the first form that fits.
+struct TodayWidgetListForm: Hashable {
+    var rows: Int
+    /// How many of the titles, from the first, may take a second line.
+    var wrappedTitles: Int
+    /// Below the title; the small widget never has it.
+    var showsDue: Bool
+    /// "N more", when tasks are left out.
+    var showsMore = true
+    /// "P1" or "P2", where the circle's colour can't say it.
+    var showsPriority = true
+
+    /// The forms to try, the one that says the most first.
+    ///
+    /// The number of rows comes first: a second line never costs a task its place. The small widget's
+    /// titles take one line each and, from the first on, a second one where there is still room, so no
+    /// title is cut short beside empty space. More than three rows leave no such room, and every form
+    /// is measured.
+    ///
+    /// Where not even one row fits below the header with all it has, a widget without any task would be
+    /// the result, although most of it is empty (a medium one from the first accessibility text sizes
+    /// on). So that row first gives up "N more" (the header has the count), then its due line, the
+    /// title's second line and at last the priority, which VoiceOver still says. Not in the small widget
+    /// at the largest text sizes: "S…" names no task, and the list's name needs the room.
+    static func all(
+        _ size: TodayWidgetSize, _ style: TodayWidgetStyle, at typeSize: DynamicTypeSize, tasks: Int
+    ) -> [TodayWidgetListForm] {
+        let most = min(size.mostRows(in: style), tasks)
+        let small = size == .small
+        var forms: [TodayWidgetListForm] = []
+        for rows in stride(from: most, to: 0, by: -1) {
+            let wrapped = !small ? rows...rows : rows <= 3 ? 0...rows : 0...0
+            for titles in wrapped.reversed() {
+                forms.append(TodayWidgetListForm(rows: rows, wrappedTitles: titles, showsDue: !small))
+            }
+        }
+        if most > 0, !small || typeSize <= .accessibility2 {
+            if !small { forms.append(.init(rows: 1, wrappedTitles: 1, showsDue: true, showsMore: false)) }
+            forms.append(.init(rows: 1, wrappedTitles: 1, showsDue: false, showsMore: false))
+            forms.append(.init(rows: 1, wrappedTitles: 0, showsDue: false, showsMore: false))
+            forms.append(.init(rows: 1, wrappedTitles: 0, showsDue: false, showsMore: false, showsPriority: false))
+        }
+        forms.append(.init(rows: 0, wrappedTitles: 0, showsDue: false, showsMore: false))
+        return forms
+    }
+}
+
 /// What the Today widget draws in its Home Screen, desktop and Notification Center sizes:
 /// "Today" with the open count, the rows and "N more" (WP-51).
 ///
@@ -82,8 +129,9 @@ struct TodayWidgetStyle: Hashable, Sendable {
 ///
 /// Text is never shrunk to fit (December 2026 audit, H-4): every line keeps its text size
 /// and the lines it needs (`fixedSize(horizontal: false, vertical: true)`), and the layout
-/// leaves out what does not fit instead, the least needed first: rows, the empty state's
-/// symbol and words, the age, until only the header is left, which always fits
+/// leaves out what does not fit instead, the least needed first: rows, then "N more", the due
+/// line, the second line and the priority of the only row (``TodayWidgetListForm``), the empty
+/// state's symbol and words, the age, until only the header is left, which always fits
 /// (``TodayWidgetHeader``). So what a candidate measures is what it draws, and nothing is
 /// cut off at the widget's edges (TestFlight report TF-7, issue #38; `TodayWidgetLayoutTests`).
 /// Only the sign-in and not-ready messages, which no smaller layout can say, end with as
@@ -116,11 +164,23 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
     /// app has not taken the completion in.
     @ViewBuilder let completeButton: (WidgetTodayContent.Row, AnyView) -> CompleteButton
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         Group {
             switch content.status {
             case .withheld, .notReady, .signedOut, .otherAccount, .gone:
                 message(content.message(bundle: bundle) ?? "", keepsHeader: content.shownCount != nil)
+            case .ready where content.rows.isEmpty && content.freshness == .outdated:
+                // Why there is nothing here is worth more than "Today" alone.
+                ViewThatFits(in: .vertical) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        header(isAlone: true)
+                        age
+                    }
+                    age
+                    TodayWidgetAge(content: content, date: date, bundle: bundle, calendar: calendar)
+                }
             case .ready where content.rows.isEmpty:
                 ViewThatFits(in: .vertical) {
                     empty(showsSymbol: true)
@@ -133,22 +193,19 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
                 }
             case .ready:
                 // The first list that fits the height: the most rows first, then one row
-                // fewer each time, then the header alone, which already reports the full
-                // count (#38).
+                // fewer each time, then a shorter and shorter single row, then the header
+                // alone, which already reports the full count (#38).
                 ViewThatFits(in: .vertical) {
-                    ForEach(rowCounts, id: \.self) { count in
-                        list(rows: count)
+                    ForEach(
+                        TodayWidgetListForm.all(size, style, at: typeSize, tasks: content.rows.count), id: \.self
+                    ) { form in
+                        list(form)
                     }
                     header(isAlone: true)
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    /// The numbers of rows to try, the most first.
-    private var rowCounts: [Int] {
-        Array((0...min(size.mostRows(in: style), content.rows.count)).reversed())
     }
 
     /// - Parameter isAlone: No task is below it.
@@ -160,18 +217,21 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
         TodayWidgetAge(content: content, date: date, bundle: bundle, calendar: calendar, wraps: true)
     }
 
-    /// The header, the first `count` rows and, when tasks are left out, "N more".
-    private func list(rows count: Int) -> some View {
-        let more = content.rows.count - count + max(0, content.openCount - openRows)
+    /// The header, the first rows and, when tasks are left out, "N more".
+    private func list(_ form: TodayWidgetListForm) -> some View {
+        let more = content.rows.count - form.rows + max(0, content.openCount - openRows)
+        let wrapped = Set(content.rows.prefix(form.wrappedTitles).map(\.id))
         return VStack(alignment: .leading, spacing: style.spacing) {
-            header(isAlone: count == 0).padding(.bottom, style.headerGap)
+            header(isAlone: form.rows == 0).padding(.bottom, style.headerGap)
             age
-            ForEach(content.rows.prefix(count)) { row in
+            ForEach(content.rows.prefix(form.rows)) { row in
                 TodayWidgetRow(
-                    row: row, content: content, date: date, compact: size == .small, style: style, bundle: bundle,
-                    calendar: calendar, completeButton: completeButton)
+                    row: row, content: content, date: date, compact: size == .small,
+                    titleLines: wrapped.contains(row.id) ? 2 : 1, showsDue: form.showsDue,
+                    showsPriority: form.showsPriority, style: style, bundle: bundle, calendar: calendar,
+                    completeButton: completeButton)
             }
-            if count > 0 && more > 0 {
+            if form.showsMore && more > 0 {
                 TodayWidgetWords(String(localized: "\(more) more", table: "Widgets", bundle: bundle))
                     .font(style.moreFont)
                     .foregroundStyle(.secondaryText)
@@ -180,14 +240,12 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
         }
     }
 
-    /// Nothing left for today or in the list, or a list too old to know (then not "nothing planned").
+    /// Nothing left for today or in the list.
     private func empty(showsSymbol: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             header()
             age
-            if content.freshness != .outdated {
-                TodayWidgetEmpty(source: content.source, showsSymbol: showsSymbol, bundle: bundle)
-            }
+            TodayWidgetEmpty(source: content.source, showsSymbol: showsSymbol, bundle: bundle)
         }
     }
 
@@ -219,6 +277,12 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
 }
 
 extension WidgetTodayContent {
+    /// The number beside the heading. None for a list that is too old to know today's tasks and has
+    /// none left: "0" would say that nothing is due.
+    var headingCount: Int? {
+        freshness == .outdated && openCount == 0 ? nil : shownCount
+    }
+
     /// The due line of `row` at `date`: overdue in words, otherwise the day and time, with
     /// the day left out when it is the list's own, which is the account's day
     /// (``today(at:calendar:)``, December 2026 audit G-2). With a 04:00 day start, at 00:30
@@ -380,23 +444,22 @@ private struct TodayWidgetHeader: View {
                             listName.fixedSize()
                             count
                         }
-                        ForEach([Font.Width.standard, .condensed, .compressed], id: \.self) { width in
-                            VStack(alignment: .leading, spacing: 0) {
-                                // Any name fits, cut short: only the count decides.
-                                listName.frame(idealWidth: 0, alignment: .leading)
-                                count.fontWidth(width)
-                            }
-                        }
+                        countBelowName
                     }
                 } else {
-                    HStack(alignment: .firstTextBaseline) {
-                        listName
-                        count
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline) {
+                            anyListName
+                            count
+                        }
+                        // The count alone is wider than the line.
+                        countBelowName
                     }
                 }
             }
             .accessibilityElement(children: .combine)
-            if showsAdd || !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            // A long name ends before Add, not at it.
+            if showsAdd || !typeSize.isAccessibilitySize { Spacer(minLength: showsAdd ? 8 : 0) }
             // Withheld too: Quick Add opens in the app, once its account is unlocked.
             if showsAdd, content.status == .ready || content.status == .withheld {
                 let insets = style.addInsets
@@ -443,8 +506,22 @@ private struct TodayWidgetHeader: View {
         name.lineLimit(1).privacySensitive()
     }
 
+    /// Any name fits, cut short: only the count beside or below it decides.
+    private var anyListName: some View {
+        listName.frame(idealWidth: 0, alignment: .leading)
+    }
+
+    private var countBelowName: some View {
+        ForEach([Font.Width.standard, .condensed, .compressed], id: \.self) { width in
+            VStack(alignment: .leading, spacing: 0) {
+                anyListName
+                count.fontWidth(width)
+            }
+        }
+    }
+
     @ViewBuilder private var count: some View {
-        if let count = content.shownCount {
+        if let count = content.headingCount {
             Text(count, format: .number)
                 .font(style.headerFont)
                 .foregroundStyle(.secondaryText)
@@ -464,8 +541,11 @@ private struct TodayWidgetRow<CompleteButton: View>: View {
     /// (``WidgetTodayContent/dueLine(for:at:calendar:locale:)``).
     let content: WidgetTodayContent
     let date: Date
-    /// In the small widget: one line per task and no due line.
+    /// In the small widget: smaller type and no due line.
     let compact: Bool
+    let titleLines: Int
+    let showsDue: Bool
+    let showsPriority: Bool
     let style: TodayWidgetStyle
     let bundle: Bundle
     let calendar: Calendar
@@ -474,6 +554,7 @@ private struct TodayWidgetRow<CompleteButton: View>: View {
     @Environment(\.locale) private var locale
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -481,29 +562,44 @@ private struct TodayWidgetRow<CompleteButton: View>: View {
                 // Tinted and clear Home Screens draw in two colours: the circle is the
                 // row's control, so it takes the accent.
                 .widgetAccentable()
-            Link(destination: content.link(to: row).url) {
-                texts
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // Hidden where the system hides private content (a locked device).
-                    .privacySensitive()
+            VStack(alignment: .leading, spacing: 1) {
+                Link(destination: content.link(to: row).url) {
+                    texts
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        // Hidden where the system hides private content (a locked device).
+                        .privacySensitive()
+                }
+                // The circle shows the priority as a colour only.
+                .accessibilityValue(Text(verbatim: spokenPriority))
+                if typeSize.isAccessibilitySize { cue }
             }
-            // The circle shows the priority as a colour only.
-            .accessibilityValue(Text(verbatim: spokenPriority))
-            if let cue = priorityCue {
-                Label(cue, systemImage: "flag")
-                    .labelStyle(.titleAndIcon)
-                    .font(.caption2)
-                    .foregroundStyle(.secondaryText)
-                    .fixedSize()
-                    .accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize { cue }
+        }
+    }
+
+    /// ``priorityCue`` at the end of the row, or below the title at the accessibility text sizes,
+    /// where it left the title of a small widget no more than "…". The small widget has no room for
+    /// the flag either: "P1" says it.
+    @ViewBuilder private var cue: some View {
+        if showsPriority, let priorityCue {
+            Group {
+                if compact {
+                    Text(verbatim: priorityCue)
+                } else {
+                    Label(priorityCue, systemImage: "flag").labelStyle(.titleAndIcon)
+                }
             }
+            .font(.caption2)
+            .foregroundStyle(.secondaryText)
+            .fixedSize()
+            .accessibilityHidden(true)
         }
     }
 
     /// The title with its due line below. With compact spacing the due line goes beside the title when
     /// both fit there whole, in full or in its short form: a line less, and not a word less.
     @ViewBuilder private var texts: some View {
-        let due = compact ? nil : content.dueLine(for: row, at: date, calendar: calendar, locale: locale)
+        let due = compact || !showsDue ? nil : content.dueLine(for: row, at: date, calendar: calendar, locale: locale)
         if style.rowSpacing == .compact, let due {
             ViewThatFits(in: .horizontal) {
                 beside(TodayWidgetDueText(due: due))
@@ -518,7 +614,7 @@ private struct TodayWidgetRow<CompleteButton: View>: View {
     private func below(_ due: DuePresentation?) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             styled(title)
-                .lineLimit(compact ? 1 : 2)
+                .lineLimit(titleLines)
                 .fixedSize(horizontal: false, vertical: true)
             if let due { TodayWidgetDueLine(due: due) }
         }
@@ -687,7 +783,7 @@ private struct TodayWidgetEmpty: View {
 /// The choice is made within one layout pass, as the Watch's `watchKeepsWordsWhole(_:)`
 /// makes it (Watch/WatchWholeWords.swift): a widget is drawn once, so there is no second
 /// layout to measure in. Font, line limit, colour and strikethrough come from around it.
-private struct TodayWidgetWords: View {
+struct TodayWidgetWords: View {
     private let text: String
 
     @Environment(\.locale) private var locale
