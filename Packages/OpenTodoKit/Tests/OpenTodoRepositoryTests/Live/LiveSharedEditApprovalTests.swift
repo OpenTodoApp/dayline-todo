@@ -46,10 +46,14 @@ struct LiveSharedEditApprovalTests {
     /// `gone` in the Trash, and `weekly`, a series with a deadline, a start date and a relative reminder of the user.
     /// `loft` is another shared project.
     func session(
-        _ confirmer: Confirmer, role: String = "editor", kind: StoreKind = .inMemory
+        _ confirmer: Confirmer, role: String = "editor", kind: StoreKind = .inMemory, defaults: Bool = false
     ) async throws -> (Harness, LiveRepository) {
         let h = try await Harness(kind, userID: Self.me)
         let server = h.server
+        if defaults {
+            server.write("user_prefs", "me", "reminder_default_timed", .string("0"), ts: 1)
+            server.write("user_prefs", "me", "reminder_default_dated", .string("-15"), ts: 1)
+        }
         server.update { $0.memberships = Self.memberships(role: role) }
         for (index, project) in ["garden", "loft", "renovation"].enumerated() {
             server.write("project", project, "name", .string(project.capitalized), ts: 1)
@@ -438,6 +442,89 @@ struct LiveSharedEditApprovalTests {
         }
         #expect(await confirmer.requests.isEmpty)
         #expect(try await stored(h) == before)
+    }
+
+    @Test(
+        "Default reminders stay personal when scheduling an encrypted account's tasks",
+        arguments: [false, true], [false, true])
+    func personalDefault(shared: Bool, creating: Bool) async throws {
+        let confirmer = Confirmer()
+        let (h, repository) = try await session(confirmer, defaults: true)
+        let due = Due.floating(Self.day, hour: 14)
+        let id: TaskID = creating ? "new" : (shared ? "theirs" : "own")
+        let command: Command
+        if creating {
+            let task = TaskItem(
+                id: id, title: "Primer", due: due,
+                projectID: shared ? "renovation" : "garden", createdAt: h.clock.now)
+            command = .create(id: .generate(), task: task)
+        } else {
+            let before = try #require(try await h.task(id))
+            var edited = before
+            edited.due = due
+            command = try #require(Command.update(before, to: edited))
+        }
+        try await repository.perform(command)
+        let reminders = try await h.store.remindersSnapshot(of: id)
+        try #require(reminders.count == 1)
+        #expect(reminders.first?.offsetMinutes == 0)
+        #expect(await confirmer.requests.count == (shared ? 1 : 0))
+        let wire = try await sent(h)
+        #expect(wire.contains { $0.entity == "reminder" && $0.field == "task_id" })
+        let taskOps = try await h.outbox().filter { $0.entity == .task(id) }
+        #expect(Set(try await intents(h).map(\.opID)) == Set(shared ? taskOps.map(\.id.rawValue) : []))
+
+        if creating && shared {
+            try await attempt(h, command.id)
+            let undo = try await repository.undo(command.id)
+            try await repository.undo(undo)
+            #expect(try await h.store.remindersSnapshot(of: id) == reminders)
+            #expect(await confirmer.requests.count == 2)
+            _ = try await sent(h)
+        } else if !creating {
+            try await attempt(h, command.id)
+            try await repository.undo(command.id)
+            #expect(try await h.store.remindersSnapshot(of: id).isEmpty)
+            _ = try await sent(h)
+        }
+    }
+
+    @Test("Redo refuses a changed personal reminder even when its ID still matches")
+    func changedDefaultBlocksRedo() async throws {
+        let confirmer = Confirmer()
+        let (h, repository) = try await session(confirmer, defaults: true)
+        let task = TaskItem(
+            id: "new", title: "Primer", due: .floating(Self.day, hour: 14),
+            projectID: "renovation", createdAt: h.clock.now)
+        let command = Command.create(id: .generate(), task: task)
+        try await repository.perform(command)
+        try await attempt(h, command.id)
+        let undo = try await repository.undo(command.id)
+        try await h.store.write { tx in
+            var reminder = try #require(try tx.reminders(ofTask: task.id).first)
+            reminder.offsetMinutes = -30
+            try tx.upsertReminder(reminder)
+        }
+        let before = try await stored(h)
+        await #expect(throws: SharedDisclosureError.changed) { try await repository.undo(undo) }
+        #expect(await confirmer.requests.count == 1)
+        #expect(try await stored(h) == before)
+    }
+
+    @Test("An encrypted shared task can switch between timed and all-day defaults")
+    func switchDefault() async throws {
+        let (h, repository) = try await session(Confirmer(), defaults: true)
+        let before = try await theirs(h)
+        var edited = before
+        edited.due = .allDay(Self.day)
+        let first = try #require(Command.update(before, to: edited))
+        try await repository.perform(first)
+        let dated = try await theirs(h)
+        edited = dated
+        edited.due = .floating(Self.day, hour: 14)
+        try await repository.perform(try #require(Command.update(dated, to: edited)))
+        #expect(try await h.store.remindersSnapshot(of: before.id).map(\.offsetMinutes) == [0])
+        _ = try await sent(h)
     }
 
     @Test("A new time and duration are one question, and taking them back is another")

@@ -347,9 +347,11 @@ package enum SharedIntentLedger {
     /// Call it in the write transaction that inserted the ops, after all ops of the command
     /// are queued, and only for content the user wrote for, or confirmed for, that project.
     /// Recording the same intent again changes nothing; all or none of `opIDs` are recorded.
+    /// For a shared task, only its owner's automatic reminder may be created
+    /// alongside the due date. No reminder op receives a sharing intent.
     package static func record(
         _ opIDs: [OpID], in projectID: String, origin: SharingOrigin, account: SharedIntentAccount, at date: Date,
-        tx: any LocalStoreTransaction
+        tx: any LocalStoreTransaction, defaultReminder: ReminderID? = nil
     ) throws {
         guard !opIDs.isEmpty else { return }
         let pending = try tx.pendingOps(.all, limit: nil)
@@ -405,12 +407,24 @@ package enum SharedIntentLedger {
             for op in siblings {
                 switch resolution.decision(for: op) {
                 case .shared where resolution.sharedProjects(for: ScopeEntity(op)) == [projectID]: continue
-                // Moving a shared date reschedules a personal reminder and resets
-                // its delivery state. None of these fields gets a sharing approval.
-                case .personal where op.entity == "reminder"
-                    && ["fire_at", "delivered_at", "dismissed_at"].contains(op.field)
-                    && wire.contains(where: { $0.entity == "task" && ($0.field == "due" || $0.field == "deadline") }):
-                    continue
+                // Sharing the date never shares the user's reminder. Even its
+                // private side effects must belong to that same task.
+                case .personal where op.entity == "reminder":
+                    let entity = ScopeEntity(op)
+                    let links =
+                        try [evidence.confirmedValue(of: entity, field: "task_id")].compactMap { $0 }
+                        + evidence.queuedValues(of: entity, field: "task_id")
+                    let rescheduling = ["fire_at", "delivered_at", "dismissed_at"].contains(op.field)
+                    let automatic =
+                        op.entityId == defaultReminder?.rawValue
+                        && ["task_id", "kind", "offset_minutes", "created_at", "deleted_at"].contains(op.field)
+                    guard rescheduling || automatic, !links.isEmpty,
+                        op.field != "kind" || op.value == .string("relative"),
+                        wire.contains(where: { task in
+                            task.entity == "task" && (task.field == "due" || (rescheduling && task.field == "deadline"))
+                                && links.allSatisfy { $0 == .string(task.entityId) }
+                        })
+                    else { throw Failure.personalSource }
                 default: throw Failure.personalSource
                 }
             }

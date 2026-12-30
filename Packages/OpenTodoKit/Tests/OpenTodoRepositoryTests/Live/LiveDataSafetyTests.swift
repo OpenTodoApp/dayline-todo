@@ -465,6 +465,22 @@ struct LiveDataSafetyTests {
         #expect(try await h.task("limit") == limit)
     }
 
+    @Test("Clearing the date needs no arithmetic on an out-of-range offset", arguments: StoreKind.allCases)
+    func clearInvalidOffset(_ kind: StoreKind) async throws {
+        let h = try await pulled(kind, [task("t", due: .allDay(Self.day))]) { server in
+            reminder(
+                server, "r", task: "t", kind: .string("relative"), offset: .number(525_601),
+                fireAt: .number(1_773_400_000_000))
+        }
+        let stored = try #require(try await h.task("t"))
+        var edited = stored
+        edited.due = nil
+        try await h.repository.perform(try #require(Command.update(stored, to: edited)))
+        let row = try #require(try await h.store.remindersSnapshot(of: "t").first)
+        #expect(row.fireAt == nil)
+        #expect(try await h.task("t")?.due == nil)
+    }
+
     @Test("An out-of-range firing time can be replaced without losing the reminder", arguments: StoreKind.allCases)
     func invalidFiringTime(_ kind: StoreKind) async throws {
         let h = try await pulled(kind, [task("t")]) { server in

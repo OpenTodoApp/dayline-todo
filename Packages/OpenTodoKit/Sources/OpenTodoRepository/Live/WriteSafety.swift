@@ -345,10 +345,9 @@ enum WriteSafety {
             default:
                 throw refusal
             }
-            guard case let .number(raw)? = offset, let minutes = Int(exactly: raw),
-                Reminder.offsetRange.contains(minutes)
-            else { throw refusal }
+            guard case let .number(raw)? = offset, let minutes = Int(exactly: raw) else { throw refusal }
             let fireAt = try anchor().map { date in
+                guard Reminder.offsetRange.contains(minutes) else { throw refusal }
                 let fire = JSONCoding.milliseconds(date) + Int64(minutes) * 60_000
                 guard fire > 0 else { throw refusal }
                 return fire

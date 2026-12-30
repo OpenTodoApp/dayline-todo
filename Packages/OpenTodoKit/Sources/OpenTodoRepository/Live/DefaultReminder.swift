@@ -11,6 +11,10 @@ struct DefaultReminder: Sendable {
     let reminder: Reminder
     let fields: [ReminderField]
 
+    static func id(user: UserID, task: TaskID) -> ReminderID {
+        ReminderID(NameID.make("default-reminder", user.rawValue + "\0" + task.rawValue))
+    }
+
     static func plan(
         user: UserID, previous: TaskItem?, updated: TaskItem, now: Date, calendar: Calendar,
         in tx: any LocalStoreTransaction
@@ -24,7 +28,7 @@ struct DefaultReminder: Sendable {
         else { return nil }
 
         // Stable across devices, even when two of them schedule the same task offline.
-        let id = ReminderID(NameID.make("default-reminder", user.rawValue + "\0" + updated.id.rawValue))
+        let id = id(user: user, task: updated.id)
         let (existing, winners) = try WriteSafety.reminderState(id, in: tx)
         let oldOffset = try old.flatMap { try Self.offset(for: $0, in: tx) }
         let fields: [ReminderField]

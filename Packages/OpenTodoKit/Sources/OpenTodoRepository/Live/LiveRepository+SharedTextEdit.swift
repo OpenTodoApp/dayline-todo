@@ -23,7 +23,8 @@ extension LiveRepository {
     ///   inverse of an undo, which is written as it is.
     /// - Parameter protection: of a change that is tried again (``performUnlessKeptAway(_:since:on:)``).
     func confirmSharedTextEdit(
-        _ command: Command, resolving: Bool = true, retrying protection: UndoProtection? = nil, now: Date
+        _ command: Command, resolving: Bool = true, retrying protection: UndoProtection? = nil,
+        reversing: DefaultReminder.Undo? = nil, now: Date
     ) async throws -> SharedTextApproval? {
         guard let gate = disclosureGate, SharedTextApproval.isCandidate(command) else { return nil }
         let calendar = calendar
@@ -64,7 +65,8 @@ extension LiveRepository {
             // Nobody is asked about a change that is then refused: one the task or the user's
             // role rules out, or one with an op an encrypted account cannot send.
             let plan = try Self.plan(
-                resolved, now: now, calendar: calendar, carry: resolving ? .derive : .restore([]), in: tx)
+                resolved, now: now, calendar: calendar, carry: resolving ? .derive : .restore([]),
+                user: resolving || resolved.kind == .create ? self.userID : nil, reversing: reversing, in: tx)
             try SharedTextApproval.refuseCarried(plan.carried, of: resolved)
             let change = SharedTextApproval.Change(
                 command: resolved, previous: current, updated: plan.updated, previousComment: comment,
@@ -596,7 +598,8 @@ struct SharedTextApproval: Sendable {
         let account = SharedIntentAccount(accountID: gate.accountID, server: gate.server, user: gate.user)
         try SharedIntentLedger.record(
             covered.map(\.id), in: confirmed.destinationProjectID.rawValue, origin: .shared,
-            account: account, at: date, tx: tx)
+            account: account, at: date, tx: tx,
+            defaultReminder: DefaultReminder.id(user: UserID(gate.user), task: change.command.taskID))
     }
 
     /// Whether `value` is what the user confirmed as `write`.

@@ -112,12 +112,13 @@ struct EncryptedSharedIntentTests {
 
     private func record(
         _ ids: [OpID], in project: String = "s", origin: SharingOrigin = .shared, account: SharedIntentAccount? = nil,
-        at date: Date? = nil, store: InMemoryLocalStore
+        at date: Date? = nil, defaultReminder: ReminderID? = nil, store: InMemoryLocalStore
     ) async throws {
         let account = account ?? self.account
         let date = date ?? edited
         try await store.write { tx in
-            try SharedIntentLedger.record(ids, in: project, origin: origin, account: account, at: date, tx: tx)
+            try SharedIntentLedger.record(
+                ids, in: project, origin: origin, account: account, at: date, tx: tx, defaultReminder: defaultReminder)
         }
     }
 
@@ -599,6 +600,170 @@ struct EncryptedSharedIntentTests {
             try await record([mixed[0]], store: store)
         }
     }
+
+    // MARK: - The default reminder beside a shared date
+
+    private let usual: ReminderID = "usual"
+    private var dueDate: Change { change(task, "due", .object(["date": .string("2026-03-13")])) }
+
+    /// The shared tasks `t` and `u` and the private task `mine`, all confirmed.
+    private func makeTasks() async throws -> InMemoryLocalStore {
+        let store = try await makeStore()
+        for (id, project) in ["t": "s", "u": "s", "mine": "p"] {
+            try await confirm(.task(TaskID(id)), "project_id", .string(project), in: store)
+        }
+        return store
+    }
+
+    /// Every op that creates a reminder with a first due date, `task_id` first.
+    private func reminderOps(_ id: ReminderID, of link: JSONValue = .string("t")) -> [Change] {
+        let reminder = EntityRef.reminder(id)
+        return [
+            change(reminder, "task_id", link), change(reminder, "kind", .string("relative")),
+            change(reminder, "offset_minutes", .number(-15)), change(reminder, "fire_at", .number(1_773_400_000_000)),
+            change(reminder, "delivered_at", .null), change(reminder, "dismissed_at", .null), created(reminder),
+            change(reminder, "deleted_at", .null),
+        ]
+    }
+
+    /// The ops that move a stored reminder between a timed and an all-day default: none names its task.
+    private var movedReminder: [Change] {
+        reminderOps(usual).filter { !["task_id", "kind", "created_at", "deleted_at"].contains($0.field) }
+    }
+
+    /// Stores the default reminder as one of `owner`, as the server confirmed it.
+    private func storeReminder(of owner: String, in store: InMemoryLocalStore) async throws {
+        try await confirm(.reminder(usual), "task_id", .string(owner), in: store)
+        try await store.write { tx in
+            try tx.upsertReminder(Reminder(id: usual, taskID: TaskID(owner), kind: .relative, offsetMinutes: 0))
+        }
+    }
+
+    /// The first of `ids` is refused for the ops beside it, and then nothing of the command may be sent.
+    private func expectNoApproval(
+        _ ids: [OpID], defaultReminder: ReminderID?, in store: InMemoryLocalStore,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async throws {
+        await #expect(throws: SharedIntentLedger.Failure.personalSource, sourceLocation: sourceLocation) {
+            try await record([ids[0]], defaultReminder: defaultReminder, store: store)
+        }
+        #expect(try await intents(store).isEmpty, sourceLocation: sourceLocation)
+        let request = try await plan(store)
+        let authorization = try await authorize(request, store: store)
+        #expect(request.ops.count == ids.count, sourceLocation: sourceLocation)
+        #expect(authorization.refused == [.intentMissing], sourceLocation: sourceLocation)
+        #expect(
+            request.ops.allSatisfy { authorization.exchangeScope(for: $0) == .unresolved },
+            sourceLocation: sourceLocation)
+    }
+
+    /// The counterpart of every refusal below: without it they could pass for another reason.
+    @Test("The default reminder goes along with a shared date, without an approval", arguments: [true, false])
+    func defaultReminderStaysPersonal(isNew: Bool) async throws {
+        let store = try await makeTasks()
+        if !isNew { try await storeReminder(of: "t", in: store) }
+        let ids = try await enqueue([dueDate] + (isNew ? reminderOps(usual) : movedReminder), in: store)
+        try await record([ids[0]], defaultReminder: usual, store: store)
+        #expect(try await intents(store).map(\.opID) == [ids[0].rawValue])
+
+        let request = try await plan(store)
+        let authorization = try await authorize(request, store: store)
+        #expect(authorization.isAuthorized)
+        #expect(request.ops.count == ids.count)
+        for op in request.ops {
+            let expected: EncryptedExchange.Scope = op.entity == "reminder" ? .personal : .shared
+            #expect(authorization.exchangeScope(for: op) == expected, "\(op.entity).\(op.field)")
+        }
+    }
+
+    @Test(
+        "The personal side effects of a shared date cannot target a different task",
+        arguments: ["fire_at", "dismissed_at", "delivered_at", "task_id", "kind"])
+    func mismatchedDefault(_ field: String) async throws {
+        let store = try await makeTasks()
+        var changes = [dueDate] + reminderOps(usual)
+        if field == "task_id" || field == "kind" {
+            changes.append(change(.reminder(usual), field, .string(field == "kind" ? "absolute" : "mine"), id: "extra"))
+        } else {
+            try await confirm(.reminder("other"), "task_id", .string("mine"), in: store)
+            changes.append(change(.reminder("other"), field, .null))
+        }
+        let ids = try await enqueue(changes, in: store)
+        try await expectNoApproval(ids, defaultReminder: usual, in: store)
+    }
+
+    @Test("An op of the default reminder is refused an approval of its own")
+    func defaultReminderNeverRecorded() async throws {
+        let store = try await makeTasks()
+        let ids = try await enqueue([dueDate] + reminderOps(usual), in: store)
+        for id in ids.dropFirst() {
+            await #expect(throws: SharedIntentLedger.Failure.notShared, "\(id)") {
+                try await record([ids[0], id], defaultReminder: usual, store: store)
+            }
+        }
+        #expect(try await intents(store).isEmpty)
+    }
+
+    /// `mine`: a reminder of a private task. `t`: another reminder the user set on the shared task.
+    @Test(
+        "Another reminder in the same command refuses the approval, beside a valid default too",
+        arguments: ["mine", "t"], ["task_id", "kind", "offset_minutes", "created_at", "deleted_at"])
+    func foreignReminder(owner: String, field: String) async throws {
+        let store = try await makeTasks()
+        try await confirm(.reminder("r"), "task_id", .string(owner), in: store)
+        let foreign = reminderOps("r", of: .string(owner)).filter { $0.field == field }
+        try #require(foreign.count == 1)
+        let ids = try await enqueue([dueDate] + reminderOps(usual) + foreign, in: store)
+        try await expectNoApproval(ids, defaultReminder: usual, in: store)
+    }
+
+    @Test("A reminder is the default only under the ID the caller names", arguments: [nil, "r"] as [String?])
+    func unnamedDefaultReminder(named: String?) async throws {
+        let store = try await makeTasks()
+        let ids = try await enqueue([dueDate] + reminderOps(usual), in: store)
+        try await expectNoApproval(ids, defaultReminder: named.map { ReminderID($0) }, in: store)
+    }
+
+    @Test(
+        "A default reminder with the task_id of another task, or none, refuses the approval",
+        arguments: [JSONValue.string("mine"), .string("u"), .null])
+    func wrongReminderLink(link: JSONValue) async throws {
+        let store = try await makeTasks()
+        let ids = try await enqueue([dueDate] + reminderOps(usual, of: link), in: store)
+        try await expectNoApproval(ids, defaultReminder: usual, in: store)
+    }
+
+    @Test(
+        "A moved default reminder that is stored on another task, or not at all, refuses the approval",
+        arguments: ["mine", "u", nil] as [String?])
+    func wrongStoredReminder(owner: String?) async throws {
+        let store = try await makeTasks()
+        if let owner { try await storeReminder(of: owner, in: store) }
+        let ids = try await enqueue([dueDate] + movedReminder, in: store)
+        try await expectNoApproval(ids, defaultReminder: usual, in: store)
+    }
+
+    @Test(
+        "A field no default reminder writes refuses the approval",
+        arguments: ["radius_m", "repeat_minutes", "future_alert"])
+    func otherReminderField(field: String) async throws {
+        let store = try await makeTasks()
+        let other = change(.reminder(usual), field, .number(150))
+        let ids = try await enqueue([dueDate] + reminderOps(usual) + [other], in: store)
+        try await expectNoApproval(ids, defaultReminder: usual, in: store)
+    }
+
+    @Test(
+        "A default reminder needs a due date among the approved ops, not just in the command",
+        arguments: ["title", "deadline"], [false, true])
+    func reminderWithoutApprovedDate(field: String, isDateQueued: Bool) async throws {
+        let store = try await makeTasks()
+        let edit = change(task, field, .string("2026-03-13"))
+        let ids = try await enqueue([edit] + (isDateQueued ? [dueDate] : []) + reminderOps(usual), in: store)
+        try await expectNoApproval(ids, defaultReminder: usual, in: store)
+    }
+
+    // MARK: - Moves and other projects
 
     @Test("A project_id move across sharing is never recorded, even with consent")
     func moveAcrossSharing() async throws {

@@ -16,7 +16,7 @@ extension LiveRepository {
     /// transaction that writes the restore; any difference, another account, owner or
     /// project, pending ops of the task from any command outside its chain (the creation and
     /// its deletions and restores, ``LogEntry/creationChain``), a failed or refused op of the
-    /// task, subtasks, another author, reminders, comments or any op beyond the task's own
+    /// task, subtasks, another author, added or changed reminders, comments or any op beyond the task's own
     /// fields rolls the whole redo back.
     ///
     /// A restore can be taken back again by a recorded deletion (``SharedCreationUndo``), and
@@ -35,7 +35,8 @@ extension LiveRepository {
             throw SharedDisclosureError.inverseUnsupported
         }
         let binding = SharedCreationRedo(
-            redo: redo, created: created, creation: original.creation, deletion: commandID,
+            redo: redo, created: created, createdReminder: entry.createdReminder,
+            creation: original.creation, deletion: commandID,
             deletedAt: original.deletedAt, chain: Set(chain), destination: destination, gate: gate)
         let protection = UndoProtection(redo, scope: entry.scope)
         let calendar = calendar
@@ -65,7 +66,8 @@ extension LiveRepository {
             throw error
         }
         log[redo.id] = LogEntry(
-            command: redo, textDestination: destination, creationChain: chain + [redo.id], scope: entry.scope)
+            command: redo, createdReminder: entry.createdReminder, textDestination: destination,
+            creationChain: chain + [redo.id], scope: entry.scope)
         await syncEngine.trigger(.localChange)
         return redo.id
     }
@@ -78,6 +80,7 @@ extension LiveRepository {
 struct SharedCreationRedo: Sendable {
     let redo: Command
     let created: TaskItem
+    let createdReminder: Reminder?
     let creation: CommandID
     let deletion: CommandID
     let deletedAt: Data
@@ -89,7 +92,7 @@ struct SharedCreationRedo: Sendable {
     /// The request to confirm, with the restored row and the ops that send it, built
     /// against the store as it stands in `tx`. Throws ``SharedDisclosureError/changed``
     /// unless the task is still the deleted, unchanged creation in the confirmed shared
-    /// project, owner and account, with nothing else queued or attached.
+    /// project, owner and account, with only the original reminder, if any.
     func request(now: Date, calendar: Calendar, in tx: any LocalStoreTransaction) throws -> (
         request: SharedDisclosureRequest, updated: TaskItem, ops: [LocalOp]
     ) {
@@ -110,7 +113,8 @@ struct SharedCreationRedo: Sendable {
                 $0.commandID.map(chain.contains) ?? false
             }),
             try Self.isUnambiguous(id, user: gate.user, in: tx),
-            try tx.reminders(ofTask: id).isEmpty, try tx.comments(ofTask: id).isEmpty,
+            try tx.reminders(ofTask: id) == [createdReminder].compactMap({ $0 }),
+            try tx.comments(ofTask: id).isEmpty,
             try tx.projectDeletedAt(project) == nil,
             let row = try tx.project(project), !row.isArchived, !row.name.isEmpty,
             let membership = try TeamDirectory.read(tx).first(where: { $0.projectID == project }),
@@ -121,7 +125,7 @@ struct SharedCreationRedo: Sendable {
                 throw SharedDisclosureError.changed
             }
         }
-        let plan = try LiveRepository.plan(redo, now: now, calendar: calendar, carry: .restore([]), in: tx)
+        let plan = try LiveRepository.plan(redo, now: now, calendar: calendar, carry: .restore([]), user: nil, in: tx)
         // Only the task's own fields, at most those its confirmed creation wrote.
         var allowed = Set(CommandOps.fields(of: .create(id: creation, task: created)).map(\.rawValue))
         let rule = created.serverFacts.recurrence

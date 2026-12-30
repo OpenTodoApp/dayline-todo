@@ -144,6 +144,8 @@ public actor LiveRepository: Repository {
         /// those still as they were written (``CarryPlan/restore(_:)``).
         var carried: [Command] = []
         var reminderUndo: DefaultReminder.Undo?
+        /// Only a default created with the task, unchanged since that write, may accompany a shared redo.
+        var createdReminder: Reminder?
         /// Binds undo to the destination of a confirmed shared change.
         var textDestination: (project: ProjectID, owner: String)?
         /// `command` is a confirmed deletion of a shared task, the undo of one or its redo
@@ -1666,7 +1668,7 @@ public actor LiveRepository: Repository {
                     }
                     guard
                         let confirmed = try await confirmSharedTextEdit(
-                            inverse, resolving: false, now: clock.now()),
+                            inverse, resolving: false, reversing: entry.reminderUndo, now: clock.now()),
                         confirmed.confirmed.destinationProjectID == destination.project,
                         confirmed.confirmed.ownerID == destination.owner
                     else { throw SharedDisclosureError.changed }
@@ -1781,6 +1783,7 @@ public actor LiveRepository: Repository {
         }
         log[inverse.id] = LogEntry(
             command: keepingLoggedNotes(inverse), carried: carried, reminderUndo: reminderUndo,
+            createdReminder: restore == nil ? nil : entry.createdReminder,
             textDestination: entry.textDestination,
             isSharedDeletion: entry.isSharedDeletion,
             refusesUndo: restore != nil, confirmsRedoOf: restore,
@@ -1840,7 +1843,9 @@ public actor LiveRepository: Repository {
 
         func logEntry(for command: Command, in tx: any LocalStoreTransaction) throws -> LogEntry {
             try LogEntry(
-                command: command, carried: carried, reminderUndo: defaultReminder?.undo(in: tx),
+                command: command, carried: carried,
+                reminderUndo: command.kind == .update ? try defaultReminder?.undo(in: tx) : nil,
+                createdReminder: command.kind == .create ? try defaultReminder?.undo(in: tx).expected : nil,
                 scope: UndoScope(of: command, in: tx))
         }
     }
@@ -1868,7 +1873,7 @@ public actor LiveRepository: Repository {
     /// unconfirmed ops), and ``Command/applyToComment(_:at:)`` refuses what does not fit.
     static func plan(
         _ command: Command, now: Date, calendar: Calendar, carry: CarryPlan,
-        user: UserID? = nil, reversing: DefaultReminder.Undo? = nil, in tx: any LocalStoreTransaction
+        user: UserID?, reversing: DefaultReminder.Undo? = nil, in tx: any LocalStoreTransaction
     ) throws -> WritePlan {
         let previous = try WriteSafety.current(command.taskID, in: tx)
         // A viewer's project (issue #159); a move across sharing scopes never gets here
@@ -1913,7 +1918,13 @@ public actor LiveRepository: Repository {
                 forDeadlineOf: updated.id, deadline: updated.deadline, calendar: calendar, in: tx)
         }
         var defaultReminder: DefaultReminder?
-        if ops.contains(where: { $0.field == TaskField.due.rawValue }) {
+        // SharedCreationRedo replays only the task. It has already verified
+        // the unchanged personal reminder. An unsent creation, by contrast,
+        // needs to recreate its cancelled reminder with the user's defaults.
+        let taskOnly =
+            user == nil && command.kind == .create && previous?.isDeleted == true
+            && previous?.due == updated.due
+        if !taskOnly, ops.contains(where: { $0.field == TaskField.due.rawValue }) {
             var followUps = try WriteSafety.reminderOps(
                 forDueOf: updated.id, due: updated.due, calendar: calendar, in: tx)
             if let user, command.kind == .create || command.kind == .update {
@@ -1940,7 +1951,7 @@ public actor LiveRepository: Repository {
         let records = try carriedRecords(updates, seriesID: command.taskID, calendar: calendar, in: tx)
         return WritePlan(
             updated: updated, ops: ops + records.ops, records: records.rows, carried: updates,
-            defaultReminder: command.kind == .update ? defaultReminder : nil)
+            defaultReminder: defaultReminder)
     }
 
     /// The rows and ops of the record updates `updates`: each record with its new due (and

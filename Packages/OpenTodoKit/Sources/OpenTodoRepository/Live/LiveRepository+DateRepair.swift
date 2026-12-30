@@ -126,7 +126,7 @@ extension LiveRepository {
                 let command = repairCommand(for: task, proposals: proposals, unreadable: unreadable)
             {
                 do {
-                    let plan = try Self.plan(command, now: now, calendar: calendar, carry: .derive, in: tx)
+                    let plan = try Self.plan(command, now: now, calendar: calendar, carry: .derive, user: nil, in: tx)
                     try EncryptedWriteGuard.check(command, ops: plan.ops, in: tx)
                     try tx.applyLocalChange(
                         LocalChange(
