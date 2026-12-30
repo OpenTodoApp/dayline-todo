@@ -1084,6 +1084,21 @@ struct QuickAddView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The Deadline chip can go while its picker is open: No Deadline removes it, and so
+        // does a server answer that reads the words otherwise.
+        #if os(iOS)
+        // On all chips, so the picker stays open then and gives the keyboard back.
+        .sheet(isPresented: $isPickingDeadline, onDismiss: { isTitleFocused = true }) {
+            TaskDetailDeadlineSheet(deadline: model.draft.deadline, onPick: pickDeadline) {
+                isPickingDeadline = false
+            }
+        }
+        #else
+        // The popover goes with its chip. It must not open by itself with the next deadline.
+        .onChange(of: model.draft.deadline == nil) { _, isGone in
+            if isGone { isPickingDeadline = false }
+        }
+        #endif
     }
 
     /// A chip (``Chip`` of the design system, shared with the task detail, issue #318): a
@@ -1214,13 +1229,7 @@ struct QuickAddView: View {
             )
             .accessibilityActions { clearActionButton(.deadline) }
             .accessibilityIdentifier("quick-add-deadline")
-            #if os(iOS)
-            .sheet(isPresented: $isPickingDeadline, onDismiss: { isTitleFocused = true }) {
-                TaskDetailDeadlineSheet(deadline: day, onPick: pickDeadline) {
-                    isPickingDeadline = false
-                }
-            }
-            #else
+            #if os(macOS)
             .popover(isPresented: $isPickingDeadline, arrowEdge: .bottom) {
                 DeadlinePopover(deadline: day, onPick: pickDeadline)
             }
