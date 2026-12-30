@@ -6,8 +6,8 @@ import OpenTodoModel
 /// internal/httpapi/quickadd.go v1.15.0, `parseResponse`; docs/api.md, "Quick-add parse";
 /// pinned openapi.yaml `postQuickAddParse`). Nothing is written by the route.
 ///
-/// Only what this client maps is decoded; every other member of `fields` (`deadline`,
-/// `start`, `evening`, `day_part`, `energy`, `labels`, `estimate_minutes`,
+/// Only what this client maps is decoded; every other member of `fields` (`start`,
+/// `evening`, `day_part`, `energy`, `labels`, `estimate_minutes`,
 /// `spent_minutes`, `reminders`, `links`, `sector`) and `origin` are ignored. A member of
 /// `fields` that has an unexpected type is treated as absent, so one odd field never hides
 /// the rest; a body without `title`, `fields` or `chips` is a contract failure.
@@ -27,6 +27,7 @@ public struct QuickAddParseAnswer: Hashable, Sendable, Decodable {
     public struct Fields: Hashable, Sendable, Decodable {
         /// `due`: `{date, time?}`, floating (no `tz`).
         public var due: Due?
+        public var deadline: CalendarDay?
         /// `priority`: 1 (highest) to 4.
         public var priority: Int?
         /// `project_id`: a project of the account the line names with `#name`.
@@ -35,8 +36,12 @@ public struct QuickAddParseAnswer: Hashable, Sendable, Decodable {
         /// (`every monday`), already in the form a 1.0 client reads for ``due``.
         public var recurrence: String?
 
-        public init(due: Due? = nil, priority: Int? = nil, projectID: ProjectID? = nil, recurrence: String? = nil) {
+        public init(
+            due: Due? = nil, deadline: CalendarDay? = nil, priority: Int? = nil,
+            projectID: ProjectID? = nil, recurrence: String? = nil
+        ) {
             self.due = due
+            self.deadline = deadline
             self.priority = priority
             self.projectID = projectID
             self.recurrence = recurrence
@@ -49,6 +54,9 @@ public struct QuickAddParseAnswer: Hashable, Sendable, Decodable {
             {
                 let time = wire.time.flatMap(WallTime.init)
                 due = wire.time != nil && time == nil ? nil : Due(date: date, time: time)
+            }
+            if let day = try? container.decode(String.self, forKey: .deadline) {
+                deadline = CalendarDay(day)
             }
             if let level = try? container.decodeIfPresent(Int.self, forKey: .priority), (1...4).contains(level) {
                 priority = level
@@ -67,7 +75,7 @@ public struct QuickAddParseAnswer: Hashable, Sendable, Decodable {
         }
 
         private enum CodingKeys: String, CodingKey {
-            case due, priority, recurrence
+            case due, deadline, priority, recurrence
             case projectID = "project_id"
         }
     }

@@ -148,8 +148,8 @@ extension QuickAddParseMapping {
 ///   `fields.priority`, a `project` chip a project token with `fields.project_id`, a
 ///   `recurrence` chip a repeat token with `fields.recurrence` (issue #312), and, when no
 ///   due chip names a date, `fields.due` as the rule's first date. A chip whose field is
-///   missing, or whose span is not in the line, is left out. Other kinds (deadline,
-///   evening, day part, someday, sector, labels, energy, estimate, reminders, links,
+///   missing, or whose span is not in the line, is left out. Other kinds (evening,
+///   day part, someday, sector, labels, energy, estimate, reminders, links,
 ///   unmatched) are not mapped yet: their words stay in the title.
 /// - **One recognised part has no chip.** When a line has a date *and* a time ("tomorrow
 ///   3pm"), the server writes one due chip on the date's words and none for the time's
@@ -189,7 +189,7 @@ public enum QuickAddParseMapping {
     /// left alone (issue #427, "merge, do not replace"):
     ///
     /// - Every token of the server stays. Words under any of its chips, mapped or not
-    ///   (`deadline`, `estimate`, …), are the server's; only an `unmatched` chip, a `#name`
+    ///   (`estimate`, …), are the server's; only an `unmatched` chip, a `#name`
     ///   that didn't set the project, and a `label` chip, whose `@name` the device reads with
     ///   the labels it knows, are free.
     /// - For an option the server did not set, the device's tokens are added when all of
@@ -241,6 +241,7 @@ public enum QuickAddParseMapping {
     {
         switch chip.kind {
         case "due": fields.due.map { .due($0) }
+        case "deadline": fields.deadline.map { .deadline($0) }
         case "priority": fields.priority.map { .priority($0) }
         case "project": fields.projectID.map { .project($0) }
         case "recurrence": fields.recurrence.map { .recurrence($0, firstDue: datedWords ? nil : fields.due) }

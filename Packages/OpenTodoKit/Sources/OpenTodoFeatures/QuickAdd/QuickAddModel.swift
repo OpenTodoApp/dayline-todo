@@ -686,6 +686,7 @@ public final class QuickAddModel {
                 // A rule needs a due date.
                 draft.keepWordsAsText(for: .recurrence)
                 draft.recurrence = nil
+            case .deadline: draft.deadline = nil
             case .priority: draft.priority = TaskItem.defaultPriority
             case .project:
                 draft.projectID = nil
@@ -2603,6 +2604,7 @@ public final class QuickAddModel {
                 case let .due(due):
                     draft.due = due
                     if draft.start == .someday { draft.start = nil }
+                case let .deadline(day): draft.deadline = day
                 case let .priority(level): draft.priority = min(max(level, 1), TaskItem.defaultPriority)
                 case let .project(id): draft.projectID = id
                 case let .label(id, _):

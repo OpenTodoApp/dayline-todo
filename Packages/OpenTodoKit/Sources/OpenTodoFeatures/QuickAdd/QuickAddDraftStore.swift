@@ -162,7 +162,7 @@ public final class FileQuickAddDraftStore: QuickAddDraftStore {
                 isFileUnreadable = false
                 earlier = earlierState()
             }
-            try write(JSONEncoder().encode(Stored(version: Self.version, draft: draft)))
+            try write(JSONEncoder().encode(Stored(version: Self.version, draft: draft.forFile)))
             unwritten = nil
         } catch {
             // The draft stays in `unwritten`.

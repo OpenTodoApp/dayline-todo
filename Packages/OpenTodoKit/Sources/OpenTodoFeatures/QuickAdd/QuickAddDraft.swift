@@ -83,6 +83,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     public var workspace: Workspace?
     /// `nil`: no due date.
     public var due: Due?
+    public var deadline: CalendarDay?
     /// Listed under This Evening in Today: the When chip's This Evening (issue #121). A
     /// context never starts with it, so `true` is an edit.
     public var evening: Bool
@@ -150,6 +151,31 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     }
     /// The options that recognised words set, as opposed to the context or the user.
     public var optionsFromWords: Set<QuickAddOption>
+    /// Dayline 1.0 rejects the whole draft if a known array contains a new enum case.
+    /// Keep the original line and every older token readable, including the saved copies.
+    private struct DeadlineWords: Hashable, Codable, Sendable {
+        var tokens: [QuickAddToken]
+        var kept: [QuickAddToken]
+        var recognised: Bool
+    }
+    private var deadlineWords: DeadlineWords?
+
+    var forFile: Self {
+        var copy = self
+        copy.sentCopy = sentCopy?.map(\.forFile)
+        copy.foundCopy = foundCopy?.map(\.forFile)
+        if optionsFromWords.contains(.deadline) || tokens.contains(where: { $0.option == .deadline })
+            || keptAsText.contains(where: { $0.option == .deadline })
+        {
+            copy.deadlineWords = DeadlineWords(
+                tokens: tokens, kept: keptAsText, recognised: optionsFromWords.contains(.deadline))
+            copy.tokens.removeAll { $0.option == .deadline }
+            copy.keptAsText.removeAll { $0.option == .deadline }
+            copy.optionsFromWords.remove(.deadline)
+        }
+        return copy
+    }
+
     /// The draft as its last save sent it, stored with the draft before the task is written;
     /// `nil` when no save got that far, and in drafts stored before this existed. When the app
     /// ends before the draft is removed, it tells a draft that was left alone from one edited
@@ -191,6 +217,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         title: String = "",
         projectID: ProjectID? = nil,
         due: Due? = nil,
+        deadline: CalendarDay? = nil,
         evening: Bool = false,
         start: StartValue? = nil,
         priority: Int = TaskItem.defaultPriority,
@@ -208,6 +235,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         self.title = title
         self.projectID = projectID
         self.due = due
+        self.deadline = deadline
         self.evening = evening
         self.start = start
         self.priority = priority
@@ -233,6 +261,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         projectID = try container.decodeIfPresent(ProjectID.self, forKey: .projectID)
         workspace = try container.decodeIfPresent(Workspace.self, forKey: .workspace)
         due = try container.decodeIfPresent(Due.self, forKey: .due)
+        deadline = try container.decodeIfPresent(CalendarDay.self, forKey: .deadline)
         evening = try container.decodeIfPresent(Bool.self, forKey: .evening) ?? false
         start = try container.decodeIfPresent(StartValue.self, forKey: .start)
         priority = try container.decode(Int.self, forKey: .priority)
@@ -256,6 +285,11 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         waitingBeside = try container.decodeIfPresent([QuickAddToken].self, forKey: .waitingBeside) ?? []
         typedBeforeWait = try container.decodeIfPresent([Range<Int>].self, forKey: .typedBeforeWait)
         optionsFromWords = try container.decodeIfPresent(Set<QuickAddOption>.self, forKey: .optionsFromWords) ?? []
+        if let words = try container.decodeIfPresent(DeadlineWords.self, forKey: .deadlineWords) {
+            tokens = words.tokens
+            keptAsText = words.kept
+            if words.recognised { optionsFromWords.insert(.deadline) }
+        }
         sentCopy = try container.decodeIfPresent([QuickAddDraft].self, forKey: .sentCopy)
         foundCopy = try container.decodeIfPresent([QuickAddDraft].self, forKey: .foundCopy)
     }
@@ -271,7 +305,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
     /// `true` when the project, the plan (due date, This Evening, Someday), the
     /// priority, the repeat rule or the labels differ from how the context started.
     public var hasChangedOptions: Bool {
-        projectID != initialProjectID || due != initialDue || evening || start != nil
+        projectID != initialProjectID || due != initialDue || deadline != nil || evening || start != nil
             || priority != TaskItem.defaultPriority || recurrence != nil || !labelIDs.isEmpty
     }
 
@@ -295,7 +329,8 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
             recurrence.map { RepeatRule.parse($0)?.stored(due: due.date) ?? $0 }
         }
         return TaskDraft(
-            title: savedTitle, due: due, priority: priority, projectID: projectID, evening: evening, start: start,
+            title: savedTitle, due: due, deadline: deadline, priority: priority, projectID: projectID,
+            evening: evening, start: start,
             recurrence: rule, labelIDs: labelIDs)
     }
 
@@ -349,6 +384,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
             due = initialDue
             evening = false
             start = nil
+        case .deadline: deadline = nil
         case .priority: priority = TaskItem.defaultPriority
         case .project: (projectID, projectMark) = (initialProjectID, initialProjectMark)
         case .recurrence: recurrence = nil
@@ -401,6 +437,7 @@ public struct QuickAddDraft: Hashable, Sendable, Codable {
         let own = task(createdAt: stored.createdAt, notes: notes)
         guard own.notes == nil || own.notes == stored.notes else { return false }
         return own.id == stored.id && own.title == stored.title && own.due == stored.due
+            && own.deadline == stored.deadline
             && own.priority == stored.priority && own.evening == stored.evening && own.start == stored.start
             && own.serverFacts.recurrence == stored.serverFacts.recurrence && own.projectID == stored.projectID
             && own.sectionID == stored.sectionID && Set(own.labelIDs) == Set(stored.labelIDs)

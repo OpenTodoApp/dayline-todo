@@ -9,11 +9,14 @@ Server recognition and Siri are not part of this pass. The Mac's Quick Entry pan
 | Words | English | German |
 | --- | --- | --- |
 | Date | `today`, `tomorrow`, `Friday`, `in 3 days`, `Dec 24` | `heute`, `morgen`, `Freitag`, `in 3 Tagen`, `24.12.` |
+| Deadline | `by Jan 21`, `deadline Friday` | `bis 21. Januar`, `Frist Freitag` |
 | Time | `3pm`, `at 9`, `15:00`, `at noon` | `15 Uhr`, `um 9`, `15:00`, `mittags` |
 | Repeat | `every Monday`, `every 2 weeks` | `jeden Montag`, `alle 2 Wochen` |
 | Priority | `p1` to `p4` | `p1` to `p4` |
 | Project | `#Home`, `#Home/Trips`, `#/Trips` | The same |
 | Label | `@Phone` | The same |
+
+Quick Add reads a deadline separately from the scheduled date. In `Send report tomorrow by Friday`, tomorrow schedules the task and Friday is its deadline. Removing the deadline chip keeps `by Friday` in the title. The server can confirm or supply the deadline when server recognition is on. A repeat rule still takes its own end date.
 
 ## Fixed in this pass
 

@@ -31,6 +31,7 @@ public enum QuickAddRecognitionPreference {
 /// The Quick Add options that recognised words can set.
 public enum QuickAddOption: String, Hashable, Sendable, Codable, CaseIterable {
     case due
+    case deadline
     case priority
     case project
     /// A repeat rule (issue #312): "every Monday", "jeden Montag".
@@ -49,6 +50,7 @@ public struct QuickAddToken: Hashable, Sendable, Codable {
     /// What the words set.
     public enum Value: Hashable, Sendable, Codable {
         case due(Due)
+        case deadline(CalendarDay)
         /// 1 (highest) to 3.
         case priority(Int)
         case project(ProjectID)
@@ -86,6 +88,7 @@ public struct QuickAddToken: Hashable, Sendable, Codable {
     public var option: QuickAddOption {
         switch value {
         case .due: .due
+        case .deadline: .deadline
         case .priority: .priority
         case .project: .project
         case .recurrence: .recurrence

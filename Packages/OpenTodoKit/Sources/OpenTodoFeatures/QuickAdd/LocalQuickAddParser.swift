@@ -159,6 +159,7 @@ public struct LocalQuickAddParser: QuickAddDeviceReading {
 
         // Match the server's floating due values. The device zone decides which day to use.
         let due = Due(date: day, time: time?.value)
+        if let deadline = phrases.deadline { add(.deadline(deadline.value), at: deadline.range) }
         if let date { add(.due(due), at: date.range) }
         if let time, time.range != date?.range { add(.due(due), at: time.range) }
         // "früh" in "morgen früh um 8" leaves the title with the time it describes.

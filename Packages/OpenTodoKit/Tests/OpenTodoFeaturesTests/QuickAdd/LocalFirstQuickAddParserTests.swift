@@ -41,6 +41,20 @@ struct LocalFirstQuickAddParserTests {
 
     // MARK: - Merging
 
+    @Test("The server confirms a deadline without dropping it or creating a due date")
+    func deadlineAfterPreview() async throws {
+        let line = "📬 do this thing by jan 21"
+        let day = CalendarDay(year: 2027, month: 1, day: 21)
+        let preview = try await Self.local.parse(line)
+        #expect(preview?.tokens.map(\.value) == [.deadline(day)])
+        let answer = QuickAddParseAnswer(
+            title: "📬 do this thing", fields: .init(deadline: day),
+            chips: [Self.chip("deadline", "by jan 21", in: line)])
+        let final = try await merged(line, answer)
+        #expect(final.tokens == preview?.tokens)
+        #expect(QuickAddLine.title(line, removing: final.tokens) == answer.title)
+    }
+
     @Test("Observed line 2 online: the server reads the time and the priority, the device adds `tom` and `#sap`")
     func observedLineOnline() async throws {
         let line = "parser test tom at 09:00 p1 #sap 30m"

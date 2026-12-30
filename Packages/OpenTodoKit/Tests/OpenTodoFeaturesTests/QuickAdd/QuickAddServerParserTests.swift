@@ -110,7 +110,7 @@ struct QuickAddServerParserTests {
         #expect(try mapped("Plan trip #Garden friday").map(\.text) == ["friday"])
         #expect(try mapped("Read \"tomorrow\" p3").map(\.text) == ["p3"])
         #expect(try mapped("Dinner tonight").isEmpty, "evening is not mapped")
-        #expect(try mapped("Report deadline friday").isEmpty, "deadlines are not mapped")
+        #expect(try mapped("Report deadline friday").map(\.value) == [.deadline(Self.friday)])
         #expect(try mapped("Buy milk").isEmpty)
         #expect(try mapped("Fix bug 4pm #Work").map(\.text) == ["4pm", "#Work"])
     }
@@ -119,7 +119,7 @@ struct QuickAddServerParserTests {
     /// title, Quick Add keeps what was typed.
     @Test("Where every chip is mapped, the saved title is the server's title")
     func titlesAgree() throws {
-        let mappedKinds: Set<String> = ["due", "priority", "project", "recurrence", "unmatched"]
+        let mappedKinds: Set<String> = ["due", "deadline", "priority", "project", "recurrence", "unmatched"]
         var checked = 0
         for (line, answer) in Self.recorded
         where !line.contains("\"") && answer.chips.allSatisfy({ mappedKinds.contains($0.kind) }) {

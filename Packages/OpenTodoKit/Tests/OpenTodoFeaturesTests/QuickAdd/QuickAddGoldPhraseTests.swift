@@ -369,8 +369,7 @@ struct QuickAddGoldPhraseTests {
             ("Call Anna für 30 min", "a duration: Quick Add has no duration option yet"),
             ("Call Anna from 21:00 to 22:00", "two times: a duration has no field; a conflict stays text"),
             ("Call Anna @email", "a label: Quick Add has no label option yet"),
-            ("Call Anna {march 30}", "a deadline: Quick Add has no deadline option yet"),
-            ("Report deadline friday", "the server reads a deadline here, not a due date"),
+            ("Call Anna {march 30}", "brace-delimited text stays literal"),
             ("Call Anna !30m before", "a reminder: Quick Add has no reminder option yet"),
             ("Call Anna +Anna", "an assignee: the parse route has no field for it"),
             ("Call Anna #Work /Admin", "checked below: only the project is read, the section stays"),
@@ -417,8 +416,7 @@ struct QuickAddGoldPhraseTests {
     /// The lines of the pinned fixture where the device reads something else than the
     /// server answered, with the reason; none today. Every other line must agree in due
     /// date, priority, project and repeat rule, as far as the client maps the answer
-    /// ("Dinner tonight" sets only the server's evening flag, which is not mapped, and
-    /// "Report deadline friday" only its deadline: both read as nothing on either side).
+    /// ("Dinner tonight" sets only the server's evening flag, which is not mapped).
     private static let differences: [String: String] = [:]
 
     private struct Recorded {
@@ -445,6 +443,7 @@ struct QuickAddGoldPhraseTests {
 
     private struct Reading: Equatable {
         var due: Due?
+        var deadline: CalendarDay?
         var priority: Int?
         var project: ProjectID?
         var recurrence: String?
@@ -453,6 +452,7 @@ struct QuickAddGoldPhraseTests {
             for token in tokens {
                 switch token.value {
                 case let .due(value): due = value
+                case let .deadline(value): deadline = value
                 case let .priority(level): priority = level
                 case let .project(id): project = id
                 case let .recurrence(rule, firstDue):

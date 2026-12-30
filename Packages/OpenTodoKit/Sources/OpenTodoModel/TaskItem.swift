@@ -167,6 +167,7 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
             notes: draft.notes,
             due: draft.due,
             priority: draft.priority,
+            deadline: draft.deadline,
             start: draft.start,
             evening: draft.evening,
             labelIDs: draft.labelIDs,
@@ -326,6 +327,7 @@ public struct TaskDraft: Hashable, Sendable, Codable {
     public var title: String
     public var notes: String?
     public var due: Due?
+    public var deadline: CalendarDay?
     public var priority: Int
     /// `nil` means no project.
     public var projectID: ProjectID?
@@ -345,6 +347,7 @@ public struct TaskDraft: Hashable, Sendable, Codable {
         title: String,
         notes: String? = nil,
         due: Due? = nil,
+        deadline: CalendarDay? = nil,
         priority: Int = TaskItem.defaultPriority,
         projectID: ProjectID? = nil,
         evening: Bool = false,
@@ -355,6 +358,7 @@ public struct TaskDraft: Hashable, Sendable, Codable {
         self.title = title
         self.notes = notes
         self.due = due
+        self.deadline = deadline
         self.priority = priority
         self.projectID = projectID
         self.evening = evening
@@ -364,7 +368,7 @@ public struct TaskDraft: Hashable, Sendable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case title, notes, due, priority, projectID, evening, start, recurrence, labelIDs
+        case title, notes, due, deadline, priority, projectID, evening, start, recurrence, labelIDs
     }
 
     /// Reads drafts stored before `evening`, `start` and `labelIDs` existed, too (stored
@@ -374,6 +378,7 @@ public struct TaskDraft: Hashable, Sendable, Codable {
         title = try container.decode(String.self, forKey: .title)
         notes = try container.decodeIfPresent(String.self, forKey: .notes)
         due = try container.decodeIfPresent(Due.self, forKey: .due)
+        deadline = try container.decodeIfPresent(CalendarDay.self, forKey: .deadline)
         priority = try container.decode(Int.self, forKey: .priority)
         projectID = try container.decodeIfPresent(ProjectID.self, forKey: .projectID)
         evening = try container.decodeIfPresent(Bool.self, forKey: .evening) ?? false

@@ -144,6 +144,7 @@ struct HelpGuideTests {
             let found = tokens.contains { token in
                 switch token.value {
                 case let .due(due): kind == "due" || kind == "time" && due.time != nil
+                case .deadline: kind == "deadline"
                 case .priority: kind == "priority"
                 case .project: kind == "project"
                 case .recurrence: kind == "recurrence"

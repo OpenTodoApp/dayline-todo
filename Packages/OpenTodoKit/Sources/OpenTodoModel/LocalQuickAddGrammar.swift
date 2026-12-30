@@ -44,6 +44,8 @@ package struct LocalQuickAddGrammar {
     package struct Phrases {
         /// The day the line names. `nil` when it names none, or several (``hasDueConflict``).
         package let date: Phrase<CalendarDay>?
+        /// An explicit deadline is independent of the scheduled day and has no time.
+        package let deadline: Phrase<CalendarDay>?
         /// The wall time the line names. "in 2 hours" is a day and a time at once: both
         /// phrases then have the same range.
         package let time: Phrase<WallTime>?
@@ -119,11 +121,19 @@ package struct LocalQuickAddGrammar {
         let reserved = literal + repeats.blocked + repeats.found.map(\.range)
 
         var dates: [(day: CalendarDay, time: WallTime?, range: Range<String.Index>)] = []
+        var deadlines: [Phrase<CalendarDay>] = []
         var taken = reserved
         for match in matches(Self.dates, excluding: reserved) {
-            // "deadline friday" is the server's deadline, which Quick Add does not set.
-            if precedingWord(at: match.range.lowerBound) == "deadline" {
-                taken.append(match.range)
+            let lead = line[..<match.range.lowerBound]
+            if lead.last?.isWhitespace == true, let word = lead.split(whereSeparator: \.isWhitespace).last,
+                ["by", "deadline", "bis", "frist"].contains(word.lowercased()),
+                !reserved.contains(where: { $0.overlaps(word.startIndex..<match.range.lowerBound) })
+            {
+                let range = word.startIndex..<match.range.upperBound
+                taken.append(range)
+                if let value = date(match), value.time == nil {
+                    deadlines.append(Phrase(value: value.day, range: range))
+                }
             } else if let value = date(match) {
                 dates.append((value.day, value.time, match.range))
             }
@@ -160,7 +170,8 @@ package struct LocalQuickAddGrammar {
             time = nil
         }
         return Phrases(
-            date: date, time: time, partsBesideTime: conflict ? [] : named?.parts ?? [], repetition: repetition,
+            date: date, deadline: deadlines.count == 1 ? deadlines.first : nil,
+            time: time, partsBesideTime: conflict ? [] : named?.parts ?? [], repetition: repetition,
             priority: priorities.count == 1 ? priorities.first : nil, projects: projects, labels: labels,
             hasDueConflict: conflict, hasRepeatWords: !repeats.found.isEmpty || !repeats.blocked.isEmpty)
     }
@@ -686,7 +697,7 @@ package struct LocalQuickAddGrammar {
                 #"\#(wordStart)(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}/\S*"#,
                 // Mail addresses, with an apostrophe in the name as well ("tom.o'brien@…").
                 #"(?!\p{M})\#(mail)+(?:['’%&=]\#(mail)+)*@[\p{L}\p{M}\p{N}.-]+"#,
-                // Todoist's `{deadline}`, which Quick Add does not set.
+                // Brace-delimited text stays literal.
                 #"\{[^{}]*\}"#,
             ].joined(separator: "|"))
     }()

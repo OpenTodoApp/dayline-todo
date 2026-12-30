@@ -86,6 +86,56 @@ struct QuickAddRecognitionTests {
         return (model, run)
     }
 
+    @Test("A typed deadline survives Add, even before the typing pause", arguments: [false, true])
+    func byJanuary(_ waitForParsing: Bool) async throws {
+        let parser = LocalQuickAddParser(calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate }, projects: { [] })
+        let (model, run) = makeModel(parsing: parser)
+        defer { run.cancel() }
+        model.present(in: .inbox)
+        model.title = "do this thing by jan 21"
+        if waitForParsing { await model.parseNow() }
+        try #require(await model.save())
+        let added = try #require(model.lastSaved)
+        let task = try #require(await repository.task(added.task.id))
+        #expect(task.title == "do this thing")
+        #expect(task.due == nil)
+        #expect(task.deadline == CalendarDay(year: 2027, month: 1, day: 21))
+    }
+
+    @Test("Removing a deadline keeps its words and the separate due date")
+    func keepDeadlineWords() async throws {
+        let parser = LocalQuickAddParser(calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
+        let (model, run) = makeModel(parsing: parser)
+        defer { run.cancel() }
+        model.present(in: .inbox)
+        model.title = "Anrufen morgen bis 21. Januar"
+        await model.parseNow()
+        #expect(model.savedTitle == "Anrufen")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = FileQuickAddDraftStore(url: url)
+        store.save(model.draft)
+        let draft = try #require(FileQuickAddDraftStore(url: url).load())
+        #expect(draft == model.draft)
+        let data = try Data(contentsOf: url)
+        let file = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let old = try #require(file["draft"] as? [String: Any])
+        for key in ["optionsFromWords", "tokens", "keptAsText"] {
+            let array = try #require(old[key] as? [Any])
+            let bytes = try JSONSerialization.data(withJSONObject: array)
+            #expect(!String(decoding: bytes, as: UTF8.self).contains("deadline"))
+        }
+        #expect(draft.taskDraft.deadline == CalendarDay(year: 2027, month: 1, day: 21))
+        model.clear(.deadline)
+        model.title += " p1"
+        await model.parseNow()
+        #expect(model.savedTitle == "Anrufen bis 21. Januar")
+        store.save(model.draft)
+        #expect(FileQuickAddDraftStore(url: url).load() == model.draft)
+        #expect(model.draft.deadline == nil)
+        #expect(model.due == .allDay(today.adding(days: 1)))
+    }
+
     @Test("The device choice persists, governs an existing model and preserves manual options")
     func recognitionPreference() async throws {
         let suite = UUID().uuidString

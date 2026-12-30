@@ -1066,6 +1066,9 @@ struct QuickAddView: View {
             : AnyLayout(QuickAddChipLayout(spacing: 8))
         return layout {
             dateChip
+            if let deadline = model.draft.deadline {
+                deadlineChip(deadline)
+            }
             priorityChip
             repeatChip
             if model.isRecognised(.project) {
@@ -1104,6 +1107,9 @@ struct QuickAddView: View {
             return Text("Keep “\(words)” as text", tableName: "QuickAdd")
         }
         switch option {
+        case .deadline:
+            let name = String(localized: "Deadline", table: "TaskDetail", locale: locale)
+            return Text("Remove \(name)", tableName: "TaskDetail")
         case .due: return Text("Remove due date", tableName: "QuickAdd")
         case .priority: return Text("Remove priority", tableName: "QuickAdd")
         case .project: return Text("Remove project", tableName: "QuickAdd")
@@ -1185,6 +1191,16 @@ struct QuickAddView: View {
         if model.isSomeday { return WhenChoice.someday.symbolName }
         if model.evening { return WhenChoice.thisEvening.symbolName }
         return "calendar"
+    }
+
+    private func deadlineChip(_ day: CalendarDay) -> some View {
+        let date = DuePresentation(due: .allDay(day), now: model.dayNow, calendar: calendar, locale: locale).text
+        return chip(clearing: .deadline, tint: accent.dynamicColor) {
+            chipLabel(Text("Deadline \(date)", tableName: "Timeline"), symbol: "flag", symbolStyle: .accentText)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(recognisedHint(.deadline))
+                .accessibilityIdentifier("quick-add-deadline")
+        }
     }
 
     private var priorityChip: some View {
