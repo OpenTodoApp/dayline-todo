@@ -153,10 +153,13 @@ public struct WidgetTodayContent: Hashable, Sendable {
         let open = snapshot.items.filter {
             !$0.isCompleted && !completedEarlier.contains(ShownTask($0.id, namesake: $0.namesake))
         }
-        // The app's order is Overdue, Today, This Evening; after the day turned, rows that
-        // became overdue move up (stable within each group).
-        let ordered = open.filter(\.isOverdue) + open.filter { !$0.isOverdue && !$0.isInEvening }
-            + open.filter { !$0.isOverdue && $0.isInEvening }
+        // The app's order is Overdue, Today, This Evening. After the day turned, rows that became
+        // overdue move up, and each group is sorted again: a day's tasks join after the others.
+        let groups = [
+            open.filter(\.isOverdue), open.filter { !$0.isOverdue && !$0.isInEvening },
+            open.filter { !$0.isOverdue && $0.isInEvening },
+        ]
+        let ordered = groups.flatMap { sorted($0, today: context.today, calendar: calendar) }
         let rows = ordered.map { item in
             Row(
                 id: item.id, title: item.title, due: item.due, deadline: item.deadline, isOverdue: item.isOverdue,
@@ -168,6 +171,34 @@ public struct WidgetTodayContent: Hashable, Sendable {
         return WidgetTodayContent(
             status: .ready, account: account, rows: rows, openCount: openCount, updatedAt: state.today.generatedAt,
             freshness: state.today.freshness(now: now, calendar: calendar), dayStart: state.today.dayStart)
+    }
+
+    /// The rows of one group in the app's order (``TodayBucketing/buckets(for:now:calendar:)``): by day,
+    /// then time, all-day first, those without a due date last. A task that is overdue only by its
+    /// deadline counts by that. Rows that are equal in this stay in the order they came in: the app's
+    /// own position is not in the state.
+    private static func sorted(
+        _ items: [TodaySnapshot.Item], today: CalendarDay, calendar: Calendar
+    ) -> [TodaySnapshot.Item] {
+        let keyed = items.enumerated().map { index, item in
+            let due = item.due?.local(in: calendar)
+            let isByDeadline = item.isOverdue && !(due.map { $0.date < today } ?? false)
+            return (
+                day: isByDeadline ? item.deadline : due?.date, time: isByDeadline ? nil : due?.time, index: index,
+                item: item
+            )
+        }
+        return keyed.sorted { a, b in
+            if a.day != b.day {
+                guard let first = a.day, let second = b.day else { return a.day != nil }
+                return first < second
+            }
+            if a.time != b.time {
+                guard let first = a.time, let second = b.time else { return a.time == nil }
+                return first < second
+            }
+            return a.index < b.index
+        }.map(\.item)
     }
 
     /// The account's day at `now` (``dayStart``): the day the list is of, which a due line
