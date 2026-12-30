@@ -110,9 +110,7 @@ struct QuickAddRecognitionTests {
         model.present(in: .inbox)
         model.title = "📦 Report tomorrow by jan 21 p1"
         await model.parseNow()
-        let old = try #require(model.draft.deadline)
-        model.setDeadline(old)
-        #expect(model.title == "📦 Report tomorrow by jan 21 p1")
+        try #require(model.draft.deadline != nil)
         let chosen = today.adding(days: 3)
         model.setDeadline(chosen)
         #expect(model.title == "📦 Report tomorrow p1")

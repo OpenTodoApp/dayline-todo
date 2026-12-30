@@ -11,15 +11,15 @@ import Testing
 struct QuickAddTypingWhileSavingTests {
     /// Quick Add on the sample data, whose writes wait at `gate`.
     private func makeModel(
-        _ gate: WriteGate, store: InMemoryQuickAddDraftStore
+        _ gate: WriteGate, store: InMemoryQuickAddDraftStore, parsing: (any QuickAddParsing)? = nil
     ) -> (QuickAddModel, FixtureRepository, Task<Void, Never>) {
         let base = makeRepository()
         let repository = FailingWritesRepository(
             base: base, beforeWrite: { _ in await gate.pass() }, fails: { _ in false })
         let (lists, run) = makeLists(base)
         let model = QuickAddModel(
-            repository: repository, projects: lists.projects, store: store,
-            calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
+            repository: repository, projects: lists.projects, store: store, parsing: parsing,
+            parseDelay: .seconds(60), calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
         return (model, base, run)
     }
 
@@ -58,6 +58,29 @@ struct QuickAddTypingWhileSavingTests {
         #expect(await repository.allTasks().contains { $0.title == "Buy milk" })
         #expect(model.title == "Buy oat milk")
         #expect(store.draft?.title == "Buy oat milk")
+    }
+
+    @Test("A deadline picked while the task is saved leaves no second draft of it")
+    func pickedDeadline() async throws {
+        let gate = WriteGate()
+        let store = InMemoryQuickAddDraftStore()
+        let parser = LocalQuickAddParser(calendar: Fixtures.referenceCalendar, now: { Fixtures.referenceDate })
+        let (model, repository, run) = makeModel(gate, store: store, parsing: parser)
+        defer { run.cancel() }
+        model.present(in: .inbox)
+        model.title = "Report by jan 21"
+        await model.parseNow()
+        try #require(model.draft.deadline != nil)
+        let saving = Task { await model.save() }
+        await gate.reached()
+        // The choice takes "by jan 21" out of the line. Nobody typed "Report" as the next task.
+        model.setDeadline(model.tomorrow)
+        #expect(model.title == "Report")
+        await gate.open()
+        #expect(await saving.value)
+        #expect(await repository.allTasks().contains { $0.title == "Report" })
+        #expect(model.title.isEmpty)
+        #expect(store.draft == nil)
     }
 
     @Test("Nothing typed meanwhile: an empty draft, as before")
