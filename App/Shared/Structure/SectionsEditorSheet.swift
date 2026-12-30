@@ -43,6 +43,9 @@ struct SectionsEditorSheet: View {
                 Section {
                     ForEach(model.sections) { section in
                         row(section)
+                            #if os(iOS)
+                            .listRowInsets(.vertical, dynamicTypeSize.isAccessibilitySize ? nil : 4)
+                            #endif
                     }
                     .onMove(perform: move)
                 } footer: {
@@ -66,6 +69,9 @@ struct SectionsEditorSheet: View {
                                 Image(systemName: "plus.circle.fill")
                             }
                             .labelStyle(.iconOnly)
+                            .frame(
+                                minWidth: CompletionButton.minimumHitSize, minHeight: CompletionButton.minimumHitSize)
+                            .contentShape(.rect)
                         }
                         .buttonStyle(.borderless)
                         // A symbol only: the pointer's tooltip names it (audit F-20).
@@ -73,6 +79,9 @@ struct SectionsEditorSheet: View {
                         .disabled(newSection.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityIdentifier("sections-add")
                     }
+                    #if os(iOS)
+                    .listRowInsets(.vertical, dynamicTypeSize.isAccessibilitySize ? nil : 4)
+                    #endif
                 }
             }
             #if os(iOS)
@@ -151,7 +160,7 @@ struct SectionsEditorSheet: View {
 
     /// Rename and Delete.
     private func rowButtons(_ section: ProjectSection, _ shown: ShownProject) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 0) {
             Button {
                 if structure.canRename(section) {
                     renameText = section.name
@@ -167,6 +176,8 @@ struct SectionsEditorSheet: View {
                     Image(systemName: "pencil")
                 }
                 .labelStyle(.iconOnly)
+                .frame(minWidth: CompletionButton.minimumHitSize, minHeight: CompletionButton.minimumHitSize)
+                .contentShape(.rect)
             }
             .buttonStyle(.borderless)
             // Symbols only: the pointer's tooltips name them (audit F-20).
@@ -181,6 +192,8 @@ struct SectionsEditorSheet: View {
                     Image(systemName: "trash")
                 }
                 .labelStyle(.iconOnly)
+                .frame(minWidth: CompletionButton.minimumHitSize, minHeight: CompletionButton.minimumHitSize)
+                .contentShape(.rect)
             }
             .buttonStyle(.borderless)
             .help(Text("Delete", tableName: "Structure"))

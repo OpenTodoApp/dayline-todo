@@ -58,6 +58,8 @@ struct CompletedScreen: View {
                 }
             } footer: {
                 CompletedText.footer
+                    .font(.footnote)
+                    .foregroundStyle(.secondaryText)
                     .accessibilityIdentifier("completed-footer")
             }
         }

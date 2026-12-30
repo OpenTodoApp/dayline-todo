@@ -125,12 +125,12 @@ private struct SignInAlternativesSections: View {
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
             .accessibilityIdentifier("signIn.tryDemo")
         } footer: {
             Text(verbatim: presentation.tryDemoFootnote)
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
         if let privacyPolicy = alternatives.privacyPolicy {
             Section {
                 Link(destination: privacyPolicy) {

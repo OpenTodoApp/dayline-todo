@@ -177,6 +177,8 @@ struct LocationReminderSections: View {
             menuItems(reminder)
         } label: {
             Image(systemName: "ellipsis.circle")
+                .frame(minWidth: CompletionButton.minimumHitSize, minHeight: CompletionButton.minimumHitSize)
+                .contentShape(.rect)
                 .accessibilityLabel(Text("Edit…", tableName: "TaskDetail"))
         }
         .menuIndicator(.hidden)
@@ -363,6 +365,7 @@ struct LocationReminderForm: View {
                         Text("Remind Me", tableName: "TaskDetail")
                     }
                     .pickerStyle(.inline)
+                    .labelsHidden()
                     .accessibilityIdentifier("location-reminder-kind")
                 } header: {
                     WhereSectionHeader("Remind Me")
@@ -387,6 +390,7 @@ struct LocationReminderForm: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("Radius", tableName: "TaskDetail"))
                     .accessibilityValue(Text(verbatim: radiusText))
+                    .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("location-reminder-radius-value")
                     Slider(value: slider, in: sliderRange, step: Double(LocationReminderDraft.sliderStep)) {
                         Text("Radius", tableName: "TaskDetail")
@@ -403,8 +407,6 @@ struct LocationReminderForm: View {
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("location-reminder-presets")
-                } header: {
-                    WhereSectionHeader("Radius")
                 }
             }
             .formStyle(.grouped)

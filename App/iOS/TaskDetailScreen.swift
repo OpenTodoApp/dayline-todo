@@ -366,6 +366,7 @@ struct TaskDetailScreen: View {
                             Text("Delete", tableName: "TaskTrees")
                         } icon: {
                             Image(systemName: "trash")
+                                .foregroundStyle(.red)
                         }
                     }
                     .accessibilityIdentifier("task-delete-button")

@@ -454,6 +454,7 @@ struct ProjectsScreen: View {
             // inside a borderless button is a pale tint below 3:1.
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .foregroundStyle(.tint)
                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 // Towards the trailing edge while closed, also right to left (audit H-15).
