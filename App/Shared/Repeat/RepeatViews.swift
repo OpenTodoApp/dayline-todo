@@ -106,7 +106,10 @@ struct RepeatCustomEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(text: $text, prompt: Text("every 2 weeks on monday", tableName: "Repeat")) {
+                    TextField(
+                        text: $text,
+                        prompt: Text("every 2 weeks on monday", tableName: "Repeat").foregroundColor(.readablePrompt)
+                    ) {
                         Text("Rule", tableName: "Repeat")
                     }
                     .autocorrectionDisabled()

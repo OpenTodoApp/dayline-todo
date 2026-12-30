@@ -88,7 +88,10 @@ struct WhereEditor: View {
 
     private var fieldSection: some View {
         Section {
-            TextField(text: $editor.query, prompt: Text("Name, address or coordinates", tableName: "TaskDetail")) {
+            TextField(
+                text: $editor.query,
+                prompt: Text("Name, address or coordinates", tableName: "TaskDetail").foregroundColor(.readablePrompt)
+            ) {
                 Text("Location", tableName: "TaskDetail")
             }
             .autocorrectionDisabled()
