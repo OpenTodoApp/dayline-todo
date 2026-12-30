@@ -269,7 +269,8 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
 
     /// A snapshot of the iPhone's Today buckets, plus `completed` items (at most
     /// ``maximumCompletedItemCount``; the rest of the room goes to open tasks). The tasks
-    /// of ``TodayBuckets/evening`` are marked ``Item/isEvening``.
+    /// of ``TodayBuckets/evening``, and the overdue ones that can return there, are marked
+    /// ``Item/isEvening``.
     public init(
         generatedAt: Date, buckets: TodayBuckets, completed: [Item] = [], appliedCommandIDs: [CommandID] = [],
         dayStartMinutes: Int? = nil, accountKey: String? = nil, ahead: [Day] = [], coveredThrough: CalendarDay? = nil
@@ -304,7 +305,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
             coveredThrough: ahead.through)
     }
 
-    /// The rows of `buckets` in display order, This Evening's marked (``Item/isEvening``).
+    /// The rows of `buckets` in display order, the evening tasks marked (``Item/isEvening``).
     private static func items(of buckets: TodayBuckets) -> [Item] {
         buckets.overdue.map { Item($0, isOverdue: true) }
             + buckets.today.map { Item($0, isOverdue: false) }
@@ -460,7 +461,8 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
     /// - completed tasks are kept only on the day they were completed;
     /// - ``Item/isEvening`` and ``Item/priority`` are kept. An evening task that became
     ///   overdue is listed under Overdue, as on the iPhone ("A task in Earlier stays in
-    ///   Earlier").
+    ///   Earlier"), and one that was overdue only by its deadline is in This Evening on the
+    ///   day it is due.
     public func rebucketed(now: Date, calendar: Calendar) -> TodaySnapshot {
         let context = dayContext(at: now, in: calendar)
         let (now, today) = (context.accountTime(now), context.today)
@@ -517,8 +519,9 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         /// from an older iPhone; the Watch reads it as 4 (``priorityLevel``).
         public var priority: Int?
         /// `true` when the iPhone lists the task in This Evening (``TodayBuckets/evening``;
-        /// issue #113, optional on the wire). `nil` from an older iPhone, read as `false`
-        /// (``isInEvening``).
+        /// issue #113, optional on the wire), and for an overdue task that is planned for the
+        /// evening: ``isOverdue`` keeps it in Overdue until its due day comes. `nil` from an
+        /// older iPhone, read as `false` (``isInEvening``).
         public var isEvening: Bool?
         /// The task's start day, when it has no due date: "On its start day it appears in
         /// Today". Says when an item of ``TodaySnapshot/ahead`` joins, and that a task without
@@ -561,7 +564,9 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
         }
 
         /// The row of `task`, with its priority; `isEvening` when the iPhone lists it in
-        /// This Evening.
+        /// This Evening. An overdue task keeps its own evening mark: with a passed deadline and
+        /// a later due date it leaves Overdue again without a new snapshot
+        /// (``TodaySnapshot/rebucketed(now:calendar:)``).
         public init(_ task: TaskItem, isOverdue: Bool, isEvening: Bool = false) {
             self.init(
                 id: task.id,
@@ -572,7 +577,7 @@ public struct TodaySnapshot: Hashable, Sendable, Codable {
                 completedAt: task.completedAt,
                 deadline: task.deadline,
                 priority: task.priority,
-                isEvening: isEvening,
+                isEvening: isEvening || (isOverdue && task.evening),
                 start: task.due == nil ? task.start?.day : nil,
                 isRepeating: task.isRecurring
             )

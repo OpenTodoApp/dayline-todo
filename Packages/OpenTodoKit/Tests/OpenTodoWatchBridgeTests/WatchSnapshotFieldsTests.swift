@@ -69,8 +69,9 @@ struct WatchSnapshotFieldsTests {
         let snapshot = Planned.snapshot()
         #expect(snapshot.items.map(\.id) == [Planned.late.id, Planned.urgent.id, Planned.evening.id])
         #expect(snapshot.items.map(\.priority) == [2, 1, 4])
-        // Only This Evening's bucket is marked: an evening task that is overdue stays in Overdue.
-        #expect(snapshot.items.map(\.isEvening) == [false, false, true])
+        // The overdue evening task keeps its mark; `isOverdue` lists it in Overdue all the same.
+        #expect(snapshot.items.map(\.isEvening) == [true, false, true])
+        #expect(snapshot.items.map(\.isOverdue) == [true, false, false])
         #expect(snapshot.dayStartMinutes == 270)
     }
 
@@ -80,7 +81,7 @@ struct WatchSnapshotFieldsTests {
         #expect(body["dayStartMinutes"] as? Int == 270)
         let items = try #require(body["items"] as? [[String: Any]])
         #expect(items.map { $0["priority"] as? Int } == [2, 1, 4])
-        #expect(items.map { $0["isEvening"] as? Bool } == [false, false, true])
+        #expect(items.map { $0["isEvening"] as? Bool } == [true, false, true])
 
         // An item or snapshot without the values encodes exactly the keys of before.
         let bare = TodaySnapshot(
@@ -210,6 +211,64 @@ struct WatchEveningTests {
         let later = WatchTodayContent(snapshot: nextMorning, queue: .init(), now: nextDay(7), calendar: Times.calendar)
         #expect(later.evening.isEmpty)
         #expect(later.overdue.map(\.id) == [Planned.late.id, Planned.urgent.id, Planned.evening.id])
+    }
+
+    /// Overdue only by its deadline (10 March): planned for the evening of 13 March.
+    private static let passedDeadline = TaskItem(
+        id: "task-passed", title: "Task passed", due: .allDay(Times.today.adding(days: 2)),
+        deadline: Times.today.adding(days: -1), evening: true, createdAt: Times.at(-86_400))
+
+    @Test(
+        "An evening task overdue only by its deadline is in This Evening on its due day",
+        arguments: [nil, 270] as [Int?])
+    func eveningAfterPassedDeadline(dayStart: Int?) throws {
+        let timed = TaskItem(
+            id: "task-timed", title: "Task timed", due: .floating(Times.today.adding(days: 2), hour: 15),
+            createdAt: Times.at(-86_400))
+        let ahead = TodayAhead(tasks: [Self.passedDeadline, timed], through: Times.today.adding(days: 6))
+        let sent = TodaySnapshot(at: Times.now, ahead: ahead, calendar: Times.calendar, dayStartMinutes: dayStart)
+        let snapshot = try WatchMessageCoder.decode(TodaySnapshot.self, from: WatchMessageCoder.encode(sent))
+        func content(at moment: Date) -> WatchTodayContent {
+            WatchTodayContent(
+                snapshot: snapshot.rebucketed(now: moment, calendar: Times.calendar), queue: .init(), now: moment,
+                calendar: Times.calendar)
+        }
+        // Until the day of its due date begins, it is overdue and nowhere else.
+        let turn = nextDay(24, dayStart ?? 0)
+        for moment in [Times.now, nextDay(7), turn.addingTimeInterval(-60)] {
+            #expect(content(at: moment).allRows.map(\.id) == ["task-passed"])
+            #expect(content(at: moment).overdue.map(\.id) == ["task-passed"])
+        }
+        // On that day the iPhone lists it in This Evening, after the day's tasks.
+        let dueDay = content(at: turn)
+        #expect(dueDay.overdue.isEmpty)
+        #expect(dueDay.today.map(\.id) == ["task-timed"])
+        #expect(dueDay.evening.map(\.id) == ["task-passed"])
+        let complication = WatchComplicationSnapshot(
+            snapshot: snapshot, queue: .init(), now: Times.now, calendar: Times.calendar)
+        guard case let .day(day) = complication.display(at: turn, calendar: Times.calendar) else {
+            Issue.record("The complication has nothing for the due day")
+            return
+        }
+        #expect(day.next.map(\.id) == ["task-timed", "task-passed"])
+        // The day after, its due date has passed as well.
+        #expect(content(at: turn.addingTimeInterval(86_400)).evening.isEmpty)
+    }
+
+    @Test("An evening task overdue in one time zone is in This Evening where it is still its day")
+    func eveningAfterTravellingWest() {
+        // 12 March, 00:30 in Berlin; 11 March, 19:30 in New York.
+        let snapshot = TodaySnapshot(
+            generatedAt: nextDay(0, 30),
+            buckets: TodayBucketing.buckets(for: [Planned.evening], now: nextDay(0, 30), calendar: Times.calendar))
+        #expect(snapshot.items.map(\.isOverdue) == [true])
+        var newYork = Times.calendar
+        newYork.timeZone = TimeZone(identifier: "America/New_York")!
+        let content = WatchTodayContent(
+            snapshot: snapshot.rebucketed(now: nextDay(0, 31), calendar: newYork), queue: .init(), now: nextDay(0, 31),
+            calendar: newYork)
+        #expect(content.overdue.isEmpty && content.today.isEmpty)
+        #expect(content.evening.map(\.id) == [Planned.evening.id])
     }
 
     @Test("A completed evening task stays in This Evening; only evening tasks fill the group")
@@ -358,7 +417,7 @@ struct PhoneSnapshotFieldsTests {
         let snapshot = try #require(transport.snapshots.last)
         #expect(snapshot.dayStartMinutes == 270)
         #expect(snapshot.items.map(\.priority) == [2, 1, 4])
-        #expect(snapshot.items.map(\.isEvening) == [false, false, true])
+        #expect(snapshot.items.map(\.isEvening) == [true, false, true])
     }
 
     @Test("Without a day start (fixtures) the snapshot has none, and the wire has no key")
