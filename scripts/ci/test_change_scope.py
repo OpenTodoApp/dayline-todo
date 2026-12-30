@@ -42,9 +42,19 @@ class PlanTests(unittest.TestCase):
     def test_every_approved_path_exists_and_selects_its_suite(self):
         from apple_plan import UI_SUITES
         root = Path(__file__).resolve().parents[2]
+        # The workflow checkout omits Packages. Git still indexes the whole tree.
+        # Release checks also run in source archives without a Git directory.
+        tracked = None
+        if (root / ".git").exists():
+            tracked = set(subprocess.check_output(
+                ["git", "-c", f"safe.directory={root}", "ls-files", "-z"], cwd=root
+            ).split(b"\0"))
         for path, suite in approved_paths().items():
             with self.subTest(path=path):
-                self.assertTrue((root / path.decode()).is_file())
+                if tracked is None:
+                    self.assertTrue((root / path.decode()).is_file())
+                else:
+                    self.assertTrue(path in tracked, f"Approved path is absent from Git: {path!r}")
                 self.assertIn(suite, UI_SUITES)
                 stats = b"1\t1\t" + path + b"\0"
                 self.assertEqual(plan("pull_request", [path], stats), ("Focused", False, "", suite))
