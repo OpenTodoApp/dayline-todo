@@ -420,7 +420,7 @@ struct MacShell: View {
             }
             ToolbarSpacer(.fixed, placement: .primaryAction)
         }
-        if sidebarSelection == .today, !isSearching {
+        if offersTodayControls {
             ToolbarItem(placement: .primaryAction) {
                 TodayTimelineToggle()
             }
@@ -447,6 +447,12 @@ struct MacShell: View {
                 .accessibilityIdentifier("toolbar-others-tasks")
             }
         }
+        // Those change the list; the inspector button opens a column of the window. Without
+        // the gap the system draws them all on one piece of glass. A list without controls
+        // of its own already has the gap after Add.
+        if offersTodayControls || offersOthersTasksMenu {
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
         ToolbarItem(placement: .primaryAction) {
             Button {
                 toggleInspector()
@@ -462,6 +468,8 @@ struct MacShell: View {
             .disabled(!offersInspector)
         }
     }
+
+    private var offersTodayControls: Bool { sidebarSelection == .today && !isSearching }
 
     private var offersOthersTasksMenu: Bool {
         guard lists.team.offersOthersTasksSwitch, !isSearching else { return false }
