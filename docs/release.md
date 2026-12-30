@@ -34,9 +34,9 @@ The separate `--no-upload` mode allows provisioning updates and exports signed p
 
 ## Push builds
 
-Push for the iPhone and iPad app is off by default. A default build names no relay, has no push entitlement and needs no push capability on the App ID. The Mac app, the Watch app and the extensions never have push.
+The universal iOS target builds with push off by default. In 1.1 the [opt-in setup and registration](push-relay.md) run only on iPhone. The iPad uses local reminders. A default build names no relay, has no push entitlement and needs no push capability on the App ID. The Mac app, the Watch app and the extensions never have push.
 
-`Config/DaylinePush.xcconfig` turns it on. It always sets these together:
+`Config/DaylinePush.xcconfig` turns it on. The settings below must agree.
 
 | | Debug | Release |
 | --- | --- | --- |
