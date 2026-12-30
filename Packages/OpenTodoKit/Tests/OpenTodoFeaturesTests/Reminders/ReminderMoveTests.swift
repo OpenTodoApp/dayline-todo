@@ -320,6 +320,32 @@ struct ReminderMoveHandlerTests {
         #expect(await repository.task("t")?.due == .allDay(today))
     }
 
+    @Test(
+        "Dismissing this firing prevents a move, but dismissing a previous firing does not", arguments: [false, true])
+    func dismissedFiring(current: Bool) async {
+        var reminder = relative()
+        reminder.dismissedAt = current ? firedAt : firedAt.addingTimeInterval(-1)
+        let repository = repository(reminders: [reminder])
+        let handler = handler(repository)
+        let result = await handler.handle(response())
+        #expect(result == (current ? .ignored(.cannotMove) : .reviewingMove("t")))
+        #expect(await repository.pendingCommands().isEmpty)
+    }
+
+    @Test("Dismissing a reminder while the move question is open leaves the task alone")
+    func dismissedDuringReview() async throws {
+        let review = try await ask(handler(repository()))
+        // A second snapshot models a dismissal synced from another device.
+        var dismissed = relative()
+        dismissed.dismissedAt = reminderNow
+        let repository = repository(reminders: [dismissed])
+        let handler = handler(repository)
+        handler.router.ask(review)
+        #expect(await confirm(review, handler, UndoCoordinator(repository: repository)) == .changed)
+        #expect(await repository.task("t")?.due == .allDay(today))
+        #expect(await repository.pendingCommands().isEmpty)
+    }
+
     @Test("A notification whose reminder moved, or a viewer's task, only opens the task")
     func staleOrReadOnly() async {
         let moved = handler(repository(reminders: [relative(fireAt: firedAt.adding(days: 1))]))

@@ -747,8 +747,12 @@ public final class ReminderResponseHandler {
         guard ReminderFollowUpRequest.isFollowUpIdentifier(identifier), let target else {
             return .ignored(.notReminder)
         }
-        let owner = AccountNotificationIdentifier.owner(
-            target.accountID, of: identifier, prefix: ReminderFollowUpRequest.identifierPrefix)
+        let prefix = ReminderFollowUpRequest.identifierPrefix
+        guard let local = AccountNotificationIdentifier.local(identifier, prefix: prefix, of: target.accountID) else {
+            return .ignored(.otherAccount)
+        }
+        guard local == prefix + target.taskID.rawValue else { return .ignored(.notReminder) }
+        let owner = target.accountID
         let wait = ResponseWait(sleep: sleep)
         defer { wait.finish() }
         if let owner, let session = connectedSession,
@@ -791,9 +795,12 @@ public final class ReminderResponseHandler {
         identifier: String, taskID: TaskID?, accountID: AccountID?
     ) async -> ReminderResponseOutcome {
         guard TeamNotificationRequest.isTeamIdentifier(identifier), let taskID else { return .ignored(.notReminder) }
-        let owner = AccountNotificationIdentifier.owner(
-            accountID, of: identifier, prefix: TeamNotificationRequest.identifierPrefix)
-        return await openTask(taskID, of: owner, within: ResponseWait(sleep: sleep))
+        guard
+            let local = AccountNotificationIdentifier.local(
+                identifier, prefix: TeamNotificationRequest.identifierPrefix, of: accountID)
+        else { return .ignored(.otherAccount) }
+        guard TeamNotificationRequest.identifies(taskID, in: local) else { return .ignored(.notReminder) }
+        return await openTask(taskID, of: accountID, within: ResponseWait(sleep: sleep))
     }
 
     // MARK: - Private
@@ -960,15 +967,16 @@ public final class ReminderResponseHandler {
     }
 
     /// The reminder `request` was made from, while it is stored and fires at the notification's
-    /// time: not once another due date, occurrence or device moved it.
+    /// time, unless that firing was dismissed, deleted or moved.
     private func storedReminder(
         of request: ReminderNotificationRequest, in repository: any Repository
     ) async -> Reminder? {
         let reminders = await Self.first(repository.reminders(of: request.taskID)) ?? []
         return reminders.first { reminder in
-            reminder.id == request.reminderID && !reminder.isDeleted
-                && reminder.fireAt.map { Int64(($0.timeIntervalSince1970 * 1_000).rounded()) }
-                    == request.fireAtMilliseconds
+            guard reminder.id == request.reminderID, !reminder.isDeleted, let fireAt = reminder.fireAt,
+                reminder.dismissedAt.map({ $0 < fireAt }) ?? true
+            else { return false }
+            return Int64((fireAt.timeIntervalSince1970 * 1_000).rounded()) == request.fireAtMilliseconds
         }
     }
 
@@ -1045,9 +1053,9 @@ public final class ReminderResponseHandler {
             return .refused(.ignored(.taskGone))
         }
         guard !task.isCompleted else { return .refused(.alreadyCompleted(request.taskID)) }
-        guard let reminder = await storedReminder(of: request, in: repository), let fireAt = reminder.fireAt,
-            reminder.dismissedAt.map({ $0 < fireAt }) ?? true
-        else { return .refused(.ignored(.reminderChanged)) }
+        guard await storedReminder(of: request, in: repository) != nil else {
+            return .refused(.ignored(.reminderChanged))
+        }
         return .current
     }
 

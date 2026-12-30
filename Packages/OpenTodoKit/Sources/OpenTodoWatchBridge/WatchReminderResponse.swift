@@ -69,9 +69,10 @@ public enum WatchReminderResponse: Hashable, Sendable {
         // A mirrored notification can outlive the account that scheduled it. Check the
         // identifier against the payload before the delegate checks the open account.
         guard let prefix = Self.prefix(of: identifier),
-            NotificationIdentifier.local(identifier, prefix: prefix, of: Self.accountKey(fromUserInfo: userInfo))
-                != nil,
-            let taskID = userInfo[Self.taskIDKey] as? String, !taskID.isEmpty
+            let local = NotificationIdentifier.local(
+                identifier, prefix: prefix, of: Self.accountKey(fromUserInfo: userInfo)),
+            let taskID = userInfo[Self.taskIDKey] as? String, !taskID.isEmpty,
+            prefix != Self.followUpIdentifierPrefix || local == prefix + taskID
         else { return nil }
         if isDefaultAction || actionIdentifier == Self.openAction {
             self = .open(TaskID(taskID))

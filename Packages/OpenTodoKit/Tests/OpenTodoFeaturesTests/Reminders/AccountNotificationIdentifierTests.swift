@@ -237,6 +237,38 @@ struct AccountNotificationResponseTests {
         await expectUntouched(handler)
     }
 
+    @Test("All team events preserve the whole task ID, including dots", arguments: TeamNotificationKind.allCases)
+    func dottedTask(_ kind: TeamNotificationKind) async {
+        let handler = handler(as: accountA)
+        var event = team()
+        event.kind = kind
+        event.taskID = "t.123"
+        for identifier in [event.identifier, event.localIdentifier] {
+            #expect(
+                await handler.openTeamNotification(identifier: identifier, taskID: "t.123", accountID: accountA)
+                    == .opened("t.123"))
+            #expect(
+                await handler.openTeamNotification(identifier: identifier, taskID: "t", accountID: accountA)
+                    == .ignored(.notReminder))
+        }
+    }
+
+    @Test("A matching account alone cannot redirect a tap to another task", arguments: [false, true])
+    func differentTask(legacy: Bool) async {
+        let handler = handler(as: accountA)
+        let follow = legacy ? followUp().localIdentifier : followUp().identifier
+        let event = legacy ? team().localIdentifier : team().identifier
+        #expect(await handler.openFollowUp(identifier: follow, target: ("other", accountA)) == .ignored(.notReminder))
+        #expect(
+            await handler.openTeamNotification(identifier: event, taskID: "other", accountID: accountA)
+                == .ignored(.notReminder))
+        #expect(
+            WatchReminderResponse(
+                identifier: follow, actionIdentifier: "tap", isDefaultAction: true,
+                userInfo: ["opentodo.taskID": "other", "opentodo.accountID": accountA.rawValue]) == nil)
+        await expectUntouched(handler)
+    }
+
     @Test("A damaged identifier, or one that contradicts the user info, does nothing in the open account")
     func contradiction() async {
         let handler = handler(as: accountB)

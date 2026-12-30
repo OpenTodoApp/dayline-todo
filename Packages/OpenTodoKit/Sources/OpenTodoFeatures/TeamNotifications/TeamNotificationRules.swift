@@ -109,6 +109,16 @@ public struct TeamNotificationRequest: Hashable, Sendable {
         return "\(Self.identifierPrefix)\(kind.rawValue).\(taskID.rawValue).\(milliseconds)"
     }
 
+    /// Check the task against the local identifier before opening it. The ID itself can contain dots.
+    static func identifies(_ task: TaskID, in local: String) -> Bool {
+        let event = local.dropFirst(identifierPrefix.count)
+        guard let first = event.firstIndex(of: "."), let last = event.lastIndex(of: "."), first < last,
+            TeamNotificationKind(rawValue: String(event[..<first])) != nil,
+            Int64(event[event.index(after: last)...]) != nil
+        else { return false }
+        return event[event.index(after: first)..<last] == task.rawValue
+    }
+
     /// Whether `identifier` is a team notification's.
     public static func isTeamIdentifier(_ identifier: String) -> Bool {
         identifier.hasPrefix(identifierPrefix)

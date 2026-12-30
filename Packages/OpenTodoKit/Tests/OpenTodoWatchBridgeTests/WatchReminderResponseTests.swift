@@ -11,7 +11,7 @@ struct WatchReminderResponseTests {
     @Test("The account on a mirrored notification must agree with the one in its user info")
     func mirroredAccount() {
         for prefix in ["opentodo.reminder.", "opentodo.snooze.", "opentodo.location.", "opentodo.followup."] {
-            let identifier = prefix + "a1/YQ==.item"
+            let identifier = prefix + "a1/YQ==.t1"
             let info = ["opentodo.taskID": "t1", "opentodo.accountID": "a"]
             func response(_ id: String, _ payload: [String: String], complete: Bool = false) -> WatchReminderResponse? {
                 WatchReminderResponse(
@@ -19,7 +19,7 @@ struct WatchReminderResponseTests {
                     isDefaultAction: !complete, userInfo: payload)
             }
             #expect(response(identifier, info) == .open(TaskID("t1")))
-            #expect(response(prefix + "item", info) == .open(TaskID("t1")))
+            #expect(response(prefix + "t1", info) == .open(TaskID("t1")))
             #expect(response(identifier, ["opentodo.taskID": "t1"]) == nil)
             #expect(response(prefix + "a1/YQ==.", info) == nil)
             #expect(response(prefix + "a1/YQ==.a1/Yg==.item", info) == nil)
