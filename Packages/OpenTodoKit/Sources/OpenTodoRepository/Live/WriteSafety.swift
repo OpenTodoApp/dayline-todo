@@ -84,13 +84,20 @@ enum WriteSafety {
     /// The stored reminder, re-derived from its registers and this device's unconfirmed ops
     /// (WP-45): the row can lag behind, for example after a due change wrote its `fire_at`.
     static func currentReminder(_ id: ReminderID, in tx: any LocalStoreTransaction) throws -> Reminder? {
+        try reminderState(id, in: tx).row
+    }
+
+    /// Keep the winning fields alongside the row so an explicit null can be
+    /// distinguished from an absent field, even when Undo is still in the outbox.
+    static func reminderState(
+        _ id: ReminderID, in tx: any LocalStoreTransaction
+    ) throws -> (row: Reminder?, fields: [String: FieldRegister]) {
         let row = try tx.reminder(id)
         let entity = EntityRef.reminder(id)
-        let registers = try tx.fieldRegisters(of: entity)
-        let pending = try tx.pendingOps(.entity(entity), limit: nil)
-        guard !registers.isEmpty || !pending.isEmpty else { return row }
-        let winners = RowMaterializer.winners(registers: registers, pending: pending)
-        return RowMaterializer.reminder(id, current: row, winners: winners).row ?? row
+        let winners = RowMaterializer.winners(
+            registers: try tx.fieldRegisters(of: entity), pending: try tx.pendingOps(.entity(entity), limit: nil))
+        guard !winners.isEmpty else { return (row, winners) }
+        return (RowMaterializer.reminder(id, current: row, winners: winners).row ?? row, winners)
     }
 
     /// Throws ``ScheduleReview/Changed`` when `command` is a reviewed schedule change and `current`, the
@@ -379,7 +386,7 @@ enum WriteSafety {
     private static func firingOps(_ entity: EntityRef, fireAt: Int64?, previous: JSONValue?) -> [LocalOp] {
         var ops = [LocalOp(entity: entity, field: "fire_at", value: JSONCoding.encode(fireAt))]
         let old: Int64?
-        if case let .number(ms)? = previous { old = Int64(ms) } else { old = nil }
+        if case let .number(ms)? = previous { old = Int64(exactly: ms) } else { old = nil }
         if old != fireAt {
             ops.append(LocalOp(entity: entity, field: "delivered_at", value: JSONCoding.encode(Int64?.none)))
             ops.append(LocalOp(entity: entity, field: "dismissed_at", value: JSONCoding.encode(Int64?.none)))

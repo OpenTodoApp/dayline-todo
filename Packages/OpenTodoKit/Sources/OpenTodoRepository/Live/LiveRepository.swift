@@ -143,6 +143,7 @@ public actor LiveRepository: Repository {
         /// its batch (a new time or zone carried to them, issue #223). Undo takes back
         /// those still as they were written (``CarryPlan/restore(_:)``).
         var carried: [Command] = []
+        var reminderUndo: DefaultReminder.Undo?
         /// Binds undo to the destination of a confirmed shared change.
         var textDestination: (project: ProjectID, owner: String)?
         /// `command` is a confirmed deletion of a shared task, the undo of one or its redo
@@ -1336,7 +1337,7 @@ public actor LiveRepository: Repository {
         // sector, a series keeps its dates together or ends without one, judged on the
         // stored task with its server facts (``Command/resolved(current:)``); the log
         // keeps the resolved command so that undo restores every field.
-        let (resolved, carried, scope) = try await store.write { tx in
+        var entry = try await store.write { tx in
             // A sync can have applied a restore since Retry asked (issue #81).
             try protection?.check(in: tx)
             let current = try WriteSafety.current(command.taskID, in: tx)
@@ -1442,13 +1443,14 @@ public actor LiveRepository: Repository {
             try approval?.record(change, queued: queued, at: now, in: tx)
             #endif
             try WriteSafety.refreshReminderRows(touchedBy: plan.ops, except: resolved.reminderID, in: tx)
-            return (resolved, plan.carried, try UndoScope(of: resolved, in: tx))
+            return try plan.logEntry(for: resolved, in: tx)
         }
-        log[command.id] = LogEntry(command: keepingLoggedNotes(resolved), carried: carried, scope: scope)
+        entry.command = keepingLoggedNotes(entry.command)
+        log[command.id] = entry
         #if canImport(CryptoKit)
         if let request = approval?.confirmed {
             log[command.id]?.textDestination = (request.destinationProjectID, request.ownerID)
-            log[command.id]?.isSharedDeletion = resolved.kind == .delete
+            log[command.id]?.isSharedDeletion = entry.command.kind == .delete
         }
         #endif
         await syncEngine.trigger(.localChange)
@@ -1618,6 +1620,7 @@ public actor LiveRepository: Repository {
         let protection = UndoProtection(inverse, carried: entry.carried, scope: entry.scope)
         let calendar = calendar
         var carried: [Command] = []
+        var reminderUndo: DefaultReminder.Undo?
         var restore: (creation: CommandID, deletedAt: Data)?
         do {
             #if canImport(CryptoKit)
@@ -1675,7 +1678,7 @@ public actor LiveRepository: Repository {
             }
             #endif
             let now = clock.now()
-            let result = try await store.write { tx -> ([Command], Data?) in
+            let result = try await store.write { tx -> ([Command], Data?, DefaultReminder.Undo?) in
                 try protection.check(in: tx)
                 #if canImport(CryptoKit)
                 // A size preflight or an explicit discard may have retired this edit after it
@@ -1695,7 +1698,8 @@ public actor LiveRepository: Repository {
                 }
                 #endif
                 let plan = try Self.plan(
-                    inverse, now: now, calendar: calendar, carry: .restore(entry.carried), user: self.userID, in: tx)
+                    inverse, now: now, calendar: calendar, carry: .restore(entry.carried),
+                    user: inverse.kind == .create ? self.userID : nil, reversing: entry.reminderUndo, in: tx)
                 // Record updates that went with the command are taken back by their own ops.
                 #if canImport(CryptoKit)
                 // The deletion of an attempted shared creation is always a new, recorded op.
@@ -1762,12 +1766,13 @@ public actor LiveRepository: Repository {
                 }
                 #if canImport(CryptoKit)
                 if deletesAttemptedCreation {
-                    return (plan.carried, TaskField.deletedAt.value(of: plan.updated))
+                    return (plan.carried, TaskField.deletedAt.value(of: plan.updated), nil)
                 }
                 #endif
-                return (plan.carried, nil)
+                return (plan.carried, nil, try plan.defaultReminder?.undo(in: tx))
             }
             carried = result.0
+            reminderUndo = result.2
             if let deletedAt = result.1 { restore = (original.id, deletedAt) }
         } catch {
             // A retired edit stays undone: asking again would only reach the same refusal.
@@ -1775,7 +1780,8 @@ public actor LiveRepository: Repository {
             throw error
         }
         log[inverse.id] = LogEntry(
-            command: keepingLoggedNotes(inverse), carried: carried, textDestination: entry.textDestination,
+            command: keepingLoggedNotes(inverse), carried: carried, reminderUndo: reminderUndo,
+            textDestination: entry.textDestination,
             isSharedDeletion: entry.isSharedDeletion,
             refusesUndo: restore != nil, confirmsRedoOf: restore,
             creationChain: restore == nil ? [] : chain + [inverse.id], scope: entry.scope)
@@ -1823,6 +1829,22 @@ public actor LiveRepository: Repository {
         await syncEngine.waitUntilIdle()
     }
 
+    struct WritePlan {
+        let updated: TaskItem
+        var reminders: [Reminder] = []
+        var comments: [TaskComment] = []
+        var ops: [LocalOp] = []
+        var records: [TaskItem] = []
+        var carried: [Command] = []
+        var defaultReminder: DefaultReminder?
+
+        func logEntry(for command: Command, in tx: any LocalStoreTransaction) throws -> LogEntry {
+            try LogEntry(
+                command: command, carried: carried, reminderUndo: defaultReminder?.undo(in: tx),
+                scope: UndoScope(of: command, in: tx))
+        }
+    }
+
     /// The task after `command` and the ops that send it, inside the write transaction.
     ///
     /// Data safety (issue #77): the stored task's server facts are re-read from its
@@ -1846,11 +1868,8 @@ public actor LiveRepository: Repository {
     /// unconfirmed ops), and ``Command/applyToComment(_:at:)`` refuses what does not fit.
     static func plan(
         _ command: Command, now: Date, calendar: Calendar, carry: CarryPlan,
-        user: UserID? = nil, in tx: any LocalStoreTransaction
-    ) throws -> (
-        updated: TaskItem, reminders: [Reminder], comments: [TaskComment], ops: [LocalOp], records: [TaskItem],
-        carried: [Command]
-    ) {
+        user: UserID? = nil, reversing: DefaultReminder.Undo? = nil, in tx: any LocalStoreTransaction
+    ) throws -> WritePlan {
         let previous = try WriteSafety.current(command.taskID, in: tx)
         // A viewer's project (issue #159); a move across sharing scopes never gets here
         // (``isMoveAcrossSharing(_:)``, issue #334).
@@ -1865,26 +1884,24 @@ public actor LiveRepository: Repository {
         if let reminderID = command.reminderID {
             let current = try WriteSafety.currentReminder(reminderID, in: tx)
             guard let reminder = try command.applyToReminder(current, at: now) else {
-                return (updated, [], [], [], [], [])
+                return WritePlan(updated: updated)
             }
             let restoring = try command.kind == .addReminder && current != nil
                 && !tx.fieldRegisters(of: .reminder(reminderID)).isEmpty
-            return (
-                updated, [reminder], [], CommandOps.reminderOps(for: command, restoring: restoring, updated: reminder),
-                [], []
-            )
+            return WritePlan(
+                updated: updated, reminders: [reminder],
+                ops: CommandOps.reminderOps(for: command, restoring: restoring, updated: reminder))
         }
         if let commentID = command.commentID {
             let current = try tx.comment(commentID)
             guard let comment = try command.applyToComment(current, at: now) else {
-                return (updated, [], [], [], [], [])
+                return WritePlan(updated: updated)
             }
             let restoring = try command.kind == .addComment && current != nil
                 && !tx.fieldRegisters(of: .comment(commentID)).isEmpty
-            return (
-                updated, [], [comment], CommandOps.commentOps(for: command, restoring: restoring, updated: comment), [],
-                []
-            )
+            return WritePlan(
+                updated: updated, comments: [comment],
+                ops: CommandOps.commentOps(for: command, restoring: restoring, updated: comment))
         }
         let restoring = try command.kind == .create && previous != nil
             && !tx.fieldRegisters(of: .task(command.taskID)).isEmpty
@@ -1895,14 +1912,18 @@ public actor LiveRepository: Repository {
             ops += try WriteSafety.reminderOps(
                 forDeadlineOf: updated.id, deadline: updated.deadline, calendar: calendar, in: tx)
         }
+        var defaultReminder: DefaultReminder?
         if ops.contains(where: { $0.field == TaskField.due.rawValue }) {
             var followUps = try WriteSafety.reminderOps(
                 forDueOf: updated.id, due: updated.due, calendar: calendar, in: tx)
-            if let user, command.kind == .create || command.kind == .update,
-                let plan = try DefaultReminder.plan(
+            if let user, command.kind == .create || command.kind == .update {
+                defaultReminder = try DefaultReminder.plan(
                     user: user, previous: command.kind == .create ? nil : previous, updated: updated,
                     now: now, calendar: calendar, in: tx)
-            {
+            } else if command.kind == .update {
+                defaultReminder = try reversing?.plan(now: now, in: tx)
+            }
+            if let plan = defaultReminder {
                 // A switch between timed and all-day also supplied the new firing time.
                 followUps.removeAll { $0.entity == .reminder(plan.reminder.id) }
                 followUps += CommandOps.reminderOps(plan)
@@ -1917,7 +1938,9 @@ public actor LiveRepository: Repository {
             updates = try carried.compactMap { update in try restorable(update, in: tx) }
         }
         let records = try carriedRecords(updates, seriesID: command.taskID, calendar: calendar, in: tx)
-        return (updated, [], [], ops + records.ops, records.rows, updates)
+        return WritePlan(
+            updated: updated, ops: ops + records.ops, records: records.rows, carried: updates,
+            defaultReminder: command.kind == .update ? defaultReminder : nil)
     }
 
     /// The rows and ops of the record updates `updates`: each record with its new due (and

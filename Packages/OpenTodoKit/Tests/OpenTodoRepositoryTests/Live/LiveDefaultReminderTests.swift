@@ -4,11 +4,13 @@ import OpenTodoFixtures
 import OpenTodoModel
 import OpenTodoPersistence
 import OpenTodoRepository
+import OpenTodoSync
 import Testing
 
 @Suite("Dayline creates the account's default reminder with the due date")
 struct LiveDefaultReminderTests {
     private let day = CalendarDay(year: 2027, month: 1, day: 21)
+    private static let later = JSONCoding.milliseconds(Fixtures.referenceDate) + 60_000
     private let reminderID = ReminderID("85147868-60ac-8496-a3e0-1ef0d46df65d")
 
     private func configured(_ kind: StoreKind, timed: String = "0", dated: String = "") async throws -> Harness {
@@ -79,10 +81,105 @@ struct LiveDefaultReminderTests {
         try await schedule(.floating(day, hour: 10), in: h)
         #expect(try await h.store.remindersSnapshot(of: "tea").map(\.offsetMinutes) == [0])
         await h.repository.flush()
-        h.server.write("reminder", reminderID.rawValue, "offset_minutes", .number(-5), ts: 2_000_000_000_000)
+        h.server.write("reminder", reminderID.rawValue, "offset_minutes", .number(-5), ts: Self.later)
         await h.repository.refresh()
         try await schedule(due, in: h)
         #expect(try await h.store.remindersSnapshot(of: "tea").map(\.offsetMinutes) == [-5])
+    }
+
+    @Test("Undo of a synced removal does not create a default", arguments: StoreKind.allCases)
+    func undoRemoval(_ kind: StoreKind) async throws {
+        let h = try await configured(kind)
+        let due = Due.floating(day, hour: 10)
+        h.server.seed(TaskItem(id: "tea", title: "Tea", due: due, createdAt: Fixtures.referenceDate))
+        await h.repository.refresh()
+        let edit = try await schedule(nil, in: h)
+        await h.repository.flush()
+        _ = try await h.repository.undo(edit)
+        await h.repository.flush()
+        #expect(try await h.task("tea")?.due == due)
+        #expect(try await h.store.remindersSnapshot(of: "tea").isEmpty)
+    }
+
+    @Test("Undo of a synced first time removes the default before an all-day edit", arguments: StoreKind.allCases)
+    func undoFirstTime(_ kind: StoreKind) async throws {
+        let h = try await configured(kind)
+        try await h.create("Tea", id: "tea")
+        let edit = try await schedule(.floating(day, hour: 10), in: h)
+        await h.repository.flush()
+        _ = try await h.repository.undo(edit)
+        await h.repository.flush()
+        try await schedule(.allDay(day), in: h)
+        await h.repository.flush()
+        #expect(try await h.store.remindersSnapshot(of: "tea").allSatisfy(\.isDeleted))
+    }
+
+    @Test("An offline reschedule sees the pending Undo of a synced default", arguments: StoreKind.allCases)
+    func pendingUndo(_ kind: StoreKind) async throws {
+        let h = try await configured(kind, timed: "-15")
+        try await h.create("Tea", id: "tea")
+        let edit = try await schedule(.floating(day, hour: 10), in: h)
+        await h.repository.flush()
+        _ = try await h.repository.undo(edit)
+        let due = Due.floating(day, hour: 12)
+        try await schedule(due, in: h)
+        let active = try await h.store.remindersSnapshot(of: "tea").filter { !$0.isDeleted }
+        #expect(active.map(\.id) == [reminderID])
+        #expect(active.first?.fireAt == due.reminderAnchor(in: Fixtures.referenceCalendar)?.addingTimeInterval(-900))
+        await h.repository.flush()
+        #expect(h.server.register("reminder", reminderID.rawValue, "deleted_at")?.value == .null)
+        #expect(h.server.register("reminder", reminderID.rawValue, "offset_minutes")?.value == .number(-15))
+    }
+
+    @Test("Redo restores the same offset after a preference change", arguments: StoreKind.allCases, [false, true])
+    func redo(kind: StoreKind, synced: Bool) async throws {
+        let h = try await configured(kind, timed: "-15")
+        try await h.create("Tea", id: "tea")
+        await h.repository.flush()
+        let edit = try await schedule(.floating(day, hour: 10), in: h)
+        if synced { await h.repository.flush() }
+        let undo = try await h.repository.undo(edit)
+        h.server.write("user_prefs", "me", "reminder_default_timed", .string("-60"), ts: Self.later)
+        await h.repository.refresh()
+        _ = try await h.repository.undo(undo)
+        await h.repository.flush()
+        let active = try await h.store.remindersSnapshot(of: "tea").filter { !$0.isDeleted }
+        #expect(active.map(\.offsetMinutes) == [-15])
+    }
+
+    @Test("Undo restores the offset on a switch and respects a later edit", arguments: [false, true])
+    func undoSwitch(changed: Bool) async throws {
+        let h = try await configured(.inMemory, timed: "-15", dated: "30")
+        try await h.create("Tea", id: "tea", due: .allDay(day))
+        let edit = try await schedule(.floating(day, hour: 10), in: h)
+        await h.repository.flush()
+        if changed {
+            h.server.write("reminder", reminderID.rawValue, "offset_minutes", .number(-5), ts: Self.later)
+        }
+        h.server.write("user_prefs", "me", "reminder_default_dated", .string("90"), ts: Self.later)
+        await h.repository.refresh()
+        _ = try await h.repository.undo(edit)
+        await h.repository.flush()
+        let rows = try await h.store.remindersSnapshot(of: "tea")
+        #expect(rows.map(\.offsetMinutes) == [changed ? -5 : 30])
+    }
+
+    @Test("An edit received from the Watch keeps the same undo information")
+    func watchUndo() async throws {
+        let h = try await configured(.inMemory)
+        try await h.create("Tea", id: "tea")
+        await h.repository.flush()
+        let task = try #require(try await h.task("tea"))
+        var edited = task
+        edited.due = .floating(day, hour: 10)
+        let command = try #require(Command.update(task, to: edited))
+        #expect(try await h.repository.performFromWatch(command))
+        await h.repository.flush()
+        #expect(try await h.store.remindersSnapshot(of: "tea").map(\.id) == [reminderID])
+        _ = try await h.repository.undo(command.id)
+        await h.repository.flush()
+        #expect(h.server.register("reminder", reminderID.rawValue, "offset_minutes")?.value == .null)
+        #expect(try await h.store.remindersSnapshot(of: "tea").allSatisfy(\.isDeleted))
     }
 
     @Test("Undo cancels an unsent default together with its task", arguments: StoreKind.allCases)

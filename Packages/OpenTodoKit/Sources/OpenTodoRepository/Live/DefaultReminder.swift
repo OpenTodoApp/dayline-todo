@@ -6,7 +6,8 @@ import OpenTodoSync
 /// The signed-in person's default on a manual scheduling change. Mirrors OpenTodo's
 /// web/src/lib/defaultReminder.ts (v1.28.0). Sync, unlike REST, expects the client
 /// to include the reminder in the task's batch. No preference means no reminder.
-struct DefaultReminder {
+struct DefaultReminder: Sendable {
+    let previous: Reminder?
     let reminder: Reminder
     let fields: [ReminderField]
 
@@ -24,7 +25,7 @@ struct DefaultReminder {
 
         // Stable across devices, even when two of them schedule the same task offline.
         let id = ReminderID(NameID.make("default-reminder", user.rawValue + "\0" + updated.id.rawValue))
-        let existing = try WriteSafety.currentReminder(id, in: tx)
+        let (existing, winners) = try WriteSafety.reminderState(id, in: tx)
         let oldOffset = try old.flatMap { try Self.offset(for: $0, in: tx) }
         let fields: [ReminderField]
         let createdAt: Date
@@ -42,18 +43,14 @@ struct DefaultReminder {
                     !$0.isDeleted && ($0.kind == .relative || $0.kind == nil)
                 })
             else { return nil }
-            let registers = try tx.fieldRegisters(of: .reminder(id))
             if let existing {
-                // Web Undo clears the offset explicitly. A deletion keeps its offset.
+                // Undo clears the offset explicitly. A deletion keeps its offset.
                 // A missing or unreadable field is not evidence of Undo.
                 guard old == nil, existing.taskID == updated.id, existing.kind == .relative,
                     existing.offsetMinutes == nil,
-                    try tx.pendingOps(.entity(.reminder(id)), limit: nil).isEmpty,
-                    registers.contains(where: {
-                        $0.field == ReminderField.offsetMinutes.rawValue && $0.value == JSONCoding.encode(Int?.none)
-                    })
+                    winners[ReminderField.offsetMinutes.rawValue]?.value == JSONCoding.encode(Int?.none)
                 else { return nil }
-            } else if !registers.isEmpty {
+            } else if !winners.isEmpty {
                 return nil
             }
             createdAt = now
@@ -62,10 +59,34 @@ struct DefaultReminder {
         let fire = anchor.addingTimeInterval(TimeInterval(offset * 60))
         guard fire.timeIntervalSince1970 > 0 else { return nil }
         return DefaultReminder(
+            previous: existing,
             reminder: Reminder(
                 id: id, taskID: updated.id, kind: .relative, offsetMinutes: offset,
                 fireAt: fire, createdAt: createdAt),
             fields: fields)
+    }
+
+    /// Undo only an automatic change this edit made. A cancelled offline batch may
+    /// leave no row, whereas undoing a sent addition leaves a tombstone on the server.
+    struct Undo: Sendable {
+        let change: DefaultReminder
+        let expected: Reminder?
+
+        func plan(now: Date, in tx: any LocalStoreTransaction) throws -> DefaultReminder? {
+            let current = try WriteSafety.currentReminder(change.reminder.id, in: tx)
+            guard current == expected else { return nil }  // A later reminder edit wins.
+            var target = change.previous ?? change.reminder
+            if change.previous == nil {
+                target.deletedAt = now
+                target.offsetMinutes = nil
+                target.fireAt = nil
+            }
+            return DefaultReminder(previous: current, reminder: target, fields: change.fields)
+        }
+    }
+
+    func undo(in tx: any LocalStoreTransaction) throws -> Undo {
+        try Undo(change: self, expected: WriteSafety.currentReminder(reminder.id, in: tx))
     }
 
     private static func offset(for due: Due, in tx: any LocalStoreTransaction) throws -> Int? {

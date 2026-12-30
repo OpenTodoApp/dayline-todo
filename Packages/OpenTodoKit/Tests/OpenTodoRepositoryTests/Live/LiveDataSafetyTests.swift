@@ -465,6 +465,24 @@ struct LiveDataSafetyTests {
         #expect(try await h.task("limit") == limit)
     }
 
+    @Test("An out-of-range firing time can be replaced without losing the reminder", arguments: StoreKind.allCases)
+    func invalidFiringTime(_ kind: StoreKind) async throws {
+        let h = try await pulled(kind, [task("t")]) { server in
+            reminder(server, "r", task: "t", kind: .string("relative"), offset: .number(0), fireAt: .number(1e20))
+        }
+        let task = try #require(try await h.task("t"))
+        var moved = task
+        let due = Due.floating(Self.day, hour: 10)
+        moved.due = due
+        let command = try #require(Command.update(task, to: moved))
+        _ = try await h.repository.perform(command)
+        await h.repository.flush()
+        let rows = try await h.store.remindersSnapshot(of: "t")
+        #expect(rows.map(\.id) == ["r"])
+        #expect(rows.first?.fireAt == due.reminderAnchor(in: Fixtures.referenceCalendar))
+        #expect(h.server.entity("reminder", "r")?["delivered_at"] == .null)
+    }
+
     // MARK: - Token scope
 
     @Test("A token that may not sync is insufficientScope, not unauthorized", arguments: ["insufficient_scope", "token_restricted"])

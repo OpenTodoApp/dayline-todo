@@ -145,7 +145,13 @@ package enum SyncedRows {
 
     /// Unix milliseconds or `null`.
     private static func decodeDate(_ data: Data, field: String) throws -> Date? {
-        try decode(Double?.self, data, field: field).map { Date(timeIntervalSince1970: $0 / 1_000) }
+        guard let ms = try decode(Double?.self, data, field: field) else { return nil }
+        let date = Date(timeIntervalSince1970: ms / 1_000)
+        // Both stores round the materialized date back to signed Unix milliseconds.
+        guard Int64(exactly: (date.timeIntervalSince1970 * 1_000).rounded()) != nil else {
+            throw LocalStoreError.corruptValue(field)
+        }
+        return date
     }
 
     /// A whole number or `null`; a fraction or a value out of `Int` range does not decode.
