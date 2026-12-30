@@ -1,0 +1,1611 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Agree and Sign In" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الموافقة وتسجيل الدخول"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustimmen und anmelden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree and Sign In"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar e iniciar sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter et se connecter"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहमत होकर साइन इन करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accetta e accedi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意してサインイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동의하고 로그인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga akkoord en log in"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaakceptuj i zaloguj się"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concordar e Iniciar Sessão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Принять и войти"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kabul Et ve Giriş Yap"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意并登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意並登入"
+          }
+        }
+      }
+    },
+    "Alerts use a general text without task titles. The relay receives no task content." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم التنبيهات نصًا عامًا من دون عناوين المهام. لا يتلقى خادم الترحيل أي محتوى للمهام."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen enthalten einen allgemeinen Text ohne Aufgabentitel. Das Relay erhält keine Aufgabeninhalte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts use a general text without task titles. The relay receives no task content."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los avisos usan un texto general, sin títulos de tareas. El servicio de retransmisión no recibe el contenido de las tareas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les alertes utilisent un texte général, sans titre de tâche. Le relais ne reçoit aucun contenu de tâche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सूचनाओं में कार्य के शीर्षक के बिना सामान्य टेक्स्ट होता है। रिले को कार्यों की कोई सामग्री नहीं मिलती।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli avvisi usano un testo generico, senza titoli delle attività. Il relay non riceve alcun contenuto delle attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知には一般的な文だけが表示され、タスクのタイトルは含まれません。中継サービスがタスクの内容を受け取ることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림에는 할 일 제목 없이 일반적인 문구만 표시됩니다. 중계 서비스는 할 일 내용을 받지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen gebruiken een algemene tekst zonder taaktitels. De relay ontvangt geen inhoud van taken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia zawierają ogólny tekst bez tytułów zadań. Serwer pośredniczący nie otrzymuje treści zadań."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os avisos usam um texto genérico, sem títulos de tarefas. O serviço de retransmissão não recebe o conteúdo das tarefas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В уведомлениях используется общий текст без названий задач. Ретранслятор не получает содержимое задач."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirimlerde görev başlıkları olmadan genel bir metin kullanılır. Aktarma hizmeti görev içeriği almaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知只显示通用文字，不含任务标题。中继服务不会收到任务内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知只顯示一般文字，不含任務標題。中繼服務不會收到任務內容。"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "Loading the sign-in page…" : {
+      "comment" : "VoiceOver label of the progress indicator.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تحميل صفحة تسجيل الدخول…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldeseite wird geladen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the sign-in page…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando la página de inicio de sesión…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement de la page de connexion…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन इन पेज लोड हो रहा है…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caricamento della pagina di accesso…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインページを読み込み中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 페이지를 불러오는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inlogpagina wordt geladen…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczytywanie strony logowania…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando a página de início de sessão…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка страницы входа…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş sayfası yükleniyor…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入登录页面…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在載入登入頁面…"
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ليس الآن"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht jetzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी नहीं"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はしない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet nu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie teraz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora Não"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сейчас"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi Değil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以后"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍後再說"
+          }
+        }
+      }
+    },
+    "Push needs a separate web sign-in on your server's own page. Dayline doesn't read your password. It keeps the web session on this device to register it for push and to update the alert schedule." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتطلب الإشعارات الفورية تسجيل دخول منفصلًا عبر الويب على صفحة خادمك نفسه. لا يقرأ Dayline كلمة السر الخاصة بك. ويحتفظ بجلسة الويب على هذا الجهاز لتسجيله وتحديث جدول التنبيهات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push braucht eine eigene Web-Anmeldung auf der Seite deines Servers. Dayline liest dein Passwort nicht. Die Web-Sitzung bleibt auf diesem Gerät gespeichert, um es für Push zu registrieren und den Zeitplan der Mitteilungen zu aktualisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push needs a separate web sign-in on your server's own page. Dayline doesn't read your password. It keeps the web session on this device to register it for push and to update the alert schedule."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones push necesitan un inicio de sesión web aparte en la página de tu servidor. Dayline no lee tu contraseña. Guarda la sesión web en este dispositivo para registrarlo y actualizar el calendario de avisos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications push nécessitent une connexion web distincte sur la page de votre serveur. Dayline ne lit pas votre mot de passe. L’app conserve la session web sur cet appareil pour l’enregistrer et mettre à jour le calendrier des alertes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुश के लिए आपके सर्वर के अपने पेज पर अलग से वेब साइन इन ज़रूरी है। Dayline आपका पासवर्ड नहीं पढ़ता। डिवाइस को पुश के लिए रजिस्टर करने और सूचनाओं का शेड्यूल अपडेट करने के लिए वेब सेशन इसी डिवाइस पर रखा जाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche push richiedono un accesso web separato sulla pagina del tuo server. Dayline non legge la tua password. Conserva la sessione web su questo dispositivo per registrarlo e aggiornare il calendario degli avvisi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プッシュ通知には、サーバ自身のページでの別の Web サインインが必要です。Dayline がパスワードを読み取ることはありません。デバイスの登録と通知スケジュールの更新のために、Web セッションをこのデバイスに保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시 알림을 사용하려면 서버의 자체 페이지에서 별도로 웹 로그인을 해야 합니다. Dayline은 암호를 읽지 않습니다. 기기를 등록하고 알림 일정을 업데이트하기 위해 웹 세션을 이 기기에 저장합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor push moet je apart inloggen op de webpagina van je eigen server. Dayline leest je wachtwoord niet. De websessie wordt op dit apparaat bewaard om het voor push te registreren en het schema van de meldingen bij te werken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia push wymagają osobnego logowania na stronie internetowej Twojego serwera. Dayline nie odczytuje Twojego hasła. Zachowuje sesję internetową na tym urządzeniu, aby je zarejestrować i uaktualniać harmonogram powiadomień."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações push exigem um início de sessão web separado na página do seu servidor. O Dayline não lê sua senha. Ele guarda a sessão web neste dispositivo para registrá-lo e atualizar a programação dos avisos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для push-уведомлений нужен отдельный веб-вход на странице вашего сервера. Dayline не читает ваш пароль. Веб-сеанс хранится на этом устройстве, чтобы регистрировать его и обновлять расписание уведомлений."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlık bildirimler için sunucunuzun kendi sayfasında ayrı bir web girişi gerekir. Dayline parolanızı okumaz. Aygıtı kaydetmek ve bildirim zamanlamasını güncellemek için web oturumunu bu aygıtta saklar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推送需要在你服务器自己的页面上单独进行网页登录。Dayline 不会读取你的密码。网页会话会保存在此设备上，用于注册推送和更新通知时间表。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推播需要在你伺服器自己的頁面上另外進行網頁登入。Dayline 不會讀取你的密碼。網頁工作階段會儲存在此裝置上，用來註冊推播和更新通知時程。"
+          }
+        }
+      }
+    },
+    "Push needs an HTTPS address for your server and the relay." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتطلب الإشعارات الفورية عنوان HTTPS لخادمك ولخادم الترحيل."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push braucht eine HTTPS-Adresse für deinen Server und das Relay."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push needs an HTTPS address for your server and the relay."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones push necesitan una dirección HTTPS para tu servidor y el servicio de retransmisión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications push nécessitent une adresse HTTPS pour votre serveur et le relais."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुश के लिए आपके सर्वर और रिले, दोनों का HTTPS पता ज़रूरी है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche push richiedono un indirizzo HTTPS per il tuo server e per il relay."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プッシュ通知を使うには、サーバと中継サービスの両方に HTTPS アドレスが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시 알림을 사용하려면 서버와 중계 서비스 모두 HTTPS 주소가 필요합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor push is een HTTPS-adres nodig voor je server en de relay."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia push wymagają adresu HTTPS dla Twojego serwera i serwera pośredniczącego."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações push exigem um endereço HTTPS para seu servidor e para o serviço de retransmissão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для push-уведомлений нужны адреса HTTPS вашего сервера и ретранслятора."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlık bildirimler için sunucunuzun ve aktarma hizmetinin HTTPS adresi olmalıdır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推送要求你的服务器和中继服务都使用 HTTPS 地址。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推播要求你的伺服器和中繼服務都使用 HTTPS 位址。"
+          }
+        }
+      }
+    },
+    "Push Reminders" : {
+      "comment" : "Title of the notice before push is turned on.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكيرات الإشعارات الفورية"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-Erinnerungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push Reminders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios push"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels push"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुश रिमाइंडर"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promemoria push"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プッシュリマインダー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시 미리 알림"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pushherinneringen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienia push"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes por Push"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-напоминания"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlık Hatırlatıcılar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推送提醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推播提醒"
+          }
+        }
+      }
+    },
+    "Push works for one account: the one you sign in to now at %@." : {
+      "comment" : "The placeholder is the server's host name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعمل الإشعارات الفورية لحساب واحد: الحساب الذي تسجّل الدخول إليه الآن على %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push funktioniert für ein Konto: das, mit dem du dich jetzt bei %@ anmeldest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push works for one account: the one you sign in to now at %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones push funcionan con una sola cuenta: la que uses ahora para iniciar sesión en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications push fonctionnent pour un seul compte : celui avec lequel vous vous connectez maintenant à %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुश एक ही अकाउंट के लिए काम करता है: वह जिससे आप अभी %@ पर साइन इन करते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche push funzionano per un solo account: quello con cui accedi ora a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プッシュ通知を使えるのは1つのアカウントだけです。これから %@ でサインインするアカウントが対象になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시 알림은 한 계정에서만 작동합니다. 지금 %@에서 로그인하는 계정이 사용됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push werkt voor één account: het account waarmee je nu inlogt op %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia push działają dla jednego konta: tego, na które logujesz się teraz na %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações push funcionam para uma única conta: a que você usar agora para iniciar sessão em %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-уведомления работают для одной учетной записи: той, с которой вы сейчас войдете на %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlık bildirimler tek bir hesapla çalışır: şimdi giriş yapacağınız hesap (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推送只用于一个账户：你现在在 %@ 登录的账户。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推播只用於一個帳號：你現在在 %@ 登入的帳號。"
+          }
+        }
+      }
+    },
+    "The relay at %@ and Apple can see which device is alerted and when." : {
+      "comment" : "The placeholder is the host name of the relay, the service that passes alerts on to Apple.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لخادم الترحيل على %@ ولشركة Apple معرفة الجهاز الذي يتلقى التنبيه ووقت ذلك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Relay unter %@ und Apple können sehen, welches Gerät wann benachrichtigt wird."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The relay at %@ and Apple can see which device is alerted and when."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio de retransmisión en %@ y Apple pueden ver qué dispositivo recibe un aviso y cuándo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le relais %@ et Apple peuvent voir quel appareil est averti et à quel moment."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पर मौजूद रिले और Apple देख सकते हैं कि किस डिवाइस को कब सूचना भेजी गई।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il relay %@ e Apple possono vedere quale dispositivo viene avvisato e quando."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の中継サービスと Apple は、どのデバイスにいつ通知されたかを知ることができます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 중계 서비스와 Apple은 어떤 기기에 언제 알림이 가는지 볼 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De relay op %@ en Apple kunnen zien welk apparaat wanneer een melding krijgt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serwer pośredniczący %@ i Apple mogą zobaczyć, które urządzenie i kiedy otrzymuje powiadomienie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O serviço de retransmissão em %@ e a Apple podem ver qual dispositivo é avisado e quando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ретранслятор %@ и Apple могут видеть, какое устройство и когда получает уведомление."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktarma hizmeti (%@) ve Apple, hangi aygıta ne zaman bildirim gittiğini görebilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位于 %@ 的中继服务和 Apple 可以看到哪台设备在何时收到通知。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位於 %@ 的中繼服務和 Apple 可以看到哪部裝置在何時收到通知。"
+          }
+        }
+      }
+    },
+    "The sign-in page couldn't be loaded. Check your connection and try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تحميل صفحة تسجيل الدخول. تحقق من اتصالك ثم أعد المحاولة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldeseite konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sign-in page couldn't be loaded. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido cargar la página de inicio de sesión. Comprueba la conexión e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger la page de connexion. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन इन पेज लोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare la pagina di accesso. Controlla la connessione e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインページを読み込めませんでした。接続を確認して、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 페이지를 불러올 수 없습니다. 연결을 확인한 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De inlogpagina kan niet worden geladen. Controleer je verbinding en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się wczytać strony logowania. Sprawdź połączenie i spróbuj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar a página de início de sessão. Verifique sua conexão e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить страницу входа. Проверьте подключение и повторите попытку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş sayfası yüklenemedi. Bağlantınızı denetleyin ve yeniden deneyin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法载入登录页面。请检查网络连接，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入登入頁面。請檢查網路連線，然後再試一次。"
+          }
+        }
+      }
+    },
+    "This sign-in stays on %@. Use your password. Signing in with another provider isn't possible here." : {
+      "comment" : "The placeholder is the server's host name. Shown when the page tried to open another site.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبقى تسجيل الدخول هذا على %@. استخدم كلمة السر الخاصة بك. لا يمكن هنا تسجيل الدخول عبر مزوّد آخر."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Anmeldung bleibt auf %@. Verwende dein Passwort. Die Anmeldung über einen anderen Anbieter ist hier nicht möglich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This sign-in stays on %@. Use your password. Signing in with another provider isn't possible here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este inicio de sesión se queda en %@. Usa tu contraseña. Aquí no es posible iniciar sesión con otro proveedor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette connexion reste sur %@. Utilisez votre mot de passe. La connexion par un autre fournisseur n’est pas possible ici."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह साइन इन %@ पर ही रहता है। अपने पासवर्ड का इस्तेमाल करें। यहाँ किसी दूसरे प्रोवाइडर से साइन इन नहीं किया जा सकता।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo accesso resta su %@. Usa la tua password. Qui non è possibile accedere con un altro fornitore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサインインは %@ の中だけで行われます。パスワードを使ってください。ここでは他のプロバイダを使ってサインインできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 로그인은 %@ 안에서만 진행됩니다. 암호를 사용하세요. 여기에서는 다른 제공업체로 로그인할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze login blijft op %@. Gebruik je wachtwoord. Inloggen via een andere aanbieder is hier niet mogelijk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To logowanie odbywa się tylko na %@. Użyj swojego hasła. Logowanie przez innego dostawcę nie jest tu możliwe."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este início de sessão permanece em %@. Use sua senha. Aqui não é possível iniciar sessão com outro provedor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот вход выполняется только на %@. Используйте свой пароль. Войти здесь через другого провайдера нельзя."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu giriş yalnızca şu sunucuda yapılır: %@. Parolanızı kullanın. Burada başka bir sağlayıcıyla giriş yapılamaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此次登录只在 %@ 上进行。请使用你的密码。此处无法通过其他提供商登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這次登入只會在 %@ 上進行。請使用你的密碼。此處無法透過其他供應商登入。"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة المحاولة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से कोशिश करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj ponownie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar Novamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить попытку"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Dene"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次"
+          }
+        }
+      }
+    },
+    "When a reminder is due, your server can alert this device through a relay and Apple, even if Dayline hasn't synced recently. Push is off until you turn it on. Reminders on this device work without it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عندما يحين موعد تذكير، يمكن لخادمك تنبيه هذا الجهاز عبر خادم ترحيل وعبر Apple، حتى إذا لم تتم مزامنة Dayline مؤخرًا. تبقى الإشعارات الفورية متوقفة إلى أن تشغّلها. تعمل التذكيرات على هذا الجهاز من دونها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn eine Erinnerung fällig ist, kann dein Server dieses Gerät über ein Relay und Apple benachrichtigen, auch wenn Dayline länger nicht synchronisiert hat. Push ist aus, bis du es einschaltest. Erinnerungen auf diesem Gerät funktionieren auch ohne Push."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a reminder is due, your server can alert this device through a relay and Apple, even if Dayline hasn't synced recently. Push is off until you turn it on. Reminders on this device work without it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando vence un recordatorio, tu servidor puede avisar a este dispositivo a través de un servicio de retransmisión y de Apple, aunque Dayline no se haya sincronizado hace poco. Las notificaciones push están desactivadas hasta que las actives. Los recordatorios de este dispositivo funcionan sin ellas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsqu’un rappel arrive à échéance, votre serveur peut avertir cet appareil par l’intermédiaire d’un relais et d’Apple, même si Dayline n’a pas synchronisé récemment. Les notifications push sont désactivées tant que vous ne les activez pas. Les rappels de cet appareil fonctionnent sans elles."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब किसी रिमाइंडर का समय होता है, तो आपका सर्वर किसी रिले और Apple के ज़रिए इस डिवाइस को सूचना भेज सकता है, भले ही Dayline ने हाल में सिंक न किया हो। जब तक आप चालू न करें, पुश बंद रहता है। इस डिवाइस के रिमाइंडर इसके बिना भी काम करते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando un promemoria scade, il tuo server può avvisare questo dispositivo tramite un relay e Apple, anche se Dayline non ha sincronizzato di recente. Le notifiche push sono disattivate finché non le attivi. I promemoria su questo dispositivo funzionano anche senza."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダーの時刻になると、Dayline が最近同期していなくても、サーバが中継サービスと Apple を通じてこのデバイスに通知できます。プッシュ通知は、オンにするまでオフのままです。このデバイスのリマインダーはプッシュ通知がなくても機能します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리 알림 시간이 되면 Dayline이 최근에 동기화하지 않았더라도 서버가 중계 서비스와 Apple을 통해 이 기기에 알릴 수 있습니다. 푸시 알림은 직접 켜기 전까지 꺼져 있습니다. 이 기기의 미리 알림은 푸시 알림 없이도 작동합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als het tijd is voor een herinnering, kan je server dit apparaat via een relay en Apple een melding sturen, ook als Dayline een tijd niet heeft gesynchroniseerd. Push staat uit totdat je het aanzet. Herinneringen op dit apparaat werken ook zonder push."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy nadejdzie pora przypomnienia, Twój serwer może powiadomić to urządzenie przez serwer pośredniczący i Apple, nawet jeśli Dayline dawno się nie synchronizował. Powiadomienia push są wyłączone, dopóki ich nie włączysz. Przypomnienia na tym urządzeniu działają bez nich."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando chega a hora de um lembrete, seu servidor pode avisar este dispositivo por meio de um serviço de retransmissão e da Apple, mesmo que o Dayline não tenha sincronizado recentemente. As notificações push ficam desativadas até você ativá-las. Os lembretes neste dispositivo funcionam sem elas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда наступает время напоминания, ваш сервер может уведомить это устройство через ретранслятор и Apple, даже если Dayline давно не синхронизировался. Push-уведомления выключены, пока вы их не включите. Напоминания на этом устройстве работают и без них."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir hatırlatıcının zamanı geldiğinde, Dayline yakın zamanda eşzamanlanmamış olsa bile sunucunuz bu aygıta bir aktarma hizmeti ve Apple üzerinden bildirim gönderebilir. Anlık bildirimler siz açana kadar kapalıdır. Bu aygıttaki hatırlatıcılar onlar olmadan da çalışır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒到时间后，即使 Dayline 最近没有同步，你的服务器也可以通过中继服务和 Apple 通知此设备。推送默认关闭，需要你自行打开。没有推送，此设备上的提醒也能正常使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒時間到時，即使 Dayline 最近沒有同步，你的伺服器也可以透過中繼服務和 Apple 通知此裝置。推播預設為關閉，需要你自行開啟。沒有推播，此裝置上的提醒也能正常運作。"
+          }
+        }
+      }
+    },
+    "You can turn push off at any time in Settings › Notifications." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك إيقاف الإشعارات الفورية في أي وقت في الإعدادات › الإشعارات."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst Push jederzeit unter Einstellungen › Mitteilungen ausschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can turn push off at any time in Settings › Notifications."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes desactivar las notificaciones push en cualquier momento en Ajustes › Notificaciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez désactiver les notifications push à tout moment dans Réglages › Notifications."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप सेटिंग्ज़ › सूचनाएँ में जाकर पुश को कभी भी बंद कर सकते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi disattivare le notifiche push in qualsiasi momento in Impostazioni › Notifiche."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プッシュ通知は、設定 › 通知 でいつでもオフにできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 › 알림에서 언제든지 푸시 알림을 끌 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt push altijd uitzetten in Instellingen › Meldingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia push możesz wyłączyć w każdej chwili w Ustawienia › Powiadomienia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode desativar as notificações push a qualquer momento em Ajustes › Notificações."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push-уведомления можно выключить в любое время в разделе «Настройки» › «Уведомления»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlık bildirimleri istediğiniz zaman Ayarlar › Bildirimler’de kapatabilirsiniz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以随时在“设置 › 通知”中关闭推送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以隨時在「設定」›「通知」中關閉推播。"
+          }
+        }
+      }
+    },
+    "Your server's web session can't be used for push. Ask whoever runs the server to check its HTTPS setup." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن استخدام جلسة الويب الخاصة بخادمك للإشعارات الفورية. اطلب ممن يدير الخادم التحقق من إعداد HTTPS."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Web-Sitzung deines Servers kann nicht für Push verwendet werden. Bitte die Person, die den Server betreibt, die HTTPS-Einrichtung zu prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your server's web session can't be used for push. Ask whoever runs the server to check its HTTPS setup."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sesión web de tu servidor no se puede usar para las notificaciones push. Pide a quien administra el servidor que revise la configuración de HTTPS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La session web de votre serveur ne peut pas être utilisée pour les notifications push. Demandez à la personne qui gère le serveur de vérifier sa configuration HTTPS."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके सर्वर का वेब सेशन पुश के लिए इस्तेमाल नहीं किया जा सकता। सर्वर चलाने वाले से उसका HTTPS सेटअप जाँचने को कहें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sessione web del tuo server non può essere usata per le notifiche push. Chiedi a chi gestisce il server di controllare la configurazione HTTPS."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバの Web セッションをプッシュ通知に使用できません。サーバの管理者に HTTPS の設定を確認するよう依頼してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버의 웹 세션을 푸시 알림에 사용할 수 없습니다. 서버 관리자에게 HTTPS 설정을 확인해 달라고 요청하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De websessie van je server kan niet voor push worden gebruikt. Vraag de beheerder van de server om de HTTPS-configuratie te controleren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesji internetowej Twojego serwera nie można użyć do powiadomień push. Poproś osobę zarządzającą serwerem o sprawdzenie konfiguracji HTTPS."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sessão web do seu servidor não pode ser usada para notificações push. Peça a quem administra o servidor para verificar a configuração de HTTPS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Веб-сеанс вашего сервера нельзя использовать для push-уведомлений. Попросите администратора сервера проверить настройку HTTPS."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucunuzun web oturumu anlık bildirimler için kullanılamıyor. Sunucuyu yöneten kişiden HTTPS ayarlarını denetlemesini isteyin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你服务器的网页会话无法用于推送。请让服务器的管理者检查 HTTPS 设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你伺服器的網頁工作階段無法用於推播。請伺服器的管理者檢查 HTTPS 設定。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
