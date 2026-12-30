@@ -13,6 +13,20 @@ struct FilterRowCommands {
     let complete: (TaskID) -> (() -> Void)?
 }
 
+/// The row of the Mac's overview the arrow keys are on; Return opens it, as in the project
+/// overview. A click opens a row at once, on every platform.
+struct FiltersHighlight {
+    let row: Binding<FiltersDestination?>
+    /// The rows shown, without those the search field hides.
+    let shown: [FiltersDestination]
+    let open: (FiltersDestination) -> Void
+
+    /// What Return opens: never a row that isn't shown any more.
+    var target: FiltersDestination? {
+        row.wrappedValue.flatMap { shown.contains($0) ? $0 : nil }
+    }
+}
+
 #if os(macOS)
 /// The Mac window's task list, which a filter's or label's tasks are (audit F-1): its
 /// selection, which the inspector and the Task menu act on, its place in the keyboard's
@@ -27,11 +41,61 @@ struct FiltersWindowList {
     func show(_ rows: [TaskItem]) {
         if shown.filterRows != rows { shown.filterRows = rows }
     }
+
+    /// A filter or label opens, or Back leaves it: the page's list goes away, and the keyboard
+    /// with it. The next page's list takes it. The keyboard stays where it is outside the list,
+    /// such as in the sidebar or a search field.
+    @MainActor
+    func keepsKeyboardInNextList() {
+        shown.filtersListTakesKeyboard = focus.wrappedValue == .list
+    }
+
+    /// A list of the page appeared: a label's comes after its tasks have been read. While
+    /// SwiftUI still counts the closed list as focused, asking for the keyboard would do nothing
+    /// and AppKit would then give it to the search field: ``focusChanged(to:)`` asks instead.
+    @MainActor
+    func listAppeared() {
+        Task {
+            await Task.yield()
+            takeKeyboard()
+        }
+    }
+
+    /// The keyboard went somewhere else while a list of the page is there: at a change of the
+    /// page, the closed list has let go of it only now.
+    @MainActor
+    func focusChanged(to place: MacFocus?) {
+        guard shown.filtersListTakesKeyboard else { return }
+        guard place == nil else {
+            // The user went on, to the sidebar or the inspector.
+            if place != .list { shown.filtersListTakesKeyboard = false }
+            return
+        }
+        Task {
+            // Not in the update that takes the focus away: that one would win.
+            await Task.yield()
+            takeKeyboard()
+        }
+    }
+
+    /// Once per change of the page, and only a keyboard that is nowhere else.
+    @MainActor
+    private func takeKeyboard() {
+        guard shown.filtersListTakesKeyboard, focus.wrappedValue == nil else { return }
+        shown.filtersListTakesKeyboard = false
+        focus.wrappedValue = .list
+    }
+
+    /// Filters & Labels closed: no later list takes the keyboard for it.
+    @MainActor
+    func closed() { shown.filtersListTakesKeyboard = false }
 }
 #else
 /// The iPhone and the iPad select a filter's tasks as every list's (``SelectableTaskList``).
 struct FiltersWindowList {
     func show(_ rows: [TaskItem]) {}
+    func keepsKeyboardInNextList() {}
+    func closed() {}
 }
 #endif
 
@@ -48,6 +112,8 @@ struct FiltersScaffold<Rows: View>: View {
     var commands: FilterRowCommands?
     /// The Mac window's list the rows are (audit F-1); `nil` keeps `selection`.
     var window: FiltersWindowList?
+    /// The overview's highlighted row on the Mac.
+    var highlight: FiltersHighlight?
     @ViewBuilder let rows: () -> Rows
 
     #if os(iOS)
@@ -89,11 +155,20 @@ struct FiltersScaffold<Rows: View>: View {
     }
 
     /// The filters and labels: the window's list too, for View › Filters & Labels and Tab.
+    /// ↑ and ↓ move through them and Return opens one, as in the project overview.
     @ViewBuilder
     private var overview: some View {
-        let list = List { rows() }.accessibilityIdentifier(FiltersIdentifiers.overview)
+        let list = List(selection: highlight?.row ?? .constant(nil)) { rows() }
+            .onKeyPress(.return) {
+                guard let highlight, let target = highlight.target else { return .ignored }
+                highlight.open(target)
+                return .handled
+            }
+            .accessibilityIdentifier(FiltersIdentifiers.overview)
         if let window {
             list.focused(window.focus, equals: .list)
+                .onAppear { window.listAppeared() }
+                .onChange(of: window.focus.wrappedValue) { _, place in window.focusChanged(to: place) }
         } else {
             list
         }
@@ -106,6 +181,8 @@ struct FiltersScaffold<Rows: View>: View {
             // The window's list, as Today's or a project's (audit F-1).
             rowList(selection: window.selection)
                 .focused(window.focus, equals: .list)
+                .onAppear { window.listAppeared() }
+                .onChange(of: window.focus.wrappedValue) { _, place in window.focusChanged(to: place) }
         } else {
             rowList(selection: selection)
         }

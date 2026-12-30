@@ -41,6 +41,8 @@ private struct FiltersAndLabelsContent: View {
 
     @State private var model: FiltersAndLabelsModel
     @State private var destination: FiltersDestination?
+    /// The overview's row the Mac's arrow keys are on. Back from a filter or label, it is that one.
+    @State private var highlighted: FiltersDestination?
     @State private var overviewQuery = ""
     @State private var taskQuery = ""
     /// Where the overview was scrolled to, for coming back to it (iPhone).
@@ -93,9 +95,11 @@ private struct FiltersAndLabelsContent: View {
             .onChange(of: lists.workspaces.current) { old, _ in
                 guard old != nil else { return }
                 close()
+                highlighted = nil
                 overviewQuery = ""
             }
             .task { await model.run() }
+            .onDisappear { window?.closed() }
     }
 
     @ViewBuilder
@@ -104,7 +108,7 @@ private struct FiltersAndLabelsContent: View {
         case nil:
             FiltersOverview(
                 model: model, query: overviewQuery, anchor: $overviewAnchor, editor: $editor, deletion: $deletion,
-                window: window, open: open, move: move)
+                highlighted: $highlighted, window: window, open: open, move: move)
         case let .filter(filter):
             FilterTaskList(
                 model: model, tasks: model.tasks(in: filter), phase: model.phase(of: filter), query: taskQuery,
@@ -117,11 +121,14 @@ private struct FiltersAndLabelsContent: View {
     }
 
     private func open(_ next: FiltersDestination) {
+        window?.keepsKeyboardInNextList()
+        highlighted = next
         taskQuery = ""
         destination = next
     }
 
     private func close() {
+        if destination != nil { window?.keepsKeyboardInNextList() }
         destination = nil
         taskQuery = ""
     }
@@ -246,6 +253,7 @@ private struct FiltersOverview: View {
     @Binding var anchor: String?
     @Binding var editor: StructureEditorRoute?
     @Binding var deletion: StructureDeletion?
+    @Binding var highlighted: FiltersDestination?
     let window: FiltersWindowList?
     let open: (FiltersDestination) -> Void
     let move: (TaskLabel, ManualOrder.Step) -> Void
@@ -265,10 +273,13 @@ private struct FiltersOverview: View {
         let labels = self.labels
         FiltersScaffold(
             lists: model.lists, phase: model.phase, rowIDs: labels.map(\.id.rawValue), anchor: $anchor,
-            isNavigation: true, window: window
+            isNavigation: true, window: window,
+            highlight: FiltersHighlight(
+                row: $highlighted, shown: filters.map { .filter($0) } + labels.map { .label($0.id) }, open: open)
         ) {
             if isSearching, filters.isEmpty, labels.isEmpty {
                 NothingMatches(query: query)
+                    .selectionDisabled()
             }
             if !filters.isEmpty {
                 filterSection(filters)
@@ -303,6 +314,7 @@ private struct FiltersOverview: View {
             if labels.isEmpty {
                 Text("No labels yet", tableName: "Filters")
                     .foregroundStyle(.secondaryText)
+                    .selectionDisabled()
                     .accessibilityIdentifier(FiltersIdentifiers.noLabels)
             }
             ForEach(labels) { label in
@@ -328,6 +340,7 @@ private struct FiltersOverview: View {
             open(.filter(filter))
         }
         .accessibilityIdentifier(FiltersIdentifiers.filter(filter))
+        .tag(FiltersDestination.filter(filter))
     }
 
     private func labelRow(_ label: TaskLabel) -> some View {
@@ -347,6 +360,7 @@ private struct FiltersOverview: View {
             StructureLabelMenu(label: label, editor: $editor, deletion: $deletion) { move(label, $0) }
         }
         .modifier(ScrollTracked(id: label.id.rawValue))
+        .tag(FiltersDestination.label(label.id))
     }
 
     private func drag(from source: IndexSet, to destination: Int) {
@@ -369,6 +383,7 @@ private struct OverviewRow: View {
     let open: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         Button(action: open) {
@@ -406,8 +421,14 @@ private struct OverviewRow: View {
 
     private var icon: some View {
         Image(systemName: symbol)
-            .foregroundStyle(color.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.accentText))
+            .foregroundStyle(tint)
             .accessibilityHidden(true)
+    }
+
+    /// On the fill of the Mac's highlighted row, the symbol is drawn like the name.
+    private var tint: AnyShapeStyle {
+        if prominence == .increased { return AnyShapeStyle(.primary) }
+        return color.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.accentText)
     }
 
     @ViewBuilder
@@ -426,6 +447,10 @@ private struct LabelActionsMenu: View {
     @Binding var editor: StructureEditorRoute?
     @Binding var deletion: StructureDeletion?
     let move: (TaskLabel, ManualOrder.Step) -> Void
+    #if os(macOS)
+    @Environment(\.backgroundProminence) private var prominence
+    @Environment(\.accentColorChoice) private var accent
+    #endif
 
     var body: some View {
         Menu {
@@ -446,6 +471,8 @@ private struct LabelActionsMenu: View {
         .menuIndicator(.hidden)
         .fixedSize()
         #if os(macOS)
+        // The accent would vanish on the fill of the highlighted row.
+        .tint(prominence == .increased ? Color.white : accent.dynamicColor)
         .help(Text("Actions for \(StructureNamePresentation.text(.label, label.name))", tableName: "Filters"))
         #endif
     }

@@ -18,6 +18,8 @@ final class MacShownTasks {
     /// a removal take the same rows: both read Upcoming's outline for this set
     /// (``TaskLists/upcomingOutline(showingWaiting:)``), worked out once for both.
     var upcomingWaiting: Set<SectorPlan.Group> = []
+    /// Filters & Labels is changing its page and had the keyboard: its next list takes it.
+    @ObservationIgnored var filtersListTakesKeyboard = false
     /// The task the inspector shows, as it loaded.
     var inspected: TaskItem?
 
