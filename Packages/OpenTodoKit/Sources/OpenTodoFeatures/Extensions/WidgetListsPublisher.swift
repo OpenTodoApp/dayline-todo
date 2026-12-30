@@ -80,6 +80,7 @@ public actor WidgetListsPublisher {
         // Subscribe before reading. Only the value streams replay their current state. Consume
         // it before the read so a change during the read stays buffered on that same stream.
         let tasks = repository.reminderChanges()
+        let sections = repository.sectionChanges()
         let days = repository.dayChanges()
         let projects = repository.listedProjects()
         let workspaces = repository.workspaces()
@@ -91,12 +92,12 @@ public actor WidgetListsPublisher {
         await publishNow()
         await withTaskGroup(of: Void.self) { group in
             follow(tasks, in: &group)
+            follow(sections, in: &group)
             follow(days, in: &group)
             // A restore can change only the owner mark, leaving all project and task rows identical.
             follow(projects, in: &group)
             follow(workspaces, in: &group)
             follow(filter, in: &group)
-            follow(repository.dayChanges(), in: &group)
             await group.waitForAll()
         }
         pending?.cancel()
