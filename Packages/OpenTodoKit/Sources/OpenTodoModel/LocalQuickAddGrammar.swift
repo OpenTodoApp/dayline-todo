@@ -137,9 +137,13 @@ package struct LocalQuickAddGrammar {
                 dates.append((value.day, value.time, match.range))
             }
         }
-        // A deadline is date-only. Leave a clock time right after it in the title,
-        // rather than scheduling an unrelated reminder today or on another named day.
+        // A deadline is date-only. Keep "morning at 9" after "by Friday" in the
+        // title so the clock cannot schedule a reminder on an unrelated day.
+        let parts = dates.count == 1 || !deadlines.isEmpty ? matches(Self.partAfterDate, excluding: taken) : []
         var deadlineEnds = Set(deadlines.map { $0.range.upperBound })
+        for part in parts where deadlineEnds.contains(part.range.lowerBound) {
+            deadlineEnds.insert(part.range.upperBound)
+        }
         var times = matches(Self.times, excluding: taken).compactMap { match -> TimeWords? in
             if !deadlineEnds.isEmpty, deadlineEnds.contains(beforeSpaces(at: match.range.lowerBound)) {
                 deadlineEnds.insert(match.range.upperBound)
@@ -149,8 +153,7 @@ package struct LocalQuickAddGrammar {
         }
         // "tom night", "morgen früh", "Freitag Abend": a part of the day right after a day.
         if dates.count == 1, dates[0].time == nil,
-            let part = matches(Self.partAfterDate, in: dates[0].range.upperBound..<line.endIndex, excluding: taken)
-                .first(where: { $0.range.lowerBound == dates[0].range.upperBound }),
+            let part = parts.first(where: { $0.range.lowerBound == dates[0].range.upperBound }),
             let meaning = Self.partsOfDay[part["part"]],
             !times.contains(where: { $0.range.overlaps(part.range) })
         {

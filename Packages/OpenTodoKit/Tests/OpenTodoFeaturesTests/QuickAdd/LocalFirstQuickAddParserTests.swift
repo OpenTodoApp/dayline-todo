@@ -57,12 +57,17 @@ struct LocalFirstQuickAddParserTests {
 
     @Test(
         "The time after a deadline stays in the title",
-        arguments: ["Call by Friday at 5pm", "Anrufen bis Freitag um 17 Uhr"])
-    func clockAfterDeadline(_ line: String) async throws {
+        arguments: [
+            ("Call by Friday at 5pm", "Call at 5pm"),
+            ("Anrufen bis Freitag um 17 Uhr", "Anrufen um 17 Uhr"),
+            ("Call by Friday morning at 9", "Call morning at 9"),
+            ("Anrufen bis Freitag früh um 9", "Anrufen früh um 9"),
+        ])
+    func clockAfterDeadline(_ line: String, expected: String) async throws {
         let result = try #require(try await Self.local.parse(line))
         #expect(result.tokens.map(\.value) == [.deadline(CalendarDay(year: 2026, month: 12, day: 11))])
         let title = QuickAddLine.title(line, removing: result.tokens)
-        #expect(title == (line.hasPrefix("Call") ? "Call at 5pm" : "Anrufen um 17 Uhr"))
+        #expect(title == expected)
     }
 
     @Test("A separate schedule keeps its own time before the deadline")

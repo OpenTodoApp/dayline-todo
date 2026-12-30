@@ -16,7 +16,9 @@ Server recognition and Siri are not part of this pass. The Mac's Quick Entry pan
 | Project | `#Home`, `#Home/Trips`, `#/Trips` | The same |
 | Label | `@Phone` | The same |
 
-Quick Add reads a deadline separately from the scheduled date. In `Send report tomorrow by Friday`, tomorrow schedules the task and Friday is its deadline. Removing the deadline chip keeps `by Friday` in the title. The server can confirm or supply the deadline when server recognition is on. Deadlines have no time field. The device keeps the time immediately after a deadline as title text. For example, in `Report tomorrow at 9 by Friday at 5pm`, the schedule stays at 09:00 tomorrow and `at 5pm` stays in the title. An explicit schedule from the server still takes precedence. A repeat rule still takes its own end date.
+Quick Add reads a deadline separately from the scheduled date. In `Send report tomorrow by Friday`, tomorrow schedules the task and Friday is its deadline. Removing the deadline chip keeps `by Friday` in the title. The server can confirm or supply the deadline when server recognition is on.
+
+Deadlines have no time field. The device keeps the time immediately after a deadline as title text, including a part of the day such as `morning at 9` or `früh um 9`. In `Report tomorrow at 9 by Friday at 5pm`, the schedule stays at 09:00 tomorrow and `at 5pm` stays in the title. An explicit schedule from the server still takes precedence. A repeat rule still takes its own end date.
 
 ## Fixed in this pass
 
