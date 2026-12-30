@@ -763,6 +763,7 @@ def verify(
     complication_entitlements: Path | None = None,
     export_method: str = "",
     push: bool = False,
+    for_upload: bool = False,
 ) -> int:
     """Runs all checks; returns the number of failures.
 
@@ -825,6 +826,9 @@ def verify(
             "check BUNDLE_ID_PREFIX in this checkout's Config/Local.xcconfig")
     version = info.get("CFBundleShortVersionString", "")
     report.check(bool(version), f"{platform}: version (CFBundleShortVersionString) set")
+    # Check the archive itself, including when uploading a previously signed build.
+    if for_upload and platform == "ios" and version == "1.1.0":
+        report.check(push, "ios: Dayline 1.1.0 uploads require push", "archive and upload with --push")
     report.check(
         info.get("CFBundleVersion") == build_number,
         f"{platform}: build number matches the requested number")
@@ -931,6 +935,9 @@ def main(argv: list[str] | None = None) -> int:
              "app needs no application identifier yet when it is app-store-connect and the archive "
              "has no provisioning profile")
     parser.add_argument(
+        "--for-upload", action="store_true",
+        help="enforce distribution requirements before uploading a signed archive")
+    parser.add_argument(
         "--push", action="store_true",
         help="the iOS archive was made with Config/DaylinePush.xcconfig; without this, push must be off")
     parser.add_argument(
@@ -980,6 +987,7 @@ def main(argv: list[str] | None = None) -> int:
         expected_bundle_id=args.expect_bundle_id,
         export_method=args.export_method,
         push=args.push,
+        for_upload=args.for_upload,
     )
     if failures:
         print(f"{args.platform}: {failures} check(s) failed.", file=sys.stderr)

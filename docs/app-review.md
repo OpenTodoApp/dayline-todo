@@ -35,6 +35,12 @@ A draft for the maintainer, checked against the code. It is not a submission or 
 >
 > Privacy policy: Settings › Privacy › Privacy Policy, and the first welcome page.
 
+### Additional Notes for push-enabled 1.1 builds only
+
+Include the following paragraph only after verifying the signed build, relay and reviewer account. The demo and an API token alone cannot exercise web sign-in.
+
+> Push reminders are optional and off by default. On an iPhone with local reminders enabled, open Settings › Notifications › Set Up Push Reminders, choose Agree and Sign In, then sign in to the same account on the server’s own page. This connects one account on this device. The server reaches Apple through the Dayline relay. Visible pushes show a generic reminder. The remote notification background mode lets a silent push request a normal sync. To disconnect, choose Turn Off Push Reminders. Local reminders continue to work.
+
 ## What the archive check confirms
 
 [`verify_archive.py`](../scripts/release/verify_archive.py) fails an archive when one of these is not true. Release CI runs it on unsigned iOS and Mac archives.
@@ -69,7 +75,7 @@ Dayline 1.1 ships GRDB.swift and SQLCipher.swift on Apple platforms. Settings �
 
 ## App privacy answers
 
-What to enter under App Store Connect › App Privacy, checked against the code and the [privacy policy](../website/privacy.html) of 18 December 2026. Apple counts data as collected only when it leaves the device in a way that the developer or a third-party partner can access beyond serving the request in real time. Dayline syncs tasks with the person’s own server. Apple processes tips through StoreKit. Dayline verifies the transaction locally and never forwards purchase details. When a server is behind Cloudflare Access and the person chooses to sign in to Access in the browser, the app asks Cloudflare's relay (`login.cloudflareaccess.org`, or `login.fed.cloudflareaccess.org` on Cloudflare's FedRAMP platform) for the result of that login. The request carries only a public key made for this one login, and the answer is encrypted so that only the device can read it ([`AccessHandover`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/BrowserLogin/AccessHandover.swift), privacy policy, "Signing in through Cloudflare Access"). The login itself runs in the browser, between the person, Cloudflare and the sign-in methods the server's operator chose.
+Use the table below only as the **local-reminders build** baseline for 1.0 and 1.1 without push. Confirm the settings of the actual submitted archive against the [privacy policy](../website/privacy.html). Dayline syncs tasks with the person’s own server. Apple processes tips through StoreKit. Dayline verifies the transaction locally and never forwards purchase details. When a server is behind Cloudflare Access and the person chooses to sign in to Access in the browser, the app asks Cloudflare's relay (`login.cloudflareaccess.org`, or `login.fed.cloudflareaccess.org` on Cloudflare's FedRAMP platform) for the result of that login. The request carries only a public key made for this one login, and the answer is encrypted so that only the device can read it ([`AccessHandover`](../Packages/OpenTodoKit/Sources/OpenTodoFeatures/SignIn/BrowserLogin/AccessHandover.swift), privacy policy, "Signing in through Cloudflare Access"). The login itself runs in the browser, between the person, Cloudflare and the sign-in methods the server's operator chose.
 
 | Question | Answer | Why |
 | --- | --- | --- |
@@ -81,7 +87,13 @@ What to enter under App Store Connect › App Privacy, checked against the code 
 | Calendar events | Not collected | Read on the device only, never stored or sent. |
 | Tracking | **No** | No data is linked with other companies' data or shared with data brokers (`NSPrivacyTracking` false in every manifest). |
 
-Update the answers and this table together when a feature starts sending anything to the developer or to a service other than the person's server.
+### Push-enabled 1.1 review
+
+Do not carry the local-only “Data Not Collected” answer over to a push-enabled submission without review. Check the [push route and release tests](push-relay.md#delivery-and-privacy) and the [archive settings](release.md#push-builds).
+
+- The device Keychain holds the web session and revocation token. OpenTodo receives the sync device ID, Apple device token, environment, sync cursor and local scheduling horizon.
+- The Dayline relay receives the Apple token, environment and wake key from OpenTodo. Later deliveries use a registration handle, wake type, timestamp and signature. The relay can observe network addresses and timing. It receives no task text, OpenTodo credentials or account IDs. Apple and the relay can see the target device and timing.
+- Before submission, verify the deployed relay and proxy’s actual storage, logging, retention and deletion practices. Check what identifiers and delivery metadata each party handles and whether any can be linked to a person. Confirm App Privacy answers with the maintainer, reconcile the manifests and published English and German policy with the findings, and verify opt-out on a physical device. Keep any reviewer credentials in App Store Connect only.
 
 ## Optional tips
 
@@ -98,8 +110,8 @@ For local testing select the catalog in the Xcode scheme under Run › Options �
 ## Open points for the maintainer
 
 - **Test account.** To let App Review try widgets, Siri, notifications and the Watch, provide a server and an API token in App Store Connect's sign-in fields. Never put them in this repository.
-- **App privacy answers.** Enter them in App Store Connect as in [App privacy answers](#app-privacy-answers). They must match the [privacy policy](../website/privacy.html) and the manifests. Only the maintainer can give them, including whether the Cloudflare relay request described there changes any answer.
+- **App privacy answers.** Review the [build-specific answers](#app-privacy-answers) before entering them in App Store Connect. They must match the [privacy policy](../website/privacy.html) and the manifests. Only the maintainer can give them, including whether the Cloudflare relay request described there changes any answer.
 - **Archive privacy report.** Compare the signed archive’s privacy report with the manifests, including the report for GRDB.
 - **Caschys Blog in the demo (guideline 5.2.1).** Keep the blog operator's written consent to show the blog's name and links ready in case App Review asks.
-- **Export compliance.** The points under [What rests on judgement](release.md#what-rests-on-judgement-and-what-the-owner-confirms) are still the owner's to confirm.
+- **Export compliance.** The owner must confirm the [export compliance review](release.md#export-compliance) for the submitted build.
 - **iPad.** The README, the release guide and the [roadmap](roadmap.md) all list iPad for version 1. Add iPad screenshots and run the iPad checks of the [release guide](release.md) on the build you submit.

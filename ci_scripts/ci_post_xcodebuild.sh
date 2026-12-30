@@ -116,7 +116,9 @@ trap 'rm -rf "$checks"' EXIT
 # that ID, and the Watch app <id>.watchkitapp.
 # The workflow "TestFlight" distributes through App Store Connect, which signs the app again
 # with a distribution profile: the same rule as archive.sh with its export options.
-verify_args=(--archive "$archive" --platform "$platform" --build-number "$build_number"
+# Cloud archives can go straight to TestFlight. The 1.1.0 iOS release needs
+# archive.sh --push and its signed export check before distribution.
+verify_args=(--for-upload --archive "$archive" --platform "$platform" --build-number "$build_number"
     --expect-bundle-id "${CI_BUNDLE_ID:?CI_BUNDLE_ID is not set}" --export-method app-store-connect)
 codesign -d --entitlements - --xml "$app" >"$checks/app.entitlements.plist" 2>/dev/null \
     || fail "Could not read the app's entitlements."

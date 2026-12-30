@@ -46,7 +46,7 @@ The universal iOS target builds with push off by default. In 1.1 the [opt-in set
 
 With push off, both keys are empty strings. `UIBackgroundModes` lists `remote-notification` in every build. The mode does nothing without the entitlement.
 
-For a release, add `--push` to `scripts/release/archive.sh`, and repeat it with `--upload-only`. To check an archive without an upload, run:
+**Dayline 1.1.0 iOS uploads require push.** Use `scripts/release/archive.sh --push` and repeat `--push` with `--upload-only`. The upload check reads the archived version. The Xcode Cloud TestFlight hook rejects a 1.1.0 iOS archive without push. Use the local release path for the signed export check. Local development, unsigned CI builds and Mac releases remain independent of APNs. To check an archive without an upload, run:
 
 ```sh
 scripts/release/archive.sh --push --platform ios --local-archives-only

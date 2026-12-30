@@ -1,6 +1,6 @@
 # Optional iPhone push in Dayline 1.1
 
-This is an opt-in build and a separate opt-in for one account on one iPhone. The ordinary build and local reminders work without a relay. The production relay and physical delivery still need verification.
+The [1.1.0 iOS release](release.md#push-builds) includes relay support. Enrollment requires separate consent for one account on one iPhone. The ordinary build and local reminders work without a relay. The production relay and physical delivery still need verification.
 
 ## Before changing a server
 

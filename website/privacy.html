@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy Policy – Dayline</title>
-  <meta name="description" content="The developer of Dayline collects no data. What the app stores on your devices, what it sends to your own OpenTodo server, which features involve Apple or other services, and how this website is hosted.">
+  <meta name="description" content="What Dayline stores on your devices, what it sends to your OpenTodo server, how optional push reminders use a relay and Apple, and how this website is hosted.">
   <link rel="canonical" href="https://dayline-todo.app/privacy">
   <link rel="icon" type="image/png" href="/img/favicon-64.png">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -48,15 +48,14 @@
       </div>
       <div class="langbody" id="en" lang="en">
         <h1>Privacy policy</h1>
-        <p class="sub">Last updated 25 December 2026</p>
+        <p class="sub">Last updated 30 December 2026</p>
 
         <div class="summary">
           <p>
             <strong>In short:</strong>
-            The developer of Dayline collects no data. Dayline has no server of its own, and the app contains no
-            analytics, no crash reporter, no advertising and no tracking. Your tasks stay on your devices and on the
-            OpenTodo server you sign in to. A few features involve Apple, Cloudflare, another app or a website, and only
-            when you use them. This page lists every case.
+            Dayline has no analytics, crash reporter, advertising or tracking. Your tasks stay on your devices
+            and your OpenTodo server. If you enable push reminders in a supported build of Dayline 1.1, the
+            Dayline relay and Apple can see which device receives an alert and when. They receive no task text.
           </p>
         </div>
 
@@ -211,12 +210,35 @@
 
         <h3>Notifications</h3>
         <p>
-          Reminders are notifications scheduled on the device. Dayline uses no push service. “Show task titles” is
+          Dayline 1.0 schedules reminders on the device. In 1.1, local reminders still work without push. “Show task titles” is
           on for a new installation; without it, a reminder says only “Dayline reminder”; with it, it shows the
           task’s title and project. Team notifications, which you turn on separately, name the teammate; with “Show
           task titles” on they also show the task and, for a comment, its first 120 characters, otherwise only “A
           shared task”. Signing out removes the account’s notifications. The app
           icon can show how many of your tasks are due today.
+        </p>
+
+        <h3>Optional push reminders in 1.1</h3>
+        <p>
+          Push is off by default. If your build supports push and your OpenTodo server uses the Dayline relay,
+          you can enable it for one account on your iPhone under Settings › Notifications › Set Up Push Reminders.
+          After you agree, you sign in separately on your server’s own page in a temporary browser. Dayline keeps
+          the web session and a separate token for removing the registration in this device’s Keychain.
+        </p>
+        <p>
+          Dayline gives your server the Apple push token for this device, the Apple environment and the device
+          ID used for sync. It also reports how far sync has progressed and how far ahead local reminders are
+          scheduled. Your server sends the device token, Apple environment and a key for delivery requests to
+          the Dayline relay at <code>push.dayline-todo.app</code>. Later requests use a registration reference,
+          request type, time and signature. The relay can see network addresses and delivery times. The requests
+          to the relay contain no task text, OpenTodo credentials or account IDs.
+        </p>
+        <p>
+          The relay uses Apple’s push notification service. A visible push shows a generic reminder even if
+          you allow titles in local notifications. A silent push can ask Dayline to sync with your server.
+          To stop push, choose Turn Off Push Reminders in the same settings. Switching accounts or turning off
+          reminders also stops push on this device. Alerts may still arrive until your server confirms removal.
+          If you were offline, reconnect and choose Retry.
         </p>
 
         <h3>Location reminders</h3>
@@ -358,7 +380,7 @@
         <p>
           Under the GDPR you have the right to access, rectification, erasure, restriction of processing, data
           portability and objection, and the right to lodge a complaint with a data protection supervisory
-          authority. Because the developer holds no data about you from the app, requests about your tasks go to
+          authority. Direct requests about your tasks to
           the operator of your OpenTodo server.
         </p>
 
@@ -371,21 +393,21 @@
 
         <h2>Changes</h2>
         <p>
-          If a later version of Dayline changes any of this, for example to support push notifications, this page
+          If a later version of Dayline changes any of this, this page
           will be updated before that version is released.
         </p>
       </div>
       <div class="langbody" id="de" lang="de">
         <h1>Datenschutzerklärung</h1>
-        <p class="sub">Stand 25. Dezember 2026</p>
+        <p class="sub">Stand 30. Dezember 2026</p>
 
         <div class="summary">
           <p>
             <strong>Kurz gesagt:</strong>
-            Der Entwickler von Dayline erhebt keine Daten. Dayline hat keinen eigenen Server, und die App enthält
-            keine Analyse, keine Absturzberichte, keine Werbung und kein Tracking. Deine Aufgaben bleiben auf deinen
-            Geräten und auf dem OpenTodo-Server, bei dem du dich anmeldest. Einige Funktionen beziehen Apple,
-            Cloudflare, eine andere App oder eine Website ein, und zwar nur, wenn du sie nutzt. Diese Seite nennt jeden Fall.
+            Dayline enthält keine Analysefunktionen, Absturzberichte, Werbung oder Tracking. Deine Aufgaben
+            bleiben auf deinen Geräten und deinem OpenTodo-Server. Wenn du in einer dafür ausgestatteten Version
+            von Dayline 1.1 Push-Erinnerungen einschaltest, können das Dayline-Relay und Apple sehen, welches
+            Gerät wann benachrichtigt wird. Sie erhalten dabei keine Aufgabentexte.
           </p>
         </div>
 
@@ -550,13 +572,39 @@
 
         <h3>Mitteilungen</h3>
         <p>
-          Erinnerungen sind Mitteilungen, die auf dem Gerät geplant werden. Dayline nutzt keinen Push-Dienst.
+          Dayline 1.0 plant Erinnerungen auf dem Gerät. Auch in 1.1 funktionieren lokale Erinnerungen ohne Push.
           „Aufgabentitel anzeigen“ ist bei einer neuen Installation an; ohne die Einstellung sagt eine Erinnerung nur
           „Dayline-Erinnerung“, mit ihr zeigt sie Titel und Projekt der Aufgabe. Team-Mitteilungen, die du gesondert
           einschaltest, nennen das Teammitglied; mit „Aufgabentitel anzeigen“ zeigen sie auch die Aufgabe und bei
           einem Kommentar dessen erste 120 Zeichen, sonst nur „Eine geteilte Aufgabe“. Beim
           Abmelden entfernt Dayline die Mitteilungen des Kontos. Das App-Symbol kann zeigen, wie viele deiner Aufgaben
           heute fällig sind.
+        </p>
+
+        <h3>Optionale Push-Erinnerungen in 1.1</h3>
+        <p>
+          Push ist zunächst aus. Wenn deine App Push unterstützt und dein OpenTodo-Server das Dayline-Relay
+          nutzt, kannst du unter Einstellungen › Mitteilungen › Push-Erinnerungen einrichten ein Konto auf
+          deinem iPhone dafür anmelden. Nach deiner Zustimmung meldest du dich in einem temporären Browser
+          gesondert auf der Seite deines Servers an. Dayline speichert die Web-Sitzung und einen eigenen
+          Token zum Abmelden von Push im Schlüsselbund dieses Geräts.
+        </p>
+        <p>
+          Dayline übermittelt deinem Server den Apple-Push-Token dieses Geräts, die Apple-Umgebung und die
+          Geräte-ID für die Synchronisierung. Die App meldet auch, wie weit die Synchronisierung fortgeschritten
+          ist und bis wann lokale Erinnerungen geplant sind. Dein Server sendet den Geräte-Token, die
+          Apple-Umgebung und einen Schlüssel für Zustellanfragen an das Dayline-Relay unter
+          <code>push.dayline-todo.app</code>. Spätere Anfragen enthalten eine Kennung der Registrierung, die
+          Art der Anfrage, den Zeitpunkt und eine Signatur. Das Relay kann Netzwerkadressen und Zustellzeiten
+          sehen. Die Anfragen an das Relay enthalten keine Aufgabentexte, OpenTodo-Zugangsdaten oder Konto-IDs.
+        </p>
+        <p>
+          Das Relay nutzt Apples Push-Dienst. Eine sichtbare Push-Mitteilung erinnert dich allgemein an eine
+          Aufgabe, auch wenn lokale Mitteilungen Titel zeigen dürfen. Eine stille Mitteilung kann Dayline zur
+          Synchronisierung mit deinem Server auffordern. Wähle zum Abmelden in denselben Einstellungen
+          „Push-Erinnerungen ausschalten“. Auch ein Kontowechsel oder das Ausschalten von Erinnerungen beendet
+          Push auf diesem Gerät. Bis dein Server die Abmeldung bestätigt, können noch Mitteilungen eintreffen.
+          Warst du offline, stelle die Verbindung wieder her und wähle „Erneut versuchen“.
         </p>
 
         <h3>Ortserinnerungen</h3>
@@ -712,7 +760,7 @@
         <p>
           Nach der DSGVO hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
           Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer
-          Datenschutz-Aufsichtsbehörde. Da der Entwickler aus der App keine Daten über dich hat, richtest du
+          Datenschutz-Aufsichtsbehörde. Richte
           Anfragen zu deinen Aufgaben an den Betreiber deines OpenTodo-Servers.
         </p>
 
@@ -726,7 +774,7 @@
 
         <h2>Änderungen</h2>
         <p>
-          Ändert eine spätere Version von Dayline etwas daran, etwa für Push-Mitteilungen, wird diese Seite vor der
+          Ändert eine spätere Version von Dayline etwas daran, wird diese Seite vor der
           Veröffentlichung dieser Version aktualisiert.
         </p>
       </div>

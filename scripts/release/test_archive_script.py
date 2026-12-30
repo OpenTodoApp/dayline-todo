@@ -79,6 +79,7 @@ def build_failure():
 if "archive" in args:
     if os.environ.get("FAKE_ARCHIVE_FAILS"):
         build_failure()
+    version = os.environ.get("FAKE_VERSION", "0.1.0")
     archived_id = os.environ.get("FAKE_ARCHIVE_BUNDLE_ID") or bundle_id
     build = next(a.split("=", 1)[1] for a in args if a.startswith("CURRENT_PROJECT_VERSION="))
     app = Path(option("-archivePath")) / "Products" / "Applications" / "Dayline.app"
@@ -100,17 +101,17 @@ if "archive" in args:
         "CFBundleName": "Dayline",
         "CFBundleDisplayName": "Dayline",
         "CFBundleExecutable": "Dayline",
-        "CFBundleIdentifier": archived_id, "CFBundleShortVersionString": "0.1.0",
+        "CFBundleIdentifier": archived_id, "CFBundleShortVersionString": version,
         "CFBundleVersion": build, "OpenTodoAppGroup": group,
     })
     extensions = {
         "OpenTodoWidgets.appex": {
-            "CFBundleDisplayName": "Dayline", "CFBundleIdentifier": archived_id + ".widgets", "CFBundleShortVersionString": "0.1.0",
+            "CFBundleDisplayName": "Dayline", "CFBundleIdentifier": archived_id + ".widgets", "CFBundleShortVersionString": version,
             "CFBundleVersion": build, "OpenTodoAppGroup": group,
             "NSExtension": {"NSExtensionPointIdentifier": "com.apple.widgetkit-extension"},
         },
         "OpenTodoShare.appex": {
-            "CFBundleDisplayName": "Dayline", "CFBundleIdentifier": archived_id + ".share", "CFBundleShortVersionString": "0.1.0",
+            "CFBundleDisplayName": "Dayline", "CFBundleIdentifier": archived_id + ".share", "CFBundleShortVersionString": version,
             "CFBundleVersion": build, "OpenTodoAppGroup": group,
             "NSExtension": {"NSExtensionPointIdentifier": "com.apple.share-services"},
         },
@@ -137,7 +138,7 @@ if "archive" in args:
             write(extension / "PrivacyInfo.xcprivacy", privacy)
         watch = app / "Watch" / "OpenTodoWatch.app"
         write(watch / "Info.plist", {
-            "CFBundleDisplayName": "Dayline", "CFBundleIdentifier": archived_id + ".watchkitapp", "CFBundleShortVersionString": "0.1.0",
+            "CFBundleDisplayName": "Dayline", "CFBundleIdentifier": archived_id + ".watchkitapp", "CFBundleShortVersionString": version,
             "CFBundleVersion": build, "WKCompanionAppBundleIdentifier": archived_id,
             # The Watch's own App Group (audit G-20).
             "OpenTodoAppGroup": group + ".watch",
@@ -145,7 +146,7 @@ if "archive" in args:
         write(watch / "PrivacyInfo.xcprivacy", privacy)
         complication = watch / "PlugIns" / "OpenTodoWatchComplication.appex"
         write(complication / "Info.plist", {
-            "CFBundleDisplayName": "Dayline", "CFBundleIdentifier": archived_id + ".watchkitapp.widgets", "CFBundleShortVersionString": "0.1.0",
+            "CFBundleDisplayName": "Dayline", "CFBundleIdentifier": archived_id + ".watchkitapp.widgets", "CFBundleShortVersionString": version,
             "CFBundleVersion": build, "OpenTodoAppGroup": group + ".watch",
             "NSExtension": {"NSExtensionPointIdentifier": "com.apple.widgetkit-extension"},
         })
@@ -548,8 +549,23 @@ fi
             self.assertIn(f"ok    {platform}: app has push off (DaylinePushRelayURL)", result.stdout)
             self.assertIn(f"ok    {platform}: app has no push entitlement", result.stdout)
 
+    def test_110_upload_requires_push_before_either_platform_exports(self) -> None:
+        result = self.run_script("--build-number", BUILD, FAKE_VERSION="1.1.0")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Dayline 1.1.0 uploads require push", result.stdout)
+        self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+
+    def test_110_local_archive_cannot_bypass_push_with_upload_only(self) -> None:
+        args = ("--platform", "ios", "--build-number", BUILD)
+        local = self.run_script(*args, "--local-archives-only", FAKE_VERSION="1.1.0")
+        self.assertEqual(local.returncode, 0, local.stdout + local.stderr)
+        result = self.run_script(*args, "--upload-only")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Dayline 1.1.0 uploads require push", result.stdout)
+        self.assertEqual(self.xcodebuild_calls("-exportArchive"), [])
+
     def test_push_checks_the_exported_app_before_the_first_upload(self) -> None:
-        result = self.run_script("--push", "--build-number", BUILD, "--expect-bundle-id", BUNDLE_ID)
+        result = self.run_script("--push", "--build-number", BUILD, "--expect-bundle-id", BUNDLE_ID, FAKE_VERSION="1.1.0")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assert_signing_values_hidden(result)
         for call in self.xcodebuild_calls("-showBuildSettings") + self.xcodebuild_calls("archive"):

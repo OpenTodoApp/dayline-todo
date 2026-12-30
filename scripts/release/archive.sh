@@ -16,8 +16,8 @@
 #                       <id>, the Watch app <id>.watchkitapp: checked before archiving and
 #                       in the archives. A mismatch stops the script before any upload.
 #   --push              Make the iPhone and iPad app with push on (Config/DaylinePush.xcconfig;
-#                       docs/release.md, "Push builds"). Without it, a build with push on is
-#                       refused. The Mac app never has push. Before an upload, the iOS package
+#                       docs/release.md, "Push builds"). Required for 1.1.0 iOS uploads.
+#                       The Mac app never has push. Before an upload, the iOS package
 #                       is exported once more into the output folder and its signature checked.
 #   --local-archives-only  Sign and check archives with installed profiles. No provisioning
 #                          updates, export or upload. No App Store Connect key is read.
@@ -393,6 +393,9 @@ for p in "${platforms[@]}"; do
     python3 scripts/release/check_sqlcipher.py "$app" "$p" || fail "[$p] the app failed its SQLCipher checks"
     verify_args=(--archive "$archive" --platform "$p" --build-number "$build_number")
     verify_args+=(--export-method "$export_method")
+    if [[ $upload -eq 1 ]]; then
+        verify_args+=(--for-upload)
+    fi
     if [[ -n "$expected_bundle_id" ]]; then
         verify_args+=(--expect-bundle-id "$expected_bundle_id")
     fi
