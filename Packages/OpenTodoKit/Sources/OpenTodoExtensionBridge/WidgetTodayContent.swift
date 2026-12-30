@@ -232,10 +232,11 @@ public struct WidgetTodayContent: Hashable, Sendable {
 ///   reloads the widget, which it does whenever it writes a state.
 /// - **Withheld** (issue #81): the same, with a second entry where the number's day ends, which
 ///   shows none (``SharedWithheldAccount/TodayCount/validUntil``).
-/// - **Could not be read now** (before the first unlock after a restart, an I/O error): the
-///   state shows as not ready and the queue as nothing checked off, never as an empty list or
-///   a signed-out account, and the widget looks again after ``retryInterval``, at most that
-///   often while the problem lasts.
+/// - **Could not be read now** (before the first unlock after a restart, an I/O error), or whose
+///   it is could not be looked up (``SharedContainer/stateReadForTimeline()``): the state shows
+///   as not ready and the queue as nothing checked off, never as an empty list or a signed-out
+///   account, and the widget looks again after ``retryInterval``, at most that often while the
+///   problem lasts.
 public struct WidgetTodayTimeline: Hashable, Sendable {
     public struct Entry: Hashable, Sendable {
         public var date: Date
@@ -311,7 +312,7 @@ public struct WidgetTodayTimeline: Hashable, Sendable {
     /// completions only for an account's list. `nil` (no App Group) reads as nothing written.
     public static func read(from container: SharedContainer?, now: Date, calendar: Calendar) -> WidgetTodayTimeline {
         guard let container else { return make(state: .missing, completions: nil, now: now, calendar: calendar) }
-        let state = container.stateRead()
+        let state = container.stateReadForTimeline()
         var completions: SharedContainer.CompletionsRead?
         if case let .state(current) = state, current.account != nil {
             completions = container.queuedCompletions()

@@ -522,6 +522,40 @@ struct WidgetTodayTimelineTests {
         #expect(unlocked.reload == .atEnd)
     }
 
+    @Test("Whose list it is can't be looked up now: nothing of it is shown, and it is read again later")
+    func ownerUnverifiable() throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        let state = todayState(items: [item("a", due: CalendarDay(referenceNow, in: calendar))])
+        try container.writeState(state)
+        let inbox = WidgetListID(account: "account-1", place: .inbox(nil))
+        let retry = WidgetTodayTimeline.Reload.after(
+            referenceNow.addingTimeInterval(WidgetTodayTimeline.retryInterval))
+
+        for record in [container.retiredFile, container.withheldFile] {
+            try makeUnreadable(record)
+            let today = WidgetTodayTimeline.read(from: container, now: referenceNow, calendar: calendar)
+            #expect(today.entries == [.init(date: referenceNow, content: .notReady)])
+            #expect(today.reload == retry)
+            let list = WidgetTodayTimeline.read(list: inbox, from: container, now: referenceNow, calendar: calendar)
+            #expect(list.entries.map(\.content.status) == [.notReady])
+            #expect(list.reload == retry)
+
+            // The app has no reason to reload the widget afterwards: the state is what it was.
+            try FileManager.default.removeItem(at: record)
+            #expect(try !container.writeState(state))
+            let later = WidgetTodayTimeline.read(from: container, now: referenceNow, calendar: calendar)
+            #expect(later.entries.first?.content.rows.map(\.id) == ["a"])
+        }
+
+        // A damaged record stays as it is, so looking again would not help: signed out, as before.
+        try Data("{".utf8).write(to: container.retiredFile)
+        let damaged = WidgetTodayTimeline.read(from: container, now: referenceNow, calendar: calendar)
+        #expect(damaged.entries.map(\.content.status) == [.signedOut])
+        #expect(damaged.reload == .never)
+    }
+
     @Test("Nothing from the app, or signed out: one entry, read again when the app reloads the widget")
     func waitsForTheApp() throws {
         let temporary = TemporaryContainer()

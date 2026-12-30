@@ -335,8 +335,7 @@ public actor ExtensionCommandIntake {
             }
             guard command.accountID == accountID else {
                 // An enrolled account's command waits for its return (issue #60).
-                if whileClosed == nil, container.isRetired(command.accountID) {
-                    container.removeCommand(ifMatching: command)
+                if whileClosed == nil, container.removeCommandOfSignedOutAccount(command) {
                     report.dropped.append(command.id)
                 }
                 continue

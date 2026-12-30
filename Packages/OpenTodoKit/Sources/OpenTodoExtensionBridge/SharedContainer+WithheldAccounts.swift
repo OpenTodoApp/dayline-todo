@@ -17,7 +17,12 @@ extension SharedContainer {
     /// Whether nothing of `account` may be shown or written until its next sign-in
     /// (``withhold(_:untilSignIn:)``); also while the record is there but cannot be read now.
     public func isWithheldUntilSignIn(_ account: String) -> Bool {
-        (try? withheldAccounts().contains(account)) ?? true
+        withheldRecord(names: account) ?? true
+    }
+
+    /// Whether `account` is on record; `nil` while the record is there but cannot be read now.
+    func withheldRecord(names account: String) -> Bool? {
+        try? withheldAccounts().contains(account)
     }
 
     /// Takes out what is in the folder again for `account` although it is on record. 1.0 knows nothing

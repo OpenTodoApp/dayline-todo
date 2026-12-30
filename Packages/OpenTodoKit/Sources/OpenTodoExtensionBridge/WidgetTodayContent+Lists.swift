@@ -124,7 +124,7 @@ extension WidgetTodayTimeline {
             return make(
                 list: id, state: .missing, lists: .missing, completions: nil, now: now, calendar: calendar)
         }
-        let state = container.stateRead()
+        let state = container.stateReadForTimeline()
         guard case let .state(current) = state, current.account?.id == id.account else {
             // "Can't tell" is no sign-out: the widget then only asks to open the app.
             let isRetired = container.retirement(of: id.account) == .retired

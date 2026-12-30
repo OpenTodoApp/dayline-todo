@@ -658,6 +658,73 @@ struct SharedContainerWidgetCleanupTests {
         #expect(Self.titles(of: "B", in: container).count == 1, "Shown again once verified")
     }
 
+    @Test(
+        "What an interrupted write left goes with the list",
+        arguments: ["retire", "reset", "nobody", "withhold", "B"])
+    func interruptedWrites(leaving: String) throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        let manager = FileManager.default
+        try container.writeState(Self.state(of: "A"))
+        let mine = share("Mine", account: "A", id: "a1")
+        let other = share("Other", account: "B", id: "b1")
+        for command in [mine, other] { try container.enqueue(command) }
+        // As an ended process leaves them: the whole file, under the system's temporary names.
+        let list = try Data(contentsOf: container.stateFile)
+        let left = [
+            container.url.appendingPathComponent("today.json.sb-d7501cb1-Glqizx"),
+            container.url.appendingPathComponent(".dat.nosync1a2b.Xy12ab"),
+            container.sharesFolder.appendingPathComponent("a2.json.sb-d7501cb1-KcTFD7"),
+            container.widgetChangesFolder.appendingPathComponent("a3.json.sb-d7501cb1-p3sydt"),
+            container.queueFolder.appendingPathComponent("a4.json.sb-d7501cb1-cdLGbK"),
+        ]
+        for file in left {
+            try manager.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try list.write(to: file)
+        }
+        // While the account's list is shown, the same list changes nothing.
+        try container.writeState(Self.state(of: "A"))
+        #expect(left.allSatisfy { manager.fileExists(atPath: $0.path) })
+
+        switch leaving {
+        case "retire": try container.retire("A") { _ in true }
+        case "reset": try container.reset(retiring: "A")
+        case "nobody": try container.writeState(.signedOut)
+        case "withhold": try container.withhold("A")
+        default: try container.writeState(Self.state(of: "B"))
+        }
+        #expect(left.allSatisfy { !manager.fileExists(atPath: $0.path) })
+        #expect(manager.fileExists(atPath: container.lockFile.path))
+        // What was saved is only removed with its account.
+        let isSignedOut = ["retire", "reset"].contains(leaving)
+        #expect(Set(container.queuedCommands().map(\.id)) == (isSignedOut ? ["b1"] : ["a1", "b1"]))
+    }
+
+    @Test("Another account's saves go once it signed out, never because the record can't say so")
+    func savesOfAnotherAccount() throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        let container = temporary.container
+        let waiting = share("Typed for B", account: "B", id: "b1")
+        try container.enqueue(waiting)
+        #expect(!container.removeCommandOfSignedOutAccount(waiting), "Enrolled")
+
+        try FileManager.default.createDirectory(at: container.retiredFile, withIntermediateDirectories: true)
+        #expect(container.isRetired("B"), "Blocked while it can't be told")
+        #expect(!container.removeCommandOfSignedOutAccount(waiting))
+        try FileManager.default.removeItem(at: container.retiredFile)
+        try Data("{".utf8).write(to: container.retiredFile)
+        #expect(!container.removeCommandOfSignedOutAccount(waiting))
+        #expect(container.queuedCommands() == [waiting])
+
+        // Queued by an earlier build after the sign-out.
+        try container.retire("B") { _ in true }
+        try container.write(ExtensionCoder.encode(waiting), to: container.file(of: waiting))
+        #expect(container.removeCommandOfSignedOutAccount(waiting))
+        #expect(container.queuedCommands().isEmpty)
+    }
+
     @Test("A late write of A after B signed in is refused; B's list stays")
     func lateWriteAfterSwitch() throws {
         let temporary = TemporaryContainer()
