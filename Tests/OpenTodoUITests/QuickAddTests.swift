@@ -144,6 +144,31 @@ final class QuickAddTests: XCTestCase {
         }
     }
 
+    /// With no priority, the ordinary flag sits next to the deadline's checkered flag.
+    @MainActor
+    func testDeadlineAndPriorityAreDistinctOffline() {
+        _ = addQuickAddDraftCleanup()
+        let app = launch(defaults: ["OpenTodoFixtureScenario": "offline", "OpenTodoResetSettings": "YES"])
+        let title = openQuickAdd(in: app)
+        let line = "Report by Friday"
+        app.typeText(line)
+        waitForValue(line, of: title)
+
+        let deadline = element("quick-add-deadline", in: app)
+        let priority = element("quick-add-priority", in: app)
+        let clearDeadline = app.buttons["quick-add-clear-deadline"]
+        let clearPriority = app.buttons["quick-add-clear-priority"]
+        waitUntil("Only the deadline flag has a value and a clear action", in: app) {
+            deadline.exists && deadline.label.contains("Deadline") && priority.exists && priority.label == "No Priority"
+                && clearDeadline.exists && clearDeadline.label == "Keep “by Friday” as text"
+                && !clearPriority.exists
+        }
+        let flags = XCTAttachment(screenshot: app.screenshot())
+        flags.name = "Quick Add deadline and priority"
+        flags.lifetime = .keepAlways
+        add(flags)
+    }
+
     /// Offline, the device reads a date and a time in English and in German (issue #350).
     @MainActor
     func testRecognisesDateAndTimeOffline() {

@@ -1197,10 +1197,14 @@ struct QuickAddView: View {
     private func deadlineChip(_ day: CalendarDay) -> some View {
         let date = DuePresentation(due: .allDay(day), now: model.dayNow, calendar: calendar, locale: locale).text
         return chip(clearing: .deadline, tint: accent.dynamicColor) {
-            chipLabel(Text("Deadline \(date)", tableName: "Timeline"), symbol: "flag", symbolStyle: .accentText)
-                .accessibilityElement(children: .combine)
-                .accessibilityHint(recognisedHint(.deadline))
-                .accessibilityIdentifier("quick-add-deadline")
+            chipLabel(
+                Text("Deadline \(date)", tableName: "Timeline"),
+                symbol: DeadlinePresentation.symbolName, symbolStyle: .accentText
+            )
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(recognisedHint(.deadline))
+            .accessibilityActions { clearActionButton(.deadline) }
+            .accessibilityIdentifier("quick-add-deadline")
         }
     }
 
