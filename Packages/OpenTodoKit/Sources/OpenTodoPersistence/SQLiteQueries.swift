@@ -794,15 +794,17 @@ enum SQLiteQueries {
             by: \.projectID)
         let sections = Dictionary(
             grouping: try Row.fetchAll(
-                db, sql: """
+                db,
+                sql: """
                     SELECT s.* FROM json_each(?) ids CROSS JOIN sections s ON s.project_id = ids.value
                     WHERE \(visibleSection)
                     """, arguments: [json]
             ).map(decodeSection),
             by: \.projectID)
-        return Dictionary(uniqueKeysWithValues: ids.map { id in
-            (id, SectionGrouping.groups(of: id, tasks: tasks[id] ?? [], sections: sections[id] ?? []))
-        })
+        return Dictionary(
+            uniqueKeysWithValues: ids.map { id in
+                (id, SectionGrouping.groups(of: id, tasks: tasks[id] ?? [], sections: sections[id] ?? []))
+            })
     }
 
     static func visibleLabels(_ db: Database) throws -> [TaskLabel] {

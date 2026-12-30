@@ -41,7 +41,8 @@ struct WidgetRolloverOrderTests {
 
     /// The rows of the timeline made on Saturday at noon, at its entry for Sunday, and those the app
     /// would have written for that moment.
-    private func onSunday(_ tasks: [TaskItem]) throws -> (widget: [WidgetTodayContent.Row], app: [WidgetTodayContent.Row]) {
+    private func onSunday(_ tasks: [TaskItem]) throws
+        -> (widget: [WidgetTodayContent.Row], app: [WidgetTodayContent.Row]) {
         let noon = try #require(saturday.instant(in: calendar))
         let start = try #require(dayStart.start(of: sunday, in: calendar))
         let timeline = WidgetTodayTimeline.make(
@@ -89,8 +90,11 @@ struct WidgetRolloverOrderTests {
     func ties() throws {
         let noon = try #require(saturday.instant(in: calendar))
         let ids: [TaskID] = ["z", "a", "m"]
-        let items = ids.map { TodaySnapshot.Item(task($0, due: .allDay(saturday)), isOverdue: false) }
-            + ids.map { TodaySnapshot.Item(id: TaskID("undated-\($0.rawValue)"), title: "", due: nil, isOverdue: false) }
+        let items =
+            ids.map { TodaySnapshot.Item(task($0, due: .allDay(saturday)), isOverdue: false) }
+            + ids.map {
+                TodaySnapshot.Item(id: TaskID("undated-\($0.rawValue)"), title: "", due: nil, isOverdue: false)
+            }
         let state = SharedTodayState(
             account: SharedAccount(id: "account-1"), today: TodaySnapshot(generatedAt: noon, items: items))
         let content = WidgetTodayContent.make(state: state, queued: [], now: noon, calendar: calendar)

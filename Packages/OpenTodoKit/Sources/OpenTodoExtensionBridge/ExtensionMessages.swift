@@ -153,11 +153,15 @@ public struct SharedTodayState: Hashable, Sendable, Codable {
     /// or written (``SharedContainer/readState()``).
     var ownerID: String? { account?.id ?? withheldAccount?.id }
 
-    /// `true` when both show the same thing (only the snapshot's time may differ).
-    public func hasSameContent(as other: SharedTodayState) -> Bool {
+    /// Ignore the time within a day. Across account days even identical rows change the
+    /// widget's freshness, for instance when future tasks did not fit in the snapshot.
+    public func hasSameContent(as other: SharedTodayState, calendar: Calendar = .current) -> Bool {
         version == other.version && account == other.account && today.hasSameContent(as: other.today)
             && notCompletableTaskIDs == other.notCompletableTaskIDs && isWithheld == other.isWithheld
             && withheldAccount == other.withheldAccount
+            && (account == nil
+                || today.accountDay(today.generatedAt, in: calendar)
+                    == other.today.accountDay(other.today.generatedAt, in: calendar))
     }
 }
 

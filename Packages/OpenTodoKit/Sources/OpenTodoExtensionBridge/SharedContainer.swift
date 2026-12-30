@@ -232,7 +232,7 @@ public struct SharedContainer: Hashable, Sendable {
     /// - Returns: `true` when the file changed (the widgets should reload).
     /// - Throws: when nothing was written: the file still holds what it held.
     @discardableResult
-    public func writeState(_ state: SharedTodayState) throws -> Bool {
+    public func writeState(_ state: SharedTodayState, calendar: Calendar = .current) throws -> Bool {
         try withQueueLock {
             if let owner = state.ownerID, isRetired(owner) { throw SharedContainerError.accountSignedOut }
             if let account = state.account,
@@ -240,7 +240,7 @@ public struct SharedContainer: Hashable, Sendable {
             {
                 throw SharedContainerError.contentWithheld
             }
-            return try storeState(state)
+            return try storeState(state, calendar: calendar)
         }
     }
 
@@ -308,7 +308,7 @@ public struct SharedContainer: Hashable, Sendable {
     /// for the lists a widget can show (issue #128), unless `state` goes on showing their account, and
     /// for what interrupted writes left of them (``removeInterruptedWrites()``).
     @discardableResult
-    func storeState(_ state: SharedTodayState) throws -> Bool {
+    func storeState(_ state: SharedTodayState, calendar: Calendar = .current) throws -> Bool {
         if !state.isWithheld {
             try removeShareInbox(exceptFor: nil)
         } else if let account = state.withheldAccount {
@@ -321,7 +321,7 @@ public struct SharedContainer: Hashable, Sendable {
             removeInterruptedWrites()
             try removeWidgetLists()
         }
-        if let stored, stored.hasSameContent(as: state) { return false }
+        if let stored, stored.hasSameContent(as: state, calendar: calendar) { return false }
         try write(ExtensionCoder.encode(state), to: stateFile)
         return true
     }
@@ -1132,9 +1132,11 @@ public struct SharedContainer: Hashable, Sendable {
     /// (``removeInterruptedSeals()``).
     func removeInterruptedWrites() {
         for folder in [url] + queueFolders {
-            for file in Self.listing(of: folder) ?? [] where file.lastPathComponent != lockFile.lastPathComponent {
-                // `today.json.sb-…` or `.dat.nosync….…`: the system's names always end in a suffix.
-                guard !["", "json"].contains(file.pathExtension),
+            for file in Self.listing(of: folder) ?? [] {
+                // Leave unknown files alone, including data written by a later app version.
+                let name = file.lastPathComponent
+                guard name.contains(".json.sb-") || name.hasPrefix(".dat.nosync"),
+                    !file.pathExtension.isEmpty, file.pathExtension != "json",
                     (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
                 else { continue }
                 try? FileManager.default.removeItem(at: file)

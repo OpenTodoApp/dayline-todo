@@ -69,6 +69,27 @@ struct SharedContainerTests {
         #expect(container.readState()?.today.items.map(\.id) == ["a", "b"])
     }
 
+    @Test("An unchanged list becomes current at the account day start, even over the spring clock change")
+    func newAccountDay() throws {
+        let temporary = TemporaryContainer()
+        defer { temporary.cleanUp() }
+        var calendar = utcCalendar
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
+        let midnight = try #require(calendar.date(from: DateComponents(year: 2026, month: 3, day: 29)))
+        var state = todayState(items: [])
+        state.today.dayStartMinutes = 240
+        let folder = temporary.container
+        state.today.generatedAt = midnight.addingTimeInterval(-60)
+        #expect(try folder.writeState(state, calendar: calendar))
+        // In Berlin 02:00 jumps to 03:00. Three elapsed hours reach 04:00.
+        state.today.generatedAt = midnight.addingTimeInterval(3 * 3600 - 1)
+        #expect(try !folder.writeState(state, calendar: calendar))
+        state.today.generatedAt = midnight.addingTimeInterval(3 * 3600)
+        #expect(try folder.writeState(state, calendar: calendar))
+        #expect(folder.readState() == state)
+        #expect(try !folder.writeState(state, calendar: calendar))
+    }
+
     @Test("The whole shared folder is kept out of backups, before its first file; a failed mark costs nothing")
     func keptOutOfBackups() throws {
         struct Refused: Error {}
@@ -672,6 +693,8 @@ struct SharedContainerWidgetCleanupTests {
         for command in [mine, other] { try container.enqueue(command) }
         // As an ended process leaves them: the whole file, under the system's temporary names.
         let list = try Data(contentsOf: container.stateFile)
+        let unrelated = container.url.appendingPathComponent("account-state.bin")
+        try Data([42]).write(to: unrelated)
         let left = [
             container.url.appendingPathComponent("today.json.sb-d7501cb1-Glqizx"),
             container.url.appendingPathComponent(".dat.nosync1a2b.Xy12ab"),
@@ -695,6 +718,7 @@ struct SharedContainerWidgetCleanupTests {
         default: try container.writeState(Self.state(of: "B"))
         }
         #expect(left.allSatisfy { !manager.fileExists(atPath: $0.path) })
+        #expect(try Data(contentsOf: unrelated) == Data([42]))
         #expect(manager.fileExists(atPath: container.lockFile.path))
         // What was saved is only removed with its account.
         let isSignedOut = ["retire", "reset"].contains(leaving)

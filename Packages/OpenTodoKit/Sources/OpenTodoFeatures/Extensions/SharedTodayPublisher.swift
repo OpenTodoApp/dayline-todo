@@ -174,7 +174,7 @@ public actor SharedTodayPublisher {
             }
         let outcome: SharedTodayWrite
         do {
-            outcome = try container.writeState(state) ? .written : .unchanged
+            outcome = try container.writeState(state, calendar: calendar) ? .written : .unchanged
         } catch {
             // Also refused for an account that signed out: its publisher is stopped by then.
             hasFailedWrite = true
