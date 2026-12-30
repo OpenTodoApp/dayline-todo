@@ -86,9 +86,8 @@ struct TodayWidgetListForm: Hashable {
     /// The forms to try, the one that says the most first.
     ///
     /// The number of rows comes first: a second line never costs a task its place. The small widget's
-    /// titles take one line each and, from the first on, a second one where there is still room, so no
-    /// title is cut short beside empty space. More than three rows leave no such room, and every form
-    /// is measured.
+    /// titles get a second line from the top down when there is room. At accessibility sizes 3–5
+    /// or with more than three rows, skip those extra layouts and keep each title on one line.
     ///
     /// Where not even one row fits below the header with all it has, a widget without any task would be
     /// the result, although most of it is empty (a medium one from the first accessibility text sizes
@@ -102,7 +101,12 @@ struct TodayWidgetListForm: Hashable {
         let small = size == .small
         var forms: [TodayWidgetListForm] = []
         for rows in stride(from: most, to: 0, by: -1) {
-            let wrapped = !small ? rows...rows : rows <= 3 ? 0...rows : 0...0
+            let wrapped: ClosedRange<Int>
+            if small {
+                wrapped = rows <= 3 && typeSize <= .accessibility2 ? 0...rows : 0...0
+            } else {
+                wrapped = rows...rows
+            }
             for titles in wrapped.reversed() {
                 forms.append(TodayWidgetListForm(rows: rows, wrappedTitles: titles, showsDue: !small))
             }
@@ -113,7 +117,6 @@ struct TodayWidgetListForm: Hashable {
             forms.append(.init(rows: 1, wrappedTitles: 0, showsDue: false, showsMore: false))
             forms.append(.init(rows: 1, wrappedTitles: 0, showsDue: false, showsMore: false, showsPriority: false))
         }
-        forms.append(.init(rows: 0, wrappedTitles: 0, showsDue: false, showsMore: false))
         return forms
     }
 }
@@ -192,16 +195,32 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
                     header(isAlone: true)
                 }
             case .ready:
-                // The first list that fits the height: the most rows first, then one row
-                // fewer each time, then a shorter and shorter single row, then the header
-                // alone, which already reports the full count (#38).
-                ViewThatFits(in: .vertical) {
-                    ForEach(
-                        TodayWidgetListForm.all(size, style, at: typeSize, tasks: content.rows.count), id: \.self
-                    ) { form in
-                        list(form)
+                // Today has the same heading at every row count. Measure it just once.
+                if content.source == .today && content.freshness == .current {
+                    VStack(alignment: .leading, spacing: 0) {
+                        header()
+                        ViewThatFits(in: .vertical) {
+                            ForEach(forms, id: \.self) { form in
+                                rows(form).padding(.top, style.spacing + style.headerGap)
+                            }
+                            Color.clear.frame(height: 0)
+                        }
                     }
-                    header(isAlone: true)
+                } else {
+                    ViewThatFits(in: .vertical) {
+                        ForEach(forms, id: \.self) { form in
+                            VStack(alignment: .leading, spacing: style.spacing) {
+                                header().padding(.bottom, style.headerGap)
+                                age
+                                rows(form)
+                            }
+                        }
+                        VStack(alignment: .leading, spacing: style.spacing) {
+                            header(isAlone: true)
+                            age
+                        }
+                        header(isAlone: true)
+                    }
                 }
             }
         }
@@ -217,17 +236,17 @@ struct TodayWidgetContentView<CompleteButton: View>: View {
         TodayWidgetAge(content: content, date: date, bundle: bundle, calendar: calendar, wraps: true)
     }
 
-    /// The header, the first rows and, when tasks are left out, "N more".
-    private func list(_ form: TodayWidgetListForm) -> some View {
+    private var forms: [TodayWidgetListForm] {
+        TodayWidgetListForm.all(size, style, at: typeSize, tasks: content.rows.count)
+    }
+
+    private func rows(_ form: TodayWidgetListForm) -> some View {
         let more = content.rows.count - form.rows + max(0, content.openCount - openRows)
-        let wrapped = Set(content.rows.prefix(form.wrappedTitles).map(\.id))
         return VStack(alignment: .leading, spacing: style.spacing) {
-            header(isAlone: form.rows == 0).padding(.bottom, style.headerGap)
-            age
-            ForEach(content.rows.prefix(form.rows)) { row in
+            ForEach(content.rows.prefix(form.rows).enumerated(), id: \.element.id) { index, row in
                 TodayWidgetRow(
                     row: row, content: content, date: date, compact: size == .small,
-                    titleLines: wrapped.contains(row.id) ? 2 : 1, showsDue: form.showsDue,
+                    titleLines: index < form.wrappedTitles ? 2 : 1, showsDue: form.showsDue,
                     showsPriority: form.showsPriority, style: style, bundle: bundle, calendar: calendar,
                     completeButton: completeButton)
             }
@@ -849,3 +868,96 @@ private struct TodayWidgetWidestWordFit: Layout {
         subviews[1].place(at: bounds.origin, proposal: .unspecified)
     }
 }
+
+#if os(iOS)
+/// The Lock Screen: Today's count, or that of the list the widget is set to, and the first open task.
+struct TodayAccessoryView: View {
+    let content: WidgetTodayContent
+    let date: Date
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Group {
+            if content.status == .ready, content.freshness != .current {
+                // A stale task without its date looks current. Drop the task first, then
+                // the heading. At the largest text sizes give the date the whole rectangle.
+                let age = TodayWidgetAge(content: content, date: date)
+                ViewThatFits(in: .vertical) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        heading(.headline)
+                        firstTask
+                        age
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        heading(.headline)
+                        age
+                    }
+                    if content.freshness == .earlierDay, let updated = content.updatedAt {
+                        let day = updated.formatted(.dateTime.locale(locale).day().month(.twoDigits))
+                        let shortAge = Text("As of \(day)", tableName: "Widgets")
+                            .font(.caption2)
+                            .lineLimit(1)
+                        VStack(alignment: .leading, spacing: 1) {
+                            heading(.caption2.weight(.semibold))
+                            shortAge
+                        }
+                        shortAge
+                    } else {
+                        age
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 1) {
+                    heading(.headline)
+                    if content.status == .ready {
+                        firstTask
+                    } else {
+                        message
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var message: some View {
+        // Whole, in smaller text styles where it takes them: the end says what to do.
+        let message = TodayWidgetWords(content.message() ?? "").fixedSize(horizontal: false, vertical: true)
+        return ViewThatFits(in: .vertical) {
+            message
+            message.font(.footnote)
+            message.font(.caption2)
+            Text(verbatim: content.message() ?? "").font(.caption2).lineLimit(3)
+        }
+    }
+
+    private func heading(_ font: Font) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: content.source.symbolName)
+            TodayWidgetName(source: content.source)
+                .lineLimit(1)
+                // A list's own name hides with private content, "Today" never does.
+                .privacySensitive(content.source != .today)
+            if let count = content.headingCount {
+                Text(count, format: .number)
+                    .layoutPriority(1)
+                    .privacySensitive(content.status == .withheld)
+            }
+        }
+        .font(font)
+        .widgetAccentable()
+    }
+
+    @ViewBuilder private var firstTask: some View {
+        if let first = content.rows.first(where: { !$0.isCompleted }) {
+            Text(taskTitle: first.title, locale: locale)
+                .lineLimit(content.freshness == .current ? 2 : 1)
+                .privacySensitive()
+        } else if content.freshness != .outdated {
+            Text(verbatim: content.source.emptyTitle(locale: locale))
+                .lineLimit(content.freshness == .current ? 2 : 1)
+        }
+    }
+}
+#endif

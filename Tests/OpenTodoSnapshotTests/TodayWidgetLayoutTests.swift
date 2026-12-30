@@ -122,6 +122,33 @@ struct TodayWidgetLayoutTests {
         #expect(both > max(small, close))
     }
 
+    @Test("The medium widget still shows a task with accessibility text")
+    func mediumShowsTask() throws {
+        #expect(try shownRows(.medium, .standard, at: .accessibility2) >= 1)
+    }
+
+    @Test("An outdated list with no rows does not promise zero open tasks")
+    func outdatedCount() {
+        let old = WidgetTodayContent(status: .ready, freshness: .outdated)
+        #expect(old.headingCount == nil)
+        #expect(WidgetTodayContent(status: .ready).headingCount == 0)
+    }
+
+    @Test("The date of an earlier list fits the Lock Screen at larger text sizes")
+    func lockScreenAge() {
+        let task = WidgetTodayContent.Row(
+            id: TaskID("one"), title: "Pay the electricity bill", due: nil, deadline: nil, isOverdue: false,
+            isEvening: false, priority: TaskItem.defaultPriority, isCompleted: false, canComplete: true)
+        let date = Fixtures.referenceDate
+        let content = WidgetTodayContent(
+            status: .ready, rows: [task], openCount: 1,
+            updatedAt: date.addingTimeInterval(-86_400), freshness: .earlierDay)
+        let room = CGSize(width: 160, height: 60)
+        let view = TodayAccessoryView(content: content, date: date).dynamicTypeSize(.accessibility2)
+        let needed = UIHostingController(rootView: view).sizeThatFits(in: room)
+        #expect(needed.height <= room.height + 0.5)
+    }
+
     @Test("Larger text on the device makes the small text larger too", arguments: TodayWidgetSize.allCases)
     func followsDynamicType(_ size: TodayWidgetSize) throws {
         let style = TodayWidgetStyle(textSize: .small, rowSpacing: .compact)
