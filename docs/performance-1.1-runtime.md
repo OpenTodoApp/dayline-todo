@@ -120,9 +120,33 @@ The outline cache above saves repeated tree walks. A different cost remained in 
 
 For 40 rows at 10,000 tasks, the eligibility checks alone went from 191–266 ms to 0.03–0.05 ms plus 4.7 ms to prepare a changed order. At 1,000 tasks, preparation cost 0.56 ms. The quick answers agreed with the original plans in 80,028 randomized comparisons. Both call sites were timed on the Mac, with simplified dependencies. The figures cannot predict device scrolling. Do not add these savings to the earlier outline timing.
 
+### Manual project order on iPhone and iPad
+
+The same simplified SwiftUI list on a Mac exercised the phone's project row code. Around 38 visible rows planned 76 moves per pass. Sharing the plan alone made a five-section project with 10,000 tasks slower in an intermediate trial (about 320 to 600 ms). Each row still held a task array, so SwiftUI could compare thousands of tasks per row. Rows now share an immutable order object, retained for each unchanged heading. The code still checks permissions per row. It builds the full move plan on demand. A task in a deleted section still moves with the other tasks under No Section on iPhone and iPad.
+
+| Manual order, one edit to layout | Edit location | Median CPU before | Median CPU after |
+| --- | --- | ---: | ---: |
+| 100 tasks | Near end | 23 ms | 10 ms |
+| 1,000 tasks | Near end | 147 ms | 16 ms |
+| 1,000 tasks, five sections | Near end | 43 ms | 15 ms |
+| 10,000 tasks | Top | 256 ms | 43 ms |
+| 10,000 tasks | Near end | 1,360 ms | 58 ms |
+| 10,000 tasks, five sections | Top | 325 ms | 49 ms |
+| 10,000 tasks, five sections | Near end | 347 ms | 47 ms |
+
+These are measurements of plain text rows on a busy Mac. Position matters because an array comparison can exit at the first difference. There were zero speculative move plans after the change. Preparing a 10,000-task order took about 6 ms. Looking up destinations for Move To still took about 10 ms per 40 rows at that size.
+
+A separate check found that retaining unchanged orders scanned the layout once per cached section. The cache refresh now visits each section once, looking up its old order by ID. An optimized Swift microbenchmark used UUID strings, one row per section, all sections cached and the last row removed. In 15 alternating rounds the median CPU cost at 1,000 sections fell from 3.03 ms to 0.21 ms, and at 500 from 0.75 ms to 0.10 ms. At 50 both took about 0.011 ms. At five it rose from 0.40 to 0.83 microseconds. The retained dictionaries were equal in all four cases. This isolates the comparison loop using simplified rows. The table above predates this follow-up.
+
 ### Mac toolbar
 
 Offscreen MacShell captures of Today without a shared project showed one 117 pt glass group. The system spacer now separates Timeline and Plan Today (78 pt together) from the inspector (36 pt) by 8 pt. The same separation was visible at 600 pt. At 480 pt these controls still go into the overflow menu. The shared-project case was already separated. The capture forced an active window and loaded the sidebar and bell symbols from the app SVGs on both versions.
+
+### iPad sidebar
+
+The regular-width sidebar footer had two 12 pt insets. Completed, Trash and Help now use the same 16 pt insets as the list. In the landscape snapshot the icons moved from x = 29.5 to 37.5 pt and the titles from 61.5 to 69.5 pt, aligned with the rows above. The selected background moved from 12–276 to 16–272 pt. Compact layouts and accessibility sizes keep the icon bar.
+
+The isolated comparison passed 70 regular-width cases across English and German both before and after the change. Of those references, 28 changed. The new references also capture small pre-existing differences in the Labels count and the Today text within the snapshot tolerance. The selected footer and largest standard text size were checked separately with temporary tests. Footer row spacing remains 46 pt versus 44 pt for list rows.
 
 ### Legibility and Watch taps
 
@@ -148,3 +172,11 @@ The package's Spotlight probe compared both queries on the same fixtures, altern
 The open index consistently helps with a long history. Both comparisons also show a cost for sorting when almost all tasks are open. At 12,000 tasks and 90% open, the extra CPU in this run was 2.34 ms. No account-size heuristic was added.
 
 On the SE simulator the deadline flow passed along with separate tests for the two flag symbols, largest text, a German project hint at largest text size, German accessibility labels and the compact sheet with the keyboard open. Three further tests passed for the Inbox menu, undo, and dragging. The Mac app type check covered 272 files.
+
+An additional temporary version of the deadline flow ran at the largest accessibility text size on the SE with the keyboard open. After scrolling the draft to the deadline, the test opened the picker, selected Tomorrow and verified the new deadline, unchanged due day, clean title and return of the keyboard. At this size the full date can require scrolling again after the keyboard returns.
+
+The project scroll test on the same SE simulator averaged 2.570 s before the project row changes (relative standard deviation 0.270%) and 2.580 s afterwards (0.744%), five samples each. The 10 ms difference is smaller than the standard deviation of the second run. The metric measures dragging and deceleration. It gives no evidence of a scrolling speedup or a change in missed frames.
+
+The integrated SE test build passed all seven selected tests. They covered moving and undoing in Inbox, Upcoming and a project, the available actions after undo on the first row, opening the section menu, switching to priority order, section counts and the scroll measurement. The project move test also passed before the optimization. Its purpose is to protect behavior during the change.
+
+After the project order changes, 188 focused package tests passed across 21 suites with `DAYLINE_LARGE_ACCOUNT=1`. This selection overlaps the earlier run and should not be added to it. The Mac app type check passed for 272 files. The final lint reported no rule findings and 2,444 advisory line-layout findings across the repository. The seven SE tests predate the separate iPad footer integration. No full Apple matrix or physical-device performance run was made in this pass.
