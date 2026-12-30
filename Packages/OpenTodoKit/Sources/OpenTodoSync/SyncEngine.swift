@@ -35,6 +35,12 @@ import OpenTodoPersistence
 /// retries with backoff (``SyncEngineConfiguration/retry``) until the policy gives up;
 /// `offline` waits for ``SyncTrigger/networkAvailable``.
 ///
+/// **A dropped connection** (`DroppedConnection`) is `offline` for the status, but the network
+/// path may never have changed, and then no `.networkAvailable` follows. So it is retried like a
+/// timeout: the same backoff and number of attempts, the server's version first, the same op IDs,
+/// which the server recognises if it had applied them. If the network is really gone the
+/// first retry fails on the device, as plain `offline`, and no further timer is armed.
+///
 /// **Who a run is for** (audit R3, `SyncRunOwners`). A run belongs to the callers that wait
 /// for it (``sync(manual:)``, ``syncFollowingContinuations(manual:)``) and, when the engine
 /// started it for its own reasons (a trigger, the debounce, a retry, the rest of a yielded
@@ -575,13 +581,18 @@ public actor SyncEngine {
         // A successful manual upload can beat the edit timer. Retire only the timer
         // present before the run, never one armed during an await or needed after failure.
         let editTimer = manual ? debounce?.id : nil
-        let (report, refusal) = await runLoop(manual: manual)
+        let connection = DroppedConnection()
+        let (report, refusal) = await DroppedConnection.$observer.withValue(connection) {
+            await runLoop(manual: manual)
+        }
         if let editTimer, report.outcome == .completed, report.opsSent > 0, debounce?.id == editTimer {
             debounce?.task.cancel()
             debounce = nil
         }
         // Abandoned on the way (audit R3): what it stored is kept, nothing is armed for it.
-        record(report, refusal: refusal, run: id, abandoned: Task.isCancelled)
+        record(
+            report, refusal: refusal, run: id, connectionDropped: connection.endedLastRequest,
+            abandoned: Task.isCancelled)
         await storeServerRetryHint()
         if let afterPull, report.opsPulled > 0 || (interruptedAfterPull && report.outcome == .completed) {
             // Repairs can ask the server for occurrence dates. They share the run's
@@ -626,7 +637,10 @@ public actor SyncEngine {
     /// Takes in how run `id` ended. For a run its owners gave up (`abandoned`, audit R3) the
     /// status, the server's `Retry-After` and what it stored are kept, but nothing is armed:
     /// no retry and no continuation run without an owner; the next trigger runs.
-    private func record(_ report: SyncRunReport, refusal: OpenTodoErrorCode?, run id: UUID, abandoned: Bool) {
+    /// `connectionDropped` says how the run's last request ended ("A dropped connection").
+    private func record(
+        _ report: SyncRunReport, refusal: OpenTodoErrorCode?, run id: UUID, connectionDropped: Bool, abandoned: Bool
+    ) {
         for diagnostic in report.diagnostics where !recentDiagnostics.contains(diagnostic) {
             recentDiagnostics.append(diagnostic)
         }
@@ -681,7 +695,8 @@ public actor SyncEngine {
                 holdAutomaticRuns(for: wait, retryAfter: wait)
             }
             guard !abandoned else { return }
-            scheduleRetry(after: error)
+            // Nothing else says when a dropped connection works again: it has a timeout's backoff.
+            scheduleRetry(after: error == .offline && connectionDropped ? .timeout() : error)
             // A hint longer than the policy waits for itself still gets its one retry, but
             // not once the policy has given up: the next trigger after the hint runs then.
             if consecutiveFailures < configuration.retry.maximumAttempts {

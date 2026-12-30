@@ -88,7 +88,8 @@ public struct SyncEngineConfiguration: Sendable {
     /// Off: only ``SyncEngine/sync(manual:)`` and the other triggers run (tests, previews).
     public var automaticSync: Bool
     /// Backoff between automatic runs after a transient failure (1 s doubling to 30 s).
-    /// `offline` waits for ``SyncTrigger/networkAvailable``; a `Retry-After` is honoured.
+    /// `offline` waits for ``SyncTrigger/networkAvailable``, unless the connection was dropped
+    /// (``SyncEngine``); a `Retry-After` is honoured.
     public var retry: RetryPolicy
     /// Requests per run. A run that reaches it without stalling reports
     /// ``SyncRunReport/Outcome/yielded`` and the next run goes on from the stored cursor

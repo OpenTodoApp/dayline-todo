@@ -497,6 +497,7 @@ Each account owns its store, cursor, operation IDs and retry state. An interrupt
 | What failed | What resumes the change |
 |---|---|
 | Offline or TLS certificate error | The batch stays pending for the next trigger. Neither error starts a retry timer. |
+| Connection dropped during a sync request (`URLError.networkConnectionLost`) | Shown as offline, but retried like a timeout, because the network path may never have changed and then announces nothing. The server's version is checked first and the operations keep their IDs, so the server counts what it had already applied as duplicates. If the network is really gone, the first retry fails on the device and nothing more is armed. |
 | Timeout, tunnel, 5xx, rate limit | The batch stays pending with its IDs. Automatic retries are new runs and use jittered backoff (six attempts by default, 1 s doubling up to 30 s). A server retry hint on 429 takes precedence as described above. |
 | Access challenge or denial, rejected credentials, missing scope or an unreadable transport response | Fix the proxy, sign in again or replace the token. A failed batch is held in order per entity until an exchange succeeds. Repeated blocks increase the wait from 20 s to at most 15 minutes. |
 | Operation too large, unknown field or refused request | Correct the input or update the server before explicitly retrying. No automatic replay of failed operations. |

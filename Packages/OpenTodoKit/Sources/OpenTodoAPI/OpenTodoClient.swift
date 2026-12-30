@@ -460,7 +460,9 @@ public final class OpenTodoClient: Sendable {
             let response: HTTPResponse
             do {
                 response = try await transport.send(request)
+                DroppedConnection.observer?.requestEnded(with: nil)
             } catch {
+                DroppedConnection.observer?.requestEnded(with: error)
                 guard let appError = ResponseClassifier.classify(transportError: error) else {
                     throw CancellationError()
                 }

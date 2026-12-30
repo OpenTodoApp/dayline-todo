@@ -12,7 +12,8 @@ import OpenTodoModel
 ///   (``OpenTodoClient/sync(_:)``).
 /// - Retried: `tunnelUnavailable`, `timeout`, `server` (5xx) and `rateLimited`. Everything
 ///   else needs a user action or a different request, and `offline` waits for the network
-///   path instead of a timer (the caller's job).
+///   path instead of a timer (the caller's job; the sync engine gives a dropped connection
+///   the backoff of a `timeout`, ``DroppedConnection``).
 /// - `rateLimited` with a `Retry-After` waits exactly that long, if it is at most
 ///   ``maximumRetryAfter``; a longer wait is handed back to the caller as the error.
 /// - Otherwise exponential backoff: `baseDelay × 2^(attempt − 1)`, capped at `maximumDelay`,
