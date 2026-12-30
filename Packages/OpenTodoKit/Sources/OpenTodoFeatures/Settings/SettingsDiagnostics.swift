@@ -187,7 +187,10 @@ public struct SettingsDiagnostics: Sendable {
         case .expired: return "expired"
         case .insufficientScope: return "insufficientScope"
         case let .rateLimited(retryAfter):
-            return retryAfter.map { "rateLimited (retry after \(Int($0)) s)" } ?? "rateLimited"
+            // A server can send more seconds than fit in an Int.
+            guard let retryAfter, retryAfter >= 0, let seconds = Int(exactly: retryAfter.rounded(.towardZero))
+            else { return "rateLimited" }
+            return "rateLimited (retry after \(seconds) s)"
         case let .server(statusCode): return "server (HTTP \(statusCode))"
         case let .contract(serverVersion, minimumVersion):
             let server = serverVersion.map { code($0, as: .version) } ?? "unknown"

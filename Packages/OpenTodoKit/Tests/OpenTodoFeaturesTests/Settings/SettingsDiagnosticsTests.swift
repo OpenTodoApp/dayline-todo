@@ -197,6 +197,11 @@ struct SettingsDiagnosticsTests {
         #expect(SettingsDiagnostics.code(.offline) == "offline")
         #expect(SettingsDiagnostics.code(.server(statusCode: 503)) == "server (HTTP 503)")
         #expect(SettingsDiagnostics.code(.rateLimited(retryAfter: 30)) == "rateLimited (retry after 30 s)")
+        #expect(SettingsDiagnostics.code(.rateLimited(retryAfter: 1.75)) == "rateLimited (retry after 1 s)")
+        for digits in [20, 400] {
+            let delay = RetryAfter.parse(String(repeating: "9", count: digits), now: Date())
+            #expect(SettingsDiagnostics.code(.rateLimited(retryAfter: delay)) == "rateLimited")
+        }
         #expect(SettingsDiagnostics.code(.accessDenied(cfRay: nil)) == "accessDenied")
         #expect(
             SettingsDiagnostics.code(.contract(serverVersion: "1.9.0", minimumVersion: "1.15.0"))
