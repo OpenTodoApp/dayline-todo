@@ -51,10 +51,9 @@ def approved_paths():
     from apple_plan import UI_SUITES
     by_path = {f"Tests/OpenTodoUITests/{suite}.swift".encode(): suite for suite in UI_SUITES}
     for suite, stems in groups.items():
-        allowed = {f"Packages/OpenTodoKit/{root}/{stem}{suffix}.swift".encode()
-                   for stem in stems for root, suffix in (("Sources/OpenTodoFeatures", ""),
-                                                        ("Tests/OpenTodoFeaturesTests", "Tests"))}
-        by_path.update(dict.fromkeys(allowed, suite))
+        for stem in stems:
+            by_path[f"Packages/OpenTodoKit/Sources/OpenTodoFeatures/{stem}.swift".encode()] = suite
+            by_path[f"Packages/OpenTodoKit/Tests/OpenTodoFeaturesTests/{stem}Tests.swift".encode()] = suite
     # These two sources have no matching file named <stem>Tests.swift.
     by_path[b"Packages/OpenTodoKit/Sources/OpenTodoFeatures/Lists/SearchModel.swift"] = "SearchTests"
     by_path[b"Packages/OpenTodoKit/Sources/OpenTodoFeatures/When/WhenChoice.swift"] = "WhenPickerTests"
