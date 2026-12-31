@@ -528,6 +528,15 @@ struct PhoneShell: View {
             navigation = NavigationState.decoded(from: storedNavigation, for: lists.owner, exposure: sceneExposure)
         }
         enterWorkspace()
+        #if DEBUG
+        // Exercise the same Inbox restoration with and without a sign-in notice.
+        if resetsNavigation, ProcessInfo.processInfo.arguments.contains("--fixtures"),
+            let anchor = UserDefaults.standard.string(forKey: "OpenTodoFixtureInboxAnchor")
+        {
+            navigation.selection = .inbox
+            navigation.setScrollAnchor(anchor, for: .inbox)
+        }
+        #endif
         // Start the split view with its final columns. Delivering this in the first
         // layout's onAppear can let its initial sidebar state close the new inspector.
         if takesRequests, showsOpenAccount, let request = AppIntentBridge.shared.takeOpenRequest(for: lists.owner) {

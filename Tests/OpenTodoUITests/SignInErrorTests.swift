@@ -90,7 +90,21 @@ final class SignInErrorTests: XCTestCase {
     /// drawn behind them (issue #311).
     @MainActor
     func testSignInAgainBannerSitsBelowTheTitle() {
-        let app = XCUIApplication.signIn(scenario: "signInAgainAccessDenied")
+        // Task 551 is an open Inbox task far below the initial viewport.
+        let anchor = "fixture-en-large-551"
+        let defaults: KeyValuePairs<String, String> = [
+            "OpenTodoFixtureScenario": "large",
+            "OpenTodoFixtureTaskCount": "1100",
+            "OpenTodoFixtureInboxAnchor": anchor,
+        ]
+        let ordinary = XCUIApplication.launchWithFixtures(defaults: defaults)
+        let row = ordinary.descendants(matching: .any)["task-row-\(anchor)"].firstMatch
+        waitUntil("Inbox restores the saved task without a notice", in: ordinary) {
+            row.exists && row.isHittable
+        }
+
+        let app = XCUIApplication.launchWithFixtures(
+            defaults: defaults, flags: ["--sign-in-scenario=signInAgainAccessDenied"])
         let banner = app.descendants(matching: .any)["signInAgain"].firstMatch
         XCTAssertTrue(banner.waitForExistence(timeout: 10))
         let bar = app.navigationBars.firstMatch
