@@ -110,7 +110,10 @@ jobs:
         run: python3 scripts/ci/change_scope.py
       - name: Validate CI-only changes on Linux
         if: steps.classify.outputs.route == 'CI'
-        run: bash scripts/ci/check-workflows.sh
+        run: |
+          # The localization and App Intent tests read tracked files from disk.
+          git sparse-checkout add '/scripts/l10n/catalog_text.py' '/scripts/l10n/languages.json' '*.xcstrings' '*.swift'
+          bash scripts/ci/check-workflows.sh
       - name: Select a manually approved internal Apple run
         id: route
         if: >-
