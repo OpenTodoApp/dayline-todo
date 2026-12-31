@@ -59,7 +59,8 @@ struct UpcomingScrollTests {
 
         try await screen.scroll(to: 0)
         let inset = screen.list.adjustedContentInset.top
-        let title = try #require(screen.title)
+        let initialTitle = screen.title
+        let title = try #require(initialTitle, "The Upcoming title must be visible before pulling")
         for pull in [30, 90, 160] {
             try await screen.scroll(to: -CGFloat(pull))
             #expect(screen.title == title, "Pulled \(pull) pt")
@@ -142,7 +143,8 @@ private final class UpcomingWindow {
 
     /// Where the title is in the window: the large one, else the one in the bar.
     var title: CGRect? {
-        let labels = Self.all(UILabel.self, in: window).filter { $0.text == "Upcoming" && !$0.isHidden }
+        let expected = String(localized: "Upcoming", table: "Upcoming")
+        let labels = Self.all(UILabel.self, in: window).filter { $0.text == expected && !$0.isHidden }
         let shown = labels.max { $0.font.pointSize < $1.font.pointSize }
         return shown.map { $0.convert($0.bounds, to: window) }
     }
@@ -184,10 +186,11 @@ private final class UpcomingWindow {
         let drawn = try #require(image.cgImage)
         var pixels = [UInt8](repeating: 0, count: drawn.width * drawn.height)
         let isDrawn = pixels.withUnsafeMutableBytes { bytes in
-            guard let context = CGContext(
-                data: bytes.baseAddress, width: drawn.width, height: drawn.height, bitsPerComponent: 8,
-                bytesPerRow: drawn.width, space: CGColorSpaceCreateDeviceGray(),
-                bitmapInfo: CGImageAlphaInfo.none.rawValue)
+            guard
+                let context = CGContext(
+                    data: bytes.baseAddress, width: drawn.width, height: drawn.height, bitsPerComponent: 8,
+                    bytesPerRow: drawn.width, space: CGColorSpaceCreateDeviceGray(),
+                    bitmapInfo: CGImageAlphaInfo.none.rawValue)
             else { return false }
             context.draw(drawn, in: CGRect(x: 0, y: 0, width: drawn.width, height: drawn.height))
             return true

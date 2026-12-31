@@ -16,25 +16,39 @@ import os
 ///
 /// The name carries no data: nothing about the account or the draft is logged.
 @MainActor
-enum QuickAddSignpost {
+final class QuickAddSignpost {
+    static let shared = QuickAddSignpost()
+
+    enum Outcome {
+        case focused
+        case dismissed
+    }
+
     /// Also in Tests/OpenTodoUITests/PerformanceTests.swift (`PerformanceRun`).
     static let name: StaticString = "QuickAddToEditor"
 
     private static let signposter = OSSignposter(
         subsystem: LaunchSignpost.subsystem, category: LaunchSignpost.category)
-    private static var opening: OSSignpostIntervalState?
+    private var opening: OSSignpostIntervalState?
 
     /// Quick Add was asked for. A second call before the first ended keeps the first.
-    static func requested() {
+    func requested() {
         guard opening == nil else { return }
-        opening = signposter.beginInterval(name)
+        opening = Self.signposter.beginInterval(Self.name)
     }
 
     /// The title field has the keyboard focus, or Quick Add closed without it.
-    static func finished() {
-        guard let state = opening else { return }
+    @discardableResult
+    func finished(_ outcome: Outcome) -> Outcome? {
+        guard let state = opening else { return nil }
         opening = nil
-        signposter.endInterval(name, state)
+        switch outcome {
+        case .focused:
+            Self.signposter.endInterval(Self.name, state, "outcome=focused")
+        case .dismissed:
+            Self.signposter.endInterval(Self.name, state, "outcome=dismissed")
+        }
+        return outcome
     }
 }
 
@@ -44,9 +58,9 @@ extension View {
     func quickAddSignpost(isPresented: Bool) -> some View {
         onChange(of: isPresented) { _, isPresented in
             if isPresented {
-                QuickAddSignpost.requested()
+                QuickAddSignpost.shared.requested()
             } else {
-                QuickAddSignpost.finished()
+                QuickAddSignpost.shared.finished(.dismissed)
             }
         }
     }
