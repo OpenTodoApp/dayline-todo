@@ -168,13 +168,9 @@ final class MacWindowAccountUITests: XCTestCase {
         on server: String, in window: XCUIElement, of app: XCUIApplication, file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        app.menuBars.menuBarItems["View"].click()
-        let favorites = app.menuItems["Favorites"].firstMatch
-        XCTAssertTrue(favorites.waitForPresence(timeout: 5), file: file, line: line)
-        favorites.hover()
-        let item = app.menuItems["Launch · " + server].firstMatch
-        XCTAssertTrue(item.waitForPresence(timeout: 5), file: file, line: line)
-        item.click()
+        // A submenu item can exist before Favorites opens. Confirm the highlighted
+        // server before invoking it, then check the result in the requesting window.
+        openFavoriteFromMenuBar(on: server, in: app, file: file, line: line)
         let row = element("task-row-one", in: window)
         waitUntil("The window that asked shows Launch on \(server)", in: app, file: file, line: line) {
             window.title.hasPrefix("Launch") && row.exists && row.label.contains(server + " only")
