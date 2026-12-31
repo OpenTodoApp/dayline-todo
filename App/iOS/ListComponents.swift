@@ -125,6 +125,7 @@ struct TaskListScaffold<Rows: View, Empty: View>: View {
 
     @State private var tracker = ScrollTracker()
     @State private var didRestore = false
+    @Environment(SignInGateModel.self) private var gate: SignInGateModel?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -200,7 +201,8 @@ struct TaskListScaffold<Rows: View, Empty: View>: View {
     private func restore(with proxy: ScrollViewProxy) {
         guard !didRestore else { return }
         didRestore = true
-        guard let anchor = scrollAnchor, rowIDs.contains(anchor) else {
+        // Restoring a task to the top would scroll the account notice out of view.
+        guard !SignInAgainBanner.isVisible(gate), let anchor = scrollAnchor, rowIDs.contains(anchor) else {
             tracker.isRecording = true
             return
         }

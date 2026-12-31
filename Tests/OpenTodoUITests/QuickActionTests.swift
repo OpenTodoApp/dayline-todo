@@ -44,10 +44,12 @@ final class QuickActionTests: XCTestCase {
     /// front; the test only checks that the browser comes forward.
     @MainActor
     func testColdStartOnReportAProblemOpensTheBrowser() {
-        XCUIApplication.launchWithFixtures(defaults: ["OpenTodoQuickAction": "feedback"])
+        let app = XCUIApplication.launchWithFixtures(defaults: ["OpenTodoQuickAction": "feedback"])
         let browser = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         XCTAssertTrue(browser.wait(for: .runningForeground, timeout: UIWait.timeout), "The browser comes forward")
-        browser.terminate()
+        // Return to the fixture without asking XCTest to kill a system app.
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: UIWait.timeout), "Dayline returns to the foreground")
     }
 }
 #endif
