@@ -42,6 +42,8 @@ private func subtask(_ id: TaskID, of parentID: TaskID = parent, project: Projec
 @Suite("Task trees: delete, the parent offer and Watch completions")
 @MainActor
 struct TaskTreesTests {
+    init() async { await rushIsOver() }
+
     // MARK: Delete
 
     @Test("Delete gives the whole subtree one deleted_at, the time of the action, however long the writes take")

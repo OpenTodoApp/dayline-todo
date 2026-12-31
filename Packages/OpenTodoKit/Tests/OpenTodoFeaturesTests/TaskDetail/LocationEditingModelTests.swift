@@ -11,6 +11,8 @@ import OpenTodoRepository
 @Suite("Task detail: Where and location reminders")
 @MainActor
 struct LocationEditingModelTests {
+    init() async { await rushIsOver() }
+
     let repository = makeDetailRepository()
     let calendar = Fixtures.referenceCalendar
 

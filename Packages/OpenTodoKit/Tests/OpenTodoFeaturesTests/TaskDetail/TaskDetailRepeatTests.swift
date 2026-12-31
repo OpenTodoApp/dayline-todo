@@ -12,6 +12,8 @@ import OpenTodoRepository
 @Suite("Task detail: Repeat")
 @MainActor
 struct TaskDetailRepeatTests {
+    init() async { await rushIsOver() }
+
     let repository = makeDetailRepository()
     let calendar = Fixtures.referenceCalendar
     let today = CalendarDay(year: 2026, month: 3, day: 11)

@@ -11,6 +11,8 @@ import Testing
 @Suite("A task's editor while another account opens")
 @MainActor
 struct TaskDetailAccountSwitchTests {
+    init() async { await rushIsOver() }
+
     nonisolated static let now = Fixtures.referenceDate
     nonisolated static let id: TaskID = "same-id"
 

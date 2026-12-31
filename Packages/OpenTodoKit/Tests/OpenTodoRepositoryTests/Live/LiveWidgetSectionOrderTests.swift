@@ -39,18 +39,22 @@ struct LiveWidgetSectionOrderTests {
         let account = SharedAccount(id: "account-1")
         let garden = WidgetListPlace.project("garden", namesake: nil)
         try container.writeState(SharedTodayState(account: account, today: TodaySnapshot(generatedAt: now, items: [])))
+        let (writes, signal) = AsyncStream<Void>.makeStream()
+        defer { signal.finish() }
         let publisher = WidgetListsPublisher(
             container: container, account: account, repository: h.repository, calendar: Fixtures.referenceCalendar,
             timing: .init(interval: 0, idleInterval: 0),
             now: { now },
-            shown: { [WidgetListID(account: account.id, place: garden)] }, onChange: {})
+            shown: { [WidgetListID(account: account.id, place: garden)] }, onChange: { signal.yield(()) })
         let running = Task { await publisher.run() }
         defer { running.cancel() }
+        // A reload is signalled after the folder is written. Observe each publication, even
+        // when the publisher gets ahead of this test on a busy runner.
+        var publications = writes.makeAsyncIterator()
         func expectOrder(_ expected: [TaskID]) async throws {
-            func shown() -> [TaskID]? { container.shownWidgetLists()?.list(garden)?.items.map(\.id) }
-            let deadline = ContinuousClock.now + .seconds(5)
-            while shown() != expected, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
-            try #require(shown() == expected)
+            try #require(await publications.next() != nil)
+            let shown = container.shownWidgetLists()?.list(garden)?.items.map(\.id)
+            try #require(shown == expected)
         }
         // The publisher subscribes before the first read, so this is already a safe point to move.
         try await expectOrder(["a", "b"])

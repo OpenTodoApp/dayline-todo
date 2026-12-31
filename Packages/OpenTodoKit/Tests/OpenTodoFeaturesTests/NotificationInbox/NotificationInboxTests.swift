@@ -216,6 +216,8 @@ struct NotificationInboxPipelineTests {
 @Suite("Notification list")
 @MainActor
 struct NotificationListModelTests {
+    init() async { await rushIsOver() }
+
     /// One window on invented data and what the bell reads.
     private struct Window {
         var base: FixtureRepository

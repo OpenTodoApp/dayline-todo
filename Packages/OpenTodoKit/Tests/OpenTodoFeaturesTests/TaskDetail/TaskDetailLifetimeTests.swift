@@ -4,6 +4,8 @@ import Testing
 
 @MainActor
 struct TaskDetailLifetimeTests {
+    init() async { await rushIsOver() }
+
     @Test func releasesDetailAfterNavigation() async throws {
         let (lists, window) = makeLists(makeDetailRepository())
         defer { window.cancel() }

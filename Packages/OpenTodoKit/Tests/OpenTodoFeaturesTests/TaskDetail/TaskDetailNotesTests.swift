@@ -11,6 +11,8 @@ import Testing
 @Suite("Task detail notes")
 @MainActor
 struct TaskDetailNotesTests {
+    init() async { await rushIsOver() }
+
     nonisolated static let now = Fixtures.referenceDate
     nonisolated static let cipherTitle = "enc:v1:dGl0bGUtY2lwaGVydGV4dA"
     nonisolated static let cipherNotes = "enc:v1:bm90ZXMtY2lwaGVydGV4dA"

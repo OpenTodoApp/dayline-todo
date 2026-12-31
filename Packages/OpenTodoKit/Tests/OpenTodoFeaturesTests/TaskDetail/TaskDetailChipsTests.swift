@@ -12,6 +12,8 @@ import OpenTodoRepository
 @Suite("Task detail: chips")
 @MainActor
 struct TaskDetailChipsTests {
+    init() async { await rushIsOver() }
+
     let repository = makeDetailRepository()
     let calendar = Fixtures.referenceCalendar
 
