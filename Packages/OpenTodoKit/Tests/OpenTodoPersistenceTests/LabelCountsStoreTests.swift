@@ -17,10 +17,10 @@ struct LabelCountsStoreTests {
 
     @Test(
         "Completed, deleted, archived, hidden, repeated and unknown: each change moves both alike",
-        arguments: StoreKind.allCases)
+        .timeLimit(.minutes(1)), arguments: StoreKind.allCases)
     func changes(kind: StoreKind) async throws {
         let store = try kind.make()
-        let counts = Received(store.observeLabelCounts())
+        let counts = try await Received(awaitingFirst: store.observeLabelCounts())
         #expect(await counts.latest { $0.isEmpty })
 
         var expected: [LabelID: Int] = [:]
@@ -100,7 +100,9 @@ struct LabelCountsStoreTests {
         }
     }
 
-    @Test("Two accounts whose labels and tasks have the same IDs count their own", arguments: StoreKind.allCases)
+    @Test(
+        "Two accounts whose labels and tasks have the same IDs count their own",
+        .timeLimit(.minutes(1)), arguments: StoreKind.allCases)
     func accounts(kind: StoreKind) async throws {
         let (first, second) = (try kind.make(), try kind.make())
         for (store, tasks) in [(first, 3), (second, 1)] {
@@ -109,7 +111,8 @@ struct LabelCountsStoreTests {
                 for index in 0..<tasks { try tx.upsertTask(Self.task(TaskID("t\(index)"), ["a"])) }
             }
         }
-        let (one, two) = (Received(first.observeLabelCounts()), Received(second.observeLabelCounts()))
+        let one = try await Received(awaitingFirst: first.observeLabelCounts())
+        let two = try await Received(awaitingFirst: second.observeLabelCounts())
         #expect(await one.latest { $0 == ["a": 3] })
         #expect(await two.latest { $0 == ["a": 1] })
         try await second.write { try $0.removeTask("t0") }

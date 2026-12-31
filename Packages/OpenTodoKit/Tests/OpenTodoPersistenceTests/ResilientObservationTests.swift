@@ -249,8 +249,19 @@ final class Received<Element: Sendable>: Sendable {
     private let state: Mutex<[Element]>
     private let reader: Mutex<Task<Void, Never>?>
 
-    init(_ stream: AsyncStream<Element>) {
-        state = Mutex([])
+    /// Wait for registration before starting per-update deadlines. Keep the first
+    /// value in the history and continue reading the same subscription.
+    convenience init(awaitingFirst stream: AsyncStream<Element>) async throws {
+        let first = try #require(await stream.first { _ in true })
+        self.init(stream, initial: [first])
+    }
+
+    convenience init(_ stream: AsyncStream<Element>) {
+        self.init(stream, initial: [])
+    }
+
+    private init(_ stream: AsyncStream<Element>, initial: [Element]) {
+        state = Mutex(initial)
         reader = Mutex(nil)
         let task = Task { [weak self] in
             for await value in stream { self?.state.withLock { $0.append(value) } }
