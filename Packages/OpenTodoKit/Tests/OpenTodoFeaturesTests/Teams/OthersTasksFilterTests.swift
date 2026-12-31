@@ -21,23 +21,13 @@ private func makeTeamRepository(reminders: [Reminder] = []) -> FixtureRepository
         now: { Fixtures.referenceDate }, team: sample.team)
 }
 
-/// The first value of `stream` that satisfies `predicate`, or `nil` after a while.
+/// Wait for the matching emission. The suite bounds each test, including stalled feeds,
+/// without racing individual reads against a timer on a busy runner.
 private func value<Element: Sendable>(
-    of stream: AsyncStream<Element>, where predicate: @escaping @Sendable (Element) -> Bool
+    of stream: AsyncStream<Element>, where predicate: @Sendable (Element) -> Bool
 ) async -> Element? {
-    await withTaskGroup(of: Element?.self) { group in
-        group.addTask {
-            for await element in stream where predicate(element) { return element }
-            return nil
-        }
-        group.addTask {
-            try? await Task.sleep(for: .seconds(5))
-            return nil
-        }
-        let first = await group.next() ?? nil
-        group.cancelAll()
-        return first
-    }
+    for await element in stream where predicate(element) { return element }
+    return nil
 }
 
 /// The week ahead as each place outside the lists gets it: the Watch (`PhoneWatchLink`) and
@@ -59,7 +49,7 @@ enum AheadFeed: String, CaseIterable, CustomTestStringConvertible {
 /// Issue #334: the Watch, the Today widget, Spotlight and the reminder notifications leave
 /// out the tasks assigned to someone else where the lists do (until "Show tasks assigned to
 /// others").
-@Suite("Others' tasks outside the lists (issue #334)")
+@Suite("Others' tasks outside the lists (issue #334)", .timeLimit(.minutes(1)))
 struct OthersTasksFilterTests {
     @Test("The rule: others' tasks hidden while the switch is off; nothing without a known account")
     func rule() {
