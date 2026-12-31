@@ -633,16 +633,6 @@ struct MacCommands: Commands {
 
             Divider()
 
-            // The sidebar's other lists, in its order and with its names. No shortcuts.
-            if window?.menu.offersAssignedToMe == true {
-                showButton(.assigned) { TeamText.assignedToMe }
-            }
-            showButton(.filters) { FiltersText.title }
-            showButton(.reporting) { ReportingText.title }
-            showButton(.trash) { Text("Trash", tableName: "Trash") }
-
-            Divider()
-
             // The top of the sidebar with several servers (issues #57 and #61), or with several
             // workspaces on the only one.
             if let window, let servers = window.menu.servers {
@@ -654,6 +644,18 @@ struct MacCommands: Commands {
 
                 Divider()
             }
+
+            // Keep Favorites before Filters so F in the open menu still selects Favorites
+            // (also Favoriten before Filter in German).
+            // The sidebar's other lists, in its order and with its names. No shortcuts.
+            if window?.menu.offersAssignedToMe == true {
+                showButton(.assigned) { TeamText.assignedToMe }
+            }
+            showButton(.filters) { FiltersText.title }
+            showButton(.reporting) { ReportingText.title }
+            showButton(.trash) { Text("Trash", tableName: "Trash") }
+
+            Divider()
 
             // The selected project's completed tasks below its open ones (#168), as
             // Show Completed in Reminders.
