@@ -4,7 +4,7 @@ import re
 
 # The separate Roadmap page check covers the generator and its tests.
 STATIC_FILES = {
-    b"README.md", b".github/FUNDING.yml", b"wrangler.jsonc",
+    b"README.md", b"AGENTS.md", b".github/FUNDING.yml", b"wrangler.jsonc",
     b"scripts/release/roadmap.py", b"scripts/release/test_roadmap.py",
 }
 TESTER_TEXT = re.compile(rb"TestFlight/(?:WhatToTest|known-limits)\.[a-zA-Z0-9-]+\.txt")
@@ -79,7 +79,7 @@ def plan(event, paths, stats=b"", draft=False, covered=False):
     if not code:
         return "Content", text, "", ""
     if any(ci_file(p) for p in paths) and all(
-            ci_file(p) or companion_doc(p) or p == b"CONTRIBUTING.md" for p in paths):
+            ci_file(p) or companion_doc(p) or p in (b"CONTRIBUTING.md", b"AGENTS.md") for p in paths):
         return "CI", False, "", ""
     if event == "main_push":
         return "Full", text, "", ""

@@ -91,6 +91,16 @@ class PlanTests(unittest.TestCase):
         for extra in (b"website/index.html", b"docs/a.png", b"App/View.swift", b"docs-old/a.md"):
             self.assertEqual(plan("pull_request", paths + [extra], stats)[0], "Full")
 
+    def test_root_agent_guide_and_role_docs(self):
+        docs = [b"AGENTS.md", b"docs/agents/manager.md"]
+        for event in ("pull_request", "push", "main_push"):
+            self.assertEqual(plan(event, docs[:1])[0], "Content")
+            self.assertEqual(plan(event, docs)[0], "Content")
+            self.assertEqual(plan(event, docs + [b"scripts/ci/change_scope.py"])[0], "CI")
+        for path in (b"App/View.swift", b"App/AGENTS.md", b"AGENTS.md.old", b"unknown"):
+            self.assertEqual(plan("pull_request", docs + [path])[0], "Full")
+        self.assertEqual(plan("pull_request", docs + [self.path], b"1\t1\t" + self.path + b"\0")[0], "Full")
+
     def test_main_skips_only_content_and_preserves_release_checks(self):
         self.assertEqual(plan("main_push", [b"docs/guide.md", b"website/index.html"]),
                          ("Content", False, "", ""))
