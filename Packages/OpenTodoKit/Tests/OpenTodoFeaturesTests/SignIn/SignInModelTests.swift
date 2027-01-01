@@ -387,6 +387,176 @@ struct SignInModelTests {
         #expect(model.apiToken.isEmpty)
     }
 
+    /// The banner as `SignInErrorSection` builds it.
+    static func banner(_ model: SignInModel) throws -> ErrorPresentation {
+        ErrorPresentation(
+            try #require(model.error), context: model.precedesTokenEntry ? .signInBeforeToken : .signIn,
+            locale: Locale(identifier: "en_US"))
+    }
+
+    nonisolated static let tokenErrors: [AppError] = [.unauthorized, .expired, .insufficientScope]
+
+    @Test("A server that keeps refusing the probe is never answered with 'paste token again'", arguments: tokenErrors)
+    func probeKeepsBeingRefused(_ error: AppError) async throws {
+        let (model, service) = Self.model(.init(probe: [.failure(error)]))
+        await model.submitServer()
+        for attempt in 1...3 {
+            #expect(model.error == error, "After probe \(attempt)")
+            #expect(model.step == .server, "After probe \(attempt)")
+            #expect(model.recoveries == [.retry], "After probe \(attempt)")
+            let banner = try Self.banner(model)
+            #expect(banner.title == "Your server refused the request", "After probe \(attempt)")
+            #expect(banner.actions == [.retry], "The banner offers what the model accepts")
+            // One probe per user action, and a stale paste action does nothing.
+            await model.recover(.pasteTokenAgain)
+            #expect(await service.calls == Array(repeating: .probe(Self.address), count: attempt))
+            if attempt < 3 { await model.recover(.retry) }
+        }
+        #expect(model.apiToken.isEmpty)
+        #expect(model.result == nil)
+    }
+
+    @Test(
+        "Retry checks the edited address and validates the token there",
+        arguments: [
+            SignInScenario.offline, .timeout, .tunnelUnavailable, .challenge, .rateLimited,
+        ])
+    func retryUsesVisibleAddress(_ scenario: SignInScenario) async throws {
+        let (model, service) = await Self.runUntilError(scenario)
+        model.serverText = "corrected.example.com"
+        await model.recover(.retry)
+        let corrected = try ServerAddress(parsing: "corrected.example.com")
+        try #require(model.step == .apiToken)
+        #expect(model.server == corrected)
+        model.apiToken = Self.token
+        await model.submitAPIToken()
+        #expect(model.step == .done)
+        #expect(
+            await service.calls == [
+                .probe(Self.address), .probe(corrected), .validateToken(corrected, accessMode: nil),
+            ])
+    }
+
+    @Test(
+        "Retry rejects a cleared or invalid address without making another request",
+        arguments: [
+            "", "ftp://invalid.example.com",
+        ])
+    func retryRejectsInvalidAddress(_ address: String) async {
+        let (model, service) = await Self.runUntilError(.offline)
+        model.serverText = address
+        await model.recover(.retry)
+        #expect(model.step == .server)
+        #expect(model.inputProblem != nil)
+        #expect(model.fieldToFocus == .server)
+        #expect(model.error == nil)
+        #expect(await service.calls == [.probe(Self.address)])
+    }
+
+    @Test("Changing the address after denied access checks the new server before another login")
+    func anotherAccountUsesVisibleAddress() async throws {
+        let (model, service) = Self.model(
+            .init(probe: [.failure(.accessDenied()), .success(.init(protection: .tunnelOnly))]))
+        await model.submitServer()
+        model.serverText = "corrected.example.com"
+        await model.recover(.signInWithAnotherAccount)
+        let corrected = try ServerAddress(parsing: "corrected.example.com")
+        try #require(model.step == .apiToken)
+        model.apiToken = Self.token
+        await model.submitAPIToken()
+        #expect(model.step == .done)
+        #expect(
+            await service.calls == [
+                .probe(Self.address), .probe(corrected), .validateToken(corrected, accessMode: nil),
+            ])
+    }
+
+    @Test("Another account still starts a fresh login for the same server")
+    func anotherAccountKeepsFreshLogin() async {
+        let (model, service) = Self.model(.init(probe: [.failure(.accessDenied())]))
+        await model.submitServer()
+        await model.recover(.signInWithAnotherAccount)
+        #expect(model.step == .apiToken)
+        #expect(await service.calls == [.probe(Self.address), .accessLogin(Self.address, freshSession: true)])
+    }
+
+    @Test("Another account cannot use the previous address after the field is cleared")
+    func anotherAccountRejectsClearedAddress() async {
+        let (model, service) = Self.model(.init(probe: [.failure(.accessDenied())]))
+        await model.submitServer()
+        model.serverText = ""
+        await model.recover(.signInWithAnotherAccount)
+        #expect(model.step == .server)
+        #expect(model.inputProblem != nil)
+        #expect(await service.calls == [.probe(Self.address)])
+    }
+
+    @Test("Retry after a refused probe checks the address as corrected in the field")
+    func refusedProbeRetriesCorrectedAddress() async throws {
+        let (model, service) = Self.model(
+            .init(probe: [.failure(.unauthorized), .success(.init(protection: .tunnelOnly))]))
+        await model.submitServer()
+        model.serverText = "corrected.example.com"
+        await model.recover(.retry)
+        let corrected = try ServerAddress(parsing: "corrected.example.com")
+        #expect(model.step == .apiToken)
+        #expect(model.server == corrected)
+        #expect(model.error == nil)
+        #expect(await service.calls == [.probe(Self.address), .probe(corrected)])
+    }
+
+    @Test(
+        "The check after the Access login can be refused before a token too: Retry logs in again",
+        arguments: tokenErrors)
+    func refusedAfterAccessLogin(_ error: AppError) async throws {
+        let (model, service) = Self.model(
+            .init(
+                probe: [.success(.init(protection: .cloudflareAccess(methods: [.login])))],
+                accessLogin: [.failure(error), .success(.signedIn(FakeSignInService.loginCredential))]))
+        await model.submitServer()
+        await model.signInWithCloudflare()
+        #expect(model.step == .accessLogin)
+        #expect(model.error == error)
+        #expect(model.recoveries == [.retry])
+        #expect(try Self.banner(model).actions == [.retry])
+        #expect(try Self.banner(model).title == "Your server refused the request")
+
+        await model.recover(.retry)
+        #expect(model.step == .apiToken)
+        #expect(model.error == nil)
+        #expect(
+            await service.calls == [
+                .probe(Self.address), .accessLogin(Self.address, freshSession: false),
+                .accessLogin(Self.address, freshSession: false),
+            ])
+    }
+
+    @Test("After a refused probe, a token that is really rejected still reads as an invalid token")
+    func refusedProbeThenRejectedToken() async throws {
+        let (model, service) = Self.model(
+            .init(
+                probe: [.failure(.unauthorized), .success(.init(protection: .tunnelOnly))],
+                tokenValidation: [.failure(.unauthorized), .success(FakeSignInService.fullToken)]))
+        await model.submitServer()
+        await model.recover(.retry)
+        model.apiToken = Self.token
+        await model.submitAPIToken()
+        #expect(model.step == .apiToken)
+        #expect(model.recoveries == [.pasteTokenAgain])
+        let banner = try Self.banner(model)
+        #expect(banner.title == "This token isn't valid")
+        #expect(banner.actions == [.pasteTokenAgain])
+
+        let before = await service.calls
+        await model.recover(.pasteTokenAgain)
+        #expect(model.apiToken.isEmpty)
+        #expect(model.fieldToFocus == .apiToken)
+        #expect(await service.calls == before, "Pasting again asks the server nothing")
+        model.apiToken = Self.token
+        await model.submitAPIToken()
+        #expect(model.step == .done)
+    }
+
     @Test("Retry after a server error during the token check finishes")
     func retryToken() async {
         let (model, _) = await Self.runUntilError(.serverError)

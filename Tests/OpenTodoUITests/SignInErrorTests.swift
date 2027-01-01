@@ -130,6 +130,23 @@ final class SignInErrorTests: XCTestCase {
     }
 
     @MainActor
+    func testServerRefusalBeforeTokenEntryOffersRetry() {
+        let app = XCUIApplication.signIn(scenario: "refusedProbe")
+        app.enterServer()
+        let refusal = app.element(containing: "Your server refused the request")
+        XCTAssertTrue(refusal.waitForPresence(timeout: 10))
+        XCTAssertFalse(app.element(containing: "This token isn't valid").exists)
+        XCTAssertFalse(app.buttons["Paste Token Again"].exists)
+        let token = app.secureTextFields["signIn.apiToken"]
+        XCTAssertFalse(token.exists)
+        let retry = app.buttons["Retry"].firstMatch
+        guard waitForStableControl(retry, "The server check offers Retry", in: app) else { return }
+        retry.tap()
+        XCTAssertTrue(token.waitForPresence(timeout: 10))
+        XCTAssertFalse(refusal.exists)
+    }
+
+    @MainActor
     func testInvalidTokenPasteAgain() {
         let app = XCUIApplication.signIn(scenario: "invalidToken")
         app.enterServer()

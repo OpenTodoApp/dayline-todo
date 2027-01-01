@@ -127,6 +127,7 @@ Each failure gets its own message and next step:
 | Cloudflare Access login required | "This server is protected by Cloudflare Access", Sign In or Use Service Token |
 | Cloudflare Access denies this account | "Your account doesn't have access to this server", Sign In with Another Account |
 | Cloudflare browser challenge | "Cloudflare is blocking the app", with a short note for the server owner (WAF skip rule for the API) |
+| Server refuses a check before the token step | "Your server refused the request", "Check the server address and try again. You enter your API token in a later step.", Retry. Never mentions an invalid token, because none was entered. |
 | Token rejected | "This token isn't valid", paste again |
 | OpenTodo token or Cloudflare Access session expired | "Sign in again", naming which of the two expired. Local drafts and unsent changes are kept. |
 | Server too old | Shows the minimum version and, when available, the reported version at sign-in. After reconnect, the list keeps local changes visible and offers Retry for use after a server update. |

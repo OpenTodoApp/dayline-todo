@@ -37,6 +37,9 @@ public enum ErrorContext: Hashable, Sendable {
     case app
     /// The sign-in flow: nothing is on the device yet, so nothing waits to sync.
     case signIn
+    /// The sign-in flow before its token step: like ``signIn``, and no API token was entered
+    /// yet, so no error can be about one.
+    case signInBeforeToken
 }
 
 /// The message and actions for an ``AppError``, as docs/design.md defines them
@@ -139,13 +142,19 @@ public struct ErrorPresentation: Hashable, Sendable {
     }
 
     /// - Parameter context: Where the error is shown. Offline during the sign-in asks
-    ///   for the internet instead of promising a sync (design review E-5).
+    ///   for the internet instead of promising a sync (design review E-5). Before the token
+    ///   step, a refused request names the server address and never a token.
     public init(_ error: AppError, context: ErrorContext = .app, locale: Locale = .current) {
         let text = Localizer(locale: locale)
+        if context == .signInBeforeToken, error.concernsAPIToken {
+            self.init(title: text(.requestRefusedTitle), message: text(.requestRefusedMessage),
+                      actions: [.retry], symbolName: "exclamationmark.triangle")
+            return
+        }
         switch error {
         case .offline:
             self.init(title: text(.offlineTitle),
-                      message: text(context == .signIn ? .offlineSignInMessage : .offlineMessage),
+                      message: text(context == .app ? .offlineMessage : .offlineSignInMessage),
                       actions: [.retry], symbolName: "wifi.slash")
         case .certificate:
             self.init(title: text(.certificateTitle), message: text(.certificateMessage),

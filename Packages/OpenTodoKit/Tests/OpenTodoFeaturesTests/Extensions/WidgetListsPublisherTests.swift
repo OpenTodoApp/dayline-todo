@@ -184,6 +184,19 @@ struct WidgetListTargetTests {
     }
 }
 
+extension WidgetListsPublisher {
+    /// Asks for `count` writes and, right behind them, for the flush of an app that leaves the screen.
+    /// Tasks that an actor starts on itself begin in this order. `returned` is called as soon as the
+    /// flush is over, before anything else runs on the actor.
+    fileprivate func flush(behind count: Int, returned: @escaping @Sendable () -> Void) -> Task<Void, Never> {
+        for _ in 0..<count { Task { await self.publishNow() } }
+        return Task {
+            await self.publishPending()
+            returned()
+        }
+    }
+}
+
 @Suite("Widget lists: publishing (issue #128)", .timeLimit(.minutes(1)))
 struct WidgetListsPublisherTests {
     /// A publisher that waits for nothing, in a folder that shows `account`'s Today.
@@ -300,6 +313,59 @@ struct WidgetListsPublisherTests {
         try await Self.complete("w-1", in: setup.repository)
         await setup.publisher.publishNow()
         #expect(setup.reloads.value == 4)
+    }
+
+    @Test("Leaving the screen writes the lists when Today just became available")
+    func flushAfterToday() async throws {
+        let setup = try Setup(shown: [Self.garden], showsToday: false)
+        defer { setup.cleanUp() }
+        await setup.publisher.publishNow()
+        #expect(setup.container.widgetListsRead() == .missing)
+        try setup.container.writeState(Setup.today())
+        // The separate notification that Today was written has not run yet.
+        await setup.publisher.publishPending()
+        #expect(setup.container.shownWidgetLists()?.list(Self.garden.place) != nil)
+        await setup.publisher.todayWritten()
+        #expect(setup.reloads.value == 1)
+    }
+
+    @Test("Leaving the screen waits for the write that is reading and for one queued behind it", arguments: [1, 2])
+    func flushWaitsForWrites(count: Int) async throws {
+        let setup = try Setup()
+        defer { setup.cleanUp() }
+        let listed = ListedProjects(projects: try await setup.repository.currentProjects(), mark: RestoreMark())
+        // Each write is held at its own gate when it reads the projects.
+        let gates = (0..<count).map { _ in WriteGate() }
+        let writes = Box(0)
+        var repository = FailingWritesRepository(base: setup.repository) { _ in false }
+        repository.projectListings = {
+            let gate = gates[min(writes.value, count) - 1]
+            return AsyncStream(unfolding: {
+                await gate.pass()
+                return listed
+            })
+        }
+        let publisher = WidgetListsPublisher(
+            container: setup.container, account: account, repository: repository, calendar: calendar, now: { now },
+            shown: {
+                // Asked for once per write, before it reads the repository.
+                writes.change { $0 += 1 }
+                return [Self.garden]
+            },
+            onChange: {})
+        let hasReturned = Box(false)
+        let flush = await publisher.flush(behind: count) { hasReturned.change { $0 = true } }
+        for (index, gate) in gates.enumerated() {
+            await gate.reached()
+            #expect(!hasReturned.value, "Write \(index + 1) of \(count) is still reading")
+            if index == count - 1 { try await Self.complete("g-late", in: setup.repository) }
+            await gate.open()
+        }
+        await flush.value
+        #expect(writes.value == count)
+        #expect(
+            setup.container.shownWidgetLists()?.list(Self.garden.place)?.items.map(\.id) == ["g-none"],
+            "What the last write read is in the folder")
     }
 
     @Test("The lists wait until the folder shows this account's Today, and are written then")
