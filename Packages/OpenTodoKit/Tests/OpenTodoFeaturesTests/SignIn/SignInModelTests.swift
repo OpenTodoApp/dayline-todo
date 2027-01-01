@@ -453,6 +453,18 @@ struct SignInModelTests {
         #expect(await service.calls == [.probe(Self.address)])
     }
 
+    @Test("Retry after an offline check accepts the unchanged IPv6 server and port")
+    func retryIPv6Server() async throws {
+        let address = try ServerAddress(parsing: "https://[2001:db8::1]:8443")
+        let (model, service) = Self.model(
+            .init(probe: [.failure(.offline), .success(.init(protection: .tunnelOnly))]),
+            server: address.url.absoluteString)
+        await model.submitServer()
+        await model.recover(.retry)
+        #expect(model.step == .apiToken)
+        #expect(await service.calls == [.probe(address), .probe(address)])
+    }
+
     @Test("Changing the address after denied access checks the new server before another login")
     func anotherAccountUsesVisibleAddress() async throws {
         let (model, service) = Self.model(

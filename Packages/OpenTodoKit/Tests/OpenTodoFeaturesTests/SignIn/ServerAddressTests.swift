@@ -25,6 +25,15 @@ struct ServerAddressTests {
         #expect(address.description == expected)
     }
 
+    @Test("The sign-in field keeps IPv6 brackets when it hides the HTTPS scheme", arguments: [
+        "[2001:db8::1]", "[2001:db8::1]:8443/todo", "[fe80::a%25en0]:8081/todo",
+    ])
+    func ipv6SignInText(_ text: String) throws {
+        let address = try ServerAddress(parsing: "https://" + text)
+        #expect(address.signInText == text)
+        #expect(try ServerAddress(parsing: address.signInText) == address)
+    }
+
     @Test(
         "Rejects input it can't use",
         arguments: [
