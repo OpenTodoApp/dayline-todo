@@ -252,10 +252,30 @@
       ".quick>div:first-child,.demo,.showcase .switch,.points>div,.trust>div:first-child,.end .wrap",
     ).forEach((el) => once.observe(el));
   }
+  const viewer = $("#screenshot");
+  if (viewer.showModal) {
+    all(".scene").forEach((link) => {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.onclick = (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const source = link.querySelector(document.body.classList.contains("dark") ? ".night" : ".lit");
+        const screen = new Image();
+        screen.src = source.src;
+        screen.alt = source.alt;
+        viewer.append(screen);
+        viewer.showModal();
+      };
+    });
+    viewer.onclose = () => viewer.querySelector("img")?.remove();
+    viewer.onclick = (event) => {
+      if (event.target === viewer) viewer.close();
+    };
+  }
   // Preserve incoming links to the previous feature sections.
   function featureLink() {
-    if (location.hash === "#how" || location.hash === "#ramble") {
-      location.replace(location.hash === "#how" ? "/start" : "/roadmap#later");
+    if (location.hash === "#how") {
+      location.replace("/start");
       return;
     }
     const hash = location.hash === "#upcoming" ? "#today" : location.hash;

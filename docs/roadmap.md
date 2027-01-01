@@ -50,10 +50,11 @@ Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or late
 
 ## Now
 
-**Version 1.1 is in development.** You can [download version 1.0](/start) from the App Store.
+**Version 1.1 is in development.** [Preview the new screens](/#preview) or [get version 1.0.0](/start) for iPhone, iPad, Mac and Apple Watch.
 
 ### In the 1.1 development build
 
+- Use Dayline in 16 languages. The 1.1 development build adds 14 languages to English and German.
 - Sign in to accounts that already use end-to-end encryption, unlock them on the device with the passphrase or recovery key from the web app, and read and edit personal tasks, also offline. Personal text is encrypted before it syncs. Shared projects stay in plain text, and Dayline asks before personal content goes into one. When you unlock the account, you can use Siri, Shortcuts, Quick Entry on the Mac and a nearby Apple Watch for supported tasks. The Share sheet can encrypt a new task for your Inbox. Widgets can show a count. Notifications omit task names and Spotlight leaves these tasks out. Turning on encryption and changing keys stay in the web app. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/81)) <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
 - Use Ramble to turn a spoken or typed note into tasks. Check the transcript, edit the suggestions and decide what to save. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/11))
 - Plan Today on a timeline. Set a time and duration, then move or resize tasks by dragging or using the menu. Changes sync when you’re back online. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/68))
@@ -64,6 +65,7 @@ Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or late
 - Choose which list or project opens in a new window. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/105))
 - See where a task came from and open its original web link. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/113))
 - Open your Inbox, the next seven days and up to three favorite projects on Apple Watch. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/97))
+- Show Today, the Inbox or a project in each widget. Adjust text size and row spacing. For encrypted accounts, widgets show only a count for Today.
 - Press ⌘K on the Mac to search, schedule, move or change the priority of selected tasks. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/47))
 - Apply your account’s default time reminder when scheduling a task. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/138))
 - Keep a local copy you can retrieve if the web app converts a note to a document while your edit is offline.
@@ -77,6 +79,7 @@ Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or late
 ## Next
 
 - Mark a task as “Won’t do” without counting it as completed, and reopen it later. Requires server support introduced in OpenTodo 1.32. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/148)) <!-- OpenTodo v1.32.0; gap analysis: "Won’t do and Reopen" -->
+- We plan to support Homebrew for installing and updating Dayline on Mac. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/145))
 - A Focus timer and time tracking, using the time entries of your OpenTodo server. <!-- OpenTodo v0.6.0; gap analysis: "Advanced project and planning tools" -->
 - More options for repeating tasks, such as changing a single occurrence while offline. <!-- OpenTodo v0.19.0; gap analysis: "Repeating tasks and occurrence exceptions" -->
 - A place to manage your saved places. <!-- OpenTodo v0.10.0; gap analysis: "Locations, saved places and arrival/departure"; also "Home Assistant zones as saved places" (v1.17.0) -->
