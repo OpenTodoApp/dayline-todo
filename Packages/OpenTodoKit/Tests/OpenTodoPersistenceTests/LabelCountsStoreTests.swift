@@ -83,12 +83,15 @@ struct LabelCountsStoreTests {
         try await follows("a task is purged") { try $0.removeTask("t1") }
     }
 
-    @Test("Random accounts and changes: every count is the length of its list", arguments: StoreKind.allCases)
+    @Test(
+        "Random accounts and changes: every count is the length of its list",
+        .timeLimit(.minutes(1)), arguments: StoreKind.allCases)
     func random(kind: StoreKind) async throws {
         for seed in 1...4 as ClosedRange<UInt64> {
             let store = try kind.make()
             var random = LabelCountRandom(state: seed)
-            let counts = Received(store.observeLabelCounts())
+            let counts = try await Received(awaitingFirst: store.observeLabelCounts())
+            #expect(counts.values.last == [:])
             for step in 0..<25 {
                 let changes = (0..<Int.random(in: 1...12, using: &random)).map { _ in RandomChange(using: &random) }
                 try await store.write { tx in for change in changes { try change.apply(to: tx) } }
