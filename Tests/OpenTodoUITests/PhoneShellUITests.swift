@@ -125,10 +125,10 @@ final class PhoneShellUITests: XCTestCase {
         }
         waitUntil("Add Task steps aside", in: app) { !addTask.exists || !addTask.isHittable }
 
-        done.tap()
+        tapSelectionDone(done, in: app)
         XCTAssertTrue(addTask.waitForPresence(timeout: 5), "Add Task comes back after Done")
-        waitUntil("The tab bar comes back after Done", in: app) {
-            app.tabBars.firstMatch.exists && app.tabBars.firstMatch.isHittable && addTask.isHittable
+        waitUntil("Selection closes and the tab bar comes back after Done", in: app) {
+            !done.exists && app.tabBars.firstMatch.exists && app.tabBars.firstMatch.isHittable && addTask.isHittable
         }
     }
 
@@ -190,7 +190,7 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertEqual(count.label, "1 selected")
         XCTAssertTrue(complete.isEnabled)
 
-        done.tap()
+        tapSelectionDone(done, in: app)
         XCTAssertTrue(done.waitForNonExistence(timeout: 5))
         XCTAssertTrue(row.exists, "Done leaves the tasks as they were")
     }
@@ -470,6 +470,26 @@ final class PhoneShellUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// XCTest can return an invalid hit point for the visible Done button in the
+    /// selection bar. Tap its centre once the button is enabled and still on screen.
+    @MainActor
+    private func tapSelectionDone(_ done: XCUIElement, in app: XCUIApplication) {
+        let screen = app.frame
+        var previous: CGRect?
+        let settled = waitUntil("Done settles on screen", in: app, timeout: 5) {
+            guard let button = try? done.snapshot(), button.isEnabled,
+                !button.frame.isEmpty, screen.contains(button.frame)
+            else {
+                previous = nil
+                return false
+            }
+            defer { previous = button.frame }
+            return previous == button.frame
+        }
+        guard settled else { return }
+        done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
 
     /// English fixture data on Today with empty paths, whatever an earlier run left behind.
     /// - Parameter keepsTransientUI: Whether the undo toast stays a minute, as in every
