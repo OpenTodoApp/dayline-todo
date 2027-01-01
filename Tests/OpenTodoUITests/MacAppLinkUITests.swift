@@ -58,7 +58,7 @@ final class MacAppLinkUITests: XCTestCase {
     private func optOutThenCancel(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         pressLeadingLink(of: element("task-notes-formatted", in: app), in: app)
         let shown = element("app-link-address", in: app)
-        XCTAssertTrue(shown.waitForExistence(timeout: 10), "The link asks first", file: file, line: line)
+        XCTAssertTrue(shown.waitForPresence(timeout: 10), "The link asks first", file: file, line: line)
         // AppKit has a selectable text's string as its value, SwiftUI a text's as its label.
         let texts = [shown.label, shown.title, shown.value as? String ?? ""]
         XCTAssertTrue(
@@ -94,7 +94,7 @@ final class MacAppLinkUITests: XCTestCase {
     private func openPrivacy(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         app.pressKey(",", modifierFlags: .command)
         let privacy = app.toolbars.buttons["Privacy"].firstMatch
-        XCTAssertTrue(privacy.waitForExistence(timeout: 5), "⌘, opens Settings", file: file, line: line)
+        XCTAssertTrue(privacy.waitForPresence(timeout: 5), "⌘, opens Settings", file: file, line: line)
         moveClearOfSystemAlert(settingsWindow(in: app), in: app, file: file, line: line)
         privacy.click()
     }

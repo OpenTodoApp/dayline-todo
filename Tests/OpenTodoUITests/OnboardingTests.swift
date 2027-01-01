@@ -15,7 +15,7 @@ final class OnboardingTests: XCTestCase {
     func testFirstRunThroughTheDemoDataToTodayAndNotAgain() {
         let app = launch(firstRun: true)
         let next = app.buttons["onboarding.continue"]
-        XCTAssertTrue(next.waitForExistence(timeout: 10), "The first launch shows the welcome page")
+        XCTAssertTrue(next.waitForPresence(timeout: 10), "The first launch shows the welcome page")
         XCTAssertTrue(app.staticTexts["Welcome to Dayline"].exists)
         XCTAssertFalse(app.tabBars.firstMatch.exists, "No list behind the onboarding")
         XCTAssertTrue(
@@ -24,23 +24,23 @@ final class OnboardingTests: XCTestCase {
         next.tap()
 
         let demo = app.buttons["onboarding.tryDemo"]
-        XCTAssertTrue(demo.waitForExistence(timeout: 5), "The Connect page")
+        XCTAssertTrue(demo.waitForPresence(timeout: 5), "The Connect page")
         XCTAssertTrue(app.buttons["onboarding.connectServer"].exists, "Connect a Server is offered too")
         demo.tap()
 
         let start = app.buttons["onboarding.startDemo"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5), "The demo data's page")
+        XCTAssertTrue(start.waitForPresence(timeout: 5), "The demo data's page")
         XCTAssertTrue(app.staticTexts["The Demo Data Is Ready"].exists)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "when Dayline quits"))
             .firstMatch.exists)
         start.tap()
 
-        XCTAssertTrue(todayRow(in: app).waitForExistence(timeout: 10), "Get Started opens Today")
+        XCTAssertTrue(todayRow(in: app).waitForPresence(timeout: 10), "Get Started opens Today")
         XCTAssertFalse(app.buttons["onboarding.continue"].exists)
 
         app.terminate()
         let second = launch(firstRun: false)
-        XCTAssertTrue(todayRow(in: second).waitForExistence(timeout: 10), "The second launch opens on Today")
+        XCTAssertTrue(todayRow(in: second).waitForPresence(timeout: 10), "The second launch opens on Today")
         XCTAssertFalse(second.buttons["onboarding.continue"].exists, "The onboarding is shown once")
     }
 
@@ -57,11 +57,11 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(connect.waitForPresence(timeout: 5))
         connect.tap()
 
-        XCTAssertTrue(app.textFields["signIn.server"].waitForExistence(timeout: 5), "The existing sign-in flow")
+        XCTAssertTrue(app.textFields["signIn.server"].waitForPresence(timeout: 5), "The existing sign-in flow")
         let cancel = app.buttons["signIn.cancel"]
         XCTAssertTrue(cancel.exists, "The sign-in flow can go back to the onboarding")
         cancel.tap()
-        XCTAssertTrue(app.buttons["onboarding.connectServer"].waitForExistence(timeout: 5), "Back on the Connect page")
+        XCTAssertTrue(app.buttons["onboarding.connectServer"].waitForPresence(timeout: 5), "Back on the Connect page")
 
         // Signing in finishes the onboarding.
         app.buttons["onboarding.connectServer"].tap()
@@ -69,7 +69,7 @@ final class OnboardingTests: XCTestCase {
         app.enterAPIToken()
         app.expectSignedIn(connection: "Connected directly")
         app.buttons["signIn.start"].tap()
-        XCTAssertTrue(app.staticTexts["Today"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Today"].firstMatch.waitForPresence(timeout: 10))
         XCTAssertFalse(app.buttons["onboarding.continue"].exists)
     }
 
@@ -92,11 +92,11 @@ final class OnboardingTests: XCTestCase {
         showWelcome.tap()
 
         let done = app.buttons["onboarding.done"]
-        XCTAssertTrue(done.waitForExistence(timeout: 10), "The welcome page, with Done while signed in")
+        XCTAssertTrue(done.waitForPresence(timeout: 10), "The welcome page, with Done while signed in")
         XCTAssertTrue(app.staticTexts["Welcome to Dayline"].exists)
         XCTAssertFalse(app.buttons["onboarding.continue"].exists)
         done.tap()
-        XCTAssertTrue(todayRow(in: app).waitForExistence(timeout: 10), "Done goes back to the lists")
+        XCTAssertTrue(todayRow(in: app).waitForPresence(timeout: 10), "Done goes back to the lists")
     }
 
     /// After a sign-out the sign-in flow links the privacy policy and offers the demo data, as
@@ -118,10 +118,10 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(confirm.waitForPresence(timeout: 5), "Signing out asks first")
         confirm.tap()
 
-        XCTAssertTrue(app.textFields["signIn.server"].waitForExistence(timeout: 10), "The sign-in flow follows")
+        XCTAssertTrue(app.textFields["signIn.server"].waitForPresence(timeout: 10), "The sign-in flow follows")
         XCTAssertFalse(app.buttons["signIn.cancel"].exists, "Nothing to go back to")
         let privacy = app.descendants(matching: .any)["signIn.privacyPolicy"].firstMatch
-        XCTAssertTrue(privacy.waitForExistence(timeout: 5), "The sign-in flow links the privacy policy")
+        XCTAssertTrue(privacy.waitForPresence(timeout: 5), "The sign-in flow links the privacy policy")
         XCTAssertTrue(app.staticTexts["Sample tasks on this device only. Nothing is sent anywhere."].exists)
         let demo = app.buttons["signIn.tryDemo"]
         XCTAssertTrue(demo.exists, "The sign-in flow offers the demo data")
@@ -129,10 +129,10 @@ final class OnboardingTests: XCTestCase {
         demo.tap()
 
         let start = app.buttons["onboarding.startDemo"]
-        XCTAssertTrue(start.waitForExistence(timeout: 5), "The demo data's page")
+        XCTAssertTrue(start.waitForPresence(timeout: 5), "The demo data's page")
         XCTAssertTrue(app.staticTexts["The Demo Data Is Ready"].exists)
         start.tap()
-        XCTAssertTrue(todayRow(in: app).waitForExistence(timeout: 10), "Get Started opens Today")
+        XCTAssertTrue(todayRow(in: app).waitForPresence(timeout: 10), "Get Started opens Today")
     }
 
     @MainActor
@@ -146,7 +146,7 @@ final class OnboardingTests: XCTestCase {
             button.tap()
         }
         let start = app.buttons["onboarding.startDemo"].firstMatch
-        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        XCTAssertTrue(start.waitForPresence(timeout: 10))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "wenn Dayline beendet wird"))
             .firstMatch.exists)
         start.tap()

@@ -17,14 +17,14 @@ final class SearchTests: XCTestCase {
         openSearchTab(in: app)
 
         // Blank query: projects to go to, and what Search sends (nothing).
-        XCTAssertTrue(element("search-go-to", in: app).waitForExistence(timeout: 10), "A blank query offers Go to")
+        XCTAssertTrue(element("search-go-to", in: app).waitForPresence(timeout: 10), "A blank query offers Go to")
         XCTAssertTrue(element("search-project-fixture-en-project-home", in: app).exists)
         XCTAssertTrue(element("search-on-device", in: app).exists, "The on-device line is shown")
 
         // The field is there when the tab opens: no tapping the tab again, no pulling the
         // list down (issue #129).
         let field = app.searchFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "The Search tab shows its search field")
+        XCTAssertTrue(field.waitForPresence(timeout: 5), "The Search tab shows its search field")
         XCTAssertTrue(field.isHittable, "The search field is visible without pulling the list down")
         if !hasKeyboardFocus(field) { field.tap() }
         // Key delivery and rendering the groups are separate. On a busy runner
@@ -54,7 +54,7 @@ final class SearchTests: XCTestCase {
         app.buttons["search-add-task"].firstMatch.tap()
 
         let title = element("quick-add-title", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5), "Quick Add opens")
+        XCTAssertTrue(title.waitForPresence(timeout: 5), "Quick Add opens")
         waitForValue("garden", of: title, "The title is the query")
 
         // Leave nothing behind: the prefilled draft counts as edited.
@@ -75,7 +75,7 @@ final class SearchTests: XCTestCase {
         let app = XCUIApplication.launchWithFixtures(resetsNavigation: false)
         openSearchTab(in: app)
         let field = app.searchFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 10), "The Search tab shows its search field")
+        XCTAssertTrue(field.waitForPresence(timeout: 10), "The Search tab shows its search field")
         if !hasKeyboardFocus(field) { field.tap() }
         // A search an earlier run left in this window.
         if let value = field.value as? String, !value.isEmpty, value != field.placeholderValue {
@@ -87,7 +87,7 @@ final class SearchTests: XCTestCase {
 
         // Sign Out from Settings, confirmed.
         let today = app.tabBars.buttons["Today"]
-        if today.waitForExistence(timeout: 5) { today.tap() } else { app.buttons["Today"].firstMatch.tap() }
+        if today.waitForPresence(timeout: 5) { today.tap() } else { app.buttons["Today"].firstMatch.tap() }
         let account = app.buttons["account-button"].firstMatch
         XCTAssertTrue(account.waitForPresence(timeout: 10), "Today has the account button")
         account.tap()
@@ -111,9 +111,9 @@ final class SearchTests: XCTestCase {
         app.buttons["signIn.start"].tap()
 
         openSearchTab(in: app)
-        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertTrue(field.waitForPresence(timeout: 10))
         XCTAssertTrue(
-            element("search-go-to", in: app).waitForExistence(timeout: 10),
+            element("search-go-to", in: app).waitForPresence(timeout: 10),
             "The search is blank again: it offers Go to")
         XCTAssertNotEqual(field.value as? String, "garden", "The last search is gone")
     }
@@ -138,7 +138,7 @@ final class SearchTests: XCTestCase {
     @MainActor
     private func openSearchTab(in app: XCUIApplication) {
         let tab = app.tabBars.buttons["Search"]
-        if tab.waitForExistence(timeout: 10) {
+        if tab.waitForPresence(timeout: 10) {
             tab.tap()
         } else if app.searchFields.firstMatch.exists {
             app.searchFields.firstMatch.tap()

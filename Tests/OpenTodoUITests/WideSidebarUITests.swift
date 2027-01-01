@@ -71,7 +71,7 @@ final class WideSidebarUITests: XCTestCase {
     func testSidebarKeepsItsRowsWhileItScrolls() throws {
         let app = try launchWide()
         let home = element("wide-sidebar-project-fixture-en-project-home", in: app)
-        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        XCTAssertTrue(home.waitForPresence(timeout: 10))
         let trash = element("wide-sidebar-trash", in: app)
         XCTAssertTrue(trash.isHittable)
         let bottom = trash.frame.midY
@@ -98,7 +98,7 @@ final class WideSidebarUITests: XCTestCase {
     func testHidingTheSidebarKeepsTheListAndBringsTheRowsBack() throws {
         let app = try launchWide()
         let home = element("wide-sidebar-project-fixture-en-project-home", in: app)
-        XCTAssertTrue(home.waitForExistence(timeout: 10), "The sidebar lists the projects")
+        XCTAssertTrue(home.waitForPresence(timeout: 10), "The sidebar lists the projects")
         let row = element("task-row-fixture-en-electricity-bill", in: app)
 
         try sidebarToggle(in: app).tap()
@@ -109,7 +109,7 @@ final class WideSidebarUITests: XCTestCase {
         try sidebarToggle(in: app).tap()
         waitUntil("The sidebar comes back with its projects", in: app) { self.isOnScreen(home, in: app) }
         let inbox = element("wide-sidebar-inbox", in: app)
-        XCTAssertTrue(inbox.waitForExistence(timeout: 5), "The Inbox is back in the sidebar")
+        XCTAssertTrue(inbox.waitForPresence(timeout: 5), "The Inbox is back in the sidebar")
         // The sidebar creates rows lazily. Reveal the second project on a short landscape screen.
         let work = element("wide-sidebar-project-fixture-en-project-work", in: app)
         let point = sidebarPoint(in: app)
@@ -124,7 +124,7 @@ final class WideSidebarUITests: XCTestCase {
         let app = try launchWide()
         let sidebarRow = element("wide-sidebar-today", in: app)
         let row = element("task-row-fixture-en-electricity-bill", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         let circle = row.buttons.matching(identifier: "completion-button").firstMatch
         let title = row.staticTexts["Pay the electricity bill"].firstMatch
 
@@ -162,7 +162,7 @@ final class WideSidebarUITests: XCTestCase {
         }
 
         let today = circle("electricity-bill")
-        XCTAssertTrue(today.waitForExistence(timeout: 10))
+        XCTAssertTrue(today.waitForPresence(timeout: 10))
         let centre = today.frame.midX
         for (list, task) in [("inbox", "buy-milk"), ("upcoming", "prepare-slides")] {
             let tab = element("wide-sidebar-\(list)", in: app)
@@ -182,7 +182,7 @@ final class WideSidebarUITests: XCTestCase {
         let app = try launchWide()
         let sidebarRow = element("wide-sidebar-today", in: app)
         let row = element("task-row-fixture-en-electricity-bill", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         let rowTitle = row.staticTexts["Pay the electricity bill"].firstMatch
         rowTitle.tap()
 
@@ -260,7 +260,7 @@ final class WideSidebarUITests: XCTestCase {
         }
         let app = try launchWide()
         let row = element("task-row-fixture-en-electricity-bill", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.staticTexts["Pay the electricity bill"].firstMatch.tap()
         let title = element("task-title-field", in: app)
         waitUntil("The detail opens", in: app) { title.exists }
@@ -310,7 +310,7 @@ final class WideSidebarUITests: XCTestCase {
         }
         let app = try launchWide()
         let row = element("task-row-fixture-en-electricity-bill", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.staticTexts["Pay the electricity bill"].firstMatch.tap()
         let title = element("task-title-field", in: app)
         waitUntil("The detail opens", in: app) { title.exists }
@@ -340,7 +340,7 @@ final class WideSidebarUITests: XCTestCase {
         let app = try launchWide()
         let projects = element("wide-sidebar-projects", in: app)
         let home = element("wide-sidebar-project-fixture-en-project-home", in: app)
-        XCTAssertTrue(home.waitForExistence(timeout: 10), "The sidebar lists the projects")
+        XCTAssertTrue(home.waitForPresence(timeout: 10), "The sidebar lists the projects")
         element("wide-group-projects", in: app).tap()
         XCTAssertTrue(home.waitForNonExistence(timeout: 5), "The projects close")
         projects.tap()
@@ -375,9 +375,9 @@ final class WideSidebarUITests: XCTestCase {
     func testSelectModeShowsOneBar() throws {
         let app = try launchWide()
         let row = element("task-row-fixture-en-electricity-bill", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         let addTask = element("quick-add-open", in: app)
-        XCTAssertTrue(addTask.waitForExistence(timeout: 5))
+        XCTAssertTrue(addTask.waitForPresence(timeout: 5))
 
         row.staticTexts["Pay the electricity bill"].firstMatch.press(forDuration: 1.2)
         let menuItem = NSPredicate(format: "identifier == %@ OR label == %@", "batch-select", "Select")
@@ -385,7 +385,7 @@ final class WideSidebarUITests: XCTestCase {
         XCTAssertTrue(select.waitForPresence(timeout: 5))
         select.tap()
         let done = app.buttons["batch-done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 5), "Select opens the batch toolbar")
+        XCTAssertTrue(done.waitForPresence(timeout: 5), "Select opens the batch toolbar")
         waitUntil("Add Task steps aside", in: app) { !addTask.exists || !addTask.isHittable }
 
         done.tap()
@@ -402,7 +402,7 @@ final class WideSidebarUITests: XCTestCase {
         }
         let app = try launchWide()
         let row = element("task-row-fixture-en-electricity-bill", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.staticTexts["Pay the electricity bill"].firstMatch.tap()
         let title = element("task-title-field", in: app)
         waitUntil("The detail opens", in: app) { title.exists }
@@ -411,7 +411,7 @@ final class WideSidebarUITests: XCTestCase {
         waitUntil("The When chip can be tapped", in: app) { when.exists && when.isHittable }
         when.tap()
         let picker = element("when-picker", in: app)
-        XCTAssertTrue(picker.waitForExistence(timeout: 5), "The When chip opens the When sheet")
+        XCTAssertTrue(picker.waitForPresence(timeout: 5), "The When chip opens the When sheet")
 
         try press(.commandD, in: app)
         try press(.command1, in: app)
@@ -444,7 +444,7 @@ final class WideSidebarUITests: XCTestCase {
     func testWhenSheetStaysOpenWhileTheLayoutChanges() throws {
         let app = XCUIApplication.launchWithFixtures()
         let row = element("task-row-fixture-en-electricity-bill", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 15), "Today shows its tasks after the launch")
+        XCTAssertTrue(row.waitForPresence(timeout: 15), "Today shows its tasks after the launch")
         let sidebar = element("wide-sidebar-today", in: app)
         if sidebar.waitForExistence(timeout: 3) {
             throw XCTSkip("The window is wide either way")
@@ -461,7 +461,7 @@ final class WideSidebarUITests: XCTestCase {
         waitUntil("The pushed detail shows its When chip", in: app) { when.exists && when.isHittable }
         when.tap()
         let picker = element("when-picker", in: app)
-        XCTAssertTrue(picker.waitForExistence(timeout: 5), "The When chip opens the When sheet")
+        XCTAssertTrue(picker.waitForPresence(timeout: 5), "The When chip opens the When sheet")
 
         // Landscape is the wide layout (checked above): the detail moves into the inspector.
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -537,7 +537,7 @@ final class WideSidebarUITests: XCTestCase {
     func testNoteComparisonStaysOpenWhileTheLayoutChanges() throws {
         let app = XCUIApplication.launchWithFixtures(flags: ["--fixture-note-conflict"])
         let row = element("task-row-fixture-en-call-plumber", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 15), "Today shows its tasks after the launch")
+        XCTAssertTrue(row.waitForPresence(timeout: 15), "Today shows its tasks after the launch")
         let sidebar = element("wide-sidebar-today", in: app)
         if sidebar.waitForExistence(timeout: 3) {
             throw XCTSkip("The window is wide either way")
@@ -554,7 +554,7 @@ final class WideSidebarUITests: XCTestCase {
         XCTAssertTrue(compare.waitForPresence(timeout: 10), "Another device changed the note during editing")
         compare.tap()
         let cancel = app.buttons["note-draft-cancel"].firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: 5), "Compare Versions… opens the sheet")
+        XCTAssertTrue(cancel.waitForPresence(timeout: 5), "Compare Versions… opens the sheet")
 
         XCUIDevice.shared.orientation = .landscapeLeft
         waitUntil("The window turns", in: app) { app.frame.width > app.frame.height }
@@ -570,7 +570,7 @@ final class WideSidebarUITests: XCTestCase {
 
         cancel.tap()
         XCTAssertTrue(cancel.waitForNonExistence(timeout: 5), "Cancel closes the sheet")
-        XCTAssertTrue(compare.waitForExistence(timeout: 5), "Both versions are kept")
+        XCTAssertTrue(compare.waitForPresence(timeout: 5), "Both versions are kept")
     }
 
     /// A label chosen in the sidebar is the stored list of the next launch. The sidebar's
@@ -581,7 +581,7 @@ final class WideSidebarUITests: XCTestCase {
         let app = try launchWide()
         let label = element("wide-sidebar-label-fixture-en-label-errands", in: app)
         let home = element("wide-sidebar-project-fixture-en-project-home", in: app)
-        XCTAssertTrue(home.waitForExistence(timeout: 10), "The sidebar lists the projects")
+        XCTAssertTrue(home.waitForPresence(timeout: 10), "The sidebar lists the projects")
         let sidebar = sidebarPoint(in: app)
         let group = element("wide-group-labels", in: app)
         reveal(group, from: sidebar, in: app)
@@ -667,7 +667,7 @@ final class WideSidebarUITests: XCTestCase {
         let home = element("wide-sidebar-project-fixture-en-project-home", in: app)
         let inbox = element("wide-sidebar-inbox", in: app)
         let sidebar = sidebarPoint(in: app)
-        XCTAssertTrue(home.waitForExistence(timeout: 10), "The sidebar lists the projects")
+        XCTAssertTrue(home.waitForPresence(timeout: 10), "The sidebar lists the projects")
         reveal(home, from: sidebar, in: app)
         home.tap()
         waitUntil("Home is open", in: app) { home.isSelected }
@@ -731,7 +731,7 @@ final class WideSidebarUITests: XCTestCase {
         let toggle = app.buttons.matching(
             NSPredicate(format: "identifier == 'ToggleSidebar' OR label IN {'Show Sidebar', 'Hide Sidebar', 'Toggle Sidebar'}")
         ).firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertTrue(toggle.waitForPresence(timeout: 5))
         return toggle
     }
 

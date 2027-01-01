@@ -25,11 +25,21 @@ WIDE = [suite + "/" + method for suite in load_groups()["wide"] for method in RE
 
 class DeviceRunTests(unittest.TestCase):
     def run_group(self, group, reports, destination="platform=iOS Simulator,id=phone", keyboard_fails=False,
-                  runner="shared", job=""):
+                  runner="shared", job="", plans=()):
         """Runs run-apple-tests.sh for `group` with fake tools. `reports` maps a result
         bundle's label to the cases that passed in it."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            products = root / "Build/Products"
+            products.mkdir(parents=True)
+            if plans:
+                marker = root / "ui-build-start"
+                marker.touch()
+                os.utime(marker, (10, 10))
+                for name, timestamp in plans:
+                    path = products / (name + ".xctestrun")
+                    path.touch()
+                    os.utime(path, (timestamp, timestamp))
             (root / "builds").touch()
             (root / "calls").touch()
             cases = []
@@ -67,6 +77,7 @@ esac""" % "\n".join(cases),
             env = dict(os.environ, PATH=directory + os.pathsep + os.environ["PATH"], GROUP=group,
                        DERIVED_DATA=directory, RESULTS=directory, GITHUB_STEP_SUMMARY=str(root / "summary"),
                        DESTINATION=destination, RUNNER_NAME=runner, GITHUB_JOB=job,
+                       DAYLINE_AX5_JOB="ax5" if job else "",
                        DAYLINE_IPAD_JOB="ipad" if job else "", KEYBOARD_FAILS=str(int(keyboard_fails)))
             run = subprocess.run(["bash", "scripts/ci/run-apple-tests.sh"], env=env,
                                  capture_output=True, text=True)
@@ -201,10 +212,23 @@ esac""" % "\n".join(cases),
         self.assertIn("platform=iOS Simulator,id=owned-device", builds[0])
         self.assert_fresh_device(calls, "iPad-mini-A17-Pro")
 
+    def test_hosted_largest_text_has_exactly_one_owner(self):
+        run, builds, calls = self.run_group("largest-text", {}, job="iphone")
+        self.assertEqual((run.returncode, builds, calls), (0, [], []))
+        run, builds, calls = self.run_group("largest-text", {"largest-text": list(LARGEST_TEXT)},
+                                            job="ax5", destination="")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(len(builds), 1)
+        self.assertNotIn("simctl shutdown phone", calls)
+        self.assertIn("simctl delete owned-device", calls)
+        self.assertIn("-scheme OpenTodoReleaseUI -configuration Debug ", builds[0])
+        self.assertTrue(all("-only-testing:" + case in builds[0] for case in LARGEST_TEXT))
+
     def test_largest_text_runs_on_a_six_one_inch_iphone(self):
         run, builds, calls = self.run_group("largest-text", {"largest-text": list(LARGEST_TEXT)})
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(len(builds), 1)
+        self.assertIn("-scheme OpenTodo ", builds[0])
         for case in LARGEST_TEXT:
             self.assertIn("-only-testing:" + case, builds[0])
         self.assert_fresh_device(calls, "iPhone-17e")
@@ -221,6 +245,7 @@ esac""" % "\n".join(cases),
         self.assertIn("test-without-building", test)
         for args in builds:
             self.assertIn("-scheme OpenTodoReleaseUI ", args)
+            self.assertNotIn("-configuration Debug", args)
             self.assertIn("platform=iOS Simulator,id=owned-device", args)
         self.assertIn("-only-testing:OpenTodoUITests/ReleaseBuildTests", test)
         self.assertIn("ONLY_ACTIVE_ARCH=YES", build)
@@ -230,6 +255,23 @@ esac""" % "\n".join(cases),
         self.assertIn('BlueprintName = "OpenTodoUITests"', test_action)
         self.assertNotIn('BlueprintName = "OpenTodoTests"', test_action)
         self.assert_fresh_device(calls, "iPhone-17e")
+
+    def test_reuse_only_one_new_matching_plan_for_ui_tests(self):
+        plan = "OpenTodo_iphonesimulator27.2-arm64"
+        reports = {"drag": ["ManualOrderTests/testDragReordersInboxWithoutSwipeAction"]}
+        fresh = (plan, 11)
+        for plans, reuse in [
+            ([fresh], True), ([(plan, 10)], False), ([(plan, 9)], False),
+            ([fresh, (plan + "-second", 12)], False),
+            ([("OpenTodoReleaseUI_iphonesimulator27.2-arm64", 11)], False),
+        ]:
+            with self.subTest(plans=plans):
+                run, builds, _ = self.run_group("drag", reports, job="iphone", plans=plans)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual("-xctestrun " in builds[0], reuse)
+                for flag in ("-project ", "-scheme ", "-derivedDataPath "):
+                    self.assertEqual(flag in builds[0], not reuse)
+                self.assertIn("-only-testing:OpenTodoUITests/" + reports["drag"][0], builds[0])
 
     def test_debug_groups_use_the_app_scheme(self):
         run, builds, calls = self.run_group("drag", {"drag": [

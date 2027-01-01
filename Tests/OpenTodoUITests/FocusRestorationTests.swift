@@ -65,7 +65,7 @@ final class FocusRestorationTests: XCTestCase {
         // Search button beside the bar (iPhone Duo folded) and the sidebar's Search row
         // (regular width), which are buttons outside a tab bar.
         let searchTab = app.tabBars.buttons["Search"]
-        if searchTab.waitForExistence(timeout: 10) {
+        if searchTab.waitForPresence(timeout: 10) {
             searchTab.tap()
         } else if app.searchFields.firstMatch.exists {
             app.searchFields.firstMatch.tap()
@@ -107,7 +107,7 @@ final class FocusRestorationTests: XCTestCase {
     @MainActor
     private func tab(_ name: String, in app: XCUIApplication) -> XCUIElement {
         let tab = app.tabBars.buttons[name]
-        if tab.waitForExistence(timeout: 5) { return tab }
+        if tab.waitForPresence(timeout: 5) { return tab }
         return app.buttons[name].firstMatch
     }
 }

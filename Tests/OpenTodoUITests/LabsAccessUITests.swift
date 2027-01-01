@@ -14,7 +14,7 @@ final class LabsAccessUITests: XCTestCase {
         XCTAssertTrue(about.waitForPresence(timeout: 5))
         about.tap()
         let version = app.descendants(matching: .any)["settings-app-version"].firstMatch
-        XCTAssertTrue(version.waitForExistence(timeout: 5))
+        XCTAssertTrue(version.waitForPresence(timeout: 5))
         let toggleID = "labs-multi-server-toggle"
         let openID = "labs-multi-server-open"
         let toggle = app.descendants(matching: .any).matching(identifier: toggleID).firstMatch
@@ -40,8 +40,8 @@ final class LabsAccessUITests: XCTestCase {
         let today = app.buttons["labs-today"].firstMatch
         XCTAssertTrue(today.waitForPresence(timeout: 5))
         today.tap()
-        XCTAssertTrue(app.staticTexts["Alpha · Launch"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Beta · Launch"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Alpha · Launch"].firstMatch.waitForPresence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Beta · Launch"].firstMatch.waitForPresence(timeout: 5))
         app.buttons["labs-multi-server-done"].firstMatch.tap()
         let hide = app.buttons["labs-hide"].firstMatch
         XCTAssertTrue(hide.waitForPresence(timeout: 5))

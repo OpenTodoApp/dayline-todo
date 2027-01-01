@@ -34,13 +34,20 @@ layout_categories='Indentation|AddLines|RemoveLine|LineLength|TrailingComma'
 # sign-in flow or the account stored on the machine that runs the tests. So outside the helper's
 # file no XCTest source may create the app with `XCUIApplication()` or call `.launch()`.
 launch_helper='Tests/OpenTodoUITests/AppLaunch.swift'
-launch_findings=""
+# Batch the files so that each test source costs no extra grep processes.
+launch_files=()
 while IFS= read -r file; do
-    [[ "$file" == "$launch_helper" ]] && continue
-    # Code only: lines that are comments are skipped.
-    found="$(grep -nE 'XCUIApplication\([[:space:]]*\)|\.launch\([[:space:]]*\)' "$file" | grep -vE '^[0-9]+:[[:space:]]*//' || true)"
-    [[ -n "$found" ]] && launch_findings+="$(printf '%s\n' "$found" | sed "s|^|$file:|")"$'\n'
+    [[ "$file" == "$launch_helper" ]] || launch_files+=("$file")
 done < <(grep -rlE --include='*.swift' '^import XCTest' "${paths[@]}" || true)
+launch_findings=""
+if (( ${#launch_files[@]} )); then
+    launch_findings="$(awk '
+        /^[[:space:]]*\/\// { next }
+        /XCUIApplication\([[:space:]]*\)|\.launch\([[:space:]]*\)/ {
+            print FILENAME ":" FNR ":" $0
+        }
+    ' "${launch_files[@]}")"
+fi
 
 # Self-hosted runners (#260): a job that runs on the owner's Mac must not run code from a fork.
 # Every such job in .github/workflows needs the same-repository condition in its `if:`, and no
@@ -80,22 +87,19 @@ fi
 # sits inside a top-level `#if os(iOS)` or `#if os(macOS)` block, so the Mac bundle holds only
 # Mac classes and a plain `xcodebuild test` on macOS never runs an iPhone test. Line-based: the
 # last top-level `#if` before the class line must name one platform, with no `#endif` between.
-ui_platform_findings=""
-while IFS= read -r file; do
-    found="$(awk -v file="$file" '
-        /^#if / { cond = $0; open = 1; next }
-        /^#(else|elseif)/ { cond = $0; next }
-        /^#endif/ { open = 0; next }
-        /^(@[A-Za-z]+ )*(final )?class [A-Za-z0-9_]+: XCTestCase/ {
-            if (!open || (cond != "#if os(iOS)" && cond != "#if os(macOS)"))
-                print file ":" NR ": " $0
-        }
-    ' "$file")"
-    [[ -n "$found" ]] && ui_platform_findings+="$found"$'\n'
-done < <(find Tests/OpenTodoUITests -name '*.swift' | sort)
+ui_platform_findings="$(find Tests/OpenTodoUITests -name '*.swift' -exec awk '
+    FNR == 1 { open = 0 }
+    /^#if / { cond = $0; open = 1; next }
+    /^#(else|elseif)/ { cond = $0; next }
+    /^#endif/ { open = 0; next }
+    /^(@[A-Za-z]+ )*(final )?class [A-Za-z0-9_]+: XCTestCase/ {
+        if (!open || (cond != "#if os(iOS)" && cond != "#if os(macOS)"))
+            print FILENAME ":" FNR ": " $0
+    }
+' {} + | sort)"
 if [[ -n "$ui_platform_findings" ]]; then
-    echo "UI test classes without a platform guard ($(printf '%s' "$ui_platform_findings" | grep -c .)):"
-    printf '%s' "$ui_platform_findings"
+    echo "UI test classes without a platform guard ($(printf '%s\n' "$ui_platform_findings" | grep -c .)):"
+    printf '%s\n' "$ui_platform_findings"
     echo "Put each in a top-level #if os(iOS) (iPhone) or #if os(macOS) (Mac) block. See docs/workflow.md, \"UI tests\"."
 fi
 
@@ -159,8 +163,8 @@ if [[ -n "$conflict_findings" ]]; then
 fi
 
 if [[ -n "$launch_findings" ]]; then
-    echo "UI test launches that bypass the shared launch helper ($(printf '%s' "$launch_findings" | grep -c .)):"
-    printf '%s' "$launch_findings"
+    echo "UI test launches that bypass the shared launch helper ($(printf '%s\n' "$launch_findings" | grep -c .)):"
+    printf '%s\n' "$launch_findings"
     cat <<'EOF'
 Launch the app with XCUIApplication.launchWithFixtures(defaults:flags:resetsNavigation:keepsTransientUI:)
 (Tests/OpenTodoUITests/AppLaunch.swift), or XCUIApplication.launchMac(...) on the Mac. Both always
@@ -170,7 +174,7 @@ arguments into the helper's parameters: `-key value` pairs into `defaults:`, bar
 `resetsNavigation: false`. See docs/workflow.md, "UI tests".
 EOF
     if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
-        printf '%s' "$launch_findings" | sed -E 's/^([^:]+):([0-9]+):.*$/::error file=\1,line=\2::Launch the app with XCUIApplication.launchWithFixtures (Tests\/OpenTodoUITests\/AppLaunch.swift), which always passes --fixtures (issue #139)/'
+        printf '%s\n' "$launch_findings" | sed -E 's/^([^:]+):([0-9]+):.*$/::error file=\1,line=\2::Launch the app with XCUIApplication.launchWithFixtures (Tests\/OpenTodoUITests\/AppLaunch.swift), which always passes --fixtures (issue #139)/'
     fi
 fi
 

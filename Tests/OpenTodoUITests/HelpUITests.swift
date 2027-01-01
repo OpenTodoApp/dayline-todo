@@ -28,7 +28,7 @@ final class HelpUITests: XCTestCase {
         XCTAssertTrue(first.waitForPresence(timeout: 5), "Help lists its articles")
         first.tap()
         let title = app.staticTexts["help-article-title"].firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 5), "The article opens")
+        XCTAssertTrue(title.waitForPresence(timeout: 5), "The article opens")
         XCTAssertEqual(title.label, "First steps with Dayline")
         XCTAssertTrue(app.buttons["settings-close"].firstMatch.exists, "Settings can be closed from an article")
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -57,7 +57,7 @@ final class MacHelpUITests: XCTestCase {
         command.click()
 
         let window = app.windows["help"].firstMatch
-        XCTAssertTrue(window.waitForExistence(timeout: 5), "The help has its own window")
+        XCTAssertTrue(window.waitForPresence(timeout: 5), "The help has its own window")
         moveClearOfSystemAlert(window, in: app)
         let first = window.scrollViews["help-article-first-steps"].firstMatch
         let server = window.scrollViews["help-article-connect-server"].firstMatch

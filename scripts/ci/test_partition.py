@@ -128,7 +128,8 @@ class PartitionTests(unittest.TestCase):
             ("RevokedTaskDefaultUITests", "QuickAddTests"),
         ):
             selector = "OpenTodoUITests/" + suite
-            self.assertIn(selector, partition("remaining")[1])
+            owners = [group for group in ("navigation", "editing", "remaining") if selector in partition(group)[1]]
+            self.assertEqual(len(owners), 1)
             self.assertIn(selector, selectors("iPhone", [area]))
             self.assertNotIn(selector, selectors("Mac", [area]))
             text = Path("Tests/OpenTodoUITests", suite + ".swift").read_text()

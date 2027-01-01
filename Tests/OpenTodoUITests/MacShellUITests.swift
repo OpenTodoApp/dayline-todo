@@ -21,7 +21,7 @@ final class MacShellUITests: XCTestCase {
         let title = element("task-title-field", in: app)
 
         app.pressKey("1", modifierFlags: .command)  // View › Inbox, focuses the list
-        XCTAssertTrue(milk.waitForExistence(timeout: 10))
+        XCTAssertTrue(milk.waitForPresence(timeout: 10))
         XCTAssertTrue(ideas.exists)
 
         app.pressKey(.downArrow, modifierFlags: [])
@@ -40,13 +40,13 @@ final class MacShellUITests: XCTestCase {
         app.pressKey(.escape, modifierFlags: [])
 
         app.pressKey("z", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 5), "⌘Z brings the task back")
+        XCTAssertTrue(milk.waitForPresence(timeout: 5), "⌘Z brings the task back")
 
         app.pressKey("z", modifierFlags: [.command, .shift])
         XCTAssertTrue(milk.waitForNonExistence(timeout: 5), "⇧⌘Z completes it again")
 
         app.pressKey("z", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 5))
+        XCTAssertTrue(milk.waitForPresence(timeout: 5))
     }
 
     @MainActor
@@ -54,14 +54,14 @@ final class MacShellUITests: XCTestCase {
         let app = launch()
         let milk = element("task-row-fixture-en-buy-milk", in: app)
         app.pressKey("1", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 10))
+        XCTAssertTrue(milk.waitForPresence(timeout: 10))
         app.pressKey(.downArrow, modifierFlags: [])
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Buy milk"))
 
         app.pressKey(.return, modifierFlags: .command)
         XCTAssertTrue(milk.waitForNonExistence(timeout: 5), "⌘↩ completes the selected task")
         app.pressKey("z", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 5))
+        XCTAssertTrue(milk.waitForPresence(timeout: 5))
     }
 
     /// Quick Add is in front of a selected task: ⌘↩ adds the new task and ⌥⌘1 does nothing.
@@ -71,20 +71,20 @@ final class MacShellUITests: XCTestCase {
         let app = launch()
         let milk = element("task-row-fixture-en-buy-milk", in: app)
         app.pressKey("1", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 10))
+        XCTAssertTrue(milk.waitForPresence(timeout: 10))
         app.pressKey(.downArrow, modifierFlags: [])
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Buy milk"))
         let label = milk.label
 
         app.pressKey("n", modifierFlags: .command)
-        XCTAssertTrue(element("quick-add-title", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("quick-add-title", in: app).waitForPresence(timeout: 5))
         app.typeText("Water the herbs")
         app.typeKey("1", modifierFlags: [.command, .option])
         app.typeKey(.return, modifierFlags: .command)
         XCTAssertTrue(element("quick-add-title", in: app).waitForNonExistence(timeout: 5), "⌘↩ saves and closes")
         let added = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH 'task-row-' AND label CONTAINS 'Water the herbs'")).firstMatch
-        XCTAssertTrue(added.waitForExistence(timeout: 5), "The new task is in the list")
+        XCTAssertTrue(added.waitForPresence(timeout: 5), "The new task is in the list")
         XCTAssertTrue(milk.exists, "The selected task is still open")
         XCTAssertEqual(milk.label, label, "Nor did its priority change")
     }
@@ -95,13 +95,13 @@ final class MacShellUITests: XCTestCase {
         let app = launch()
         let milk = element("task-row-fixture-en-buy-milk", in: app)
         app.pressKey("1", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 10))
+        XCTAssertTrue(milk.waitForPresence(timeout: 10))
         app.pressKey(.downArrow, modifierFlags: [])
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Buy milk"))
 
         app.menuBars.menuBarItems["File"].click()
         app.menuItems["Labels…"].click()
-        XCTAssertTrue(element("labels-new", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("labels-new", in: app).waitForPresence(timeout: 5))
         app.typeKey(.return, modifierFlags: .command)
         app.typeKey("m", modifierFlags: [.command, .shift])
         app.menuBars.menuBarItems["Task"].click()
@@ -114,11 +114,11 @@ final class MacShellUITests: XCTestCase {
     @MainActor
     func testSearchWithCommandF() {
         let app = launch()
-        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForPresence(timeout: 10))
 
         app.pressKey("f", modifierFlags: .command)
         app.typeText("milk")
-        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForPresence(timeout: 5))
         XCTAssertFalse(element("task-row-fixture-en-call-plumber", in: app).exists, "Only matches are listed")
     }
 
@@ -169,7 +169,7 @@ final class MacShellUITests: XCTestCase {
         let app = launch()
         let title = element("task-title-field", in: app)
         app.pressKey("1", modifierFlags: .command)
-        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForPresence(timeout: 10))
         app.pressKey(.downArrow, modifierFlags: [])
         XCTAssertTrue(wait(for: title, value: "Buy milk"))
 
@@ -186,24 +186,24 @@ final class MacShellUITests: XCTestCase {
     @MainActor
     func testNewWindowHasItsOwnSelection() {
         let app = launch()
-        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForPresence(timeout: 10))
         let windows = app.windows.count
 
         app.pressKey("n", modifierFlags: [.command, .shift])
         XCTAssertTrue(waitForWindowCount(windows + 1, in: app), "File › New Window opens another window")
         app.pressKey("1", modifierFlags: .command)
-        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForPresence(timeout: 5))
     }
 
     @MainActor
     func testNewTaskIsOnlyOfferedWhenQuickAddExists() {
         let app = launch()
-        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForPresence(timeout: 10))
         let hasAddButton = element("toolbar-new-task", in: app).exists
 
         app.menuBars.menuBarItems["File"].click()
         let newTask = app.menuItems["New Task"]
-        XCTAssertTrue(newTask.waitForExistence(timeout: 5))
+        XCTAssertTrue(newTask.waitForPresence(timeout: 5))
         XCTAssertEqual(newTask.isEnabled, hasAddButton, "No menu item that does nothing")
         app.pressKey(.escape, modifierFlags: [])
     }
@@ -213,7 +213,7 @@ final class MacShellUITests: XCTestCase {
         let app = launch()
         let toggle = element("subtasks-toggle-fixture-en-long-title", in: app)
         let child = element("task-row-fixture-en-label-boxes", in: app)
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        XCTAssertTrue(toggle.waitForPresence(timeout: 10))
         XCTAssertFalse(child.exists)
         toggle.click()
         XCTAssertTrue(child.waitForPresence(timeout: 5))
@@ -226,8 +226,8 @@ final class MacShellUITests: XCTestCase {
     @MainActor
     func testTodayShowsThisEveningAfterTheDay() {
         let app = launch()
-        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 10))
-        XCTAssertTrue(element("today-evening-heading", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForPresence(timeout: 10))
+        XCTAssertTrue(element("today-evening-heading", in: app).waitForPresence(timeout: 5))
         let evening = element("task-row-fixture-en-call-parents", in: app)
         XCTAssertTrue(evening.exists, "This Evening lists its tasks")
         XCTAssertGreaterThan(
@@ -238,10 +238,10 @@ final class MacShellUITests: XCTestCase {
     @MainActor
     func testUpcomingWithCommandThree() {
         let app = launch()
-        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForPresence(timeout: 10))
 
         app.pressKey("3", modifierFlags: .command)  // View › Upcoming
-        XCTAssertTrue(element("task-row-fixture-en-prepare-slides", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-row-fixture-en-prepare-slides", in: app).waitForPresence(timeout: 5))
         XCTAssertTrue(
             element("task-row-fixture-en-print-photos", in: app).exists,
             "A task with only a deadline is listed on its deadline day")
@@ -253,15 +253,15 @@ final class MacShellUITests: XCTestCase {
         let app = launch()
         let milk = element("task-row-fixture-en-buy-milk", in: app)
         app.pressKey("1", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 10))
+        XCTAssertTrue(milk.waitForPresence(timeout: 10))
         app.pressKey(.downArrow, modifierFlags: [])
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Buy milk"))
 
         app.pressKey("m", modifierFlags: [.command, .shift])  // Task › Move to Project…
         let filter = element("move-filter", in: app)
         let move = element("move-confirm", in: app)
-        XCTAssertTrue(filter.waitForExistence(timeout: 5))
-        XCTAssertTrue(move.waitForExistence(timeout: 5))
+        XCTAssertTrue(filter.waitForPresence(timeout: 5))
+        XCTAssertTrue(move.waitForPresence(timeout: 5))
         XCTAssertFalse(move.isEnabled)
         app.pressKey(.return, modifierFlags: [])
         app.typeText("Work")
@@ -280,7 +280,7 @@ final class MacShellUITests: XCTestCase {
         XCTAssertTrue(app.menuItems["Undo Move"].waitForExistence(timeout: 5), "Edit › Undo names the move")
         app.pressKey(.escape, modifierFlags: [])
         app.pressKey("z", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 5), "⌘Z moves it back")
+        XCTAssertTrue(milk.waitForPresence(timeout: 5), "⌘Z moves it back")
     }
 
     @MainActor
@@ -295,7 +295,7 @@ final class MacShellUITests: XCTestCase {
             return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
         }
         app.pressKey("1", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 10))
+        XCTAssertTrue(milk.waitForPresence(timeout: 10))
         XCTAssertTrue(waitForPriority(false))
         app.pressKey(.downArrow, modifierFlags: [])
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Buy milk"))
@@ -320,7 +320,7 @@ final class MacShellUITests: XCTestCase {
     func testUndoSkipUndoesTheSkipWhileSearchIsTyped() {
         let app = XCUIApplication.launchMac(defaults: ["OpenTodoFixtureScenario": "repeating"])
         let bins = element("task-row-fixture-en-take-out-bins", in: app)
-        XCTAssertTrue(bins.waitForExistence(timeout: 10), "The repeating task is due today")
+        XCTAssertTrue(bins.waitForPresence(timeout: 10), "The repeating task is due today")
 
         app.typeKey("f", modifierFlags: .command)
         app.typeText("bins")
@@ -346,7 +346,7 @@ final class MacShellUITests: XCTestCase {
 
         app.menuBars.menuBarItems["Edit"].click()
         XCTAssertTrue(
-            app.menuItems["Redo Skip"].firstMatch.waitForExistence(timeout: 5),
+            app.menuItems["Redo Skip"].firstMatch.waitForPresence(timeout: 5),
             "Undo Skip undid the skip, so Redo names it")
         app.typeKey(.escape, modifierFlags: [])
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "bins", "The search text is as typed")
@@ -359,7 +359,7 @@ final class MacShellUITests: XCTestCase {
         let app = launch()
         let milk = element("task-row-fixture-en-buy-milk", in: app)
         app.pressKey("1", modifierFlags: .command)  // View › Inbox, focuses the list
-        XCTAssertTrue(milk.waitForExistence(timeout: 10))
+        XCTAssertTrue(milk.waitForPresence(timeout: 10))
         app.pressKey(.downArrow, modifierFlags: [])
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Buy milk"))
         app.pressKey(.space, modifierFlags: [])
@@ -377,7 +377,7 @@ final class MacShellUITests: XCTestCase {
 
         app.menuBars.menuBarItems["Edit"].click()
         XCTAssertTrue(
-            app.menuItems["Redo Complete"].firstMatch.waitForExistence(timeout: 5),
+            app.menuItems["Redo Complete"].firstMatch.waitForPresence(timeout: 5),
             "The status's Undo is the step of Edit › Undo, so Redo names it")
         app.pressKey(.escape, modifierFlags: [])
     }
@@ -400,7 +400,7 @@ final class MacShellUITests: XCTestCase {
         app.menuBars.menuBarItems["Task"].click()
         XCTAssertTrue(app.menuItems["Move to Project…"].firstMatch.isEnabled, "The Task menu is active")
         let complete = app.menuItems["Complete"].firstMatch
-        XCTAssertTrue(complete.waitForExistence(timeout: 5))
+        XCTAssertTrue(complete.waitForPresence(timeout: 5))
         XCTAssertTrue(complete.isEnabled, "Task › Complete acts on the task selected in a filter")
         complete.click()
         XCTAssertTrue(plumber.waitForNonExistence(timeout: 5), "The completed task leaves the filter")
@@ -412,7 +412,7 @@ final class MacShellUITests: XCTestCase {
     func testInspectorComesBackAfterTheProjectOverview() {
         let app = launch()
         let toggle = element("toolbar-inspector", in: app)
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        XCTAssertTrue(toggle.waitForPresence(timeout: 10))
         XCTAssertEqual(toggle.label, "Hide Inspector", "The inspector is open at launch")
 
         element("sidebar-projects", in: app).click()

@@ -18,7 +18,7 @@ final class TaskDetailTests: XCTestCase {
             XCTAssertTrue(compare.waitForPresence(timeout: 10))
             compare.tap()
             let button = app.buttons[action].firstMatch
-            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            XCTAssertTrue(button.waitForPresence(timeout: 10))
             XCTAssertTrue(app.staticTexts["Water before breakfast"].firstMatch.exists)
             XCTAssertTrue(app.staticTexts["Water after sunset"].firstMatch.exists)
             button.tap()
@@ -44,7 +44,7 @@ final class TaskDetailTests: XCTestCase {
 
         // The breadcrumb above the title says where the task is.
         let breadcrumb = element("task-detail-project", in: app)
-        XCTAssertTrue(breadcrumb.waitForExistence(timeout: 5), "The breadcrumb is above the title")
+        XCTAssertTrue(breadcrumb.waitForPresence(timeout: 5), "The breadcrumb is above the title")
         XCTAssertTrue(wait(for: breadcrumb, valueContaining: "Work"), "The breadcrumb names the project")
 
         // When: no chip without a plan; + › When opens the When sheet; Tomorrow applies
@@ -56,7 +56,7 @@ final class TaskDetailTests: XCTestCase {
         XCTAssertTrue(tomorrow.waitForPresence(timeout: 5), "+ › When opens the When sheet")
         tomorrow.tap()
         XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 5), "Picking a choice closes the sheet")
-        XCTAssertTrue(when.waitForExistence(timeout: 5), "The When chip appears")
+        XCTAssertTrue(when.waitForPresence(timeout: 5), "The When chip appears")
         XCTAssertTrue(wait(for: when, valueContaining: "Tomorrow"), "The When chip shows the new plan")
 
         // Priority: + › Priority, a menu of "Priority 1" … "No Priority".
@@ -84,7 +84,7 @@ final class TaskDetailTests: XCTestCase {
                 format: "label CONTAINS %@ AND label CONTAINS %@ AND label CONTAINS %@",
                 "Read the onboarding guide", "Tomorrow", "Priority 2")
         ).firstMatch
-        XCTAssertTrue(updated.waitForExistence(timeout: 5), "The row shows the new date and priority")
+        XCTAssertTrue(updated.waitForPresence(timeout: 5), "The row shows the new date and priority")
     }
 
     /// A date typed into the title is offered as a suggestion chip (issue #350): nothing
@@ -102,7 +102,7 @@ final class TaskDetailTests: XCTestCase {
         row.tap()
 
         let title = element("task-title-field", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForPresence(timeout: 5))
         let suggestion = element("task-detail-when-suggestion", in: app)
         let when = element("task-detail-when", in: app)
         XCTAssertFalse(suggestion.exists, "Nothing is suggested for the title as it was")
@@ -111,14 +111,14 @@ final class TaskDetailTests: XCTestCase {
         // Spaces on both sides: the word stands alone wherever the tap put the cursor.
         title.tap()
         app.typeText(" tomorrow ")
-        XCTAssertTrue(suggestion.waitForExistence(timeout: 5), "The typed date is offered below the title")
+        XCTAssertTrue(suggestion.waitForPresence(timeout: 5), "The typed date is offered below the title")
         XCTAssertTrue(
             suggestion.label.localizedCaseInsensitiveContains("tomorrow"),
             "The chip says what it sets: \(suggestion.label)")
         XCTAssertFalse(when.exists, "Nothing is set before the tap")
 
         suggestion.tap()
-        XCTAssertTrue(when.waitForExistence(timeout: 5), "The tap sets When")
+        XCTAssertTrue(when.waitForPresence(timeout: 5), "The tap sets When")
         XCTAssertTrue(wait(for: when, valueContaining: "Tomorrow"), "When is tomorrow")
         XCTAssertTrue(suggestion.waitForNonExistence(timeout: 5), "The applied suggestion goes away")
         XCTAssertTrue(
@@ -143,17 +143,17 @@ final class TaskDetailTests: XCTestCase {
         XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.tap()
         let title = element("task-title-field", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForPresence(timeout: 5))
 
         let formatted = element("task-notes-formatted", in: app)
         let field = element("task-notes-field", in: app)
-        XCTAssertTrue(formatted.waitForExistence(timeout: 5), "Notes that are not being edited are formatted")
+        XCTAssertTrue(formatted.waitForPresence(timeout: 5), "Notes that are not being edited are formatted")
         // The formatted notes can appear before the collapsed field leaves the
         // accessibility tree: wait for it, as at the end of this test.
         XCTAssertTrue(field.waitForNonExistence(timeout: 5), "The raw text is not offered while reading")
 
         formatted.tap()
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "A tap opens the notes field")
+        XCTAssertTrue(field.waitForPresence(timeout: 5), "A tap opens the notes field")
         waitForValue("Picnic by the lake\nVisit the flea market\nBake bread", of: field, "The field holds the raw text")
         XCTAssertTrue(formatted.waitForNonExistence(timeout: 5), "The formatted notes give way to the field")
 
@@ -170,13 +170,13 @@ final class TaskDetailTests: XCTestCase {
         XCTAssertTrue(scrollTo(suggest, in: app))
         suggest.tap()
         let add = element("subtask-suggestions-add", in: app)
-        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        XCTAssertTrue(add.waitForPresence(timeout: 10))
         XCTAssertFalse(add.isEnabled)
         let generate = element("subtask-suggestions-suggest", in: app)
         XCTAssertTrue(scrollTo(generate, in: app))
         generate.tap()
         let step = element("subtask-suggestions-step", in: app)
-        XCTAssertTrue(step.waitForExistence(timeout: 10))
+        XCTAssertTrue(step.waitForPresence(timeout: 10))
         let review = XCTAttachment(screenshot: app.screenshot())
         review.name = "Review suggested subtasks"
         review.lifetime = .keepAlways
@@ -184,7 +184,7 @@ final class TaskDetailTests: XCTestCase {
         let cancel = element("subtask-suggestions-cancel", in: app)
         cancel.tap()
         XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(suggest.waitForExistence(timeout: 5))
+        XCTAssertTrue(suggest.waitForPresence(timeout: 5))
         let child = NSPredicate(format: "identifier BEGINSWITH 'task-detail-subtask-'")
         XCTAssertFalse(app.descendants(matching: .any).matching(child).firstMatch.exists)
     }
@@ -193,7 +193,7 @@ final class TaskDetailTests: XCTestCase {
     func testAddSubtaskWithReturnInInbox() {
         let app = openMilkInInbox()
         let breadcrumb = element("task-detail-project", in: app)
-        XCTAssertTrue(breadcrumb.waitForExistence(timeout: 5), "The Inbox breadcrumb is above the title")
+        XCTAssertTrue(breadcrumb.waitForPresence(timeout: 5), "The Inbox breadcrumb is above the title")
         XCTAssertTrue(wait(for: breadcrumb, valueContaining: "Inbox"), "The breadcrumb names the Inbox")
 
         // Add subtask: Return adds it to the checklist and keeps the field for the next one.
@@ -204,7 +204,7 @@ final class TaskDetailTests: XCTestCase {
         let added = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH 'task-detail-subtask-' AND label == 'Oat milk'")
         ).firstMatch
-        XCTAssertTrue(added.waitForExistence(timeout: 5), "The subtask is in the checklist")
+        XCTAssertTrue(added.waitForPresence(timeout: 5), "The subtask is in the checklist")
         let done = app.buttons["task-detail-end-editing"].firstMatch
         guard waitForStableControl(done, "Done settles above the keyboard", in: app) else { return }
         XCTAssertEqual(done.label, "Done")
@@ -219,12 +219,12 @@ final class TaskDetailTests: XCTestCase {
         let app = openMilkInInbox()
         add(["task-detail-add-deadline": "Deadline"], in: app)
         let cancel = app.buttons["deadline-cancel"].firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        XCTAssertTrue(cancel.waitForPresence(timeout: 5))
         let show = app.buttons["DatePicker.Show"].firstMatch
-        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        XCTAssertTrue(show.waitForPresence(timeout: 5))
         show.tap()
         let month = app.pickerWheels.element(boundBy: 0)
-        XCTAssertTrue(month.waitForExistence(timeout: 5))
+        XCTAssertTrue(month.waitForPresence(timeout: 5))
         let targetMonth = (month.value as? String) == "May" ? "June" : "May"
         let year = app.pickerWheels.element(boundBy: 1)
         let currentYear = try XCTUnwrap(year.value as? String)
@@ -282,7 +282,7 @@ final class TaskDetailTests: XCTestCase {
         XCTAssertTrue(tomorrow.waitForPresence(timeout: 5), "The Deadline sheet opens again")
         tomorrow.tap()
         XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 5), "Picking a choice closes the sheet")
-        XCTAssertTrue(deadline.waitForExistence(timeout: 5), "The Deadline chip appears")
+        XCTAssertTrue(deadline.waitForPresence(timeout: 5), "The Deadline chip appears")
         XCTAssertTrue(wait(for: deadline, valueContaining: "Tomorrow"), "The Deadline chip shows the new day")
 
         // The chip's × clears the deadline.
@@ -297,7 +297,7 @@ final class TaskDetailTests: XCTestCase {
         XCTAssertTrue(wait(for: errands, valueContaining: "Errands"))
         add(["task-detail-add-labels": "Labels", "task-detail-label-fixture-en-label-phone": "Phone"], in: app)
         let phone = element("task-detail-label-chip-fixture-en-label-phone", in: app)
-        XCTAssertTrue(phone.waitForExistence(timeout: 5), "The new label is a chip at once")
+        XCTAssertTrue(phone.waitForPresence(timeout: 5), "The new label is a chip at once")
         XCTAssertTrue(errands.exists, "Both labels are shown")
     }
 
@@ -312,7 +312,7 @@ final class TaskDetailTests: XCTestCase {
         let row = element("task-row-fixture-en-buy-milk", in: app)
         XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.tap()
-        XCTAssertTrue(element("task-title-field", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-title-field", in: app).waitForPresence(timeout: 5))
 
         let whereChip = element("task-detail-where", in: app)
         XCTAssertFalse(whereChip.exists, "The task has no location yet")
@@ -332,20 +332,20 @@ final class TaskDetailTests: XCTestCase {
         XCTAssertTrue(wait(for: whereChip, valueContaining: "Post office"), "The Where chip shows the place")
         whereChip.tap()
         let openInMaps = menuItem(["task-detail-open-in-maps": "Open in Maps"], in: app)
-        XCTAssertTrue(openInMaps.waitForExistence(timeout: 5), "Open in Maps is offered for a place with a point")
+        XCTAssertTrue(openInMaps.waitForPresence(timeout: 5), "Open in Maps is offered for a place with a point")
         // Close the menu without leaving the app: a tap outside it.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
 
         add(["task-detail-add-reminder": "Reminder"], in: app)
         let arrive = element("location-reminder-arrive", in: app)
-        XCTAssertTrue(arrive.waitForExistence(timeout: 5), "+ › Reminder opens the location reminders")
+        XCTAssertTrue(arrive.waitForPresence(timeout: 5), "+ › Reminder opens the location reminders")
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: arrive)
         XCTAssertEqual(
             XCTWaiter.wait(for: [enabled], timeout: 5), .completed, "When I arrive is offered: the place has a point")
         XCTAssertTrue(scrollTo(arrive, in: app), "When I arrive is on screen")
         arrive.tap()
         let save = element("location-reminder-save", in: app)
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "When I arrive opens the reminder form")
+        XCTAssertTrue(save.waitForPresence(timeout: 5), "When I arrive opens the reminder form")
         // Issue #395: the Radius row is one element whose value follows the chosen preset.
         let radius = element("location-reminder-radius-value", in: app)
         XCTAssertTrue(wait(for: radius, valueContaining: "150"), "The Radius row reads the default radius")
@@ -360,7 +360,7 @@ final class TaskDetailTests: XCTestCase {
         save.tap()
         let added = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", "When I arrive at Post office")).firstMatch
-        XCTAssertTrue(added.waitForExistence(timeout: 5), "The new reminder is listed")
+        XCTAssertTrue(added.waitForPresence(timeout: 5), "The new reminder is listed")
     }
 
     @MainActor
@@ -370,13 +370,13 @@ final class TaskDetailTests: XCTestCase {
         let row = element("task-row-fixture-en-buy-milk", in: app)
         XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.tap()
-        XCTAssertTrue(element("task-title-field", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-title-field", in: app).waitForPresence(timeout: 5))
 
         // The Deadline sheet works at AX5: every choice is there and labelled.
         add(["task-detail-add-deadline": "Deadline"], in: app)
         for choice in ["today", "tomorrow", "nextWeek"] {
             let tile = element("deadline-choice-\(choice)", in: app)
-            XCTAssertTrue(tile.waitForExistence(timeout: 5), "\(choice) is in the Deadline sheet at AX5")
+            XCTAssertTrue(tile.waitForPresence(timeout: 5), "\(choice) is in the Deadline sheet at AX5")
             XCTAssertFalse(tile.label.isEmpty, "\(choice) is labelled")
         }
         element("deadline-choice-tomorrow", in: app).tap()
@@ -410,7 +410,7 @@ final class TaskDetailTests: XCTestCase {
         let row = element("task-row-fixture-en-buy-milk", in: app)
         XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.tap()
-        XCTAssertTrue(element("task-title-field", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-title-field", in: app).waitForPresence(timeout: 5))
         return app
     }
 
@@ -438,7 +438,7 @@ final class TaskDetailTests: XCTestCase {
     @MainActor
     private func tab(_ name: String, in app: XCUIApplication) -> XCUIElement {
         let tab = app.tabBars.buttons[name]
-        if tab.waitForExistence(timeout: 5) { return tab }
+        if tab.waitForPresence(timeout: 5) { return tab }
         return app.buttons[name].firstMatch
     }
 

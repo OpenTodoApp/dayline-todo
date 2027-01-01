@@ -19,7 +19,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["今天"].firstMatch.waitForExistence(timeout: 12))
         openSettings(in: app)
         let appearance = app.buttons["settings-page-appearance"].firstMatch
-        XCTAssertTrue(appearance.waitForExistence(timeout: 5))
+        XCTAssertTrue(appearance.waitForPresence(timeout: 5))
         XCTAssertTrue(appearance.label.contains("外观"))
         app.buttons["settings-close"].firstMatch.tap()
         let row = element("task-row-fixture-en-call-plumber", in: app)
@@ -119,7 +119,7 @@ final class SettingsTests: XCTestCase {
             if first {
                 app.enterAPIToken("ot_expired-fixture")
                 XCTAssertTrue(
-                    app.element(containing: "Your OpenTodo token is no longer valid").waitForExistence(timeout: 10))
+                    app.element(containing: "Your OpenTodo token is no longer valid").waitForPresence(timeout: 10))
                 XCTAssertFalse(start.exists)
                 app.buttons["signIn.cancel"].firstMatch.tap()
                 XCTAssertTrue(add.waitForPresence(timeout: 8))
@@ -162,7 +162,7 @@ final class SettingsTests: XCTestCase {
         openSettings(in: app)
         open(page: "appearance", in: app)
         let slider = app.sliders["settings-text-size"].firstMatch
-        XCTAssertTrue(slider.waitForExistence(timeout: 5))
+        XCTAssertTrue(slider.waitForPresence(timeout: 5))
         let preview = element("settings-text-size-preview", in: app)
         let baseline = preview.frame.height
         slider.adjust(toNormalizedSliderPosition: 1)
@@ -174,7 +174,7 @@ final class SettingsTests: XCTestCase {
         openSettings(in: relaunched)
         open(page: "appearance", in: relaunched)
         let restored = element("settings-text-size-preview", in: relaunched)
-        XCTAssertTrue(restored.waitForExistence(timeout: 5))
+        XCTAssertTrue(restored.waitForPresence(timeout: 5))
         XCTAssertEqual(restored.frame.height, enlarged, accuracy: 1)
         relaunched.buttons["settings-text-size-reset"].firstMatch.tap()
         XCTAssertEqual(restored.frame.height, baseline, accuracy: 1)
@@ -273,7 +273,7 @@ final class SettingsTests: XCTestCase {
         app.terminate()
         let relaunched = launch(resettingSettings: false)
         let row = element("task-row-fixture-en-call-plumber", in: relaunched)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 38, dy: 28)).tap()
         waitForScreen("The status shows beside Add task, without Undo", in: relaunched) { screen in
             screen["task-row-fixture-en-call-plumber"] == nil && screen["undo-button"] == nil
@@ -336,7 +336,7 @@ final class SettingsTests: XCTestCase {
 
         let saturday = weekendDay(7, named: "Saturday", in: app)
         let sunday = weekendDay(1, named: "Sunday", in: app)
-        XCTAssertTrue(saturday.waitForExistence(timeout: 5))
+        XCTAssertTrue(saturday.waitForPresence(timeout: 5))
         XCTAssertTrue(saturday.isSelected, "Weekend is Saturday by default")
         XCTAssertEqual(saturday.label, "Saturday")
 
@@ -356,7 +356,7 @@ final class SettingsTests: XCTestCase {
         // The When picker's Weekend now names Sunday.
         relaunched.buttons["settings-close"].firstMatch.tap()
         let row = element("task-row-fixture-en-renew-passport", in: relaunched)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.swipeLeft()
         var schedule = relaunched.buttons["row-action-schedule"].firstMatch
         if !schedule.waitForExistence(timeout: 2) {
@@ -370,13 +370,13 @@ final class SettingsTests: XCTestCase {
         // WhenPlannerTests.chosenWeekendDayIsNotADuplicate). Read from the sheet, not from
         // the clock: the app's day begins at the account's day start.
         let today = relaunched.buttons["when-choice-today"].firstMatch
-        XCTAssertTrue(today.waitForExistence(timeout: 5), "The When sheet is open")
+        XCTAssertTrue(today.waitForPresence(timeout: 5), "The When sheet is open")
         let tomorrow = relaunched.buttons["when-choice-tomorrow"].firstMatch
         XCTAssertTrue(tomorrow.exists)
         let weekend = relaunched.buttons["when-choice-weekend"].firstMatch
         let earlier = [today, tomorrow].filter { $0.label.contains("Sunday") }
         if earlier.isEmpty {
-            XCTAssertTrue(weekend.waitForExistence(timeout: 5), "Weekend is offered when no earlier choice is Sunday")
+            XCTAssertTrue(weekend.waitForPresence(timeout: 5), "Weekend is offered when no earlier choice is Sunday")
             XCTAssertTrue(weekend.label.contains("Sunday"), "Weekend moves to Sunday: \(weekend.label)")
         } else {
             XCTAssertEqual(earlier.count, 1, "One choice names Sunday")
@@ -394,7 +394,7 @@ final class SettingsTests: XCTestCase {
         openSettings(in: app)
         open(page: "planning", in: app)
         let row = element("settings-complete-subtasks", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "Today & Upcoming has the subtasks switch")
+        XCTAssertTrue(row.waitForPresence(timeout: 5), "Today & Upcoming has the subtasks switch")
         if !row.isHittable { row.swipeUp() }
         XCTAssertEqual(row.value as? String, "1", "Subtasks are completed with their parent by default")
         let control = row.switches.firstMatch
@@ -413,7 +413,7 @@ final class SettingsTests: XCTestCase {
         openSettings(in: app)
         open(page: "notifications", in: app)
         let reminders = element("settings-reminders", in: app)
-        XCTAssertTrue(reminders.waitForExistence(timeout: 5), "The Notifications page has the reminders switch")
+        XCTAssertTrue(reminders.waitForPresence(timeout: 5), "The Notifications page has the reminders switch")
         XCTAssertEqual(reminders.value as? String, "0", "Reminders are off by default")
         let titles = element("settings-reminder-titles", in: app)
         XCTAssertTrue(titles.exists)
@@ -439,11 +439,11 @@ final class SettingsTests: XCTestCase {
         openSettings(in: app)
         open(page: "notifications", in: app)
         let reminders = element("settings-reminders", in: app)
-        XCTAssertTrue(reminders.waitForExistence(timeout: 5), "The Notifications page is open")
+        XCTAssertTrue(reminders.waitForPresence(timeout: 5), "The Notifications page is open")
         // Below the fold on small screens, where the list may not have made the row yet.
         let location = element("settings-location-reminders", in: app)
         for _ in 0..<3 where !location.exists || !location.isHittable { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(location.waitForExistence(timeout: 5), "The Notifications page has Location Reminders")
+        XCTAssertTrue(location.waitForPresence(timeout: 5), "The Notifications page has Location Reminders")
         XCTAssertEqual(location.value as? String, "0", "Location reminders are off by default")
         XCTAssertTrue(element("settings-location-status", in: app).exists, "The setting says what it does")
 
@@ -465,7 +465,7 @@ final class SettingsTests: XCTestCase {
         let app = launch(resettingSettings: true)
         openSettings(in: app)
         open(page: "privacy", in: app)
-        XCTAssertTrue(element("settings-privacy-location", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("settings-privacy-location", in: app).waitForPresence(timeout: 5))
     }
 
     /// The link to the privacy policy is offered, not opened: UI tests use no network.
@@ -475,7 +475,7 @@ final class SettingsTests: XCTestCase {
         openSettings(in: app)
         open(page: "privacy", in: app)
         let location = element("settings-privacy-location", in: app)
-        XCTAssertTrue(location.waitForExistence(timeout: 5))
+        XCTAssertTrue(location.waitForPresence(timeout: 5))
         let policy = element("settings-privacy-policy", in: app)
         for _ in 0..<3 where !policy.exists { location.swipeUp() }
         XCTAssertTrue(policy.waitForExistence(timeout: 2), "The Privacy page links the policy")
@@ -535,7 +535,7 @@ final class SettingsTests: XCTestCase {
         for _ in 0..<2 {
             XCTAssertTrue(formatted.waitForPresence(timeout: 5))
             formatted.tap()
-            XCTAssertTrue(shown.waitForExistence(timeout: 5))
+            XCTAssertTrue(shown.waitForPresence(timeout: 5))
             XCTAssertEqual(shown.label, address)
             XCTAssertTrue(remember.waitForPresence(timeout: 5))
             XCTAssertEqual(remember.value as? String, "0")
@@ -554,7 +554,7 @@ final class SettingsTests: XCTestCase {
         open(page: "privacy", in: app)
         // The form creates the scheme field only after its section scrolls into view.
         let location = element("settings-privacy-location", in: app)
-        XCTAssertTrue(location.waitForExistence(timeout: 5))
+        XCTAssertTrue(location.waitForPresence(timeout: 5))
         let field = app.textFields["settings-app-links-field"].firstMatch
         for _ in 0..<4 where !field.exists || !field.isHittable { app.swipeUp() }
         guard waitForStableControl(field, "The field for an app's scheme is shown", in: app) else { return nil }
@@ -568,12 +568,12 @@ final class SettingsTests: XCTestCase {
         open(page: "about", in: app)
         let support = app.buttons["settings-support-dayline"].firstMatch
         let version = element("settings-app-version", in: app)
-        XCTAssertTrue(version.waitForExistence(timeout: 5))
+        XCTAssertTrue(version.waitForPresence(timeout: 5))
         for _ in 0..<3 where !support.isHittable { version.swipeUp() }
         XCTAssertTrue(support.waitForPresence(timeout: 2))
         support.tap()
         let done = app.buttons["support-dayline-done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        XCTAssertTrue(done.waitForPresence(timeout: 5))
         let free = NSPredicate(format: "label CONTAINS %@", "All features stay free.")
         XCTAssertTrue(app.staticTexts.containing(free).firstMatch.exists)
         done.tap()
@@ -587,13 +587,13 @@ final class SettingsTests: XCTestCase {
         openSettings(in: app)
         open(page: "about", in: app)
         let version = element("settings-app-version", in: app)
-        XCTAssertTrue(version.waitForExistence(timeout: 5))
+        XCTAssertTrue(version.waitForPresence(timeout: 5))
         let licence = app.buttons["settings-licence-GRDB.swift"].firstMatch
         for _ in 0..<3 where !licence.exists { version.swipeUp() }
         XCTAssertTrue(licence.waitForPresence(timeout: 2), "About lists GRDB.swift")
         licence.tap()
         let text = element("settings-licence-text", in: app)
-        XCTAssertTrue(text.waitForExistence(timeout: 5), "The row opens the notice")
+        XCTAssertTrue(text.waitForPresence(timeout: 5), "The row opens the notice")
         XCTAssertTrue(text.label.contains("Permission is hereby granted"), "In full")
     }
 
@@ -603,10 +603,10 @@ final class SettingsTests: XCTestCase {
         openSettings(in: app)
         open(page: "sync", in: app)
         let copy = app.buttons["settings-copy-diagnostics"].firstMatch
-        XCTAssertTrue(copy.waitForExistence(timeout: 5))
+        XCTAssertTrue(copy.waitForPresence(timeout: 5))
         XCTAssertFalse(app.buttons["settings-sync-now"].exists, "Sample data has nothing to sync")
         copy.tap()
-        XCTAssertTrue(app.buttons["Copied"].waitForExistence(timeout: 5), "Copying says so")
+        XCTAssertTrue(app.buttons["Copied"].waitForPresence(timeout: 5), "Copying says so")
     }
 
     // MARK: - Helpers
@@ -631,7 +631,7 @@ final class SettingsTests: XCTestCase {
         let item = app.buttons["account-settings"].firstMatch
         waitUntil("The account button opens Settings or its menu", in: app) { close.exists || item.exists }
         if item.exists { item.tap() }
-        XCTAssertTrue(close.waitForExistence(timeout: 5), "Settings opens")
+        XCTAssertTrue(close.waitForPresence(timeout: 5), "Settings opens")
     }
 
     @MainActor
@@ -720,7 +720,7 @@ final class MacSettingsTests: XCTestCase {
         app.toolbars.buttons["Appearance"].click()
         let iris = app.buttons["settings-accent-iris"].firstMatch
         let grape = app.buttons["settings-accent-grape"].firstMatch
-        XCTAssertTrue(iris.waitForExistence(timeout: 5))
+        XCTAssertTrue(iris.waitForPresence(timeout: 5))
         XCTAssertTrue(iris.isSelected, "Iris is the default accent")
         grape.click()
         XCTAssertTrue(wait(forSelected: grape), "Grape is chosen")
@@ -733,7 +733,7 @@ final class MacSettingsTests: XCTestCase {
         openSettings(in: app)
         app.toolbars.buttons["Quick Add"].click()
         let control = app.descendants(matching: .any)["settings-quick-add-recognition"].firstMatch
-        XCTAssertTrue(control.waitForExistence(timeout: 5))
+        XCTAssertTrue(control.waitForPresence(timeout: 5))
         XCTAssertTrue(control.isEnabled)
         XCTAssertEqual((control.value as? NSNumber)?.intValue ?? Int(control.value as? String ?? ""), 1)
         control.click()
@@ -754,7 +754,7 @@ final class MacSettingsTests: XCTestCase {
         XCTAssertTrue(wait(forSelected: original))
         for name in ["color", "compact"] {
             let option = app.buttons["settings-sidebar-\(name)"].firstMatch
-            XCTAssertTrue(option.waitForExistence(timeout: 5))
+            XCTAssertTrue(option.waitForPresence(timeout: 5))
             if app.state != .runningForeground { app.activate() }
             option.click()
             XCTAssertTrue(wait(forSelected: option))
@@ -775,7 +775,7 @@ final class MacSettingsTests: XCTestCase {
         app.toolbars.buttons["Today & Upcoming"].click()
 
         let picker = app.popUpButtons["settings-weekend"].firstMatch
-        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        XCTAssertTrue(picker.waitForPresence(timeout: 5))
         XCTAssertEqual(picker.value as? String, "Saturday", "Weekend is Saturday by default")
         picker.click()
         let sunday = app.menuItems["Sunday"].firstMatch
@@ -798,14 +798,14 @@ final class MacSettingsTests: XCTestCase {
         openSettings(in: app)
         app.toolbars.buttons["Privacy"].click()
         XCTAssertTrue(
-            app.descendants(matching: .any)["settings-privacy-policy"].firstMatch.waitForExistence(timeout: 5),
+            app.descendants(matching: .any)["settings-privacy-policy"].firstMatch.waitForPresence(timeout: 5),
             "The Privacy page links the policy")
         app.toolbars.buttons["About"].click()
         let licence = app.buttons["settings-licence-GRDB.swift"].firstMatch
         XCTAssertTrue(licence.waitForPresence(timeout: 5), "About lists GRDB.swift")
         licence.click()
         XCTAssertTrue(
-            app.descendants(matching: .any)["settings-licence-text"].firstMatch.waitForExistence(timeout: 5),
+            app.descendants(matching: .any)["settings-licence-text"].firstMatch.waitForPresence(timeout: 5),
             "The button opens the notice")
         let done = app.buttons["settings-licence-done"].firstMatch
         done.click()
@@ -823,7 +823,7 @@ final class MacSettingsTests: XCTestCase {
     private func openSettings(in app: XCUIApplication) {
         // The launch waited for the main window.
         app.pressKey(",", modifierFlags: .command)
-        XCTAssertTrue(app.toolbars.buttons["Account & Server"].waitForExistence(timeout: 5), "⌘, opens Settings")
+        XCTAssertTrue(app.toolbars.buttons["Account & Server"].waitForPresence(timeout: 5), "⌘, opens Settings")
         moveClearOfSystemAlert(
             app.windows.containing(.button, identifier: "Account & Server").firstMatch, in: app)
     }

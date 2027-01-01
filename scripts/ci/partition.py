@@ -22,7 +22,7 @@ ISOLATED = {"drag": DRAG, "accent": ACCENT}
 # after an edit to a test in the file, and would keep an outdated iPad result.
 MIXED_SUITES = ("ProjectProgressUITests",)
 
-# The full matrix runs these again on a device of their own, on the existing build
+# The full matrix runs these again on a device of their own
 # (scripts/ci/run-apple-tests.sh creates it). `largest-text`: the largest text size on a
 # 6.1-inch iPhone (audit AX5), the narrowest current one, where the Quick Add chips once
 # overlapped. `small-ipad`: the regular-width suites (`wide`) on an iPad mini, like `ipad`,

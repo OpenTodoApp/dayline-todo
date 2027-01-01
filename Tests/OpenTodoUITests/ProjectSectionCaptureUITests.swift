@@ -51,18 +51,8 @@ private struct ProjectSections {
     /// Taps or clicks `element` once it can be reached and stands still: folding a section
     /// moves the rows below it, with an animation on the Mac.
     func press(_ element: XCUIElement, _ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        var lastFrame = CGRect.null
-        let isReady = test.waitUntil("\(name) can be pressed", in: app, file: file, line: line) {
-            // One accessibility read for visibility, bounds and enabled state. Only
-            // ask the system to hit-test once the row has stopped moving.
-            guard let state = try? element.snapshot(), state.isEnabled, !state.frame.isEmpty else {
-                lastFrame = .null
-                return false
-            }
-            defer { lastFrame = state.frame }
-            return state.frame == lastFrame && element.isHittable
-        }
-        guard isReady else { return }
+        guard test.waitForStableControl(element, "\(name) can be pressed", in: app, file: file, line: line)
+        else { return }
         #if os(macOS)
         element.click()
         #else

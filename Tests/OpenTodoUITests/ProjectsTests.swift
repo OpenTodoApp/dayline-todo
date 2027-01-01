@@ -17,14 +17,14 @@ final class ProjectsTests: XCTestCase {
 
         // The dot is hidden from VoiceOver: each row reads its name and open count only.
         let home = element("project-row-fixture-en-project-home", in: app)
-        XCTAssertTrue(home.waitForExistence(timeout: 10))
+        XCTAssertTrue(home.waitForPresence(timeout: 10))
         XCTAssertEqual(home.label, "Home, 6 open tasks", "Own open tasks; the deferred one is counted (#152)")
         XCTAssertEqual(element("project-row-fixture-en-project-work", in: app).label, "Work, 10 open tasks")
         XCTAssertEqual(element("project-row-fixture-en-project-garden", in: app).label, "Garden, no open tasks")
 
         // Home's sub-project sits under it, shown by default (its disclosure triangle is open).
         let nested = element("project-row-fixture-en-project-long-name", in: app)
-        XCTAssertTrue(nested.waitForExistence(timeout: 5), "Sub-projects are shown under their parent")
+        XCTAssertTrue(nested.waitForPresence(timeout: 5), "Sub-projects are shown under their parent")
         XCTAssertTrue(nested.label.hasSuffix(", no open tasks"))
         XCTAssertGreaterThan(nested.frame.minY, home.frame.minY)
 
@@ -45,7 +45,7 @@ final class ProjectsTests: XCTestCase {
 
         // "No section" first, then the sections in server order, each with its count.
         let noSection = element("section-heading-no-section", in: app)
-        XCTAssertTrue(noSection.waitForExistence(timeout: 5))
+        XCTAssertTrue(noSection.waitForPresence(timeout: 5))
         XCTAssertEqual(noSection.label, "No section, 7 open tasks")
         let meetings = element("section-heading-fixture-en-section-meetings", in: app)
         scrollTo(meetings, in: app)
@@ -70,8 +70,8 @@ final class ProjectsTests: XCTestCase {
         // Manual order: "Prepare slides" (P4) comes before "Team offsite" (P1).
         let slides = element("task-row-fixture-en-prepare-slides", in: app)
         let offsite = element("task-row-fixture-en-team-offsite", in: app)
-        XCTAssertTrue(slides.waitForExistence(timeout: 5))
-        XCTAssertTrue(offsite.waitForExistence(timeout: 5))
+        XCTAssertTrue(slides.waitForPresence(timeout: 5))
+        XCTAssertTrue(offsite.waitForPresence(timeout: 5))
         XCTAssertLessThan(slides.frame.minY, offsite.frame.minY)
 
         // "…" › Sort by › Priority puts the P1 task first, inside the same heading.
@@ -85,7 +85,7 @@ final class ProjectsTests: XCTestCase {
         XCTAssertTrue(priority.waitForPresence(timeout: 5))
         priority.tap()
         XCTAssertTrue(priority.waitForNonExistence(timeout: 5), "The menu closes")
-        XCTAssertTrue(slides.waitForExistence(timeout: 5))
+        XCTAssertTrue(slides.waitForPresence(timeout: 5))
         XCTAssertGreaterThan(slides.frame.minY, offsite.frame.minY)
     }
 
@@ -94,26 +94,26 @@ final class ProjectsTests: XCTestCase {
         let app = launch()
         selectTab("Projects", in: app)
         let errands = element("label-row-fixture-en-label-errands", in: app)
-        XCTAssertTrue(element("project-row-fixture-en-project-home", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("project-row-fixture-en-project-home", in: app).waitForPresence(timeout: 10))
         scrollTo(errands, in: app)
         errands.tap()
 
         let title = element("label-screen-title", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5), "The label's screen opens")
+        XCTAssertTrue(title.waitForPresence(timeout: 5), "The label's screen opens")
         let milk = element("task-row-fixture-en-buy-milk", in: app)
-        XCTAssertTrue(milk.waitForExistence(timeout: 5), "It lists the open tasks with the label")
+        XCTAssertTrue(milk.waitForPresence(timeout: 5), "It lists the open tasks with the label")
 
         // A task opens its detail, and Back leads to the label again.
         milk.tap()
         let field = element("task-title-field", in: app)
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.waitForPresence(timeout: 5))
         XCTAssertEqual(field.value as? String, "Buy milk")
         goBack(in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5), "Back leads to the label")
+        XCTAssertTrue(title.waitForPresence(timeout: 5), "Back leads to the label")
         XCTAssertTrue(milk.exists)
 
         goBack(in: app)
-        XCTAssertTrue(errands.waitForExistence(timeout: 5), "Back leads to Projects")
+        XCTAssertTrue(errands.waitForPresence(timeout: 5), "Back leads to Projects")
     }
 
     /// Issue #393: deleting a project from its own screen leads back to Projects, with Undo
@@ -140,7 +140,7 @@ final class ProjectsTests: XCTestCase {
         let undo = app.buttons["undo-button"].firstMatch
         let trash = element("projects-open-trash", in: app)
         checkTransientUI(undo, "Deleting the project offers Undo") {
-            XCTAssertTrue(trash.waitForExistence(timeout: 5), "The app is back on Projects")
+            XCTAssertTrue(trash.waitForPresence(timeout: 5), "The app is back on Projects")
             XCTAssertFalse(labelled("Project not available", in: app).exists, "No guess about another device")
             XCTAssertTrue(work.waitForNonExistence(timeout: 5), "The project left the list")
         }
@@ -174,14 +174,14 @@ final class ProjectsTests: XCTestCase {
     @MainActor
     private func labelled(_ label: String, in app: XCUIApplication) -> XCUIElement {
         let button = app.buttons[label].firstMatch
-        if button.waitForExistence(timeout: 2) { return button }
+        if button.waitForPresence(timeout: 2) { return button }
         return app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
     @MainActor
     private func selectTab(_ name: String, in app: XCUIApplication) {
         let tab = app.tabBars.buttons[name]
-        if tab.waitForExistence(timeout: 5) {
+        if tab.waitForPresence(timeout: 5) {
             tab.tap()
         } else {
             app.buttons[name].firstMatch.tap()

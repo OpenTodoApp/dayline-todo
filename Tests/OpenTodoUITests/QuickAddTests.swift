@@ -17,18 +17,18 @@ final class QuickAddTests: XCTestCase {
     func testLastTodayTaskCelebratesAndUndoRestoresIt() {
         let app = launch(defaults: ["OpenTodoFixtureScenario": "empty", "feedback.sounds": "NO"])
         let heading = app.staticTexts["All done for today."]
-        XCTAssertTrue(app.staticTexts["Nothing planned for today"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Nothing planned for today"].waitForPresence(timeout: 10))
         XCTAssertFalse(heading.exists)
         let title = openQuickAdd(in: app)
         app.typeText("Book tickets")
         waitForValue("Book tickets", of: title)
         app.typeText("\n")
         let row = taskRows(titled: "Book tickets", in: app).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 38, dy: 28)).tap()
         XCTAssertTrue(heading.waitForExistence(timeout: 6))
         app.buttons["undo-button"].tap()
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.waitForPresence(timeout: 5))
         XCTAssertFalse(heading.exists)
     }
 
@@ -315,7 +315,7 @@ final class QuickAddTests: XCTestCase {
         app.typeText("\n")
         let rows = taskRows(titled: name, in: app)
         let row = rows.firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         XCTAssertEqual(rows.count, 1)
         row.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 38, dy: 28)).tap()
         XCTAssertTrue(row.waitForNonExistence(timeout: 10))
@@ -326,7 +326,7 @@ final class QuickAddTests: XCTestCase {
     func testBuyMilkLandsInInboxInOneStep() {
         let app = launch()
         selectTab("Inbox", in: app)
-        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForPresence(timeout: 10))
         let buyMilkRows = taskRows(titled: "Buy milk", in: app)
         let before = buyMilkRows.count
 
@@ -415,7 +415,7 @@ final class QuickAddTests: XCTestCase {
         app.typeText("Buy milk")
         waitForValue("Buy milk", of: title)
         app.buttons["quick-add-cancel"].tap()
-        XCTAssertTrue(app.staticTexts["Discard this task?"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Discard this task?"].firstMatch.waitForPresence(timeout: 5))
         XCTAssertTrue(title.exists, "Asking keeps the sheet and the text")
         app.buttons["Discard"].firstMatch.tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 5))
@@ -544,7 +544,7 @@ final class QuickAddTests: XCTestCase {
 
         sheet.target.tap()
         let home = app.buttons.matching(NSPredicate(format: "label == %@", "Home"))
-        XCTAssertTrue(home.firstMatch.waitForExistence(timeout: 5), "The menu lists the projects")
+        XCTAssertTrue(home.firstMatch.waitForPresence(timeout: 5), "The menu lists the projects")
         let item = home.allElementsBoundByIndex.first { $0.isHittable } ?? home.firstMatch
         item.tap()
         let changed = XCTNSPredicateExpectation(
@@ -678,7 +678,7 @@ final class QuickAddTests: XCTestCase {
         sheet.cancel.tap()
         let discard = app.buttons.matching(NSPredicate(format: "label IN %@", ["Discard", "Verwerfen"])).firstMatch
         XCTAssertTrue(
-            discard.waitForExistence(timeout: 5), "Cancel asks to discard the edited draft", file: file, line: line)
+            discard.waitForPresence(timeout: 5), "Cancel asks to discard the edited draft", file: file, line: line)
         discard.tap()
         XCTAssertTrue(sheet.title.waitForNonExistence(timeout: 5), file: file, line: line)
         draftCleanup.draftWasDiscarded()
@@ -831,7 +831,7 @@ final class QuickAddTests: XCTestCase {
     @MainActor
     private func selectTab(_ name: String, in app: XCUIApplication) {
         let tab = app.tabBars.buttons[name]
-        if tab.waitForExistence(timeout: 5) {
+        if tab.waitForPresence(timeout: 5) {
             tab.tap()
         } else {
             app.buttons[name].firstMatch.tap()

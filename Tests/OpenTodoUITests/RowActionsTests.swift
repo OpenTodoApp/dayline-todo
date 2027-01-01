@@ -13,7 +13,7 @@ final class RowActionsTests: XCTestCase {
         let app = launch()
         tab("Inbox", in: app).tap()
         let row = element("task-row-fixture-en-buy-milk", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
 
         // A full swipe completes at once; a shorter one shows Complete to tap.
         row.swipeRight()
@@ -36,12 +36,12 @@ final class RowActionsTests: XCTestCase {
         let app = launch()
         tab("Inbox", in: app).tap()
         let row = element("task-row-fixture-en-buy-milk", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         XCTAssertFalse(row.label.contains("Priority 1"))
 
         row.press(forDuration: 1.2)
         let priority = button("row-action-priority", label: "Priority", in: app)
-        XCTAssertTrue(priority.waitForExistence(timeout: 5), "The context menu offers Priority")
+        XCTAssertTrue(priority.waitForPresence(timeout: 5), "The context menu offers Priority")
         XCTAssertTrue(labelled("Schedule", in: app).exists, "The menu offers Schedule")
         XCTAssertTrue(labelled("Move to Project", in: app).exists, "The menu offers Move to Project")
         priority.tap()
@@ -78,7 +78,7 @@ final class RowActionsTests: XCTestCase {
     @MainActor
     private func tab(_ name: String, in app: XCUIApplication) -> XCUIElement {
         let tab = app.tabBars.buttons[name]
-        if tab.waitForExistence(timeout: 5) { return tab }
+        if tab.waitForPresence(timeout: 5) { return tab }
         return app.buttons[name].firstMatch
     }
 
@@ -87,9 +87,9 @@ final class RowActionsTests: XCTestCase {
     @MainActor
     private func button(_ identifier: String, label: String, in app: XCUIApplication) -> XCUIElement {
         let byID = app.buttons[identifier].firstMatch
-        if byID.waitForExistence(timeout: 2) { return byID }
+        if byID.waitForPresence(timeout: 2) { return byID }
         let byLabel = app.buttons[label].firstMatch
-        if byLabel.waitForExistence(timeout: 2) { return byLabel }
+        if byLabel.waitForPresence(timeout: 2) { return byLabel }
         return labelled(label, in: app)
     }
 

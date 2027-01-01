@@ -182,8 +182,10 @@ final class RevokedTaskDefaultUITests: XCTestCase {
     // MARK: Helpers
 
     @MainActor
-    private func waitForFocus(on title: XCUIElement, in app: XCUIApplication) -> Bool {
-        waitUntil("The title has the keyboard focus", in: app) {
+    private func waitForFocus(
+        on title: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        waitUntil("The title has the keyboard focus", in: app, file: file, line: line) {
             (title.value(forKey: "hasKeyboardFocus") as? Bool) == true
         }
     }

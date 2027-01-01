@@ -13,7 +13,7 @@ final class WhenPickerTests: XCTestCase {
     func testRescheduleOverdueTaskToTomorrowAndUndo() {
         let app = launch()
         let row = element("task-row-fixture-en-renew-passport", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "Renew passport is overdue")
+        XCTAssertTrue(row.waitForPresence(timeout: 10), "Renew passport is overdue")
 
         // Tap 1: swipe the row; tap 2: Schedule.
         row.swipeLeft()
@@ -22,7 +22,7 @@ final class WhenPickerTests: XCTestCase {
         schedule.tap()
 
         let tomorrow = app.buttons["when-choice-tomorrow"].firstMatch
-        XCTAssertTrue(tomorrow.waitForExistence(timeout: 5), "The When sheet shows Tomorrow")
+        XCTAssertTrue(tomorrow.waitForPresence(timeout: 5), "The When sheet shows Tomorrow")
         XCTAssertTrue(tomorrow.isHittable, "Tomorrow is visible when the sheet opens")
         XCTAssertTrue(tomorrow.label.hasPrefix("Tomorrow, "), "VoiceOver names the date: \(tomorrow.label)")
         XCTAssertTrue(app.buttons["when-choice-this-evening"].exists)
@@ -51,7 +51,7 @@ final class WhenPickerTests: XCTestCase {
     func testOverdueMoveAllToToday() {
         let app = launch()
         let header = element("today-overdue-header", in: app)
-        XCTAssertTrue(header.waitForExistence(timeout: 10), "Today has an Overdue group")
+        XCTAssertTrue(header.waitForPresence(timeout: 10), "Today has an Overdue group")
         let passport = element("task-row-fixture-en-renew-passport", in: app)
         XCTAssertTrue(passport.exists)
 
@@ -86,7 +86,7 @@ final class WhenPickerTests: XCTestCase {
         date.tap()
 
         let evening = app.buttons["when-choice-this-evening"].firstMatch
-        XCTAssertTrue(evening.waitForExistence(timeout: 5), "The date chip offers This Evening")
+        XCTAssertTrue(evening.waitForPresence(timeout: 5), "The date chip offers This Evening")
         XCTAssertTrue(app.buttons["when-choice-someday"].exists, "and Someday")
         evening.tap()
         XCTAssertTrue(evening.waitForNonExistence(timeout: 5), "Picking a choice closes the sheet")
@@ -103,7 +103,7 @@ final class WhenPickerTests: XCTestCase {
         XCTAssertTrue(rescheduleAll.waitForPresence(timeout: 5))
         rescheduleAll.tap()
 
-        XCTAssertTrue(app.buttons["when-choice-tomorrow"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["when-choice-tomorrow"].waitForPresence(timeout: 5))
         XCTAssertTrue(element("when-calendar", in: app).exists, "The sheet has a calendar")
         XCTAssertTrue(app.buttons["when-choice-no-date"].exists)
         app.buttons["when-cancel"].firstMatch.tap()
@@ -129,7 +129,7 @@ final class WhenPickerTests: XCTestCase {
     @MainActor
     private func button(_ identifier: String, label: String, in app: XCUIApplication) -> XCUIElement {
         let byID = app.buttons[identifier].firstMatch
-        if byID.waitForExistence(timeout: 2) { return byID }
+        if byID.waitForPresence(timeout: 2) { return byID }
         return app.buttons[label].firstMatch
     }
 }
@@ -152,19 +152,19 @@ final class WhenPopoverTests: XCTestCase {
         app.pressKey("2", modifierFlags: .command)  // View › Today, focuses the list
         let bill = app.descendants(matching: .any).matching(identifier: "task-row-fixture-en-electricity-bill")
             .firstMatch
-        XCTAssertTrue(bill.waitForExistence(timeout: 10), "The oldest overdue task comes first")
+        XCTAssertTrue(bill.waitForPresence(timeout: 10), "The oldest overdue task comes first")
         app.pressKey(.downArrow, modifierFlags: [])
 
         app.pressKey("s", modifierFlags: .command)
         let tomorrow = app.buttons["when-choice-tomorrow"].firstMatch
-        XCTAssertTrue(tomorrow.waitForExistence(timeout: 5), "⌘S opens the When popover")
+        XCTAssertTrue(tomorrow.waitForPresence(timeout: 5), "⌘S opens the When popover")
         app.pressKey(.downArrow, modifierFlags: [])
         app.pressKey(.return, modifierFlags: [])
 
         XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 5), "Return applies and closes")
         XCTAssertTrue(bill.waitForNonExistence(timeout: 5), "The task leaves Today")
         app.pressKey("z", modifierFlags: .command)
-        XCTAssertTrue(bill.waitForExistence(timeout: 5), "⌘Z brings it back")
+        XCTAssertTrue(bill.waitForPresence(timeout: 5), "⌘Z brings it back")
     }
 }
 #endif

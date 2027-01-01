@@ -1,17 +1,51 @@
 {
   "navigation": [
-    "AccessibilityAuditTests", "FocusRestorationTests", "LaunchTests",
-    "ManualOrderTests", "OnboardingTests", "PerformanceTests", "QuickAddRecoveryUITests",
-    "RowActionsTests", "SettingsTests", "HelpUITests", "SignInErrorTests",
-    "StatusSurfacesUITests", "TaskTreesTests"
+    "AccessibilityAuditTests",
+    "FocusRestorationTests",
+    "LaunchTests",
+    "ManualOrderTests",
+    "OnboardingTests",
+    "PerformanceTests",
+    "QuickAddRecoveryUITests",
+    "RowActionsTests",
+    "SettingsTests",
+    "HelpUITests",
+    "SignInErrorTests",
+    "StatusSurfacesUITests",
+    "TaskTreesTests",
+    "QuickAddRevokedProjectUITests"
   ],
   "editing": [
-    "CompletedTests", "PhoneShellUITests", "ProjectsTests", "ProjectOverviewUITests", "ProjectSectionCaptureUITests", "QuickAddTests", "RepeatingTaskTests", "SignInFlowTests"
+    "CompletedTests",
+    "PhoneShellUITests",
+    "ProjectsTests",
+    "ProjectOverviewUITests",
+    "ProjectSectionCaptureUITests",
+    "QuickAddTests",
+    "RepeatingTaskTests",
+    "SignInFlowTests",
+    "RevokedTaskDefaultUITests",
+    "SearchTests",
+    "UpcomingTests",
+    "WhenPickerTests"
   ],
-  "wide": ["WideSidebarUITests", "WideAccessibilityAuditTests"],
-  "release": ["ReleaseBuildTests"],
-  "remaining": ["AccessibilityVisualAuditTests", "AccountMenuUITests", "LabsAccessUITests", "LabSidebarUITests", "NotificationBellUITests", "QuickActionTests",
-                "QuickAddRevokedProjectUITests", "RevokedAccessUITests", "RevokedTaskDefaultUITests",
-                "SearchTests", "StructureEditorUITests", "TaskDetailTests", "TimelineUITests",
-                "UpcomingTests", "WhenPickerTests"]
+  "wide": [
+    "WideSidebarUITests",
+    "WideAccessibilityAuditTests"
+  ],
+  "release": [
+    "ReleaseBuildTests"
+  ],
+  "remaining": [
+    "AccessibilityVisualAuditTests",
+    "AccountMenuUITests",
+    "LabsAccessUITests",
+    "LabSidebarUITests",
+    "NotificationBellUITests",
+    "QuickActionTests",
+    "RevokedAccessUITests",
+    "StructureEditorUITests",
+    "TaskDetailTests",
+    "TimelineUITests"
+  ]
 }

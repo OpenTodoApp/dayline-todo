@@ -92,7 +92,7 @@ final class MacWindowAccountUITests: XCTestCase {
         let second = newWindow(besides: [first], in: app)
         app.menuBars.menuBarItems["View"].click()
         let combined = app.menuItems["Combined Lists"].firstMatch
-        XCTAssertTrue(combined.waitForExistence(timeout: 5))
+        XCTAssertTrue(combined.waitForPresence(timeout: 5))
         combined.click()
         let picked = element("combined-task-account:switch-qa-Alpha-team-inbox", in: second)
         waitUntil("Combined Lists has Alpha's task while Beta is open", in: app) { picked.exists }
@@ -157,7 +157,7 @@ final class MacWindowAccountUITests: XCTestCase {
         menu.click()
         let items = menu.menuItems.matching(NSPredicate(format: "title BEGINSWITH %@", list))
         XCTAssertTrue(
-            items.firstMatch.waitForExistence(timeout: 5), "The Window menu lists \(list)", file: file, line: line)
+            items.firstMatch.waitForPresence(timeout: 5), "The Window menu lists \(list)", file: file, line: line)
         XCTAssertEqual(items.count, 1, "\(list) names one window", file: file, line: line)
         items.firstMatch.click()
     }
@@ -168,13 +168,9 @@ final class MacWindowAccountUITests: XCTestCase {
         on server: String, in window: XCUIElement, of app: XCUIApplication, file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        app.menuBars.menuBarItems["View"].click()
-        let favorites = app.menuItems["Favorites"].firstMatch
-        XCTAssertTrue(favorites.waitForExistence(timeout: 5), file: file, line: line)
-        favorites.hover()
-        let item = app.menuItems["Launch · " + server].firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: 5), file: file, line: line)
-        item.click()
+        // A submenu item can exist before Favorites opens. Confirm the highlighted
+        // server before invoking it, then check the result in the requesting window.
+        openFavoriteFromMenuBar(on: server, in: app, file: file, line: line)
         let row = element("task-row-one", in: window)
         waitUntil("The window that asked shows Launch on \(server)", in: app, file: file, line: line) {
             window.title.hasPrefix("Launch") && row.exists && row.label.contains(server + " only")
@@ -224,7 +220,7 @@ final class MacWindowAccountUITests: XCTestCase {
         let menu = app.menuBars.menuBarItems["Task"]
         menu.click()
         let move = menu.menuItems["Move to Project…"].firstMatch
-        XCTAssertTrue(move.waitForExistence(timeout: 5), file: file, line: line)
+        XCTAssertTrue(move.waitForPresence(timeout: 5), file: file, line: line)
         XCTAssertEqual(move.isEnabled, isEnabled, message, file: file, line: line)
         app.pressKey(.escape, modifierFlags: [])
     }

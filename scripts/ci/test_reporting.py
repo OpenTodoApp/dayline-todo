@@ -85,6 +85,17 @@ class ReportingTests(unittest.TestCase):
                        for i, name in enumerate(["Build app", "Boot simulator", "Test app"], 1)])
         self.assertEqual(list(job_table([job]))[-1], "|iPhone|success|60|240|60|60|60|60|")
 
+    def test_apple_execution_counts_parallel_jobs_without_queue_or_carried_results(self):
+        job = dict(name="full / Largest text (iPhone 17e)", labels=["xcode-27"], conclusion="success",
+                   created_at="2026-12-14T10:00:00Z", started_at="2026-12-14T10:05:00Z",
+                   completed_at="2026-12-14T10:09:00Z", run_attempt=2, runner_id=12)
+        jobs = [job, dict(job, name="full / Mac and Watch", conclusion="failure",
+                          completed_at="2026-12-14T10:11:30Z"), dict(job, labels=["ubuntu-24.04"]),
+                dict(job, run_attempt=1), dict(job, conclusion="skipped"),
+                dict(job, conclusion="cancelled", runner_id=None, steps=[])]
+        self.assertIn("2 timed jobs · 10.5 runner minutes · longest job full / Mac and Watch (6.5 min)",
+                      list(job_table(jobs, 2))[-1])
+
     def test_rerun_excludes_previous_results(self):
         times = [f"2026-12-14T10:0{i}:00Z" for i in range(4)]
         job = dict(name="editing", conclusion="success", created_at=times[1],

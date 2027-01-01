@@ -31,7 +31,7 @@ final class MacFocusTests: XCTestCase {
             XCTAssertTrue(compare.wait(for: \.isHittable, toEqual: true, timeout: 10))
             compare.click()
             let button = window.buttons[action].firstMatch
-            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            XCTAssertTrue(button.waitForPresence(timeout: 10))
             XCTAssertTrue(window.staticTexts["Water before breakfast"].firstMatch.exists)
             XCTAssertTrue(window.staticTexts["Water after sunset"].firstMatch.exists)
             button.click()
@@ -58,7 +58,7 @@ final class MacFocusTests: XCTestCase {
         let taskMenu = app.menuBars.menuBarItems["Task"]
         taskMenu.click()
         let delete = taskMenu.menuItems["Delete"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        XCTAssertTrue(delete.waitForPresence(timeout: 5))
         XCTAssertTrue(delete.isEnabled, "Task › Delete is offered for the selected task")
         app.pressKey(.escape, modifierFlags: [])
 
@@ -130,7 +130,7 @@ final class MacFocusTests: XCTestCase {
         XCTAssertTrue(wait(for: title, value: "Buy milk"))
 
         app.pressKey("m", modifierFlags: [.command, .shift])  // Task › Move to Project…
-        XCTAssertTrue(element("move-filter", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("move-filter", in: app).waitForPresence(timeout: 5))
         app.typeText("Work")
         app.pressKey(.return, modifierFlags: [])
         waitUntil("The task left the Inbox for Work", in: app) { !milk.exists }
@@ -239,7 +239,7 @@ final class MacFocusTests: XCTestCase {
         let passport = element("task-row-fixture-en-renew-passport", in: app)
 
         app.pressKey("m", modifierFlags: [.command, .shift])  // Task › Move to Project…
-        XCTAssertTrue(element("move-filter", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("move-filter", in: app).waitForPresence(timeout: 5))
         app.typeText("Work")
         app.pressKey(.return, modifierFlags: [])
         waitUntil("The task left Home with its subtask", in: app) { !parent.exists && !child.exists }
@@ -268,7 +268,7 @@ final class MacFocusTests: XCTestCase {
         XCTAssertTrue(wait(for: element("task-title-field", in: app), value: "Write stand-up notes"))
         app.pressKey(.downArrow, modifierFlags: .shift)
         XCTAssertTrue(
-            app.staticTexts["2 Tasks Selected"].firstMatch.waitForExistence(timeout: 5), "Shift-↓ adds the parent to the selection")
+            app.staticTexts["2 Tasks Selected"].firstMatch.waitForPresence(timeout: 5), "Shift-↓ adds the parent to the selection")
 
         app.pressKey(.delete, modifierFlags: .command)
         waitUntil("⌘⌫ deletes both tasks and the subtask", in: app) { !notes.exists && !parent.exists && !child.exists }

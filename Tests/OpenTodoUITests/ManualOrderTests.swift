@@ -17,8 +17,8 @@ final class ManualOrderTests: XCTestCase {
         tab("Inbox", in: app).tap()
         let milk = element("task-row-fixture-en-buy-milk", in: app)
         let ideas = element("task-row-fixture-en-weekend-ideas", in: app)
-        XCTAssertTrue(milk.waitForExistence(timeout: 10))
-        XCTAssertTrue(ideas.waitForExistence(timeout: 5))
+        XCTAssertTrue(milk.waitForPresence(timeout: 10))
+        XCTAssertTrue(ideas.waitForPresence(timeout: 5))
         XCTAssertLessThan(milk.frame.minY, ideas.frame.minY, "Buy milk is first in the Inbox")
 
         ideas.press(forDuration: 1.2)
@@ -39,9 +39,9 @@ final class ManualOrderTests: XCTestCase {
         let app = launch()
         tab("Inbox", in: app).tap()
         let milk = element("task-row-fixture-en-buy-milk", in: app)
-        XCTAssertTrue(milk.waitForExistence(timeout: 10))
+        XCTAssertTrue(milk.waitForPresence(timeout: 10))
         milk.press(forDuration: 1.2)
-        XCTAssertTrue(button("row-action-move-down", label: "Move Down", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(button("row-action-move-down", label: "Move Down", in: app).waitForPresence(timeout: 5))
         XCTAssertFalse(labelled("Move Up", in: app).exists, "The first row cannot move up")
     }
 
@@ -53,13 +53,13 @@ final class ManualOrderTests: XCTestCase {
         // The day's first two tasks in the due order: all-day, then 08:00.
         let plumber = element("task-row-fixture-en-call-plumber", in: app)
         let standUp = element("task-row-fixture-en-stand-up-notes", in: app)
-        XCTAssertTrue(plumber.waitForExistence(timeout: 10))
-        XCTAssertTrue(standUp.waitForExistence(timeout: 5))
+        XCTAssertTrue(plumber.waitForPresence(timeout: 10))
+        XCTAssertTrue(standUp.waitForPresence(timeout: 5))
         XCTAssertLessThan(plumber.frame.minY, standUp.frame.minY)
 
         plumber.press(forDuration: 1.2)
         let moveDown = button("row-action-move-down", label: "Move Down", in: app)
-        XCTAssertTrue(moveDown.waitForExistence(timeout: 5), "Today's context menu offers Move Down")
+        XCTAssertTrue(moveDown.waitForPresence(timeout: 5), "Today's context menu offers Move Down")
         XCTAssertFalse(labelled("Move Up", in: app).exists, "The day's first task cannot move up")
         moveDown.tap()
 
@@ -79,8 +79,8 @@ final class ManualOrderTests: XCTestCase {
         tab("Today", in: app).tap()
         let plumber = element("task-row-fixture-en-call-plumber", in: app)
         let standUp = element("task-row-fixture-en-stand-up-notes", in: app)
-        XCTAssertTrue(plumber.waitForExistence(timeout: 10))
-        XCTAssertTrue(standUp.waitForExistence(timeout: 5))
+        XCTAssertTrue(plumber.waitForPresence(timeout: 10))
+        XCTAssertTrue(standUp.waitForPresence(timeout: 5))
         XCTAssertLessThan(plumber.frame.minY, standUp.frame.minY, "The due order: all-day, then 08:00")
 
         standUp.press(forDuration: 1.2)
@@ -94,7 +94,7 @@ final class ManualOrderTests: XCTestCase {
         }
         // Today is in the day order now: the moved task stays first and can only go down.
         standUp.press(forDuration: 1.2)
-        XCTAssertTrue(button("row-action-move-down", label: "Move Down", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(button("row-action-move-down", label: "Move Down", in: app).waitForPresence(timeout: 5))
         XCTAssertFalse(labelled("Move Up", in: app).exists, "The day's first task cannot move up")
     }
 
@@ -107,12 +107,12 @@ final class ManualOrderTests: XCTestCase {
         let table = element("task-row-fixture-en-book-table", in: app)
         let membership = element("task-row-fixture-en-cancel-membership", in: app)
         scrollTo(membership, in: app)
-        XCTAssertTrue(table.waitForExistence(timeout: 5))
+        XCTAssertTrue(table.waitForPresence(timeout: 5))
         XCTAssertLessThan(table.frame.minY, membership.frame.minY, "The due order of the day")
 
         membership.press(forDuration: 1.2)
         let moveUp = button("row-action-move-up", label: "Move Up", in: app)
-        XCTAssertTrue(moveUp.waitForExistence(timeout: 5), "Upcoming's context menu offers Move Up")
+        XCTAssertTrue(moveUp.waitForPresence(timeout: 5), "Upcoming's context menu offers Move Up")
         XCTAssertFalse(labelled("Move Down", in: app).exists, "The day's last task cannot move down")
         moveUp.tap()
 
@@ -129,9 +129,9 @@ final class ManualOrderTests: XCTestCase {
         let app = XCUIApplication.launchWithFixtures(defaults: ["OpenTodoFixtureScenario": "dayOrder"])
         tab("Today", in: app).tap()
         let overdue = element("task-row-fixture-en-renew-passport", in: app)
-        XCTAssertTrue(overdue.waitForExistence(timeout: 10))
+        XCTAssertTrue(overdue.waitForPresence(timeout: 10))
         overdue.press(forDuration: 1.2)
-        XCTAssertTrue(button("row-action-priority", label: "Priority", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(button("row-action-priority", label: "Priority", in: app).waitForPresence(timeout: 5))
         XCTAssertFalse(labelled("Move Up", in: app).exists, "Overdue keeps its order")
         XCTAssertFalse(labelled("Move Down", in: app).exists, "Overdue keeps its order")
     }
@@ -273,12 +273,12 @@ final class ManualOrderTests: XCTestCase {
         XCTAssertEqual(meetings.label, "Meetings, 3 open tasks", "The heading is still one header for VoiceOver")
         meetings.press(forDuration: 1.2)
         let rename = labelled("Rename", in: app)
-        XCTAssertTrue(rename.waitForExistence(timeout: 5), "A long press on the heading opens its menu")
+        XCTAssertTrue(rename.waitForPresence(timeout: 5), "A long press on the heading opens its menu")
         XCTAssertTrue(labelled("Move Up", in: app).exists)
         XCTAssertTrue(labelled("Move Down", in: app).exists)
         XCTAssertTrue(labelled("Delete…", in: app).exists)
         rename.tap()
-        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5), "Rename asks for the new name")
+        XCTAssertTrue(app.alerts.firstMatch.waitForPresence(timeout: 5), "Rename asks for the new name")
     }
 
     // MARK: - Helpers
@@ -298,7 +298,7 @@ final class ManualOrderTests: XCTestCase {
     @MainActor
     private func tab(_ name: String, in app: XCUIApplication) -> XCUIElement {
         let tab = app.tabBars.buttons[name]
-        if tab.waitForExistence(timeout: 5) { return tab }
+        if tab.waitForPresence(timeout: 5) { return tab }
         return app.buttons[name].firstMatch
     }
 
@@ -307,9 +307,9 @@ final class ManualOrderTests: XCTestCase {
     @MainActor
     private func button(_ identifier: String, label: String, in app: XCUIApplication) -> XCUIElement {
         let byID = app.buttons[identifier].firstMatch
-        if byID.waitForExistence(timeout: 2) { return byID }
+        if byID.waitForPresence(timeout: 2) { return byID }
         let byLabel = app.buttons[label].firstMatch
-        if byLabel.waitForExistence(timeout: 2) { return byLabel }
+        if byLabel.waitForPresence(timeout: 2) { return byLabel }
         return labelled(label, in: app)
     }
 

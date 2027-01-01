@@ -7,14 +7,14 @@ func checkProjectOverview(_ app: XCUIApplication) {
         app.descendants(matching: .any).matching(identifier: id).firstMatch
     }
     let work = element("project-overview-row-fixture-en-project-work")
-    XCTAssertTrue(element("project-overview-archived").waitForExistence(timeout: 10))
+    XCTAssertTrue(element("project-overview-archived").waitForPresence(timeout: 10))
     XCTAssertTrue(work.wait(for: \.isHittable, toEqual: true, timeout: 10))
     #if os(macOS)
     work.click()
     #else
     work.tap()
     #endif
-    XCTAssertTrue(element("section-heading-no-section").waitForExistence(timeout: 10))
+    XCTAssertTrue(element("section-heading-no-section").waitForPresence(timeout: 10))
 }
 
 @MainActor
@@ -60,7 +60,7 @@ private func checkArchive(_ app: XCUIApplication) {
     showArchivedProjects(false, in: app)
     checkProjectOverview(app)
     let task = app.descendants(matching: .any)["task-row-fixture-en-prepare-slides"].firstMatch
-    XCTAssertTrue(task.waitForExistence(timeout: 10))
+    XCTAssertTrue(task.waitForPresence(timeout: 10))
 }
 
 @MainActor
@@ -68,7 +68,7 @@ private func checkFilters(_ app: XCUIApplication) {
     pressOverviewItem("filters-filter-due-today", in: app)
     pressOverviewItem("filters-back", in: app)
     let overdue = app.descendants(matching: .any)["filters-filter-overdue"].firstMatch
-    XCTAssertTrue(overdue.waitForExistence(timeout: 10))
+    XCTAssertTrue(overdue.waitForPresence(timeout: 10))
 }
 
 #if os(iOS)
@@ -104,7 +104,7 @@ final class ProjectOverviewUITests: XCTestCase {
     func testReportingOpensWithFilters() {
         let app = open("projects-reporting")
         for id in ["reporting-filter-period", "reporting-filter-project", "reporting-filter-type"] {
-            XCTAssertTrue(app.descendants(matching: .any)[id].firstMatch.waitForExistence(timeout: 10), id)
+            XCTAssertTrue(app.descendants(matching: .any)[id].firstMatch.waitForPresence(timeout: 10), id)
         }
     }
 }
@@ -140,7 +140,7 @@ final class MacProjectOverviewUITests: XCTestCase {
     func testReportingOpensWithFilters() {
         let app = open("sidebar-reporting")
         for id in ["reporting-filter-period", "reporting-filter-project", "reporting-filter-type"] {
-            XCTAssertTrue(app.descendants(matching: .any)[id].firstMatch.waitForExistence(timeout: 10), id)
+            XCTAssertTrue(app.descendants(matching: .any)[id].firstMatch.waitForPresence(timeout: 10), id)
         }
     }
 }

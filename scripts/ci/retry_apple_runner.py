@@ -3,7 +3,7 @@ import json
 import os
 import subprocess
 
-APPLE = {"Mac and Watch", "iPad (Pro and mini)", "iPhone (navigation)", "iPhone (editing)",
+APPLE = {"Mac and Watch", "iPad (Pro and mini)", "Largest text (iPhone 17e)", "iPhone (navigation)", "iPhone (editing)",
          "iOS builds and snapshots", "iOS snapshots (de_DE)",
          "iOS builds and Release UI", "iOS selected snapshots", "iOS snapshots (en_US)",
          "iOS design-system snapshots", "iOS Release UI", "iPhone (remaining)",

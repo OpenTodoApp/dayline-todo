@@ -14,7 +14,7 @@ final class PhoneShellUITests: XCTestCase {
     func testCompleteAndUndoFromAccessory() {
         let app = launch()
         let row = element("task-row-fixture-en-call-plumber", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
 
         // The checkmark sits at the leading edge of the row, 44 pt wide, inside the
         // 16 pt row inset; the rest of the row opens the detail.
@@ -47,11 +47,11 @@ final class PhoneShellUITests: XCTestCase {
     func testCommandNOpensQuickAdd() {
         let draftCleanup = addQuickAddDraftCleanup()
         let app = launch()
-        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForPresence(timeout: 10))
 
         typeShortcut("n", modifierFlags: .command, in: app)
         let title = element("quick-add-title", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 10), "Command-N opens Quick Add")
+        XCTAssertTrue(title.waitForPresence(timeout: 10), "Command-N opens Quick Add")
 
         // A hardware shortcut can leave the software keyboard hidden. Check that the
         // title is ready for typing and Cancel has settled in either keyboard mode.
@@ -76,7 +76,7 @@ final class PhoneShellUITests: XCTestCase {
         let app = launch()
         selectTab("Inbox", in: app)
         let rows = ["buy-milk", "weekend-ideas", "print-photos"].map { element("task-row-fixture-en-\($0)", in: app) }
-        XCTAssertTrue(rows[0].waitForExistence(timeout: 10))
+        XCTAssertTrue(rows[0].waitForPresence(timeout: 10))
         rows[0].press(forDuration: 1.2)
         let menuItem = NSPredicate(format: "identifier == %@ OR label == %@", "batch-select", "Select")
         let select = app.buttons.matching(menuItem).firstMatch
@@ -84,7 +84,7 @@ final class PhoneShellUITests: XCTestCase {
         select.tap()
 
         let done = app.buttons["batch-done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 5), "Select opens the batch toolbar")
+        XCTAssertTrue(done.waitForPresence(timeout: 5), "Select opens the batch toolbar")
         for row in rows.dropFirst() {
             XCTAssertTrue(row.waitForPresence(timeout: 5))
             row.tap()
@@ -98,7 +98,7 @@ final class PhoneShellUITests: XCTestCase {
         for row in rows { XCTAssertTrue(row.waitForNonExistence(timeout: 5)) }
 
         undo.tap()
-        for row in rows { XCTAssertTrue(row.waitForExistence(timeout: 5)) }
+        for row in rows { XCTAssertTrue(row.waitForPresence(timeout: 5)) }
     }
 
     /// Select mode shows one bar: its own. The tab bar and the Add Task bar above it step
@@ -108,9 +108,9 @@ final class PhoneShellUITests: XCTestCase {
         let app = launch()
         selectTab("Inbox", in: app)
         let row = element("task-row-fixture-en-buy-milk", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         let addTask = element("quick-add-open", in: app)
-        XCTAssertTrue(addTask.waitForExistence(timeout: 5))
+        XCTAssertTrue(addTask.waitForPresence(timeout: 5))
         XCTAssertTrue(app.tabBars.firstMatch.exists)
 
         row.press(forDuration: 1.2)
@@ -119,14 +119,14 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(select.waitForPresence(timeout: 5))
         select.tap()
         let done = app.buttons["batch-done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 5), "Select opens the batch toolbar")
+        XCTAssertTrue(done.waitForPresence(timeout: 5), "Select opens the batch toolbar")
         waitUntil("The tab bar steps aside", in: app) {
             !(app.tabBars.firstMatch.exists && app.tabBars.firstMatch.isHittable)
         }
         waitUntil("Add Task steps aside", in: app) { !addTask.exists || !addTask.isHittable }
 
         done.tap()
-        XCTAssertTrue(addTask.waitForExistence(timeout: 5), "Add Task comes back after Done")
+        XCTAssertTrue(addTask.waitForPresence(timeout: 5), "Add Task comes back after Done")
         waitUntil("The tab bar comes back after Done", in: app) {
             app.tabBars.firstMatch.exists && app.tabBars.firstMatch.isHittable && addTask.isHittable
         }
@@ -137,7 +137,7 @@ final class PhoneShellUITests: XCTestCase {
         let app = launch()
         // At AX5 only the first overdue rows are loaded. The planner needs any task.
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'task-row-fixture-'")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         let more = app.buttons["list-more-menu"].firstMatch
         XCTAssertTrue(more.waitForPresence(timeout: 5))
         more.tap()
@@ -146,14 +146,14 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(plan.waitForPresence(timeout: 5))
         plan.tap()
         let close = element("plan-today-close", in: app)
-        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        XCTAssertTrue(close.waitForPresence(timeout: 5))
         XCTAssertFalse(element("plan-today-slot", in: app).exists)
         let explanation = element("plan-today-workload-only", in: app)
         for _ in 0..<5 {
             if explanation.waitForExistence(timeout: 1), explanation.isHittable { break }
             app.swipeUp()
         }
-        XCTAssertTrue(explanation.waitForExistence(timeout: 5))
+        XCTAssertTrue(explanation.waitForPresence(timeout: 5))
         XCTAssertTrue(explanation.isHittable)
         let workload = XCTAttachment(screenshot: app.screenshot())
         workload.name = "Plan Today without calendar access"
@@ -161,7 +161,7 @@ final class PhoneShellUITests: XCTestCase {
         add(workload)
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.waitForPresence(timeout: 5))
     }
 
     /// Select in the list's "…" menu starts with nothing selected: no action until a tap.
@@ -170,7 +170,7 @@ final class PhoneShellUITests: XCTestCase {
         let app = launch()
         selectTab("Inbox", in: app)
         let row = element("task-row-fixture-en-buy-milk", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         let more = app.buttons["list-more-menu"].firstMatch
         XCTAssertTrue(more.waitForPresence(timeout: 5))
         more.tap()
@@ -180,7 +180,7 @@ final class PhoneShellUITests: XCTestCase {
         select.tap()
 
         let done = app.buttons["batch-done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 5), "Select opens the batch toolbar")
+        XCTAssertTrue(done.waitForPresence(timeout: 5), "Select opens the batch toolbar")
         let count = app.staticTexts["batch-selection-count"]
         XCTAssertEqual(count.label, "Select Tasks")
         let complete = app.buttons["batch-complete"]
@@ -201,7 +201,7 @@ final class PhoneShellUITests: XCTestCase {
     func testUndoRemainsAfterStatusGoesAway() {
         let app = launch(keepsTransientUI: false)
         let row = element("task-row-fixture-en-call-plumber", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         row.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 38, dy: 28)).tap()
 
         let undo = app.buttons["undo-button"]
@@ -235,7 +235,7 @@ final class PhoneShellUITests: XCTestCase {
         // leave its later rows outside the list's initial set of loaded cells.
         selectTab("Inbox", in: app)
         let row = element("task-row-fixture-en-buy-milk", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         scrollClearOfBottomBars(row, in: app)
         let checkmark = row.buttons.matching(identifier: "completion-button").firstMatch
         guard waitForStableControl(checkmark, "The checkmark settles after scrolling", in: app) else { return }
@@ -265,17 +265,17 @@ final class PhoneShellUITests: XCTestCase {
     func testFiveTabsAndUpcomingReachable() {
         let app = launch()
         for name in ["Inbox", "Today", "Upcoming", "Projects"] {
-            XCTAssertTrue(tab(name, in: app).waitForExistence(timeout: 10), "\(name) is a tab")
+            XCTAssertTrue(tab(name, in: app).waitForPresence(timeout: 10), "\(name) is a tab")
         }
 
         selectTab("Upcoming", in: app)
         XCTAssertTrue(
-            element("task-row-fixture-en-prepare-slides", in: app).waitForExistence(timeout: 5),
+            element("task-row-fixture-en-prepare-slides", in: app).waitForPresence(timeout: 5),
             "Upcoming lists tomorrow's task")
         XCTAssertTrue(element("upcoming-week-strip", in: app).exists, "The week strip sits under the title")
 
         selectTab("Today", in: app)
-        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForPresence(timeout: 5))
     }
 
     @MainActor
@@ -283,16 +283,16 @@ final class PhoneShellUITests: XCTestCase {
         let app = launch()
         selectTab("Inbox", in: app)
         let row = element("task-row-fixture-en-buy-milk", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         let add = app.buttons["quick-add-open"].firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 5), "Lists show Add task")
+        XCTAssertTrue(add.waitForPresence(timeout: 5), "Lists show Add task")
 
         row.tap()
-        XCTAssertTrue(element("task-title-field", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-title-field", in: app).waitForPresence(timeout: 5))
         XCTAssertTrue(add.waitForNonExistence(timeout: 5), "No accessory over the pushed detail (F4)")
 
         goBack(in: app)
-        XCTAssertTrue(add.waitForExistence(timeout: 5), "Back on the list, Add task returns")
+        XCTAssertTrue(add.waitForPresence(timeout: 5), "Back on the list, Add task returns")
     }
 
     @MainActor
@@ -307,7 +307,7 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(accountPage.waitForPresence(timeout: 5), "Settings opens as a sheet")
         accountPage.tap()
         let signOut = app.buttons["settings-sign-out"].firstMatch
-        XCTAssertTrue(signOut.waitForExistence(timeout: 5), "Account & Server has Sign Out")
+        XCTAssertTrue(signOut.waitForPresence(timeout: 5), "Account & Server has Sign Out")
         let host = "opentodo.example.com"
         let server = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", host, host))
@@ -330,10 +330,10 @@ final class PhoneShellUITests: XCTestCase {
         // Every root screen has the button.
         for name in ["Inbox", "Upcoming", "Projects"] {
             selectTab(name, in: app)
-            XCTAssertTrue(account.waitForExistence(timeout: 5), "\(name) has the account button")
+            XCTAssertTrue(account.waitForPresence(timeout: 5), "\(name) has the account button")
         }
         account.tap()
-        XCTAssertTrue(accountPage.waitForExistence(timeout: 5))
+        XCTAssertTrue(accountPage.waitForPresence(timeout: 5))
         app.buttons["settings-close"].firstMatch.tap()
         waitUntil("Close dismisses Settings", in: app) {
             !app.buttons["settings-page-account"].firstMatch.exists && account.isHittable
@@ -355,18 +355,18 @@ final class PhoneShellUITests: XCTestCase {
         XCTAssertTrue(boxes.waitForPresence(timeout: 5))
         boxes.tap()
         let title = element("task-title-field", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForPresence(timeout: 5))
         XCTAssertEqual(title.value as? String, "Label the boxes")
 
         selectTab("Inbox", in: app)
-        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForPresence(timeout: 5))
 
         selectTab("Projects", in: app)
         XCTAssertTrue(title.waitForExistence(timeout: 5), "Projects still shows the pushed task")
         XCTAssertEqual(title.value as? String, "Label the boxes")
 
         goBack(in: app)
-        XCTAssertTrue(boxes.waitForExistence(timeout: 5), "Back leads to the project")
+        XCTAssertTrue(boxes.waitForPresence(timeout: 5), "Back leads to the project")
     }
 
     /// Switching the workspace in the account menu closes the details the other tabs still had
@@ -450,7 +450,7 @@ final class PhoneShellUITests: XCTestCase {
         row.tap()
 
         let title = element("task-title-field", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForPresence(timeout: 5))
         XCTAssertEqual(title.value as? String, "Buy milk")
 
         // Put the cursor after the text, then type; Return saves.
@@ -493,7 +493,7 @@ final class PhoneShellUITests: XCTestCase {
     @MainActor
     private func tab(_ name: String, in app: XCUIApplication) -> XCUIElement {
         let tab = app.tabBars.buttons[name]
-        if tab.waitForExistence(timeout: 5) { return tab }
+        if tab.waitForPresence(timeout: 5) { return tab }
         return app.buttons[name].firstMatch
     }
 }

@@ -26,6 +26,7 @@ def job_table(jobs, attempt=1):
     yield f"### Job times in seconds · attempt {attempt}"
     yield "|Job|Result|Queue|Execution|Build|Boot|Tests|Other|"
     yield "|---|---|---:|---:|---:|---:|---:|---:|"
+    apple = []
     for job in jobs:
         outcome = job.get("conclusion")
         if not outcome or outcome == "skipped":
@@ -41,6 +42,8 @@ def job_table(jobs, attempt=1):
             total = 0
         else:
             total = elapsed(job)
+        if total and "xcode-27" in (job.get("labels") or []):
+            apple.append((total, label(job["name"])))
         buckets = [0, 0, 0]
         for step in job.get("steps") or []:
             name = step["name"].lower()
@@ -56,6 +59,11 @@ def job_table(jobs, attempt=1):
         other = max(0, total - sum(buckets)) if total is not None else None
         values = [label(job["name"]), label(outcome), queue, total, *buckets, other]
         yield "|" + "|".join(str(v) if v is not None else "—" for v in values) + "|"
+    if apple:
+        longest, name = max(apple)
+        minutes = sum(seconds for seconds, _ in apple) / 60
+        yield (f"\nPublic Apple execution · {len(apple)} timed jobs · {minutes:.1f} runner minutes · "
+               f"longest job {name} ({longest / 60:.1f} min)")
 
 
 def cases(node):

@@ -72,6 +72,25 @@ extension XCTestCase {
         return true
     }
 
+    /// During a push or sheet animation an enabled control can already report itself
+    /// hittable at an intermediate position. Read enabled state and geometry together.
+    /// Hit-test only after two matching frames, since each live query crosses into the app.
+    @MainActor
+    func waitForStableControl(
+        _ control: XCUIElement, _ description: String, in app: XCUIApplication,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        var previous: CGRect?
+        return waitUntil(description, in: app, file: file, line: line) {
+            guard let state = try? control.snapshot(), state.isEnabled, !state.frame.isEmpty else {
+                previous = nil
+                return false
+            }
+            defer { previous = state.frame }
+            return state.frame == previous && control.isHittable
+        }
+    }
+
     /// Attaches what `app` shows to the test (``screenAttachments(of:)``).
     @MainActor
     func attachScreen(of app: XCUIApplication) {
@@ -152,25 +171,6 @@ extension XCTestCase {
     func typeShortcut(_ key: String, modifierFlags: XCUIElement.KeyModifierFlags, in app: XCUIApplication) {
         app.typeKey(.shift, modifierFlags: [])
         app.typeKey(key, modifierFlags: modifierFlags)
-    }
-
-    /// During a push or sheet animation an enabled control can already report itself
-    /// hittable at an intermediate position. Require two consecutive stable reads.
-    @MainActor
-    func waitForStableControl(
-        _ control: XCUIElement, _ description: String, in app: XCUIApplication,
-        file: StaticString = #filePath, line: UInt = #line
-    ) -> Bool {
-        var previous: CGRect?
-        return waitUntil(description, in: app, file: file, line: line) {
-            guard control.exists, control.isEnabled, control.isHittable else {
-                previous = nil
-                return false
-            }
-            let frame = control.frame
-            defer { previous = frame }
-            return !frame.isEmpty && frame == previous
-        }
     }
 
     /// Taps Add task in the bottom accessory once it can be tapped, and returns Quick Add's

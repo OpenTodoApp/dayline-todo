@@ -17,7 +17,7 @@ final class SignInFlowTests: XCTestCase {
         app.enterAPIToken()
         app.expectSignedIn(connection: "Connected directly")
         app.buttons["signIn.start"].tap()
-        XCTAssertTrue(app.staticTexts["Today"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Today"].firstMatch.waitForPresence(timeout: 10))
     }
 
     @MainActor
@@ -26,7 +26,7 @@ final class SignInFlowTests: XCTestCase {
         app.enterServer()
         app.enterAPIToken()
         let notice = app.element(containing: "End-to-end encryption is on")
-        XCTAssertTrue(notice.waitForExistence(timeout: 10))
+        XCTAssertTrue(notice.waitForPresence(timeout: 10))
         let explanation = notice.label
         XCTAssertTrue(explanation.contains("on this device with your passphrase or recovery key"))
         XCTAssertTrue(explanation.contains("Personal tasks stay end-to-end encrypted"))
@@ -35,7 +35,7 @@ final class SignInFlowTests: XCTestCase {
         XCTAssertTrue(explanation.contains("Widgets, Share and Spotlight get no text from its tasks"))
         XCTAssertTrue(explanation.contains("Its notifications never name a task, and location reminders stay off"))
         app.buttons["signIn.back"].tap()
-        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForPresence(timeout: 10))
         XCTAssertFalse(notice.exists)
     }
 
@@ -47,7 +47,7 @@ final class SignInFlowTests: XCTestCase {
         app.enterServer()
         app.enterAPIToken()
         let notice = app.element(containing: "End-to-end encryption is on")
-        XCTAssertTrue(notice.waitForExistence(timeout: 10))
+        XCTAssertTrue(notice.waitForPresence(timeout: 10))
         XCTAssertTrue(notice.label.contains("Drafts are kept in memory only"))
         let start = app.buttons["signIn.start"]
         for _ in 0..<12 {
@@ -56,7 +56,7 @@ final class SignInFlowTests: XCTestCase {
         }
         XCTAssertTrue(start.isHittable)
         app.buttons["signIn.back"].tap()
-        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForPresence(timeout: 10))
     }
 
     @MainActor
@@ -68,7 +68,7 @@ final class SignInFlowTests: XCTestCase {
         field.tap()
         field.typeText("ot_uitest-not-a-token")
         let signIn = app.buttons["signIn.signIn"]
-        XCTAssertTrue(signIn.waitForExistence(timeout: 10))
+        XCTAssertTrue(signIn.waitForPresence(timeout: 10))
         if !signIn.isHittable { app.swipeUp() }
         XCTAssertTrue(signIn.isHittable)
         signIn.tap()
@@ -100,7 +100,7 @@ final class SignInFlowTests: XCTestCase {
         app.pasteAPIToken()
         XCTAssertTrue(app.keyboards.firstMatch.exists)
         let signIn = app.buttons["signIn.signIn"]
-        XCTAssertTrue(signIn.waitForExistence(timeout: 10))
+        XCTAssertTrue(signIn.waitForPresence(timeout: 10))
         if !signIn.isHittable { app.swipeUp() }
         XCTAssertTrue(signIn.isHittable)
         signIn.tap()
@@ -115,7 +115,7 @@ final class SignInFlowTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "invalidToken")
         app.enterServer()
         app.enterAPIToken()
-        XCTAssertTrue(app.descendants(matching: .any)["signIn.error"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["signIn.error"].waitForPresence(timeout: 10))
         let again = app.buttons["Paste Token Again"]
         XCTAssertTrue(again.waitForPresence(timeout: 5))
         again.tap()
@@ -128,7 +128,7 @@ final class SignInFlowTests: XCTestCase {
     func testModeBAccessLoginHappyPath() {
         let app = XCUIApplication.signIn(scenario: "accessLogin")
         app.enterServer()
-        XCTAssertTrue(app.element(containing: "This server is protected by Cloudflare Access").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.element(containing: "This server is protected by Cloudflare Access").waitForPresence(timeout: 10))
         let login = app.buttons["signIn.cloudflareLogin"]
         XCTAssertTrue(login.waitForPresence(timeout: 10))
         login.tap()
@@ -142,7 +142,7 @@ final class SignInFlowTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "accessLogin")
         app.enterServer()
         let browser = app.buttons["signIn.browserLogin"]
-        XCTAssertTrue(browser.waitForExistence(timeout: 10))
+        XCTAssertTrue(browser.waitForPresence(timeout: 10))
         // The login inside the app stays for the email code and GitHub.
         XCTAssertTrue(app.buttons["signIn.cloudflareLogin"].exists)
         browser.tap()
@@ -171,19 +171,19 @@ final class SignInFlowTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "accessChoice")
         app.enterServer()
         let serviceToken = app.buttons["signIn.choice.serviceToken"]
-        XCTAssertTrue(serviceToken.waitForExistence(timeout: 10))
+        XCTAssertTrue(serviceToken.waitForPresence(timeout: 10))
         XCTAssertTrue(app.buttons["signIn.choice.login"].exists)
         serviceToken.tap()
-        XCTAssertTrue(app.textFields["signIn.clientID"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["signIn.clientID"].waitForPresence(timeout: 5))
         app.buttons["signIn.back"].tap()
-        XCTAssertTrue(app.buttons["signIn.choice.login"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["signIn.choice.login"].waitForPresence(timeout: 5))
     }
 
     @MainActor
     func testShowSignInStartsWithAccessLogin() {
         let app = XCUIApplication.signIn(flags: ["--show-sign-in"])
         app.enterServer()
-        XCTAssertTrue(app.buttons["signIn.cloudflareLogin"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["signIn.cloudflareLogin"].waitForPresence(timeout: 10))
     }
 
     @MainActor
@@ -192,10 +192,10 @@ final class SignInFlowTests: XCTestCase {
         app.enterServer("http://nas.local:8080")
         app.enterAPIToken()
         let problem = app.descendants(matching: .any)["signIn.inputProblem"]
-        XCTAssertTrue(problem.waitForExistence(timeout: 5))
+        XCTAssertTrue(problem.waitForPresence(timeout: 5))
         XCTAssertFalse(app.buttons["signIn.start"].exists)
         let consent = app.switches["signIn.allowUnencrypted"].firstMatch
-        XCTAssertTrue(consent.waitForExistence(timeout: 5))
+        XCTAssertTrue(consent.waitForPresence(timeout: 5))
         XCTAssertTrue(consent.label.contains("nas.local:8080"))
         if !consent.isHittable { app.swipeUp() }
         guard waitForStableControl(consent, "The consent switch settles", in: app) else { return }
@@ -216,7 +216,7 @@ final class SignInFlowTests: XCTestCase {
     func testHTTPAddressIsRejected() {
         let app = XCUIApplication.signIn(scenario: "tunnelOnly")
         app.enterServer("http://opentodo.example.com")
-        XCTAssertTrue(app.descendants(matching: .any)["signIn.inputProblem"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["signIn.inputProblem"].waitForPresence(timeout: 5))
         XCTAssertTrue(app.textFields["signIn.server"].exists)
     }
 }
@@ -290,7 +290,7 @@ extension XCUIApplication {
     /// Checks the done step.
     @MainActor
     func expectSignedIn(connection: String) {
-        XCTAssertTrue(buttons["signIn.start"].waitForExistence(timeout: 10))
+        XCTAssertTrue(buttons["signIn.start"].waitForPresence(timeout: 10))
         XCTAssertTrue(element(containing: "You're signed in").exists)
         XCTAssertTrue(element(containing: connection).exists)
         XCTAssertTrue(element(containing: "opentodo.example.com").exists)

@@ -16,6 +16,11 @@ if [[ ${GITHUB_ACTIONS:-} == true && ( ${1:-} == build || ${1:-} == build-for-te
         *) set -- "$@" COMPILER_INDEX_STORE_ENABLE=NO ;;
     esac
 
+    # Only a plan written by this job's build can replace project discovery.
+    if [[ $1 == build-for-testing && ${GITHUB_JOB:-} =~ ^(iphone|ipad|ax5)$ && -d ${RESULTS:-} ]]; then
+        touch "$RESULTS/ui-build-start"
+    fi
+
     # On a named iPhone simulator ONLY_ACTIVE_ARCH still builds the embedded
     # Watch app for Intel and arm64. Keep general builds and overrides intact.
     if [[ $1 == build-for-testing && $(uname -m) == arm64 ]]; then

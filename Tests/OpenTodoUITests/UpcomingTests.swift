@@ -17,7 +17,7 @@ final class UpcomingTests: XCTestCase {
         XCTAssertEqual(days.count, 7, "The strip shows tomorrow and six more days")
 
         let tomorrow = element("upcoming-day-\(days[0])", in: app)
-        XCTAssertTrue(tomorrow.waitForExistence(timeout: 5))
+        XCTAssertTrue(tomorrow.waitForPresence(timeout: 5))
         XCTAssertTrue(tomorrow.label.hasPrefix("Tomorrow"), "The first day is Tomorrow (\(tomorrow.label))")
         XCTAssertTrue(app.buttons["week-strip-\(days[0])"].isSelected, "Tomorrow is marked at first")
 
@@ -26,7 +26,7 @@ final class UpcomingTests: XCTestCase {
         let stripButton = app.buttons["week-strip-\(last)"]
         stripButton.tap()
         let heading = element("upcoming-day-\(last)", in: app)
-        XCTAssertTrue(heading.waitForExistence(timeout: 5), "The list scrolled to the tapped day")
+        XCTAssertTrue(heading.waitForPresence(timeout: 5), "The list scrolled to the tapped day")
         XCTAssertTrue(wait(until: heading.isHittable && heading.frame.minY < app.frame.midY))
         XCTAssertTrue(wait(until: stripButton.isSelected), "The tapped day is marked")
         XCTAssertFalse(app.buttons["week-strip-\(days[0])"].isSelected)
@@ -45,12 +45,12 @@ final class UpcomingTests: XCTestCase {
         app.buttons["week-strip-\(day)"].tap()
 
         let add = element("upcoming-add-\(day)", in: app)
-        XCTAssertTrue(add.waitForExistence(timeout: 5), "Each day has Add task")
+        XCTAssertTrue(add.waitForPresence(timeout: 5), "Each day has Add task")
         XCTAssertTrue(wait(until: add.isHittable))
         add.tap()
 
         let title = element("quick-add-title", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForPresence(timeout: 5))
         let focused = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: title)
         // The first keyboard on a freshly booted simulator can take several seconds.
@@ -61,12 +61,12 @@ final class UpcomingTests: XCTestCase {
         let row = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier BEGINSWITH 'task-row-' AND label BEGINSWITH %@", "Water the balcony plants")
         ).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "The new task is in Upcoming")
+        XCTAssertTrue(row.waitForPresence(timeout: 5), "The new task is in Upcoming")
 
         // Under that day: below its heading, above the next day's heading (if that
         // one is on screen).
         let heading = element("upcoming-day-\(day)", in: app)
-        XCTAssertTrue(heading.waitForExistence(timeout: 5))
+        XCTAssertTrue(heading.waitForPresence(timeout: 5))
         XCTAssertGreaterThanOrEqual(row.frame.minY, heading.frame.maxY - 1, "The task is under its day")
         // Identifiers spell the day as yyyy-MM-dd, so later days sort after it.
         let laterHeadings = app.descendants(matching: .any)
@@ -89,7 +89,7 @@ final class UpcomingTests: XCTestCase {
         let row = element(rowID, in: app)
         // A row underneath the floating bars can be hittable while the bar receives the swipe.
         scrollClearOfBottomBars(row, in: app, attempts: 12)
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "The planned task is in Upcoming")
+        XCTAssertTrue(row.waitForPresence(timeout: 5), "The planned task is in Upcoming")
         XCTAssertTrue(row.isHittable)
         XCTAssertTrue(row.label.contains("Time sector"), "VoiceOver reads the sector (\(row.label))")
         XCTAssertTrue(element("upcoming-planned", in: app).exists, "Under the Time sectors part")
@@ -215,12 +215,12 @@ final class UpcomingTests: XCTestCase {
         // English fixture data on Today with empty paths and no draft an earlier run left behind.
         let app = XCUIApplication.launchWithFixtures(defaults: ["OpenTodoResetQuickAddDraft": "YES"], flags: flags)
         let tab = app.tabBars.buttons["Upcoming"]
-        if tab.waitForExistence(timeout: 10) {
+        if tab.waitForPresence(timeout: 10) {
             tab.tap()
         } else {
             app.buttons["Upcoming"].firstMatch.tap()
         }
-        XCTAssertTrue(element("upcoming-week-strip", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("upcoming-week-strip", in: app).waitForPresence(timeout: 10))
         return app
     }
 

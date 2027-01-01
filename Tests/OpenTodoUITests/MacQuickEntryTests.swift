@@ -34,7 +34,7 @@ final class MacQuickEntryTests: XCTestCase {
 
         app.pressKey("1", modifierFlags: .command)  // View › Inbox
         XCTAssertTrue(
-            taskRows(titled: "Pick up the dry cleaning", in: app).firstMatch.waitForExistence(timeout: 5),
+            taskRows(titled: "Pick up the dry cleaning", in: app).firstMatch.waitForPresence(timeout: 5),
             "The task is in the Inbox")
 
         // A second capture starts empty.
@@ -65,7 +65,7 @@ final class MacQuickEntryTests: XCTestCase {
         XCTAssertTrue(panel.waitForNonExistence(timeout: 5), "Discard closes the panel")
 
         app.pressKey("1", modifierFlags: .command)  // View › Inbox
-        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-row-fixture-en-buy-milk", in: app).waitForPresence(timeout: 5))
         XCTAssertEqual(taskRows(titled: "Renew the library card", in: app).count, 0, "Nothing was saved")
     }
 
@@ -90,7 +90,7 @@ final class MacQuickEntryTests: XCTestCase {
 
         for identifier in ["quick-add-date", "quick-add-priority", "quick-add-target"] {
             let control = panel.descendants(matching: .any).matching(identifier: identifier).firstMatch
-            XCTAssertTrue(control.waitForExistence(timeout: 5), "\(identifier) exists")
+            XCTAssertTrue(control.waitForPresence(timeout: 5), "\(identifier) exists")
             XCTAssertLessThanOrEqual(control.frame.height, 34, "\(identifier) is Mac-sized (\(control.frame))")
         }
 
@@ -113,7 +113,7 @@ final class MacQuickEntryTests: XCTestCase {
 
         // Quick Entry waits a moment for a repository before it gives up.
         let message = element("quick-entry-sign-in", in: app)
-        XCTAssertTrue(message.waitForExistence(timeout: 10), "Signed out, the panel asks to sign in first")
+        XCTAssertTrue(message.waitForPresence(timeout: 10), "Signed out, the panel asks to sign in first")
         XCTAssertTrue(text("Sign in to Dayline first", in: app).exists, "The message says why")
         XCTAssertTrue(app.buttons["quick-entry-open-app"].firstMatch.exists, "It offers Open Dayline")
         XCTAssertFalse(element("quick-add-title", in: app).exists, "No form that can't save")
@@ -246,7 +246,7 @@ final class MacQuickEntryTests: XCTestCase {
         ])
         let row = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH 'task-row-'")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
         return app
     }
 
@@ -254,7 +254,7 @@ final class MacQuickEntryTests: XCTestCase {
     @MainActor
     private func launch() -> XCUIApplication {
         let app = XCUIApplication.launchMac(waitsForWindow: false)
-        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element("task-row-fixture-en-call-plumber", in: app).waitForPresence(timeout: 10))
         return app
     }
 
@@ -268,10 +268,10 @@ final class MacQuickEntryTests: XCTestCase {
         item.click()
 
         let panel = quickEntryPanel(in: app)
-        XCTAssertTrue(panel.waitForExistence(timeout: 5), "File › Quick Entry opens the panel")
+        XCTAssertTrue(panel.waitForPresence(timeout: 5), "File › Quick Entry opens the panel")
         moveClearOfSystemAlert(panel, in: app)
         let title = panel.descendants(matching: .any).matching(identifier: "quick-add-title").firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForPresence(timeout: 5))
         let focused = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: title)
         XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "The title is focused on open")

@@ -24,10 +24,11 @@ concurrency:
   group: public-ci-${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push') && 'main-check' || github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
-# The standalone public iPad job owns both tablet runs. Private generated jobs
-# keep the original device assignments on the dedicated keyboard runner.
+# Public jobs run the tablets and largest text separately. Generated private jobs
+# retain their own device assignments and reuse the compact build for largest text.
 env:
   DAYLINE_IPAD_JOB: ipad
+  DAYLINE_AX5_JOB: ax5
 
 defaults:
   run:
@@ -46,7 +47,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       private: ${{ steps.route.outputs.private }}
-      route: ${{ steps.classify.outputs.route }}
+      route: ${{ steps.existing.outputs.route || steps.classify.outputs.route }}
       code: ${{ steps.classify.outputs.code }}
       full: ${{ steps.classify.outputs.full }}
       suites: ${{ steps.classify.outputs.suites }}
@@ -54,10 +55,23 @@ jobs:
       visuals: ${{ steps.snapshots.outputs.visuals }}
       watch_snapshots: ${{ steps.snapshots.outputs.watch_snapshots }}
     steps:
+      - name: Let an open pull request handle its own pushes
+        id: existing
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          heads=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" --field state=open --field base=main \
+            --field "head=$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" --jq '.[].head.sha') || heads=
+          if grep -Fxq "$GITHUB_SHA" <<< "$heads"; then
+            echo "route=Covered by PR" >> "$GITHUB_OUTPUT"
+            echo "This exact push is covered by the open pull request." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.existing.outputs.route == ''
         with:
           persist-credentials: false
-          fetch-depth: 0
+          fetch-depth: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 1 || 0 }}
           sparse-checkout: |
             /.github/workflows/
             /.github/dependabot.yml
@@ -91,18 +105,11 @@ jobs:
             end
           end
           RUBY
-      - name: Let an open pull request handle its own pushes
-        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" --field state=open --field base=main \
-            --field "head=$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" --jq length) || count=0
-          if [[ "$count" -gt 0 ]]; then echo "PR_HANDLES_PUSH=yes" >> "$GITHUB_ENV"; fi
       - name: Check both sides of renames and all changed paths
         id: classify
+        if: steps.existing.outputs.route == ''
         env:
-          GH_TOKEN: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.token || '' }}
+          GH_TOKEN: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' && github.token || '' }}
           MAIN_PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           DRAFT: ${{ github.event.pull_request.draft }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -111,8 +118,9 @@ jobs:
       - name: Validate CI-only changes on Linux
         if: steps.classify.outputs.route == 'CI'
         run: |
-          # The localization and App Intent tests read tracked files from disk.
-          git sparse-checkout add '/scripts/l10n/catalog_text.py' '/scripts/l10n/languages.json' '*.xcstrings' '*.swift'
+          # Only this route runs the source and localization checks from a sparse checkout.
+          git sparse-checkout add '/scripts/l10n/' '*.xcstrings' '/Tests/OpenTodoTests/MacSidebarTests.swift' \
+            '/App/**/*.swift' '/Watch/**/*.swift' '/Extensions/**/*.swift' '/Packages/OpenTodoKit/Sources/**/*.swift'
           bash scripts/ci/check-workflows.sh
       - name: Select a manually approved internal Apple run
         id: route
@@ -160,6 +168,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Keep the test sources and .gitkeep. Only visual jobs compare reference PNGs.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/Tests/__Snapshots__/**/*.png
+            !/Packages/OpenTodoKit/Tests/OpenTodoDesignSystemTests/__Snapshots__/**/*.png
       - run: swift --version
       - name: Install SQLite headers, Python and openssl
         run: |
@@ -197,7 +211,14 @@ jobs:
           SUITES: ${{ needs.scope.outputs.suites }}
         run: |
           set --
-          if [ -n "$SUITES" ]; then set -- --filter "$SUITES"; fi
+          if [ -n "$SUITES" ]; then
+            filter=$(swift package dump-package | python3 ../../scripts/ci/quick_tests.py "$SUITES") || filter=
+            # Linux can exclude every test in an Apple-only target.
+            if [ -n "$filter" ] && swift test --force-resolved-versions list --skip-build | grep -E "$filter" >/dev/null; then
+              echo "Quick CI SwiftPM tests: $filter"
+              set -- --filter "$filter"
+            fi
+          fi
           swift test --skip-build --force-resolved-versions "$@"
       - name: Check package lock was not rewritten
         working-directory: .
@@ -216,6 +237,59 @@ jobs:
         run: |
           swift format --version
           scripts/ci/lint.sh
+
+  ax5:
+    # The private matrix keeps the 17e on the compact build.
+    needs: scope
+    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.private != 'true'
+    name: Largest text (iPhone 17e)
+    runs-on: xcode-27
+    timeout-minutes: 75
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DERIVED_DATA: build/DerivedData
+      RESULTS: build/results/${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Keep the test sources and .gitkeep. Only visual jobs compare reference PNGs.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/Tests/__Snapshots__/**/*.png
+            !/Packages/OpenTodoKit/Tests/OpenTodoDesignSystemTests/__Snapshots__/**/*.png
+      - name: Build UI tests for the 6.1-inch iPhone
+        run: |
+          mkdir -p "$RESULTS"
+          # This scheme contains only the UI bundle. AX5 still exercises Debug.
+          scripts/ci/xcodebuild.sh build-for-testing -scheme OpenTodoReleaseUI -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -disableAutomaticPackageResolution -derivedDataPath "$DERIVED_DATA" ARCHS="$(uname -m)"
+      - name: Test largest text on a fresh iPhone 17e
+        timeout-minutes: 45
+        env:
+          GROUP: largest-text
+          NSUnbufferedIO: 'YES'
+        run: python3 scripts/ci/runner_health.py bash scripts/ci/run-apple-tests.sh
+      - name: Summarize test results and check package locks
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/ci/report_timings.py results >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/ci/check-package-locks.py
+          git diff --exit-code -- '*.resolved'
+      - name: Collect failure diagnostics
+        if: failure()
+        env:
+          PHONE: ${{ true }}
+        run: bash scripts/ci/failure-report.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: largest-text-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dayline-failures
+          retention-days: 5
+          if-no-files-found: warn
 
   ipad:
     needs: scope
@@ -776,7 +850,7 @@ jobs:
       actions: read
       pull-requests: read
       statuses: read
-    needs: [scope, apple, visuals, ipad, iphone, focused]
+    needs: [scope, apple, visuals, ipad, ax5, iphone, focused]
     if: ${{ !cancelled() && github.event_name == 'pull_request' && !github.event.pull_request.draft }}
     name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'macOS (Xcode 27)' || 'Branch Apple result' }}
     runs-on: ubuntu-24.04
@@ -798,14 +872,15 @@ jobs:
           APPLE: ${{ needs.apple.result }}
           VISUALS: ${{ needs.visuals.result }}
           IPAD: ${{ needs.ipad.result }}
+          AX5: ${{ needs.ax5.result }}
           IPHONE: ${{ needs.iphone.result }}
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$SCOPE" = success
           if [[ "$FULL" == true && "$PRIVATE" != true ]]; then
-            test "$IPAD" = success
+            test "$IPAD/$AX5" = success/success
           else
-            test "$IPAD" = skipped
+            test "$IPAD/$AX5" = skipped/skipped
           fi
           if [[ "$PRIVATE" == true ]]; then
             test "$CODE/$APPLE/$VISUALS/$IPHONE/$FOCUSED" = true/skipped/skipped/skipped/skipped
@@ -821,7 +896,7 @@ jobs:
           esac
 
   full_result:
-    needs: [scope, linux, apple, visuals, ipad, iphone]
+    needs: [scope, linux, apple, visuals, ipad, ax5, iphone]
     if: always() && github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     steps:
@@ -835,20 +910,22 @@ jobs:
           MAC: ${{ needs.apple.result }}
           VISUALS: ${{ needs.visuals.result }}
           IPAD: ${{ needs.ipad.result }}
+          AX5: ${{ needs.ax5.result }}
           IPHONE: ${{ needs.iphone.result }}
         run: |
           test "$SCOPE" = success
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main &&
-                ("$ROUTE" == Content || "$ROUTE" == CI || "$ROUTE" == "Verified merge") ]]; then
+          if [[ "$GITHUB_REF" == refs/heads/main &&
+                (("$GITHUB_EVENT_NAME" == push && ("$ROUTE" == Content || "$ROUTE" == CI || "$ROUTE" == "Verified merge")) ||
+                 ("$GITHUB_EVENT_NAME" == schedule && "$ROUTE" == "Verified nightly")) ]]; then
             test "$CODE/$FULL" = false/false
-            test "$LINUX/$MAC/$VISUALS/$IPAD/$IPHONE" = skipped/skipped/skipped/skipped/skipped
+            test "$LINUX/$MAC/$VISUALS/$IPAD/$AX5/$IPHONE" = skipped/skipped/skipped/skipped/skipped/skipped
           else
             test "$ROUTE/$CODE/$FULL" = Full/true/true
-            test "$LINUX/$MAC/$VISUALS/$IPAD/$IPHONE" = success/success/success/success/success
+            test "$LINUX/$MAC/$VISUALS/$IPAD/$AX5/$IPHONE" = success/success/success/success/success/success
           fi
 
   timings:
-    needs: [scope, linux, apple, visuals, ipad, iphone, focused]
+    needs: [scope, linux, apple, visuals, ipad, ax5, iphone, focused]
     if: ${{ !cancelled() && needs.scope.outputs.code == 'true' }}
     name: CI timing report
     runs-on: ubuntu-24.04

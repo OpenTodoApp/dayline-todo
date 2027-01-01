@@ -44,7 +44,7 @@ extension XCUIApplication {
         app.activate()
         if waitsForWindow {
             XCTAssertTrue(
-                app.windows.firstMatch.waitForExistence(timeout: 10),
+                app.windows.firstMatch.waitForPresence(timeout: 10),
                 "The main window opens (issue #160: arguments \(app.launchArguments))", file: file, line: line)
         }
         return app

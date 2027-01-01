@@ -14,17 +14,17 @@ final class TaskTreesTests: XCTestCase {
         let app = launch()
         let toggle = element("subtasks-toggle-fixture-en-long-title", in: app)
         let child = element("task-row-fixture-en-label-boxes", in: app)
-        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        XCTAssertTrue(toggle.waitForPresence(timeout: 10))
         XCTAssertFalse(child.exists)
         toggle.tap()
-        XCTAssertTrue(child.waitForExistence(timeout: 5))
+        XCTAssertTrue(child.waitForPresence(timeout: 5))
         toggle.tap()
         XCTAssertTrue(child.waitForNonExistence(timeout: 5))
         toggle.tap()
         XCTAssertTrue(child.waitForPresence(timeout: 5))
         child.tap()
         let title = element("task-title-field", in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForPresence(timeout: 5))
         XCTAssertEqual(title.value as? String, "Label the boxes")
     }
 
@@ -76,7 +76,7 @@ final class TaskTreesTests: XCTestCase {
         let complete = app.buttons["parent-offer-complete"].firstMatch
         let undo = app.buttons["undo-button"].firstMatch
         checkTransientUI(undo, "The subtask's completion can be undone") {
-            XCTAssertTrue(complete.waitForExistence(timeout: 5), "The offer appears")
+            XCTAssertTrue(complete.waitForPresence(timeout: 5), "The offer appears")
         }
         undo.tap()
         XCTAssertTrue(subtask.waitForExistence(timeout: 5), "Undo reopens the subtask")
@@ -88,7 +88,7 @@ final class TaskTreesTests: XCTestCase {
         let app = launch()
         tab("Inbox", in: app).tap()
         let row = element("task-row-fixture-en-buy-milk", in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForPresence(timeout: 10))
 
         row.press(forDuration: 1.2)
         let delete = button("row-action-delete", label: "Delete", in: app)
@@ -112,7 +112,7 @@ final class TaskTreesTests: XCTestCase {
         let app = XCUIApplication.launchWithFixtures(keepsTransientUI: false)
         let (_, parent) = openHome(in: app)
         parent.tap()
-        XCTAssertTrue(element("task-title-field", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element("task-title-field", in: app).waitForPresence(timeout: 5))
 
         let delete = element("task-delete-button", in: app)
         for _ in 0..<6 where !(delete.exists && delete.isHittable) {
@@ -228,7 +228,7 @@ final class TaskTreesTests: XCTestCase {
     @MainActor
     private func tab(_ name: String, in app: XCUIApplication) -> XCUIElement {
         let tab = app.tabBars.buttons[name]
-        if tab.waitForExistence(timeout: 5) { return tab }
+        if tab.waitForPresence(timeout: 5) { return tab }
         return app.buttons[name].firstMatch
     }
 
@@ -237,9 +237,9 @@ final class TaskTreesTests: XCTestCase {
     @MainActor
     private func button(_ identifier: String, label: String, in app: XCUIApplication) -> XCUIElement {
         let byID = app.buttons[identifier].firstMatch
-        if byID.waitForExistence(timeout: 2) { return byID }
+        if byID.waitForPresence(timeout: 2) { return byID }
         let byLabel = app.buttons[label].firstMatch
-        if byLabel.waitForExistence(timeout: 2) { return byLabel }
+        if byLabel.waitForPresence(timeout: 2) { return byLabel }
         return app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 }

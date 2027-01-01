@@ -36,7 +36,7 @@ final class PadAppLinkUITests: XCTestCase {
         waitUntil("The task can be opened", in: app) { row.exists && row.isHittable }
         row.staticTexts.firstMatch.tap()
         let notes = element("task-notes-field", in: app)
-        guard ready(notes, "The inspector shows the empty notes", in: app) else { return }
+        guard waitForStableControl(notes, "The inspector shows the empty notes", in: app) else { return }
         // Both iPads lost the middle of a single typeText while the inspector resized.
         // Insert the link as one edit and verify it before testing the consent sheet.
         guard paste(SampleAppLink.note, into: notes, "Notes", in: app) else { return }
@@ -63,7 +63,7 @@ final class PadAppLinkUITests: XCTestCase {
         let remember = element("app-link-stop-asking", in: app)
         // The row's middle is its label. Only the switch in it changes the choice.
         let control = remember.switches.firstMatch
-        guard ready(control, "The switch can be tapped", in: app, file: file, line: line)
+        guard waitForStableControl(control, "The switch can be tapped", in: app, file: file, line: line)
         else { return }
         // `tap()` lifts the finger after 67 ms. If the app's main thread stands still longer than
         // that on a busy Mac, it handles both ends of the touch at once and the switch ignores
@@ -96,7 +96,7 @@ final class PadAppLinkUITests: XCTestCase {
         openPrivacy(scrollingTo: field, in: app)
         guard paste(SampleAppLink.scheme, into: field, "The field for an app's scheme", in: app) else { return }
         let add = app.buttons["settings-app-links-add"].firstMatch
-        guard ready(add, "The app can be added", in: app) else { return }
+        guard waitForStableControl(add, "The app can be added", in: app) else { return }
         add.tap()
         XCTAssertTrue(
             element("settings-app-link-\(SampleAppLink.scheme)", in: app).waitForPresence(timeout: 5),
@@ -124,7 +124,7 @@ final class PadAppLinkUITests: XCTestCase {
         ).firstMatch
         field.tap()
         if !paste.waitForExistence(timeout: 3) { field.press(forDuration: 1) }
-        guard ready(paste, "\(name) offers Paste", in: app, file: file, line: line) else { return false }
+        guard waitForStableControl(paste, "\(name) offers Paste", in: app, file: file, line: line) else { return false }
         paste.tap()
         return waitForValue(text, of: field, "\(name) holds the whole text", file: file, line: line)
     }
@@ -136,11 +136,11 @@ final class PadAppLinkUITests: XCTestCase {
         scrollingTo target: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
         let account = app.buttons["account-button"].firstMatch
-        guard ready(account, "The account button can be tapped", in: app, file: file, line: line)
+        guard waitForStableControl(account, "The account button can be tapped", in: app, file: file, line: line)
         else { return }
         account.tap()
         XCTAssertTrue(
-            app.buttons["settings-close"].firstMatch.waitForExistence(timeout: 5), "Settings opens", file: file,
+            app.buttons["settings-close"].firstMatch.waitForPresence(timeout: 5), "Settings opens", file: file,
             line: line)
         let page = app.buttons["settings-page-privacy"].firstMatch
         _ = page.waitForPresence(timeout: 3)
@@ -148,42 +148,24 @@ final class PadAppLinkUITests: XCTestCase {
             if page.exists && page.isHittable { break }
             app.swipeUp()
         }
-        guard ready(page, "Settings lists Privacy", in: app, file: file, line: line) else { return }
+        guard waitForStableControl(page, "Settings lists Privacy", in: app, file: file, line: line) else { return }
         page.tap()
         XCTAssertTrue(
-            element("settings-privacy-location", in: app).waitForExistence(timeout: 5), "Privacy opens", file: file,
+            element("settings-privacy-location", in: app).waitForPresence(timeout: 5), "Privacy opens", file: file,
             line: line)
         for _ in 0..<6 {
             if target.exists && target.isHittable { break }
             app.swipeUp()
         }
-        _ = ready(target, "The apps for links are on screen", in: app, file: file, line: line)
+        _ = waitForStableControl(target, "The apps for links are on screen", in: app, file: file, line: line)
     }
 
     @MainActor
     private func closeSettings(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let close = app.buttons["settings-close"].firstMatch
-        guard ready(close, "Settings can be closed", in: app, file: file, line: line) else { return }
+        guard waitForStableControl(close, "Settings can be closed", in: app, file: file, line: line) else { return }
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 5), "Settings closes", file: file, line: line)
-    }
-
-    /// Read the frame and enabled state together. Query hit testing only once the sheet
-    /// has stopped moving, since each live attribute fetch traverses the iPad's full UI.
-    @MainActor
-    private func ready(
-        _ control: XCUIElement, _ description: String, in app: XCUIApplication,
-        file: StaticString = #filePath, line: UInt = #line
-    ) -> Bool {
-        var previous: CGRect?
-        return waitUntil(description, in: app, file: file, line: line) {
-            guard let state = try? control.snapshot(), state.isEnabled, !state.frame.isEmpty else {
-                previous = nil
-                return false
-            }
-            defer { previous = state.frame }
-            return state.frame == previous && control.isHittable
-        }
     }
 
     @MainActor

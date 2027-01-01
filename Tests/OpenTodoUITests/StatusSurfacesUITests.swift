@@ -64,7 +64,7 @@ final class StatusSurfacesUITests: XCTestCase {
     @MainActor
     private func selectTab(_ name: String, in app: XCUIApplication) {
         let tab = app.tabBars.buttons[name]
-        if tab.waitForExistence(timeout: 5) {
+        if tab.waitForPresence(timeout: 5) {
             tab.tap()
         } else {
             app.buttons[name].firstMatch.tap()

@@ -17,7 +17,7 @@ final class RepeatingTaskTests: XCTestCase {
     func testCompletingAnOccurrenceMovesTheTaskOnAndUndoBringsItBack() {
         let app = launch()
         let row = element(rowID, in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "The repeating task is due today")
+        XCTAssertTrue(row.waitForPresence(timeout: 10), "The repeating task is due today")
         // The row is the sixth on Today, its lower edge under the floating Add task
         // accessory on a 6.3-inch iPhone: a tap there lands on the accessory and opens Quick
         // Add instead (issue #221).
@@ -42,7 +42,7 @@ final class RepeatingTaskTests: XCTestCase {
     func testSkipFromTheContextMenuAndUndo() {
         let app = launch()
         let row = element(rowID, in: app)
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "The repeating task is due today")
+        XCTAssertTrue(row.waitForPresence(timeout: 10), "The repeating task is due today")
         scrollClearOfBottomBars(row, in: app)
 
         row.press(forDuration: 1.2)
@@ -96,9 +96,9 @@ final class RepeatingTaskTests: XCTestCase {
     @MainActor
     private func button(_ identifier: String, label: String, in app: XCUIApplication) -> XCUIElement {
         let byID = app.buttons[identifier].firstMatch
-        if byID.waitForExistence(timeout: 2) { return byID }
+        if byID.waitForPresence(timeout: 2) { return byID }
         let byLabel = app.buttons[label].firstMatch
-        if byLabel.waitForExistence(timeout: 2) { return byLabel }
+        if byLabel.waitForPresence(timeout: 2) { return byLabel }
         return app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 }

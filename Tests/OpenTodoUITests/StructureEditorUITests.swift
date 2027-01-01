@@ -29,7 +29,7 @@ final class StructureEditorUITests: XCTestCase {
 
         let failure = app.staticTexts["A label named “Errands” already exists."].firstMatch
         for _ in 0..<3 where !failure.exists { app.swipeUp() }
-        XCTAssertTrue(failure.waitForExistence(timeout: 5))
+        XCTAssertTrue(failure.waitForPresence(timeout: 5))
         XCTAssertEqual(name.value as? String, "Errands")
         XCTAssertTrue(save.isEnabled, "The same draft can be submitted again")
 

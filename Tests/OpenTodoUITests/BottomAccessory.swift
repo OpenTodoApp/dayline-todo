@@ -33,7 +33,8 @@ extension XCTestCase {
     ) {
         var moved = false
         for _ in 0..<attempts {
-            guard element.waitForExistence(timeout: 1), isUsable(element.frame) else {
+            let present = moved ? element.waitForExistence(timeout: 1) : element.waitForPresence(timeout: 1)
+            guard present, isUsable(element.frame) else {
                 app.swipeUp()
                 moved = true
                 continue

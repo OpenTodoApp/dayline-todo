@@ -28,26 +28,26 @@ final class SignInErrorTests: XCTestCase {
     func testOfflineOffersRetry() {
         let app = XCUIApplication.signIn(scenario: "offline")
         app.enterServer()
-        XCTAssertTrue(app.element(containing: "You're offline").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.element(containing: "You're offline").waitForPresence(timeout: 10))
         app.buttons["Retry"].tap()
-        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForPresence(timeout: 10))
     }
 
     @MainActor
     func testTunnelDownSaysServerNotReachable() {
         let app = XCUIApplication.signIn(scenario: "tunnelUnavailable")
         app.enterServer()
-        XCTAssertTrue(app.element(containing: "Your server isn't reachable right now").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.element(containing: "Your server isn't reachable right now").waitForPresence(timeout: 10))
         XCTAssertTrue(app.element(containing: "Cloudflare Ray ID").exists)
         app.buttons["Retry"].tap()
-        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForPresence(timeout: 10))
     }
 
     @MainActor
     func testChallengeHasNoteForServerOwner() {
         let app = XCUIApplication.signIn(scenario: "challenge")
         app.enterServer()
-        XCTAssertTrue(app.element(containing: "Cloudflare is blocking the app").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.element(containing: "Cloudflare is blocking the app").waitForPresence(timeout: 10))
         XCTAssertTrue(app.element(containing: "WAF skip rule").exists)
     }
 
@@ -59,9 +59,9 @@ final class SignInErrorTests: XCTestCase {
         XCTAssertTrue(login.waitForPresence(timeout: 10))
         login.tap()
         XCTAssertTrue(
-            app.element(containing: "Your account doesn't have access to this server").waitForExistence(timeout: 10))
+            app.element(containing: "Your account doesn't have access to this server").waitForPresence(timeout: 10))
         app.buttons["Sign In with Another Account"].tap()
-        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.secureTextFields["signIn.apiToken"].waitForPresence(timeout: 10))
     }
 
     /// "Sign in again" after the Access session ended, when Access denies the identity the
@@ -71,11 +71,11 @@ final class SignInErrorTests: XCTestCase {
     func testSignInAgainDeniedOffersFreshSession() {
         let app = XCUIApplication.signIn(scenario: "signInAgainAccessDenied")
         let expired = app.element(containing: "Your Cloudflare Access session has expired")
-        XCTAssertTrue(expired.waitForExistence(timeout: 10))
+        XCTAssertTrue(expired.waitForPresence(timeout: 10))
         app.buttons["Sign In"].firstMatch.tap()
 
         let denied = app.element(containing: "Your account doesn't have access to this server")
-        XCTAssertTrue(denied.waitForExistence(timeout: 10))
+        XCTAssertTrue(denied.waitForPresence(timeout: 10))
         app.buttons["Sign In with Another Account"].firstMatch.tap()
 
         // The fresh login takes the fake's 0.3 s; a denial would bring the banner back.
@@ -108,7 +108,7 @@ final class SignInErrorTests: XCTestCase {
         let banner = app.descendants(matching: .any)["signInAgain"].firstMatch
         XCTAssertTrue(banner.waitForExistence(timeout: 10))
         let bar = app.navigationBars.firstMatch
-        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        XCTAssertTrue(bar.waitForPresence(timeout: 10))
         XCTAssertGreaterThanOrEqual(
             banner.frame.minY, bar.frame.maxY - 1,
             "The banner (\(banner.frame)) overlaps the navigation bar (\(bar.frame))")
@@ -123,10 +123,10 @@ final class SignInErrorTests: XCTestCase {
         login.tap()
         app.enterAPIToken()
         XCTAssertTrue(
-            app.element(containing: "This server is protected by Cloudflare Access").waitForExistence(timeout: 10))
+            app.element(containing: "This server is protected by Cloudflare Access").waitForPresence(timeout: 10))
         XCTAssertTrue(app.buttons["Sign In"].exists)
         app.buttons["Use Service Token"].tap()
-        XCTAssertTrue(app.textFields["signIn.clientID"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.textFields["signIn.clientID"].waitForPresence(timeout: 10))
     }
 
     @MainActor
@@ -134,10 +134,10 @@ final class SignInErrorTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "invalidToken")
         app.enterServer()
         app.enterAPIToken()
-        XCTAssertTrue(app.element(containing: "This token isn't valid").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.element(containing: "This token isn't valid").waitForPresence(timeout: 10))
         app.buttons["Paste Token Again"].tap()
         app.enterAPIToken()
-        XCTAssertTrue(app.buttons["signIn.start"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["signIn.start"].waitForPresence(timeout: 10))
     }
 
     @MainActor
@@ -145,14 +145,14 @@ final class SignInErrorTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "expiredToken")
         app.enterServer()
         app.enterAPIToken()
-        XCTAssertTrue(app.element(containing: "Your OpenTodo token is no longer valid").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.element(containing: "Your OpenTodo token is no longer valid").waitForPresence(timeout: 10))
     }
 
     @MainActor
     func testUnsupportedVersionShowsBothVersions() {
         let app = XCUIApplication.signIn(scenario: "unsupportedVersion")
         app.enterServer()
-        XCTAssertTrue(app.element(containing: "This server version isn't supported").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.element(containing: "This server version isn't supported").waitForPresence(timeout: 10))
         XCTAssertTrue(app.element(containing: "Server version: 1.5.0").exists)
         XCTAssertTrue(app.element(containing: "Minimum version: 1.6.0").exists)
         XCTAssertFalse(app.buttons["Retry"].exists)
@@ -163,9 +163,9 @@ final class SignInErrorTests: XCTestCase {
         let app = XCUIApplication.signIn(scenario: "readOnlyToken")
         app.enterServer()
         app.enterAPIToken()
-        XCTAssertTrue(app.element(containing: "Create a token with Full access").waitForExistence(timeout: 10))
+        XCTAssertTrue(app.element(containing: "Create a token with Full access").waitForPresence(timeout: 10))
         app.enterAPIToken()
-        XCTAssertTrue(app.buttons["signIn.start"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["signIn.start"].waitForPresence(timeout: 10))
     }
 }
 #endif

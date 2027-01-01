@@ -5,7 +5,11 @@
 # the Release build (release), which is built here because there is no Release build to reuse.
 set -euo pipefail
 # The generated private workflow pins the shared phone job byte-for-byte.
-# Only the public phone shard delegates the tablet work to a required sibling.
+# Only the public phone shard delegates device checks to required sibling jobs.
+if [[ ${DAYLINE_AX5_JOB:-} == ax5 && ${GITHUB_JOB:-} == iphone && $GROUP == largest-text ]]; then
+    echo "The separate iPhone 17e job requires all largest-text cases."
+    exit 0
+fi
 combined=true
 if [[ ${DAYLINE_IPAD_JOB:-} == ipad && ${GITHUB_JOB:-} == iphone ]]; then
     combined=false
@@ -14,7 +18,7 @@ if [[ ${DAYLINE_IPAD_JOB:-} == ipad && ${GITHUB_JOB:-} == iphone ]]; then
         exit 0
     fi
 fi
-scheme=OpenTodo
+scheme=(-scheme OpenTodo)
 # Runs the selection on $2 and checks the coverage that the label $1 requires there.
 run_partition() {
     local label="$1" destination="$2" expected filters selection required
@@ -35,12 +39,20 @@ run_partition() {
             runner=(bash scripts/ci/ipad-keyboard.sh "${destination##*id=}" xcodebuild)
         fi
     fi
-    "${runner[@]}" -project OpenTodo.xcodeproj test-without-building \
-        -scheme "$scheme" -destination "$destination" \
+    local -a test=(-project OpenTodo.xcodeproj test-without-building "${scheme[@]}" -derivedDataPath "$DERIVED_DATA")
+    # Avoid loading the project and SwiftPM graph again for UI-only partitions.
+    # Preserve scheme settings for performance, unit and Release tests.
+    local -a plans=("$DERIVED_DATA"/Build/Products/"${scheme[1]}"_iphonesimulator*.xctestrun)
+    if [[ $label != release && $label != navigation && $label != remaining &&
+          -f "$RESULTS/ui-build-start" && ${#plans[@]} == 1 && -f ${plans[0]} &&
+          ${plans[0]} -nt "$RESULTS/ui-build-start" ]]; then
+        test=(test-without-building -xctestrun "${plans[0]}")
+    fi
+    "${runner[@]}" "${test[@]}" -destination "$destination" \
         -parallel-testing-enabled NO "${filters[@]}" \
         -test-timeouts-enabled YES -collect-test-diagnostics never \
         -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 180 \
-        -derivedDataPath "$DERIVED_DATA" -resultBundlePath "$bundle" || {
+        -resultBundlePath "$bundle" || {
         code=$?
         if [[ $code != 65 || ${GITHUB_EVENT_NAME:-} != pull_request || ! $GROUP =~ ^(drag|accent)$ ]]; then
             exit "$code"
@@ -68,6 +80,9 @@ fresh_device() {
 
 case $GROUP in
     largest-text)
+        if [[ ${DAYLINE_AX5_JOB:-} == ax5 && ${GITHUB_JOB:-} == ax5 ]]; then
+            scheme=(-scheme OpenTodoReleaseUI -configuration Debug)
+        fi
         fresh_device iPhone-17e
         run_partition "$GROUP" "platform=iOS Simulator,id=$device"
         ;;
@@ -90,8 +105,8 @@ case $GROUP in
     release)
         fresh_device iPhone-17e
         # The app and its UI tests in Release, without the unit tests (project.yml).
-        scheme=OpenTodoReleaseUI
-        scripts/ci/xcodebuild.sh build-for-testing -scheme "$scheme" \
+        scheme=(-scheme OpenTodoReleaseUI)
+        scripts/ci/xcodebuild.sh build-for-testing "${scheme[@]}" \
             -destination "platform=iOS Simulator,id=$device" ONLY_ACTIVE_ARCH=YES \
             -derivedDataPath "$DERIVED_DATA" -resultBundlePath "$RESULTS/build-for-testing-release.xcresult"
         run_partition "$GROUP" "platform=iOS Simulator,id=$device"

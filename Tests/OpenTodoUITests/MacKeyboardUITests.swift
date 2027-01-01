@@ -40,7 +40,7 @@ final class MacKeyboardUITests: XCTestCase {
         XCTAssertTrue(milk.waitForNonExistence(timeout: 5), "The task is scheduled and leaves the Inbox")
         assertUndoIsNamed("Undo Due Date Change", in: app)
         app.pressKey("2", modifierFlags: .command)  // View › Today
-        XCTAssertTrue(milk.waitForExistence(timeout: 10), "The first row is Today")
+        XCTAssertTrue(milk.waitForPresence(timeout: 10), "The first row is Today")
 
         app.pressKey("z", modifierFlags: .command)
         XCTAssertTrue(milk.waitForNonExistence(timeout: 5), "⌘Z takes it out of Today")
@@ -60,12 +60,12 @@ final class MacKeyboardUITests: XCTestCase {
         XCTAssertTrue(milk.waitForNonExistence(timeout: 5), "The scheduled task leaves the Inbox")
 
         app.pressKey("z", modifierFlags: .command)
-        XCTAssertTrue(milk.waitForExistence(timeout: 5), "⌘Z brings it back")
+        XCTAssertTrue(milk.waitForPresence(timeout: 5), "⌘Z brings it back")
         app.pressKey("z", modifierFlags: [.command, .shift])
         XCTAssertTrue(milk.waitForNonExistence(timeout: 5), "⇧⌘Z schedules it again")
 
         app.pressKey("3", modifierFlags: .command)  // View › Upcoming
-        XCTAssertTrue(milk.waitForExistence(timeout: 10), "Upcoming lists it for tomorrow")
+        XCTAssertTrue(milk.waitForPresence(timeout: 10), "Upcoming lists it for tomorrow")
     }
 
     /// Typing picks Priority 1, ↓ goes on to Priority 2. Afterwards the keyboard is in the list
@@ -124,7 +124,7 @@ final class MacKeyboardUITests: XCTestCase {
         let plumber = element("task-row-fixture-en-call-plumber", in: app)
 
         searchFromPalette("milk", in: app)
-        XCTAssertTrue(milk.waitForExistence(timeout: 5), "Search lists the match")
+        XCTAssertTrue(milk.waitForPresence(timeout: 5), "Search lists the match")
         XCTAssertTrue(plumber.waitForNonExistence(timeout: 5), "Only matches are listed")
 
         app.pressKey(.downArrow, modifierFlags: [])
@@ -150,10 +150,10 @@ final class MacKeyboardUITests: XCTestCase {
         for server in ["Beta", "Alpha"] {
             app.menuBars.menuBarItems["View"].click()
             let favorites = app.menuItems["Favorites"].firstMatch
-            XCTAssertTrue(favorites.waitForExistence(timeout: 5))
+            XCTAssertTrue(favorites.waitForPresence(timeout: 5))
             favorites.hover()
             let item = app.menuItems["Launch · " + server].firstMatch
-            XCTAssertTrue(item.waitForExistence(timeout: 5))
+            XCTAssertTrue(item.waitForPresence(timeout: 5))
             item.click()
             let task = element("task-row-one", in: app)
             waitUntil("The favorite opened on " + server, in: app) {
@@ -260,7 +260,7 @@ final class MacKeyboardUITests: XCTestCase {
         XCTAssertTrue(
             element("task-row-fixture-en-call-plumber", in: app).waitForNonExistence(timeout: 5),
             "Only matches are listed")
-        XCTAssertTrue(expense.waitForExistence(timeout: 5))
+        XCTAssertTrue(expense.waitForPresence(timeout: 5))
         app.pressKey(.downArrow, modifierFlags: [])
         waitForValue("Submit expense report", of: element("task-title-field", in: app))
         XCTAssertTrue(expense.label.contains("Work"), "The row names its project: \(expense.label)")
@@ -327,7 +327,7 @@ final class MacKeyboardUITests: XCTestCase {
     ) -> XCUIElement {
         app.pressKey(.downArrow, modifierFlags: .shift)
         let selected = app.staticTexts["2 Tasks Selected"].firstMatch
-        XCTAssertTrue(selected.waitForExistence(timeout: 5), "⇧↓ selects the next task too", file: file, line: line)
+        XCTAssertTrue(selected.waitForPresence(timeout: 5), "⇧↓ selects the next task too", file: file, line: line)
         return selected
     }
 
