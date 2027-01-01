@@ -14,7 +14,7 @@ Keep your tasks on your own [OpenTodo](https://open-todo.app/) server and work o
 
 Maintained by [@Olli0103](https://github.com/Olli0103) · [MIT licence](LICENSE)
 
-[Website](https://dayline-todo.app) · [What's new](https://dayline-todo.app/changelog) · [Build from source](#build-from-source) · [User guide](docs/help/README.md) · [Community](https://github.com/OpenTodoApp/dayline-todo/discussions) · [Get help](https://dayline-todo.app/support)
+[Website](https://dayline-todo.app) · [What's new](https://dayline-todo.app/changelog) · [Preview 1.1](#a-first-look-at-dayline-11) · [Build from source](#build-from-source) · [User guide](docs/help/README.md) · [Community](https://github.com/OpenTodoApp/dayline-todo/discussions) · [Get help](https://dayline-todo.app/support)
 
 <a href="https://youtu.be/2rUNgeuRSZE">
   <img src="https://i.ytimg.com/vi/2rUNgeuRSZE/maxresdefault.jpg" width="800" alt="Watch the Dayline walkthrough for iPhone, Mac and Apple Watch on YouTube">
@@ -26,13 +26,42 @@ Maintained by [@Olli0103](https://github.com/Olli0103) · [MIT licence](LICENSE)
 
 ## Try Dayline
 
+[Dayline 1.0.0](https://dayline-todo.app/changelog#v1-0-0) is free and available in English and German. You don't need a Dayline account.
+
 1. [Get Dayline on the App Store](https://apps.apple.com/us/app/dayline-for-opentodo/id6844406491) for iPhone, iPad and Apple Watch, or [download the native Mac app](https://dayline-todo.app/start#mac).
 2. Choose **demo data** to explore the app, or enter your OpenTodo server address.
 3. For your own tasks, create an API token in OpenTodo under **Settings → Integrations → API tokens** and sign in.
 
-Dayline is free and available in [16 languages](docs/localization.md). You don't need a Dayline account. If you'd like to test upcoming builds, the [TestFlight beta](https://testflight.apple.com/join/XfPDGUBB) is optional.
+**On Mac**, download the DMG for Apple silicon or Intel and drag Dayline to Applications. [Homebrew support is planned](https://dayline-todo.app/roadmap#next).
 
-**Using end-to-end encryption?** With Dayline 1.0, use the OpenTodo web app for encrypted personal tasks. The 1.1 development build unlocks existing encrypted accounts on your device with your passphrase or recovery key. Shared projects remain in plaintext. [What leaves your device](Packages/OpenTodoKit/Sources/OpenTodoFeatures/Help/Guide/en/privacy.md)
+**Using end-to-end encryption?** With Dayline 1.0, use the OpenTodo web app for encrypted personal tasks.
+
+## A first look at Dayline 1.1
+
+**In development.** These screenshots show the next version with sample data. [Explore the preview](https://dayline-todo.app/#preview) or join the optional [TestFlight beta](https://testflight.apple.com/join/XfPDGUBB) to try upcoming builds.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/img/app/preview-timeline-dark.webp">
+    <img src="website/img/app/preview-timeline-light.webp" width="30%" alt="Today with tasks placed on an hourly timeline">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/img/app/preview-ramble-dark.webp">
+    <img src="website/img/app/preview-ramble-light.webp" width="30%" alt="Ramble turning one note into three tasks for review">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/img/app/preview-accounts-dark.webp">
+    <img src="website/img/app/preview-accounts-light.webp" width="30%" alt="Switching between OpenTodo servers and workspaces on iPhone">
+  </picture>
+</p>
+
+- **Timeline.** Find a gap in Today, drag a task into it and adjust how long it takes.
+- **Ramble.** Speak or type a note, review the suggested tasks and save the ones you want.
+- **Multiple servers.** Switch between work and home without signing out. Pin projects from both servers together.
+
+The development build supports [16 languages](docs/localization.md). You can unlock an existing end-to-end encrypted account on your device with your passphrase or recovery key. Shared projects remain in plain text. [What leaves your device](Packages/OpenTodoKit/Sources/OpenTodoFeatures/Help/Guide/en/privacy.md)
 
 ## From Inbox to Today
 

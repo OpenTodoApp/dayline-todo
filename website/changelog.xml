@@ -5,9 +5,16 @@
   <link rel="alternate" type="text/html" href="https://dayline-todo.app/changelog"/>
   <link rel="self" type="application/atom+xml" href="https://dayline-todo.app/changelog.xml"/>
   <id>https://dayline-todo.app/changelog</id>
-  <updated>2026-12-18T00:00:00Z</updated>
+  <updated>2026-12-22T00:00:00Z</updated>
   <author><name>Dayline</name></author>
   <icon>https://dayline-todo.app/img/icon-256.png</icon>
+  <entry>
+    <title>Version 1.0.0</title>
+    <link rel="alternate" type="text/html" href="https://dayline-todo.app/changelog#v1-0-0"/>
+    <id>https://dayline-todo.app/changelog#v1-0-0</id>
+    <updated>2026-12-22T00:00:00Z</updated>
+    <content type="html">&lt;h3&gt;New&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Dayline is now on the App Store for iPhone, iPad and Apple Watch, with a separate download for Mac. Try the sample tasks or connect your own OpenTodo server. The first release is available in English and German.&lt;/li&gt;&lt;li&gt;Type @ for a label or # for a project in Quick Add. Pick a suggestion as you type, or add several labels to one task.&lt;/li&gt;&lt;li&gt;You can leave an optional one-time tip in the App Store edition.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Improved&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;If someone deletes the project while you’re adding a task, Quick Add keeps your draft so you can choose another project.&lt;/li&gt;&lt;li&gt;Dayline protects encrypted project, section and label names from accidental changes. Use the OpenTodo web app to edit them.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Fixed&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;On iPhone, the deadline calendar stays open while you browse months and years. Your deadline changes only when you pick a day.&lt;/li&gt;&lt;li&gt;On Mac, resizing a window or reopening a narrow one could cause Dayline to quit unexpectedly.&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <title>Version 0.1.0 (20261218.635)</title>
     <link rel="alternate" type="text/html" href="https://dayline-todo.app/changelog#v0-1-0-b20261218-635"/>
