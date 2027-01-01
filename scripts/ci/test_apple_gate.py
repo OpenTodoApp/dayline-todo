@@ -1,4 +1,6 @@
 from pathlib import Path
+import re
+import shlex
 import subprocess
 import textwrap
 import unittest
@@ -12,6 +14,31 @@ class AppleGateTests(unittest.TestCase):
         body = workflow.split("      - name: " + step + "\n", 1)[1].split("        run: |\n", 1)[1]
         script = textwrap.dedent(body.split("\n\n", 1)[0])
         return subprocess.run(["bash", "-e", "-c", script], env=env, capture_output=True).returncode
+
+    def test_mac_package_build_and_test_partitions(self):
+        workflow = Path(".github/workflows/ci.yml").read_text()
+        job = re.split(r"\n  \S", workflow.split("\n  apple:\n", 1)[1], maxsplit=1)[0]
+        self.assertIn("    timeout-minutes: 105\n", job)
+        steps = [step for step in job.split("      - name: ") if "working-directory: Packages/OpenTodoKit" in step]
+        self.assertEqual(len(steps), 3)
+        commands = []
+        for step in steps:
+            self.assertRegex(step, r"timeout-minutes: [1-9]\d*")
+            args = shlex.split(step.split("        run: ", 1)[1].splitlines()[0])
+            self.assertIn("--force-resolved-versions", args)
+            self.assertIn("-warnings-as-errors", args)
+            commands.append(args)
+
+        build, other, features = commands
+        self.assertEqual(build[:3], ["swift", "build", "--build-tests"])
+        for args in (other, features):
+            self.assertEqual(args[:3], ["swift", "test", "--skip-build"])
+        # The two selections must stay complementary when new test targets appear.
+        self.assertEqual(other[other.index("--skip") + 1], "OpenTodoFeaturesTests")
+        self.assertEqual(features[features.index("--filter") + 1], "OpenTodoFeaturesTests")
+        self.assertNotIn("--filter", other)
+        self.assertNotIn("--skip", features)
+        self.assertIn("--no-parallel", features)
 
     def test_ipad_is_mandatory_for_both_full_routes(self):
         for result in ("success", "skipped", "cancelled", "failure", ""):

@@ -432,13 +432,25 @@ jobs:
           swift --version
           xcrun simctl list runtimes
 
-      - name: Dayline package tests
+      # A cold compile can use half of the old 24-minute build-and-test budget.
+      - name: Build Dayline package tests
         working-directory: Packages/OpenTodoKit
-        timeout-minutes: 24
+        timeout-minutes: 20
         # A warning in the package fails here, as in the app's targets (project.yml). The
         # dependencies keep theirs suppressed. Linux builds without the flag: one of its
         # warnings is Linux-only and has to be fixed on Linux first (docs/workflow.md, "CI").
-        run: swift test --force-resolved-versions -Xswiftc -warnings-as-errors
+        run: swift build --build-tests --force-resolved-versions -Xswiftc -warnings-as-errors
+
+      - name: Run Dayline package tests outside Features
+        working-directory: Packages/OpenTodoKit
+        timeout-minutes: 24
+        run: swift test --skip-build --force-resolved-versions -Xswiftc -warnings-as-errors --skip OpenTodoFeaturesTests
+
+      # Main-actor contention can starve time-sensitive Features tests on hosted Macs.
+      - name: Run Dayline Features tests serially
+        working-directory: Packages/OpenTodoKit
+        timeout-minutes: 12
+        run: swift test --skip-build --force-resolved-versions -Xswiftc -warnings-as-errors --filter OpenTodoFeaturesTests --no-parallel
 
       - name: Benchmark optimized X25519 on the nightly runner
         if: github.event_name == 'schedule'
