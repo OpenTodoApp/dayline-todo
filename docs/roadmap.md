@@ -34,9 +34,10 @@ Writing for the public page
 - When OpenTodo releases a new version, compare again and update the "Compared with" line
   (docs/release.md, "Roadmap").
 
-Compared with OpenTodo v1.20.0 on 2026-12-14. The historical v0.20.0 feature
-comparison and the server compatibility checks are separate in docs/v1-plan.md.
-Keep v1 items here until the release. Track release evidence in the linked issues.
+Compared with OpenTodo v1.20.0 on 2026-12-14. Selected release notes through
+v1.35.0 reviewed on 2027-01-01. A full comparison after v1.20.0 is pending.
+The historical v0.20.0 feature comparison and the server compatibility checks are separate in docs/v1-plan.md.
+Keep 1.1 items here until the release. Track release evidence in the linked issues.
 -->
 
 # Roadmap
@@ -51,7 +52,7 @@ Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or late
 
 **Version 1.1 is in development.** You can [download version 1.0](/start) from the App Store.
 
-### What we’re working on
+### In the 1.1 development build
 
 - Sign in to accounts that already use end-to-end encryption, unlock them on the device with the passphrase or recovery key from the web app, and read and edit personal tasks, also offline. Personal text is encrypted before it syncs. Shared projects stay in plain text, and Dayline asks before personal content goes into one. When you unlock the account, you can use Siri, Shortcuts, Quick Entry on the Mac and a nearby Apple Watch for supported tasks. The Share sheet can encrypt a new task for your Inbox. Widgets can show a count. Notifications omit task names and Spotlight leaves these tasks out. Turning on encryption and changing keys stay in the web app. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/81)) <!-- OpenTodo v0.1.0; gap analysis: "End-to-end encryption, assistant, closed-app push" -->
 - Use Ramble to turn a spoken or typed note into tasks. Check the transcript, edit the suggestions and decide what to save. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/11))
@@ -62,15 +63,21 @@ Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or late
 - Switch between OpenTodo servers and pin projects from different servers together. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/51))
 - Choose which list or project opens in a new window. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/105))
 - See where a task came from and open its original web link. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/113))
-- Open your Inbox, the next seven days and up to three favorite projects on Apple Watch.
+- Open your Inbox, the next seven days and up to three favorite projects on Apple Watch. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/97))
+- Press ⌘K on the Mac to search, schedule, move or change the priority of selected tasks. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/47))
+- Apply your account’s default time reminder when scheduling a task. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/138))
 - Keep a local copy you can retrieve if the web app converts a note to a document while your edit is offline.
 - Keep your text when a project becomes read-only while you’re adding a task.
+
+### What we’re testing
+
+- Receive optional reminders on iPhone while Dayline is closed. Your server administrator must enable the Dayline relay. The relay and delivery on a phone still need verification.
 - Check that larger text fits and that VoiceOver reads controls clearly in English and German.
 
 ## Next
 
+- Mark a task as “Won’t do” without counting it as completed, and reopen it later. Requires server support introduced in OpenTodo 1.32. ([requested](https://github.com/OpenTodoApp/dayline-todo/issues/148)) <!-- OpenTodo v1.32.0; gap analysis: "Won’t do and Reopen" -->
 - A Focus timer and time tracking, using the time entries of your OpenTodo server. <!-- OpenTodo v0.6.0; gap analysis: "Advanced project and planning tools" -->
-- Optional iPhone reminders while Dayline is closed. The Dayline relay needs a server owner to opt in and still needs verification on a phone. <!-- OpenTodo v1.12.0; gap analysis: "End-to-end encryption, assistant, closed-app push" and "Per-device push categories and repeat/habit reminders" (v1.17.0) -->
 - More options for repeating tasks, such as changing a single occurrence while offline. <!-- OpenTodo v0.19.0; gap analysis: "Repeating tasks and occurrence exceptions" -->
 - A place to manage your saved places. <!-- OpenTodo v0.10.0; gap analysis: "Locations, saved places and arrival/departure"; also "Home Assistant zones as saved places" (v1.17.0) -->
 
@@ -79,10 +86,10 @@ Dayline connects to your own OpenTodo server. It requires OpenTodo 1.6.0 or late
 Things the OpenTodo web app can do and Dayline can’t yet. Until then, they keep working in the web app next to Dayline.
 
 - Quick Add that recognises everything the web app does, such as reminders and the person a task is for. <!-- OpenTodo v0.10.0, v1.17.0 and v1.18.0; gap analysis: "Quick Add with preview and an editable draft" and "Broader Quick Add grammar" -->
-- Full editing of time reminders, with your account’s default reminder. <!-- OpenTodo v0.17.0; gap analysis: "Time reminders, account defaults and snooze" -->
+- Add, change and remove individual time reminders on a task. <!-- OpenTodo v0.17.0; gap analysis: "Time reminders, account defaults and snooze" -->
 - Moving a project under another one and merging labels. <!-- OpenTodo v0.1.0 and v0.2.0; gap analysis: "Project, section and label management" -->
 - Replies, edits, mentions and reactions in comments, and one place for your notifications. <!-- OpenTodo v0.1.0; gap analysis: "Comments and team notifications" -->
-- All workspaces together in Today and Upcoming. Needs OpenTodo 1.17 or later to follow the server’s setting. <!-- OpenTodo v1.17.0; gap analysis: "All workspaces in Today, Upcoming and Calendar" -->
+- Follow your server’s setting for showing all workspaces in Today and Upcoming. Needs OpenTodo 1.17 or later. <!-- OpenTodo v1.17.0; gap analysis: "All workspaces in Today, Upcoming and Calendar" -->
 - Sections in the Inbox. Needs OpenTodo 1.17 or later. <!-- OpenTodo v1.17.0; gap analysis: "Inbox sections" -->
 - Completed tasks that stay in their place in a project. <!-- OpenTodo v1.18.0; gap analysis: "Completed rows in place, note previews, priority circles and combined activity" -->
 - Your account’s display settings, such as 12 or 24-hour time and the style of the priority circles. Needs OpenTodo 1.18 or later. <!-- OpenTodo v1.18.0; gap analysis: "Account time format, settings regrouping and official mobile beta" and "Completed rows in place, note previews, priority circles and combined activity" -->
@@ -91,7 +98,7 @@ Things the OpenTodo web app can do and Dayline can’t yet. Until then, they kee
 
 Ideas we’re exploring. Nothing here is decided.
 
-- Near-live updates in shared projects.
+- Choose one place to keep your tasks. Use OpenTodo, store tasks locally in Dayline or work with Apple Reminders.
 
 ### From the OpenTodo web app
 
