@@ -525,10 +525,19 @@ struct ScreenSnapshotTests {
         // the server's, "Buy milk": one line also at AX5 (issue #340, ``DetailTitle``).
         let detail = try await fixture.refusedDetail()
         let task = try #require(detail.task)
+        // A new detail would load its labels again after the first layout. Draw the
+        // model we wait for, including the Errands chip on Buy milk.
+        let continuity = TaskDetailContinuity()
+        continuity.opened(task.id, model: detail)
+        let observing = Task { await detail.run() }
+        defer { observing.cancel() }
         try await snapshot(
             NavigationStack {
-                TaskDetailScreen(lists: fixture.lists, taskID: task.id, initialTask: task)
-            }, fixture, variant)
+                TaskDetailScreen(lists: fixture.lists, taskID: task.id, initialTask: task, continuity: continuity)
+            }, fixture, variant,
+            when: {
+                detail.canKeepServerVersion && detail.labelOptions.contains { $0.id == Fixtures.errandsLabel(fixture.language) }
+            })
     }
 
     @Test("Task detail with a location", arguments: ScreenVariant.allCases)
