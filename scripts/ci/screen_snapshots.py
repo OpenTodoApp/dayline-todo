@@ -107,12 +107,30 @@ def reason(error, tests):
     return " ".join([code, *(name for name in names if f"OpenTodoSnapshotTests/{name}" in tests)])
 
 
-def main():
+def main(boot=False):
     # xcbeautify holds back its lines until the end, so stopping a stuck group would lose them.
     os.environ.setdefault("NSUnbufferedIO", "YES")
     # Optional, and below the step's own limit: end here with a result for every group.
     budget = os.environ.get("SNAPSHOT_BUDGET_MINUTES")
     deadline = time.monotonic() + float(budget) * 60 if budget else math.inf
+    if not boot:
+        return compare(deadline)
+    device = os.environ["DESTINATION"].rsplit("id=", 1)[-1]
+    try:
+        bounded(["xcrun", "simctl", "bootstatus", device, "-b"], math.inf, "boot", deadline)
+    except Failed as error:
+        print(f"::error::Simulator startup failed: {reason(error, [])}", flush=True)
+        return 1
+    try:
+        return compare(deadline)
+    finally:
+        try:
+            subprocess.run(["xcrun", "simctl", "shutdown", device], timeout=30, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.TimeoutExpired):
+            print("::warning::Simulator shutdown did not finish", flush=True)
+
+
+def compare(deadline):
     regions = {"en_US": ["en_US"], "de_DE": ["de_DE"], "both": ["en_US", "de_DE"]}
     selected = regions[os.environ.get("SNAPSHOT_REGION", "both")]
     root = Path(os.environ["RESULTS"])
@@ -173,7 +191,7 @@ def script():
     for number in CANCEL:
         if signal.getsignal(number) == signal.SIG_DFL:
             signal.signal(number, cancel)
-    return main()
+    return main(boot=sys.argv[1:] == ["--boot"])
 
 
 if __name__ == "__main__":

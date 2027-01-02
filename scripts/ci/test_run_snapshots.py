@@ -72,6 +72,19 @@ echo "$2 $4 $TEST_RUNNER_DAYLINE_SNAPSHOT_BASELINE ${!#}" >> calls
             )
             return result.returncode, (root / "calls").read_text().splitlines()
 
+    def test_simulator_boot_uses_the_same_clock_as_comparison(self):
+        with patch.dict(os.environ, DESTINATION="platform=iOS Simulator,id=owned-device",
+                        SNAPSHOT_BUDGET_MINUTES="88"), patch("screen_snapshots.time.monotonic", return_value=30), \
+                patch("screen_snapshots.bounded") as run, patch("screen_snapshots.compare", return_value=1) as compare, \
+                patch("screen_snapshots.subprocess.run") as shutdown:
+            self.assertEqual(main(boot=True), 1)
+            deadline = 30 + 88 * 60
+            self.assertEqual(run.call_args.args[0], ["xcrun", "simctl", "bootstatus", "owned-device", "-b"])
+            self.assertEqual(run.call_args.args[3], deadline)
+            compare.assert_called_once_with(deadline)
+            self.assertEqual(shutdown.call_args.args[0], ["xcrun", "simctl", "shutdown", "owned-device"])
+            self.assertLessEqual(shutdown.call_args.kwargs["timeout"], 30)
+
     def test_boot_failure_stops_before_launch(self):
         code, calls = self.simulate("boot")
         self.assertNotEqual(code, 0)

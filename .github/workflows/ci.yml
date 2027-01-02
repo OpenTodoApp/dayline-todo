@@ -674,6 +674,8 @@ jobs:
         timeout-minutes: ${{ inputs.repeat_snapshots && 105 || 90 }}
         env:
           DESTINATION: ${{ steps.build_snapshots.outputs.destination }}
+          # Reserve two minutes for process termination and simulator shutdown.
+          SNAPSHOT_BUDGET_MINUTES: ${{ inputs.repeat_snapshots && 103 || 88 }}
           SNAPSHOT_REGION: ${{ matrix.region }}
           SNAPSHOT_METHODS: ${{ matrix.methods }}
           REPEAT_SNAPSHOTS: ${{ github.event_name == 'workflow_dispatch' && inputs.repeat_snapshots }}

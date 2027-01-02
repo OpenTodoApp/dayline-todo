@@ -55,3 +55,8 @@ class PublicSchedulingTests(unittest.TestCase):
                 self.assertIn("failure() && steps.diagnostics.outcome == 'success'", upload)
                 self.assertIn("timeout-minutes: 5", upload)
                 self.assertIn("path: ${{ runner.temp }}/dayline-failures", upload)
+
+    def test_snapshot_budget_reserves_two_minutes_for_cleanup(self):
+        step = self.jobs["visuals"].split("Compare app snapshots")[1].split("      - name:")[0]
+        self.assertIn("timeout-minutes: ${{ inputs.repeat_snapshots && 105 || 90 }}", step)
+        self.assertIn("SNAPSHOT_BUDGET_MINUTES: ${{ inputs.repeat_snapshots && 103 || 88 }}", step)
