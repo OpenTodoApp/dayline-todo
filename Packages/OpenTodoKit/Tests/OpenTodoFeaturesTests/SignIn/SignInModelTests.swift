@@ -202,6 +202,61 @@ struct SignInModelTests {
 
     // MARK: Navigation
 
+    @Test(
+        "Typed credentials belong to the normalised server, including after Retry",
+        arguments: [SignInScenario.tunnelOnly, .serviceToken],
+        [
+            ("HTTPS://OpenTodo.Example.com:443/api/v1/", true),
+            ("other.example.com", false),
+            ("opentodo.example.com:8443", false),
+            ("opentodo.example.com/team", false),
+        ])
+    func credentialsAfterRetry(_ scenario: SignInScenario, destination: (String, Bool)) async throws {
+        let (text, sameServer) = destination
+        let probe = try #require(scenario.script.probe.first)
+        let (model, service) = Self.model(.init(probe: [probe, .failure(.offline), probe]))
+        await model.submitServer()
+        let entry = model.step
+        if entry == .serviceToken {
+            model.serviceTokenClientID = "client-id.access"
+            model.serviceTokenClientSecret = "not-a-real-secret"
+        } else {
+            try #require(entry == .apiToken)
+            model.apiToken = Self.token
+        }
+
+        model.goBack()
+        await model.submitServer()
+        try #require(model.error == .offline)
+        model.serverText = text
+        await model.recover(.retry)
+        try #require(model.step == entry)
+        if entry == .serviceToken {
+            #expect(model.serviceTokenClientID == (sameServer ? "client-id.access" : ""))
+            #expect(model.serviceTokenClientSecret == (sameServer ? "not-a-real-secret" : ""))
+            if !sameServer { await model.submitServiceToken() }
+        } else {
+            #expect(model.apiToken == (sameServer ? Self.token : ""))
+            if !sameServer { await model.submitAPIToken() }
+        }
+        let address = try ServerAddress(parsing: text)
+        #expect(await service.calls == [.probe(Self.address), .probe(Self.address), .probe(address)])
+    }
+
+    @Test("A failed probe of another server also discards the previous draft")
+    func changedServerProbeFails() async throws {
+        let probe = ServerProbe(protection: .tunnelOnly)
+        let (model, _) = Self.model(.init(probe: [.success(probe), .failure(.offline)]))
+        await model.submitServer()
+        try #require(model.step == .apiToken)
+        model.apiToken = Self.token
+        model.goBack()
+        model.serverText = "other.example.com"
+        await model.submitServer()
+        #expect(model.error == .offline)
+        #expect(model.apiToken.isEmpty)
+    }
+
     @Test("Back returns to the server step and forgets the probe")
     func backToServer() async {
         let (model, _) = Self.model(.accessLogin)

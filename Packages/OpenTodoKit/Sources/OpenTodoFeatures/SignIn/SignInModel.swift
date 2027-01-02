@@ -225,6 +225,13 @@ public final class SignInModel {
             fieldToFocus = .server
             return
         }
+        // Keep drafts for retries on the same server. Clear them before a
+        // different server is probed, even if that probe fails.
+        if let server, server != address {
+            apiToken = ""
+            serviceTokenClientID = ""
+            serviceTokenClientSecret = ""
+        }
         serverText = address.signInText
         server = address
         await runProbe()
