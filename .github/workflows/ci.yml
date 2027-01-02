@@ -248,7 +248,7 @@ jobs:
     if: needs.scope.outputs.full == 'true' && needs.scope.outputs.private != 'true'
     name: Largest text (iPhone 17e)
     concurrency:
-      group: dayline-xcode-mac
+      group: dayline-xcode-remaining
       queue: max
     runs-on: xcode-27
     timeout-minutes: 75
@@ -392,7 +392,7 @@ jobs:
       matrix:
         platform: [Mac, iPhone]
     concurrency:
-      group: dayline-xcode-${{ matrix.platform == 'Mac' && 'mac' || 'remaining' }}
+      group: dayline-xcode-${{ matrix.platform == 'Mac' && 'ipad' || 'remaining' }}
       queue: max
     runs-on: xcode-27
     timeout-minutes: 65
@@ -601,7 +601,7 @@ jobs:
     # Separate runners keep a stalled comparison from blocking the other locale or Release.
     name: ${{ matrix.name || 'iOS builds and snapshots' }}
     concurrency:
-      group: dayline-xcode-${{ matrix.design && 'ipad' || matrix.region == 'de_DE' && 'editing' || matrix.region && 'remaining' || 'navigation' }}
+      group: dayline-xcode-${{ matrix.design && 'ipad' || matrix.region == 'de_DE' && 'navigation' || matrix.region && 'mac' || 'editing' }}
       queue: max
     runs-on: xcode-27
     strategy:
@@ -679,7 +679,7 @@ jobs:
           SNAPSHOT_REGION: ${{ matrix.region }}
           SNAPSHOT_METHODS: ${{ matrix.methods }}
           REPEAT_SNAPSHOTS: ${{ github.event_name == 'workflow_dispatch' && inputs.repeat_snapshots }}
-        run: python3 scripts/ci/runner_health.py bash scripts/ci/run-snapshots.sh
+        run: exec python3 scripts/ci/runner_health.py bash scripts/ci/run-snapshots.sh
 
       - name: Test the Release build on a 6.1-inch iPhone
         if: ${{ !cancelled() && matrix.release && steps.resolve.outcome == 'success' }}
@@ -769,6 +769,7 @@ jobs:
           -derivedDataPath "$DERIVED_DATA" -resultBundlePath "$RESULTS/build-for-testing-ios.xcresult"
 
       - name: Boot compact simulator
+        timeout-minutes: 10
         id: boot_iphone
         env:
           DESTINATION: ${{ steps.simulator.outputs.destination }}
@@ -829,6 +830,7 @@ jobs:
         run: bash scripts/ci/run-apple-tests.sh
 
       - name: Boot regular-width simulator
+        timeout-minutes: 10
         if: ${{ !cancelled() && steps.build_iphone.outcome == 'success' && matrix.group == (env.DAYLINE_WIDE_GROUP || 'navigation') }}
         id: wide
         env:
@@ -846,6 +848,7 @@ jobs:
           exit 1
 
       - name: Require executed wide sidebar tests
+        timeout-minutes: 35
         if: ${{ !cancelled() && steps.wide.outcome == 'success' }}
         env:
           DESTINATION: ${{ steps.wide.outputs.destination }}

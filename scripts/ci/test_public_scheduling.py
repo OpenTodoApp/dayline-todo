@@ -10,11 +10,11 @@ class PublicSchedulingTests(unittest.TestCase):
 
     def test_shared_queues_keep_pending_jobs_across_runs(self):
         lanes = {
-            "apple": "mac", "ax5": "mac", "ipad": "ipad",
-            "focused": "${{ matrix.platform == 'Mac' && 'mac' || 'remaining' }}",
+            "apple": "mac", "ax5": "remaining", "ipad": "ipad",
+            "focused": "${{ matrix.platform == 'Mac' && 'ipad' || 'remaining' }}",
             "iphone": "${{ matrix.group }}",
-            "visuals": ("${{ matrix.design && 'ipad' || matrix.region == 'de_DE' && 'editing' || "
-                        "matrix.region && 'remaining' || 'navigation' }}"),
+            "visuals": ("${{ matrix.design && 'ipad' || matrix.region == 'de_DE' && 'navigation' || "
+                        "matrix.region && 'mac' || 'editing' }}"),
         }
         hosted = {key for key, job in self.jobs.items() if "    runs-on: xcode-27" in job}
         self.assertEqual(hosted, set(lanes))
@@ -60,3 +60,11 @@ class PublicSchedulingTests(unittest.TestCase):
         step = self.jobs["visuals"].split("Compare app snapshots")[1].split("      - name:")[0]
         self.assertIn("timeout-minutes: ${{ inputs.repeat_snapshots && 105 || 90 }}", step)
         self.assertIn("SNAPSHOT_BUDGET_MINUTES: ${{ inputs.repeat_snapshots && 103 || 88 }}", step)
+
+    def test_limit_boot_and_wide_steps_and_forward_snapshot_cancellation(self):
+        for name, minutes in (("Boot compact simulator", 10), ("Boot regular-width simulator", 10),
+                              ("Require executed wide sidebar tests", 35)):
+            step = self.jobs["iphone"].split("- name: " + name)[1].split("      - name:")[0]
+            self.assertIn(f"timeout-minutes: {minutes}\n", step)
+        self.assertIn("run: exec python3 scripts/ci/runner_health.py bash scripts/ci/run-snapshots.sh",
+                      self.jobs["visuals"])

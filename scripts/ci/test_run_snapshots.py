@@ -80,6 +80,7 @@ echo "$2 $4 $TEST_RUNNER_DAYLINE_SNAPSHOT_BASELINE ${!#}" >> calls
             self.assertEqual(main(boot=True), 1)
             deadline = 30 + 88 * 60
             self.assertEqual(run.call_args.args[0], ["xcrun", "simctl", "bootstatus", "owned-device", "-b"])
+            self.assertEqual(run.call_args.args[1], 10 * 60)
             self.assertEqual(run.call_args.args[3], deadline)
             compare.assert_called_once_with(deadline)
             self.assertEqual(shutdown.call_args.args[0], ["xcrun", "simctl", "shutdown", "owned-device"])
@@ -201,7 +202,7 @@ cat "${!#}"
 """
     FIRST, SECOND = (f"results/test-screens-de_DE-current-{i}.xcresult" for i in (1, 2))
 
-    def start(self, root, stuck="", ignore="", failure="", budget="", **limits):
+    def start(self, root, stuck="", ignore="", failure="", budget="", hosted=False, **limits):
         scripts = Path(__file__).resolve().parent
         (root / "scripts/ci").mkdir(parents=True)
         (root / "results").mkdir()
@@ -220,7 +221,14 @@ cat "${!#}"
                    DESTINATION="platform=iOS Simulator,id=owned-device", DERIVED_DATA="build",
                    REPEAT_SNAPSHOTS="false", SNAPSHOT_REGION="de_DE", SNAPSHOT_METHODS="",
                    SNAPSHOT_BUDGET_MINUTES=budget, STUCK=stuck, IGNORE=ignore, FAILURE=failure)
-        process = subprocess.Popen([sys.executable, "-c", runner], cwd=root, env=env, text=True,
+        command = [sys.executable, "-c", runner]
+        if hosted:
+            for name in ("run-snapshots.sh", "runner_health.py", "screen_snapshots.py"):
+                (root / "scripts/ci" / name).symlink_to(scripts / name)
+            env["GITHUB_WORKSPACE"] = str(root)
+            step = Path(".github/workflows/ci.yml").read_text().split("Compare app snapshots")[1]
+            command = ["bash", "-ec", step.split("        run: ", 1)[1].splitlines()[0]]
+        process = subprocess.Popen(command, cwd=root, env=env, text=True,
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         self.addCleanup(process.stdout.close)
         self.addCleanup(process.kill)
@@ -285,6 +293,20 @@ cat "${!#}"
             self.assert_gone(alive)
             self.assertRegex(output, r"::error::Screen tests de_DE-current-1 failed: xcode-budget-used after \ds\n")
             self.assertIn("::error::Screen tests de_DE-current-2 failed: not-started-budget-used\n", output)
+            self.assertEqual(Path(tmp, "calls").read_text().splitlines(), [self.FIRST])
+
+    def test_hosted_cancellation_stops_the_entire_snapshot_group(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            process, alive = self.start(Path(tmp), f"xcode {self.FIRST}", "INT TERM", hosted=True)
+            self.assert_started(alive)
+            start = time.monotonic()
+            process.send_signal(signal.SIGINT)
+            time.sleep(0.3)
+            process.terminate()
+            code, _ = self.finish(process)
+            self.assertNotEqual(code, 0)
+            self.assertLess(time.monotonic() - start, 10)
+            self.assertEqual(os.read(alive, 100), b"")
             self.assertEqual(Path(tmp, "calls").read_text().splitlines(), [self.FIRST])
 
     def test_cancelling_the_script_also_ends_its_xcode(self):

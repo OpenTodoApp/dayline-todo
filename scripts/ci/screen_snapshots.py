@@ -16,7 +16,7 @@ DISCOVERY_LIMIT = 20 * 60
 GROUP_LIMIT = 60 * 60
 READ_LIMIT = 10 * 60
 # A stuck command gets these signals in turn, each with some seconds to take effect.
-STOP = ((signal.SIGINT, 30), (signal.SIGTERM, 10), (signal.SIGKILL, 10))
+STOP = ((signal.SIGINT, 3), (signal.SIGTERM, 2), (signal.SIGKILL, 2))
 
 
 class Failed(ValueError):
@@ -117,7 +117,7 @@ def main(boot=False):
         return compare(deadline)
     device = os.environ["DESTINATION"].rsplit("id=", 1)[-1]
     try:
-        bounded(["xcrun", "simctl", "bootstatus", device, "-b"], math.inf, "boot", deadline)
+        bounded(["xcrun", "simctl", "bootstatus", device, "-b"], 10 * 60, "boot", deadline)
     except Failed as error:
         print(f"::error::Simulator startup failed: {reason(error, [])}", flush=True)
         return 1
@@ -176,7 +176,7 @@ def compare(deadline):
     return int(failed)
 
 
-CANCEL = (signal.SIGTERM, signal.SIGHUP)
+CANCEL = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 
 
 def cancel(number, _frame):
@@ -189,7 +189,7 @@ def cancel(number, _frame):
 def script():
     """Run as a command. Ending this script also ends its Xcode."""
     for number in CANCEL:
-        if signal.getsignal(number) == signal.SIG_DFL:
+        if signal.getsignal(number) in (signal.SIG_DFL, signal.default_int_handler):
             signal.signal(number, cancel)
     return main(boot=sys.argv[1:] == ["--boot"])
 
