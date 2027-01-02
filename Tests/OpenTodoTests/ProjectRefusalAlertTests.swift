@@ -224,6 +224,13 @@ private final class ProjectPage {
             self.open(menu)
             return self.action(title) != nil
         }
+        // SwiftUI presents New Section on a later turn. As in the fixture UI tests,
+        // omit the animation until UIKit finishes presenting the real alert and its field.
+        let disableAnimations = key == "New Section" && UIView.areAnimationsEnabled
+        if disableAnimations { UIView.setAnimationsEnabled(false) }
+        defer {
+            if disableAnimations { UIView.setAnimationsEnabled(true) }
+        }
         action(title)?.performWithSender(nil, target: nil)
         opened?.dismissMenu()
         try await wait("\(title) opened nothing") { opens?() ?? (self.alert != nil) }
