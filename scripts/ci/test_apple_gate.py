@@ -116,11 +116,13 @@ class AppleGateTests(unittest.TestCase):
 
         workflow = Path(".github/workflows/ci.yml").read_text()
         visuals = workflow.split("\n  visuals:\n", 1)[1].split("\n  iphone:\n", 1)[0]
-        self.assertIn("matrix.builds && 75 || 55 }}\n", visuals)
+        job_timeout = next(line for line in visuals.splitlines() if line.startswith("    timeout-minutes: "))
+        self.assertTrue(job_timeout.partition("#")[0].rstrip().endswith("matrix.builds && 75 || 55 }}"))
         step = visuals.split("      - name: Test the Release build", 1)[1].split("      - name: ", 1)[0]
-        self.assertIn("timeout-minutes: ${{ matrix.builds && 40 || 50 }}", step)
-        self.assertIn("GROUP: release", step)
-        self.assertIn("run: bash scripts/ci/run-apple-tests.sh", step)
+        lines = [line.strip() for line in step.splitlines()]
+        self.assertIn("timeout-minutes: ${{ matrix.builds && 40 || 50 }}", lines)
+        self.assertIn("GROUP: release", lines)
+        self.assertIn("run: bash scripts/ci/run-apple-tests.sh", lines)
 
     def test_public_largest_text_uses_a_separate_required_job(self):
         from merge_coverage import PUBLIC
