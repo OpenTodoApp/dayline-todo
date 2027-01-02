@@ -194,7 +194,7 @@ def main():
     if event == "pull_request" and route == "Full":
         candidate = focused_suites(paths)
         if candidate:
-            summary += f"\n\nCandidate suites for comparison only: {candidate}. Full coverage retained."
+            summary += f"\n\nCandidate suites for comparison only: {candidate}. See the selected jobs below."
     print(summary)
     with open(env["GITHUB_STEP_SUMMARY"], "a") as out:
         print(summary, file=out)

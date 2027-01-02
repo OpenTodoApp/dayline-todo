@@ -1,5 +1,7 @@
 # Apple CI timing for Dayline 1.1 (#30)
 
+The historical tables use the original timing categories. Compare total execution and queue times across reporting versions. Reclassify the source steps before comparing build and test subtotals with the [current report](ci/benchmark.md).
+
 ## Before the change
 
 These are the last three complete seven-job private Apple matrices before the

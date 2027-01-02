@@ -91,3 +91,21 @@ class SnapshotScopeTests(unittest.TestCase):
             self.assertEqual(values["watch_snapshots"], "false")
             self.assertEqual(json.loads(values["visuals"])["include"][1]["name"], SELECTED)
             self.assertNotIn("bad", out.read_text() + summary.read_text())
+            self.assertEqual([j["lane"] for j in json.loads(values["visuals"])["include"]], ["mac", "navigation"])
+
+    def test_share_queues_without_stacking_long_jobs_or_changing_coverage(self):
+        from snapshot_scope import PHONE_GROUPS, scheduled_visuals
+
+        def check(jobs, expected, phones=PHONE_GROUPS):
+            scheduled = scheduled_visuals(jobs, phones)
+            self.assertEqual([job.pop("lane") for job in scheduled], expected)
+            self.assertEqual(scheduled, jobs)
+            self.assertEqual(len(expected), len(set(expected)))
+
+        check(FULL, ["ipad", "mac", "navigation", "editing"])
+        check(self.public("App/macOS/MacRootView.swift")[0], ["mac"])
+        check(self.public("App/Shared/QuickAdd/View.swift")[0], ["mac", "navigation"])
+        check(self.public("App/iOS/NewScreen.swift")[0], ["editing", "mac", "navigation"])
+        check([BUILDS], ["navigation"], ["editing", "remaining"])
+        check([BUILDS], ["editing"], ["navigation", "remaining"])
+        check([BUILDS], ["navigation"], ["remaining"])
