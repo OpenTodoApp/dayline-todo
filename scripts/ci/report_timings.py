@@ -9,6 +9,11 @@ import subprocess
 import sys
 
 
+# GitHub times whole steps only. These compile and then test, so a split would be a guess.
+BUILD_AND_TEST = ("build once and verify", "design-system snapshot", "test dayline watch", "test ramble spike",
+                  "test the release build", "watch screen snapshots")
+
+
 def label(value):
     return re.sub(r"[^a-zA-Z0-9 ._()/-]", "_", str(value))[:120]
 
@@ -22,10 +27,24 @@ def elapsed(item, start="started_at", end="completed_at"):
     return int(seconds) if seconds >= 0 else None
 
 
+def bucket(step):
+    """Index of a step's column. None counts as Other."""
+    name = step.lower()
+    if name.startswith(BUILD_AND_TEST):
+        return 3
+    if "boot " in name:
+        return 1
+    if name.startswith("build"):
+        return 0
+    if name.startswith(("test", "compare", "require executed", "run dayline", "dayline package")):
+        return 2
+    return None
+
+
 def job_table(jobs, attempt=1):
     yield f"### Job times in seconds · attempt {attempt}"
-    yield "|Job|Result|Queue|Execution|Build|Boot|Tests|Other|"
-    yield "|---|---|---:|---:|---:|---:|---:|---:|"
+    yield "|Job|Result|Queue|Execution|Build|Boot|Tests|Build and test|Other|"
+    yield "|---|---|---:|---:|---:|---:|---:|---:|---:|"
     apple = []
     for job in jobs:
         outcome = job.get("conclusion")
@@ -44,18 +63,11 @@ def job_table(jobs, attempt=1):
             total = elapsed(job)
         if total and "xcode-27" in (job.get("labels") or []):
             apple.append((total, label(job["name"])))
-        buckets = [0, 0, 0]
+        buckets = [0, 0, 0, 0]
         for step in job.get("steps") or []:
-            name = step["name"].lower()
-            if "boot " in name:
-                index = 1
-            elif "build" in name:
-                index = 0
-            elif name.startswith(("test", "compare", "require executed", "watch screen", "design-system", "dayline package")):
-                index = 2
-            else:
-                continue
-            buckets[index] += elapsed(step) or 0
+            index = bucket(step["name"])
+            if index is not None:
+                buckets[index] += elapsed(step) or 0
         other = max(0, total - sum(buckets)) if total is not None else None
         values = [label(job["name"]), label(outcome), queue, total, *buckets, other]
         yield "|" + "|".join(str(v) if v is not None else "—" for v in values) + "|"
