@@ -335,6 +335,8 @@ struct MacTaskListColumn: View {
         // worked out once per state of the list, of the window's open subtasks and of the
         // waiting tasks shown (U6).
         let outline = lists.upcomingOutline(showingWaiting: showsWaiting)
+        // Build each date and action once across all Upcoming sections.
+        let targets = moveTargets()
         return scaffold(phase: model.phase.showingCalendarEvents(hasEvents)) {
             ContentUnavailableView {
                 Label {
@@ -380,7 +382,8 @@ struct MacTaskListColumn: View {
                     } else {
                         rows(
                             outline.rows(of: .day(section.day)), of: section.tasks, context: .upcoming(section.day),
-                            drops: .day(section.day))
+                            drops: .day(section.day),
+                            targets: targets.compactMap { $0.day == section.day ? nil : $0.target })
                     }
                 } header: {
                     MacDayHeading(day: section.day, today: model.today)
@@ -1063,12 +1066,13 @@ struct MacTaskListColumn: View {
     /// offers (issue #336).
     @ViewBuilder
     private func rows(
-        _ outline: [TaskTree.Row], of tasks: [TaskItem], context: TaskRowContext, drops: MacRowDrops = .keepsOrder
+        _ outline: [TaskTree.Row], of tasks: [TaskItem], context: TaskRowContext, drops: MacRowDrops = .keepsOrder,
+        targets: [TaskMoveTarget] = []
     ) -> some View {
         if case .keepsOrder = drops {
-            taskRows(outline, tasks: tasks, context: context, drops: drops)
+            taskRows(outline, tasks: tasks, context: context, drops: drops, targets: targets)
         } else {
-            taskRows(outline, tasks: tasks, context: context, drops: drops)
+            taskRows(outline, tasks: tasks, context: context, drops: drops, targets: targets)
                 .tasksInsertDestination(lists: lists) { dropped, index in
                     await drop(dropped, at: outline.insertionIndex(index, in: tasks), in: tasks, drops)
                 }
@@ -1076,7 +1080,8 @@ struct MacTaskListColumn: View {
     }
 
     private func taskRows(
-        _ outline: [TaskTree.Row], tasks: [TaskItem], context: TaskRowContext, drops: MacRowDrops
+        _ outline: [TaskTree.Row], tasks: [TaskItem], context: TaskRowContext, drops: MacRowDrops,
+        targets: [TaskMoveTarget]
     ) -> some DynamicViewContent {
         ForEach(outline) { entry in
             let task = entry.task
@@ -1105,7 +1110,7 @@ struct MacTaskListColumn: View {
                 }
                 .macOrdering(
                     task, lists: lists, dayOrder: drops.dayOrder,
-                    heading: heading, targets: moveTargets(drops),
+                    heading: heading, targets: targets,
                     dragged: { lists.dragged(with: task, selection: selection, in: visibleRows) })
             }
             .tag(task.id)
@@ -1159,14 +1164,14 @@ struct MacTaskListColumn: View {
         }
     }
 
-    /// Move to…: in Upcoming, the next seven days but the row's own.
-    private func moveTargets(_ drops: MacRowDrops) -> [TaskMoveTarget] {
-        guard case let .day(current) = drops else { return [] }
-        return TaskMoveChoices.days(lists.upcoming.stripDays.map(\.day), except: current).compactMap { day in
+    private func moveTargets() -> [(day: CalendarDay, target: TaskMoveTarget)] {
+        lists.upcoming.stripDays.compactMap { entry in
+            let day = entry.day
             guard let date = day.start(in: calendar) else { return nil }
-            return TaskMoveTarget(
+            let target = TaskMoveTarget(
                 id: day.description, title: Text(date, format: .dateTime.weekday(.wide).day().month(.wide)),
                 move: { task in _ = await lists.drop(task, onDay: day) })
+            return (day, target)
         }
     }
 

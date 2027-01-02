@@ -103,3 +103,42 @@ struct MetadataFlowTests {
         #expect(ReservedSpanSlots.slots(count: 3, width: 0, reserved: []).isEmpty)
     }
 }
+
+#if canImport(SwiftUI)
+import SwiftUI
+
+extension MetadataFlowTests {
+    @MainActor
+    @Test("Placement reuses a fitting measurement but remeasures after wrapping or invalidation")
+    func placementMeasurements() {
+        let items = (0..<2).map {
+            MetadataFlowLayout.Item(
+                index: $0, proposal: ProposedViewSize(width: 100, height: nil),
+                width: 100, ascent: 10, descent: 2)
+        }
+        let line = MetadataFlowLayout.Line(items: items, ascent: 10, height: 12, width: 212)
+        var key = MetadataFlowLayout.Cache.Key(lineWidth: 600, stacked: false, horizontalSpacing: 12, count: 2)
+        var cache = MetadataFlowLayout.Cache(key: key, lines: [line])
+        var measurements = 0
+        key.lineWidth = 212
+        let placed = cache.placement(for: key) {
+            measurements += 1
+            return []
+        }
+        #expect(placed.first?.width == 212)
+        #expect(measurements == 0)
+        key.lineWidth = 200
+        _ = cache.placement(for: key) {
+            measurements += 1
+            return []
+        }
+        #expect(measurements == 1)
+        cache.key = nil
+        _ = cache.placement(for: key) {
+            measurements += 1
+            return []
+        }
+        #expect(measurements == 2)
+    }
+}
+#endif

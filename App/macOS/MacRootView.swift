@@ -113,10 +113,17 @@ struct MacShell: View {
     /// Narrow windows close the inspector first, then the sidebar (docs/design.md).
     @State private var inspectorAutoHide = ColumnAutoHide(threshold: 860)
     @State private var sidebarAutoHide = ColumnAutoHide(threshold: 640)
-    /// The widths the inspector needs room among; it shows only when it fits (crash on resize).
-    @State private var inspectorRoom = InspectorRoom()
-    /// Widths measured during a layout pass, applied once the pass has ended.
-    @State private var pendingWidths = PendingColumnWidths()
+    /// The widths the inspector needs room among, and the widths measured during layout
+    /// passes, in one box that is no observed state: a live resize measures every frame,
+    /// and state written with those measurements re-evaluated the window's whole body per
+    /// frame, on top of AppKit's own layout — the resize ran into the updates. The box
+    /// takes the measurements silently; state learns of them only when a decision flips
+    /// (``inspectorFits``, ``ColumnAutoHide``).
+    @State private var measuredWidths = MeasuredColumnWidths()
+    /// Whether the inspector has room beside the list, with the sidebar shown or not
+    /// (``InspectorRoom/fits(sidebarShown:)``): written when a measured width flips one
+    /// of the two decisions, not with every measured width.
+    @State private var inspectorFits = InspectorFit()
     /// The window is narrower than where the sidebar hides on its own.
     @State private var isSidebarNarrow = false
 
@@ -494,7 +501,7 @@ struct MacShell: View {
 
     /// Automatic closures must leave the user's preference intact for wider windows.
     private var canPresentInspector: Bool {
-        offersInspector && inspectorRoom.fits(sidebarShown: columnVisibility != .detailOnly)
+        offersInspector && (columnVisibility != .detailOnly ? inspectorFits.withSidebar : inspectorFits.withoutSidebar)
     }
 
     private func syncInspectorColumn() {
@@ -822,20 +829,43 @@ struct MacShell: View {
     /// Records a width measured in a layout pass and applies it after the pass. Showing
     /// or hiding a column inside the pass that measured it changes the split view's sizes
     /// while AppKit updates them; a live resize applies only the latest widths.
+    ///
+    /// The measurements land in ``MeasuredColumnWidths``, not in observed state: during a
+    /// live resize they arrive every frame, and state written with them re-evaluated the
+    /// window's body per frame on top of AppKit's layout. Only the inspector's fit
+    /// decision (``inspectorFits``) and the auto-hide thresholds (``adapt(toWidth:)``)
+    /// write state, each once per crossing.
     private func scheduleWidths(_ change: (inout PendingColumnWidths) -> Void) {
-        let isScheduled = !pendingWidths.isEmpty
-        change(&pendingWidths)
+        let widths = measuredWidths
+        let isScheduled = !widths.pending.isEmpty
+        change(&widths.pending)
         guard !isScheduled else { return }
         DispatchQueue.main.async {
-            let widths = pendingWidths
-            pendingWidths = PendingColumnWidths()
+            let pending = widths.pending
+            widths.pending = PendingColumnWidths()
+            var measured = false
             // A closed column keeps the width it had.
-            if let sidebar = widths.sidebar, sidebar > 0 { inspectorRoom.sidebarWidth = sidebar }
-            if let inspector = widths.inspector, inspector > 0 { inspectorRoom.inspectorWidth = inspector }
-            if let window = widths.window {
-                inspectorRoom.windowWidth = window
+            if let sidebar = pending.sidebar, sidebar > 0 {
+                widths.room.sidebarWidth = sidebar
+                measured = true
+            }
+            if let inspector = pending.inspector, inspector > 0 {
+                widths.room.inspectorWidth = inspector
+                measured = true
+            }
+            if let window = pending.window {
+                widths.room.windowWidth = window
+                measured = true
                 adapt(toWidth: window)
             }
+            guard measured else { return }
+            // The inspector shows only while it fits (crash on resize). Which way it
+            // fits depends on the split view's shape, so both decisions are kept; only
+            // a flip between them reaches state, not every measured width.
+            let fits = InspectorFit(
+                withSidebar: widths.room.fits(sidebarShown: true),
+                withoutSidebar: widths.room.fits(sidebarShown: false))
+            if fits != inspectorFits { inspectorFits = fits }
         }
     }
 
@@ -852,8 +882,8 @@ struct MacShell: View {
     private func showInspector() {
         showsInspector = true
         guard columnVisibility != .detailOnly,
-            !inspectorRoom.fits(sidebarShown: true),
-            inspectorRoom.fits(sidebarShown: false)
+            !inspectorFits.withSidebar,
+            inspectorFits.withoutSidebar
         else { return }
         columnVisibility = .detailOnly
     }
@@ -1497,5 +1527,26 @@ private struct PendingColumnWidths {
     var inspector: Double?
 
     var isEmpty: Bool { window == nil && sidebar == nil && inspector == nil }
+}
+
+/// The column and window widths of one window, measured during layout passes and applied
+/// after them (``PendingColumnWidths``), with the room the inspector needs among them
+/// (``InspectorRoom``).
+///
+/// No observed state on purpose: a live resize measures every frame, and `@State` written
+/// with those measurements re-evaluated the window's whole body per frame while AppKit was
+/// already laying it out. The box takes the measurements silently; the window learns of
+/// them through the decisions they flip (``MacShell/inspectorFits``, ``ColumnAutoHide``).
+private final class MeasuredColumnWidths {
+    var room = InspectorRoom()
+    var pending = PendingColumnWidths()
+}
+
+/// Whether the inspector has room beside the list, with the sidebar shown or not
+/// (``InspectorRoom/fits(sidebarShown:)``): the two decisions ``MacShell`` takes from the
+/// measured widths, kept as state so that only a flip between them re-evaluates the body.
+private struct InspectorFit: Equatable {
+    var withSidebar = false
+    var withoutSidebar = false
 }
 #endif
