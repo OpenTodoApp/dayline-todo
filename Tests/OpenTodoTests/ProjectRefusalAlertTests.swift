@@ -237,7 +237,19 @@ private final class ProjectPage {
             return true
         }
         opened?.dismissMenu()
-        try await wait("\(title) opened nothing") { opens?() ?? (self.alert != nil) }
+        try await wait("\(title) opened nothing") {
+            // A slow layout can start the presentation on the last check. Let UIKit
+            // finish this turn before checking that the alert is ready for input.
+            if key == "New Section", let alert = self.top as? UIAlertController, alert.isBeingPresented {
+                await withCheckedContinuation { continuation in
+                    let endOfTurn = CFRunLoopObserverCreateWithHandler(
+                        nil, CFRunLoopActivity.beforeWaiting.rawValue, false, CFIndex.max
+                    ) { _, _ in continuation.resume() }
+                    CFRunLoopAddObserver(CFRunLoopGetMain(), endOfTurn, .commonModes)
+                }
+            }
+            return opens?() ?? (self.alert != nil)
+        }
     }
 
     /// Opens the menu of the page's button. The page may make a button anew, and then its open menu is gone.
