@@ -325,11 +325,14 @@ private final class ProjectPage {
 
     func wait(_ problem: Comment, until isReady: () async -> Bool) async throws {
         let deadline = ContinuousClock.now + .seconds(8)
-        repeat {
+        while true {
+            // The alert can finish presenting during the last sleep, even if the task resumes late.
             window.layoutIfNeeded()
             if await isReady() { return }
-            try await Task.sleep(for: .milliseconds(32))
-        } while ContinuousClock.now < deadline
+            let now = ContinuousClock.now
+            guard now < deadline else { break }
+            try await Task.sleep(until: min(now + .milliseconds(32), deadline), clock: .continuous)
+        }
         Issue.record(problem)
         throw CancellationError()
     }
