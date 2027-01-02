@@ -11,6 +11,18 @@ extension EnvironmentValues {
     @Entry var commentAccountID: String? = nil
 }
 
+#if DEBUG && os(iOS)
+/// Lets a screen snapshot follow the section's own asynchronous task lookup.
+@MainActor
+final class SnapshotComments {
+    weak var model: TaskCommentsModel?
+}
+
+extension EnvironmentValues {
+    @Entry var snapshotComments: SnapshotComments? = nil
+}
+#endif
+
 /// The comments of a task in its detail (issue #159, T7), on iPhone in the detail's form
 /// and on the Mac in the inspector's: a section "Comments" with the count, the threads in
 /// order (a reply indented under its thread, a deleted comment as "Comment deleted"), and
@@ -22,6 +34,9 @@ extension EnvironmentValues {
 /// membership list gives (issue #334), "Team member" where it gives none.
 struct TaskCommentsSection: View {
     @State private var model: TaskCommentsModel
+    #if DEBUG && os(iOS)
+    @Environment(\.snapshotComments) private var snapshotComments
+    #endif
 
     @Environment(\.locale) private var locale
     @Environment(\.fixedNow) private var fixedNow
@@ -66,7 +81,12 @@ struct TaskCommentsSection: View {
             }
         }
         .accessibilityIdentifier("task-comments")
-        .task { await model.run() }
+        .task {
+            #if DEBUG && os(iOS)
+            snapshotComments?.model = model
+            #endif
+            await model.run()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { model.keepDraft() }
         }

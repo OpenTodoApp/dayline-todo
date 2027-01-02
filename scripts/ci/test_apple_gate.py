@@ -39,6 +39,7 @@ class AppleGateTests(unittest.TestCase):
         self.assertNotIn("--filter", other)
         self.assertNotIn("--skip", features)
         self.assertIn("--no-parallel", features)
+        self.assertIn("        timeout-minutes: 24", steps[2].splitlines())
 
     def test_ipad_is_mandatory_for_both_full_routes(self):
         for result in ("success", "skipped", "cancelled", "failure", ""):
@@ -107,6 +108,25 @@ class AppleGateTests(unittest.TestCase):
                                                 PRIVATE="false", APPLE="success", FOCUSED="skipped"), 0)
             self.assertNotEqual(self.check_step("Verify the main push or full matrix", **shared,
                                                 MAC="success", LINUX="success", ROUTE="Full"), 0)
+
+    def test_release_ui_has_50_minutes_in_combined_and_standalone_jobs(self):
+        from snapshot_scope import BUILDS, RELEASE
+        self.assertTrue(BUILDS["release"] and BUILDS["builds"])
+        self.assertTrue(RELEASE["release"])
+        self.assertFalse(RELEASE.get("builds"))
+
+        workflow = Path(".github/workflows/ci.yml").read_text()
+        visuals = workflow.split("\n  visuals:\n", 1)[1].split("\n  iphone:\n", 1)[0]
+        job_timeout = next(line for line in visuals.splitlines() if line.startswith("    timeout-minutes: "))
+        self.assertEqual(job_timeout.strip(),
+                         "timeout-minutes: ${{ matrix.region && (inputs.repeat_snapshots && 210 || 165) "
+                         "|| matrix.builds && 75 || 55 }}")
+        step = visuals.split("      - name: Test the Release build", 1)[1].split("      - name: ", 1)[0]
+        lines = [line.strip() for line in step.splitlines()]
+        self.assertIn("if: ${{ !cancelled() && matrix.release && steps.resolve.outcome == 'success' }}", lines)
+        self.assertIn("timeout-minutes: 50", lines)
+        self.assertIn("GROUP: release", lines)
+        self.assertIn("run: bash scripts/ci/run-apple-tests.sh", lines)
 
     def test_public_largest_text_uses_a_separate_required_job(self):
         from merge_coverage import PUBLIC

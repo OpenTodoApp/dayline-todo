@@ -506,7 +506,9 @@ struct QuickAddView: View {
     /// characters or highlighted words differ (``QuickAddEditorText``). Other attributes
     /// don't count: on macOS the text view adds its typing attributes to typed text, and
     /// replacing the text because of them would lose the insertion point (issue #191).
-    /// When the text is replaced, the insertion point keeps its place in the line.
+    /// When the text is replaced, the insertion point keeps its place in the line. When only
+    /// the highlights differ, the text is restyled in place and the whole selection stays:
+    /// collapsed to its end, the next word was added to the selected text instead of replacing it.
     private func restyle() {
         #if os(macOS)
         guard style != .inline else { return }
@@ -515,7 +517,13 @@ struct QuickAddView: View {
         let shownLine = String(text.characters)
         let shown = QuickAddEditorText(line: shownLine, highlights: highlightedRanges(in: text))
         guard wanted.needsUpdate(from: shown) else { return }
-        let caret = QuickAddEditorText.caret(caretOffset() ?? shownLine.count, from: shownLine, to: wanted.line)
+        let offset = caretOffset()
+        // Without an offset the selection is an empty set of ranges, and `transform` traps on that.
+        if wanted.line == shownLine, offset != nil {
+            text.transform(updating: &selection) { applyStyle(to: &$0, highlights: wanted.highlights) }
+            return
+        }
+        let caret = QuickAddEditorText.caret(offset ?? shownLine.count, from: shownLine, to: wanted.line)
         let styled = styledLine(wanted)
         text = styled
         let index = styled.characters.index(
@@ -546,8 +554,15 @@ struct QuickAddView: View {
     /// accent, and a colour made with `opacity(_:)` is SwiftUI's own again.
     private func styledLine(_ wanted: QuickAddEditorText) -> AttributedString {
         var line = AttributedString(wanted.line)
+        applyStyle(to: &line, highlights: wanted.highlights)
+        return line
+    }
+
+    /// Gives `line` the attributes of ``styledLine(_:)`` and no others. Keeps its characters.
+    private func applyStyle(to line: inout AttributedString, highlights: [Range<Int>]) {
+        line.setAttributes(AttributeContainer())
         line[AttributeScopes.SwiftUIAttributes.ForegroundColorAttribute.self] = Self.titleColor
-        for range in wanted.highlights {
+        for range in highlights {
             let lower = line.characters.index(line.startIndex, offsetBy: range.lowerBound)
             let upper = line.characters.index(line.startIndex, offsetBy: range.upperBound)
             // The words keep the title's colour on the accent at 14 % (`accentSubtle`):
@@ -555,7 +570,6 @@ struct QuickAddView: View {
             line[lower..<upper][AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self] =
                 accent.dynamicColor(opacity: AccentSubtle.opacity)
         }
-        return line
     }
 
     /// The characters of `text` that carry the highlight's background, counted in

@@ -44,7 +44,9 @@ public actor WidgetListsPublisher {
     private let onChange: @Sendable () -> Void
 
     private var pending: Task<Void, Never>?
-    private var running: Task<Void, Never>?
+    /// The writes asked for and not over yet, in order. The first one runs, each other one waits for
+    /// the one before it.
+    private var writes: [Task<Void, Never>] = []
     private var retryingWrite = false
     private var isStopped = false
     /// The folder does not show this account's Today yet.
@@ -122,7 +124,7 @@ public actor WidgetListsPublisher {
         isStopped = true
         pending?.cancel()
         pending = nil
-        running?.cancel()
+        writes.first?.cancel()
     }
 
     /// The folder shows this account's Today now: a write that was refused before is made.
@@ -133,7 +135,11 @@ public actor WidgetListsPublisher {
 
     /// Writes the lists now when a change waits for its turn (the app leaves the screen).
     public func publishPending() async {
-        guard pending != nil else { return }
+        // A write already reading the repository, or queued behind one that is, no longer
+        // has a timer. Keep the caller's background time until the last one finishes. Today
+        // may also have become available before its separate notification reaches this actor.
+        while let last = writes.last { await last.value }
+        guard !Task.isCancelled, !isStopped, pending != nil || waitsForToday else { return }
         await publishNow()
     }
 
@@ -141,14 +147,16 @@ public actor WidgetListsPublisher {
     public func publishNow() async {
         pending?.cancel()
         pending = nil
-        while let running { await running.value }
-        guard !isStopped else { return }
+        let previous = writes.last
         let task = Task {
-            await self.publish()
+            await previous?.value
+            if !self.isStopped { await self.publish() }
             // Before the task ends, so who waited for it never finds it again.
-            self.running = nil
+            self.writes.removeFirst()
         }
-        running = task
+        // Queued before anything else runs here: the change it writes has no timer any more, so
+        // `publishPending()` has to find the write even while an earlier one is still running.
+        writes.append(task)
         await task.value
     }
 

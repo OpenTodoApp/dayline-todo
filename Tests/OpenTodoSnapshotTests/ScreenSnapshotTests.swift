@@ -470,10 +470,15 @@ struct ScreenSnapshotTests {
         }
         let task = fixture.task(.weekendIdeas)
         #expect(task.isTitleEncrypted && task.areNotesEncrypted)
+        // The comments section looks up the task independently. Until it arrives the
+        // composer is still visible instead of the reason comments are unavailable.
+        // At AX5 the comments are below the viewport, so the form never loads that section.
+        let comments = SnapshotComments()
         try await snapshot(
             NavigationStack {
                 TaskDetailScreen(lists: fixture.lists, taskID: task.id, initialTask: task)
-            }, fixture, variant)
+            }.environment(\.snapshotComments, comments), fixture, variant,
+            presentedContentReady: { variant == .ax5 || comments.model?.task?.id == task.id })
     }
 
     @Test("Task detail", arguments: ScreenVariant.allCases)
@@ -1565,6 +1570,7 @@ struct ScreenSnapshotTests {
         expectedPictures: Int = 0,
         staticLayout: Bool = false,
         when ready: @MainActor () -> Bool = { true },
+        presentedContentReady: @MainActor () -> Bool = { true },
         redrawsUntilStable: Bool = false,
         fileID: StaticString = #fileID,
         filePath: StaticString = #filePath,
@@ -1595,7 +1601,8 @@ struct ScreenSnapshotTests {
             "Fixture timeout (30s): \(testName) \(display) \(variant) \(fixture.language.rawValue)")
         let image = try await ScreenWindow.draw(
             content.screenContext(fixture, variant), staticLayout: staticLayout, variant: variant, display: display,
-            expectedPictures: expectedPictures, redrawsUntilStable: redrawsUntilStable)
+            expectedPictures: expectedPictures, presentedContentReady: presentedContentReady,
+            redrawsUntilStable: redrawsUntilStable)
         let known = KnownLayoutIssue.all.first {
             $0.test == testName && $0.display == display && $0.variant == variant
                 && $0.languages.contains(fixture.language)
@@ -2107,7 +2114,8 @@ enum ScreenWindow {
     ///   the settle time).
     static func draw(
         _ content: some View, staticLayout: Bool = false, variant: ScreenVariant, display: ScreenDisplay,
-        expectedPictures: Int = 0, redrawsUntilStable: Bool = false
+        expectedPictures: Int = 0, presentedContentReady: @MainActor () -> Bool = { true },
+        redrawsUntilStable: Bool = false
     ) async throws -> UIImage {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         // As the app does in UI tests: sheets appear at once instead of sliding in.
@@ -2152,14 +2160,15 @@ enum ScreenWindow {
         let checkFrames = staticLayout && !baseline && !redrawsUntilStable
         let deadline = ContinuousClock.now + settleTime
         if !checkFrames { try await Task.sleep(for: settleTime) }
-        // A busy simulator can delay the list's first layout and off-main JPEG decoding.
-        // Wait for the image views themselves before comparing against the reference.
-        if pictures.visible < expectedPictures {
+        // Image decoding and observations started by views can outlast the first layout.
+        func isReady() -> Bool { pictures.visible >= expectedPictures && presentedContentReady() }
+        if !isReady() {
             let deadline = ContinuousClock.now + .seconds(30)
-            while pictures.visible < expectedPictures && ContinuousClock.now < deadline {
+            while !isReady(), ContinuousClock.now < deadline {
                 window.layoutIfNeeded()
                 try await Task.sleep(for: .milliseconds(20))
             }
+            try #require(presentedContentReady(), "Presented fixture did not load within 30s (\(variant.rawValue))")
             try #require(
                 pictures.visible >= expectedPictures,
                 "Expected at least \(expectedPictures) profile pictures, saw \(pictures.visible) (\(variant.rawValue))")

@@ -74,12 +74,11 @@ enum CalendarApp {
     /// Opens the event in Calendar: on iPhone the day at its start, on the Mac the event.
     static func open(_ event: CalendarEvent, openURL: OpenURLAction, calendar: Calendar) {
         #if os(macOS)
-        guard let url = CalendarEventLink.url(for: event, platform: .mac, calendar: calendar) else {
+        open(event, calendar: calendar) { url, completion in
+            // Passed on as it is: a closure written here would belong to the main actor.
+            openURL(url, completion: completion)
+        } openCalendar: {
             open()
-            return
-        }
-        openURL(url) { accepted in
-            if !accepted { CalendarApp.open() }
         }
         #else
         guard let url = CalendarEventLink.url(for: event, platform: .iPhone, calendar: calendar) else { return }
@@ -88,6 +87,23 @@ enum CalendarApp {
     }
 
     #if os(macOS)
+    /// Opens the event's address with `openURL`, and Calendar itself when nothing takes it.
+    ///
+    /// The system calls the completion on a background queue, whether or not it opened the
+    /// address. So the completion is `@Sendable`, which keeps it off the main actor: one that
+    /// belongs to the main actor stops the app there. Only `openCalendar` goes back to it.
+    static func open(
+        _ event: CalendarEvent, calendar: Calendar,
+        openURL: (URL, _ completion: @escaping @Sendable (_ accepted: Bool) -> Void) -> Void,
+        openCalendar: @escaping @MainActor () -> Void
+    ) {
+        guard let url = CalendarEventLink.url(for: event, platform: .mac, calendar: calendar) else {
+            openCalendar()
+            return
+        }
+        openURL(url, onURLRefused(openCalendar))
+    }
+
     /// Calendar itself, when it does not answer an event's address.
     static func open() {
         guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") else { return }

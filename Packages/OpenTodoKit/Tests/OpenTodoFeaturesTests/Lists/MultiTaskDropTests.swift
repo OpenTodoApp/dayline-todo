@@ -245,7 +245,7 @@ struct MultiTaskDropTests {
         let (lists, run) = await lists()
         defer { run.cancel() }
         let rows = lists.today.buckets.today
-        #expect(rows.map(\.id) == ["t1", "t2", "t3"])
+        try #require(rows.map(\.id) == ["t1", "t2", "t3"])
         #expect(await lists.dropInDay([rows[0], rows[1]], at: 3, in: rows))
         #expect(await eventually { lists.today.buckets.today.map(\.id) == ["t3", "t1", "t2"] })
         #expect(lists.undo.toast?.action == .reordered)
@@ -259,6 +259,7 @@ struct MultiTaskDropTests {
         let (lists, run) = await lists()
         defer { run.cancel() }
         let rows = lists.today.buckets.today
+        try #require(rows.map(\.id) == ["t1", "t2", "t3"])
         #expect(await lists.dropInDay([rows[0], rows[1]], at: 1, in: rows))
         #expect(await repository.dayOrderSnapshot() == .none)
         #expect(lists.undo.toast == nil)

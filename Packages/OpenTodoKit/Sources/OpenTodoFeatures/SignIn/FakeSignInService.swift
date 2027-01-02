@@ -159,6 +159,7 @@ public enum SignInScenario: String, Sendable, CaseIterable {
     case accessChoice
 
     // Probe failures.
+    case refusedProbe
     case offline
     case tunnelUnavailable
     case timeout
@@ -214,6 +215,8 @@ public enum SignInScenario: String, Sendable, CaseIterable {
             return .init(probe: [.success(.init(protection: .cloudflareAccess(methods: [.serviceToken])))])
         case .accessChoice:
             return .init(probe: [.success(.init(protection: .cloudflareAccess(methods: [.login, .serviceToken])))])
+        case .refusedProbe:
+            return .init(probe: [.failure(.unauthorized), .success(tunnel)])
         case .offline:
             return .init(probe: [.failure(.offline), .success(tunnel)])
         case .tunnelUnavailable:

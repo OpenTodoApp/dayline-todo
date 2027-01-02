@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: public-ci-${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push') && 'main-check' || github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: public-ci-${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # Public jobs run the tablets and largest text separately. Generated private jobs
@@ -29,6 +29,7 @@ concurrency:
 env:
   DAYLINE_IPAD_JOB: ipad
   DAYLINE_AX5_JOB: ax5
+  DAYLINE_WIDE_GROUP: editing
 
 defaults:
   run:
@@ -53,6 +54,7 @@ jobs:
       suites: ${{ steps.classify.outputs.suites }}
       focus: ${{ steps.classify.outputs.focus }}
       visuals: ${{ steps.snapshots.outputs.visuals }}
+      phone_groups: ${{ steps.snapshots.outputs.phone_groups }}
       watch_snapshots: ${{ steps.snapshots.outputs.watch_snapshots }}
     steps:
       - name: Let an open pull request handle its own pushes
@@ -130,7 +132,7 @@ jobs:
           github.event.pull_request.head.repo.full_name == github.repository &&
           (steps.classify.outputs.full == 'true' || steps.classify.outputs.focus != '')
         run: python3 scripts/ci/internal_apple.py select
-      - name: Select visual checks for the full Apple jobs
+      - name: Select iPhone groups and visual checks for the full Apple jobs
         id: snapshots
         if: steps.classify.outputs.full == 'true'
         env:
@@ -238,11 +240,16 @@ jobs:
           swift format --version
           scripts/ci/lint.sh
 
+  # Public runs share five queues across PRs, pushes and schedules. Keep all
+  # pending jobs, including siblings in the same matrix, until their turn.
   ax5:
     # The private matrix keeps the 17e on the compact build.
     needs: scope
     if: needs.scope.outputs.full == 'true' && needs.scope.outputs.private != 'true'
     name: Largest text (iPhone 17e)
+    concurrency:
+      group: dayline-xcode-remaining
+      queue: max
     runs-on: xcode-27
     timeout-minutes: 75
     env:
@@ -279,12 +286,15 @@ jobs:
           python3 scripts/ci/check-package-locks.py
           git diff --exit-code -- '*.resolved'
       - name: Collect failure diagnostics
+        id: diagnostics
         if: failure()
+        timeout-minutes: 5
         env:
           PHONE: ${{ true }}
         run: bash scripts/ci/failure-report.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: ${{ failure() && steps.diagnostics.outcome == 'success' }}
+        timeout-minutes: 5
         with:
           name: largest-text-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dayline-failures
@@ -295,6 +305,9 @@ jobs:
     needs: scope
     if: needs.scope.outputs.full == 'true' && needs.scope.outputs.private != 'true'
     name: iPad (Pro and mini)
+    concurrency:
+      group: dayline-xcode-ipad
+      queue: max
     runs-on: xcode-27
     timeout-minutes: 130
     env:
@@ -355,12 +368,15 @@ jobs:
           git diff --exit-code -- Packages/OpenTodoKit/Package.resolved \
             OpenTodo.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
       - name: Collect failure diagnostics
+        id: diagnostics
         if: failure()
+        timeout-minutes: 5
         env:
           PHONE: ${{ true }}
         run: bash scripts/ci/failure-report.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: ${{ failure() && steps.diagnostics.outcome == 'success' }}
+        timeout-minutes: 5
         with:
           name: ipad-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dayline-failures
@@ -375,6 +391,9 @@ jobs:
       fail-fast: false
       matrix:
         platform: [Mac, iPhone]
+    concurrency:
+      group: dayline-xcode-${{ matrix.platform == 'Mac' && 'ipad' || 'remaining' }}
+      queue: max
     runs-on: xcode-27
     timeout-minutes: 65
     env:
@@ -397,12 +416,15 @@ jobs:
           git diff --exit-code -- Packages/OpenTodoKit/Package.resolved \
             OpenTodo.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
       - name: Collect failure diagnostics
+        id: diagnostics
         if: failure()
+        timeout-minutes: 5
         env:
           PHONE: ${{ matrix.platform == 'iPhone' }}
         run: bash scripts/ci/failure-report.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: ${{ failure() && steps.diagnostics.outcome == 'success' }}
+        timeout-minutes: 5
         with:
           name: focused-${{ matrix.platform }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dayline-failures
@@ -413,6 +435,9 @@ jobs:
     needs: scope
     if: needs.scope.outputs.full == 'true' && needs.scope.outputs.private != 'true'
     name: Mac and Watch
+    concurrency:
+      group: dayline-xcode-mac
+      queue: max
     runs-on: xcode-27
     timeout-minutes: 105
     env:
@@ -449,7 +474,7 @@ jobs:
       # Main-actor contention can starve time-sensitive Features tests on hosted Macs.
       - name: Run Dayline Features tests serially
         working-directory: Packages/OpenTodoKit
-        timeout-minutes: 12
+        timeout-minutes: 24
         run: swift test --skip-build --force-resolved-versions -Xswiftc -warnings-as-errors --filter OpenTodoFeaturesTests --no-parallel
 
       - name: Benchmark optimized X25519 on the nightly runner
@@ -555,12 +580,15 @@ jobs:
           REPORT_DIR: ${{ env.RESULTS }}/test-macos-ui-report
         run: scripts/ci/mac-ui-tests.sh report || rm -rf "$RESULT_BUNDLE"
       - name: Collect failure diagnostics
+        id: diagnostics
         if: failure()
+        timeout-minutes: 5
         env:
           PHONE: ${{ false }}
         run: bash scripts/ci/failure-report.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: ${{ failure() && steps.diagnostics.outcome == 'success' }}
+        timeout-minutes: 5
         with:
           name: watch-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dayline-failures
@@ -572,6 +600,9 @@ jobs:
     if: needs.scope.outputs.full == 'true' && needs.scope.outputs.private != 'true'
     # Separate runners keep a stalled comparison from blocking the other locale or Release.
     name: ${{ matrix.name || 'iOS builds and snapshots' }}
+    concurrency:
+      group: dayline-xcode-${{ matrix.lane }}
+      queue: max
     runs-on: xcode-27
     strategy:
       fail-fast: false
@@ -643,14 +674,17 @@ jobs:
         timeout-minutes: ${{ inputs.repeat_snapshots && 105 || 90 }}
         env:
           DESTINATION: ${{ steps.build_snapshots.outputs.destination }}
+          # Reserve two minutes for process termination and simulator shutdown.
+          SNAPSHOT_BUDGET_MINUTES: ${{ inputs.repeat_snapshots && 103 || 88 }}
           SNAPSHOT_REGION: ${{ matrix.region }}
           SNAPSHOT_METHODS: ${{ matrix.methods }}
           REPEAT_SNAPSHOTS: ${{ github.event_name == 'workflow_dispatch' && inputs.repeat_snapshots }}
-        run: python3 scripts/ci/runner_health.py bash scripts/ci/run-snapshots.sh
+        run: exec python3 scripts/ci/runner_health.py bash scripts/ci/run-snapshots.sh
 
       - name: Test the Release build on a 6.1-inch iPhone
         if: ${{ !cancelled() && matrix.release && steps.resolve.outcome == 'success' }}
-        timeout-minutes: 40
+        # A cold Release build can take 40 minutes even after the simulator builds.
+        timeout-minutes: 50
         env:
           # Only a combined run has an existing snapshot simulator to stop.
           DESTINATION: ${{ steps.build_snapshots.outputs.destination }}
@@ -670,12 +704,15 @@ jobs:
           git diff --exit-code -- Packages/OpenTodoKit/Package.resolved \
             OpenTodo.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
       - name: Collect failure diagnostics
+        id: diagnostics
         if: failure()
+        timeout-minutes: 5
         env:
           PHONE: ${{ false }}
         run: bash scripts/ci/failure-report.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: ${{ failure() && steps.diagnostics.outcome == 'success' }}
+        timeout-minutes: 5
         with:
           name: visuals-${{ matrix.name }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dayline-failures
@@ -689,9 +726,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [navigation, editing, remaining]
+        group: ${{ fromJSON(needs.scope.outputs.phone_groups || '["navigation","editing","remaining"]') }}
+    concurrency:
+      group: dayline-xcode-${{ matrix.group }}
+      queue: max
     runs-on: xcode-27
-    # Includes the iPad mini (editing) and the 6.1-inch iPhone (remaining).
+    # Public editing runs the wide phone. The private recipe keeps it on navigation.
     timeout-minutes: 150
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
@@ -719,7 +759,10 @@ jobs:
         id: simulator
         run: echo "destination=$(scripts/ci/ios-simulator-destination.py --name 'iPhone 18 Pro' --os 27.2 --per-runner "$RUNNER_NAME")" >> "$GITHUB_OUTPUT"
 
+      # Let the keyboard initialize during the build before the first Quick Add audit.
       - name: Boot compact simulator
+        timeout-minutes: 10
+        id: boot_iphone
         env:
           DESTINATION: ${{ steps.simulator.outputs.destination }}
         run: xcrun simctl bootstatus "${DESTINATION##*id=}" -b
@@ -788,7 +831,8 @@ jobs:
         run: bash scripts/ci/run-apple-tests.sh
 
       - name: Boot regular-width simulator
-        if: matrix.group == 'navigation'
+        timeout-minutes: 10
+        if: ${{ !cancelled() && steps.build_iphone.outcome == 'success' && matrix.group == (env.DAYLINE_WIDE_GROUP || 'navigation') }}
         id: wide
         env:
           COMPACT: ${{ steps.simulator.outputs.destination }}
@@ -805,7 +849,8 @@ jobs:
           exit 1
 
       - name: Require executed wide sidebar tests
-        if: matrix.group == 'navigation'
+        timeout-minutes: 35
+        if: ${{ !cancelled() && steps.wide.outcome == 'success' }}
         env:
           DESTINATION: ${{ steps.wide.outputs.destination }}
           GROUP: wide
@@ -822,12 +867,15 @@ jobs:
           git diff --exit-code -- Packages/OpenTodoKit/Package.resolved \
             OpenTodo.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
       - name: Collect failure diagnostics
+        id: diagnostics
         if: failure()
+        timeout-minutes: 5
         env:
           PHONE: ${{ true }}
         run: bash scripts/ci/failure-report.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: ${{ failure() && steps.diagnostics.outcome == 'success' }}
+        timeout-minutes: 5
         with:
           name: iphone-${{ matrix.group }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dayline-failures

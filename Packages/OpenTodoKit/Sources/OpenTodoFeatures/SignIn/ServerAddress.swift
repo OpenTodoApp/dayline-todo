@@ -64,8 +64,11 @@ public struct ServerAddress: Hashable, Sendable, Codable, CustomStringConvertibl
 
     public var usesHTTP: Bool { url.scheme?.lowercased() == "http" }
 
-    /// The sign-in field must preserve an explicitly chosen HTTP scheme when revisited.
-    public var signInText: String { usesHTTP ? url.absoluteString : displayName }
+    /// Keep the address parseable when the field is submitted again. Hide only the
+    /// default HTTPS scheme, keeping IPv6 brackets and any explicit HTTP scheme.
+    public var signInText: String {
+        usesHTTP ? url.absoluteString : String(url.absoluteString.dropFirst("https://".count))
+    }
 
     /// The address for display, without the scheme.
     public var displayName: String {

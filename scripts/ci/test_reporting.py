@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -83,7 +84,44 @@ class ReportingTests(unittest.TestCase):
                    completed_at=times[5], steps=[
                        dict(name=name, started_at=times[i], completed_at=times[i + 1])
                        for i, name in enumerate(["Build app", "Boot simulator", "Test app"], 1)])
-        self.assertEqual(list(job_table([job]))[-1], "|iPhone|success|60|240|60|60|60|60|")
+        self.assertEqual(list(job_table([job]))[-1], "|iPhone|success|60|240|60|60|60|0|60|")
+
+    def columns(self, *steps):
+        """Seconds per column for a job in which each of these steps took a minute."""
+        times = ["2026-12-14T10:%02d:00Z" % minute for minute in range(len(steps) + 1)]
+        job = dict(name="Mac", conclusion="success", created_at=times[0], started_at=times[0], completed_at=times[-1],
+                   steps=[dict(name=name, started_at=times[i], completed_at=times[i + 1])
+                          for i, name in enumerate(steps)])
+        rows = list(job_table([job]))
+        names, values = (row.split("|")[5:-1] for row in (rows[1], rows[-1]))
+        return {name: int(value) for name, value in zip(names, values) if value != "0"}
+
+    def test_package_tests_are_tests_and_mixed_steps_keep_their_own_column(self):
+        self.assertEqual(self.columns("Build Dayline package tests", "Run Dayline package tests outside Features",
+                                      "Run Dayline Features tests serially",
+                                      "Check package locks after SwiftPM and Xcode builds"),
+                         {"Build": 60, "Tests": 120, "Other": 60})
+        mixed = ["Build once and verify app tests and selected UI suites",
+                 "Design-system snapshot tests on pinned iPhone simulator",
+                 "Test Dayline Watch on watchOS simulator", "Test Ramble spike",
+                 "Test the Release build on a 6.1-inch iPhone",
+                 "Watch screen snapshots on pinned Apple Watch simulator"]
+        self.assertEqual(self.columns(*mixed), {"Build and test": 360})
+        # A renamed step would silently change its column. Update both lists together.
+        self.assertLessEqual(set(mixed), set(self.workflow_steps()))
+
+    def workflow_steps(self):
+        text = Path(".github/workflows/ci.yml").read_text()
+        return dict(re.findall(r"^      - name: (.+)\n((?:        .*\n|\n)*)", text, re.MULTILINE))
+
+    def test_no_workflow_step_that_builds_or_tests_counts_as_other(self):
+        work = re.compile(r"swift (build|test)|scripts/ci/(xcodebuild|pr-apple|run-[a-z-]+)\.sh|"
+                          r"mac-ui-tests\.sh (build|test)|^ +run: xcrun simctl bootstatus", re.MULTILINE)
+        steps = [name for name, body in self.workflow_steps().items() if work.search(body)]
+        self.assertGreater(len(steps), 10)
+        for name in steps:
+            with self.subTest(step=name):
+                self.assertNotIn("Other", self.columns(name))
 
     def test_apple_execution_counts_parallel_jobs_without_queue_or_carried_results(self):
         job = dict(name="full / Largest text (iPhone 17e)", labels=["xcode-27"], conclusion="success",
@@ -103,14 +141,14 @@ class ReportingTests(unittest.TestCase):
         jobs = [dict(job, run_attempt=1), dict(job, started_at=times[0]), job]
         rows = list(job_table(jobs, 2))
         self.assertIn("attempt 2", rows[0])
-        self.assertEqual(rows[3:], ["|editing|success|60|60|0|0|0|60|"])
+        self.assertEqual(rows[3:], ["|editing|success|60|60|0|0|0|0|60|"])
 
     def test_unassigned_cancellation_only_waited(self):
         job = dict(name="Mac", conclusion="cancelled", created_at="2026-12-14T10:00:00Z",
                    started_at=None, completed_at="2026-12-14T10:45:00Z", runner_id=None, steps=[])
-        self.assertEqual(list(job_table([job]))[-1], "|Mac|cancelled|2700|0|0|0|0|0|")
+        self.assertEqual(list(job_table([job]))[-1], "|Mac|cancelled|2700|0|0|0|0|0|0|")
         job.update(runner_id=42, started_at="2026-12-14T10:40:00Z")
-        self.assertEqual(list(job_table([job]))[-1], "|Mac|cancelled|2400|300|0|0|0|300|")
+        self.assertEqual(list(job_table([job]))[-1], "|Mac|cancelled|2400|300|0|0|0|0|300|")
 
     def test_method_timings_and_retries_exclude_arguments_and_skips(self):
         runs = [dict(nodeType="Test Case Run", result=result, durationInSeconds=2)

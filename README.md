@@ -14,7 +14,7 @@ Keep your tasks on your own [OpenTodo](https://open-todo.app/) server and work o
 
 Maintained by [@Olli0103](https://github.com/Olli0103) · [MIT licence](LICENSE)
 
-[Website](https://dayline-todo.app) · [What's new](https://dayline-todo.app/changelog) · [Preview 1.1](#a-first-look-at-dayline-11) · [Build from source](#build-from-source) · [User guide](docs/help/README.md) · [Get help](https://dayline-todo.app/support)
+[Website](https://dayline-todo.app) · [What's new](https://dayline-todo.app/changelog) · [Preview 1.1](#a-first-look-at-dayline-11) · [Build from source](#build-from-source) · [User guide](docs/help/README.md) · [Community](https://github.com/OpenTodoApp/dayline-todo/discussions) · [Get help](https://dayline-todo.app/support)
 
 <a href="https://youtu.be/2rUNgeuRSZE">
   <img src="https://i.ytimg.com/vi/2rUNgeuRSZE/maxresdefault.jpg" width="800" alt="Watch the Dayline walkthrough for iPhone, Mac and Apple Watch on YouTube">

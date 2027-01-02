@@ -221,13 +221,28 @@ final class TimelineUITests: XCTestCase {
         tab.tap()
     }
 
-    /// Taps Undo. It goes with the change it takes back.
+    /// Taps Undo, once. It goes with the change it takes back and Redo takes its place, both in one
+    /// read of the screen. The log names what shows and the block's times whenever they change. That
+    /// tells a tap without effect, a tap on Add Task beside Undo (only Quick Add shows then) and an
+    /// outdated screen apart.
     @MainActor
-    private func undo(in app: XCUIApplication) {
+    private func undo(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let undo = app.buttons["undo-button"].firstMatch
-        guard waitForStableControl(undo, "The change can be undone", in: app) else { return }
+        guard waitForStableControl(undo, "The change can be undone", in: app, file: file, line: line) else { return }
         undo.tap()
-        XCTAssertTrue(undo.waitForNonExistence(timeout: UIWait.timeout), "Nothing is left to undo")
+        let deadline = ProcessInfo.processInfo.systemUptime + UIWait.timeout
+        var lastState = ""
+        waitForScreen("One tap on Undo replaces it with Redo", in: app, file: file, line: line) { screen in
+            let shown = ["undo-button", "redo-button", "quick-add-title"].filter { screen[$0] != nil }
+            let times = screen[Self.block].map { Self.times(in: $0.label) } ?? []
+            let state = "After Undo: \(shown), block at \(times)"
+            if state != lastState {
+                XCTContext.runActivity(named: state) { _ in }
+                lastState = state
+            }
+            // A read that ends after the deadline comes too late, whatever it shows.
+            return shown == ["redo-button"] && ProcessInfo.processInfo.systemUptime <= deadline
+        }
     }
 
     // MARK: - Checks

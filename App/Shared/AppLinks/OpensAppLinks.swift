@@ -15,6 +15,15 @@ extension View {
     }
 }
 
+/// The system can complete an OpenURLAction on a background queue. Use a sendable
+/// callback for both results and return to the main actor only to present the fallback.
+func onURLRefused(_ fallback: @escaping @MainActor () -> Void) -> @Sendable (Bool) -> Void {
+    { accepted in
+        guard !accepted else { return }
+        Task { @MainActor in fallback() }
+    }
+}
+
 private struct OpensAppLinks: ViewModifier {
     let model: AppLinksModel
 
@@ -99,9 +108,7 @@ private struct OpensAppLinks: ViewModifier {
     }
 
     private func open(_ link: AppLink) {
-        openURL(link.url) { accepted in
-            if !accepted { failure = .notOpened }
-        }
+        openURL(link.url, completion: onURLRefused { failure = .notOpened })
     }
 }
 

@@ -255,13 +255,15 @@ struct CompletedParentSubtasksStoreTests {
         let search: Received<[TaskItem]>
         let reminders: Received<Void>
 
-        init(_ store: any LocalStore, now: Date, calendar: Calendar) {
-            inbox = Received(store.observeInboxRows())
-            today = Received(store.observeTodayRows(calendar: calendar, now: { now }))
-            counts = Received(store.observeOpenTaskCounts(calendar: calendar, now: { now }))
-            labels = Received(store.observeLabelCounts())
-            spotlight = Received(store.observeSpotlightTasks(calendar: calendar, now: { now }))
-            search = Received(store.observeSearchRows("Kept inbox"))
+        init(_ store: any LocalStore, now: Date, calendar: Calendar) async throws {
+            inbox = try await Received(awaitingFirst: store.observeInboxRows())
+            today = try await Received(awaitingFirst: store.observeTodayRows(calendar: calendar, now: { now }))
+            counts = try await Received(awaitingFirst: store.observeOpenTaskCounts(calendar: calendar, now: { now }))
+            labels = try await Received(awaitingFirst: store.observeLabelCounts())
+            spotlight = try await Received(
+                awaitingFirst: store.observeSpotlightTasks(calendar: calendar, now: { now }))
+            search = try await Received(awaitingFirst: store.observeSearchRows("Kept inbox"))
+            // Reminder changes are events, so the first one follows the write.
             reminders = Received(store.reminderChanges())
         }
 
@@ -286,7 +288,7 @@ struct CompletedParentSubtasksStoreTests {
 
     @Test(
         "Open lists, counts and reminders follow each completion and reopening, whoever is above",
-        arguments: StoreKind.allCases, [SubtaskSetting.unset, .off])
+        .timeLimit(.minutes(1)), arguments: StoreKind.allCases, [SubtaskSetting.unset, .off])
     func completeAndReopen(kind: StoreKind, setting: SubtaskSetting) async throws {
         let store = try kind.make()
         var data = keptData(now: now, calendar: calendar).data
@@ -296,7 +298,7 @@ struct CompletedParentSubtasksStoreTests {
         try await seedKept(store, data)
         try await setting.store(in: store)
         let now = now
-        let followed = Followed(store, now: now, calendar: calendar)
+        let followed = try await Followed(store, now: now, calendar: calendar)
         let others = try await store.inboxSnapshot().count
         let labelled = try await store.labelTasksSnapshot(errands).count
         func expect(_ kept: Set<TaskID>, open parents: Int, _ step: Comment) async throws {

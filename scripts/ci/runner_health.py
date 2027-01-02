@@ -1,8 +1,10 @@
 """Sample aggregate macOS runner counters while a public Apple test step runs."""
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -39,9 +41,27 @@ def sample():
     return " ".join(parts)
 
 
+@contextmanager
+def forward_cancellation(process):
+    """The hosted runner signals the step process first. Let its child clean up."""
+    def forward(_number, _frame):
+        if process.returncode is None:
+            try:
+                os.kill(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+
+    previous = {sig: signal.signal(sig, forward) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        yield
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
+
+
 def monitor(command):
     start = time.monotonic()
-    with subprocess.Popen(command) as process:
+    with subprocess.Popen(command) as process, forward_cancellation(process):
         while True:
             line = f"Runner +{int(time.monotonic() - start)}s {sample()}"
             print(line, flush=True)

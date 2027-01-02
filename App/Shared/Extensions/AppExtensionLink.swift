@@ -389,16 +389,41 @@ final class AppExtensionLink {
         quickAddRequests.sceneChanged(isActive: isActive)
         guard isActive else {
             // Write Today first. The folder accepts lists only for the owner it shows.
+            guard publisher != nil || listsPublisher != nil else { return }
+            #if os(iOS)
+            Self.flushWidgets(
+                system: AppBackgroundSync.backgroundTime(named: "Update widgets"),
+                today: { [publisher] in await publisher?.publishPending() },
+                lists: { [listsPublisher] in await listsPublisher?.publishPending() })
+            #else
             Task { [publisher, listsPublisher] in
                 await publisher?.publishPending()
                 await listsPublisher?.publishPending()
             }
+            #endif
             return
         }
         retryWidgetState()
         shareCapture?.refresh()
         Task { await takeIn() }
     }
+
+    #if os(iOS)
+    /// Ask for time before leaving the main actor. Both publishers can hold the shared
+    /// folder's lock, even when there are no edits for the sync flush to send.
+    @discardableResult
+    static func flushWidgets(
+        system: BackgroundFlush.System,
+        today: @escaping @MainActor @Sendable () async -> Void,
+        lists: @escaping @MainActor @Sendable () async -> Void
+    ) -> BackgroundFlush {
+        let flush = BackgroundFlush(
+            system: system, mayRun: { true }, prepare: today, hasPendingChanges: { true },
+            flush: lists, cancel: {})
+        flush.start()
+        return flush
+    }
+    #endif
 
     /// A write of the widgets' Today state that failed is tried again (audit 6): the open
     /// account's latest list, or the signed-out state while no account's list is published.

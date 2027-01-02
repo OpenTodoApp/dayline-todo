@@ -9,6 +9,9 @@ import Foundation
 /// It never contains the server's address, anything about the account, or any task text;
 /// `FeedbackLinksTests` checks the exact URLs.
 public enum FeedbackLinks {
+    /// Community opens the public forum without any device or account information.
+    public static let community = URL(string: "https://github.com/OpenTodoApp/dayline-todo/discussions")
+
     /// The kind of device, exactly as the tracker's forms list it.
     public enum Device: String, CaseIterable, Hashable, Sendable {
         case iPhone = "iPhone"

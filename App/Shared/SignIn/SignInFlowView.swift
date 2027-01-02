@@ -4,6 +4,15 @@ import OpenTodoFeatures
 import OpenTodoModel
 import SwiftUI
 
+extension SignInModel {
+    /// The banner and VoiceOver must describe the same step, including a refused server check.
+    var signInErrorContext: ErrorContext { precedesTokenEntry ? .signInBeforeToken : .signIn }
+
+    func errorAnnouncement(_ error: AppError, locale: Locale) -> String {
+        ErrorPresentation(error, context: signInErrorContext, locale: locale).title
+    }
+}
+
 /// The first-launch sign-in flow (docs/design.md, flow 1) on iPhone and Mac:
 /// server address → probe → Cloudflare Access step if needed → OpenTodo API token → done.
 ///
@@ -79,7 +88,7 @@ struct SignInFlowView: View {
         }
         .onChange(of: model.error) { _, error in
             guard let error else { return }
-            AccessibilityNotification.Announcement(ErrorPresentation(error, locale: locale).title).post()
+            AccessibilityNotification.Announcement(model.errorAnnouncement(error, locale: locale)).post()
         }
         .onChange(of: model.inputProblem) { _, problem in
             guard let problem else { return }
@@ -828,7 +837,7 @@ struct SignInErrorSection: View {
     var body: some View {
         if let error = model.error {
             Section {
-                ErrorBanner(error, context: .signIn) { action in
+                ErrorBanner(error, context: model.signInErrorContext) { action in
                     Task { await model.recover(SignInModel.Recovery(action)) }
                 }
                 .accessibilityIdentifier("signIn.error")
