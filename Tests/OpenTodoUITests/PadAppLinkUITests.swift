@@ -113,10 +113,14 @@ final class PadAppLinkUITests: XCTestCase {
     ) -> Bool {
         UIPasteboard.general.string = text
         field.tap()
-        // A slow accessibility query can use most of the five seconds. Check focus
-        // immediately so the first lookup has the full budget.
-        let focused = waitUntil("\(name) has the keyboard", in: app, timeout: 5, file: file, line: line) {
-            (field.value(forKey: "hasKeyboardFocus") as? Bool) == true
+        // Check immediately. A single accessibility query can span the deadline,
+        // so neither start a late lookup nor accept a late result.
+        let timeout: TimeInterval = 5
+        let deadline = ProcessInfo.processInfo.systemUptime + timeout
+        let focused = waitUntil("\(name) has the keyboard", in: app, timeout: timeout, file: file, line: line) {
+            guard ProcessInfo.processInfo.systemUptime < deadline else { return false }
+            let hasFocus = field.value(forKey: "hasKeyboardFocus") as? Bool
+            return hasFocus == true && ProcessInfo.processInfo.systemUptime <= deadline
         }
         guard focused else { return false }
         let paste = app.descendants(matching: .any).matching(
