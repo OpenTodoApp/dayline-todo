@@ -4,7 +4,7 @@ The [December baseline](baseline-20261214.csv) covers 12 selected PR runs on sev
 
 ## Full coverage on ten public Apple jobs
 
-Use the table below for full-coverage comparisons. [Public PR selections](../workflow.md) can combine simulator builds with Release UI, omit unrelated image comparisons, or test a fixed set of screen methods in both languages on one runner. Measure those runs separately. Private Full runs retain the combined design, app and Release job plus Watch comparisons.
+Use the table below for full-coverage comparisons. [Public PR selections](../workflow.md) can combine simulator builds with Release UI, omit unrelated image comparisons, or test a fixed set of screen methods in both languages on one runner. Small test-only PRs may also omit unrelated compact iPhone groups. Measure those runs separately. Private Full runs retain the combined design, app and Release job plus Watch comparisons.
 
 | Job | Work |
 | --- | --- |
@@ -13,13 +13,15 @@ Use the table below for full-coverage comparisons. [Public PR selections](../wor
 | iOS snapshots (de_DE) | Build the screen tests and compare German snapshots independently |
 | iOS design-system snapshots | Build only the design test bundle and its dependencies with two concurrent jobs before booting the pinned iPhone 17, then run the design-system tests |
 | iOS Release UI | Build Release and check first launch on a fresh iPhone 17e |
-| iPhone (navigation) | Navigation, settings, row actions, status and revoked-project Quick Add, then wide iPhone |
-| iPhone (editing) | Editing, completed tasks, projects, Quick Add, revoked defaults, search, upcoming, date picker, repeats and sign-in flow, then isolated Inbox drag and accent persistence on the same build |
+| iPhone (navigation) | Navigation, settings, row actions, status and revoked-project Quick Add |
+| iPhone (editing) | Editing, completed tasks, projects, Quick Add, revoked defaults, search, upcoming, date picker, repeats and sign-in flow, then isolated Inbox drag, accent persistence and wide iPhone on the same build |
 | iPhone (remaining) | App unit tests and the complement of the other UI filters, including future suites |
 | Largest text (iPhone 17e) | All required AX5 cases on a fresh 6.1-inch device with an independent build and result check |
 | iPad (Pro and mini) | One UI test build for both devices, one fresh simulator at a time. Mini still runs if Pro fails a test. |
 
-The [manifest](../../scripts/ci/test_manifest.json) assigns each compact suite to one job. The remaining job also picks up new classes. Individual XCTest durations omit build, boot, relaunch and other overhead. A PR changing the manifest must preserve the disjoint partition tests. The navigation job reuses the compact build on a Pro Max or Duo. The iPad job uses a fresh iPad Pro 13-inch (M5) and a fresh mini on iOS 27.2. The hosted Pro produces two result bundles, one for sidebar interactions and one for accessibility audits. Each device and group must pass its own required cases. Performance measurements remain opt-in.
+The [manifest](../../scripts/ci/test_manifest.json) assigns each compact suite to one job. The remaining job also picks up new classes. Individual XCTest durations omit build, boot, relaunch and other overhead. A PR changing the manifest must preserve the disjoint partition tests. Public editing and private navigation reuse their compact build on a Pro Max or Duo. The iPad job uses a fresh iPad Pro 13-inch (M5) and a fresh mini on iOS 27.2. The hosted Pro produces two result bundles, one for sidebar interactions and one for accessibility audits. Each device and group must pass its own required cases. Performance measurements remain opt-in.
+
+The public workflow shares five [concurrency groups](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idconcurrency) across PRs and main runs. Each group runs one job at a time. `queue: max` keeps up to 100 pending jobs per group. Mac and Watch shares with largest text, iPad with design, navigation with Release, editing with German snapshots and remaining with English or selected snapshots. Focused Mac and iPhone use the Mac and remaining queues. This limits concurrent Apple jobs in this workflow. Actual runner availability may be lower. Check queue time and end-to-end time for regressions before changing the limit.
 
 Public Full requires both iPad and largest-text results in the PR and main gates. The public workflow sets `DAYLINE_IPAD_JOB=ipad` and `DAYLINE_AX5_JOB=ax5` so the compact job can delegate these checks. Private Full keeps seven groups and reuses the remaining build for the 17e. The extra public build lets AX5 run alongside the compact suites and retry independently. Measure the additional Apple minutes against avoided reruns and time saved on the longest job.
 

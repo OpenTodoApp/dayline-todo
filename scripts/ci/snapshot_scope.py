@@ -1,6 +1,7 @@
-"""Plan visual checks for public PRs. Use only literal job names and test selectors."""
+"""Plan compact iPhone and visual checks for public PRs. Use only literal job names and test selectors."""
 import json
 import os
+import re
 import subprocess
 
 DESIGN = {"name": "iOS design-system snapshots", "design": True}
@@ -86,20 +87,63 @@ def selection(event, paths, private=False):
     return jobs, watch
 
 
+# Only existing, reviewed suite files. The tablet and AX5 jobs remain
+# mandatory. Public editing runs the wide phone, including extensions of
+# WideSidebarUITests in ProjectProgressUITests. Remaining runs app units.
+PHONE_GROUPS = ["navigation", "editing", "remaining"]
+PHONE_FILES = {
+    "QuickAddRecoveryUITests": "navigation",
+    "RevokedTaskDefaultUITests": "editing",
+    "WideSidebarUITests": "editing",
+    "ProjectProgressUITests": "editing",
+    "PadAppLinkUITests": "remaining",
+    "TimelineUITests": "remaining",
+    "AccountMenuUITests": "remaining",
+    "QuickActionTests": "remaining",
+}
+
+
+def phone_groups(paths, revision):
+    owners = {f"Tests/OpenTodoUITests/{suite}.swift": group for suite, group in PHONE_FILES.items()}
+    if not 1 <= len(paths) <= 3 or not all(path in owners for path in paths):
+        return PHONE_GROUPS
+    # Accept only small, indented changes. File operations, binary patches,
+    # changes to declarations and unfamiliar patch lines keep every group.
+    patch = subprocess.check_output(["git", "diff", "--no-renames", "--no-color", "--no-ext-diff",
+                                     "--no-textconv", "--unified=0", revision, "--", *paths])
+    changed = 0
+    for line in patch.splitlines():
+        if line.startswith((b"diff --git ", b"index ", b"--- a/", b"+++ b/", b"@@ ")):
+            continue
+        if line[:1] not in (b"+", b"-") or (line[1:].strip() and not line[1:].startswith(b"        ")):
+            return PHONE_GROUPS
+        if re.search(rb"\b(class|actor|struct|protocol|enum|extension|func|import|typealias)\b|#(if|else|endif)", line):
+            return PHONE_GROUPS
+        changed += 1
+    if not 1 <= changed <= 100:
+        return PHONE_GROUPS
+    selected = {"remaining", *(owners[path] for path in paths)}
+    return [group for group in PHONE_GROUPS if group in selected]
+
+
 def main():
     event = os.environ["GITHUB_EVENT_NAME"]
     private = os.environ.get("PRIVATE") == "true"
     paths = []
+    phones = PHONE_GROUPS
     if event == "pull_request" and not private:
         revision = os.environ["BASE"] + "..." + os.environ["HEAD"]
         raw = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", revision, "--"])
         paths = [os.fsdecode(p) for p in raw.split(b"\0") if p]
+        phones = phone_groups(paths, revision)
     jobs, watch = selection(event, paths, private)
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        print("phone_groups=" + json.dumps(phones), file=out)
         print("visuals=" + json.dumps({"include": jobs}), file=out)
         print("watch_snapshots=" + str(watch).lower(), file=out)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-        print("\n### Visual checks\n", file=summary)
+        print("\n### iPhone groups and visual checks\n", file=summary)
+        print("- iPhone groups:", ", ".join(phones), file=summary)
         for job in jobs:
             print("-", job["name"], job.get("methods", ""), file=summary)
         print("- Watch snapshots", "enabled" if watch else "omitted", file=summary)

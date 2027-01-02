@@ -7,7 +7,16 @@ curl -fsSL --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.
 echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $tmp/lint.tar.gz" | sha256sum -c -
 tar -xzf "$tmp/lint.tar.gz" -C "$tmp" actionlint
 # actionlint 1.7.12 does not yet list GitHub's xcode-27 runner.
-"$tmp/actionlint" -shellcheck= -pyflakes= -ignore 'label "xcode-27" is unknown'
+# The pinned linter also predates jobs.<id>.concurrency.queue. Limit this
+# exception to ci.yml. test_public_scheduling checks each complete mapping.
+for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+  [[ -f $workflow ]] || continue
+  extra=(-ignore 'label "xcode-27" is unknown')
+  if [[ $workflow == .github/workflows/ci.yml ]]; then
+    extra+=(-ignore '^unexpected key "queue" for "concurrency" section[.]')
+  fi
+  "$tmp/actionlint" -shellcheck= -pyflakes= "${extra[@]}" "$workflow"
+done
 ruby -ryaml -e 'YAML.safe_load(File.read(".github/dependabot.yml"))'
 for script in scripts/ci/*.sh; do bash -n "$script"; done
 python3 -m compileall -q scripts/ci

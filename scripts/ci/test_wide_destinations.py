@@ -55,6 +55,7 @@ touch "$3/ready"
 exec sleep 60""",
                 "xcodebuild": """
 echo "$*" >> "$RESULTS/builds"
+case "$*" in *build-for-testing*) echo building >> "$RESULTS/calls" ;; esac
 if [ -n "$TEST_RUNNER_DAYLINE_KEYBOARD" ]; then
     test -f "$TEST_RUNNER_DAYLINE_KEYBOARD/ready" || exit 3
     echo "keyboard active $*" >> "$RESULTS/calls"
@@ -249,6 +250,7 @@ esac""" % "\n".join(cases),
             self.assertIn("platform=iOS Simulator,id=owned-device", args)
         self.assertIn("-only-testing:OpenTodoUITests/ReleaseBuildTests", test)
         self.assertIn("ONLY_ACTIVE_ARCH=YES", build)
+        self.assertLess(calls.index("building"), calls.index("simctl bootstatus owned-device -b"))
         scheme = Path("OpenTodo.xcodeproj/xcshareddata/xcschemes/OpenTodoReleaseUI.xcscheme").read_text()
         test_action = scheme.split("<TestAction")[1].split("</TestAction>")[0]
         self.assertIn('buildConfiguration = "Release"', test_action)

@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from partition import (DRAG, LARGEST_TEXT, MIXED_SUITES, PAD_FLOWS, PAD_SUITE, SMALL_IPAD_SKIPS,
                        TALL_SIDEBAR, UNREQUIRED_WIDE, WIDE, load_groups, partition)
+from snapshot_scope import PHONE_FILES
 from apple_plan import REQUIRED_FLOWS, UI_SUITES, selectors, verify
 
 
@@ -20,6 +21,18 @@ def suite_methods():
 
 
 class PartitionTests(unittest.TestCase):
+    def test_small_public_edits_cover_all_suites_in_each_file(self):
+        methods = suite_methods()
+        groups = load_groups()
+        for file, owner in PHONE_FILES.items():
+            suites = {suite for suite, sources in methods.items() if file in sources}
+            self.assertIn(file, suites)
+            for suite in suites:
+                if suite in MIXED_SUITES or "OpenTodoUITests/" + suite == PAD_SUITE:
+                    continue  # App units, remaining, largest text and both tablets always run.
+                group, = (name for name, entries in groups.items() if suite in entries)
+                self.assertIn("editing" if group == "wide" else group, {owner, "remaining"}, (file, suite))
+
     def test_exact_coverage(self):
         groups = load_groups()
         self.assertEqual(set(groups), {"navigation", "editing", "remaining", "wide", "release"})
