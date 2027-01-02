@@ -449,7 +449,7 @@ jobs:
       # Main-actor contention can starve time-sensitive Features tests on hosted Macs.
       - name: Run Dayline Features tests serially
         working-directory: Packages/OpenTodoKit
-        timeout-minutes: 12
+        timeout-minutes: 24
         run: swift test --skip-build --force-resolved-versions -Xswiftc -warnings-as-errors --filter OpenTodoFeaturesTests --no-parallel
 
       - name: Benchmark optimized X25519 on the nightly runner

@@ -39,6 +39,7 @@ class AppleGateTests(unittest.TestCase):
         self.assertNotIn("--filter", other)
         self.assertNotIn("--skip", features)
         self.assertIn("--no-parallel", features)
+        self.assertIn("        timeout-minutes: 24", steps[2].splitlines())
 
     def test_ipad_is_mandatory_for_both_full_routes(self):
         for result in ("success", "skipped", "cancelled", "failure", ""):
@@ -117,7 +118,9 @@ class AppleGateTests(unittest.TestCase):
         workflow = Path(".github/workflows/ci.yml").read_text()
         visuals = workflow.split("\n  visuals:\n", 1)[1].split("\n  iphone:\n", 1)[0]
         job_timeout = next(line for line in visuals.splitlines() if line.startswith("    timeout-minutes: "))
-        self.assertTrue(job_timeout.partition("#")[0].rstrip().endswith("matrix.builds && 75 || 55 }}"))
+        self.assertEqual(job_timeout.strip(),
+                         "timeout-minutes: ${{ matrix.region && (inputs.repeat_snapshots && 210 || 165) "
+                         "|| matrix.builds && 75 || 55 }}")
         step = visuals.split("      - name: Test the Release build", 1)[1].split("      - name: ", 1)[0]
         lines = [line.strip() for line in step.splitlines()]
         self.assertIn("timeout-minutes: ${{ matrix.builds && 40 || 50 }}", lines)
