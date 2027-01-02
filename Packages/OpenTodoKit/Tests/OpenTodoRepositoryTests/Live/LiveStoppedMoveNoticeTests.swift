@@ -62,32 +62,23 @@ struct LiveStoppedMoveNoticeTests {
         #expect(await current(h.repository) == second)
     }
 
-    @Test("An open stream shows the notice after the sync and yields nil once dismissed", arguments: StoreKind.allCases)
+    @Test(
+        "An open stream shows the notice after the sync and yields nil once dismissed",
+        .timeLimit(.minutes(1)), arguments: StoreKind.allCases)
     func openStream(kind: StoreKind) async throws {
         let h = try await Harness(kind)
-        // The stream keeps only the latest value: take each step once the last one was seen.
+        // Keep one subscription. Bound each read separately so refresh and dismissal
+        // cannot use up the time for the next update. A missing update is not a nil notice.
         let stream = h.repository.stoppedMoveNotice()
-        let values = Task { () async throws -> [StoppedMoveNotice?] in
-            var seen: [StoppedMoveNotice?] = []
-            for await value in stream {
-                seen.append(value)
-                if let value {
-                    await h.repository.dismissStoppedMoveNotice(value.id)
-                } else if seen.count == 1 {
-                    try await stopMove(h)
-                    await h.repository.refresh()
-                } else {
-                    break
-                }
-            }
-            return seen
+        func nextNotice() async throws -> StoppedMoveNotice? {
+            try #require(await firstValue(from: stream, timeout: .seconds(10)))
         }
-        let timeout = Task {
-            try? await Task.sleep(for: .seconds(10))
-            values.cancel()
-        }
-        let seen = try await values.value
-        timeout.cancel()
-        #expect(seen.map { $0 != nil } == [false, true, false])
+
+        #expect(try await nextNotice() == nil)
+        try await stopMove(h)
+        await h.repository.refresh()
+        let notice = try #require(await nextNotice())
+        await h.repository.dismissStoppedMoveNotice(notice.id)
+        #expect(try await nextNotice() == nil)
     }
 }

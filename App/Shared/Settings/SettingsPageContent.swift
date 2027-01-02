@@ -954,6 +954,16 @@ private struct AboutSettings: View {
             ShowWelcomeSection(actions: onboarding)
         }
         FeedbackSection(app: app)
+        if let url = FeedbackLinks.community {
+            Section {
+                Link(destination: url) {
+                    Text("GitHub Discussions", tableName: "Settings").foregroundStyle(.accentText)
+                }
+                .accessibilityIdentifier("settings-community")
+            } header: {
+                Text("Community", tableName: "Settings")
+            }
+        }
         SupportDaylineSection()
         Section {
             ForEach(ThirdPartyNotice.all) { ThirdPartyNoticeRow(notice: $0) }

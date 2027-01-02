@@ -185,14 +185,21 @@ public final class SignInModel {
         !history.isEmpty && !isWorking && !handedOff && (step != .done || showsEncryptionNotice)
     }
 
+    /// Whether the flow has not reached the token step yet. An error shown here is never about
+    /// the API token, and there is no field to paste one into: the screen passes this on as the
+    /// design system's `ErrorContext`, so the banner and ``recoveries`` offer the same actions.
+    public var precedesTokenEntry: Bool { step.flowOrder < Step.apiToken.flowOrder }
+
     /// What the user can do about the current ``error``, most important first, in the
     /// design system's order (`ErrorPresentation`). Empty when only going back helps.
     public var recoveries: [Recovery] {
         guard let error else { return [] }
+        if precedesTokenEntry, error.concernsAPIToken { return [.retry] }
         return Self.recoveries(for: error)
     }
 
-    /// The recoveries for `error`, matching the design system's `ErrorPresentation`.
+    /// The recoveries for `error` once there is a token, matching the design system's
+    /// `ErrorPresentation`.
     public static func recoveries(for error: AppError) -> [Recovery] {
         switch error {
         case .offline, .certificate, .tunnelUnavailable, .timeout, .challenge, .rateLimited, .server: [.retry]
@@ -217,6 +224,13 @@ public final class SignInModel {
             self.error = nil
             fieldToFocus = .server
             return
+        }
+        // Keep drafts for retries on the same server. Clear them before a
+        // different server is probed, even if that probe fails.
+        if let server, server != address {
+            apiToken = ""
+            serviceTokenClientID = ""
+            serviceTokenClientSecret = ""
         }
         serverText = address.signInText
         server = address
@@ -255,12 +269,20 @@ public final class SignInModel {
     /// ``recoveries`` are accepted.
     public func recover(_ recovery: Recovery) async {
         guard !isWorking, recoveries.contains(recovery) else { return }
+        // A login offered by the previous server only applies to that address.
+        // An edited address needs its own check before we can choose a login method.
+        if step == .server, recovery != .retry {
+            guard let visible = try? ServerAddress(parsing: serverText), visible == server else {
+                await submitServer()
+                return
+            }
+        }
         switch recovery {
         case .retry:
             await retry()
         case .signIn:
             if error == .unauthorized || error == .expired {
-                await recoverTokenEntry()
+                recoverTokenEntry()
             } else {
                 accessCredential = nil
                 connectionMode = .accessLogin
@@ -279,7 +301,7 @@ public final class SignInModel {
             go(to: .accessLogin)
             await runAccessLogin(freshSession: true, route: accessLoginRoute ?? .webView)
         case .pasteTokenAgain:
-            await recoverTokenEntry()
+            recoverTokenEntry()
         }
     }
 
@@ -451,7 +473,9 @@ public final class SignInModel {
     private func retry() async {
         switch lastAttempt {
         case .probe:
-            if step == .server { await runProbe() }
+            // The address stays editable after a failed check. Validate the visible
+            // field again before choosing the server for any subsequent token check.
+            await submitServer()
         case let .accessLogin(freshSession, route):
             if step == .accessLogin { await runAccessLogin(freshSession: freshSession, route: route) }
         case .serviceToken:
@@ -463,17 +487,10 @@ public final class SignInModel {
         }
     }
 
-    private func recoverTokenEntry() async {
-        // An authentication error can arrive during the server probe, before the
-        // connection mode is known. Finish the current step before asking for a token.
-        guard step == .apiToken else {
-            if step == .server {
-                await submitServer()
-            } else {
-                await retry()
-            }
-            return
-        }
+    /// Offered on the token step only: an authentication error can arrive earlier, before the
+    /// connection mode is known, and then repeats that step (``recoveries``).
+    private func recoverTokenEntry() {
+        guard step == .apiToken else { return }
         apiToken = ""
         error = nil
         inputProblem = nil

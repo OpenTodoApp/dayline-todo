@@ -6,6 +6,11 @@ import Testing
 /// carries versions and one of five device names, and nothing else.
 @Suite("Feedback links")
 struct FeedbackLinksTests {
+    @Test("Community opens Discussions without prefilled data")
+    func community() {
+        #expect(FeedbackLinks.community?.absoluteString == "https://github.com/OpenTodoApp/dayline-todo/discussions")
+    }
+
     static let app = SettingsDiagnostics.AppInfo(version: "1.0", build: "20261211.1345", system: "iOS 27.2.0")
 
     @Test("Report a Problem opens the bug form with build, device and system, URL-encoded")

@@ -220,13 +220,36 @@ private final class ProjectPage {
         let title = text(key)
         try await wait("Something is still over the page") { self.top == nil }
         opened = nil
+        var restoreAnimations = false
+        defer {
+            if restoreAnimations { UIView.setAnimationsEnabled(true) }
+        }
         try await wait("The menu doesn't offer \(title)") {
             self.open(menu)
-            return self.action(title) != nil
+            // Choose the visible action on this turn. The menu can close before a second lookup.
+            guard let action = self.action(title) else { return false }
+            // SwiftUI presents New Section on a later turn. Keep animations off until it appears.
+            if key == "New Section", UIView.areAnimationsEnabled {
+                restoreAnimations = true
+                UIView.setAnimationsEnabled(false)
+            }
+            action.performWithSender(nil, target: nil)
+            return true
         }
-        action(title)?.performWithSender(nil, target: nil)
         opened?.dismissMenu()
-        try await wait("\(title) opened nothing") { opens?() ?? (self.alert != nil) }
+        try await wait("\(title) opened nothing") {
+            // A slow layout can start the presentation on the last check. Let UIKit
+            // finish this turn before checking that the alert is ready for input.
+            if key == "New Section", let alert = self.top as? UIAlertController, alert.isBeingPresented {
+                await withCheckedContinuation { continuation in
+                    let endOfTurn = CFRunLoopObserverCreateWithHandler(
+                        nil, CFRunLoopActivity.beforeWaiting.rawValue, false, CFIndex.max
+                    ) { _, _ in continuation.resume() }
+                    CFRunLoopAddObserver(CFRunLoopGetMain(), endOfTurn, .commonModes)
+                }
+            }
+            return opens?() ?? (self.alert != nil)
+        }
     }
 
     /// Opens the menu of the page's button. The page may make a button anew, and then its open menu is gone.
@@ -325,11 +348,14 @@ private final class ProjectPage {
 
     func wait(_ problem: Comment, until isReady: () async -> Bool) async throws {
         let deadline = ContinuousClock.now + .seconds(8)
-        repeat {
+        while true {
+            // The alert can finish presenting during the last sleep, even if the task resumes late.
             window.layoutIfNeeded()
             if await isReady() { return }
-            try await Task.sleep(for: .milliseconds(32))
-        } while ContinuousClock.now < deadline
+            let now = ContinuousClock.now
+            guard now < deadline else { break }
+            try await Task.sleep(until: min(now + .milliseconds(32), deadline), clock: .continuous)
+        }
         Issue.record(problem)
         throw CancellationError()
     }

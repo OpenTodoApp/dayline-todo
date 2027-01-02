@@ -168,6 +168,43 @@ struct ErrorPresentationTests {
         }
     }
 
+    @Test(
+        "Before the token step no error blames a token or offers to paste one, in any language",
+        arguments: LocalizationTests.languages.sorted())
+    func refusedBeforeToken(language: String) throws {
+        let locale = Locale(identifier: language)
+        let rejected = ErrorPresentation(.unauthorized, context: .signIn, locale: locale)
+        for error in [AppError.unauthorized, .expired, .insufficientScope] {
+            let early = ErrorPresentation(error, context: .signInBeforeToken, locale: locale)
+            let late = ErrorPresentation(error, context: .signIn, locale: locale)
+            #expect(early.title != late.title, "\(error)")
+            #expect(early.title != rejected.title, "\(error)")
+            let message = try #require(early.message)
+            #expect(message != late.message, "\(error)")
+            #expect(early.actions == [.retry], "\(error)")
+            #expect(early.symbolName != rejected.symbolName, "\(error)")
+        }
+    }
+
+    @Test("Before the token step a refusal names the server address")
+    func refusedBeforeTokenWords() {
+        let english = ErrorPresentation(.unauthorized, context: .signInBeforeToken, locale: Self.english)
+        #expect(english.title == "Your server refused the request")
+        #expect(english.message == "Check the server address and try again. You enter your API token in a later step.")
+        let german = ErrorPresentation(.unauthorized, context: .signInBeforeToken, locale: Self.german)
+        #expect(german.title == "Dein Server hat die Anfrage abgelehnt")
+        #expect(german.message
+            == "Prüfe die Serveradresse und versuch es erneut. Dein API-Token gibst du in einem späteren Schritt ein.")
+    }
+
+    @Test("Before the token step every other error reads as in the rest of the sign-in")
+    func otherErrorsBeforeToken() {
+        for error in Self.allCases + [.certificate] where !error.concernsAPIToken {
+            #expect(ErrorPresentation(error, context: .signInBeforeToken, locale: Self.english)
+                == ErrorPresentation(error, context: .signIn, locale: Self.english), "\(error)")
+        }
+    }
+
     @Test("Action titles in both languages")
     func actionTitles() {
         #expect(ErrorAction.allCases.map { $0.title(locale: Self.english) }

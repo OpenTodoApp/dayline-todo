@@ -72,6 +72,15 @@ public enum AppError: Error, Hashable, Sendable, Codable {
         }
     }
 
+    /// `true` when the error is a verdict on the OpenTodo API token. Before the sign-in asks
+    /// for one there is no token to judge, so the sign-in words it as the server's refusal.
+    public var concernsAPIToken: Bool {
+        switch self {
+        case .unauthorized, .expired, .insufficientScope: true
+        default: false
+        }
+    }
+
     /// `true` when retrying later, without user action, may succeed.
     public var isTransient: Bool {
         switch self {

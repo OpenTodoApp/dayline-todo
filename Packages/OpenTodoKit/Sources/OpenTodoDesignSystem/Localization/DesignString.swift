@@ -208,6 +208,9 @@ enum DesignString: String, CaseIterable, Sendable {
     case challengeMessage = "Note for the server owner: add a WAF skip rule for the OpenTodo API paths."
     case unauthorizedTitle = "This token isn't valid"
     case unauthorizedMessage = "Copy the API token from the OpenTodo web app and paste it again."
+    /// The server refused a sign-in check that runs before the user enters an API token.
+    case requestRefusedTitle = "Your server refused the request"
+    case requestRefusedMessage = "Check the server address and try again. You enter your API token in a later step."
     case insufficientScopeTitle = "This token can't sync"
     case insufficientScopeMessage =
         "Create a token with Full access for all workspaces in OpenTodo and paste it here. Unsent changes are kept."

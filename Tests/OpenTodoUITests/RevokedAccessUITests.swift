@@ -88,6 +88,11 @@ final class RevokedAccessUITests: XCTestCase {
                 && destination.label.contains("Beta") && destination.label.contains("Team")
         }
         guard isReady else { return }
+        // The sheet can expose its controls before the keyboard has moved to the title.
+        let hasFocus = waitUntil("The title has keyboard focus in the chosen workspace", in: app) {
+            (title.value(forKey: "hasKeyboardFocus") as? Bool) == true
+        }
+        guard hasFocus else { return }
         app.typeText("Book the studio")
         waitForValue("Book the studio", of: title)
         app.typeText("\n")
