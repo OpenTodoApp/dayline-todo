@@ -108,6 +108,20 @@ class AppleGateTests(unittest.TestCase):
             self.assertNotEqual(self.check_step("Verify the main push or full matrix", **shared,
                                                 MAC="success", LINUX="success", ROUTE="Full"), 0)
 
+    def test_release_ui_allowance_depends_on_whether_the_job_also_builds(self):
+        from snapshot_scope import BUILDS, RELEASE
+        self.assertTrue(BUILDS["release"] and BUILDS["builds"])
+        self.assertTrue(RELEASE["release"])
+        self.assertFalse(RELEASE.get("builds"))
+
+        workflow = Path(".github/workflows/ci.yml").read_text()
+        visuals = workflow.split("\n  visuals:\n", 1)[1].split("\n  iphone:\n", 1)[0]
+        self.assertIn("matrix.builds && 75 || 55 }}\n", visuals)
+        step = visuals.split("      - name: Test the Release build", 1)[1].split("      - name: ", 1)[0]
+        self.assertIn("timeout-minutes: ${{ matrix.builds && 40 || 50 }}", step)
+        self.assertIn("GROUP: release", step)
+        self.assertIn("run: bash scripts/ci/run-apple-tests.sh", step)
+
     def test_public_largest_text_uses_a_separate_required_job(self):
         from merge_coverage import PUBLIC
         from retry_apple_runner import APPLE
