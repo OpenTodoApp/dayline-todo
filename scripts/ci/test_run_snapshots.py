@@ -351,6 +351,31 @@ cat "${!#}"
         self.assertEqual([number for _, number in sent if number], [signal.SIGINT, signal.SIGTERM, signal.SIGKILL])
         self.assertEqual({group for group, _ in sent}, {4242})
 
+    def test_cancel_during_timeout_cleanup_is_delivered_after_the_last_signal(self):
+        # Use a subprocess so the signal handlers cannot affect the test runner.
+        script = """
+import os, signal
+from unittest.mock import Mock, patch
+import screen_snapshots as runner
+sent = []
+def signal_group(group, number):
+    if number:
+        sent.append(number)
+    if number == signal.SIGINT:
+        os.kill(os.getpid(), signal.SIGTERM)
+signal.signal(signal.SIGTERM, runner.cancel)
+runner.STOP = [(number, 0) for number, _ in runner.STOP]
+try:
+    with patch.object(os, "killpg", signal_group):
+        runner.stop(Mock(pid=4242))
+except SystemExit as error:
+    assert error.code == 128 + signal.SIGTERM
+else:
+    raise AssertionError("Cancellation lost")
+assert sent == [signal.SIGINT, signal.SIGTERM, signal.SIGKILL], sent
+"""
+        subprocess.run([sys.executable, "-B", "-c", script], cwd=Path(__file__).parent, check=True, timeout=10)
+
     def test_helper_that_outlives_a_finished_command_is_left_alone(self):
         # Xcode's DTServiceHub stays behind after a normal exit. Nothing is stuck then.
         reader, writer = os.pipe()

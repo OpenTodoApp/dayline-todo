@@ -25,6 +25,16 @@ class Failed(ValueError):
 
 def stop(process):
     """End everything this command started in its process group, and nothing else."""
+    # A runner cancellation during timeout cleanup must not interrupt escalation.
+    # Restore the mask before the next group so pending cancellation is delivered.
+    previous = signal.pthread_sigmask(signal.SIG_BLOCK, CANCEL)
+    try:
+        stop_group(process)
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+
+
+def stop_group(process):
     for number, seconds in STOP:
         end = time.monotonic() + seconds
         try:

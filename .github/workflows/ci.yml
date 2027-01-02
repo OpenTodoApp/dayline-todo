@@ -601,7 +601,7 @@ jobs:
     # Separate runners keep a stalled comparison from blocking the other locale or Release.
     name: ${{ matrix.name || 'iOS builds and snapshots' }}
     concurrency:
-      group: dayline-xcode-${{ matrix.design && 'ipad' || matrix.region == 'de_DE' && 'navigation' || matrix.region && 'mac' || 'editing' }}
+      group: dayline-xcode-${{ matrix.lane }}
       queue: max
     runs-on: xcode-27
     strategy:

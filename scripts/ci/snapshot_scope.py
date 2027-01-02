@@ -126,6 +126,28 @@ def phone_groups(paths, revision):
     return [group for group in PHONE_GROUPS if group in selected]
 
 
+def scheduled_visuals(jobs, phones):
+    """Use idle phone queues first for a combined build, keeping visual jobs separate."""
+    used = set(phones)
+    if any(job.get("region") == "en_US" for job in jobs):
+        used.add("mac")
+    if any(job.get("region") in ("de_DE", "both") for job in jobs):
+        used.add("navigation")
+    combined = next((lane for lane in ("navigation", "editing", "mac") if lane not in used), "editing")
+    scheduled = []
+    for job in jobs:
+        if job.get("design"):
+            lane = "ipad"
+        elif job.get("region"):
+            lane = "mac" if job["region"] == "en_US" else "navigation"
+        elif job.get("builds"):
+            lane = combined
+        else:
+            lane = "editing"  # Standalone Release UI.
+        scheduled.append(dict(job, lane=lane))
+    return scheduled
+
+
 def main():
     event = os.environ["GITHUB_EVENT_NAME"]
     private = os.environ.get("PRIVATE") == "true"
@@ -139,7 +161,7 @@ def main():
     jobs, watch = selection(event, paths, private)
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         print("phone_groups=" + json.dumps(phones), file=out)
-        print("visuals=" + json.dumps({"include": jobs}), file=out)
+        print("visuals=" + json.dumps({"include": scheduled_visuals(jobs, phones)}), file=out)
         print("watch_snapshots=" + str(watch).lower(), file=out)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
         print("\n### iPhone groups and visual checks\n", file=summary)

@@ -13,8 +13,7 @@ class PublicSchedulingTests(unittest.TestCase):
             "apple": "mac", "ax5": "remaining", "ipad": "ipad",
             "focused": "${{ matrix.platform == 'Mac' && 'ipad' || 'remaining' }}",
             "iphone": "${{ matrix.group }}",
-            "visuals": ("${{ matrix.design && 'ipad' || matrix.region == 'de_DE' && 'navigation' || "
-                        "matrix.region && 'mac' || 'editing' }}"),
+            "visuals": "${{ matrix.lane }}",
         }
         hosted = {key for key, job in self.jobs.items() if "    runs-on: xcode-27" in job}
         self.assertEqual(hosted, set(lanes))
