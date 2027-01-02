@@ -91,4 +91,4 @@ that route skips Apple jobs. Keep the two runner populations separate.
 
 - The seconds come from one private run per group on a busy Mac. Hosted runners may show a different balance.
 - If Mac, snapshots or iPad is the longest job on hosted runners, the whole matrix gains less than the iPhone jobs do.
-- `navigation` runs the wide iPhone only after its compact suites pass. A failure in a moved suite now delays that result until the retry.
+- At the time of this measurement, `navigation` ran the wide iPhone only after its compact suites passed. [Public CI](ci/benchmark.md) now uses the editing build and checks the wide layout independently of the compact result.

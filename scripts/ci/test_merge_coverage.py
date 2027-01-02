@@ -38,6 +38,11 @@ class MergeCoverage(unittest.TestCase):
         self.data["commits/m/pulls"].append(dict(self.pr))
         self.assertFalse(self.check())
 
+    def test_reduced_phone_matrix_cannot_replace_full_coverage(self):
+        self.jobs.remove(dict(name="iPhone (navigation)", conclusion="success"))
+        self.data["actions/runs/1/jobs?filter=latest&per_page=100"]["total_count"] = len(self.jobs)
+        self.assertFalse(self.check())
+
     def private_statuses(self):
         statuses = [
             dict(context=f"Dayline Private / PR 50 / apple-{group}", creator=dict(id=OWNER),

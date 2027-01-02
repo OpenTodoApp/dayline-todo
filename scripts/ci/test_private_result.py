@@ -12,7 +12,7 @@ class PrivateResultTests(unittest.TestCase):
                      for name in ("editing", "navigation", "remaining")]
         self.steps = [dict(name=name, conclusion="success") for name in [
             "Test Dayline on iPhone simulator", "Test Inbox drag", "Test accent persistence",
-            "Check package locks after SwiftPM and Xcode builds"]]
+            "Check package locks after SwiftPM and Xcode builds", "Require executed wide sidebar tests"]]
         self.steps.append(dict(name="Require isolated accent", conclusion="failure",
                                completed_at="2026-12-15T10:00:00Z"))
         self.jobs[0].update(conclusion="failure", steps=self.steps)
@@ -56,6 +56,7 @@ class PrivateResultTests(unittest.TestCase):
                                 (self.jobs[1], "conclusion", "cancelled"), (self.jobs[2], "conclusion", "failure"),
                                 (self.steps[0], "conclusion", "failure"), (self.steps[1], "conclusion", "skipped"),
                                 (self.steps[2], "conclusion", "skipped"), (self.steps[3], "conclusion", "failure"),
+                                (self.steps[4], "conclusion", "skipped"),
                                 (self.steps[-1], "name", "Require isolated drag")]:
             old = obj[key]
             obj[key] = value

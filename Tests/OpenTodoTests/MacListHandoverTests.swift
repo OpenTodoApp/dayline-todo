@@ -22,7 +22,19 @@ struct MacListHandoverTests {
         /// The ask that reaches the next list; the ones before it are forgotten.
         var answered = Int.max
         var isLoaded = true
-        private(set) lazy var handover = MacListHandover { [unowned self] in responder }
+        /// The time and the event a click in a field is judged by. Both stand still until a test moves
+        /// them: neither a busy Mac nor an event from elsewhere decides who has the keyboard.
+        var now = ContinuousClock.now
+        var event: TimeInterval? = 1
+        /// The handover reads the event at the click, and again as it decides who has the keyboard.
+        private(set) var eventReads = 0
+        private(set) lazy var handover = MacListHandover(
+            responder: { [unowned self] in responder },
+            now: { [unowned self] in now },
+            event: { [unowned self] in
+                eventReads += 1
+                return event
+            })
 
         init() {
             window.isReleasedWhenClosed = false
@@ -148,6 +160,48 @@ struct MacListHandoverTests {
         let page = Page()
         let window = hosted(page)
         defer { close(window) }
+        let (field, table) = try await overtakenClick(keyboard, on: page, in: window)
+        _ = keyboard.handover.focusChanged(to: .list)
+        if newCommand {
+            keyboard.handover.begin()
+            try await keyboard.settle()
+            #expect(window.firstResponder === table)
+        } else {
+            #expect(try await keyboard.eventually { MacListHandover.responder(in: window) === field })
+        }
+    }
+
+    /// What comes between SwiftUI telling that the list has the keyboard and the handover's decision.
+    enum Interim: Sendable { case almost300ms, exactly300ms, anotherEvent, movedFocus }
+
+    @Test(
+        "A field gets the keyboard back for less than 300 ms, in the same event and only from the list",
+        arguments: [
+            (Interim.almost300ms, true), (.exactly300ms, false), (.anotherEvent, false), (.movedFocus, false),
+        ])
+    func overtakenClickIsJudged(after interim: Interim, isRestored: Bool) async throws {
+        let keyboard = Keyboard()
+        let page = Page()
+        let window = hosted(page)
+        defer { close(window) }
+        let (field, _) = try await overtakenClick(keyboard, on: page, in: window)
+        _ = keyboard.handover.focusChanged(to: .list)
+        switch interim {
+        case .almost300ms: keyboard.now += .milliseconds(300) - .nanoseconds(1)
+        case .exactly300ms: keyboard.now += .milliseconds(300)
+        case .anotherEvent: keyboard.event = 2
+        case .movedFocus: try #require(window.makeFirstResponder(nil))
+        }
+        let holder = window.firstResponder
+        #expect(try await keyboard.eventually { keyboard.eventReads > 1 })
+        #expect(MacListHandover.responder(in: window) === (isRestored ? field : holder))
+    }
+
+    /// The user clicks the field of `page` while `keyboard` asks for the list, and the list still
+    /// gets the keyboard. SwiftUI hasn't told `keyboard` yet.
+    private func overtakenClick(
+        _ keyboard: Keyboard, on page: Page, in window: NSWindow
+    ) async throws -> (field: NSTextField, table: NSTableView) {
         let table = try await nextList(in: window, after: nil)
         _ = page.handover.focusChanged(to: .list)
         page.handover.end()
@@ -165,14 +219,7 @@ struct MacListHandoverTests {
         keyboard.responder = table
         try #require(window.makeFirstResponder(table))
         try #require(window.firstResponder === table)
-        _ = keyboard.handover.focusChanged(to: .list)
-        if newCommand {
-            keyboard.handover.begin()
-            try await keyboard.settle()
-            #expect(window.firstResponder === table)
-        } else {
-            #expect(try await keyboard.eventually { MacListHandover.responder(in: window) === field })
-        }
+        return (field, table)
     }
 
     @Test("A click in a field right after an ask SwiftUI hasn't acted on takes the ask back")

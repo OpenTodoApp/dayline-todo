@@ -75,7 +75,8 @@ fresh_device() {
     device=$(xcrun simctl create "Dayline $1 ${RUNNER_NAME:-local} $$" \
         "com.apple.CoreSimulator.SimDeviceType.$1" com.apple.CoreSimulator.SimRuntime.iOS-27-2)
     trap 'xcrun simctl delete "$device"' EXIT
-    xcrun simctl bootstatus "$device" -b
+    # The Release build only needs a destination. Avoid competing with simulator startup.
+    if [[ $GROUP != release ]]; then xcrun simctl bootstatus "$device" -b; fi
 }
 
 case $GROUP in
@@ -109,6 +110,7 @@ case $GROUP in
         scripts/ci/xcodebuild.sh build-for-testing "${scheme[@]}" \
             -destination "platform=iOS Simulator,id=$device" ONLY_ACTIVE_ARCH=YES \
             -derivedDataPath "$DERIVED_DATA" -resultBundlePath "$RESULTS/build-for-testing-release.xcresult"
+        xcrun simctl bootstatus "$device" -b
         run_partition "$GROUP" "platform=iOS Simulator,id=$device"
         ;;
     *)

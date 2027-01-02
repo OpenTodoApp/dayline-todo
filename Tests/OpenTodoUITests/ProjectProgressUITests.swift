@@ -97,7 +97,8 @@ extension WideSidebarUITests {
         let footer = app.descendants(matching: .any)["sidebar-help"].firstMatch
         for project in ProjectProgress.all {
             let row = sidebarRow(of: project, in: app)
-            for _ in 0..<12 where !(row.exists && row.isHittable && row.frame.maxY <= footer.frame.minY) {
+            for _ in 0..<12 {
+                if row.exists, row.isHittable, row.frame.maxY <= footer.frame.minY { break }
                 app.collectionViews["Sidebar"].firstMatch.swipeUp(velocity: .slow)
             }
             waitUntil("The sidebar lists \(project.name)", in: app) { row.exists }

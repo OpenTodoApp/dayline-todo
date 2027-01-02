@@ -49,7 +49,7 @@ def verify(event, run, get=read):
     require(len(phones) == len(expected) and {j["name"]: j["conclusion"] for j in phones} == expected)
     steps = next(j["steps"] for j in phones if j["name"] == "iPhone (editing)")
     require({"Test Dayline on iPhone simulator", "Test Inbox drag", "Test accent persistence",
-             "Check package locks after SwiftPM and Xcode builds"} <=
+             "Require executed wide sidebar tests", "Check package locks after SwiftPM and Xcode builds"} <=
             {s["name"] for s in steps if s["conclusion"] == "success"})
     failures = [s for s in steps if s["conclusion"] not in ("skipped", "success")]
     require(len(failures) == 1 and failures[0]["conclusion"] == "failure")
