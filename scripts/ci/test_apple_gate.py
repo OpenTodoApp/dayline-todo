@@ -109,7 +109,7 @@ class AppleGateTests(unittest.TestCase):
             self.assertNotEqual(self.check_step("Verify the main push or full matrix", **shared,
                                                 MAC="success", LINUX="success", ROUTE="Full"), 0)
 
-    def test_release_ui_allowance_depends_on_whether_the_job_also_builds(self):
+    def test_release_ui_has_50_minutes_in_combined_and_standalone_jobs(self):
         from snapshot_scope import BUILDS, RELEASE
         self.assertTrue(BUILDS["release"] and BUILDS["builds"])
         self.assertTrue(RELEASE["release"])
@@ -123,7 +123,8 @@ class AppleGateTests(unittest.TestCase):
                          "|| matrix.builds && 75 || 55 }}")
         step = visuals.split("      - name: Test the Release build", 1)[1].split("      - name: ", 1)[0]
         lines = [line.strip() for line in step.splitlines()]
-        self.assertIn("timeout-minutes: ${{ matrix.builds && 40 || 50 }}", lines)
+        self.assertIn("if: ${{ !cancelled() && matrix.release && steps.resolve.outcome == 'success' }}", lines)
+        self.assertIn("timeout-minutes: 50", lines)
         self.assertIn("GROUP: release", lines)
         self.assertIn("run: bash scripts/ci/run-apple-tests.sh", lines)
 
