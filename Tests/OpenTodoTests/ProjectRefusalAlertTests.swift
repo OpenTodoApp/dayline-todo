@@ -220,18 +220,22 @@ private final class ProjectPage {
         let title = text(key)
         try await wait("Something is still over the page") { self.top == nil }
         opened = nil
+        var restoreAnimations = false
+        defer {
+            if restoreAnimations { UIView.setAnimationsEnabled(true) }
+        }
         try await wait("The menu doesn't offer \(title)") {
             self.open(menu)
-            return self.action(title) != nil
+            // Choose the visible action on this turn. The menu can close before a second lookup.
+            guard let action = self.action(title) else { return false }
+            // SwiftUI presents New Section on a later turn. Keep animations off until it appears.
+            if key == "New Section", UIView.areAnimationsEnabled {
+                restoreAnimations = true
+                UIView.setAnimationsEnabled(false)
+            }
+            action.performWithSender(nil, target: nil)
+            return true
         }
-        // SwiftUI presents New Section on a later turn. As in the fixture UI tests,
-        // omit the animation until UIKit finishes presenting the real alert and its field.
-        let disableAnimations = key == "New Section" && UIView.areAnimationsEnabled
-        if disableAnimations { UIView.setAnimationsEnabled(false) }
-        defer {
-            if disableAnimations { UIView.setAnimationsEnabled(true) }
-        }
-        action(title)?.performWithSender(nil, target: nil)
         opened?.dismissMenu()
         try await wait("\(title) opened nothing") { opens?() ?? (self.alert != nil) }
     }
