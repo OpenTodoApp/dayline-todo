@@ -113,10 +113,16 @@ final class PadAppLinkUITests: XCTestCase {
     ) -> Bool {
         UIPasteboard.general.string = text
         field.tap()
-        let focused = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [focused], timeout: 5), .completed, "\(name) has the keyboard", file: file, line: line)
+        // Check immediately. A single accessibility query can span the deadline,
+        // so neither start a late lookup nor accept a late result.
+        let timeout: TimeInterval = 5
+        let deadline = ProcessInfo.processInfo.systemUptime + timeout
+        let focused = waitUntil("\(name) has the keyboard", in: app, timeout: timeout, file: file, line: line) {
+            guard ProcessInfo.processInfo.systemUptime < deadline else { return false }
+            let hasFocus = field.value(forKey: "hasKeyboardFocus") as? Bool
+            return hasFocus == true && ProcessInfo.processInfo.systemUptime <= deadline
+        }
+        guard focused else { return false }
         let paste = app.descendants(matching: .any).matching(
             NSPredicate(
                 format: "label == 'Paste' AND (elementType == %d OR elementType == %d)",
