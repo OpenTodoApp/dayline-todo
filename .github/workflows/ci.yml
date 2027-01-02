@@ -759,6 +759,14 @@ jobs:
         id: simulator
         run: echo "destination=$(scripts/ci/ios-simulator-destination.py --name 'iPhone 18 Pro' --os 27.2 --per-runner "$RUNNER_NAME")" >> "$GITHUB_OUTPUT"
 
+      # Let the keyboard initialize during the build before the first Quick Add audit.
+      - name: Boot compact simulator
+        timeout-minutes: 10
+        id: boot_iphone
+        env:
+          DESTINATION: ${{ steps.simulator.outputs.destination }}
+        run: xcrun simctl bootstatus "${DESTINATION##*id=}" -b
+
       - name: Build Dayline tests for iPhone simulator
         id: build_iphone
         env:
@@ -767,13 +775,6 @@ jobs:
           scripts/ci/xcodebuild.sh build-for-testing
           -scheme OpenTodo -destination "$DESTINATION"
           -derivedDataPath "$DERIVED_DATA" -resultBundlePath "$RESULTS/build-for-testing-ios.xcresult"
-
-      - name: Boot compact simulator
-        timeout-minutes: 10
-        id: boot_iphone
-        env:
-          DESTINATION: ${{ steps.simulator.outputs.destination }}
-        run: xcrun simctl bootstatus "${DESTINATION##*id=}" -b
 
       - name: Test Dayline on iPhone simulator
         timeout-minutes: 80

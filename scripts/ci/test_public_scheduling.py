@@ -28,9 +28,9 @@ class PublicSchedulingTests(unittest.TestCase):
         self.assertIn("github.run_id", group)
         self.assertIn("github.event.pull_request.number", group)
 
-    def test_build_first_and_keep_wide_after_failed_compact_tests(self):
+    def test_boot_before_build_and_keep_wide_after_failed_compact_tests(self):
         phone = self.jobs["iphone"]
-        steps = ["id: simulator", "id: build_iphone", "id: boot_iphone", "Test Dayline on iPhone simulator"]
+        steps = ["id: simulator", "id: boot_iphone", "id: build_iphone", "Test Dayline on iPhone simulator"]
         positions = [phone.index(s) for s in steps]
         self.assertEqual(positions, sorted(positions))
         self.assertIn("DAYLINE_WIDE_GROUP: editing", self.workflow)
