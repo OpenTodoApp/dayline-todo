@@ -59,7 +59,7 @@ struct URLSessionResponseLimitTests {
     }
 }
 
-private final class ResponseProtocol: URLProtocol, @unchecked Sendable {
+private final class ResponseProtocol: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
@@ -82,3 +82,8 @@ private final class ResponseProtocol: URLProtocol, @unchecked Sendable {
 
     override func stopLoading() {}
 }
+
+#if !canImport(FoundationNetworking)
+// Restate Apple's URLProtocol conformance. The fixture adds no stored state.
+extension ResponseProtocol: @unchecked Sendable {}
+#endif
