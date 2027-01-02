@@ -113,10 +113,12 @@ final class PadAppLinkUITests: XCTestCase {
     ) -> Bool {
         UIPasteboard.general.string = text
         field.tap()
-        let focused = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [focused], timeout: 5), .completed, "\(name) has the keyboard", file: file, line: line)
+        // A slow accessibility query can use most of the five seconds. Check focus
+        // immediately so the first lookup has the full budget.
+        let focused = waitUntil("\(name) has the keyboard", in: app, timeout: 5, file: file, line: line) {
+            (field.value(forKey: "hasKeyboardFocus") as? Bool) == true
+        }
+        guard focused else { return false }
         let paste = app.descendants(matching: .any).matching(
             NSPredicate(
                 format: "label == 'Paste' AND (elementType == %d OR elementType == %d)",
