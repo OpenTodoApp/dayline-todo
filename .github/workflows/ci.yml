@@ -449,7 +449,7 @@ jobs:
       # Main-actor contention can starve time-sensitive Features tests on hosted Macs.
       - name: Run Dayline Features tests serially
         working-directory: Packages/OpenTodoKit
-        timeout-minutes: 12
+        timeout-minutes: 24
         run: swift test --skip-build --force-resolved-versions -Xswiftc -warnings-as-errors --filter OpenTodoFeaturesTests --no-parallel
 
       - name: Benchmark optimized X25519 on the nightly runner
@@ -650,7 +650,8 @@ jobs:
 
       - name: Test the Release build on a 6.1-inch iPhone
         if: ${{ !cancelled() && matrix.release && steps.resolve.outcome == 'success' }}
-        timeout-minutes: 40
+        # A cold build can take 40 minutes. Give the standalone job time to run the UI test too.
+        timeout-minutes: ${{ matrix.builds && 40 || 50 }}
         env:
           # Only a combined run has an existing snapshot simulator to stop.
           DESTINATION: ${{ steps.build_snapshots.outputs.destination }}
