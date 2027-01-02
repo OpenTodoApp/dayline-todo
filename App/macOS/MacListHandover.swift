@@ -47,6 +47,8 @@ final class MacListHandover {
     /// Where the window is (``HostWindowReader``).
     let host: HostWindow
     private let responder: @MainActor () -> NSResponder?
+    private let now: @MainActor () -> ContinuousClock.Instant
+    private let event: @MainActor () -> TimeInterval?
     private var stage = Stage.idle
     private var cover = Cover.none
     /// The search field got the keyboard with a sheet or popover in front.
@@ -66,11 +68,20 @@ final class MacListHandover {
     private weak var watched: NSWindow?
     private var watch: NSKeyValueObservation?
 
-    /// - Parameter responder: What has the keyboard; by default, in the window of ``host``.
-    init(responder: (@MainActor () -> NSResponder?)? = nil) {
+    /// - Parameters:
+    ///   - responder: What has the keyboard; by default, in the window of ``host``.
+    ///   - now: The time a click in a field is measured with (``restoreClickIfOvertaken(_:)``).
+    ///   - event: The timestamp of the event the app handles, which tells that click from a later one.
+    init(
+        responder: (@MainActor () -> NSResponder?)? = nil,
+        now: @escaping @MainActor () -> ContinuousClock.Instant = { .now },
+        event: @escaping @MainActor () -> TimeInterval? = { NSApp.currentEvent?.timestamp }
+    ) {
         let host = HostWindow()
         self.host = host
         self.responder = responder ?? { Self.responder(in: host.window) }
+        self.now = now
+        self.event = event
     }
 
     /// The request under way.
@@ -206,8 +217,8 @@ final class MacListHandover {
         else { return }
         if withdraw != nil, let field = view as? NSTextField, field.isEditable {
             clickedField = field
-            clickEvent = NSApp.currentEvent?.timestamp
-            clickedAt = .now
+            clickEvent = event()
+            clickedAt = now()
         }
         end()
     }
@@ -216,8 +227,8 @@ final class MacListHandover {
         guard let table = responder() as? NSTableView else { return }
         Task { [weak self, weak table, weak field, count] in
             guard let self, self.count == count, self.cover == .none, self.stage == .idle,
-                self.clickEvent == NSApp.currentEvent?.timestamp,
-                self.clickedAt.duration(to: .now) < .milliseconds(300),
+                self.clickEvent == self.event(),
+                self.clickedAt.duration(to: self.now()) < .milliseconds(300),
                 let field, let window = field.window, window.isKeyWindow, window.attachedSheet == nil,
                 let table, window.firstResponder === table, table.window === window,
                 field.isEnabled, !field.isHiddenOrHasHiddenAncestor
